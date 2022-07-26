@@ -55,21 +55,15 @@ public class ThreadManager2 {
     static final int DISTCODE_FAILED = -102;
 
     // Determine the threadpool parameters.
-    private static final int CORE_POOL_SIZE = 4;
-    private static final int MAXIMUM_POOL_SIZE = 8;
+    private static final int CORE_POOL_SIZE = 3;
+    private static final int MAXIMUM_POOL_SIZE = 5;
     private static final int KEEP_ALIVE_TIME = 1;
     private static final TimeUnit KEEP_ALIVE_TIME_UNIT = TimeUnit.SECONDS;// Sets the Time Unit to seconds
 
     // Objects
     //private static final InnerInstanceClazz sInstance; //Singleton instance of the class
     private final BlockingQueue<Runnable> mWorkerThreadQueue;
-
     private final BlockingQueue<ThreadTask> mThreadTaskQueue;
-
-    //private final BlockingQueue<LocationTask> mLocationTaskQueue;
-    //private final BlockingQueue<StationGasTask> mStnListTaskQueue;
-    //private final BlockingQueue<StationEvTask> mElecListTaskQueue;
-    //private final BlockingQueue<StationHydroTask> mHydroListTaskQueue;
 
     private final BlockingQueue<GeocoderReverseTask> mGeocoderReverseTaskQueue;
     private final BlockingQueue<GasPriceTask> mGasPriceTaskQueue;
@@ -97,13 +91,7 @@ public class ThreadManager2 {
     private ThreadManager2() {
         //super();
         mWorkerThreadQueue = new LinkedBlockingQueue<>();
-
         mThreadTaskQueue = new LinkedBlockingQueue<>();
-
-        //mLocationTaskQueue = new LinkedBlockingQueue<>();
-        //mStnListTaskQueue = new LinkedBlockingQueue<>();
-        //mElecListTaskQueue = new LinkedBlockingQueue<>();
-        //mHydroListTaskQueue = new LinkedBlockingQueue<>();
 
         mGeocoderReverseTaskQueue = new LinkedBlockingQueue<>();
         mGasPriceTaskQueue = new LinkedBlockingQueue<>();
@@ -165,17 +153,16 @@ public class ThreadManager2 {
 
             case EV_ADDRS_SUCCESS:
                 StationAddrsRunnable.EvSidoCode evEnum = ((StationEvTask)task).getEvEnumSidoCode();
-
                 int lastPage = (int)Math.ceil((double)evEnum.getEvNumber() / 10000);
                 int code = evEnum.getCode();
                 log.i("ev threading: %s, %s", code, lastPage);
 
-
-                //for(int page = 1; page <= lastPage; page++) {
+                ((StationEvTask)task).setEvStationParams(code, lastPage);
+                for(int queryPage = 1; queryPage <= lastPage; queryPage++) {
                     InnerClazz.sInstance.threadPoolExecutor.execute(
-                            ((StationEvTask)task).getEvStnListRunnable(/*page, */lastPage, code)
+                            ((StationEvTask)task).getEvStnListRunnable(queryPage/*,lastPage, code*/)
                     );
-                //}
+                }
 
 
                 break;

@@ -4,8 +4,7 @@ import static com.silverback.carman.threads.StationEvTask.EV_TASK_FAIL;
 import static com.silverback.carman.threads.StationEvTask.EV_TASK_SUCCESS;
 
 import android.content.Context;
-import android.location.Address;
-import android.location.Geocoder;
+//import android.location.Geocoder;
 import android.location.Location;
 import android.os.Process;
 
@@ -20,7 +19,6 @@ import com.tickaroo.tikxml.annotation.PropertyElement;
 import com.tickaroo.tikxml.annotation.Xml;
 import com.tickaroo.tikxml.retrofit.TikXmlConverterFactory;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -31,7 +29,6 @@ import retrofit2.Callback;
 import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.http.GET;
-import retrofit2.http.Header;
 import retrofit2.http.Headers;
 import retrofit2.http.Query;
 
@@ -41,30 +38,26 @@ public class StationEvRunnable implements Runnable {
     private static final String endPoint = "http://apis.data.go.kr/B552584/EvCharger/";
     private static final String encodingKey = "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
 
-    private final Geocoder geocoder;
+    //private final Geocoder geocoder;
     private final ElecStationCallback callback;
-    //private final int queryPage;
-    private final int sidoCode;
-
-    private int lastPage;
+    private final int queryPage;
+    //private int lastPage;
 
 
     // Interface
     public interface ElecStationCallback {
         void setEvStationTaskThread(Thread thread);
         Location getEvStationLocation();
+        //int getQueryLastPage();
+        int getSidoCode();
         void setEvStationList(List<Item> evList);
         void handleTaskState(int state);
         void notifyEvStationError(Exception e);
     }
 
-    public StationEvRunnable(Context context, /*int queryPage, */int lastPage, int code, ElecStationCallback callback) {
+    public StationEvRunnable(int queryPage, ElecStationCallback callback) {
         this.callback = callback;
-        geocoder = new Geocoder(context, Locale.KOREAN);
-        //this.queryPage = queryPage;
-        this.sidoCode = code;
-
-        this.lastPage = lastPage;
+        this.queryPage = queryPage;
     }
 
     @Override
@@ -84,18 +77,19 @@ public class StationEvRunnable implements Runnable {
         try {
             if(Thread.interrupted()) throw new InterruptedException();
 
-            //int sido = getAddressfromLocation(location.getLatitude(), location.getLongitude());
-            final String sidoCode = String.valueOf(this.sidoCode);
+            int sido = callback.getSidoCode();
+            final String sidoCode = String.valueOf(sido);
 
-            for(int page = 1; page <= lastPage; page++) {
+            //for(int page = 1; page <= lastPage; page++) {
                 Call<EvStationModel> call = RetrofitClient.getIntance()
                         .getRetrofitApi()
-                        .getEvStationInfo(encodingKey, /*queryPage,*/page,  10, 5, sidoCode);
+                        .getEvStationInfo(encodingKey, queryPage,/*page,*/  9999, 5, sidoCode);
                 //.getEvStationInfo(encodingKey, queryPage, 9999, 5);
                 call.enqueue(new Callback<EvStationModel>() {
                     @Override
                     public void onResponse(@NonNull Call<EvStationModel> call,
                                            @NonNull Response<EvStationModel> response) {
+
 
                         final EvStationModel model = response.body();
                         if(model == null) {
@@ -135,9 +129,8 @@ public class StationEvRunnable implements Runnable {
                         callback.handleTaskState(EV_TASK_FAIL);
                     }
                 });
-            }
 
-
+            //}
         } catch (InterruptedException e) { e.printStackTrace(); }
     }
 

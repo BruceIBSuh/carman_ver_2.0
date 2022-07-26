@@ -155,18 +155,12 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 holder.getDistanceView().setText(df.format(info.getDistance()));
                 holder.getChgrTypeView().setText(info.getChgerType());
 
-                /*
-                String update = (!TextUtils.isEmpty(info.getStatUpdDt())) ?
-                        BaseActivity.formatMilliseconds("HH:mm:ss", Long.parseLong(info.getStatUpdDt())) :
-                        context.getString(R.string.main_chgr_no_data);
-                holder.getChgrUpdate().setText(update);
-                */
+
                 break;
 
             case VIEW_EXPANDED:
                 ExpandedViewHolder expandedHolder = (ExpandedViewHolder) viewHolder;
                 String name = info.getStdNm() + "_" + info.getChgerId();
-                //expandedHolder.getChgrIdView().setText(name);
                 expandedHolder.getChgrStateView().setImageDrawable(getExpandedDrawable(info.getStat()));
 
                 ChargerState chgrState = ChargerState.getByState(info.getStat());
@@ -182,9 +176,25 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                         name = String.format("%s%8s", name, context.getString(R.string.main_chgr_state_shutdown));
                         break;
                     case CHARGER_OCCUPIED:
+                        int chgrHour = Integer.parseInt(info.getNowTsdt().substring(8, 10));
+                        int chgrMin = Integer.parseInt(info.getNowTsdt().substring(10, 12));
 
+                        String currentTime = BaseActivity.formatMilliseconds("HH:mm", System.currentTimeMillis());
+                        int curHour = Integer.parseInt(currentTime.substring(0, 2));
+                        int curMin = Integer.parseInt(currentTime.substring(3, 5));
 
+                        int hourDiff, minDiff;
+                        int value = (curHour >= chgrHour)?
+                                (curHour * 60 + curMin) - (chgrHour * 60 + chgrMin) :
+                                ((1440 - (chgrHour * 60 + chgrMin)) + (curHour * 60 + curMin));
 
+                        hourDiff = value / 60;
+                        minDiff = value % 60;
+                        log.i("minDiff: %s  %s", hourDiff, minDiff);
+
+                        //name = String.format("%s%8s.%2s:%2s", name, day, hour, min);
+                        name = String.format("%s%2s:%s (%s%2s%s%2s)",
+                                name, chgrHour, chgrMin, hourDiff, "hr", minDiff, "min");
                         break;
                     case CHARGER_UNKNOWN:
                         name = String.format("%s%8s", name, context.getString(R.string.main_chgr_state_nosignal));

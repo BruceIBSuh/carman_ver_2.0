@@ -34,7 +34,7 @@ public class StationEvTask extends ThreadTask implements
 
     private final List<StationEvRunnable.Item> evStationList;
     private int page = 1;
-    private int lastPage;
+    private int lastPage, sidoCode;
 
     public StationEvTask(Context context, StationViewModel viewModel, Location location){
         this.context = context;
@@ -42,17 +42,20 @@ public class StationEvTask extends ThreadTask implements
         this.viewModel = viewModel;
 
         mStationAddrsRunnable = new StationAddrsRunnable(context, this);
-
         evStationList = new ArrayList<>();
+    }
+
+    public void setEvStationParams(int sidoCode, int lastPage) {
+        this.lastPage = lastPage;
+        this.sidoCode = sidoCode;
+
     }
 
     public Runnable getStationAddrsRunnable() {
         return mStationAddrsRunnable;
     }
-
-    public Runnable getEvStnListRunnable(/*int queryPage,*/ int lastPage, int code) {
-        this.lastPage = lastPage;
-        return new StationEvRunnable(context, /*queryPage,*/lastPage,  code, this);
+    public Runnable getEvStnListRunnable(int queryPage) {
+        return new StationEvRunnable(queryPage, this);
     }
 
 
@@ -77,15 +80,18 @@ public class StationEvTask extends ThreadTask implements
     }
 
     @Override
+    public int getSidoCode() {
+        return sidoCode;
+    }
+
+    @Override
     public Location getEvStationLocation() {
         return location;
     }
 
-
     @Override
     public void setEvStationList(List<StationEvRunnable.Item> evList) {
         if(evList != null && evList.size() > 0) evStationList.addAll(evList);
-
         if(page == lastPage){
             // Sort the ev stations in the distance-descending order
             log.i("page: %s, %s", page, evStationList.size());
@@ -125,6 +131,7 @@ public class StationEvTask extends ThreadTask implements
 
         sThreadManager.handleState(this, outstate);
     }
+
 
     StationAddrsRunnable.EvSidoCode getEvEnumSidoCode() {
         return evEnumSidoCode;
