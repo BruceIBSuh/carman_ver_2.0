@@ -247,8 +247,8 @@ public class StationEvRunnable implements Runnable {
         public String getStdNm() {return stdNm;}
         public void setStdNm(String name) { this.stdNm = name; }
         public String getStdId() {return stdId;}
-        public String getChgerId() {return chgerId;}
-        public String getChgerType() {return convChargerType(chgerType);}
+        public String getChgrId() {return chgerId;}
+        public String getChgrType() {return convChargerType(chgerType);}
         public String getAddr() {return addr;}
         public String getLocation() { return location; }
         public double getLat() {return lat;}

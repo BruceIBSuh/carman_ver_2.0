@@ -8,8 +8,6 @@ import android.Manifest;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.graphics.Color;
-import android.location.Address;
-import android.location.Geocoder;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
@@ -39,7 +37,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.adapters.MainContentAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationEvAdapter;
@@ -75,7 +72,6 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 
 public class MainActivity extends BaseActivity implements
@@ -153,7 +149,7 @@ public class MainActivity extends BaseActivity implements
 
         public int getViewType() { return viewType;}
         public StationEvRunnable.Item getItem() { return item;}
-        public String getItemId() { return item.getChgerId();}
+        public String getItemId() { return item.getChgrId();}
         public String getStatId() { return item.getStdId();}
     }
 
