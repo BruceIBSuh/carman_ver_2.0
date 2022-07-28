@@ -12,13 +12,11 @@
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
-
         <ImageView
             android:id="@+id/iv_chgr_status"
             android:layout_width="25dp"
             android:layout_height="25dp"
             android:contentDescription="@null" />
-
         <TextView
             android:id="@+id/tv_cnt_open"
             android:layout_width="25dp"
@@ -42,9 +40,7 @@
             android:layout_width="25dp"
             android:layout_height="25dp"
             android:layout_gravity="center"
-            android:contentDescription="@null"
-            android:src="@drawable/main_ev_expand" />
-
+            android:contentDescription="@null" />
         <TextView
             android:id="@+id/tv_cnt_chgr"
             android:layout_width="18dp"
@@ -65,7 +61,7 @@
         app:layout_constraintBottom_toBottomOf="@+id/frame_indicator"
         app:layout_constraintStart_toEndOf="@+id/frame_indicator"
         app:layout_constraintTop_toTopOf="@+id/frame_indicator" />
-
+    <!--
     <TextView
         android:id="@+id/tv_chgrId"
         android:layout_width="wrap_content"
@@ -73,7 +69,7 @@
         app:layout_constraintBottom_toBottomOf="@+id/tv_evName"
         app:layout_constraintStart_toEndOf="@+id/tv_evName"
         app:layout_constraintTop_toTopOf="@+id/tv_evName" />
-
+    -->
     <TextView
         android:id="@+id/tv_label_distance"
         android:layout_width="wrap_content"
@@ -106,7 +102,7 @@
         android:id="@+id/tv_label_charger"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="24dp"
         android:text="@string/main_ev_chgrtype"
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_distance"
         app:layout_constraintStart_toEndOf="@+id/tv_unit_meter"
@@ -139,23 +135,5 @@
         app:layout_constraintStart_toEndOf="@+id/tv_label_limit"
         app:layout_constraintTop_toTopOf="@+id/tv_label_limit" />
 
-    <TextView
-        android:id="@+id/tv_chgr_output"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="3dp"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_chgr_type"
-        app:layout_constraintStart_toEndOf="@+id/tv_chgr_type"
-        app:layout_constraintTop_toTopOf="@+id/tv_chgr_type" />
-
-    <TextView
-        android:id="@+id/tv_collapsed_chgr_state"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:textSize="14sp"
-        app:layout_constraintBottom_toBottomOf="@+id/frame_expand"
-        app:layout_constraintEnd_toStartOf="@+id/frame_expand"
-        app:layout_constraintTop_toTopOf="@+id/frame_expand" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

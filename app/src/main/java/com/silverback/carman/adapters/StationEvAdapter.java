@@ -72,8 +72,6 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         TextView getCntChgrView() { return binding.tvCntChgr; }
         TextView getLimitDetailView() { return binding.tvLimitDetail; }
         TextView getChgrTypeView() { return binding.tvChgrType;}
-        TextView getChgrOutput() { return binding.tvChgrOutput; }
-        TextView getChgrState() { return binding.tvCollapsedChgrState; }
         ImageView getImageView() { return binding.imgviewExpand; }
 
 
@@ -89,7 +87,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         
         ImageView getChgrStateView() { return binding.imgviewExpanded; }
         TextView getChgrIdView() { return binding.tvChgrId; }
-        TextView getChgrOutput() { return binding.tvChgrExpandedOutput; }
+        TextView getChgrOutput() { return binding.tvChgrOutput; }
         TextView getChgrTime() { return binding.tvChgrTime; }
     }
 
@@ -121,6 +119,8 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 CollapsedViewHolder holder = (CollapsedViewHolder)viewHolder;
                 // Set the indicator to show a charger state.
                 holder.getChgrStateView().setImageDrawable(getCollapsedDrawable(info));
+                log.i("collapsed ev station ID: %s", info.getChgrId());
+
 
                 // Set the number of chargers available to charge
                 if(info.getCntOpen() > 0) {
@@ -144,28 +144,13 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 // Set the number of chargers in an EV station and the multi-charger image overlapped.
                 // Click event handler is set to expand chargers in an Ev station.
                 holder.getCntChgrView().setText(String.valueOf(info.getCntCharger()));
-                if(info.getCntCharger() > 1) {
-                    holder.getImageView().setVisibility(View.VISIBLE);
-                    holder.getChgrOutput().setVisibility(View.GONE);
-                    holder.getImageView().setOnClickListener(view -> callback.onEvExpandIconClicked(
-                            stnName, holder.getBindingAdapterPosition(), info.getCntCharger()
-                    ));
+                int res = (info.getCntCharger() > 1)?R.drawable.main_ev_expand_multi:R.drawable.main_ev_expand_single;
+                holder.getImageView().setImageResource(res);
 
-                } else {
-                    holder.getImageView().setVisibility(View.GONE);
-                    // Show the charger output as long as the info is provided.
-                    if(!TextUtils.isEmpty(info.getOutput())) {
-                        String output = String.format("%s%3s%s", "|", info.getOutput(), "kw");
-                        holder.getChgrOutput().setVisibility(View.VISIBLE);
-                        holder.getChgrOutput().setText(output);
-                    } else holder.getChgrOutput().setVisibility(View.GONE);
 
-                    //if(info.getStat() == ChargerState.CHARGER_OCCUPIED.getState()) {
-                        ChargerState chgrState = ChargerState.getByState(info.getStat());
-                        assert chgrState != null;
-                        holder.getChgrState().setText(setChargingState(info, chgrState));
-                    //}
-                }
+                holder.getImageView().setOnClickListener(view -> callback.onEvExpandIconClicked(
+                        stnName, holder.getBindingAdapterPosition(), info.getCntCharger()
+                ));
 
                 break;
 
@@ -181,8 +166,9 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 String detail = setChargingState(info, chgrState);
                 expandedHolder.getChgrTime().setText(detail);
 
+                log.i("output: %s", info.getOutput());
                 if(!TextUtils.isEmpty(info.getOutput())) {
-                    String output = String.format("%s%s%s",
+                    String output = String.format("%s%2s%3s",
                             context.getString(R.string.main_chgr_label_output), info.getOutput(), "kw");
                     expandedHolder.getChgrOutput().setText(output);
                 } else expandedHolder.getChgrOutput().setVisibility(View.GONE);

@@ -407,6 +407,7 @@ public class MainActivity extends BaseActivity implements
         for(int i = 0; i < evFullList.size(); i++) {
             String name2 = evFullList.get(i).getStdNm().replaceAll(regexEvName, "");
             if(name.matches(name2)) {
+                log.i("name compared: %s", name, name2);
                 evSimpleList.add(position + index, new MultiTypeEvItem(evFullList.get(i), VIEW_EXPANDED));
                 if(index < count) index++;
                 else break;
