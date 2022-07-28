@@ -407,16 +407,16 @@ public class MainActivity extends BaseActivity implements
         for(int i = 0; i < evFullList.size(); i++) {
             String name2 = evFullList.get(i).getStdNm().replaceAll(regexEvName, "");
             if(name.matches(name2)) {
-                log.i("name compared: %s", name, name2);
+                log.i("output: %s", evFullList.get(i).getOutput());
                 evSimpleList.add(position + index, new MultiTypeEvItem(evFullList.get(i), VIEW_EXPANDED));
-                if(index < count) index++;
+                if(index <= count) index++;
                 else break;
             }
         }
 
+        evListAdapter.submitEvList(evSimpleList);
         prevEvPos = position;
         prevEvCount = count;
-        evListAdapter.submitEvList(evSimpleList);
     }
 
     // Implement the abstract callback method of ActivityResultLauncher to check the location
@@ -425,7 +425,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void getPermissionResult(Boolean isLocationPermitted) {
         log.i("permission result");
-        progbtnList.get(prevBtnId).resetProgress();;
+        progbtnList.get(prevBtnId).resetProgress();
         if(isLocationPermitted) locateStations(prevBtnId);
     }
 
@@ -475,7 +475,7 @@ public class MainActivity extends BaseActivity implements
         if(Math.abs(offset) == binding.appbar.getTotalScrollRange()) {
             binding.viewSwitcher.setVisibility(View.VISIBLE);
             ObjectAnimator anim = ObjectAnimator.ofFloat(binding.viewSwitcher, "alpha", 0, 1);
-            anim.setDuration(1000);
+            anim.setDuration(500);
             anim.start();
         } else binding.viewSwitcher.setVisibility(View.GONE);
     }

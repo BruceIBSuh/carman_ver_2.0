@@ -156,9 +156,8 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
 
             case VIEW_EXPANDED:
                 ExpandedViewHolder expandedHolder = (ExpandedViewHolder) viewHolder;
-                String name = info.getStdNm() + "_" + info.getChgrId();
                 expandedHolder.getChgrStateView().setImageDrawable(getExpandedDrawable(info.getStat()));
-
+                String name = info.getStdNm() + "_" + info.getChgrId();
                 expandedHolder.getChgrIdView().setText(name);
 
                 ChargerState chgrState = ChargerState.getByState(info.getStat());
@@ -182,7 +181,10 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
         if (payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
-        else log.i("partial binding: %s", payloads);
+        else {
+            log.i("partial binding: %s, %s", payloads, payloads.size());
+        }
+
     }
 
 

@@ -30,6 +30,7 @@
         android:id="@+id/tv_chgr_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:textSize="14sp"
         app:layout_constraintStart_toStartOf="@+id/tv_chgrId"
         app:layout_constraintTop_toBottomOf="@+id/tv_chgrId" />
@@ -38,9 +39,12 @@
         android:id="@+id/tv_chgr_output"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:text="@string/main_chgr_label_output"
         app:layout_constraintBottom_toBottomOf="@+id/tv_chgrId"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/tv_chgrId" />
+        app:layout_constraintStart_toEndOf="@+id/tv_chgrId"
+        app:layout_constraintTop_toTopOf="@+id/tv_chgrId"
+        app:layout_constraintVertical_bias="1.0" />
 
     <!--
     <TextView
