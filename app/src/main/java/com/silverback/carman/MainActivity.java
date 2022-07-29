@@ -258,7 +258,7 @@ public class MainActivity extends BaseActivity implements
         // Nullify thread tasks
         if(locationTask != null) locationTask = null;
         if(gasTask != null) gasTask = null;
-        if(evTask != null) evTask = null;
+        //if(evTask != null) evTask = null;
         if(hydroTask != null) hydroTask = null;
 
         binding.mainTopFrame.viewpagerPrice.unregisterOnPageChangeCallback(pagerCallback);
@@ -269,6 +269,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onStop() {
         super.onStop();
+        if(evTask != null) evTask = null;
         //activityResultLauncher.unregister();
     }
 
@@ -475,7 +476,7 @@ public class MainActivity extends BaseActivity implements
         if(Math.abs(offset) == binding.appbar.getTotalScrollRange()) {
             binding.viewSwitcher.setVisibility(View.VISIBLE);
             ObjectAnimator anim = ObjectAnimator.ofFloat(binding.viewSwitcher, "alpha", 0, 1);
-            anim.setDuration(500);
+            anim.setDuration(250);
             anim.start();
         } else binding.viewSwitcher.setVisibility(View.GONE);
     }
@@ -500,7 +501,7 @@ public class MainActivity extends BaseActivity implements
     };
 
     public void locateStations(int currentBtnId){
-        log.i("multi button status: %s, %s", prevBtnId, currentBtnId);
+        // A multi-button is clicked.
         if(prevBtnId != -1) {
             progbtnList.get(prevBtnId).resetProgress();
             if(prevBtnId == currentBtnId) {
@@ -510,7 +511,6 @@ public class MainActivity extends BaseActivity implements
                 statusbar = 0;
                 prevBtnId = -1;
                 return;
-
             } else prevBtnId = currentBtnId;
 
        // Click a multi-button initially.
@@ -525,18 +525,15 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
             progbtnList.get(currentBtnId).setProgress();
 
-            locationObserver = new Observer<Location>() {
-                @Override
-                public void onChanged(Location location) {
-                    log.i("observe location: %s", currentBtnId);
-                    switch(currentBtnId) {
-                        case 0: locateGasStations(location); break;
-                        case 1: locateSvcStations(location); break;
-                        case 2: locateEvStations(location); break;
-                        case 3: locateHydroStations(location); break;
-                    }
-                    locationModel.getLocation().removeObserver(this);
+            locationObserver = location -> {
+                //if(mPrevLocation == null) mPrevLocation = location;
+                switch(currentBtnId) {
+                    case 0: locateGasStations(location); break;
+                    case 1: locateSvcStations(location); break;
+                    case 2: locateEvStations(location); break;
+                    case 3: locateHydroStations(location); break;
                 }
+                //locationModel.getLocation().removeObserver(this);
             };
 
             locationModel.getLocation().observe(this, locationObserver);
@@ -651,18 +648,21 @@ public class MainActivity extends BaseActivity implements
 
 
     private void locateEvStations(Location location) {
-        log.i("Locate EV Station: %s", location);
-        mPrevLocation = location;
-        evSimpleList.clear();
-        evFullList.clear();
-
-        //locationModel.getLocation().removeObserver(locationObserver);
+        //log.i("Locate EV Station: %s, %s", mPrevLocation.hashCode(), location.hashCode());
         if(binding.fab.getVisibility() == View.VISIBLE) binding.fab.setVisibility(View.GONE);
         evListAdapter = new StationEvAdapter(this);
-        //binding.recyclerStations.setAdapter(evListAdapter);
+        locationModel.getLocation().removeObserver(locationObserver);
+        //evSimpleList.clear();
+        //evFullList.clear();
 
+        if(binding.fab.getVisibility() == View.VISIBLE) binding.fab.setVisibility(View.GONE);
+        evListAdapter = new StationEvAdapter(this);
 
-        /*if(evTask == null)*/ evTask = ThreadManager2.startEVStationTask(this, stationModel, location);
+        if(evTask == null) {
+            evTask = ThreadManager2.startEVStationTask(this, stationModel, location);
+            mPrevLocation = location;
+        }
+
         stationModel.getEvStationList().observe(this, evList -> {
             log.i("ev station List: %s", evList.size());
             evFullList.addAll(evList);

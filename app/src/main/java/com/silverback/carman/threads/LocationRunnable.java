@@ -1,16 +1,22 @@
 package com.silverback.carman.threads;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.IntentSender;
+import android.content.pm.PackageManager;
 import android.location.Location;
+import android.os.Looper;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
 
 import com.google.android.gms.common.api.ResolvableApiException;
 import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsResponse;
 import com.google.android.gms.location.LocationSettingsStates;
@@ -23,9 +29,10 @@ import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.CarmanLocationHelper;
+import com.silverback.carman.utils.Constants;
 
-public class LocationRunnable implements
-        Runnable, OnFailureListener, OnSuccessListener<LocationSettingsResponse> {
+public class LocationRunnable implements Runnable,
+        OnFailureListener, OnSuccessListener<LocationSettingsResponse> {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(LocationRunnable.class);
@@ -33,14 +40,14 @@ public class LocationRunnable implements
     // Constants
     private static final int REQUEST_CHECK_LOCATION_SETTINGS = 1000;
     static final int LOCATION_TASK_COMPLETE = 1;
-    static final int LOCATION_TASK_FAIL= -1;
+    static final int LOCATION_TASK_FAIL = -1;
 
     // Objects and Fields
     private final Context context;
     private final LocationMethods task;
     private FusedLocationProviderClient mFusedLocationClient;
-    //private LocationCallback locationCallback;
-    //private Location mCurrentLocation;
+    private Location mLastLocation, mCurrentLocation;
+    private LocationCallback locationCallback;
 
     private int index;
 
@@ -55,9 +62,9 @@ public class LocationRunnable implements
 
     // Constructor
     public LocationRunnable(Context context, LocationMethods task) {
-        this.task = task;
         this.context = context;
-        index = 0;
+        this.task = task;
+        //index = 0;
     }
 
     @Override
@@ -67,6 +74,7 @@ public class LocationRunnable implements
 
         mFusedLocationClient = LocationServices.getFusedLocationProviderClient(context);
         LocationRequest locationRequest = CarmanLocationHelper.getLocationInstance().createLocationRequest();
+
         // LocationCallback should be initiated as long as LocationSettingsRequest has been
         // successfully accepted.
         CarmanLocationHelper.getLocationInstance().createLocationSetting(context, locationRequest)
@@ -78,15 +86,21 @@ public class LocationRunnable implements
         locationCallback = new LocationCallback() {
             @Override
             public void onLocationResult(@NonNull LocationResult locationResult) {
-                for(Location location : locationResult.getLocations())
-                    log.i("Locations updated: $s, %s", location, System.currentTimeMillis());
-                mCurrentLocation = locationResult.getLastLocation();
-                task.setCurrentLocation(mCurrentLocation);
-                task.handleLocationTask(LOCATION_TASK_COMPLETE);
-                mFusedLocationClient.removeLocationUpdates(locationCallback);
+                for (Location location : locationResult.getLocations()) {
+                    log.i("Locations updated: %s, %s", location, System.currentTimeMillis());
+                    task.setCurrentLocation(location);
+                    task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                }
+
+                //mCurrentLocation = locationResult.getLastLocation();
+                //task.setCurrentLocation(mCurrentLocation);
+                //task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                //mFusedLocationClient.removeLocationUpdates(locationCallback);
             }
         };
-      */
+        mFusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper());
+         */
+
 
     }
 
@@ -100,23 +114,32 @@ public class LocationRunnable implements
         } else if(locationStates != null && !locationStates.isNetworkLocationUsable()) {
             log.i("Network location is not working");
             task.notifyLocationException(context.getString(R.string.location_notify_network));
+
         } else {
             try {
+
+                mFusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
+                    log.i("last location");
+                    mLastLocation = location;
+                    task.setCurrentLocation(mLastLocation);
+                    //task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                });
+
                 final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
                 final CancellationToken token = new CancellationTokenSource().getToken();
-                // Test Code
                 mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
-                    //if (location != null && location.getLatitude() > 0 && location.getLongitude() > 0){
                     if(location != null) {
-                        //mCurrentLocation = location;
-                        index++;
-                        log.i("fused location: %s", index);
-                        task.setCurrentLocation(location);
-                        task.handleLocationTask(LOCATION_TASK_COMPLETE);
-
+                        //index++;
+                        log.i("current location");
+                        if(mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
+                            log.i("update location");
+                            task.setCurrentLocation(location);
+                            task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                        }
                     } else {
                         log.i("location null");
                         //mFusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper());
+                        task.notifyLocationException("Failed to fetch location");
                         task.handleLocationTask(LOCATION_TASK_FAIL);
                     }
                 });

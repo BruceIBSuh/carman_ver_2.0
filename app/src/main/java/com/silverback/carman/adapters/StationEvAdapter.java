@@ -167,7 +167,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
 
                 log.i("output: %s", info.getOutput());
                 if(!TextUtils.isEmpty(info.getOutput())) {
-                    String output = String.format("%s%2s%3s",
+                    String output = String.format("%s%2s%2s",
                             context.getString(R.string.main_chgr_label_output), info.getOutput(), "kw");
                     expandedHolder.getChgrOutput().setText(output);
                 } else expandedHolder.getChgrOutput().setVisibility(View.GONE);
@@ -181,9 +181,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
         if (payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
-        else {
-            log.i("partial binding: %s, %s", payloads, payloads.size());
-        }
+        else log.i("partial binding: %s, %s", payloads, payloads.size());
 
     }
 
@@ -224,7 +222,10 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
             case MAL_COMMUNICATION: return context.getString(R.string.main_chgr_state_disconntected);
             case CHARGER_CHECK: return context.getString(R.string.main_chgr_state_inspect);
             case CHARGER_CLOSED: return context.getString(R.string.main_chgr_state_shutdown);
-            //case CHARGER_READY:
+            case CHARGER_READY:
+                return String.format("%s%3s%s%3s%s", context.getString(R.string.main_chgr_label_update),
+                        info.getStatUpdDt().substring(8, 10), context.getString(R.string.unit_hour),
+                        info.getStatUpdDt().substring(10, 12), context.getString(R.string.unit_min));
             case CHARGER_OCCUPIED:
                 int chgrHour = Integer.parseInt(info.getNowTsdt().substring(8, 10));
                 int chgrMin = Integer.parseInt(info.getNowTsdt().substring(10, 12));

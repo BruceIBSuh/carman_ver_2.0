@@ -68,7 +68,7 @@
     <string name="main_chgr_label_last">충전종료:</string>
     <string name="main_chgr_label_reason">원인:</string>
     <string name="main_chgr_label_output">출력:</string>
-    <string name="main_chgr_label_update">갱신시간:</string>
+    <string name="main_chgr_label_update">업데이트:</string>
 
     <string name="main_chgr_state_free">충전대기</string>
     <string name="main_chgr_state_occupied">충전중</string>

@@ -32,7 +32,6 @@ public class Constants {
     //public static final int COMPANY_INFO = 5;
 
     public static final long OPINET_UPDATE_INTERVAL = 1000 * 60 * 60;//Interval for downloading gas prices from Opinet (3 hrs)
-    public static final float UPDATE_DISTANCE = 50; //Distance difference to update near stations
 
     // Geofences
     public static final String MIN_RADIUS = "500"; //Current station locating radius
@@ -41,10 +40,11 @@ public class Constants {
     public static final int GEOFENCE_LOITERING_TIME = 1000 * 30; //setLoiteringTime()for GEOFENCE_TRANSITION_DWELL
     public static final int GEOFENCE_RESPONSE_TIME = 1000 * 30;
 
-    // Location Settings
-    static final int INTERVAL = 1000 * 60; //Location update interval set by the app
-    static final int FASTEST_INTERVAL = 1000 * 30; //Fastest location update interval set by any app.
-    static final int MAX_WAIT = 1000 * 30; //Mas latency to receive location info.
+    // Location Request Settings
+    public static final int INTERVAL = 1000 * 60; //Location update interval set by the app
+    public static final int FASTEST_INTERVAL = 1000 * 30; //Fastest location update interval set by any app.
+    public static final int MAX_WAIT = 1000 * 60; //Max latency to receive location info.
+    public static final float UPDATE_DISTANCE = 100; //Distance difference to update near stations
 
     // ExpensePagerFragment max pages of ExpRecentPagerAdapter
     public static final int NUM_RECENT_PAGES = 5;
