@@ -254,13 +254,13 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onPause() {
+        log.i("onPause: %s", prevBtnId);
         super.onPause();
         // Nullify thread tasks
         if(locationTask != null) locationTask = null;
-        if(gasTask != null) gasTask = null;
+        //if(gasTask != null) gasTask = null;
         //if(evTask != null) evTask = null;
-        if(hydroTask != null) hydroTask = null;
-
+        //if(hydroTask != null) hydroTask = null;
         binding.mainTopFrame.viewpagerPrice.unregisterOnPageChangeCallback(pagerCallback);
     }
 
@@ -269,8 +269,10 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onStop() {
         super.onStop();
-        if(evTask != null) evTask = null;
-        //activityResultLauncher.unregister();
+        log.i("onStop: %s", prevBtnId);
+        if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
+        binding.viewFlipper.setDisplayedChild(0);
+
     }
 
     @Override
@@ -322,7 +324,6 @@ public class MainActivity extends BaseActivity implements
         }
 
          */
-
         Intent intent = new Intent(this, StationMapActivity.class);
         intent.putExtra("stationDetail", (Parcelable)gasStationList.get(pos));
         //intent.putExtra("gasStationId", gasStationList.get(pos).getStnId());
@@ -522,18 +523,24 @@ public class MainActivity extends BaseActivity implements
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = "permission required to use Fine Location";
         checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
-            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
             progbtnList.get(currentBtnId).setProgress();
+            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
             locationObserver = location -> {
-                //if(mPrevLocation == null) mPrevLocation = location;
+                if(mPrevLocation == null) mPrevLocation = location;
+                else if(mPrevLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
+                    progbtnList.get(currentBtnId).setProgress();
+                    gasTask = null;
+                    evTask = null;
+                    hydroTask = null;
+                }
+
                 switch(currentBtnId) {
                     case 0: locateGasStations(location); break;
                     case 1: locateSvcStations(location); break;
                     case 2: locateEvStations(location); break;
                     case 3: locateHydroStations(location); break;
                 }
-                //locationModel.getLocation().removeObserver(this);
             };
 
             locationModel.getLocation().observe(this, locationObserver);
@@ -544,31 +551,28 @@ public class MainActivity extends BaseActivity implements
                 //binding.stationRecyclerView.setVisibility(View.VISIBLE);
                 //binding.stationRecyclerView.showSpannableTextView(spannableString);
             });
-
-            /*
-            stationModel.getExceptionMessage().observe(this, exception -> {
-                log.i("Exception occurred while getting station list");
-                locationTask = null;
-                progbtnList.get(currentBtnId).stopProgress();
-                progbtnList.get(currentBtnId).resetProgress();
-            });
-            */
         });
+    }
 
+    private void handleProgressButton(int btnId) {
+        if(prevBtnId == -1) {
+
+        } else {
+
+        }
     }
 
     private void locateGasStations(Location location) {
-        log.i("Locate Gas: %s", location);
         locationModel.getLocation().removeObserver(locationObserver);
-        //if(mPrevLocation == null || (mPrevLocation.distanceTo(location) > Constants.UPDATE_DISTANCE)) {
-        mPrevLocation = location;
         gasListAdapter = new StationGasAdapter(this);
 
         defaultParams[0] = gasCode;
-        if(gasTask == null) gasTask = ThreadManager2.startGasStationTask(stationModel, location, defaultParams);
+        if(gasTask == null){// || mPrevLocation.distanceTo(location) > 100) {
+            gasTask = ThreadManager2.startGasStationTask(stationModel, location, defaultParams);
+            mPrevLocation = location;
+        }
 
         stationModel.getNearStationList().observe(this, stnList -> {
-            //log.i("gas station: %s", stnList);
             if (stnList != null && stnList.size() > 0) {
                 gasStationList = stnList;
                 gasListAdapter.setStationList(stnList);
@@ -580,10 +584,6 @@ public class MainActivity extends BaseActivity implements
                 statusbar = 0;
 
                 binding.recyclerStations.setAdapter(gasListAdapter);
-
-                //gasListAdapter.submitGasList(stnList);
-                //stationModel.getNearStationList().removeObserver(this);
-
             } else {
                 binding.viewFlipper.setDisplayedChild(2);
                 progbtnList.get(0).resetProgress();
@@ -600,74 +600,34 @@ public class MainActivity extends BaseActivity implements
         });
 
         stationModel.getGasExceptionMessage().observe(this, msg -> {
-            log.e("exception in Gas");
             String message = "Failed to fetch stations";
             binding.tvEmptyview.setText(message);
             binding.viewFlipper.setDisplayedChild(2);
-            //Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
             progbtnList.get(0).resetProgress();
-            //prevBtnId = -1;
-            gasTask = null;
         });
-
-        /*
-        gasObserver = new Observer<List<StationGasRunnable.Item>>() {
-            @Override
-            public void onChanged(List<StationGasRunnable.Item> stnList) {
-                if (stnList != null && stnList.size() > 0) {
-                    gasStationList = stnList;
-                    gasListAdapter.setStationList(stnList);
-
-                    binding.viewFlipper.setDisplayedChild(1);
-                    progbtnList.get(0).stopProgress();
-                    binding.appbar.setExpanded(true, true);
-                    binding.fab.setVisibility(View.VISIBLE);
-                    statusbar = 0;
-
-                    //gasListAdapter.submitGasList(stnList);
-                    stationModel.getNearStationList().removeObserver(this);
-
-                } else {
-                    binding.viewFlipper.setDisplayedChild(2);
-                    progbtnList.get(0).resetProgress();
-                }
-
-                isRadiusChanged = false;
-                isGasTypeChanged = false;
-
-                //binding.pbNearStns.setVisibility(View.GONE);
-                //binding.progbtnGas.setProgress(true);
-                //binding.recyclerContents.setVisibility(View.GONE);
-                //binding.recyclerStations.setVisibility(View.VISIBLE);
-
-            }
-        };
-        stationModel.getNearStationList().observe(this, gasObserver);
-         */
     }
 
 
     private void locateEvStations(Location location) {
-        //log.i("Locate EV Station: %s, %s", mPrevLocation.hashCode(), location.hashCode());
-        if(binding.fab.getVisibility() == View.VISIBLE) binding.fab.setVisibility(View.GONE);
-        evListAdapter = new StationEvAdapter(this);
         locationModel.getLocation().removeObserver(locationObserver);
-        //evSimpleList.clear();
-        //evFullList.clear();
-
         if(binding.fab.getVisibility() == View.VISIBLE) binding.fab.setVisibility(View.GONE);
-        evListAdapter = new StationEvAdapter(this);
 
-        if(evTask == null) {
+        evListAdapter = new StationEvAdapter(this);
+        if(evTask == null) {// || mPrevLocation.distanceTo(location) > 100) {
+            log.i("ev task get started");
             evTask = ThreadManager2.startEVStationTask(this, stationModel, location);
             mPrevLocation = location;
         }
 
         stationModel.getEvStationList().observe(this, evList -> {
-            log.i("ev station List: %s", evList.size());
-            evFullList.addAll(evList);
+            log.i("new ev lsit fetched:%s", evList.size());
+            evFullList.clear();
+            evSimpleList.clear();
 
+            evFullList.addAll(evList);
             List<StationEvRunnable.Item> tempList = new ArrayList<>(evList);
+            //stationModel.getEvStationList().removeObservers(this);
+
             if(evList.size() > 0) {
                 for(int m = 0; m < tempList.size(); m++) {
                     String name = tempList.get(m).getStdNm().replaceAll(regexEvName, "");
@@ -698,67 +658,23 @@ public class MainActivity extends BaseActivity implements
 
                 binding.recyclerStations.setAdapter(evListAdapter);
                 evListAdapter.submitEvList(evSimpleList);
-                progbtnList.get(2).stopProgress();
+                //progbtnList.get(2).stopProgress();
                 binding.viewFlipper.setDisplayedChild(1);
 
             } else {
+                log.i("no ev list fetched");
                 binding.viewFlipper.setDisplayedChild(2);
-                progbtnList.get(2).stopProgress();
+                //progbtnList.get(2).stopProgress();
             }
 
             binding.appbar.setExpanded(true, true);
             statusbar = 1;
             tempList.clear();
-            stationModel.getEvStationList().removeObservers(this);
+            progbtnList.get(2).stopProgress();
+
+            //stationModel.getEvStationList().removeObservers(this);
         });
 
-        /*
-        evObserver = new Observer<List<StationEvRunnable.Item>>() {
-            @Override
-            public void onChanged(List<StationEvRunnable.Item> evList) {
-                log.i("evList: %s", evList.size());
-                if(evList.size() > 0) {
-                    //stationModel.getEvStationList().removeObserver(this);
-                    evFullList.addAll(evList);
-                    for(int i = 0; i < evList.size(); i++) {
-                        String name = evList.get(i).getStdNm().replaceAll(regexEvName, "");
-                        int cntSame = 1;
-                        int cntOpen = 0;
-                        if(evList.get(i).getStat() == 2) cntOpen++;
-
-                        for(int j = evList.size() - 1; j > i; j-- ) {
-                            String name2 = evList.get(j).getStdNm().replaceAll(regexEvName, "");
-                            if(name.matches(name2)) {
-                                if(evList.get(j).getStat() == 2) cntOpen++;
-                                evList.remove(j);
-                                cntSame++;
-                            }
-                        }
-
-                        evList.get(i).setCntCharger(cntSame);
-                        evList.get(i).setCntOpen(cntOpen);
-                        evSimpleList.add(new MultiTypeEvItem(evList.get(i), VIEW_COLLAPSED));
-                    }
-
-
-                    binding.recyclerStations.setAdapter(evListAdapter);
-                    evListAdapter.submitEvList(evSimpleList);
-                    progbtnList.get(2).stopProgress();
-                    binding.viewFlipper.setDisplayedChild(1);
-
-                } else {
-                    binding.viewFlipper.setDisplayedChild(2);
-                    progbtnList.get(2).stopProgress();
-                    progbtnList.get(2).resetProgress();
-                }
-
-                //binding.fab.setVisibility(View.GONE);
-                binding.appbar.setExpanded(true, true);
-                statusbar = 1;
-            }
-        };
-        stationModel.getEvStationList().observe(this, evObserver);
-        */
         stationModel.getEvExceptionMessage().observe(this, err -> {
             log.e("exception in EV");
             binding.tvEmptyview.setText(err);
@@ -766,21 +682,20 @@ public class MainActivity extends BaseActivity implements
 
             //prevBtnId = -1;
             progbtnList.get(2).resetProgress();
-
-            evTask = null;
-            locationModel.getLocation().removeObserver(locationObserver);
         });
-
     }
 
     private void locateHydroStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
-        mPrevLocation = location;
         if(binding.fab.getVisibility() == View.VISIBLE) binding.fab.setVisibility(View.GONE);
 
-        if(hydroTask == null) hydroTask = ThreadManager2.startHydroStationTask(this, stationModel, location);
+        if(hydroTask == null) {// || mPrevLocation.distanceTo(location) > 100)
+            hydroTask = ThreadManager2.startHydroStationTask(this, stationModel, location);
+            mPrevLocation = location;
+        }
         stationModel.getHydroStationList().observe(this, hydroList -> {
             if(hydroList != null && hydroList.size() > 0) {
+                //mPrevLocation = location;
                 hydroAdapter = new StationHydroAdapter(hydroList);
                 binding.recyclerStations.setAdapter(hydroAdapter);
 
@@ -804,36 +719,7 @@ public class MainActivity extends BaseActivity implements
 
             //prevBtnId = -1;
             progbtnList.get(3).resetProgress();
-
-            hydroTask = null;
         });
-
-        /*
-        hydroObserver = new Observer<List<StationHydroRunnable.HydroStationObj>>() {
-            @Override
-            public void onChanged(List<StationHydroRunnable.HydroStationObj> hydroList) {
-                log.i("Hydro invokded by Observer");
-                if(hydroList != null && hydroList.size() > 0) {
-                    hydroAdapter = new StationHydroAdapter(hydroList);
-                    binding.recyclerStations.setAdapter(hydroAdapter);
-
-                    binding.viewFlipper.setDisplayedChild(1);
-                    //binding.recyclerStations.setVisibility(View.VISIBLE);
-                    //binding.recyclerContents.setVisibility(View.GONE);
-                    progbtnList.get(3).stopProgress();
-                    stationModel.getHydroStationList().removeObserver(this);
-                }
-                //binding.fab.setVisibility(View.GONE);
-                binding.appbar.setExpanded(true, true);
-                //binding.fab.setVisibility(View.VISIBLE);
-                //showCollapsedStatusBar(1);
-                statusbar = 0;
-            }
-        };
-        stationModel.getHydroStationList().observe(this, hydroObserver);
-
-         */
-
     }
 
     private void locateSvcStations(Location location) {
