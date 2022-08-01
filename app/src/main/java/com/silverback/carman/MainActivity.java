@@ -83,6 +83,7 @@ public class MainActivity extends BaseActivity implements
 
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
+    public static enum EnumFragment { DISTRICT, FAVORITE; }
 
     // Objects
     //private ActivityMainBinding binding;
@@ -501,24 +502,20 @@ public class MainActivity extends BaseActivity implements
         }
     };
 
-    public void locateStations(int currentBtnId){
-        // A multi-button is clicked.
-        if(prevBtnId != -1) {
-            progbtnList.get(prevBtnId).resetProgress();
-            if(prevBtnId == currentBtnId) {
-                binding.viewFlipper.setDisplayedChild(0);
-                binding.fab.setVisibility(View.GONE);
-                binding.appbar.setExpanded(true, true);
-                statusbar = 0;
-                prevBtnId = -1;
-                return;
-            } else prevBtnId = currentBtnId;
+    private void handleProgressButton(int currentBtnId) {
+        if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
 
-       // Click a multi-button initially.
-        } else {
-            if(binding.viewFlipper.getDisplayedChild() != 0) binding.viewFlipper.setDisplayedChild(0);
-            prevBtnId = currentBtnId;
-        }
+        if(prevBtnId == currentBtnId) {
+            binding.viewFlipper.setDisplayedChild(0);
+            if(binding.fab.getVisibility() == View.VISIBLE) binding.fab.setVisibility(View.GONE);
+            binding.appbar.setExpanded(true, true);
+            statusbar = 0;
+            prevBtnId = -1;
+        } else prevBtnId = currentBtnId;
+    }
+
+    public void locateStations(int currentBtnId){
+        handleProgressButton(currentBtnId);
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = "permission required to use Fine Location";
@@ -554,13 +551,7 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
-    private void handleProgressButton(int btnId) {
-        if(prevBtnId == -1) {
 
-        } else {
-
-        }
-    }
 
     private void locateGasStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);

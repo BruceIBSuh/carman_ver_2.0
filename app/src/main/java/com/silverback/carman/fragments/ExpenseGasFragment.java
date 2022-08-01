@@ -64,7 +64,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
 
     private static final int REQUEST_PERM_BACKGROUND_LOCATION = 1000;
     private FragmentGasManagerBinding binding;
-    private CarmanDatabase room;
+    private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
 
     private StationViewModel stnListModel;
@@ -124,7 +124,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
 
         // Instantiate objects
         firestore = FirebaseFirestore.getInstance();
-        room = CarmanDatabase.getDatabaseInstance(requireContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(requireContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         geofenceHelper = new FavoriteGeofenceHelper(requireContext());
         calendar = Calendar.getInstance(Locale.getDefault());
@@ -320,7 +320,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
     }
 
     private void setCurrentStation() {
-        if(isGeofenceIntent) return;
+        //if(isGeofenceIntent) return;
         stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), info -> {
             if(info != null) {
                 stnName = info.getStnName();
@@ -328,6 +328,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
                 binding.tvStationName.setText(stnName);
                 binding.etGasUnitPrice.setText(String.valueOf(info.getGasPrice()));
                 binding.etGasUnitPrice.setCursorVisible(false);
+
                 // Query Favorite with the fetched station name or station id to tell whether the station
                 // has registered with Favorite.
                 checkGasFavorite(stnName, stnId);
@@ -342,7 +343,8 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
     // Query FavoriteProviderEntity with the fetched station name or station id to tell whether the
     // fetched current station has registered with the entity.
     private void checkGasFavorite(String name, String id) {
-        room.favoriteModel().findFavoriteGasName(name, id, Constants.GAS).observe(getViewLifecycleOwner(), stnName -> {
+        mRoom.favoriteModel().findFavGasStation(name, id, Constants.GAS).observe(getViewLifecycleOwner(), stnName -> {
+            log.i("fav stn name: %s", stnName);
             if (TextUtils.isEmpty(stnName)) {
                 isFavoriteGas = false;
                 binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
@@ -372,7 +374,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         // Add a station both to the local db and Firestore as far as the number of favorite stations
         // is less than Constants.MAX_FAVORITE, currently set to 10.
         } else {
-            final int placeholder = room.favoriteModel().countFavoriteNumber(Constants.GAS);
+            final int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
             if(placeholder == Constants.MAX_FAVORITE) {
                 Snackbar.make(binding.getRoot(), R.string.exp_snackbar_favorite_limit, Snackbar.LENGTH_SHORT).show();
             } else {
@@ -426,7 +428,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         baseEntity.totalExpense = gasEntity.gasPayment + gasEntity.washPayment + gasEntity.extraPayment;
 
         // Insert the data to the db.
-        long rowId = room.gasManagerModel().insertBoth(baseEntity, gasEntity);
+        long rowId = mRoom.gasManagerModel().insertBoth(baseEntity, gasEntity);
         if(rowId > 0) {
             mSettings.edit().putString(PREF_ODOMETER, binding.tvGasMileage.getText().toString()).apply();
             uploadGasDataToFirestore(userId, baseEntity.totalExpense);

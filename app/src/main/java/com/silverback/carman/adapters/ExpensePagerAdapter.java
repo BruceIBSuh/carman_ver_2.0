@@ -50,7 +50,9 @@ public class ExpensePagerAdapter extends FragmentStateAdapter {
         return fragments[position];
     }
 
+    /*
     public WeakReference<Fragment> weakFragmentReference(int position) {
         return new WeakReference<>(fragments[position]);
     }
+     */
 }

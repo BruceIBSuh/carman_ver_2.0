@@ -10,6 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.silverback.carman.MainActivity;
+import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.MainPagerDistrictPriceBinding;
 import com.silverback.carman.databinding.MainPagerStationPriceBinding;
@@ -72,16 +74,14 @@ public class MainPricePagerFragment extends Fragment {
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedStateInstance) {
-        switch(page) {
-            case DISTRICT_PRICE:
-                log.i("DISTRICT_PRICE");
+        MainActivity.EnumFragment fragment = MainActivity.EnumFragment.values()[page];
+        switch(fragment) {
+            case DISTRICT:
                 distBinding = MainPagerDistrictPriceBinding.inflate(inflater);
                 distBinding.sidoPriceView.addPriceView(fuelCode);
                 distBinding.sigunPriceView.addPriceView(fuelCode);
                 return distBinding.getRoot();
-
-            case STATION_PRICE:
-                log.i("STATION_PRICE");
+            case FAVORITE:
                 stnBinding = MainPagerStationPriceBinding.inflate(inflater);
                 room.favoriteModel().getFirstFav(Constants.GAS).observe(getViewLifecycleOwner(), data -> {
                     if(data == null || TextUtils.isEmpty(data.providerId)) {

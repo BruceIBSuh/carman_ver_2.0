@@ -44,7 +44,7 @@ public class FavoriteGeofenceHelper {
     // Objects
     private final Context context;
     private final FirebaseFirestore firestore;
-    private final CarmanDatabase mDB;
+    private final CarmanDatabase mRoom;
     private final FavoriteProviderEntity favoriteModel;
     private final GeofencingClient mGeofencingClient;
 
@@ -64,7 +64,7 @@ public class FavoriteGeofenceHelper {
     // Constructor
     public FavoriteGeofenceHelper(Context context) {
         this.context = context;
-        mDB = CarmanDatabase.getDatabaseInstance(context.getApplicationContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(context.getApplicationContext());
         firestore = FirebaseFirestore.getInstance();
         mGeofencingClient = LocationServices.getGeofencingClient(context);
         favoriteModel = new FavoriteProviderEntity();
@@ -112,12 +112,12 @@ public class FavoriteGeofenceHelper {
      * @param placeHolder the last placeholder retrieved from FavoriteProviderEntity.
      * @param category Service provier b/w Constants.GAS and Constants.SVC.
      */
-    @SuppressWarnings("ConstantConditions")
+    //@SuppressWarnings("ConstantConditions")
     public void addFavoriteGeofence(StationFavRunnable.Info data, int placeHolder, int category) {
         final String providerId = data.getStationid();
-        String providerName;
-        String providerCode;
-        String address;
+        //String providerName;
+        //String providerCode;
+        //String address;
 
         switch(category) {
             case Constants.GAS:
@@ -126,12 +126,10 @@ public class FavoriteGeofenceHelper {
                 // a local map is used, KATEC coords should be applied.
                 GeoPoint katecPoint = new GeoPoint(data.x, data.y);
                 geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
-                providerName = data.getStationName();
-                providerCode = data.getCompanyCode();
-                address = TextUtils.isEmpty(data.getAddrsNew())? data.getAddrsOld():data.getAddrsNew();
+                //providerName = data.getStationName();
+                //providerCode = data.getCompanyCode();
+                //address = TextUtils.isEmpty(data.getAddrsNew())? data.getAddrsOld():data.getAddrsNew();
                 evalReference = firestore.collection("gas_eval").document(providerId);
-
-                log.i("Geofence: %s, %s, %s, %s, %s, %s", providerId,  providerName, providerCode, address, geoPoint.getX(), geoPoint.getY());
                 break;
 
             case Constants.SVC:
@@ -154,8 +152,7 @@ public class FavoriteGeofenceHelper {
                  */
                 break;
 
-            default:
-                throw new IllegalStateException("Unexpected value: " + category);
+            default: throw new IllegalStateException("Unexpected value: " + category);
         }
 
         // Instantiate Genfence.Builder which requires List<Geofence> to add to Geofence.
@@ -189,7 +186,8 @@ public class FavoriteGeofenceHelper {
                     .addOnSuccessListener(aVoid -> {
                         // Insert the provider into FavoriteProviderEntity, which is notified to
                         // GeneralFragment by increasing the favorite provider number.
-                        mDB.favoriteModel().insertFavoriteProvider(favoriteModel);
+                        log.i("add favorite to Room");
+                        mRoom.favoriteModel().insertFavoriteProvider(favoriteModel);
                         // Update the favorite_num field of the evaluation collection
                         evalReference.get().addOnCompleteListener(task -> {
                             if(task.isSuccessful()) {
@@ -232,12 +230,12 @@ public class FavoriteGeofenceHelper {
         }
 
         mGeofencingClient.removeGeofences(geofenceId).addOnSuccessListener(aVoid -> {
-            FavoriteProviderEntity provider = mDB.favoriteModel().findFavoriteProvider(name, id);
+            FavoriteProviderEntity provider = mRoom.favoriteModel().findFavoriteProvider(name, id);
             if(provider != null) {
                 // Delete the provider from FavoriteProviderEntity, which is notified to
                 // GeneralFragment by decreasing the favorite provider number.
                 int placeholder = provider.placeHolder;
-                mDB.favoriteModel().deleteProvider(provider);
+                mRoom.favoriteModel().deleteProvider(provider);
                 evalReference.get().addOnCompleteListener(task -> {
                     if(task.isSuccessful()) {
                         DocumentSnapshot doc = task.getResult();

@@ -48,7 +48,7 @@ public class SettingFavorGasFragment extends Fragment implements
 
     // Objects
     private FragmentSettingFavoriteBinding binding;
-    private CarmanDatabase mDB;
+    private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
     private SettingFavAdapter mAdapter;
     private SparseArray<DocumentSnapshot> sparseSnapshotArray;
@@ -66,7 +66,7 @@ public class SettingFavorGasFragment extends Fragment implements
         setHasOptionsMenu(true);
 
         firestore = FirebaseFirestore.getInstance();
-        mDB = CarmanDatabase.getDatabaseInstance(getContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         sparseSnapshotArray = new SparseArray<>();
     }
 
@@ -78,7 +78,7 @@ public class SettingFavorGasFragment extends Fragment implements
         binding.recyclerFavorite.setLayoutManager(layoutManager);
 
         // Query the favorite gas stations from FavoriteProviderEntity
-        mDB.favoriteModel().queryFavoriteProviders(Constants.GAS).observe(getViewLifecycleOwner(), favList -> {
+        mRoom.favoriteModel().queryFavoriteProviders(Constants.GAS).observe(getViewLifecycleOwner(), favList -> {
             this.favList = favList;
             mAdapter = new SettingFavAdapter(favList, sparseSnapshotArray, this);
 
@@ -132,7 +132,7 @@ public class SettingFavorGasFragment extends Fragment implements
                 entity.placeHolder = position;
                 position++;
             }
-            mDB.favoriteModel().updatePlaceHolder(favList);
+            mRoom.favoriteModel().updatePlaceHolder(favList);
         }
 
         return true;
@@ -150,7 +150,7 @@ public class SettingFavorGasFragment extends Fragment implements
 
     @Override
     public void deleteFavorite(int category, int position) {
-        mDB.favoriteModel().deleteProvider(favList.get(position));
+        mRoom.favoriteModel().deleteProvider(favList.get(position));
         favList.remove(position);
         mAdapter.notifyItemRemoved(position);
     }

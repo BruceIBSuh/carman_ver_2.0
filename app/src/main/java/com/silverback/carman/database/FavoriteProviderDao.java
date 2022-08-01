@@ -41,7 +41,7 @@ public interface FavoriteProviderDao {
 
     @Query("SELECT OS_NM FROM FavoriteProviderEntity " +
             "WHERE OS_NM = :stnName AND UNI_ID = :stnId AND category = :category")
-    LiveData<String> findFavoriteGasName(String stnName, String stnId, int category);
+    LiveData<String> findFavGasStation(String stnName, String stnId, int category);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertFavoriteProvider(FavoriteProviderEntity favorite);

@@ -6,6 +6,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.adapter.FragmentViewHolder;
 
+import com.silverback.carman.MainActivity;
 import com.silverback.carman.fragments.MainPricePagerFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -28,7 +29,7 @@ import java.util.List;
 public class MainPricePagerAdapter extends FragmentStateAdapter {
     // Constants
     private static final LoggingHelper log = LoggingHelperFactory.create(MainPricePagerAdapter.class);
-    private static final int NUM_PAGES = 2;
+
 
     // Objects
     private MainPricePagerFragment districtFragment;
@@ -46,16 +47,11 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        switch(position) {
-            case 0:
-                log.i("first district fragment:%s", getItemId(position));
-                return districtFragment = MainPricePagerFragment.getInstance(fuelCode, 0);
-            case 1:
-                log.i("second fav station fragment:%s", getItemId(position));
-                return favStationFragment = MainPricePagerFragment.getInstance(fuelCode, 1);
-            default:
-                log.i("default");
-                return MainPricePagerFragment.getInstance(fuelCode, position);
+        MainActivity.EnumFragment enumFragment = MainActivity.EnumFragment.values()[position];
+        switch(enumFragment) {
+            case DISTRICT: return districtFragment = MainPricePagerFragment.getInstance(fuelCode, 0);
+            case FAVORITE: return favStationFragment = MainPricePagerFragment.getInstance(fuelCode, 1);
+            default: return MainPricePagerFragment.getInstance(fuelCode, position);
         }
 
     }
@@ -65,7 +61,6 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
-            log.i("partial binding when the gastype changed:%s", payloads.get(0));
             if(position == 0) districtFragment.reload(0, (String)payloads.get(0));
             else if(position == 1) favStationFragment.reload(1, (String)payloads.get(0));
         }
@@ -74,11 +69,6 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
 
     @Override
     public int getItemCount() {
-        return NUM_PAGES;
+        return MainActivity.EnumFragment.values().length;
     }
-
-
-
-
-
 }

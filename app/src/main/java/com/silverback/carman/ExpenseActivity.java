@@ -528,22 +528,25 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
     //Invoked when the favorite image button clicks, which is defined in android:onClick in the xml
     public void checkBackgroundLocationPermission(View view) {
-        WeakReference<Fragment> weakFragment = pagerAdapter.weakFragmentReference(currentPage);
+        //WeakReference<Fragment> weakFragment = pagerAdapter.weakFragmentReference(currentPage);
+        Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             String permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
             String rationale = getString(R.string.perm_background_location);
+
             checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
-                if(weakFragment.get() instanceof ExpenseGasFragment) {
-                    ((ExpenseGasFragment)weakFragment.get()).addGasFavorite();
-                } else if(weakFragment.get() instanceof ExpenseServiceFragment) {
-                    ((ExpenseServiceFragment)weakFragment.get()).addServiceFavorite();
+                if(fragment instanceof ExpenseGasFragment) {
+                    ((ExpenseGasFragment)fragment).addGasFavorite();
+                } else if(fragment instanceof ExpenseServiceFragment) {
+                    ((ExpenseServiceFragment)fragment).addServiceFavorite();
                 }
             });
+
         } else {
-            if(weakFragment.get() instanceof ExpenseGasFragment) {
-                ((ExpenseGasFragment)weakFragment.get()).addGasFavorite();
-            } else if(weakFragment.get() instanceof ExpenseServiceFragment) {
-                ((ExpenseServiceFragment)weakFragment.get()).addServiceFavorite();
+            if(fragment instanceof ExpenseGasFragment) {
+                ((ExpenseGasFragment)fragment).addGasFavorite();
+            } else if(fragment instanceof ExpenseServiceFragment) {
+                ((ExpenseServiceFragment)fragment).addServiceFavorite();
             }
         }
     }
