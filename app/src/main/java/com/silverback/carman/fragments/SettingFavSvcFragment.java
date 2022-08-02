@@ -17,7 +17,7 @@ import android.view.ViewGroup;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
-import com.silverback.carman.adapters.SettingFavAdapter;
+import com.silverback.carman.adapters.SettingFavoriteAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
@@ -31,7 +31,7 @@ import java.util.List;
  * A simple {@link Fragment} subclass.
  */
 public class SettingFavSvcFragment extends Fragment implements
-        SettingFavAdapter.OnFavoriteAdapterListener{
+        SettingFavoriteAdapter.OnFavoriteAdapterListener{
 
     // Constants
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavSvcFragment.class);
@@ -41,7 +41,7 @@ public class SettingFavSvcFragment extends Fragment implements
     private FirebaseFirestore firestore;
     private List<FavProviderEntity> favoriteEntityList;
     private SparseArray<DocumentSnapshot> snapshotArray;
-    private SettingFavAdapter mAdapter;
+    private SettingFavoriteAdapter mAdapter;
 
 
     public SettingFavSvcFragment() {
@@ -74,7 +74,7 @@ public class SettingFavSvcFragment extends Fragment implements
 
             favoriteEntityList = favoriteList;
             // Make the item drag by invoking ItemTouchHelperCallback
-            mAdapter = new SettingFavAdapter(favoriteList, snapshotArray, this);
+            mAdapter = new SettingFavoriteAdapter(favoriteList, snapshotArray, this);
             ItemTouchHelperCallback callback = new ItemTouchHelperCallback(getContext(), mAdapter);
             ItemTouchHelper itemTouchHelper = new ItemTouchHelper(callback);
             itemTouchHelper.attachToRecyclerView(recyclerView);

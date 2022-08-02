@@ -45,29 +45,29 @@ public class StationFavRunnable implements Runnable {
     private static final LoggingHelper log = LoggingHelperFactory.create(StationFavRunnable.class);
 
     // Objects
-    private final Context mContext;
-    private final StationPriceMethods mCallback;
+    //private final Context mContext;
+    private final StationFavoriteMethods mCallback;
     private String stnId;
 
 
     // Interface
-    interface StationPriceMethods {
+    interface StationFavoriteMethods {
         String getStationId();
-        boolean getIsFirst();//if true, the station will be viewed in MainActivity w/ the price.
-        void setStnPriceThread(Thread thread);
-        void setFavStationInfo(Info info);
+        //boolean getIsFirst();//if true, the station will be viewed in MainActivity w/ the price.
+        void setFavoriteThread(Thread thread);
+        void setFavoriteInfo(Info info);
     }
 
     // Constructor
-    StationFavRunnable(Context context, StationPriceMethods callback) {
-        mContext = context;
+    StationFavRunnable(StationFavoriteMethods callback) {
+        //mContext = context;
         mCallback = callback;
     }
 
     @Override
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
-        mCallback.setStnPriceThread(Thread.currentThread());
+        mCallback.setFavoriteThread(Thread.currentThread());
         stnId = mCallback.getStationId();
 
         try {
@@ -76,34 +76,33 @@ public class StationFavRunnable implements Runnable {
             // viewpager in the main activity. Otherwise, just fetch the price info and show
             // it in the gas manager fragment in the expense activity.
             //if(mCallback.getIsFirst()) {
-                Call<FavStationModel> call = RetrofitClient.getIntance()
-                        .getRetrofitApi()
-                        .getStationInfoModel("F186170711", stnId, "json");
+            Call<FavStationModel> call = RetrofitClient.getIntance()
+                    .getRetrofitApi()
+                    .getStationInfoModel("F186170711", stnId, "json");
 
-                call.enqueue(new Callback<FavStationModel>() {
-                    @Override
-                    public void onResponse(@NonNull Call<FavStationModel> call,
-                                           @NonNull Response<FavStationModel> response) {
+            call.enqueue(new Callback<FavStationModel>() {
+                @Override
+                public void onResponse(@NonNull Call<FavStationModel> call,
+                                       @NonNull Response<FavStationModel> response) {
 
-                        FavStationModel model = response.body();
-                        assert model != null;
-                        Info info = model.result.info.get(0);
-                        log.i("company: %s, %s", info.getCompanyCode(), info.getCompanyCode2());
-                        // Save the data in the room to compare the prices.
-                        if(mCallback.getIsFirst()) {
-                            //CarmanDatabase room = CarmanDatabase.getDatabaseInstance(mContext);
-                            //room.favoriteModel().insertProvider(saveFirstFavInfo(info));
-                        }
+                    FavStationModel model = response.body();
+                    assert model != null;
+                    Info info = model.result.info.get(0);
+                    // Save the data in the room to compare the prices.
+                    //if(mCallback.getIsFirst()) {
+                        //CarmanDatabase room = CarmanDatabase.getDatabaseInstance(mContext);
+                        //room.favoriteModel().insertProvider(saveFirstFavInfo(info));
+                    //}
 
-                        mCallback.setFavStationInfo(info);
-                    }
+                    //mCallback.setFavStationInfo(info);
+                }
 
-                    @Override
-                    public void onFailure(@NonNull Call<FavStationModel> call,
-                                          @NonNull Throwable t) {
-                        // Exception handling required.
-                    }
-                });
+                @Override
+                public void onFailure(@NonNull Call<FavStationModel> call,
+                                      @NonNull Throwable t) {
+                    // Exception handling required.
+                }
+            });
 
             //} else {
                 // Other favorite stations
@@ -172,9 +171,6 @@ public class StationFavRunnable implements Runnable {
         @SerializedName("POLL_DIV_CD")
         private String companyCode;
 
-        @SerializedName("GPOLL_DIV_CD")
-        private String companyCode2;
-
         @SerializedName("VAN_ADR")
         @Expose
         private String addrsOld;
@@ -212,7 +208,6 @@ public class StationFavRunnable implements Runnable {
         public String getStationid() { return stationid; }
         public String getStationName() { return stationName; }
         public String getCompanyCode() { return companyCode;}
-        public String getCompanyCode2() { return companyCode2; }
         public String getAddrsOld() { return addrsOld; }
         public String getAddrsNew() { return addrsNew; }
         public List<OilPrice> getOliPriceList() { return oilPriceList; }
@@ -257,7 +252,7 @@ public class StationFavRunnable implements Runnable {
         return entity;
     }
 
-
+    /*
     private void calculatePriceDiff(Object obj) {
         final File file = new File(mContext.getFilesDir(), Constants.FILE_FAVORITE_PRICE);
         if(!file.exists()) {
@@ -300,5 +295,7 @@ public class StationFavRunnable implements Runnable {
             }
         }
     }
+
+     */
 
 }

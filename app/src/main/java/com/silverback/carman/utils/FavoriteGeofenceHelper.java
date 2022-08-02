@@ -22,6 +22,7 @@ import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavRunnable;
+import com.silverback.carman.threads.StationGasRunnable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,10 +36,10 @@ import java.util.Map;
  * Geofence.Builder:
  * GeofencingRequest.Builder:
  */
-public class FavGeofenceHelper {
+public class FavoriteGeofenceHelper {
 
     // Constants
-    private static final LoggingHelper log = LoggingHelperFactory.create(FavGeofenceHelper.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(FavoriteGeofenceHelper.class);
 
     // Objects
     private final Context context;
@@ -61,7 +62,7 @@ public class FavGeofenceHelper {
     }
 
     // Constructor
-    public FavGeofenceHelper(Context context) {
+    public FavoriteGeofenceHelper(Context context) {
         this.context = context;
         mRoom = CarmanDatabase.getDatabaseInstance(context.getApplicationContext());
         firestore = FirebaseFirestore.getInstance();
@@ -112,8 +113,9 @@ public class FavGeofenceHelper {
      * @param category Service provier b/w Constants.GAS and Constants.SVC.
      */
     //@SuppressWarnings("ConstantConditions")
-    public void addFavoriteGeofence(StationFavRunnable.Info info, int placeHolder, int category) {
-        final String providerId = info.getStationid();
+    public void addFavoriteGeofence(StationGasRunnable.Item info, int placeHolder, int category) {
+        final String providerId = info.getStnId();
+        log.i("station id: %s", providerId);
         //String providerName;
         //String providerCode;
         //String address;
@@ -123,7 +125,7 @@ public class FavGeofenceHelper {
                 // Get the location data saved as KATEC which is provided by Opinet and convert it
                 // to GeoPoint b/c Google map is used to display the station. At a later time when
                 // a local map is used, KATEC coords should be applied.
-                GeoPoint katecPoint = new GeoPoint(info.x, info.y);
+                GeoPoint katecPoint = new GeoPoint(info.getX(), info.getY());
                 geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
                 //providerName = data.getStationName();
                 //providerCode = data.getCompanyCode();
@@ -167,15 +169,14 @@ public class FavGeofenceHelper {
         );
 
         // Set the fields of FavProviderEntity with the snapshot data.
-        log.i("company code: %s", info.getCompanyCode());
-        favoriteModel.stationName = info.getStationName();
+        favoriteModel.stationName = info.getStnName();
         favoriteModel.category = category;
         favoriteModel.stationId = providerId;
-        favoriteModel.company = info.getCompanyCode();
+        favoriteModel.company = info.getStnCompany();
         favoriteModel.addrsNew = info.getAddrsNew();
         favoriteModel.placeHolder = placeHolder;
-        favoriteModel.longitude = info.x;
-        favoriteModel.latitude = info.y;
+        favoriteModel.longitude = info.getX();
+        favoriteModel.latitude = info.getY();
 
 
         // Add geofences using addGoefences() which has GeofencingRequest and PendingIntent as parasms.
@@ -186,7 +187,6 @@ public class FavGeofenceHelper {
                     .addOnSuccessListener(aVoid -> {
                         // Insert the provider into FavProviderEntity, which is notified to
                         // GeneralFragment by increasing the favorite provider number.
-                        log.i("add favorite to Room");
                         mRoom.favoriteModel().insertProvider(favoriteModel);
                         // Update the favorite_num field of the evaluation collection
                         evalReference.get().addOnCompleteListener(task -> {

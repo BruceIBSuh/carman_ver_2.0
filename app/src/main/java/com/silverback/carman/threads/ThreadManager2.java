@@ -142,6 +142,8 @@ public class ThreadManager2 {
             // Continuously, FireStoreSetRunnable downloads the additional data of the station(s)
             // from the Opinet and update other fields including the carwash field in Firestore.
             case DOWNLOAD_CURRENT_STATION:
+                InnerClazz.sInstance.threadPoolExecutor.execute(
+                        ((StationGasTask)task).getFavoriteRunnable());
                 break;
             case DOWNLOAD_NEAR_STATIONS:
                 List<StationGasRunnable.Item> stationList = ((StationGasTask)task).getStationList();

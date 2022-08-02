@@ -36,7 +36,7 @@ import com.silverback.carman.databinding.FragmentServiceManagerBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FavGeofenceHelper;
+import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.utils.RecyclerDividerUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
@@ -74,8 +74,8 @@ public class ExpenseServiceFragment extends Fragment implements
     //private StationViewModel stationModel;
     //private ServiceCenterTask serviceCenterTask;
     //private Location location;
-    private FavGeofenceHelper geofenceHelper;
-    private FavGeofenceHelper.OnGeofenceListener geofenceListener;
+    private FavoriteGeofenceHelper geofenceHelper;
+    private FavoriteGeofenceHelper.OnGeofenceListener geofenceListener;
     private ExpServiceItemAdapter mAdapter;
     private DecimalFormat df;
     private SimpleDateFormat sdf;
@@ -121,7 +121,7 @@ public class ExpenseServiceFragment extends Fragment implements
         calendar = Calendar.getInstance(Locale.getDefault());
         sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         df = BaseActivity.getDecimalFormatInstance();
-        if(geofenceHelper == null) geofenceHelper = new FavGeofenceHelper(requireContext());
+        if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
 
         // Get the service periond unit from SharedPreferences and pass it to the adapter as int type.
         String period = mSettings.getString(Constants.SERVICE_PERIOD, getString(R.string.pref_svc_period_mileage));
@@ -225,8 +225,8 @@ public class ExpenseServiceFragment extends Fragment implements
 
     // Attach the listener which implements the following callback methods when a location is added
     // to or removed from the favorite provider as well as geofence list.
-    private FavGeofenceHelper.OnGeofenceListener getGeofenceListener() {
-        return new FavGeofenceHelper.OnGeofenceListener() {
+    private FavoriteGeofenceHelper.OnGeofenceListener getGeofenceListener() {
+        return new FavoriteGeofenceHelper.OnGeofenceListener() {
             @Override
             public void notifyAddGeofenceCompleted(int placeholder) {
                 isSvcFavorite = true;
@@ -415,7 +415,7 @@ public class ExpenseServiceFragment extends Fragment implements
                     Snackbar.make(binding.getRoot(), getString(R.string.exp_snackbar_favorite_limit), Snackbar.LENGTH_SHORT).show();
 
                 } else {
-                    // Query the data of a station from Firestore and pass the data to FavGeofenceHelper
+                    // Query the data of a station from Firestore and pass the data to FavoriteGeofenceHelper
                     // for adding the favoirte list to the local db and Firestore as well.
                     /*
                     firestore.collection("svc_station").document(svcId).get().addOnCompleteListener(task -> {

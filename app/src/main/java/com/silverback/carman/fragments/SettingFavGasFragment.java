@@ -16,7 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.silverback.carman.adapters.SettingFavAdapter;
+import com.silverback.carman.adapters.SettingFavoriteAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.SettingFragmentFavoriteBinding;
@@ -30,18 +30,18 @@ import java.util.List;
 
 /**
  * This fragment is to show favorite gas statoins which are retrieved from CarmanDatabase and passed
- * to SettingFavAdapter extending RecyclerView.Adapter.
+ * to SettingFavoriteAdapter extending RecyclerView.Adapter.
  *
  * Drag and drop action is set to the RecyclerView using ItemTouchHelperCallback, the util class
  * extending ItemTouchHelper.Callback, which defines the interface of RecyclerItemMoveListener when
  * an item is moving up and down or deleted by dragging and drop.
  *
- * The callbacks of the interface are overrided in SettingFavAdapter, invoking onDragItem() and
+ * The callbacks of the interface are overrided in SettingFavoriteAdapter, invoking onDragItem() and
  * onDeleteItem(), notify the adapter of which item moves up and down or is deleted. The adapter, in
  * turn, notifies this fragment of initiating StationFavTask to get the price data or
  */
 public class SettingFavGasFragment extends Fragment implements
-        SettingFavAdapter.OnFavoriteAdapterListener {
+        SettingFavoriteAdapter.OnFavoriteAdapterListener {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavGasFragment.class);
@@ -50,7 +50,7 @@ public class SettingFavGasFragment extends Fragment implements
     private SettingFragmentFavoriteBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
-    private SettingFavAdapter mAdapter;
+    private SettingFavoriteAdapter mAdapter;
     private SparseArray<DocumentSnapshot> sparseSnapshotArray;
     private StationFavTask favStationTaskk;
     private List<FavProviderEntity> favList;
@@ -81,7 +81,7 @@ public class SettingFavGasFragment extends Fragment implements
         mRoom.favoriteModel().queryFavProviders(Constants.GAS).observe(getViewLifecycleOwner(), favList -> {
             log.i("fav list: %s", favList.size());
             this.favList = favList;
-            mAdapter = new SettingFavAdapter(favList, sparseSnapshotArray, this);
+            mAdapter = new SettingFavoriteAdapter(favList, sparseSnapshotArray, this);
 
             ItemTouchHelperCallback callback = new ItemTouchHelperCallback(getContext(), mAdapter);
             ItemTouchHelper itemTouchHelper = new ItemTouchHelper(callback);

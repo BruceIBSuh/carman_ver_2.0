@@ -6,7 +6,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.StationViewModel;
 
-public class StationFavTask extends ThreadTask implements StationFavRunnable.StationPriceMethods {
+public class StationFavTask extends ThreadTask implements StationFavRunnable.StationFavoriteMethods {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationFavTask.class);
 
@@ -18,7 +18,7 @@ public class StationFavTask extends ThreadTask implements StationFavRunnable.Sta
 
     StationFavTask(Context context) {
         super();
-        mFavStationRunnable = new StationFavRunnable(context, this);
+        mFavStationRunnable = new StationFavRunnable(this);
     }
 
     void initTask(StationViewModel model, String stnId, boolean isFirst) {
@@ -37,13 +37,13 @@ public class StationFavTask extends ThreadTask implements StationFavRunnable.Sta
     }
 
     @Override
-    public boolean getIsFirst() {
-        return isFirst;
+    public void setFavoriteThread(Thread thread) {
+        setCurrentThread(thread);
     }
 
     @Override
-    public void setStnPriceThread(Thread thread) {
-        setCurrentThread(thread);
+    public void setFavoriteInfo(StationFavRunnable.Info info) {
+        viewModel.getFavStationInfo().postValue(info);
     }
 
     // OpinetViewModel LiveData having price data of a favroite gas station in the favorite list
@@ -55,12 +55,6 @@ public class StationFavTask extends ThreadTask implements StationFavRunnable.Sta
         //weakModelReference.get().getFavoritePriceData().postValue(data);
     }
      */
-
-    @Override
-    public void setFavStationInfo(StationFavRunnable.Info info) {
-        viewModel.getFavStationInfo().postValue(info);
-    }
-
     public void recycle() {
 
     }

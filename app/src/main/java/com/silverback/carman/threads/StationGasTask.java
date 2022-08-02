@@ -11,7 +11,8 @@ import java.util.List;
 
 public class StationGasTask extends ThreadTask implements
         StationGasRunnable.StationListMethod,
-        StationInfoRunnable.StationInfoMethods {
+        StationInfoRunnable.StationInfoMethods,
+        StationFavRunnable.StationFavoriteMethods {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(StationGasTask.class);
@@ -30,6 +31,7 @@ public class StationGasTask extends ThreadTask implements
     private final SparseArray<StationInfoRunnable.Info> mStationInfoArray;
     private Location mLocation;
     private String[] defaultParams;
+    private String stationId;
     private int count;
 
     // Constructor
@@ -51,6 +53,7 @@ public class StationGasTask extends ThreadTask implements
         StationGasRunnable.Item item = mStationList.get(index);
         return new StationInfoRunnable(index, item, this);
     }
+    Runnable getFavoriteRunnable() { return new StationFavRunnable(this); }
 
 
     // MUST BE careful to recycle variables. Otherwise, the app may break down.
@@ -78,6 +81,11 @@ public class StationGasTask extends ThreadTask implements
     }
 
     @Override
+    public void setFavoriteThread(Thread thread) {
+        setCurrentThread(thread);
+    }
+
+    @Override
     public void setNearStationList(List<StationGasRunnable.Item> stationList) {
         mStationList = stationList;
         count = mStationList.size();
@@ -86,6 +94,7 @@ public class StationGasTask extends ThreadTask implements
 
     @Override
     public void setCurrentStation(StationGasRunnable.Item station) {
+        this.stationId = station.getStnId();
         viewModel.getCurrentStation().postValue(station);
     }
 
@@ -103,12 +112,18 @@ public class StationGasTask extends ThreadTask implements
         viewModel.getGasExceptionMessage().postValue(msg);
     }
 
-    /*
+
     @Override
     public String getStationId() {
-        return stnId;
+        return stationId;
     }
-    */
+
+
+
+    @Override
+    public void setFavoriteInfo(StationFavRunnable.Info info) {
+
+    }
     // FirestoreGetRunnable invokes this for having the near stations retrieved by StationGasRunnable,
     // each of which is queried for whether it has the carwash or has been visited.
     /*

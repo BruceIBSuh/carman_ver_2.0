@@ -195,71 +195,91 @@ public class StationGasRunnable implements Runnable{
         String stnId;
         @SerializedName("OS_NM")
         @Expose
-        private String stnName;
+        private final String stnName;
         @SerializedName("POLL_DIV_CD")
         @Expose
-        private String stnCompany;
+        private final String stnCompany;
         @SerializedName("PRICE")
         @Expose
-        private int gasPrice;
+        private final int gasPrice;
         @SerializedName("DISTANCE")
         @Expose
-        private float distance;
+        private final float distance;
         @SerializedName("GIS_X_COOR")
         @Expose
-        private double x;
+        private final double x;
         @SerializedName("GIS_Y_COOR")
         @Expose
-        private double y;
+        private final double y;
 
         public String getStnId() {
             return stnId;
         }
+        /*
         public void setStnId(String stnId) {
             this.stnId = stnId;
         }
-
+         */
         public String getStnCompany() {
             return stnCompany;
         }
+        /*
         public void setStnCompany(String stnCompany) {
             this.stnCompany = stnCompany;
         }
 
+         */
+
         public String getStnName() {
             return stnName;
         }
+        /*
         public void setStnName(String stnName) {
             this.stnName = stnName;
         }
 
+         */
+
         public int getGasPrice() {
             return gasPrice;
         }
+
+        /*
         public void setGasPrice(int gasPrice) {
             this.gasPrice = gasPrice;
         }
 
+         */
+
         public float getStnDistance() {
             return distance;
         }
+
+        /*
         public void setStnDistance(float stnDistance) {
             this.distance = stnDistance;
         }
 
+         */
+
         public double getX() {
             return x;
         }
+        /*
         public void setX(double x) {
             this.x = x;
         }
 
+         */
+
         public double getY() {
             return y;
         }
+        /*
         public void setY(double y) {
             this.y = y;
         }
+         */
 
         public boolean isCarWash;
         public void setIsCarWash(boolean isCarWash) {

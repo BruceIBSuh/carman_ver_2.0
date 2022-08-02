@@ -54,45 +54,39 @@ public class StationInfoRunnable implements Runnable {
 
    @Override
    public void run() {
-      log.i("station info thread: %s", Thread.currentThread());
       callback.setStationTaskThread(Thread.currentThread());
       android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
       try {
          if (Thread.interrupted()) throw new InterruptedException();
-         //mStationList = callback.getNearStationList();
-         log.i("index: %s", index);
-         //for (int i = 0; i < mStationList.size(); i++) {
-            //index = i;
-            Call<StationInfoModel> call = RetrofitClient.getIntance()
-                    .getRetrofitApi()
-                    .getStationInfoModel("F186170711", gasStation.getStnId(), "json");
-            call.enqueue(new Callback<StationInfoModel>() {
-               @Override
-               public void onResponse(@NonNull Call<StationInfoModel> call,
-                                      @NonNull Response<StationInfoModel> response) {
-                  StationInfoModel model = response.body();
-                  assert model != null;
-                  Info info = model.result.info.get(0);
-                  callback.setStationInfo(index, info);
+         Call<StationInfoModel> call = RetrofitClient.getIntance()
+                 .getRetrofitApi()
+                 .getStationInfoModel("F186170711", gasStation.getStnId(), "json");
 
-                  log.i("station info: %s ,%s, %s, %s, %s:", index, info.stnName, info.carWashYN, info.cvsYN, info.maintYN);
+         call.enqueue(new Callback<StationInfoModel>() {
+            @Override
+            public void onResponse(@NonNull Call<StationInfoModel> call,
+                                   @NonNull Response<StationInfoModel> response) {
+               StationInfoModel model = response.body();
+               assert model != null;
+               Info info = model.result.info.get(0);
 
-                  gasStation.setAddrsNew(info.addrsNew);
-                  gasStation.setAddrsOld(info.addrsOld);
-                  gasStation.setIsCarWash(Objects.equals(info.carWashYN, "Y"));
-                  gasStation.setIsCVS(Objects.equals(info.cvsYN, "Y"));
-                  gasStation.setIsService(Objects.equals(info.maintYN, "Y"));
-                  callback.handleTaskState(DOWNLOAD_STATION_INFO);
-               }
+               callback.setStationInfo(index, info);
 
-               @Override
-               public void onFailure(@NonNull Call<StationInfoModel> call, @NonNull Throwable t) {
-                  log.i("call failed: %s", t);
-                  callback.handleTaskState(TASK_FAILED);
-               }
-            });
-         //}
+               gasStation.setAddrsNew(info.addrsNew);
+               gasStation.setAddrsOld(info.addrsOld);
+               gasStation.setIsCarWash(Objects.equals(info.carWashYN, "Y"));
+               gasStation.setIsCVS(Objects.equals(info.cvsYN, "Y"));
+               gasStation.setIsService(Objects.equals(info.maintYN, "Y"));
+               callback.handleTaskState(DOWNLOAD_STATION_INFO);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<StationInfoModel> call, @NonNull Throwable t) {
+               log.i("call failed: %s", t);
+               callback.handleTaskState(TASK_FAILED);
+            }
+         });
 
       } catch (InterruptedException e) { e.getLocalizedMessage(); }
    }
@@ -152,17 +146,13 @@ public class StationInfoRunnable implements Runnable {
       @SerializedName("VAN_ADR")
       @Expose
       public String addrsOld;
-
       @SerializedName("NEW_ADR")
       @Expose
       public String addrsNew;
-
       @SerializedName("CAR_WASH_YN")
       public String carWashYN;
-
       @SerializedName("CVS_YN")
       public String cvsYN;
-
       @SerializedName("MAINT_YN")
       public String maintYN;
    }

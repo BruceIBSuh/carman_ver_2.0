@@ -30,11 +30,11 @@ import java.util.List;
  *
  */
 
-public class SettingFavAdapter extends RecyclerView.Adapter<SettingFavAdapter.ViewHolder>
+public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavoriteAdapter.ViewHolder>
         implements ItemTouchHelperCallback.RecyclerItemMoveListener {
 
     // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavAdapter.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavoriteAdapter.class);
 
     // Objects
     private final List<FavProviderEntity> favoriteList;
@@ -49,7 +49,7 @@ public class SettingFavAdapter extends RecyclerView.Adapter<SettingFavAdapter.Vi
     }
 
     // Constructor
-    public SettingFavAdapter(
+    public SettingFavoriteAdapter(
             List<FavProviderEntity> favoriteList,
             SparseArray<DocumentSnapshot> snapshotArray,
             OnFavoriteAdapterListener listener) {
@@ -69,10 +69,8 @@ public class SettingFavAdapter extends RecyclerView.Adapter<SettingFavAdapter.Vi
         void bindToFavorite(FavProviderEntity favorite) {
             binding.tvProviderName.setText(favorite.stationName);
             binding.tvProviderAddrs.setText(favorite.addrsNew);
-            String company = (!TextUtils.isEmpty(favorite.company))? favorite.company : favorite.company2;
-            log.i("company code: %s", company);
-            if(company != null) {
-                int imgResource = BaseActivity.getGasStationImage(company);
+            if(favorite.company != null) {
+                int imgResource = BaseActivity.getGasStationImage(favorite.company);
                 if (imgResource != -1) binding.imgLogo.setImageResource(imgResource);
             }
 
