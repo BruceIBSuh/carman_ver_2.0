@@ -184,7 +184,12 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         });
 
         // Init the task to get the current location.
-        locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
+        final String rationale = "permission required to use Fine Location";
+        checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
+            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+        });
+
         // Worker Thread for getting service items and the current gas station.
         //String jsonSvcItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
         //tabPagerTask = sThreadManager.startExpenseTabPagerTask(pagerModel, jsonSvcItems);
@@ -530,6 +535,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     public void checkBackgroundLocationPermission(View view) {
         //WeakReference<Fragment> weakFragment = pagerAdapter.weakFragmentReference(currentPage);
         Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
+
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             String permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
             String rationale = getString(R.string.perm_background_location);

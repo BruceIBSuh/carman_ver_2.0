@@ -9,7 +9,7 @@ import android.widget.CheckedTextView;
 import android.widget.TextView;
 
 import com.silverback.carman.R;
-import com.silverback.carman.database.FavoriteProviderEntity;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -20,10 +20,10 @@ public class FavoriteListAdapter extends BaseAdapter {
     private static final LoggingHelper log = LoggingHelperFactory.create(FavoriteListAdapter.class);
 
     // Objects
-    private List<FavoriteProviderEntity> favoriteList;
+    private final List<FavProviderEntity> favoriteList;
 
     // Constructor
-    public FavoriteListAdapter(List<FavoriteProviderEntity> list) {
+    public FavoriteListAdapter(List<FavProviderEntity> list) {
         favoriteList = list;
     }
 
@@ -64,7 +64,7 @@ public class FavoriteListAdapter extends BaseAdapter {
         return convertView;
     }
 
-    public class ListViewHolder {
+    public static class ListViewHolder {
         CheckedTextView tvFavoriteName;
         TextView tvFavoriteAddrs;
     }

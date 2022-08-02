@@ -3,7 +3,6 @@ package com.silverback.carman.utils;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
@@ -19,7 +18,7 @@ import com.silverback.carman.backgrounds.GeofenceBroadcastReceiver;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.database.FavoriteProviderEntity;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavRunnable;
@@ -31,21 +30,21 @@ import java.util.Map;
 
 /**
  * This class performs to add or remove a gas station or service center not only to Geofence but
- * also to FavoriteProviderEntity of the local db.
+ * also to FavProviderEntity of the local db.
  * GeofencingClient:
  * Geofence.Builder:
  * GeofencingRequest.Builder:
  */
-public class FavoriteGeofenceHelper {
+public class FavGeofenceHelper {
 
     // Constants
-    private static final LoggingHelper log = LoggingHelperFactory.create(FavoriteGeofenceHelper.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(FavGeofenceHelper.class);
 
     // Objects
     private final Context context;
     private final FirebaseFirestore firestore;
     private final CarmanDatabase mRoom;
-    private final FavoriteProviderEntity favoriteModel;
+    private final FavProviderEntity favoriteModel;
     private final GeofencingClient mGeofencingClient;
 
     private DocumentReference evalReference;//set or update the "favorite_num" by category.
@@ -62,12 +61,12 @@ public class FavoriteGeofenceHelper {
     }
 
     // Constructor
-    public FavoriteGeofenceHelper(Context context) {
+    public FavGeofenceHelper(Context context) {
         this.context = context;
         mRoom = CarmanDatabase.getDatabaseInstance(context.getApplicationContext());
         firestore = FirebaseFirestore.getInstance();
         mGeofencingClient = LocationServices.getGeofencingClient(context);
-        favoriteModel = new FavoriteProviderEntity();
+        favoriteModel = new FavProviderEntity();
 
     }
 
@@ -106,15 +105,15 @@ public class FavoriteGeofenceHelper {
     }
 
     /*
-     * Add a gas station or service center not only to Geofence but also to the FavoriteProviderEntity
+     * Add a gas station or service center not only to Geofence but also to the FavProviderEntity
      * accroding to the category given as a param.
      * @param snapshot DocumentSnapshot queried from Firestore
-     * @param placeHolder the last placeholder retrieved from FavoriteProviderEntity.
+     * @param placeHolder the last placeholder retrieved from FavProviderEntity.
      * @param category Service provier b/w Constants.GAS and Constants.SVC.
      */
     //@SuppressWarnings("ConstantConditions")
-    public void addFavoriteGeofence(StationFavRunnable.Info data, int placeHolder, int category) {
-        final String providerId = data.getStationid();
+    public void addFavoriteGeofence(StationFavRunnable.Info info, int placeHolder, int category) {
+        final String providerId = info.getStationid();
         //String providerName;
         //String providerCode;
         //String address;
@@ -124,7 +123,7 @@ public class FavoriteGeofenceHelper {
                 // Get the location data saved as KATEC which is provided by Opinet and convert it
                 // to GeoPoint b/c Google map is used to display the station. At a later time when
                 // a local map is used, KATEC coords should be applied.
-                GeoPoint katecPoint = new GeoPoint(data.x, data.y);
+                GeoPoint katecPoint = new GeoPoint(info.x, info.y);
                 geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
                 //providerName = data.getStationName();
                 //providerCode = data.getCompanyCode();
@@ -167,27 +166,28 @@ public class FavoriteGeofenceHelper {
                 .build()
         );
 
-        // Set the fields of FavoriteProviderEntity with the snapshot data.
-        favoriteModel.stationName = data.getStationName();
+        // Set the fields of FavProviderEntity with the snapshot data.
+        log.i("company code: %s", info.getCompanyCode());
+        favoriteModel.stationName = info.getStationName();
         favoriteModel.category = category;
         favoriteModel.stationId = providerId;
-        favoriteModel.company = data.getCompanyCode();
-        favoriteModel.addrsNew = data.getAddrsNew();
+        favoriteModel.company = info.getCompanyCode();
+        favoriteModel.addrsNew = info.getAddrsNew();
         favoriteModel.placeHolder = placeHolder;
-        favoriteModel.longitude = data.x;
-        favoriteModel.latitude = data.y;
+        favoriteModel.longitude = info.x;
+        favoriteModel.latitude = info.y;
 
 
         // Add geofences using addGoefences() which has GeofencingRequest and PendingIntent as parasms.
-        // Geofences should be saved in FavoriteProviderEntity as far as they have successfully done
+        // Geofences should be saved in FavProviderEntity as far as they have successfully done
         // Otherwise, show the error messages using GeofenceStatusCodes
         try {
             mGeofencingClient.addGeofences(getGeofencingRequest(), getGeofencePendingIntent())
                     .addOnSuccessListener(aVoid -> {
-                        // Insert the provider into FavoriteProviderEntity, which is notified to
+                        // Insert the provider into FavProviderEntity, which is notified to
                         // GeneralFragment by increasing the favorite provider number.
                         log.i("add favorite to Room");
-                        mRoom.favoriteModel().insertFavoriteProvider(favoriteModel);
+                        mRoom.favoriteModel().insertProvider(favoriteModel);
                         // Update the favorite_num field of the evaluation collection
                         evalReference.get().addOnCompleteListener(task -> {
                             if(task.isSuccessful()) {
@@ -214,7 +214,7 @@ public class FavoriteGeofenceHelper {
     // Delete the current station from DB and Geofence. To remove a favorite from Geofence, use
     // removeGeofences() with its requestId which has been already set by setGeofenceParam() and
     // provided when adding it to Favorite.
-    @SuppressWarnings("ConstantConditions")
+    //@SuppressWarnings("ConstantConditions")
     public void removeFavoriteGeofence(@Nullable String name, @Nullable String id, int category) {
         // Create the list which contains requestId's to remove.
         List<String> geofenceId = new ArrayList<>();
@@ -222,20 +222,23 @@ public class FavoriteGeofenceHelper {
 
         switch(category) {
             case Constants.GAS:
+                assert id != null;
                 evalReference = firestore.collection("gas_eval").document(id);
                 break;
             case Constants.SVC:
+                assert id != null;
                 evalReference = firestore.collection("svc_eval").document(id);
                 break;
         }
 
         mGeofencingClient.removeGeofences(geofenceId).addOnSuccessListener(aVoid -> {
-            FavoriteProviderEntity provider = mRoom.favoriteModel().findFavoriteProvider(name, id);
+            FavProviderEntity provider = mRoom.favoriteModel().findFavoriteProvider(name, id);
             if(provider != null) {
-                // Delete the provider from FavoriteProviderEntity, which is notified to
+                // Delete the provider from FavProviderEntity, which is notified to
                 // GeneralFragment by decreasing the favorite provider number.
                 int placeholder = provider.placeHolder;
                 mRoom.favoriteModel().deleteProvider(provider);
+
                 evalReference.get().addOnCompleteListener(task -> {
                     if(task.isSuccessful()) {
                         DocumentSnapshot doc = task.getResult();

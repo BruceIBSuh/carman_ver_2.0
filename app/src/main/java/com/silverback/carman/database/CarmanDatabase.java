@@ -12,7 +12,7 @@ import androidx.room.RoomDatabase;
         GasManagerEntity.class,
         ServiceManagerEntity.class,
         ServicedItemEntity.class,
-        FavoriteProviderEntity.class},
+        FavProviderEntity.class},
         version = 1, exportSchema = false)
 
 // The DB class musb be an abstract class and due to its high cost, it should be created in a
@@ -24,7 +24,7 @@ public abstract class CarmanDatabase extends RoomDatabase {
     public abstract ExpenseBaseDao expenseBaseModel();
     public abstract GasManagerDao gasManagerModel();
     public abstract ServiceManagerDao serviceManagerModel();
-    public abstract FavoriteProviderDao favoriteModel();
+    public abstract FavProviderDao favoriteModel();
     public abstract ServicedItemDao servicedItemModel();
 
     // Constructor as a Singleton type

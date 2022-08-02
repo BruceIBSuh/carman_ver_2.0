@@ -195,7 +195,7 @@ public class MainActivity extends BaseActivity implements
         // user expense.
         binding.mainTopFrame.viewpagerPrice.setOffscreenPageLimit(1);
         binding.mainTopFrame.viewpagerPrice.setPageTransformer((page, position) -> {
-            log.i("page transformer: %s, %s", page, position);
+            //log.i("page transformer: %s, %s", page, position);
             page.setTranslationX(position * -15);
         });
 
@@ -502,20 +502,24 @@ public class MainActivity extends BaseActivity implements
         }
     };
 
-    private void handleProgressButton(int currentBtnId) {
-        if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
-
-        if(prevBtnId == currentBtnId) {
-            binding.viewFlipper.setDisplayedChild(0);
-            if(binding.fab.getVisibility() == View.VISIBLE) binding.fab.setVisibility(View.GONE);
-            binding.appbar.setExpanded(true, true);
-            statusbar = 0;
-            prevBtnId = -1;
-        } else prevBtnId = currentBtnId;
-    }
 
     public void locateStations(int currentBtnId){
-        handleProgressButton(currentBtnId);
+        if(prevBtnId != -1) {
+            progbtnList.get(prevBtnId).resetProgress();
+            if(prevBtnId == currentBtnId) {
+                binding.viewFlipper.setDisplayedChild(0);
+                binding.fab.setVisibility(View.GONE);
+                binding.appbar.setExpanded(true, true);
+                statusbar = 0;
+                prevBtnId = -1;
+                return;
+            } else prevBtnId = currentBtnId;
+
+            // Click a multi-button initially.
+        } else {
+            if(binding.viewFlipper.getDisplayedChild() != 0) binding.viewFlipper.setDisplayedChild(0);
+            prevBtnId = currentBtnId;
+        }
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = "permission required to use Fine Location";

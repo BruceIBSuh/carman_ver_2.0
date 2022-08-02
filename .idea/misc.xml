@@ -36,6 +36,7 @@
         <entry key="app/src/main/res/layout/cardview_comments.xml" value="0.23385416666666667" />
         <entry key="app/src/main/res/layout/cardview_expense_stmts.xml" value="0.1" />
         <entry key="app/src/main/res/layout/cardview_gas_stations.xml" value="0.25" />
+        <entry key="app/src/main/res/layout/cardview_setting_favorite.xml" value="0.4256410256410256" />
         <entry key="app/src/main/res/layout/dialog_alert_general.xml" value="0.24427083333333333" />
         <entry key="app/src/main/res/layout/dialog_favorite_list.xml" value="0.24427083333333333" />
         <entry key="app/src/main/res/layout/dialog_image_chooser.xml" value="0.24427083333333333" />
@@ -54,6 +55,7 @@
         <entry key="app/src/main/res/layout/fragment_gas_manager.xml" value="0.25" />
         <entry key="app/src/main/res/layout/fragment_pager_expense.xml" value="0.5" />
         <entry key="app/src/main/res/layout/fragment_service_manager.xml" value="0.5" />
+        <entry key="app/src/main/res/layout/fragment_setting_favorite.xml" value="0.4256410256410256" />
         <entry key="app/src/main/res/layout/incl_map_stninfo.xml" value="0.23385416666666667" />
         <entry key="app/src/main/res/layout/itemview_board_comment.xml" value="0.25" />
         <entry key="app/src/main/res/layout/itemview_board_reply.xml" value="0.22" />

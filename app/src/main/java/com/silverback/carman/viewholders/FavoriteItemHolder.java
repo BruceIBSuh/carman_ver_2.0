@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.database.FavoriteProviderEntity;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -41,7 +41,7 @@ public class FavoriteItemHolder extends RecyclerView.ViewHolder {
 
     }
 
-    public void bindToFavorite(FavoriteProviderEntity favorite) {
+    public void bindToFavorite(FavProviderEntity favorite) {
         tvName.setText(favorite.stationName);
         tvAddress.setText(favorite.addrsNew);
         if(favorite.company != null) {

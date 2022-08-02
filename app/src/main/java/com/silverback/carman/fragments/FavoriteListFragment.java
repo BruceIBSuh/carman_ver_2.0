@@ -2,24 +2,15 @@ package com.silverback.carman.fragments;
 
 import android.app.Dialog;
 import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.view.Window;
-import android.widget.AdapterView;
-import android.widget.ListView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.silverback.carman.R;
 import com.silverback.carman.adapters.FavoriteListAdapter;
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.database.FavoriteProviderEntity;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.DialogFavoriteListBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -38,7 +29,7 @@ public class FavoriteListFragment extends DialogFragment {
     private FavoriteListAdapter mAdapter;
     private CarmanDatabase mDB;
     private FragmentSharedModel fragmentModel;
-    private List<FavoriteProviderEntity> favoriteList;
+    private List<FavProviderEntity> favoriteList;
 
     // Fields
     private String title;
@@ -82,12 +73,12 @@ public class FavoriteListFragment extends DialogFragment {
         binding = DialogFavoriteListBinding.inflate(getLayoutInflater());
         binding.tvFavoriteTitle.setText(title);
 
-        mDB.favoriteModel().queryFavoriteProviders(category).observe(this, data -> {
+        mDB.favoriteModel().queryFavProviders(category).observe(this, data -> {
             favoriteList = data;
             mAdapter = new FavoriteListAdapter(favoriteList);
             binding.lvFavorite.setAdapter(mAdapter);
             binding.lvFavorite.setOnItemClickListener((adapterView, v, pos, id) -> {
-                FavoriteProviderEntity entity = (FavoriteProviderEntity)mAdapter.getItem(pos);
+                FavProviderEntity entity = (FavProviderEntity)mAdapter.getItem(pos);
                 switch(category) {
                     case Constants.GAS:
                         fragmentModel.getFavoriteGasEntity().setValue(entity);

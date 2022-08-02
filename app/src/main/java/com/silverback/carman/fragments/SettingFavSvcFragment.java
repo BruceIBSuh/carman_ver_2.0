@@ -19,7 +19,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.SettingFavAdapter;
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.database.FavoriteProviderEntity;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -30,21 +30,21 @@ import java.util.List;
 /**
  * A simple {@link Fragment} subclass.
  */
-public class SettingFavorSvcFragment extends Fragment implements
+public class SettingFavSvcFragment extends Fragment implements
         SettingFavAdapter.OnFavoriteAdapterListener{
 
     // Constants
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavorSvcFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavSvcFragment.class);
 
     // Objects
     private CarmanDatabase mDB;
     private FirebaseFirestore firestore;
-    private List<FavoriteProviderEntity> favoriteEntityList;
+    private List<FavProviderEntity> favoriteEntityList;
     private SparseArray<DocumentSnapshot> snapshotArray;
     private SettingFavAdapter mAdapter;
 
 
-    public SettingFavorSvcFragment() {
+    public SettingFavSvcFragment() {
         // Required empty public constructor
     }
 
@@ -62,12 +62,12 @@ public class SettingFavorSvcFragment extends Fragment implements
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        View localView = inflater.inflate(R.layout.fragment_setting_favorite, container, false);
+        View localView = inflater.inflate(R.layout.setting_fragment_favorite, container, false);
         RecyclerView recyclerView = localView.findViewById(R.id.recycler_favorite);
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext());
         recyclerView.setLayoutManager(layoutManager);
 
-        mDB.favoriteModel().queryFavoriteProviders(Constants.SVC).observe(getViewLifecycleOwner(), favoriteList -> {
+        mDB.favoriteModel().queryFavProviders(Constants.SVC).observe(getViewLifecycleOwner(), favoriteList -> {
             for(int i = 0; i < favoriteList.size(); i++) {
                 log.i("Favorite: %s, %s", favoriteList.get(i).stationName, favoriteList.get(i).addrsNew);
             }
@@ -106,11 +106,11 @@ public class SettingFavorSvcFragment extends Fragment implements
     @Override
     public boolean onOptionsItemSelected(MenuItem menuItem) {
         if(menuItem.getItemId() == android.R.id.home) {
-            // Update the placeholder in FavoriteProviderEntity accroding to the position of
+            // Update the placeholder in FavProviderEntity accroding to the position of
             // edited fasvorte list.
-            List<FavoriteProviderEntity> favoriteList = mAdapter.getFavoriteList();
+            List<FavProviderEntity> favoriteList = mAdapter.getFavoriteList();
             int position = 0;
-            for(FavoriteProviderEntity entity : favoriteList) {
+            for(FavProviderEntity entity : favoriteList) {
                 entity.placeHolder = position;
                 position++;
             }
@@ -121,7 +121,7 @@ public class SettingFavorSvcFragment extends Fragment implements
 
     /*
     @Override
-    public void setFirstPlaceholder(FavoriteProviderEntity entity) {
+    public void setFirstPlaceholder(FavProviderEntity entity) {
         log.i("Listener: Add Favorite - %s", entity.providerName);
         mDB.favoriteModel().insertFavoriteProvider(entity);
     }

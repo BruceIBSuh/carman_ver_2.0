@@ -20,7 +20,7 @@ import com.silverback.carman.BaseActivity;
 import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.database.FavoriteProviderEntity;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -89,10 +89,10 @@ public class GeofenceJobIntentService extends JobIntentService {
 
                 // Retrieve all the favorite list.
                 // What if multiple providers are closely located within the radius?
-                List<FavoriteProviderEntity> entities = mDB.favoriteModel().loadAllFavoriteProvider();
+                List<FavProviderEntity> entities = mDB.favoriteModel().loadAllFavoriteProvider();
                 geoTime = System.currentTimeMillis();
 
-                for(FavoriteProviderEntity entity : entities) {
+                for(FavProviderEntity entity : entities) {
                     log.i("FavoriteEntity: %s", entity.stationName);
                     favLocation.setLongitude(entity.longitude);
                     favLocation.setLatitude(entity.latitude);

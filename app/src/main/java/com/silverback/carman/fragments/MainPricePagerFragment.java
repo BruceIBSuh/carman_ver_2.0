@@ -18,6 +18,7 @@ import com.silverback.carman.databinding.MainPagerStationPriceBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavTask;
+import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
@@ -88,11 +89,12 @@ public class MainPricePagerFragment extends Fragment {
                         log.i("room has no data");
                         stnBinding.stnPriceView.removePriceView("No Favorite Station exists");
                     } else {
+                        /*
                         room.favoriteModel().getFirstFav(Constants.GAS).observe(getViewLifecycleOwner(), obj -> {
 
                         });
-
-                        //favPriceTask = ThreadManager2.startFavStationTask(getContext(), stnModel, data.providerId, true);
+                        */
+                        favPriceTask = ThreadManager2.startFavStationTask(getContext(), stnModel, data.providerId, true);
                     }
                 });
 

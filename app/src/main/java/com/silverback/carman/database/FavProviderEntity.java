@@ -17,7 +17,7 @@ import java.util.Map;
  * to be defined to handle values in the entity.
  */
 @Entity
-public class FavoriteProviderEntity {
+public class FavProviderEntity {
     @PrimaryKey(autoGenerate = true)
     public int _id;
     @ColumnInfo(name = "UNI_ID")
@@ -30,6 +30,8 @@ public class FavoriteProviderEntity {
     public String stationName;
     @ColumnInfo(name = "POLL_DIV_CD")
     public String company;
+    @ColumnInfo(name = "GPOLL_DIV_CD")
+    public String company2;
     @ColumnInfo(name = "VAN_ADR")
     public String addrsOld;
     @ColumnInfo(name = "NEW_ADR")

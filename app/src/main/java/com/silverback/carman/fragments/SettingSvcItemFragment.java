@@ -100,7 +100,7 @@ public class SettingSvcItemFragment extends Fragment implements
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
-        View localView = inflater.inflate(R.layout.fragment_setting_chklist, container, false);
+        View localView = inflater.inflate(R.layout.setting_fragment_chklst, container, false);
         recyclerView = localView.findViewById(R.id.recycler_chklist);
         recyclerView.setHasFixedSize(true);
         recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));

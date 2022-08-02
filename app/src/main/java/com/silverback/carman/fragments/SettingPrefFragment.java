@@ -52,7 +52,7 @@ import com.silverback.carman.BaseActivity;
 import com.silverback.carman.CropImageActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.database.FavoriteProviderDao;
+import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -231,7 +231,8 @@ public class SettingPrefFragment extends SettingBaseFragment {
         room.favoriteModel().queryFirstFav().observe(this, data -> {
             String favoriteStn = getString(R.string.pref_no_favorite);
             String favoriteSvc = getString(R.string.pref_no_favorite);
-            for(FavoriteProviderDao.FirstSetFavorite provider : data) {
+
+            for(FavProviderDao.FirstSetFavorite provider : data) {
                 if(provider.category == Constants.GAS) favoriteStn = provider.favoriteName;
                 else if(provider.category == Constants.SVC) favoriteSvc = provider.favoriteName;
             }

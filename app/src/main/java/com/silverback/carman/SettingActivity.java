@@ -25,8 +25,8 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
 import com.silverback.carman.fragments.SettingAutoFragment;
-import com.silverback.carman.fragments.SettingFavorGasFragment;
-import com.silverback.carman.fragments.SettingFavorSvcFragment;
+import com.silverback.carman.fragments.SettingFavGasFragment;
+import com.silverback.carman.fragments.SettingFavSvcFragment;
 import com.silverback.carman.fragments.SettingPrefFragment;
 import com.silverback.carman.fragments.SettingSvcItemFragment;
 import com.silverback.carman.logs.LoggingHelper;
@@ -285,8 +285,8 @@ public class SettingActivity extends BaseActivity implements
         // returning to the SettingPrefFragment, the title
         String title = null;
         if(fragment instanceof SettingAutoFragment) title = getString(R.string.pref_auto_title);
-        else if(fragment instanceof SettingFavorGasFragment) title = getString(R.string.pref_favorite_gas);
-        else if(fragment instanceof SettingFavorSvcFragment) title = getString(R.string.pref_favorite_svc);
+        else if(fragment instanceof SettingFavGasFragment) title = getString(R.string.pref_favorite_gas);
+        else if(fragment instanceof SettingFavSvcFragment) title = getString(R.string.pref_favorite_svc);
         else if(fragment instanceof SettingSvcItemFragment) title = getString(R.string.pref_service_chklist);
 
         Objects.requireNonNull(getSupportActionBar()).setTitle(title);

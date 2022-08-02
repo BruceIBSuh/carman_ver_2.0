@@ -12,7 +12,6 @@ public class StationFavTask extends ThreadTask implements StationFavRunnable.Sta
 
     // Objects
     private StationViewModel viewModel;
-    //private WeakReference<OpinetViewModel> weakModelReference;
     private final Runnable mFavStationRunnable;
     private String stnId;
     private boolean isFirst;
@@ -24,7 +23,6 @@ public class StationFavTask extends ThreadTask implements StationFavRunnable.Sta
 
     void initTask(StationViewModel model, String stnId, boolean isFirst) {
         this.viewModel = model;
-        //weakModelReference = new WeakReference<>(model);
         this.stnId = stnId;
         this.isFirst = isFirst;//check whether it is the firstholder or a station in the list.
     }

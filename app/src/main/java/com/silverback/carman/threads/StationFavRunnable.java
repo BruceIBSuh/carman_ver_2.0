@@ -15,8 +15,7 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.database.FavoriteProviderDao;
-import com.silverback.carman.database.FavoriteProviderEntity;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -69,8 +68,8 @@ public class StationFavRunnable implements Runnable {
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
         mCallback.setStnPriceThread(Thread.currentThread());
-
         stnId = mCallback.getStationId();
+
         try {
             if(Thread.interrupted()) throw new InterruptedException();
             // Fetch the first favorite station, the price info of which is shown in the price
@@ -80,6 +79,7 @@ public class StationFavRunnable implements Runnable {
                 Call<FavStationModel> call = RetrofitClient.getIntance()
                         .getRetrofitApi()
                         .getStationInfoModel("F186170711", stnId, "json");
+
                 call.enqueue(new Callback<FavStationModel>() {
                     @Override
                     public void onResponse(@NonNull Call<FavStationModel> call,
@@ -88,10 +88,11 @@ public class StationFavRunnable implements Runnable {
                         FavStationModel model = response.body();
                         assert model != null;
                         Info info = model.result.info.get(0);
+                        log.i("company: %s, %s", info.getCompanyCode(), info.getCompanyCode2());
                         // Save the data in the room to compare the prices.
                         if(mCallback.getIsFirst()) {
-                            CarmanDatabase room = CarmanDatabase.getDatabaseInstance(mContext);
-                            room.favoriteModel().insertFavoriteProvider(saveFirstFavInfo(info));
+                            //CarmanDatabase room = CarmanDatabase.getDatabaseInstance(mContext);
+                            //room.favoriteModel().insertProvider(saveFirstFavInfo(info));
                         }
 
                         mCallback.setFavStationInfo(info);
@@ -162,36 +163,56 @@ public class StationFavRunnable implements Runnable {
 
     public static class Info {
         @SerializedName("UNI_ID")
+        @Expose
         private String stationid;
+
         @SerializedName("OS_NM")
         private String stationName;
+
         @SerializedName("POLL_DIV_CD")
         private String companyCode;
+
+        @SerializedName("GPOLL_DIV_CD")
+        private String companyCode2;
+
         @SerializedName("VAN_ADR")
         @Expose
         private String addrsOld;
+
         @SerializedName("NEW_ADR")
         @Expose
         private String addrsNew;
+
         @SerializedName("CAR_WASH_YN")
+        @Expose
         private String carWashYN;
+
         @SerializedName("CVS_YN")
+        @Expose
         private String cvsYN;
+
         @SerializedName("MAINT_YN")
+        @Expose
         private String maintYN;
+
         @SerializedName("GIS_X_COOR")
+        @Expose
         public double x;
+
         @SerializedName("GIS_Y_COOR")
+        @Expose
         public double y;
 
         @SerializedName("OIL_PRICE")
+        @Expose
         private List<OilPrice> oilPriceList;
         //@Expose
         //private Map<String, Integer> priceDiff;
 
         public String getStationid() { return stationid; }
         public String getStationName() { return stationName; }
-        public String getCompanyCode() { return companyCode; }
+        public String getCompanyCode() { return companyCode;}
+        public String getCompanyCode2() { return companyCode2; }
         public String getAddrsOld() { return addrsOld; }
         public String getAddrsNew() { return addrsNew; }
         public List<OilPrice> getOliPriceList() { return oilPriceList; }
@@ -223,8 +244,8 @@ public class StationFavRunnable implements Runnable {
         public String getTradeTime() { return tradeTime; }
     }
 
-    private FavoriteProviderEntity saveFirstFavInfo(Info info) {
-        FavoriteProviderEntity entity = new FavoriteProviderEntity();
+    private FavProviderEntity saveFirstFavInfo(Info info) {
+        FavProviderEntity entity = new FavProviderEntity();
         entity.stationId = info.stationid;
         entity.stationName = info.stationName;
         entity.category = Constants.GAS;

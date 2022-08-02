@@ -35,10 +35,11 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavTask;
 import com.silverback.carman.threads.LocationTask;
+import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FavoriteGeofenceHelper;
+import com.silverback.carman.utils.FavGeofenceHelper;
 import com.silverback.carman.utils.NumberTextWatcher;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
@@ -72,7 +73,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
     private FragmentSharedModel fragmentModel;
     private OpinetViewModel opinetViewModel;
 
-    private FavoriteGeofenceHelper geofenceHelper;
+    private FavGeofenceHelper geofenceHelper;
     private LocationTask locationTask;
     private StationGasTask stnListTask;
     private StationFavTask favPriceTask;
@@ -126,7 +127,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         firestore = FirebaseFirestore.getInstance();
         mRoom = CarmanDatabase.getDatabaseInstance(requireContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
-        geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+        geofenceHelper = new FavGeofenceHelper(requireContext());
         calendar = Calendar.getInstance(Locale.getDefault());
         df = ((BaseActivity)requireActivity()).getDecimalFormat();
         sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
@@ -139,7 +140,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         locationModel = new ViewModelProvider(requireActivity()).get(LocationViewModel.class);
 
         /*
-         * Implements the interface of FavoriteGeofenceHelper.SetGefenceListener to notify the
+         * Implements the interface of FavGeofenceHelper.SetGefenceListener to notify the
          * favorite button of having the favroite station added or removed, re-setting the flag
          * and pop up the snackbar.
          *
@@ -147,7 +148,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
          * first priority favorite it is added first time, or a removed station  is the first priority
          * one such that the second one becomes the first priority.
          */
-        geofenceHelper.setGeofenceListener(new FavoriteGeofenceHelper.OnGeofenceListener() {
+        geofenceHelper.setGeofenceListener(new FavGeofenceHelper.OnGeofenceListener() {
             // Count the number of the favorite provider to handle the number becomes one or zero.
             @Override
             public void notifyAddGeofenceCompleted(int placeholder) {
@@ -163,7 +164,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
                     log.i("First placeholder is removed");
                     mDB.favoriteModel().queryFavoriteProviders(Constants.GAS).observe(getViewLifecycleOwner(), favList -> {
                         int position = 0;
-                        for(FavoriteProviderEntity entity : favList) {
+                        for(FavProviderEntity entity : favList) {
                             log.i("Favorite placeholder: %s, %s", entity.providerName, entity.placeHolder);
                             entity.placeHolder = position;
                             position++;
@@ -244,9 +245,11 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
                 String[] defaultParams = ((BaseActivity)requireActivity()).getNearStationParams();
                 defaultParams[1] = Constants.MIN_RADIUS;
                 mPrevLocation = location;
+                
                 // Fetch the station within the radius.
                 stnListTask = ThreadManager2.startGasStationTask(stnListModel, location, defaultParams);
-                setCurrentStation();
+                stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), this::setCurrentStation);
+                
             } else {
                 binding.pbSearchStation.setVisibility(View.GONE);
                 binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
@@ -266,7 +269,6 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
             //long customTime = calendar.getTimeInMillis();
             binding.tvGasDatetime.setText(sdf.format(calendar.getTimeInMillis()));
         });
-
 
         // Under the condition that no currnet station is fetched because of not within GEOFENCE_RADIUS,
         // the user can have the favorite station list when clicking the favorite button.
@@ -319,53 +321,42 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         super.onDestroy();
     }
 
-    private void setCurrentStation() {
-        //if(isGeofenceIntent) return;
-        stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), info -> {
-            if(info != null) {
-                stnName = info.getStnName();
-                stnId = info.getStnId();
-                binding.tvStationName.setText(stnName);
-                binding.etGasUnitPrice.setText(String.valueOf(info.getGasPrice()));
-                binding.etGasUnitPrice.setCursorVisible(false);
+    private void setCurrentStation(StationGasRunnable.Item info) {
+        if(info != null) {
+            stnName = info.getStnName();
+            stnId = info.getStnId();
+            binding.tvStationName.setText(stnName);
+            binding.etGasUnitPrice.setText(String.valueOf(info.getGasPrice()));
+            binding.etGasUnitPrice.setCursorVisible(false);
 
-                // Query Favorite with the fetched station name or station id to tell whether the station
-                // has registered with Favorite.
-                checkGasFavorite(stnName, stnId);
-            }
+            // Query to check if a current station registered with the favorite list in the room,
+            // by which the image button background is set.
+            mRoom.favoriteModel().findFavStation(stnName, stnId, Constants.GAS).observe(getViewLifecycleOwner(), stn -> {
+                log.i("fav stn name: %s", stnName);
+                if (TextUtils.isEmpty(stn)) {
+                    isFavoriteGas = false;
+                    binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
+                } else {
+                    isFavoriteGas = true;
+                    binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+                }
 
-            binding.pbSearchStation.setVisibility(View.GONE);
-            binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
-        });
-
+                binding.pbSearchStation.setVisibility(View.GONE);
+                binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
+            });
+        }
     }
 
-    // Query FavoriteProviderEntity with the fetched station name or station id to tell whether the
-    // fetched current station has registered with the entity.
-    private void checkGasFavorite(String name, String id) {
-        mRoom.favoriteModel().findFavGasStation(name, id, Constants.GAS).observe(getViewLifecycleOwner(), stnName -> {
-            log.i("fav stn name: %s", stnName);
-            if (TextUtils.isEmpty(stnName)) {
-                isFavoriteGas = false;
-                binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
-            } else {
-                isFavoriteGas = true;
-                binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
-            }
-        });
-    }
-    
+    // Being invoked by checkBackgroundLocationPermission defined in ExpenseActivity, the favorite
+    // image button implements actions given the
     public void addGasFavorite() {
         // Disable the button when the parent activity gets started by the geofence notification.
         if(isGeofenceIntent) return;
 
-        // Pop up FavoriteListFragment when clicking the favorite button.
-        if(TextUtils.isEmpty(binding.tvStationName.getText())) {
+        if(TextUtils.isEmpty(stnName)) {
             FavoriteListFragment.newInstance(getString(R.string.exp_title_gas), Constants.GAS)
                     .show(requireActivity().getSupportFragmentManager(), null);
 
-        // Remove the station both from the local db and Firestore, the result of which is notified
-        // to FavoriteGeofenceHelper.OnGeofenceListener which implements the boolean value set to false.
         } else if(isFavoriteGas) {
             Snackbar.make(binding.getRoot(), getString(R.string.gas_snackbar_alert_remove_favorite), Snackbar.LENGTH_SHORT)
                     .setAction(R.string.popup_msg_confirm, view -> geofenceHelper.removeFavoriteGeofence(stnName, stnId, Constants.GAS))
@@ -374,11 +365,13 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         // Add a station both to the local db and Firestore as far as the number of favorite stations
         // is less than Constants.MAX_FAVORITE, currently set to 10.
         } else {
-            final int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
+            int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
             if(placeholder == Constants.MAX_FAVORITE) {
-                Snackbar.make(binding.getRoot(), R.string.exp_snackbar_favorite_limit, Snackbar.LENGTH_SHORT).show();
+                Snackbar.make(binding.getRoot(), R.string.exp_snackbar_favorite_limit, Snackbar.LENGTH_SHORT)
+                        .show();
             } else {
-                // Then, retrieve the station data which pass to FavoriteGeofenceHelper to register with
+                boolean isFirst = (placeholder == 0);
+                // Then, retrieve the station data which pass to FavGeofenceHelper to register with
                 // Geofence.
                 /*
                 firestore.collection("gas_station").document(stnId).get().addOnCompleteListener(task -> {
@@ -392,12 +385,11 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
                 });
                  */
                 // Retrieve the data as to the favorite gas station and register with the geofence.
-                favPriceTask = ThreadManager2.startFavStationTask(getContext(), stnListModel, stnId, true);
+                favPriceTask = ThreadManager2.startFavStationTask(getContext(), stnListModel, stnId, isFirst);
                 stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
                     binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
                     geofenceHelper.addFavoriteGeofence(info, placeholder, Constants.GAS);
                 });
-
             }
         }
 

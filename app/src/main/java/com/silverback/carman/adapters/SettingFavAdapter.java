@@ -1,6 +1,7 @@
 package com.silverback.carman.adapters;
 
 import android.graphics.Color;
+import android.text.TextUtils;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,7 +16,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.PropertyName;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.database.FavoriteProviderEntity;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.CardviewSettingFavoriteBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -36,7 +37,7 @@ public class SettingFavAdapter extends RecyclerView.Adapter<SettingFavAdapter.Vi
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavAdapter.class);
 
     // Objects
-    private final List<FavoriteProviderEntity> favoriteList;
+    private final List<FavProviderEntity> favoriteList;
     private final SparseArray<DocumentSnapshot> sparseSnapshotArray;
     private final OnFavoriteAdapterListener mListener;
     private ViewGroup parent;
@@ -47,6 +48,17 @@ public class SettingFavAdapter extends RecyclerView.Adapter<SettingFavAdapter.Vi
         void deleteFavorite(int cqtegory, int position);
     }
 
+    // Constructor
+    public SettingFavAdapter(
+            List<FavProviderEntity> favoriteList,
+            SparseArray<DocumentSnapshot> snapshotArray,
+            OnFavoriteAdapterListener listener) {
+
+        mListener = listener;
+        this.favoriteList = favoriteList;
+        this.sparseSnapshotArray = snapshotArray;
+    }
+
     public static class ViewHolder extends RecyclerView.ViewHolder {
         CardviewSettingFavoriteBinding binding;
         ViewHolder(View view) {
@@ -54,11 +66,13 @@ public class SettingFavAdapter extends RecyclerView.Adapter<SettingFavAdapter.Vi
             binding = CardviewSettingFavoriteBinding.bind(view);
         }
 
-        void bindToFavorite(FavoriteProviderEntity favorite) {
+        void bindToFavorite(FavProviderEntity favorite) {
             binding.tvProviderName.setText(favorite.stationName);
             binding.tvProviderAddrs.setText(favorite.addrsNew);
-            if(favorite.company != null) {
-                int imgResource = BaseActivity.getGasStationImage(favorite.company);
+            String company = (!TextUtils.isEmpty(favorite.company))? favorite.company : favorite.company2;
+            log.i("company code: %s", company);
+            if(company != null) {
+                int imgResource = BaseActivity.getGasStationImage(company);
                 if (imgResource != -1) binding.imgLogo.setImageResource(imgResource);
             }
 
@@ -66,7 +80,6 @@ public class SettingFavAdapter extends RecyclerView.Adapter<SettingFavAdapter.Vi
 
         void bindToEval(DocumentSnapshot snapshot) {
             if(!snapshot.exists()) return;
-
             EvaluateGasStation eval = snapshot.toObject(EvaluateGasStation.class);
             if(eval != null) {
                 long favNum = eval.getFavoriteNum();
@@ -83,17 +96,6 @@ public class SettingFavAdapter extends RecyclerView.Adapter<SettingFavAdapter.Vi
         }
     }
 
-    // Constructor
-    public SettingFavAdapter(
-            List<FavoriteProviderEntity> favoriteList,
-            SparseArray<DocumentSnapshot> snapshotArray,
-            OnFavoriteAdapterListener listener) {
-
-        mListener = listener;
-        this.favoriteList = favoriteList;
-        this.sparseSnapshotArray = snapshotArray;
-    }
-
 
     @NonNull
     @Override
@@ -107,11 +109,11 @@ public class SettingFavAdapter extends RecyclerView.Adapter<SettingFavAdapter.Vi
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        final FavoriteProviderEntity provider = favoriteList.get(position);
+        final FavProviderEntity provider = favoriteList.get(position);
         // Bind the favorite name and address
         holder.bindToFavorite(provider);
 
-        // Bind the favorite registration number and the rating if any.
+        // Bind the favorite registration number and the rating, if any.
         if(sparseSnapshotArray.size() > 0 && sparseSnapshotArray.get(position) != null)
             holder.bindToEval(sparseSnapshotArray.get(position));
     }
@@ -213,11 +215,11 @@ public class SettingFavAdapter extends RecyclerView.Adapter<SettingFavAdapter.Vi
 
     // Retrieve the first row gas station, invoked by SettingFavor which is set to the Favorite in SettingPrefFragment
     // and its price information is to display in the main page,
-    public List<FavoriteProviderEntity> getFavoriteList() {
+    public List<FavProviderEntity> getFavoriteList() {
         return favoriteList;
     }
 
-    // Invoked from SettingFavorGasFragment/SettingFavorSvcFragment as a provider has retrieved
+    // Invoked from SettingFavGasFragment/SettingFavSvcFragment as a provider has retrieved
     // any evaluation data from Firestore.
     public void addSparseSnapshotArray(int position, DocumentSnapshot snapshot) {
         sparseSnapshotArray.put(position, snapshot);

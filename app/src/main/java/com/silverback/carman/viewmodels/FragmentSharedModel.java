@@ -4,15 +4,12 @@ import android.util.SparseArray;
 import android.util.SparseIntArray;
 import android.util.SparseLongArray;
 
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.silverback.carman.database.FavoriteProviderEntity;
+import com.silverback.carman.database.FavProviderEntity;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -44,8 +41,8 @@ public class FragmentSharedModel extends ViewModel {
     private MutableLiveData<SparseLongArray> newComment;
     private MutableLiveData<SparseIntArray> commentCount;
 
-    private MutableLiveData<FavoriteProviderEntity> favoriteGasEntity;
-    private MutableLiveData<FavoriteProviderEntity> favoriteSvcEntity;
+    private MutableLiveData<FavProviderEntity> favoriteGasEntity;
+    private MutableLiveData<FavProviderEntity> favoriteSvcEntity;
     private MutableLiveData<Integer> fragmentIndex;
     private MutableLiveData<String> favoriteStnId;
     private MutableLiveData<Integer> imageItemSelected;
@@ -136,12 +133,12 @@ public class FragmentSharedModel extends ViewModel {
     }
 
 
-    public MutableLiveData<FavoriteProviderEntity> getFavoriteGasEntity() {
+    public MutableLiveData<FavProviderEntity> getFavoriteGasEntity() {
         if(favoriteGasEntity == null) favoriteGasEntity = new MutableLiveData<>();
         return favoriteGasEntity;
     }
 
-    public MutableLiveData<FavoriteProviderEntity> getFavoriteSvcEntity() {
+    public MutableLiveData<FavProviderEntity> getFavoriteSvcEntity() {
         if(favoriteSvcEntity == null) favoriteSvcEntity = new MutableLiveData<>();
         return favoriteSvcEntity;
     }

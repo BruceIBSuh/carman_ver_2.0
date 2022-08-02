@@ -66,11 +66,11 @@
             app:title="@string/pref_designated_provider"
             app:key="carman_pref_favorite_provider" />
         <Preference
-            app:fragment="com.silverback.carman.fragments.SettingFavorGasFragment"
+            app:fragment="com.silverback.carman.fragments.SettingFavGasFragment"
             app:title="@string/pref_favorite_gas"
             app:key="carman_pref_favorite_gas" />
         <Preference
-            app:fragment="com.silverback.carman.fragments.SettingFavorSvcFragment"
+            app:fragment="com.silverback.carman.fragments.SettingFavSvcFragment"
             app:title="@string/pref_favorite_svc"
             app:key="carman_pref_favorite_svc" />
     </PreferenceCategory>

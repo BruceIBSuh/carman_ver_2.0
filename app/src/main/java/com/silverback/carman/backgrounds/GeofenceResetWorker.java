@@ -16,7 +16,7 @@ import com.google.android.gms.location.GeofencingClient;
 import com.google.android.gms.location.GeofencingRequest;
 import com.google.android.gms.location.LocationServices;
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.database.FavoriteProviderEntity;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -63,11 +63,11 @@ public class GeofenceResetWorker extends Worker {
     private void resetGeofence() {
         GeofencingClient geofencingClient = LocationServices.getGeofencingClient(context);
         CarmanDatabase mDB = CarmanDatabase.getDatabaseInstance(context);
-        List<FavoriteProviderEntity> favoriteList = mDB.favoriteModel().loadAllFavoriteProvider();
+        List<FavProviderEntity> favoriteList = mDB.favoriteModel().loadAllFavoriteProvider();
 
-        // Registered geofences have been saved in the FavoriteProviderEntity of the Room database,
+        // Registered geofences have been saved in the FavProviderEntity of the Room database,
         // thus, retrieve the geofences, put them in the list and add it in the geofencingclient.
-        for (FavoriteProviderEntity entity : favoriteList) {
+        for (FavProviderEntity entity : favoriteList) {
             log.i("Favorite: %s, %s, %s", entity.stationName, entity.category, entity.stationId);
             geofenceList.add(new Geofence.Builder()
                     .setRequestId(entity.stationId)
