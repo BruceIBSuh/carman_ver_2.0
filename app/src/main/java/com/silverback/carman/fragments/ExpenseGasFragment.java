@@ -29,10 +29,12 @@ import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.GasManagerEntity;
 import com.silverback.carman.databinding.FragmentGasManagerBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationFavTask;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationGasRunnable;
@@ -68,11 +70,12 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
 
-    private StationGasRunnable.Item stationInfo;
+    private StationGasRunnable.Item stnInfo;
+    private StationFavRunnable.Info favInfo;
+
     private StationViewModel stnListModel;
     private LocationViewModel locationModel;
     private FragmentSharedModel fragmentModel;
-    private OpinetViewModel opinetViewModel;
 
     private FavoriteGeofenceHelper geofenceHelper;
     private LocationTask locationTask;
@@ -137,7 +140,6 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         // activity. it would rather  be better to redefine.
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         stnListModel = new ViewModelProvider(requireActivity()).get(StationViewModel.class);
-        opinetViewModel = new ViewModelProvider(requireActivity()).get(OpinetViewModel.class);
         locationModel = new ViewModelProvider(requireActivity()).get(LocationViewModel.class);
 
         /*
@@ -150,40 +152,22 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
          * one such that the second one becomes the first priority.
          */
         geofenceHelper.setGeofenceListener(new FavoriteGeofenceHelper.OnGeofenceListener() {
-            // Count the number of the favorite provider to handle the number becomes one or zero.
             @Override
             public void notifyAddGeofenceCompleted(int placeholder) {
-                Snackbar.make(binding.getRoot(),
-                        R.string.gas_snackbar_favorite_added, Snackbar.LENGTH_SHORT).show();
+                String msg = getString(R.string.gas_snackbar_favorite_added);
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 isFavoriteGas = true;
             }
 
             @Override
             public void notifyRemoveGeofenceCompleted(int placeholder) {
-                /*
-                if(placeholder == 0) {
-                    log.i("First placeholder is removed");
-                    mDB.favoriteModel().queryFavoriteProviders(Constants.GAS).observe(getViewLifecycleOwner(), favList -> {
-                        int position = 0;
-                        for(FavProviderEntity entity : favList) {
-                            log.i("Favorite placeholder: %s, %s", entity.providerName, entity.placeHolder);
-                            entity.placeHolder = position;
-                            position++;
-                        }
-                    });
-
-                    //mDB.favoriteModel().updatePlaceHolder(favList);
-                }
-                */
-                Snackbar.make(binding.getRoot(),
-                        R.string.gas_snackbar_favorite_removed, Snackbar.LENGTH_SHORT).show();
+                String msg = getString(R.string.gas_snackbar_favorite_removed);
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 isFavoriteGas = false;
             }
 
             @Override
-            public void notifyAddGeofenceFailed() {
-                log.e("Failed to add the gas station to Geofence:");
-            }
+            public void notifyAddGeofenceFailed() {}
         });
 
         // Initialize fields
@@ -206,7 +190,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
 
         // Attach the event listeners
-        binding.btnGasFavorite.setOnClickListener(imgbtn -> addGasFavorite());
+        //binding.btnGasFavorite.setOnClickListener(imgbtn -> addGasFavorite());
         binding.etGasUnitPrice.addTextChangedListener(new NumberTextWatcher(binding.etGasUnitPrice));
         binding.btnResetRatingbar.setOnClickListener(view -> binding.rbGasStation.setRating(0f));
         binding.imgbtnGasSearch.setOnClickListener(view -> {
@@ -244,14 +228,15 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
             if(isGeofenceIntent) return;
             if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
-                String[] defaultParams = ((BaseActivity)requireActivity()).getNearStationParams();
+                log.i("new location");
+                String[] defaultParams = ((BaseActivity) requireActivity()).getNearStationParams();
                 defaultParams[1] = Constants.MIN_RADIUS;
                 mPrevLocation = location;
-                
+
                 // Fetch the station within the radius.
                 stnListTask = ThreadManager2.startGasStationTask(stnListModel, location, defaultParams);
                 stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), this::setCurrentStation);
-                
+                stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), favInfo -> this.favInfo = favInfo);
             } else {
                 binding.pbSearchStation.setVisibility(View.GONE);
                 binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
@@ -324,7 +309,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
 
     private void setCurrentStation(StationGasRunnable.Item info) {
         if(info != null) {
-            this.stationInfo = info;
+            this.stnInfo = info;
             stnName = info.getStnName();
             stnId = info.getStnId();
             binding.tvStationName.setText(stnName);
@@ -358,47 +343,45 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
                     .show(requireActivity().getSupportFragmentManager(), null);
         } else if(isFavoriteGas) {
             Snackbar.make(binding.getRoot(), getString(R.string.gas_snackbar_alert_remove_favorite), Snackbar.LENGTH_SHORT)
-                    .setAction(R.string.popup_msg_confirm, view -> geofenceHelper.removeFavoriteGeofence(stnName, stnId, Constants.GAS))
-                    .show();
+                    .setAction(R.string.popup_msg_confirm, view -> {
+                        geofenceHelper.removeFavoriteGeofence(stnName, stnId, Constants.GAS);
+                    }).show();
 
         // Add a station both to the local db and Firestore as far as the number of favorite stations
         // is less than Constants.MAX_FAVORITE, currently set to 10.
         } else {
-            int count = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
-            if (count <= Constants.MAX_FAVORITE) {
-                geofenceHelper.addFavoriteGeofence(stationInfo, count, Constants.GAS);
-                binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
-            } else {
+            int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
+
+            if (placeholder > Constants.MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-            }
 
-            // Then, retrieve the station data which pass to FavoriteGeofenceHelper to register with
-            // Geofence.
-            /*
-            firestore.collection("gas_station").document(stnId).get().addOnCompleteListener(task -> {
-                if(task.isSuccessful()) {
-                    DocumentSnapshot snapshot = task.getResult();
-                    if (snapshot != null && snapshot.exists()) {
-                        binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
-                        geofenceHelper.addFavoriteGeofence(snapshot, placeholder, Constants.GAS);
-                    }
-                }
-            });
-             */
-            // Retrieve the data as to the favorite gas station and register with the geofence.
-            /*
-            boolean isFirst = (placeholder == 0);
-            favPriceTask = ThreadManager2.startFavStationTask(getContext(), stnListModel, stnId, isFirst);
-            stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
+            } else {
+                FavProviderEntity entity = createFavoriteModel(placeholder);
+                //geofenceHelper.addFavoriteGeofence(entity, placeholder, Constants.GAS);
+                mRoom.favoriteModel().insertProvider(entity);
                 binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
-                geofenceHelper.addFavoriteGeofence(info, placeholder, Constants.GAS);
-            });
 
-             */
-
+                final String msg = getString(R.string.gas_snackbar_favorite_added);
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                isFavoriteGas = true;
+            }
         }
 
+    }
+
+    private FavProviderEntity createFavoriteModel(int placeHolder) {
+        FavProviderEntity entity = new FavProviderEntity();
+        entity.stationName = stnInfo.getStnName();
+        entity.category = category;
+        entity.stationId = stnInfo.getStnId();
+        entity.company = stnInfo.getStnCompany();
+        entity.addrsNew = favInfo.getAddrsNew();
+        entity.placeHolder = placeHolder;
+        entity.longitude = stnInfo.getX();
+        entity.latitude = stnInfo.getY();
+
+        return entity;
     }
 
     // Not only save the form data in the Room, but also upload the station rating and comment data

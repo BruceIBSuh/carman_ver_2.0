@@ -63,7 +63,7 @@ public class GeofenceResetWorker extends Worker {
     private void resetGeofence() {
         GeofencingClient geofencingClient = LocationServices.getGeofencingClient(context);
         CarmanDatabase mDB = CarmanDatabase.getDatabaseInstance(context);
-        List<FavProviderEntity> favoriteList = mDB.favoriteModel().loadAllFavoriteProvider();
+        List<FavProviderEntity> favoriteList = mDB.favoriteModel().loadAllFavProviders();
 
         // Registered geofences have been saved in the FavProviderEntity of the Room database,
         // thus, retrieve the geofences, put them in the list and add it in the geofencingclient.

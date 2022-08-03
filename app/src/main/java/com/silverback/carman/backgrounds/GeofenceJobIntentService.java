@@ -89,7 +89,7 @@ public class GeofenceJobIntentService extends JobIntentService {
 
                 // Retrieve all the favorite list.
                 // What if multiple providers are closely located within the radius?
-                List<FavProviderEntity> entities = mDB.favoriteModel().loadAllFavoriteProvider();
+                List<FavProviderEntity> entities = mDB.favoriteModel().loadAllFavProviders();
                 geoTime = System.currentTimeMillis();
 
                 for(FavProviderEntity entity : entities) {

@@ -257,6 +257,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Preference for whether the geofence notification is permiited to receive or not.
         SwitchPreferenceCompat switchGeofencePref = findPreference(Constants.NOTIFICATION_GEOFENCE);
 
+
         // Show the user image in the icon holder and set the event handler for creating a new user
         // image
         userImagePref = findPreference(PREF_USER_IMAGE);

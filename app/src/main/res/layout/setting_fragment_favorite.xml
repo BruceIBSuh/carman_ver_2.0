@@ -7,10 +7,20 @@
     android:layout_height="match_parent"
     tools:context=".fragments.SettingFavGasFragment">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recycler_favorite"
+    <ViewSwitcher
+        android:id="@+id/viewswitcher"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@android:color/white"/>
+        android:layout_height="match_parent" >
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="no favorite gas station" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_favorite"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/white"/>
+    </ViewSwitcher>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

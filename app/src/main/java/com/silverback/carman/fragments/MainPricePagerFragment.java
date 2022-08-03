@@ -87,14 +87,9 @@ public class MainPricePagerFragment extends Fragment {
                 room.favoriteModel().getFirstFav(Constants.GAS).observe(getViewLifecycleOwner(), data -> {
                     if(data == null || TextUtils.isEmpty(data.providerId)) {
                         log.i("room has no data");
-                        stnBinding.stnPriceView.removePriceView("No Favorite Station exists");
+                        //stnBinding.stnPriceView.removePriceView("No Favorite Station exists");
                     } else {
-                        /*
-                        room.favoriteModel().getFirstFav(Constants.GAS).observe(getViewLifecycleOwner(), obj -> {
-
-                        });
-                        */
-                        favPriceTask = ThreadManager2.startFavStationTask(getContext(), stnModel, data.providerId, true);
+                        //favPriceTask = ThreadManager2.startFavStationTask(getContext(), stnModel, data.providerId, true);
                     }
                 });
 

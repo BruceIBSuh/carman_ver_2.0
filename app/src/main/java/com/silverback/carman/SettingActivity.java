@@ -1,9 +1,11 @@
 package com.silverback.carman;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
@@ -23,7 +25,12 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
+import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.database.FavProviderDao;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
+import com.silverback.carman.fragments.ExpenseGasFragment;
+import com.silverback.carman.fragments.ExpenseServiceFragment;
 import com.silverback.carman.fragments.SettingAutoFragment;
 import com.silverback.carman.fragments.SettingFavGasFragment;
 import com.silverback.carman.fragments.SettingFavSvcFragment;
@@ -34,12 +41,14 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -67,6 +76,7 @@ public class SettingActivity extends BaseActivity implements
     //public static final String PREF_AUTODATA_TAG = "carman_pref_autodata";
     public static final String PREF_FUELTYPE = "carman_pref_ls_fuel";
     public static final String PREF_SEARCH_RADIOUS_TAG = "carman_pref_searching_radius";
+    public static final String PREF_GEOFENCE_NOTI = "carman_pref_geofence_notification";
     public static final String PREF_USER_IMAGE = "carman_pref_userpic";
     public static final String PREF_FAVORITE = "carman_pref_favorite_provider";
     public static final String PREF_FAVORITE_GAS = "carman_pref_favorite_gas";
@@ -86,6 +96,9 @@ public class SettingActivity extends BaseActivity implements
     private ImageViewModel imgModel;
     private SettingPrefFragment settingFragment;
     private GasPriceTask gasPriceTask;
+
+    private FavoriteGeofenceHelper geofenceHelper;
+    private CarmanDatabase mRoom;
 
 
     // UIs
@@ -338,6 +351,20 @@ public class SettingActivity extends BaseActivity implements
             case PREF_SEARCH_RADIOUS_TAG:
                 String radius = mSettings.getString(key, null);
                 resultIntent.putExtra("searchRadius", radius);
+                break;
+
+            case PREF_GEOFENCE_NOTI:
+                if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    String permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+                    String rationale = getString(R.string.perm_background_location);
+                    checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
+                       log.i("background location permitted");
+                    });
+
+                } else {
+                    log.i("background location permitted");
+                }
+
                 break;
 
             case PREF_USER_IMAGE:

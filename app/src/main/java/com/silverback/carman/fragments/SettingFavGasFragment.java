@@ -79,10 +79,11 @@ public class SettingFavGasFragment extends Fragment implements
 
         // Query the favorite gas stations from FavProviderEntity
         mRoom.favoriteModel().queryFavProviders(Constants.GAS).observe(getViewLifecycleOwner(), favList -> {
-            log.i("fav list: %s", favList.size());
             this.favList = favList;
-            mAdapter = new SettingFavoriteAdapter(favList, sparseSnapshotArray, this);
+            int view = (favList.size() == 0)? 0 : 1;
+            binding.viewswitcher.setDisplayedChild(view);
 
+            mAdapter = new SettingFavoriteAdapter(favList, sparseSnapshotArray, this);
             ItemTouchHelperCallback callback = new ItemTouchHelperCallback(getContext(), mAdapter);
             ItemTouchHelper itemTouchHelper = new ItemTouchHelper(callback);
             itemTouchHelper.attachToRecyclerView(binding.recyclerFavorite);

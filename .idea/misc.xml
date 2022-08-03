@@ -21,6 +21,7 @@
         <entry key="app/src/main/res/layout/activity_board.xml" value="0.33" />
         <entry key="app/src/main/res/layout/activity_crop_image.xml" value="0.23854166666666668" />
         <entry key="app/src/main/res/layout/activity_expense.xml" value="0.2625" />
+        <entry key="app/src/main/res/layout/activity_intro.xml" value="0.23385416666666667" />
         <entry key="app/src/main/res/layout/activity_main.xml" value="0.33" />
         <entry key="app/src/main/res/layout/activity_settings.xml" value="0.10572916666666667" />
         <entry key="app/src/main/res/layout/activity_station_map.xml" value="0.2796296296296296" />
@@ -83,6 +84,7 @@
         <entry key="app/src/main/res/layout/popup_comment_overflow.xml" value="0.1" />
         <entry key="app/src/main/res/layout/recycler_expense_stmts.xml" value="0.25" />
         <entry key="app/src/main/res/layout/recyclerview_expense_stmts.xml" value="0.1" />
+        <entry key="app/src/main/res/layout/setting_fragment_favorite.xml" value="0.23385416666666667" />
         <entry key="app/src/main/res/layout/setting_pref_userimg.xml" value="0.33" />
         <entry key="app/src/main/res/layout/settings_pref_category.xml" value="0.33" />
         <entry key="app/src/main/res/layout/spinner_district_dropdown.xml" value="0.1" />

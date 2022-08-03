@@ -49,10 +49,12 @@ public class StationGasTask extends ThreadTask implements
 
     // Get Runnables to be called in ThreadPool.executor()
     Runnable getStnListRunnable() { return mStnListRunnable; }
+
     Runnable getStnInfoRunnable(int index) {
         StationGasRunnable.Item item = mStationList.get(index);
         return new StationInfoRunnable(index, item, this);
     }
+
     Runnable getFavoriteRunnable() { return new StationFavRunnable(this); }
 
 
@@ -122,7 +124,8 @@ public class StationGasTask extends ThreadTask implements
 
     @Override
     public void setFavoriteInfo(StationFavRunnable.Info info) {
-
+        log.i("favorite info: %s", info);
+        viewModel.getFavStationInfo().postValue(info);
     }
     // FirestoreGetRunnable invokes this for having the near stations retrieved by StationGasRunnable,
     // each of which is queried for whether it has the carwash or has been visited.

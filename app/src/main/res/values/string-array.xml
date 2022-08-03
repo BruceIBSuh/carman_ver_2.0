@@ -2,9 +2,9 @@
 <resources>
     <!-- Inital Sido and Sigun code -->
     <string-array name="default_district">
-        <item>@string/general_def_sido</item>
-        <item>@string/general_def_sigun</item>
-        <item>@string/general_def_code</item>
+        <item>@string/def_sido</item>
+        <item>@string/def_sigun</item>
+        <item>@string/def_code</item>
     </string-array>
 
     <string-array name="tab_carman_title">

@@ -22,7 +22,7 @@ import java.util.List;
 public interface FavProviderDao {
     // Query all the favorite providers in the entity.
     @Query("SELECT * FROM FavProviderEntity")
-    List<FavProviderEntity> loadAllFavoriteProvider();
+    List<FavProviderEntity> loadAllFavProviders();
 
     @Query("SELECT COUNT(_id) FROM FavProviderEntity WHERE category = :category")
     int countFavoriteNumber(int category);

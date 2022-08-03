@@ -93,8 +93,11 @@ public class StationFavRunnable implements Runnable {
                         //CarmanDatabase room = CarmanDatabase.getDatabaseInstance(mContext);
                         //room.favoriteModel().insertProvider(saveFirstFavInfo(info));
                     //}
-
-                    //mCallback.setFavStationInfo(info);
+                    List<OilPrice> priceList = info.getOilPriceList();
+                    for(OilPrice price : priceList) {
+                        log.i("prices: %s, %s, %s, %s", price.oilCode, price.price, price.tradeDate, price.tradeTime);
+                    }
+                    mCallback.setFavoriteInfo(info);
                 }
 
                 @Override
@@ -169,6 +172,7 @@ public class StationFavRunnable implements Runnable {
         private String stationName;
 
         @SerializedName("POLL_DIV_CD")
+        @Expose
         private String companyCode;
 
         @SerializedName("VAN_ADR")
@@ -204,13 +208,12 @@ public class StationFavRunnable implements Runnable {
         private List<OilPrice> oilPriceList;
         //@Expose
         //private Map<String, Integer> priceDiff;
-
         public String getStationid() { return stationid; }
         public String getStationName() { return stationName; }
         public String getCompanyCode() { return companyCode;}
         public String getAddrsOld() { return addrsOld; }
         public String getAddrsNew() { return addrsNew; }
-        public List<OilPrice> getOliPriceList() { return oilPriceList; }
+        public List<OilPrice> getOilPriceList() { return oilPriceList; }
 
         /*
         public void setPriceDiff(Map<String, Integer> priceDiff) {
@@ -232,13 +235,16 @@ public class StationFavRunnable implements Runnable {
         private String tradeDate;
         @SerializedName("TRADE_TM")
         private String tradeTime;
-
+        /*
         public String getOilCode() { return oilCode; }
         public int getPrice() { return price; }
         public String getTradeDate() { return tradeDate; }
         public String getTradeTime() { return tradeTime; }
+
+         */
     }
 
+    /*
     private FavProviderEntity saveFirstFavInfo(Info info) {
         FavProviderEntity entity = new FavProviderEntity();
         entity.stationId = info.stationid;
@@ -251,6 +257,8 @@ public class StationFavRunnable implements Runnable {
 
         return entity;
     }
+
+     */
 
     /*
     private void calculatePriceDiff(Object obj) {

@@ -145,7 +145,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         fragmentModel.getTotalExpenseByCategory().observe(this, totalExpense -> {
             //recentAdapter.setCurrentFragment(key);
             //recentAdapter.notifyItemChanged(0, total);
-
             Intent resultIntent = new Intent();
             resultIntent.putExtra("expense", totalExpense);
             setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
@@ -533,9 +532,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
     //Invoked when the favorite image button clicks, which is defined in android:onClick in the xml
     public void checkBackgroundLocationPermission(View view) {
-        //WeakReference<Fragment> weakFragment = pagerAdapter.weakFragmentReference(currentPage);
         Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
-
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             String permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
             String rationale = getString(R.string.perm_background_location);

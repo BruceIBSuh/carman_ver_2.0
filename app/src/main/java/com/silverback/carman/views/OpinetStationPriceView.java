@@ -60,7 +60,7 @@ public class OpinetStationPriceView extends OpinetPriceView {
 
     public void addPriceView(String fuelCode) {
         tvStnName.setText(favInfo.getStationName());
-
+        /*
         for(StationFavRunnable.OilPrice price : favInfo.getOliPriceList()) {
             if(price.getOilCode().matches(fuelCode)) {
                 //Object priceDiff = favInfo.getPriceDiff().get(fuelCode);
@@ -69,6 +69,8 @@ public class OpinetStationPriceView extends OpinetPriceView {
                 break;
             }
         }
+
+         */
     }
 
     // Set the station price views to be void when the favorite is left empty.

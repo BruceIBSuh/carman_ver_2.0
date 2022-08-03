@@ -113,8 +113,9 @@ public class FavoriteGeofenceHelper {
      * @param category Service provier b/w Constants.GAS and Constants.SVC.
      */
     //@SuppressWarnings("ConstantConditions")
-    public void addFavoriteGeofence(StationGasRunnable.Item info, int placeHolder, int category) {
-        final String providerId = info.getStnId();
+    public void addFavoriteGeofence(FavProviderEntity info, int placeHolder, int category) {
+        //final String providerId = info.getStnId();
+        final String providerId = info.stationId;
         log.i("station id: %s", providerId);
         //String providerName;
         //String providerCode;
@@ -125,7 +126,7 @@ public class FavoriteGeofenceHelper {
                 // Get the location data saved as KATEC which is provided by Opinet and convert it
                 // to GeoPoint b/c Google map is used to display the station. At a later time when
                 // a local map is used, KATEC coords should be applied.
-                GeoPoint katecPoint = new GeoPoint(info.getX(), info.getY());
+                GeoPoint katecPoint = new GeoPoint(info.longitude, info.latitude);
                 geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
                 //providerName = data.getStationName();
                 //providerCode = data.getCompanyCode();
@@ -168,15 +169,15 @@ public class FavoriteGeofenceHelper {
                 .build()
         );
 
-        // Set the fields of FavProviderEntity with the snapshot data.
-        favoriteModel.stationName = info.getStnName();
-        favoriteModel.category = category;
-        favoriteModel.stationId = providerId;
-        favoriteModel.company = info.getStnCompany();
-        favoriteModel.addrsNew = info.getAddrsNew();
-        favoriteModel.placeHolder = placeHolder;
-        favoriteModel.longitude = info.getX();
-        favoriteModel.latitude = info.getY();
+//        // Set the fields of FavProviderEntity with the snapshot data.
+//        favoriteModel.stationName = info.getStnName();
+//        favoriteModel.category = category;
+//        favoriteModel.stationId = providerId;
+//        favoriteModel.company = info.getStnCompany();
+//        favoriteModel.addrsNew = info.getAddrsNew();
+//        favoriteModel.placeHolder = placeHolder;
+//        favoriteModel.longitude = info.getX();
+//        favoriteModel.latitude = info.getY();
 
 
         // Add geofences using addGoefences() which has GeofencingRequest and PendingIntent as parasms.
@@ -187,7 +188,7 @@ public class FavoriteGeofenceHelper {
                     .addOnSuccessListener(aVoid -> {
                         // Insert the provider into FavProviderEntity, which is notified to
                         // GeneralFragment by increasing the favorite provider number.
-                        mRoom.favoriteModel().insertProvider(favoriteModel);
+                        //mRoom.favoriteModel().insertProvider(favoriteModel);
                         // Update the favorite_num field of the evaluation collection
                         evalReference.get().addOnCompleteListener(task -> {
                             if(task.isSuccessful()) {

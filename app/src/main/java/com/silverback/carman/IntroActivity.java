@@ -107,6 +107,7 @@ public class IntroActivity extends BaseActivity  {
     // Refactor requried: JSONARray as to the sido code and the service items currently defined as
     // resources and saved in SharedPreferences should be refactored to download directly from the server.
     private void firstInitProcess() {
+        log.i("first initiation");
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 if(mAuth.getUid() == null || TextUtils.isEmpty(mAuth.getUid())) return;
