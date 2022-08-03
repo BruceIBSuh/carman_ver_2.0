@@ -9,6 +9,7 @@ import android.view.View;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.databinding.ActivityIntroBinding;
@@ -97,7 +98,6 @@ public class IntroActivity extends BaseActivity  {
     @Override
     public void getPermissionResult(Boolean isPermitted) {}
 
-
     // Invoked when and only when the application runs for the first time, authenticating the user
     // in Firebase.Auth. Once authenticated, upload the user to the "user" collection with data null
     // at the moment, then have the document id saved in the internal storage. The user document ID
@@ -106,18 +106,21 @@ public class IntroActivity extends BaseActivity  {
     //
     // Refactor requried: JSONARray as to the sido code and the service items currently defined as
     // resources and saved in SharedPreferences should be refactored to download directly from the server.
+    // mAuth.getCurrentUser().getUid() / mAuth.getUid() what's difference?**/
     private void firstInitProcess() {
-        log.i("first initiation");
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
-                if(mAuth.getUid() == null || TextUtils.isEmpty(mAuth.getUid())) return;
+                FirebaseUser user = mAuth.getCurrentUser();
+                if(user == null) return;
+                //if(mAuth.getUid() == null || TextUtils.isEmpty(mAuth.getUid())) return
                 // Refactor: field names should be renamed.
                 Map<String, Object> userData = new HashMap<>();
-                userData.put("install_date", FieldValue.serverTimestamp());
-                mDB.collection("users").document(mAuth.getUid()).set(userData)
+                //userData.put("install_date", FieldValue.serverTimestamp());
+                userData.put("install", FieldValue.serverTimestamp());
+                mDB.collection("users").document(user.getUid()).set(userData)
                         .addOnSuccessListener(aVoid -> {
                             try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
-                                fos.write(mAuth.getUid().getBytes());
+                                fos.write(user.getUid().getBytes());
                             } catch (IOException e) { e.printStackTrace();}
                         })
                         .addOnFailureListener(Exception::printStackTrace);
@@ -145,7 +148,7 @@ public class IntroActivity extends BaseActivity  {
                         } else throw new FileNotFoundException();
                     } catch(FileNotFoundException e) { e.printStackTrace();}
                 });
-            }
+            } else log.e("Anonymous signin failed");
         });
 
     }
@@ -155,6 +158,7 @@ public class IntroActivity extends BaseActivity  {
     // OpinetViewModel which returns the result value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
+        log.i("anonymoust auth: %s", mAuth.getCurrentUser().getUid());
         if(checkPriceUpdate()) {
             JSONArray json = getDistrictJSONArray();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
