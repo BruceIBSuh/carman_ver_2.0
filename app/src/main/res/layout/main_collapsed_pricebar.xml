@@ -19,6 +19,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/main_subtitle_collapsed"
+            android:textSize="@dimen/extraSmallText"
             android:textStyle="bold"
             android:textColor="@android:color/white"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -29,8 +30,8 @@
             android:id="@+id/tv_collapsed_avg_price"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-
+            android:layout_marginStart="3dp"
+            android:textSize="@dimen/extraSmallText"
             android:textColor="@android:color/white"
             app:layout_constraintBottom_toBottomOf="@+id/tv_collapsed_sigun_price"
             app:layout_constraintStart_toEndOf="@id/tv_collapsed_avg"
@@ -41,7 +42,7 @@
             android:id="@+id/tv_collapsed_sido"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-
+            android:textSize="@dimen/extraSmallText"
             android:textStyle="bold"
             android:textColor="@android:color/white"
             android:layout_marginStart="16dp"
@@ -53,8 +54,8 @@
             android:id="@+id/tv_collapsed_sido_price"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-
+            android:layout_marginStart="3dp"
+            android:textSize="@dimen/extraSmallText"
             android:textColor="@android:color/white"
             app:layout_constraintStart_toEndOf="@id/tv_collapsed_sido"
             app:layout_constraintBottom_toBottomOf="@id/tv_collapsed_sido"
@@ -64,7 +65,7 @@
             android:id="@+id/tv_collapsed_sigun"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-
+            android:textSize="@dimen/extraSmallText"
             android:textStyle="bold"
             android:textColor="@android:color/white"
             android:layout_marginStart="16dp"
@@ -76,8 +77,8 @@
             android:id="@+id/tv_collapsed_sigun_price"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-
+            android:layout_marginStart="3dp"
+            android:textSize="@dimen/extraSmallText"
             android:textColor="@android:color/white"
             app:layout_constraintStart_toEndOf="@id/tv_collapsed_sigun"
             app:layout_constraintBottom_toBottomOf="@+id/tv_collapsed_sigun"

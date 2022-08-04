@@ -10,6 +10,7 @@ import android.widget.TextView;
 import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.Opinet;
 
@@ -58,17 +59,17 @@ public class OpinetSidoPriceView extends OpinetPriceView {
     public void addPriceView(String fuelCode) {
         File sidoFile = new File(getContext().getCacheDir(), Constants.FILE_CACHED_SIDO_PRICE);
         Uri uriSido = Uri.fromFile(sidoFile);
+
         try(InputStream is = getContext().getContentResolver().openInputStream(uriSido);
             ObjectInputStream ois = new ObjectInputStream(is)){
-            //List<Opinet.SidoPrice> sidoPrice = (List<Opinet.SidoPrice>)ois.readObject();
             Object obj = ois.readObject();
             Iterable<?> itr = (Iterable<?>)obj;
-            for(Object x : itr) {
-                Opinet.SidoPrice sido = (Opinet.SidoPrice) x;
-                if(sido.getProductCd().matches(fuelCode)) {
-                    String sidoName = sido.getSidoName();
-                    float price = sido.getPrice();
-                    float diff = sido.getDiff();
+            for(Object sido : itr) {
+                GasPriceRunnable.SidoPrice sidoPrice = (GasPriceRunnable.SidoPrice) sido;
+                if(sidoPrice.prodCd.matches(fuelCode)) {
+                    String sidoName = sidoPrice.sidoName;
+                    float price = Float.parseFloat(sidoPrice.price);
+                    float diff = Float.parseFloat(sidoPrice.diff);
                     tvSidoName.setText(sidoName);
                     setColoredTextView(tvSidoPrice, price, diff);
                 }

@@ -47,8 +47,8 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        MainActivity.EnumFragment enumFragment = MainActivity.EnumFragment.values()[position];
-        switch(enumFragment) {
+        MainActivity.EnumFragment fragment = MainActivity.EnumFragment.values()[position];
+        switch(fragment) {
             case DISTRICT: return districtFragment = MainPricePagerFragment.getInstance(fuelCode, 0);
             case FAVORITE: return favStationFragment = MainPricePagerFragment.getInstance(fuelCode, 1);
             default: return MainPricePagerFragment.getInstance(fuelCode, position);

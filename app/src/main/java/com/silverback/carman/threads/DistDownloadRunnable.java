@@ -3,6 +3,7 @@ package com.silverback.carman.threads;
 import static com.silverback.carman.threads.DistDownloadRunnable.RetrofitApi.BASE_URL;
 
 import android.content.Context;
+import android.os.Build;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
@@ -69,10 +70,10 @@ public class DistDownloadRunnable implements Runnable {
         mTask.setDistCodeDownloadThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
-        final String[] sido = context.getResources().getStringArray(R.array.sido_code);
+        final String[] arrSido = context.getResources().getStringArray(R.array.sido_code);
         List<Area> areaList = new ArrayList<>();
         index = 0;
-        for(String sidocode : sido) {
+        for(String sidocode : arrSido) {
             Call<AreaCodeModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
                     .getAreaCodeModel("F186170711", sidocode, "json");
@@ -83,8 +84,9 @@ public class DistDownloadRunnable implements Runnable {
                                        @NonNull Response<AreaCodeModel> response) {
                    AreaCodeModel model = response.body();
                    assert model != null;
+
                    areaList.addAll(model.result.areaList);
-                   if(index == sido.length - 1) {
+                   if(index == arrSido.length - 1) {
                        boolean isSaved = saveDistCode(areaList);
                        mTask.hasDistCodeSaved(isSaved);
                    }
@@ -93,18 +95,17 @@ public class DistDownloadRunnable implements Runnable {
 
                 @Override
                 public void onFailure(@NonNull Call<AreaCodeModel> call, @NonNull Throwable t) {
-                    // Exception handling required.
+                    log.e("Area code failed to fetch");
                 }
             });
         }
-
-
     }
 
     // Retrofit API.
     public interface RetrofitApi {
         // Constants. API 29 and higher requires http to be https.
-        String BASE_URL = "https://www.opinet.co.kr/api/";
+        String BASE_URL = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ?
+                "https://www.opinet.co.kr/api/" : "http://www.opinet.co.kr/api/";
         @GET("areaCode.do")
         Call<AreaCodeModel> getAreaCodeModel (
                 @Query("code") String code,

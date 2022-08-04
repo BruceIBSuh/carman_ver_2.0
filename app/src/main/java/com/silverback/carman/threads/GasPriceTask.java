@@ -6,8 +6,6 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.OpinetViewModel;
 
-import java.lang.ref.WeakReference;
-
 /**
  * Ths class is to retrieve the gas prices respectively by average, sido, sigun and the first
  * favorite gas station.
@@ -19,8 +17,8 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
     private static final LoggingHelper log = LoggingHelperFactory.create(GasPriceTask.class);
 
     // Objects and Fields
-    //private OpinetViewModel viewModel;
-    private WeakReference<OpinetViewModel> weakModelReference;
+    private OpinetViewModel viewModel;
+    //private WeakReference<OpinetViewModel> weakModelReference;
     private final Runnable mAvgPriceRunnable, mSidoPriceRunnable, mSigunPriceRunnable;
     private String distCode;
     private int index = 0;
@@ -35,7 +33,8 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
     // Initialize args
     void initPriceTask(OpinetViewModel viewModel, String distCode) {
         this.distCode = distCode;
-        this.weakModelReference = new WeakReference<>(viewModel);
+        this.viewModel = viewModel;
+        //this.weakModelReference = new WeakReference<>(viewModel);
     }
 
     // Getter for the Runnable invoked by startGasPriceTask() in ThreadManager
@@ -66,7 +65,9 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
         int outstate = -1;
         index ++;
         if(index == 3) {
-            weakModelReference.get().distPriceComplete().postValue(true);
+            log.i("post value");
+            viewModel.districtPriceDone().postValue(true);
+
             switch (state) {
                 case GasPriceRunnable.DOWNLOAD_PRICE_COMPLETE:
                     outstate = sThreadManager.TASK_COMPLETE;
@@ -82,9 +83,5 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
 
     public void recycle(){
         index = 0;
-        if(weakModelReference != null) {
-            weakModelReference.clear();
-            weakModelReference = null;
-        }
     }
 }

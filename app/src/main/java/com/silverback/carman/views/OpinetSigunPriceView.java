@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.widget.TextView;
 
 import com.silverback.carman.R;
+import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.Opinet;
 
@@ -38,9 +39,6 @@ public class OpinetSigunPriceView extends OpinetPriceView {
 
     //@SuppressWarnings("ConstantConditions")
     protected void getAttributes(Context context, AttributeSet attrs) {
-
-        //LayoutInflater inflater = (LayoutInflater)getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        //linearLayout = (LinearLayout)inflater.inflate(R.layout.view_avg_price, this, true);
         LayoutInflater.from(context).inflate(R.layout.view_sigun_price, this, true);
         tvSigunName = findViewById(R.id.tv_sigun_name);
         tvSigunPrice = findViewById(R.id.tv_sigun_price);
@@ -60,15 +58,14 @@ public class OpinetSigunPriceView extends OpinetPriceView {
         Uri sigunUri = Uri.fromFile(sigunFile);
         try(InputStream is = getContext().getContentResolver().openInputStream(sigunUri);
             ObjectInputStream ois = new ObjectInputStream(is)) {
-            //List<Opinet.SigunPrice> sigunPrice = (List<Opinet.SigunPrice>)ois.readObject();
             Object obj = ois.readObject();
             Iterable<?> itr = (Iterable<?>)obj;
             for(Object o : itr) {
-                Opinet.SigunPrice sigun = (Opinet.SigunPrice) o;
-                if(sigun.getProductCd().matches(fuelCode)) {
-                    String sigunName = sigun.getSigunName();
-                    float price = sigun.getPrice();
-                    float diff = sigun.getDiff();
+                GasPriceRunnable.SigunPrice sigunPrice = (GasPriceRunnable.SigunPrice) o;
+                if(sigunPrice.prodCd.matches(fuelCode)) {
+                    String sigunName = sigunPrice.sigunName.split("\\s+")[1];
+                    float price = Float.parseFloat(sigunPrice.price);
+                    float diff = Float.parseFloat(sigunPrice.diff);
                     tvSigunName.setText(sigunName);
                     setColoredTextView(tvSigunPrice, price, diff);
                 }

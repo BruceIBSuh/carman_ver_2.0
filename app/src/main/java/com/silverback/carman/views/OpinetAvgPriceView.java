@@ -12,6 +12,7 @@ import android.widget.TextView;
 import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.Opinet;
 
@@ -79,11 +80,11 @@ public class OpinetAvgPriceView extends OpinetPriceView {
 
         try(InputStream is = getContext().getContentResolver().openInputStream(avgUri);
             ObjectInputStream ois = new ObjectInputStream(is)){
-            List<Opinet.OilPrice> avgPrice = (List<Opinet.OilPrice>)ois.readObject();
-            for (Opinet.OilPrice opinet : avgPrice) {
-                if (opinet.getProductCode().matches(gasCode)) {
-                    this.price = opinet.getPrice();
-                    this.diff = opinet.getDiff();
+            List<GasPriceRunnable.AvgPrice> avgPriceList = (List<GasPriceRunnable.AvgPrice>)ois.readObject();
+            for (GasPriceRunnable.AvgPrice avg : avgPriceList) {
+                if (avg.prodCd.matches(gasCode)) {
+                    this.price = Float.parseFloat(avg.price);
+                    this.diff = Float.parseFloat(avg.diff);
                     setColoredTextView(tvAvgPrice, price, diff);
                     break;
                 } else tvAvgPrice.setText(R.string.main_no_data);

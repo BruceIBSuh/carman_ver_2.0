@@ -21,7 +21,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
-import android.graphics.drawable.Drawable;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
@@ -32,7 +31,6 @@ import android.view.View;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
@@ -43,7 +41,6 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkRequest;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.tabs.TabLayout;
 import com.silverback.carman.backgrounds.NetworkStateWorker;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.logs.LoggingHelper;
@@ -67,9 +64,7 @@ import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 public abstract class BaseActivity extends AppCompatActivity {
@@ -109,10 +104,10 @@ public abstract class BaseActivity extends AppCompatActivity {
         // Create the Work Thread
         sThreadManager = ThreadManager2.getInstance();
         sDB = CarmanDatabase.getDatabaseInstance(getApplicationContext());
-        if(mSettings == null) mSettings = PreferenceManager.getDefaultSharedPreferences(this);
+        mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         //jsonDistrict = mSettings.getString(Constants.DISTRICT, null);
-        userId = getUserIdFromStorage(this);
-        log.i("userId in BaseActivity: %s", userId);
+        //userId = getUserIdFromStorage(this);
+        //log.i("userId in BaseActivity: %s", userId);
 
         // Checkk if the network connectivitis ok.
         isNetworkConnected = notifyNetworkConnected(this);
@@ -157,7 +152,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     // Get the district name and code from SharedPreferences which saves them as type of JSONString
     // because it cannot contain any array generics.
-    public JSONArray getDistrictJSONArray() {
+    public JSONArray getDefaultDistrict() {
         try {
             return new JSONArray(mSettings.getString(Constants.DISTRICT,
                     Arrays.asList(getResources().getStringArray(R.array.default_district)).toString()));
@@ -256,7 +251,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         return resId;
     }
 
-    public static JSONObject createJsonItemObject(String name, int mileage, int period) throws JSONException {
+    public static JSONObject createJsonSvcItemObject(String name, int mileage, int period) throws JSONException {
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("name", name);
         jsonObject.put("mileage", mileage);
@@ -269,25 +264,23 @@ public abstract class BaseActivity extends AppCompatActivity {
     public JSONArray setDefaultServiceItems() {
         JSONArray jsonArray = new JSONArray();
         try {
-            jsonArray.put(0, createJsonItemObject("엔진오일 및 오일필터", 5000, 6));
-            jsonArray.put(1, createJsonItemObject("에어클리너", 5000, 6));
-            jsonArray.put(2, createJsonItemObject("에어컨 필터", 3000, 6));
-            jsonArray.put(3, createJsonItemObject("에어컨 가스", 5000, 6));
-            jsonArray.put(4, createJsonItemObject("냉각수", 10000, 12));
-            jsonArray.put(5, createJsonItemObject("얼라인먼트", 10000, 12));
-            jsonArray.put(6, createJsonItemObject("타이어 위치 교환", 25000, 30));
-            jsonArray.put(7, createJsonItemObject("타이어 교체", 50000, 60));
-            jsonArray.put(8, createJsonItemObject("브레이크 패드", 20000, 24));
-            jsonArray.put(9, createJsonItemObject("브레이크 라이닝", 10000, 12));
-            jsonArray.put(10, createJsonItemObject("배터리 교체", 70000, 84));
-            jsonArray.put(11, createJsonItemObject("트랜스미션오일 교체", 50000, 60));
-            jsonArray.put(12, createJsonItemObject("타이밍벨트", 70000, 84));
-            return jsonArray;
+            jsonArray.put(0, createJsonSvcItemObject("엔진오일 및 오일필터", 5000, 6));
+            jsonArray.put(1, createJsonSvcItemObject("에어클리너", 5000, 6));
+            jsonArray.put(2, createJsonSvcItemObject("에어컨 필터", 3000, 6));
+            jsonArray.put(3, createJsonSvcItemObject("에어컨 가스", 5000, 6));
+            jsonArray.put(4, createJsonSvcItemObject("냉각수", 10000, 12));
+            jsonArray.put(5, createJsonSvcItemObject("얼라인먼트", 10000, 12));
+            jsonArray.put(6, createJsonSvcItemObject("타이어 위치 교환", 25000, 30));
+            jsonArray.put(7, createJsonSvcItemObject("타이어 교체", 50000, 60));
+            jsonArray.put(8, createJsonSvcItemObject("브레이크 패드", 20000, 24));
+            jsonArray.put(9, createJsonSvcItemObject("브레이크 라이닝", 10000, 12));
+            jsonArray.put(10, createJsonSvcItemObject("배터리 교체", 70000, 84));
+            jsonArray.put(11, createJsonSvcItemObject("트랜스미션오일 교체", 50000, 60));
+            jsonArray.put(12, createJsonSvcItemObject("타이밍벨트", 70000, 84));
 
-        } catch(JSONException e) {
-            e.printStackTrace();
-            return null;
-        }
+        } catch(JSONException e) { e.printStackTrace();}
+
+        return jsonArray;
     }
 
     // The document id with which user data is uploaded to Firestore is used as USER ID. The Firebase

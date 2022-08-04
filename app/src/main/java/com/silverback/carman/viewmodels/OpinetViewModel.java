@@ -26,7 +26,7 @@ public class OpinetViewModel extends ViewModel {
         return distCode;
     }
 
-    public MutableLiveData<Boolean> distPriceComplete() {
+    public MutableLiveData<Boolean> districtPriceDone() {
         if(districtPrice == null) districtPrice = new MutableLiveData<>();
         return districtPrice;
     }

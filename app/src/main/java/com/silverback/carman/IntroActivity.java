@@ -3,7 +3,6 @@ package com.silverback.carman;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.View;
 
 import androidx.lifecycle.ViewModelProvider;
@@ -115,8 +114,19 @@ public class IntroActivity extends BaseActivity  {
                 //if(mAuth.getUid() == null || TextUtils.isEmpty(mAuth.getUid())) return
                 // Refactor: field names should be renamed.
                 Map<String, Object> userData = new HashMap<>();
+                userData.put("userId", user.getUid());
                 //userData.put("install_date", FieldValue.serverTimestamp());
                 userData.put("install", FieldValue.serverTimestamp());
+                mDB.collection("users").add(userData).addOnSuccessListener(docref -> {
+                    String userId = docref.getId();
+                    // On devices that run Android7.0(API Level 26) or higher, unless you pass the
+                    // Context.MODE_PRIVATE file mode into openFileOutput(), a SecurityException occurs.
+                    try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
+                        fos.write(userId.getBytes());
+                    } catch (IOException | SecurityException e) { e.printStackTrace();}
+                });
+
+                /*
                 mDB.collection("users").document(user.getUid()).set(userData)
                         .addOnSuccessListener(aVoid -> {
                             try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
@@ -124,9 +134,9 @@ public class IntroActivity extends BaseActivity  {
                             } catch (IOException e) { e.printStackTrace();}
                         })
                         .addOnFailureListener(Exception::printStackTrace);
+                */
 
-                // Retrieve the default district values of sido, sigun and sigun code from resources,
-                // then save them in SharedPreferences.
+                // Put the default district(sido, sigun, code) into the setting.
                 JSONArray jsonDistrictArray = new JSONArray(Arrays.asList(
                         getResources().getStringArray(R.array.default_district)));
                 mSettings.edit().putString(Constants.DISTRICT, jsonDistrictArray.toString()).apply();
@@ -158,9 +168,8 @@ public class IntroActivity extends BaseActivity  {
     // OpinetViewModel which returns the result value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
-        log.i("anonymoust auth: %s", mAuth.getCurrentUser().getUid());
         if(checkPriceUpdate()) {
-            JSONArray json = getDistrictJSONArray();
+            JSONArray json = getDefaultDistrict();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
 
             //mDB.favoriteModel().getFirstFavorite(Constants.GAS).observe(this, stnId -> {
@@ -168,7 +177,7 @@ public class IntroActivity extends BaseActivity  {
             // Notified of having each price of average, sido, sigun and the first placeholder of the
             // favorite, if any, fetched from the Opinet by GasPriceTask, saving the current time in
             // SharedPreferences to check whether the price should be updated for the next initiation.
-            opinetModel.distPriceComplete().observe(this, isDone -> {
+            opinetModel.districtPriceDone().observe(this, isDone -> {
                 log.i("district price done");
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
                 startActivity(new Intent(this, MainActivity.class));

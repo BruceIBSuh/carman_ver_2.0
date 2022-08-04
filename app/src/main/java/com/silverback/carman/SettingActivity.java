@@ -26,11 +26,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.database.FavProviderDao;
-import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
-import com.silverback.carman.fragments.ExpenseGasFragment;
-import com.silverback.carman.fragments.ExpenseServiceFragment;
 import com.silverback.carman.fragments.SettingAutoFragment;
 import com.silverback.carman.fragments.SettingFavGasFragment;
 import com.silverback.carman.fragments.SettingFavSvcFragment;
@@ -48,7 +44,6 @@ import com.silverback.carman.viewmodels.ImageViewModel;
 import org.json.JSONArray;
 import org.json.JSONException;
 
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -150,7 +145,7 @@ public class SettingActivity extends BaseActivity implements
         imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
         
         if(TextUtils.isEmpty(userId)) userId = getUserIdFromStorage(this);
-        JSONArray jsonDistArray = getDistrictJSONArray();
+        JSONArray jsonDistArray = getDefaultDistrict();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
         settingFragment = new SettingPrefFragment();

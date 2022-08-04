@@ -47,6 +47,7 @@ import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.fragments.FinishAppDialogFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationEvRunnable;
@@ -204,6 +205,8 @@ public class MainActivity extends BaseActivity implements
         binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
         binding.mainTopFrame.avgPriceView.addPriceView(defaultParams[0]);
 
+        log.i("avg price: %s", binding.mainTopFrame.avgPriceView.getAvgGasPrice());
+
         // Set the station recyclerview
         binding.recyclerStations.setHasFixedSize(true);
         binding.recyclerStations.addItemDecoration(divider2);
@@ -343,7 +346,7 @@ public class MainActivity extends BaseActivity implements
         }
 
         mainPricePagerAdapter.setFuelCode(gasCode);
-        mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount() - 1, gasCode);
+        mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
 
         // Update the average gas price and the hidden price bar.
         createGasStatusBar();
@@ -828,38 +831,38 @@ public class MainActivity extends BaseActivity implements
 
     // Get the price info saved in the cache and show them in the price bar.
     private void createGasStatusBar() {
-        final String[] arrFile = {Constants.FILE_CACHED_SIDO_PRICE, Constants.FILE_CACHED_SIGUN_PRICE };
-        String avgPrice = String.valueOf(binding.mainTopFrame.avgPriceView.getAvgGasPrice());
-        binding.gasStatus.tvCollapsedAvgPrice.setText(avgPrice);
-        //bindingModel.getAvgPrice().setValue(avgPrice);
+        float avgPrice = binding.mainTopFrame.avgPriceView.getAvgGasPrice();
+        float avgDiff = binding.mainTopFrame.avgPriceView.getAvgGasDiff();
+        binding.gasStatus.tvCollapsedAvgPrice.setText(String.format("%s(%s)", avgPrice, avgDiff));
 
+        final String[] arrFile = {Constants.FILE_CACHED_SIDO_PRICE, Constants.FILE_CACHED_SIGUN_PRICE };
         // Set the sido and sigun price which is stored in the cache at an interval.
         for(String fName : arrFile) {
             File file = new File(getCacheDir(), fName);
             Uri uri = Uri.fromFile(file);
             try (InputStream is = getContentResolver().openInputStream(uri);
                  ObjectInputStream ois = new ObjectInputStream(is)) {
+
                 Object obj = ois.readObject();
                 Iterable<?> itr = (Iterable<?>) obj;
                 for (Object x : itr) {
                     switch (fName) {
                         case Constants.FILE_CACHED_SIDO_PRICE:
-                            Opinet.SidoPrice sido = (Opinet.SidoPrice) x;
-                            if (sido.getProductCd().matches(gasCode)) {
-                                //bindingModel.getSidoName().setValue(sido.getSidoName());
-                                //bindingModel.getSidoPrice().setValue(String.valueOf(sido.getPrice()));
-                                binding.gasStatus.tvCollapsedSido.setText(sido.getSidoName());
-                                binding.gasStatus.tvCollapsedSidoPrice.setText(String.valueOf(sido.getPrice()));
+                            GasPriceRunnable.SidoPrice sido = (GasPriceRunnable.SidoPrice) x;
+                            if (sido.prodCd.matches(gasCode)) {
+                                binding.gasStatus.tvCollapsedSido.setText(sido.sidoName);
+                                String priceDiff = String.format("%s(%s)", sido.price, sido.diff);
+                                binding.gasStatus.tvCollapsedSidoPrice.setText(priceDiff);
                             }
                             break;
 
                         case Constants.FILE_CACHED_SIGUN_PRICE:
-                            Opinet.SigunPrice sigun = (Opinet.SigunPrice) x;
-                            if (sigun.getProductCd().matches(gasCode)) {
-                                //bindingModel.getSigunName().setValue(sigun.getSigunName());
-                                //bindingModel.getSigunPrice().setValue(String.valueOf(sigun.getPrice()));
-                                binding.gasStatus.tvCollapsedSigun.setText(sigun.getSigunName());
-                                binding.gasStatus.tvCollapsedSigunPrice.setText(String.valueOf(sigun.getPrice()));
+                            GasPriceRunnable.SigunPrice sigun = (GasPriceRunnable.SigunPrice) x;
+                            if (sigun.prodCd.matches(gasCode)) {
+                                String name = sigun.sigunName.split("\\s+")[1];
+                                String priceDiff = String.format("%s(%s)", sigun.price, sigun.diff);
+                                binding.gasStatus.tvCollapsedSigun.setText(name);
+                                binding.gasStatus.tvCollapsedSigunPrice.setText(priceDiff);
                             }
                             break;
                     }
@@ -888,7 +891,7 @@ public class MainActivity extends BaseActivity implements
 
         if(!TextUtils.isEmpty(district)) {
             GasPriceTask gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, district);
-            opinetModel.distPriceComplete().observe(this, isDone -> {
+            opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
                     if(!TextUtils.isEmpty(gasType)) {
                         isGasTypeChanged = true;

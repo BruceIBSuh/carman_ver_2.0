@@ -8,6 +8,7 @@
   <component name="DesignSurface">
     <option name="filePathToZoomLevelMap">
       <map>
+        <entry key="../../../../layout/custom_preview.xml" value="0.1" />
         <entry key="app/src/main/res/drawable-anydpi/ic_elec_station.xml" value="0.1" />
         <entry key="app/src/main/res/drawable-anydpi/ic_image_holder.xml" value="0.16666666666666666" />
         <entry key="app/src/main/res/drawable/bg_board_comment.xml" value="0.1" />
@@ -61,7 +62,7 @@
         <entry key="app/src/main/res/layout/itemview_board_comment.xml" value="0.25" />
         <entry key="app/src/main/res/layout/itemview_board_reply.xml" value="0.22" />
         <entry key="app/src/main/res/layout/main_collapsed_indication.xml" value="0.33" />
-        <entry key="app/src/main/res/layout/main_collapsed_pricebar.xml" value="0.1" />
+        <entry key="app/src/main/res/layout/main_collapsed_pricebar.xml" value="0.33" />
         <entry key="app/src/main/res/layout/main_collapsed_state.xml" value="0.33" />
         <entry key="app/src/main/res/layout/main_content_ads.xml" value="0.24427083333333333" />
         <entry key="app/src/main/res/layout/main_content_carlife.xml" value="0.25" />
