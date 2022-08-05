@@ -47,7 +47,7 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        MainActivity.EnumFragment fragment = MainActivity.EnumFragment.values()[position];
+        MainActivity.PricePagerEnum fragment = MainActivity.PricePagerEnum.values()[position];
         switch(fragment) {
             case DISTRICT: return districtFragment = MainPricePagerFragment.getInstance(fuelCode, 0);
             case FAVORITE: return favStationFragment = MainPricePagerFragment.getInstance(fuelCode, 1);
@@ -69,6 +69,14 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
 
     @Override
     public int getItemCount() {
-        return MainActivity.EnumFragment.values().length;
+        return MainActivity.PricePagerEnum.values().length;
     }
+
+    // Invoked by createStatusBar() defined in MainActivity to get the district price.
+    /*
+    public MainPricePagerFragment getPagerFragment() {
+        return districtFragment;
+    }
+
+     */
 }

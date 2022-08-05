@@ -70,10 +70,7 @@ public class IntroActivity extends BaseActivity  {
         // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
         mDB = FirebaseFirestore.getInstance();
-        //CarmanDatabase mDB = CarmanDatabase.getDatabaseInstance(this); // going to be replace with sDB in BaseActivity
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
-
-        // Retrieve resources.
         defaultDistrict = getResources().getStringArray(R.array.default_district);
 
         // On clicking the start button, fork the process into the first-time launching or the regular
@@ -178,13 +175,11 @@ public class IntroActivity extends BaseActivity  {
             // favorite, if any, fetched from the Opinet by GasPriceTask, saving the current time in
             // SharedPreferences to check whether the price should be updated for the next initiation.
             opinetModel.districtPriceDone().observe(this, isDone -> {
-                log.i("district price done");
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
                 startActivity(new Intent(this, MainActivity.class));
                 binding.pbIntro.setVisibility(View.GONE);
                 finish();
             });
-            //});
 
         } else {
             startActivity(new Intent(this, MainActivity.class));

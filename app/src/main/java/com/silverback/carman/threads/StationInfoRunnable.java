@@ -109,8 +109,6 @@ public class StationInfoRunnable implements Runnable {
          Retrofit retrofit = new Retrofit.Builder()
                  .baseUrl(BASE_URL)
                  .addConverterFactory(GsonConverterFactory.create(gson))
-                 //.addCallAdapterFactory(RxJava2CallAdapterFactory.create())
-                 //.addConverterFactory(TikXmlConverterFactory.create(new TikXml.Builder().exceptionOnUnreadXml(false).build()))
                  .build();
          retrofitApi = retrofit.create(RetrofitApi.class);
       }
