@@ -14,17 +14,17 @@ public class StationFavTask extends ThreadTask implements StationFavRunnable.Sta
     private StationViewModel viewModel;
     private final Runnable mFavStationRunnable;
     private String stnId;
-    private boolean isFirst;
+    //private boolean isFirst;
 
-    StationFavTask(Context context) {
+    StationFavTask() {
         super();
         mFavStationRunnable = new StationFavRunnable(this);
     }
 
-    void initTask(StationViewModel model, String stnId, boolean isFirst) {
+    void initTask(String stnId, StationViewModel model) {
         this.viewModel = model;
         this.stnId = stnId;
-        this.isFirst = isFirst;//check whether it is the firstholder or a station in the list.
+        //this.isFirst = isFirst;//check whether it is the firstholder or a station in the list.
     }
 
     Runnable getPriceRunnableStation() {

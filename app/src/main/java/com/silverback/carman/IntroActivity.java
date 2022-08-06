@@ -71,8 +71,6 @@ public class IntroActivity extends BaseActivity  {
         mAuth = FirebaseAuth.getInstance();
         mDB = FirebaseFirestore.getInstance();
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
-
-        // Retrieve resources.
         defaultDistrict = getResources().getStringArray(R.array.default_district);
 
         // On clicking the start button, fork the process into the first-time launching or the regular
@@ -110,13 +108,12 @@ public class IntroActivity extends BaseActivity  {
             if(task.isSuccessful()) {
                 FirebaseUser user = mAuth.getCurrentUser();
                 if(user == null) return;
-
                 //if(mAuth.getUid() == null || TextUtils.isEmpty(mAuth.getUid())) return
                 // Refactor: field names should be renamed.
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("userId", user.getUid());
+                //userData.put("install_date", FieldValue.serverTimestamp());
                 userData.put("install", FieldValue.serverTimestamp());
-
                 mDB.collection("users").add(userData).addOnSuccessListener(docref -> {
                     String userId = docref.getId();
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
@@ -125,6 +122,16 @@ public class IntroActivity extends BaseActivity  {
                         fos.write(userId.getBytes());
                     } catch (IOException | SecurityException e) { e.printStackTrace();}
                 });
+
+                /*
+                mDB.collection("users").document(user.getUid()).set(userData)
+                        .addOnSuccessListener(aVoid -> {
+                            try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
+                                fos.write(user.getUid().getBytes());
+                            } catch (IOException e) { e.printStackTrace();}
+                        })
+                        .addOnFailureListener(Exception::printStackTrace);
+                */
 
                 // Put the default district(sido, sigun, code) into the setting.
                 JSONArray jsonDistrictArray = new JSONArray(Arrays.asList(
@@ -158,26 +165,26 @@ public class IntroActivity extends BaseActivity  {
     // OpinetViewModel which returns the result value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
-        //if(checkPriceUpdate()) {
+        if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
-            //mDB.favoriteModel().getFirstFavorite(Constants.GAS).observe(this, stnId -> {
 
+            //mDB.favoriteModel().getFirstFavorite(Constants.GAS).observe(this, stnId -> {
             gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, distCode);
+            // Notified of having each price of average, sido, sigun and the first placeholder of the
+            // favorite, if any, fetched from the Opinet by GasPriceTask, saving the current time in
+            // SharedPreferences to check whether the price should be updated for the next initiation.
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
-
                 startActivity(new Intent(this, MainActivity.class));
                 binding.pbIntro.setVisibility(View.GONE);
                 finish();
             });
-        /*
+
         } else {
             startActivity(new Intent(this, MainActivity.class));
             binding.pbIntro.setVisibility(View.GONE);
             finish();
         }
-
-         */
     }
 }

@@ -24,6 +24,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -45,6 +46,7 @@ import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.fragments.FinishAppDialogFragment;
+import com.silverback.carman.fragments.MainPricePagerFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -62,7 +64,6 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerDividerUtil;
 import com.silverback.carman.viewmodels.ImageViewModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
-import com.silverback.carman.viewmodels.Opinet;
 import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
 import com.silverback.carman.views.ProgressButton;
@@ -84,7 +85,7 @@ public class MainActivity extends BaseActivity implements
 
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
-    public static enum EnumFragment { DISTRICT, FAVORITE; }
+    public enum PricePagerEnum { DISTRICT, FAVORITE; }
 
     // Objects
     //private ActivityMainBinding binding;
@@ -161,6 +162,7 @@ public class MainActivity extends BaseActivity implements
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
         setSupportActionBar(binding.toolbar);
@@ -173,7 +175,8 @@ public class MainActivity extends BaseActivity implements
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
         arrSidoCode = getResources().getStringArray(R.array.sido_name);
-        mPrevLocation = null;
+
+
 
         // MainContent RecyclerView to display main content feeds in the activity
         mainContentAdapter = new MainContentAdapter(MainActivity.this, this);
@@ -182,8 +185,6 @@ public class MainActivity extends BaseActivity implements
         binding.recyclerContents.setAdapter(mainContentAdapter);
         binding.recyclerContents.addItemDecoration(divider);
 
-        binding.viewFlipper.setDisplayedChild(0);
-
         // AdapterView(Spinner) to select a gas type.
         ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
                 this, R.array.spinner_fuel_name, R.layout.main_spinner_gas);
@@ -191,34 +192,22 @@ public class MainActivity extends BaseActivity implements
         binding.mainTopFrame.spinnerGas.setAdapter(spinnerAdapter);
         setGasSpinnerSelection(defaultParams[0]);
 
+        binding.viewFlipper.setDisplayedChild(0);
         // Create MainPricePagerAdapter which displays the graphs for the last 3 month total expense
         // and the expense configuration of this month. More pages should be added to analyze the
         // user expense.
         binding.mainTopFrame.viewpagerPrice.setOffscreenPageLimit(1);
-        binding.mainTopFrame.viewpagerPrice.setPageTransformer((page, position) -> {
-            //log.i("page transformer: %s, %s", page, position);
-            page.setTranslationX(position * -15);
-        });
+        binding.mainTopFrame.viewpagerPrice.setPageTransformer((page, position) -> page.setTranslationX(position * -15));
 
         mainPricePagerAdapter = new MainPricePagerAdapter(this);
         mainPricePagerAdapter.setFuelCode(defaultParams[0]);
         binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
         binding.mainTopFrame.avgPriceView.addPriceView(defaultParams[0]);
 
-        log.i("avg price: %s", binding.mainTopFrame.avgPriceView.getAvgGasPrice());
-
         // Set the station recyclerview
         binding.recyclerStations.setHasFixedSize(true);
         binding.recyclerStations.addItemDecoration(divider2);
         binding.recyclerStations.setItemAnimator(new DefaultItemAnimator());
-
-        // Multi-button tab in the bottom
-        progbtnList = new ArrayList<>();
-        progbtnList.add(binding.progbtnGas);
-        progbtnList.add(binding.progbtnSvc);
-        progbtnList.add(binding.progbtnElec);
-        progbtnList.add(binding.progbtnHydro);
-
 
         // Event Handlers
         statusbar = 0;
@@ -227,18 +216,26 @@ public class MainActivity extends BaseActivity implements
         binding.mainTopFrame.spinnerGas.setOnItemSelectedListener(this);
         binding.recyclerStations.addOnScrollListener(scrollListener);
 
-        imgResUtil = new ApplyImageResourceUtil(this);
+
         // ViewModels
         locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
         stationModel = new ViewModelProvider(this).get(StationViewModel.class);
         imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
 
+        imgResUtil = new ApplyImageResourceUtil(this);
+        // Multi-button tab in the bottom
+        progbtnList = new ArrayList<>();
+        progbtnList.add(binding.progbtnGas);
+        progbtnList.add(binding.progbtnSvc);
+        progbtnList.add(binding.progbtnElec);
+        progbtnList.add(binding.progbtnHydro);
         // Create gasstation list and the full, imple Ev list
         gasStationList = new ArrayList<>();
         evFullList = new ArrayList<>();
         evSimpleList = new ArrayList<>();
 
+        mPrevLocation = null;
     }
 
     @Override
@@ -251,8 +248,11 @@ public class MainActivity extends BaseActivity implements
         imgModel.getGlideDrawableTarget().observe(this, userImage -> {
             if(getSupportActionBar() != null) getSupportActionBar().setIcon(userImage);
         });
+
         // Return the fuel price pager to the first page.
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
+        log.i("price viewpager: %s", binding.mainTopFrame.viewpagerPrice.getCurrentItem());
+
 
     }
 
@@ -260,7 +260,6 @@ public class MainActivity extends BaseActivity implements
     public void onPause() {
         log.i("onPause: %s", prevBtnId);
         super.onPause();
-        // Nullify thread tasks
         if(locationTask != null) locationTask = null;
         //if(gasTask != null) gasTask = null;
         //if(evTask != null) evTask = null;
@@ -338,18 +337,13 @@ public class MainActivity extends BaseActivity implements
     // Implement AdapterView(Spinner).OnItemSelectedListener
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
-        //gasCode = (defaultParams[0].matches(arrGasCode[pos]))?defaultParams[0]:arrGasCode[pos];
-        if(defaultParams[0].matches(arrGasCode[pos])) gasCode = defaultParams[0];
-        else {
-            gasCode = arrGasCode[pos];
-            binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
-        }
+        gasCode = (defaultParams[0].matches(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
+        //if(defaultParams[0].matches(arrGasCode[pos])) gasCode = defaultParams[0];
+        //else gasCode = arrGasCode[pos];
 
+        binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
         mainPricePagerAdapter.setFuelCode(gasCode);
         mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
-
-        // Update the average gas price and the hidden price bar.
-        createGasStatusBar();
 
         // As far as the near-station recyclerview is in the foreground, update the price info with
         // a new gas selected. refactor required: any station with a selected gas type does not
@@ -359,6 +353,9 @@ public class MainActivity extends BaseActivity implements
             defaultParams[0] = gasCode;
             gasTask = ThreadManager2.startGasStationTask(stationModel, mPrevLocation, defaultParams);
         }
+
+        // Update the average gas price and the hidden price bar.
+        createGasStatusBar();
     }
     @Override
     public void onNothingSelected(AdapterView<?> adapterView) {}
@@ -796,6 +793,68 @@ public class MainActivity extends BaseActivity implements
         return spannableString;
     }
 
+
+
+    // Get the price info saved in the cache and show them in the price bar.
+    private void createGasStatusBar() {
+        // Display the average price in the gas status bar.
+        float avgPrice = binding.mainTopFrame.avgPriceView.getAvgGasPrice();
+        float avgDiff = binding.mainTopFrame.avgPriceView.getAvgGasDiff();
+        String value = String.format("%s (%s)", avgPrice, avgDiff);
+        binding.gasStatus.tvCollapsedAvgPrice.setText(value);
+        //binding.mainTopFrame.avgPriceView.setColoredTextView(avgView, avgPrice, avgDiff);
+
+        /*
+        MainPricePagerFragment fragment = mainPricePagerAdapter.getPagerFragment();
+        TextView sidoView = binding.gasStatus.tvCollapsedSidoPrice;
+        float[] sidoPrice = fragment.getBinding().sidoPriceView.getSidoGasPrice();
+        String sidoName = fragment.getBinding().sidoPriceView.getSidoName();
+        binding.gasStatus.tvCollapsedSido.setText(sidoName);
+        fragment.getBinding().sidoPriceView.setColoredTextView(sidoView, sidoPrice[0], sidoPrice[1]);
+
+        TextView sigunView = binding.gasStatus.tvCollapsedSigunPrice;
+        String sigunName = fragment.getBinding().sigunPriceView.getSigunName();
+        float[] sigunPrice = fragment.getBinding().sigunPriceView.getSigunPrice();
+        binding.gasStatus.tvCollapsedSigun.setText(sigunName);
+        fragment.getBinding().sigunPriceView.setColoredTextView(sigunView, sigunPrice[0], sigunPrice[1]);
+        */
+
+        final String[] arrFile = {Constants.FILE_CACHED_SIDO_PRICE, Constants.FILE_CACHED_SIGUN_PRICE };
+        for(String fName : arrFile) {
+            File file = new File(getCacheDir(), fName);
+            Uri uri = Uri.fromFile(file);
+            try (InputStream is = getContentResolver().openInputStream(uri);
+                 ObjectInputStream ois = new ObjectInputStream(is)) {
+                Object obj = ois.readObject();
+                Iterable<?> itr = (Iterable<?>) obj;
+                for (Object x : itr) {
+                    switch (fName) {
+                        case Constants.FILE_CACHED_SIDO_PRICE:
+                            GasPriceRunnable.SidoPrice sido = (GasPriceRunnable.SidoPrice) x;
+                            if (sido.prodCd.matches(gasCode)) {
+                                binding.gasStatus.tvCollapsedSido.setText(sido.sidoName);
+                                String priceDiff = String.format("%s (%s)", sido.price, sido.diff);
+                                binding.gasStatus.tvCollapsedSidoPrice.setText(priceDiff);
+                            }
+                            break;
+
+                        case Constants.FILE_CACHED_SIGUN_PRICE:
+                            GasPriceRunnable.SigunPrice sigun = (GasPriceRunnable.SigunPrice) x;
+                            if (sigun.prodCd.matches(gasCode)) {
+                                String name = sigun.sigunName.split("\\s+")[1];
+                                String priceDiff = String.format("%s (%s)", sigun.price, sigun.diff);
+                                binding.gasStatus.tvCollapsedSigun.setText(name);
+                                binding.gasStatus.tvCollapsedSigunPrice.setText(priceDiff);
+                            }
+                            break;
+                    }
+                }
+            } catch (IOException | ClassNotFoundException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
     // Implement ActivityResultCallback<Intent> defined as a param in registerForActivityResult.
     private void getActivityResult(ActivityResult result) {
         // If the station reyelcerview is in the visible state, it should be gone
@@ -814,8 +873,11 @@ public class MainActivity extends BaseActivity implements
 
          */
 
+        binding.appbar.setExpanded(true, true);
+        binding.recyclerContents.smoothScrollToPosition(0);
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
+
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL: // ExpenseActivity result
                 int total = resultIntent.getIntExtra("expense", 0);
@@ -826,50 +888,6 @@ public class MainActivity extends BaseActivity implements
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
                 updateSettingResult(result);
                 break;
-        }
-    }
-
-    // Get the price info saved in the cache and show them in the price bar.
-    private void createGasStatusBar() {
-        float avgPrice = binding.mainTopFrame.avgPriceView.getAvgGasPrice();
-        float avgDiff = binding.mainTopFrame.avgPriceView.getAvgGasDiff();
-        binding.gasStatus.tvCollapsedAvgPrice.setText(String.format("%s(%s)", avgPrice, avgDiff));
-
-        final String[] arrFile = {Constants.FILE_CACHED_SIDO_PRICE, Constants.FILE_CACHED_SIGUN_PRICE };
-        // Set the sido and sigun price which is stored in the cache at an interval.
-        for(String fName : arrFile) {
-            File file = new File(getCacheDir(), fName);
-            Uri uri = Uri.fromFile(file);
-            try (InputStream is = getContentResolver().openInputStream(uri);
-                 ObjectInputStream ois = new ObjectInputStream(is)) {
-
-                Object obj = ois.readObject();
-                Iterable<?> itr = (Iterable<?>) obj;
-                for (Object x : itr) {
-                    switch (fName) {
-                        case Constants.FILE_CACHED_SIDO_PRICE:
-                            GasPriceRunnable.SidoPrice sido = (GasPriceRunnable.SidoPrice) x;
-                            if (sido.prodCd.matches(gasCode)) {
-                                binding.gasStatus.tvCollapsedSido.setText(sido.sidoName);
-                                String priceDiff = String.format("%s(%s)", sido.price, sido.diff);
-                                binding.gasStatus.tvCollapsedSidoPrice.setText(priceDiff);
-                            }
-                            break;
-
-                        case Constants.FILE_CACHED_SIGUN_PRICE:
-                            GasPriceRunnable.SigunPrice sigun = (GasPriceRunnable.SigunPrice) x;
-                            if (sigun.prodCd.matches(gasCode)) {
-                                String name = sigun.sigunName.split("\\s+")[1];
-                                String priceDiff = String.format("%s(%s)", sigun.price, sigun.diff);
-                                binding.gasStatus.tvCollapsedSigun.setText(name);
-                                binding.gasStatus.tvCollapsedSigunPrice.setText(priceDiff);
-                            }
-                            break;
-                    }
-                }
-            } catch (IOException | ClassNotFoundException e) {
-                e.printStackTrace();
-            }
         }
     }
 

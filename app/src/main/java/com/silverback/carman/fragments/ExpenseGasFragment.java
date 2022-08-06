@@ -45,7 +45,6 @@ import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.utils.NumberTextWatcher;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
-import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
 
 import java.text.DecimalFormat;
@@ -268,7 +267,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
             stnId = entity.stationId;
             isFavoriteGas = true;
 
-            favPriceTask = ThreadManager2.startFavStationTask(requireActivity(), stnListModel, stnId, false);
+            favPriceTask = ThreadManager2.startFavTask(stnId, stnListModel);
         });
 
         // Fetch the price info of a favorite gas station selected from FavoriteListFragment.
@@ -515,7 +514,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
                 //btnChangeDate.setVisibility(View.GONE);
 
                 // Task to fetch the gas price of a station with the station ID.
-                favPriceTask = ThreadManager2.startFavStationTask(requireActivity(), stnListModel, stnId, false);
+                favPriceTask = ThreadManager2.startFavTask(stnId, stnListModel);
                 break;
             case Constants.SVC:
                 binding.pbSearchStation.setVisibility(View.GONE);

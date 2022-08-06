@@ -48,7 +48,7 @@ public abstract class OpinetPriceView extends LinearLayout {
         int colorDiff = (diff > 0)? priceUpColor : priceDownColor;
         // Create SpannableStringBuilder to change the text color in the spanned price difference.
         SpannableStringBuilder ssb = new SpannableStringBuilder();
-        ssb.append(Float.toString(price)).append(" (");
+        ssb.append(Float.toString(price)).append("(");
         int start = ssb.length();
         ssb.append(Float.toString(diff));
         ssb.setSpan(new ForegroundColorSpan(colorDiff), start, ssb.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);

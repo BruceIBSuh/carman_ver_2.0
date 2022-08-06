@@ -206,6 +206,8 @@ public class StationFavRunnable implements Runnable {
         @SerializedName("OIL_PRICE")
         @Expose
         private List<OilPrice> oilPriceList;
+
+
         //@Expose
         //private Map<String, Integer> priceDiff;
         public String getStationid() { return stationid; }
@@ -214,16 +216,6 @@ public class StationFavRunnable implements Runnable {
         public String getAddrsOld() { return addrsOld; }
         public String getAddrsNew() { return addrsNew; }
         public List<OilPrice> getOilPriceList() { return oilPriceList; }
-
-        /*
-        public void setPriceDiff(Map<String, Integer> priceDiff) {
-            this.priceDiff = priceDiff;
-        }
-        public Map<String, Integer> getPriceDiff() {
-            return priceDiff;
-        }
-
-         */
     }
 
     public static class OilPrice implements Serializable {
@@ -235,13 +227,11 @@ public class StationFavRunnable implements Runnable {
         private String tradeDate;
         @SerializedName("TRADE_TM")
         private String tradeTime;
-        /*
+
         public String getOilCode() { return oilCode; }
         public int getPrice() { return price; }
         public String getTradeDate() { return tradeDate; }
         public String getTradeTime() { return tradeTime; }
-
-         */
     }
 
     /*

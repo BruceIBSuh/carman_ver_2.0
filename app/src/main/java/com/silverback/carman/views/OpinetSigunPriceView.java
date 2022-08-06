@@ -23,6 +23,8 @@ public class OpinetSigunPriceView extends OpinetPriceView {
     //private static final LoggingHelper log = LoggingHelperFactory.create(OpinetSidoPriceView.class);
     // Objects
     private TextView tvSigunName, tvSigunPrice;
+    private float price, diff;
+    private String sigunName;
 
     // Constructors of 3 different types. Here, it mainly uses the second one.
     public OpinetSigunPriceView(Context context) {
@@ -63,9 +65,9 @@ public class OpinetSigunPriceView extends OpinetPriceView {
             for(Object o : itr) {
                 GasPriceRunnable.SigunPrice sigunPrice = (GasPriceRunnable.SigunPrice) o;
                 if(sigunPrice.prodCd.matches(fuelCode)) {
-                    String sigunName = sigunPrice.sigunName.split("\\s+")[1];
-                    float price = Float.parseFloat(sigunPrice.price);
-                    float diff = Float.parseFloat(sigunPrice.diff);
+                    sigunName = sigunPrice.sigunName.split("\\s+")[1];
+                    price = Float.parseFloat(sigunPrice.price);
+                    diff = Float.parseFloat(sigunPrice.diff);
                     tvSigunName.setText(sigunName);
                     setColoredTextView(tvSigunPrice, price, diff);
                 }
@@ -74,5 +76,15 @@ public class OpinetSigunPriceView extends OpinetPriceView {
             e.printStackTrace();
         }
     }
+
+    /*
+    public float[] getSigunPrice() {
+        return new float[]{this.price, this.diff};
+    }
+    public String getSigunName() {
+        return this.sigunName;
+    }
+
+     */
 
 }

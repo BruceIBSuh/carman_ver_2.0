@@ -86,6 +86,7 @@ public interface FavProviderDao {
     @Delete
     void deleteProvider(FavProviderEntity provider);
     */
+
     // class of the result subset which indicates what is the first set station and service in
     // SettingPrefFragment
     class FirstSetFavorite {
@@ -106,10 +107,10 @@ public interface FavProviderDao {
         }
 
         @TypeConverter
-        public List<StationFavRunnable.OilPrice> convJsonToPriceList(String json) {
+        public List<StationFavRunnable.OilPrice> convJsonToPriceList(String oilPrices) {
             Gson gson = new Gson();
             Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
-            return gson.fromJson(json, type);
+            return gson.fromJson(oilPrices, type);
         }
     }
 }

@@ -25,6 +25,8 @@ public class OpinetSidoPriceView extends OpinetPriceView {
     private static final LoggingHelper log = LoggingHelperFactory.create(OpinetSidoPriceView.class);
     // Objects
     private TextView tvSidoName, tvSidoPrice;
+    private float price, diff;
+    private String sidoName;
     // Constructors of 3 different types. Here, it mainly uses the second one.
     public OpinetSidoPriceView(Context context) {
         super(context);
@@ -56,6 +58,7 @@ public class OpinetSidoPriceView extends OpinetPriceView {
 
     }
 
+
     public void addPriceView(String fuelCode) {
         File sidoFile = new File(getContext().getCacheDir(), Constants.FILE_CACHED_SIDO_PRICE);
         Uri uriSido = Uri.fromFile(sidoFile);
@@ -67,9 +70,9 @@ public class OpinetSidoPriceView extends OpinetPriceView {
             for(Object sido : itr) {
                 GasPriceRunnable.SidoPrice sidoPrice = (GasPriceRunnable.SidoPrice) sido;
                 if(sidoPrice.prodCd.matches(fuelCode)) {
-                    String sidoName = sidoPrice.sidoName;
-                    float price = Float.parseFloat(sidoPrice.price);
-                    float diff = Float.parseFloat(sidoPrice.diff);
+                    sidoName = sidoPrice.sidoName;
+                    price = Float.parseFloat(sidoPrice.price);
+                    diff = Float.parseFloat(sidoPrice.diff);
                     tvSidoName.setText(sidoName);
                     setColoredTextView(tvSidoPrice, price, diff);
                 }
@@ -77,4 +80,15 @@ public class OpinetSidoPriceView extends OpinetPriceView {
         } catch(IOException | ClassNotFoundException e) { e.printStackTrace();}
 
     }
+
+    /*
+    public float[] getSidoGasPrice() {
+        return new float[] { this.price, this.diff };
+    }
+    public String getSidoName() {
+        return this.sidoName;
+    }
+
+     */
+
 }

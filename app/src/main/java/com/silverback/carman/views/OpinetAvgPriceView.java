@@ -73,23 +73,20 @@ public class OpinetAvgPriceView extends OpinetPriceView {
     }
 
 
-    @SuppressWarnings("unchecked")
     public void addPriceView(String gasCode){
         File avgFile = new File(getContext().getCacheDir(), Constants.FILE_CACHED_AVG_PRICE);
         Uri avgUri = Uri.fromFile(avgFile);
-
         try(InputStream is = getContext().getContentResolver().openInputStream(avgUri);
             ObjectInputStream ois = new ObjectInputStream(is)){
-            List<GasPriceRunnable.AvgPrice> avgPriceList = (List<GasPriceRunnable.AvgPrice>)ois.readObject();
-            for (GasPriceRunnable.AvgPrice avg : avgPriceList) {
-                if (avg.prodCd.matches(gasCode)) {
-                    this.price = Float.parseFloat(avg.price);
-                    this.diff = Float.parseFloat(avg.diff);
-                    setColoredTextView(tvAvgPrice, price, diff);
-                    break;
-                } else tvAvgPrice.setText(R.string.main_no_data);
-            }
 
+            List<?> avgPriceList = (List<?>)ois.readObject();
+            for(Object avg : avgPriceList) {
+                if(((GasPriceRunnable.AvgPrice)avg).prodCd.matches(gasCode)) {
+                    this.price = Float.parseFloat(((GasPriceRunnable.AvgPrice)avg).price);
+                    this.diff = Float.parseFloat(((GasPriceRunnable.AvgPrice)avg).diff);
+                    setColoredTextView(tvAvgPrice, price, diff);
+                }
+            }
         } catch(IOException | ClassNotFoundException e) {
             log.e("Error occurred while reading the file: %s", e.getMessage());
         }

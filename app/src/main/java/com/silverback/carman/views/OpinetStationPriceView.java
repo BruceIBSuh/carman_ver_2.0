@@ -54,7 +54,7 @@ public class OpinetStationPriceView extends OpinetPriceView {
 
     }
 
-    public void setFavStaationInfo(StationFavRunnable.Info info) {
+    public void setFavStationInfo(StationFavRunnable.Info info) {
         this.favInfo = info;
     }
 

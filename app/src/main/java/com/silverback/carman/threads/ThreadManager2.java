@@ -268,12 +268,11 @@ public class ThreadManager2 {
         return gasPriceTask;
     }
 
-    public static StationFavTask startFavStationTask(
-            Context context, @Nullable StationViewModel model, String stnId, boolean isFirst) {
+    public static StationFavTask startFavTask(@Nullable String stnId, @Nullable StationViewModel model) {
 
         StationFavTask favStationTask = (StationFavTask) InnerClazz.sInstance.mThreadTaskQueue.poll();
-        if(favStationTask == null) favStationTask = new StationFavTask(context);
-        favStationTask.initTask(model, stnId, isFirst);
+        if(favStationTask == null) favStationTask = new StationFavTask();
+        favStationTask.initTask(stnId, model);
 
         InnerClazz.sInstance.threadPoolExecutor.execute(favStationTask.getPriceRunnableStation());
         return favStationTask;
