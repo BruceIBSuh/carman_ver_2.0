@@ -45,7 +45,7 @@ public class MainPricePagerFragment extends Fragment {
     private StationViewModel stnModel;
 
     private List<StationFavRunnable.OilPrice> savedPriceList;
-    private FavProviderDao.FirstSetFavorite firstSetFavorite;
+    private FavProviderDao.FirstSetFavorite firstFavorte;
 
     private int page;
     private String fuelCode;
@@ -96,8 +96,13 @@ public class MainPricePagerFragment extends Fragment {
                     if(firstFav == null || TextUtils.isEmpty(firstFav.providerId)) {
                         stnBinding.stnPriceView.removePriceView("No Favorite Station exists");
                     } else {
-                        this.firstSetFavorite = firstFav;
-                        savedPriceList = firstFav.convJsonToPriceList(firstFav.oilPrices);
+                        this.firstFavorte = firstFav;
+                        log.i("conv type: %s", firstFav.convJsonToPriceList(firstFav.oilPrices));
+                        //savedPriceList = firstFav.convJsonToPriceList(firstFav.oilPrices);
+
+//                        for(StationFavRunnable.OilPrice price : savedPriceList) {
+//                            log.i("price: %s, %s", price.getOilCode(), price.getPrice());
+//                        }
                         favPriceTask = ThreadManager2.startFavTask(firstFav.providerId, stnModel);
                     }
                 });
@@ -114,18 +119,27 @@ public class MainPricePagerFragment extends Fragment {
 
         stnModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
             List<StationFavRunnable.OilPrice>  currentPriceList = info.getOilPriceList();
-            if(savedPriceList == null) firstSetFavorite.convPriceListToJson(currentPriceList);
-            else {
+            room.favoriteModel().getFirstFav(Constants.GAS).observe(getViewLifecycleOwner(), fav -> {
+                if(fav == null) {
+                    log.i("no fav saved");
+                } else {
+                    List<StationFavRunnable.OilPrice> savedPriceList = fav.convJsonToPriceList(fav.oilPrices);
+                    log.i("saved fav: %s", savedPriceList.size());
+                }
+            });
+            //if(savedPriceList == null) firstFavorte.convPriceListToJson(currentPriceList);
+            //else {
                 for(StationFavRunnable.OilPrice currentPrice : currentPriceList) {
+                    log.i("current price: %s, %s", currentPrice.getOilCode(), currentPrice.getPrice());
                     if(currentPrice.getOilCode().matches(fuelCode)) {
                         float price = currentPrice.getPrice();
                         log.i("price: %s", price);
                     }
                 }
-            }
+            //}
 
-            stnBinding.stnPriceView.setFavStationInfo(info);
-            stnBinding.stnPriceView.addPriceView(fuelCode);
+            //stnBinding.stnPriceView.setFavStationInfo(info);
+            //stnBinding.stnPriceView.addPriceView(fuelCode);
         });
     }
 
@@ -150,8 +164,8 @@ public class MainPricePagerFragment extends Fragment {
             distBinding.sigunPriceView.addPriceView(gasCode);
         } else if(position == 1 && stnBinding != null) {
             log.i("favorite station update required");
-            //stnBinding.stnPriceView.setFavStationInfo(info);
-            stnBinding.stnPriceView.addPriceView(fuelCode);
+            //stnBinding.stnPriceView.setFavStationInfo(firstFavorte);
+            //stnBinding.stnPriceView.addPriceView(fuelCode);
         }
     }
 

@@ -380,6 +380,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         entity.longitude = stnInfo.getX();
         entity.latitude = stnInfo.getY();
 
+
         return entity;
     }
 

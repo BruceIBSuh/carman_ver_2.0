@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.widget.TextView;
 
 import com.silverback.carman.R;
+import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavRunnable;
@@ -23,7 +24,7 @@ public class OpinetStationPriceView extends OpinetPriceView {
     private static final LoggingHelper log = LoggingHelperFactory.create(OpinetStationPriceView.class);
 
     // UIs
-    private StationFavRunnable.Info favInfo;
+    private FavProviderDao.FirstSetFavorite  favInfo;
     private TextView tvStnName, tvStnPrice;
 
     // Constructors of 3 different types. Here, it mainly uses the second one.
@@ -54,12 +55,12 @@ public class OpinetStationPriceView extends OpinetPriceView {
 
     }
 
-    public void setFavStationInfo(StationFavRunnable.Info info) {
+    public void setFavStationInfo(FavProviderDao.FirstSetFavorite info) {
         this.favInfo = info;
     }
 
     public void addPriceView(String fuelCode) {
-        tvStnName.setText(favInfo.getStationName());
+        tvStnName.setText(favInfo.favoriteName);
         /*
         for(StationFavRunnable.OilPrice price : favInfo.getOliPriceList()) {
             if(price.getOilCode().matches(fuelCode)) {
