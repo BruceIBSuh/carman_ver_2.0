@@ -25,10 +25,13 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.WriteBatch;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
+import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.GasManagerEntity;
 import com.silverback.carman.databinding.FragmentGasManagerBinding;
@@ -47,11 +50,13 @@ import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
 
+import java.lang.reflect.Type;
 import java.text.DecimalFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -235,7 +240,10 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
                 // Fetch the station within the radius.
                 stnListTask = ThreadManager2.startGasStationTask(stnListModel, location, defaultParams);
                 stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), this::setCurrentStation);
-                stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), favInfo -> this.favInfo = favInfo);
+                stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), favInfo -> {
+                    this.favInfo = favInfo;
+                });
+
             } else {
                 binding.pbSearchStation.setVisibility(View.GONE);
                 binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
@@ -350,11 +358,11 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         // is less than Constants.MAX_FAVORITE, currently set to 10.
         } else {
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
+            log.i("placeholder: %s", placeholder);
 
             if (placeholder > Constants.MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-
             } else {
                 FavProviderEntity entity = createFavoriteModel(placeholder);
                 //geofenceHelper.addFavoriteGeofence(entity, placeholder, Constants.GAS);
@@ -380,6 +388,9 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         entity.longitude = stnInfo.getX();
         entity.latitude = stnInfo.getY();
 
+        Gson gson = new Gson();
+        Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
+        entity.oilPrices = gson.toJson(favInfo.getOilPriceList(), type);
 
         return entity;
     }

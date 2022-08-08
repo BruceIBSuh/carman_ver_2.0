@@ -26,6 +26,7 @@ public class OpinetStationPriceView extends OpinetPriceView {
     // UIs
     private FavProviderDao.FirstSetFavorite  favInfo;
     private TextView tvStnName, tvStnPrice;
+    private float current, priceDiff;
 
     // Constructors of 3 different types. Here, it mainly uses the second one.
     public OpinetStationPriceView(Context context) {
@@ -55,23 +56,15 @@ public class OpinetStationPriceView extends OpinetPriceView {
 
     }
 
-    public void setFavStationInfo(FavProviderDao.FirstSetFavorite info) {
+    public void setFavStationInfo(FavProviderDao.FirstSetFavorite info, float current,  float priceDiff) {
         this.favInfo = info;
+        this.current = current;
+        this.priceDiff = priceDiff;
     }
 
     public void addPriceView(String fuelCode) {
         tvStnName.setText(favInfo.favoriteName);
-        /*
-        for(StationFavRunnable.OilPrice price : favInfo.getOliPriceList()) {
-            if(price.getOilCode().matches(fuelCode)) {
-                //Object priceDiff = favInfo.getPriceDiff().get(fuelCode);
-                //float diff = (priceDiff != null)? (float)priceDiff : 0;
-                setColoredTextView(tvStnPrice, price.getPrice(), 0);
-                break;
-            }
-        }
-
-         */
+        setColoredTextView(tvStnPrice, current, priceDiff);
     }
 
     // Set the station price views to be void when the favorite is left empty.
