@@ -4,15 +4,15 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.TextView;
 
 import com.silverback.carman.R;
 import com.silverback.carman.database.FavProviderDao;
+import com.silverback.carman.databinding.MainPagerViewStationBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavRunnable;
-
-import java.util.Map;
 
 /**
  * Custom view extending OpinetPriceView which is an abstract class having setColoredTextView() as
@@ -25,6 +25,7 @@ public class OpinetStationPriceView extends OpinetPriceView {
 
     // UIs
     private FavProviderDao.FirstSetFavorite  favInfo;
+    private MainPagerViewStationBinding binding;
     private TextView tvStnName, tvStnPrice;
     private float current, priceDiff;
 
@@ -42,9 +43,11 @@ public class OpinetStationPriceView extends OpinetPriceView {
     }
 
     protected void getAttributes(Context context, AttributeSet attrs) {
-        LayoutInflater.from(context).inflate(R.layout.view_station_price, this, true);
-        tvStnName = findViewById(R.id.expense_tv_station_name);
-        tvStnPrice = findViewById(R.id.tv_station_price);
+        //LayoutInflater.from(context).inflate(R.layout.main_pager_view_station, this, true);
+        binding = MainPagerViewStationBinding.inflate(LayoutInflater.from(context), this, true);
+        tvStnName = findViewById(R.id.tv_fav_name);
+        tvStnPrice = findViewById(R.id.tv_fav_price);
+        log.i("TextView: %s", tvStnName);
 
         TypedArray ta = context.obtainStyledAttributes(attrs, R.styleable.OpinetStationPriceView);
         try {
@@ -56,14 +59,7 @@ public class OpinetStationPriceView extends OpinetPriceView {
 
     }
 
-    public void setFavStationInfo(FavProviderDao.FirstSetFavorite info, float current,  float priceDiff) {
-        this.favInfo = info;
-        this.current = current;
-        this.priceDiff = priceDiff;
-    }
-
     public void addPriceView(String fuelCode) {
-        tvStnName.setText(favInfo.favoriteName);
         setColoredTextView(tvStnPrice, current, priceDiff);
     }
 

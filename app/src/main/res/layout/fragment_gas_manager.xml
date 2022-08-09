@@ -90,7 +90,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:labelFor="@id/expense_tv_station_name"
             android:text="@string/gas_label_station"
             android:textSize="@dimen/label"
             android:textStyle="bold"

@@ -4,30 +4,30 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main_pager_station"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:background="#99CCFF"
+    android:padding="8dp"
     tools:context=".fragments.MainPricePagerFragment">
-
-    <!--
-    <ImageView
-        android:id="@+id/img_arrow"
-        android:layout_width="8dp"
-        android:layout_height="8dp"
-        android:src="@drawable/arrow_left"
-        android:contentDescription="@null"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" />
-    -->
-    <com.silverback.carman.views.OpinetStationPriceView
-        android:id="@+id/stnPriceView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:stnPriceDown="@color/priceDown"
-        app:stnPriceUp="@color/priceUp" />
-
+    <ViewSwitcher
+        android:id="@+id/viewswitcher_stnPrice"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" >
+        <TextView
+            android:id="@+id/tv_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:text="@string/main_pricepager_no_favorite"
+            android:textSize="@dimen/extraSmallText" />
+        <com.silverback.carman.views.OpinetStationPriceView
+            android:id="@+id/stnPriceView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:stnPriceDown="@color/priceDown"
+            app:stnPriceUp="@color/priceUp" />
+    </ViewSwitcher>
 </androidx.constraintlayout.widget.ConstraintLayout>

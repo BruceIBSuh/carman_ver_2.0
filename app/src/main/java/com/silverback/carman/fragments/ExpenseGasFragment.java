@@ -358,8 +358,6 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         // is less than Constants.MAX_FAVORITE, currently set to 10.
         } else {
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
-            log.i("placeholder: %s", placeholder);
-
             if (placeholder > Constants.MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
@@ -367,11 +365,11 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
                 FavProviderEntity entity = createFavoriteModel(placeholder);
                 //geofenceHelper.addFavoriteGeofence(entity, placeholder, Constants.GAS);
                 mRoom.favoriteModel().insertProvider(entity);
+                isFavoriteGas = true;
                 binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
 
                 final String msg = getString(R.string.gas_snackbar_favorite_added);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-                isFavoriteGas = true;
             }
         }
 

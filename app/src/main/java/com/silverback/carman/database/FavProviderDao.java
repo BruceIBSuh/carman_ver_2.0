@@ -1,6 +1,7 @@
 package com.silverback.carman.database;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
@@ -98,6 +99,7 @@ public interface FavProviderDao {
         public String providerId;
         @ColumnInfo(name="OIL_PRICE")
         public String oilPrices;
+
 
         @TypeConverter
         public String convPriceListToJson(@NonNull List<StationFavRunnable.OilPrice> oilPriceList) {

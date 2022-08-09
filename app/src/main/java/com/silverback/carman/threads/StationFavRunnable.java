@@ -60,7 +60,6 @@ public class StationFavRunnable implements Runnable {
 
     // Constructor
     StationFavRunnable(StationFavoriteMethods callback) {
-        //mContext = context;
         mCallback = callback;
     }
 
@@ -68,35 +67,19 @@ public class StationFavRunnable implements Runnable {
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
         mCallback.setFavoriteThread(Thread.currentThread());
-        stnId = mCallback.getStationId();
-
         try {
             if(Thread.interrupted()) throw new InterruptedException();
-            // Fetch the first favorite station, the price info of which is shown in the price
-            // viewpager in the main activity. Otherwise, just fetch the price info and show
-            // it in the gas manager fragment in the expense activity.
-            //if(mCallback.getIsFirst()) {
             Call<FavStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
-                    .getStationInfoModel("F186170711", stnId, "json");
+                    .getStationInfoModel("F186170711", mCallback.getStationId(), "json");
 
             call.enqueue(new Callback<FavStationModel>() {
                 @Override
                 public void onResponse(@NonNull Call<FavStationModel> call,
                                        @NonNull Response<FavStationModel> response) {
-
                     FavStationModel model = response.body();
                     assert model != null;
                     Info info = model.result.info.get(0);
-                    // Save the data in the room to compare the prices.
-                    //if(mCallback.getIsFirst()) {
-                        //CarmanDatabase room = CarmanDatabase.getDatabaseInstance(mContext);
-                        //room.favoriteModel().insertProvider(saveFirstFavInfo(info));
-                    //}
-                    List<OilPrice> priceList = info.getOilPriceList();
-                    for(OilPrice price : priceList) {
-                        log.i("prices: %s, %s, %s, %s", price.oilCode, price.price, price.tradeDate, price.tradeTime);
-                    }
                     mCallback.setFavoriteInfo(info);
                 }
 
@@ -106,10 +89,6 @@ public class StationFavRunnable implements Runnable {
                     // Exception handling required.
                 }
             });
-
-            //} else {
-                // Other favorite stations
-            //}
 
         } catch(InterruptedException e){
             e.printStackTrace();
@@ -167,47 +146,35 @@ public class StationFavRunnable implements Runnable {
         @SerializedName("UNI_ID")
         @Expose
         private String stationid;
-
         @SerializedName("OS_NM")
         private String stationName;
-
         @SerializedName("POLL_DIV_CD")
         @Expose
         private String companyCode;
-
         @SerializedName("VAN_ADR")
         @Expose
         private String addrsOld;
-
         @SerializedName("NEW_ADR")
         @Expose
         private String addrsNew;
-
         @SerializedName("CAR_WASH_YN")
         @Expose
         private String carWashYN;
-
         @SerializedName("CVS_YN")
         @Expose
         private String cvsYN;
-
         @SerializedName("MAINT_YN")
         @Expose
         private String maintYN;
-
         @SerializedName("GIS_X_COOR")
         @Expose
         public double x;
-
         @SerializedName("GIS_Y_COOR")
         @Expose
         public double y;
-
         @SerializedName("OIL_PRICE")
         @Expose
         private List<OilPrice> oilPriceList;
-
-
         //@Expose
         //private Map<String, Integer> priceDiff;
         public String getStationid() { return stationid; }

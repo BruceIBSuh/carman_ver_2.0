@@ -37,8 +37,6 @@ public class StationInfoRunnable implements Runnable {
    private final StationGasRunnable.Item gasStation;
    private final int index;
 
-
-
    public interface StationInfoMethods {
       void setStationTaskThread(Thread thread);
       void setStationInfo(int index, Info info);

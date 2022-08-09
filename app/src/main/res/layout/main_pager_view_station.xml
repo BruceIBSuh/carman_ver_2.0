@@ -5,13 +5,13 @@
     android:orientation="vertical">
 
     <TextView
-        android:id="@+id/expense_tv_station_name"
+        android:id="@+id/tv_fav_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textSize="@dimen/mediumText" />
 
     <TextView
-        android:id="@+id/tv_station_price"
+        android:id="@+id/tv_fav_price"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="5dp"

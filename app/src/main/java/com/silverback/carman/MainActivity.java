@@ -236,6 +236,7 @@ public class MainActivity extends BaseActivity implements
         evSimpleList = new ArrayList<>();
 
         mPrevLocation = null;
+
     }
 
     @Override

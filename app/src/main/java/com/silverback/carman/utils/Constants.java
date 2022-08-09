@@ -31,7 +31,7 @@ public class Constants {
     //public static final int BANNER_AD_2 = 4;
     //public static final int COMPANY_INFO = 5;
 
-    public static final long OPINET_UPDATE_INTERVAL = 1000 * 60 * 60;//Interval for downloading gas prices from Opinet (3 hrs)
+    public static final long OPINET_UPDATE_INTERVAL = 1000 * 60 * 60;
 
     // Geofences
     public static final String MIN_RADIUS = "500"; //Current station locating radius
