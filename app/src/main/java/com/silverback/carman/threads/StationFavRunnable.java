@@ -185,7 +185,8 @@ public class StationFavRunnable implements Runnable {
         public List<OilPrice> getOilPriceList() { return oilPriceList; }
     }
 
-    public static class OilPrice implements Serializable {
+
+    public static class OilPrice {
         @SerializedName("PRODCD")
         private String oilCode;
         @SerializedName("PRICE")
@@ -201,8 +202,8 @@ public class StationFavRunnable implements Runnable {
         public String getTradeTime() { return tradeTime; }
     }
 
-    /*
-    private FavProviderEntity saveFirstFavInfo(Info info) {
+
+    private FavProviderEntity updateFavProvider(Info info) {
         FavProviderEntity entity = new FavProviderEntity();
         entity.stationId = info.stationid;
         entity.stationName = info.stationName;
@@ -215,7 +216,7 @@ public class StationFavRunnable implements Runnable {
         return entity;
     }
 
-     */
+
 
     /*
     private void calculatePriceDiff(Object obj) {

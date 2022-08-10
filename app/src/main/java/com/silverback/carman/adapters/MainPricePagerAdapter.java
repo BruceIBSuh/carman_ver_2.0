@@ -71,12 +71,4 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     public int getItemCount() {
         return MainActivity.PricePagerEnum.values().length;
     }
-
-    // Invoked by createStatusBar() defined in MainActivity to get the district price.
-    /*
-    public MainPricePagerFragment getPagerFragment() {
-        return districtFragment;
-    }
-
-     */
 }
