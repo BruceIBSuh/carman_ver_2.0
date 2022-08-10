@@ -54,6 +54,7 @@ import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationEvTask;
+import com.silverback.carman.threads.StationFavTask;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.StationHydroRunnable;
@@ -91,12 +92,14 @@ public class MainActivity extends BaseActivity implements
     //private ActivityMainBinding binding;
     private ActivityMainBinding binding;
 
+    private CarmanDatabase mRoom;
     private LocationViewModel locationModel;
     private StationViewModel stationModel;
     private ImageViewModel imgModel;
     private OpinetViewModel opinetModel;
     //private DataBindingViewModel bindingModel;
 
+    private StationFavTask favPriceTask;
     private LocationTask locationTask;
     private StationGasTask gasTask;
     private StationEvTask evTask;
@@ -175,7 +178,7 @@ public class MainActivity extends BaseActivity implements
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
         arrSidoCode = getResources().getStringArray(R.array.sido_name);
-
+        mRoom = CarmanDatabase.getDatabaseInstance(this);
 
 
         // MainContent RecyclerView to display main content feeds in the activity
@@ -202,7 +205,9 @@ public class MainActivity extends BaseActivity implements
         mainPricePagerAdapter = new MainPricePagerAdapter(this);
         mainPricePagerAdapter.setFuelCode(defaultParams[0]);
         binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
-        binding.mainTopFrame.avgPriceView.addPriceView(defaultParams[0]);
+        //binding.mainTopFrame.avgPriceView.addPriceView(defaultParams[0]);
+
+
 
         // Set the station recyclerview
         binding.recyclerStations.setHasFixedSize(true);
@@ -236,6 +241,18 @@ public class MainActivity extends BaseActivity implements
         evSimpleList = new ArrayList<>();
 
         mPrevLocation = null;
+        /*
+        if(checkPriceUpdate()) {
+            mRoom.favoriteModel().getFirstFav(Constants.GAS).observe(this, firstFav -> {
+                if(firstFav == null || TextUtils.isEmpty(firstFav.providerId)) return;
+                favPriceTask = ThreadManager2.startFavTask(firstFav.providerId, stationModel);
+                stationModel.getFavStationInfo().observe(this, info -> {
+
+                });
+            });
+        }
+
+         */
 
     }
 
@@ -341,7 +358,6 @@ public class MainActivity extends BaseActivity implements
         gasCode = (defaultParams[0].matches(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
         //if(defaultParams[0].matches(arrGasCode[pos])) gasCode = defaultParams[0];
         //else gasCode = arrGasCode[pos];
-
         binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
         mainPricePagerAdapter.setFuelCode(gasCode);
         mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
@@ -909,7 +925,7 @@ public class MainActivity extends BaseActivity implements
         }
 
         if(!TextUtils.isEmpty(district)) {
-            GasPriceTask gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, district);
+            //GasPriceTask gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, district);
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
                     if(!TextUtils.isEmpty(gasType)) {

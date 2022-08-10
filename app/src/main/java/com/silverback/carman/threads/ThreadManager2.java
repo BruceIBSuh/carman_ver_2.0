@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
+import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -255,15 +256,16 @@ public class ThreadManager2 {
 
     // Downloads the average, Sido, and Sigun price from the opinet and saves them in the specified
     // file location.
-    public static GasPriceTask startGasPriceTask(Context context, OpinetViewModel model, String distCode) {
+    public static GasPriceTask startGasPriceTask(
+            Context context, OpinetViewModel model, String stnId, String distCode) {
         GasPriceTask gasPriceTask = (GasPriceTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
         if(gasPriceTask == null) gasPriceTask = new GasPriceTask(context);
-        gasPriceTask.initPriceTask(model, distCode);
+        gasPriceTask.initPriceTask(model, stnId, distCode);
 
         InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getAvgPriceRunnable());
         InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getSidoPriceRunnable());
         InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getSigunPriceRunnable());
-        //InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getStationPriceRunnable());
+        InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getFavStationRunnable());
 
         return gasPriceTask;
     }

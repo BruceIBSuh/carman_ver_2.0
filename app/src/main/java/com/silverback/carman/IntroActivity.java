@@ -11,6 +11,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityIntroBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -56,6 +57,7 @@ public class IntroActivity extends BaseActivity  {
     private ActivityIntroBinding binding;
     private FirebaseAuth mAuth;
     private FirebaseFirestore mDB;
+    private CarmanDatabase mRoom;
     private GasPriceTask gasPriceTask;
     private DistDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
@@ -70,6 +72,7 @@ public class IntroActivity extends BaseActivity  {
         // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
         mDB = FirebaseFirestore.getInstance();
+        mRoom = CarmanDatabase.getDatabaseInstance(this);
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         defaultDistrict = getResources().getStringArray(R.array.default_district);
 
@@ -169,11 +172,12 @@ public class IntroActivity extends BaseActivity  {
             JSONArray json = getDefaultDistrict();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
 
-            //mDB.favoriteModel().getFirstFavorite(Constants.GAS).observe(this, stnId -> {
-            gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, distCode);
-            // Notified of having each price of average, sido, sigun and the first placeholder of the
-            // favorite, if any, fetched from the Opinet by GasPriceTask, saving the current time in
-            // SharedPreferences to check whether the price should be updated for the next initiation.
+            mRoom.favoriteModel().getFirstFav(Constants.GAS).observe(this, firstFav -> {
+                String id = null;
+                if(firstFav != null) id = firstFav.providerId;
+                gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, id, distCode);
+            });
+
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
                 startActivity(new Intent(this, MainActivity.class));

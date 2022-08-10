@@ -8,6 +8,18 @@
     android:background="#99CCFF"
     android:padding="8dp"
     tools:context=".fragments.MainPricePagerFragment">
+
+    <com.silverback.carman.views.OpinetStationPriceView
+        android:id="@+id/stnPriceView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:stnPriceDown="@color/priceDown"
+        app:stnPriceUp="@color/priceUp" />
+
+    <!--
     <ViewSwitcher
         android:id="@+id/viewswitcher_stnPrice"
         android:layout_width="match_parent"
@@ -30,4 +42,6 @@
             app:stnPriceDown="@color/priceDown"
             app:stnPriceUp="@color/priceUp" />
     </ViewSwitcher>
+    -->
+
 </androidx.constraintlayout.widget.ConstraintLayout>

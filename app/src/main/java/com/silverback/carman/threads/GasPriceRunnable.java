@@ -5,12 +5,16 @@ import static com.silverback.carman.threads.DistDownloadRunnable.RetrofitApi.BAS
 import android.content.Context;
 import android.os.Build;
 import android.os.Process;
+import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
+import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -52,23 +56,18 @@ public class GasPriceRunnable implements Runnable {
     // constants
     private static final String API_KEY = "F186170711";
     private static final String OPINET = "https://www.opinet.co.kr/api/";
-    /*
-    private static final String URLavg = OPINET + "avgAllPrice.do?out=xml&code=" + API_KEY;
-    private static final String URLsido = OPINET + "avgSidoPrice.do?out=xml&code=" + API_KEY + "&sido=";
-    private static final String URLsigun = OPINET + "avgSigunPrice.do?out=xml&code=" + API_KEY + "&sido=";
-    private static final String SigunCode = "&sigun=";
-    //private static final String URLstn = OPINET + "detailById.do?out=xml&code="+ API_KEY + "&id=";
-    */
+
     static final int AVG = 0;
     static final int SIDO = 1;
     static final int SIGUN = 2;
-    //static final int STATION = 3;
+    static final int STATION = 3;
 
     static final int DOWNLOAD_PRICE_COMPLETE = 1;
     static final int DOWNLOAD_PRICE_FAILED = -1;
 
     // Objects
     private final Context context;
+    private CarmanDatabase mRoom;
     private final XmlPullParserHandler xmlHandler;
     private final OpinetPriceListMethods task;
 
@@ -83,9 +82,10 @@ public class GasPriceRunnable implements Runnable {
      */
     public interface OpinetPriceListMethods {
         void setGasPriceThread(Thread currentThread);
+        void setFavStationInfo(FavoriteInfo info);
         void handlePriceTaskState(int state);
         String getDistrictCode();
-        //String getStationId();
+        String getStationId();
     }
 
     // Constructor
@@ -93,6 +93,8 @@ public class GasPriceRunnable implements Runnable {
         this.context = context;
         this.category = category;
         this.task = task;
+
+        mRoom = CarmanDatabase.getDatabaseInstance(context);
         xmlHandler = new XmlPullParserHandler();
     }
 
@@ -118,6 +120,13 @@ public class GasPriceRunnable implements Runnable {
                 @Query("out") String out,
                 @Query("sido") String sido,
                 @Query("sigun") String sigun
+        );
+
+        @GET("detailById.do")
+        Call<FavStationModel> getFavStationModel (
+                @Query("code") String code,
+                @Query("id") String stationId,
+                @Query("out") String out
         );
     }
 
@@ -164,7 +173,6 @@ public class GasPriceRunnable implements Runnable {
                         public void onResponse(@NonNull Call<AvgPriceModel> call,
                                                @NonNull Response<AvgPriceModel> response) {
                             AvgPriceModel avgModel = response.body();
-
                             assert avgModel != null;
                             List<AvgPrice> avgPriceList = new ArrayList<>(avgModel.result.avgPriceList);
                             log.i("avg pricelist: %s", avgPriceList.size());
@@ -284,8 +292,42 @@ public class GasPriceRunnable implements Runnable {
                     } finally { sigunConn.disconnect(); }
                     */
                     break;
-                /*
+
                 case STATION:
+                    task.setGasPriceThread(Thread.currentThread());
+                    log.i("station thread: %s", Thread.currentThread());
+                    if(Thread.interrupted()) throw new InterruptedException();
+
+                    String stnId = task.getStationId();
+                    if(TextUtils.isEmpty(stnId)) {
+                        task.handlePriceTaskState(DOWNLOAD_PRICE_FAILED);
+                        return;
+                    }
+
+                    Call<FavStationModel> favStationModel = RetrofitClient.getIntance()
+                            .getRetrofitApi()
+                            .getFavStationModel(API_KEY, stnId, "json");
+
+                    favStationModel.enqueue(new Callback<FavStationModel>() {
+                        @Override
+                        public void onResponse(@NonNull Call<FavStationModel> call,
+                                               @NonNull Response<FavStationModel> response) {
+                            FavStationModel model = response.body();
+                            assert model != null;
+                            FavoriteInfo favInfo = model.result.favInfoList.get(0);
+
+                            savePriceInfo(favInfo, Constants.FILE_CACHED_FAV_PRICE);
+                            task.handlePriceTaskState(DOWNLOAD_PRICE_COMPLETE);
+                        }
+
+                        @Override
+                        public void onFailure(@NonNull Call<FavStationModel> call,
+                                              @NonNull Throwable t) {
+                            log.e("Favorite Station retrofit failed");
+                        }
+                    });
+
+                    /*
                     if(stnId != null) {
                         task.setGasPriceThread(Thread.currentThread());
                         if (Thread.interrupted()) throw new InterruptedException();
@@ -379,6 +421,77 @@ public class GasPriceRunnable implements Runnable {
         public String diff;
 
     }
+
+
+    private static class FavStationModel {
+        @SerializedName("RESULT")
+        public FavoriteResult result;
+    }
+
+    private static class FavoriteResult implements Serializable {
+        @SerializedName("OIL")
+        public List<FavoriteInfo> favInfoList;
+    }
+
+    public static class FavoriteInfo implements Serializable {
+        FavProviderEntity entity = new FavProviderEntity();
+
+        @SerializedName("UNI_ID")
+        @Expose
+        public String stationid;
+        @SerializedName("OS_NM")
+        public String stationName;
+        @SerializedName("POLL_DIV_CD")
+        @Expose
+        public String companyCode;
+        /*
+        @SerializedName("VAN_ADR")
+        @Expose
+        private String addrsOld;
+        @SerializedName("NEW_ADR")
+        @Expose
+        private String addrsNew;
+        @SerializedName("CAR_WASH_YN")
+        @Expose
+        private String carWashYN;
+        @SerializedName("CVS_YN")
+        @Expose
+        private String cvsYN;
+        @SerializedName("MAINT_YN")
+        @Expose
+        private String maintYN;
+        @SerializedName("GIS_X_COOR")
+        @Expose
+        public double x;
+        @SerializedName("GIS_Y_COOR")
+        @Expose
+        public double y;
+        */
+        @SerializedName("OIL_PRICE")
+        @Expose
+        public List<OilPrice> oilPriceList;
+        /*
+        public String getStationid() { return stationid; }
+        public String getStationName() { return stationName; }
+        public String getCompanyCode() { return companyCode;}
+        public String getAddrsOld() { return addrsOld; }
+        public String getAddrsNew() { return addrsNew; }
+        public List<OilPrice> getOilPriceList() { return oilPriceList; }
+
+         */
+    }
+
+    public static class OilPrice implements Serializable {
+        @SerializedName("PRODCD")
+        public String oilCode;
+        @SerializedName("PRICE")
+        public int price;
+        @SerializedName("TRADE_DT")
+        public String tradeDate;
+        @SerializedName("TRADE_TM")
+        public String tradeTime;
+    }
+
 
     // Save the district price data in the cache directory to avoid frequent access to the Optinet,
     // which will be deleted when leaving the app.
