@@ -138,7 +138,6 @@ public class MainPricePagerFragment extends Fragment {
     public MainPagerDistrictPriceBinding getBinding(){
         return distBinding;
     }
-
      */
     private void getFavoriteStationPrice() {//} throws ParseException {
         List<StationFavRunnable.OilPrice> priceList = firstFav.convJsonToPriceList(firstFav.oilPrices);
