@@ -60,7 +60,7 @@ public class GasPriceRunnable implements Runnable {
     static final int AVG = 0;
     static final int SIDO = 1;
     static final int SIGUN = 2;
-    static final int STATION = 3;
+    //static final int STATION = 3;
 
     static final int DOWNLOAD_PRICE_COMPLETE = 1;
     static final int DOWNLOAD_PRICE_FAILED = -1;
@@ -82,10 +82,9 @@ public class GasPriceRunnable implements Runnable {
      */
     public interface OpinetPriceListMethods {
         void setGasPriceThread(Thread currentThread);
-        void setFavStationInfo(FavoriteInfo info);
+        //void setFavStationInfo(FavoriteInfo info);
         void handlePriceTaskState(int state);
         String getDistrictCode();
-        String getStationId();
     }
 
     // Constructor
@@ -122,12 +121,6 @@ public class GasPriceRunnable implements Runnable {
                 @Query("sigun") String sigun
         );
 
-        @GET("detailById.do")
-        Call<FavStationModel> getFavStationModel (
-                @Query("code") String code,
-                @Query("id") String stationId,
-                @Query("out") String out
-        );
     }
 
     private static class RetrofitClient {
@@ -292,61 +285,6 @@ public class GasPriceRunnable implements Runnable {
                     } finally { sigunConn.disconnect(); }
                     */
                     break;
-
-                case STATION:
-                    task.setGasPriceThread(Thread.currentThread());
-                    log.i("station thread: %s", Thread.currentThread());
-                    if(Thread.interrupted()) throw new InterruptedException();
-
-                    String stnId = task.getStationId();
-                    if(TextUtils.isEmpty(stnId)) {
-                        task.handlePriceTaskState(DOWNLOAD_PRICE_FAILED);
-                        return;
-                    }
-
-                    Call<FavStationModel> favStationModel = RetrofitClient.getIntance()
-                            .getRetrofitApi()
-                            .getFavStationModel(API_KEY, stnId, "json");
-
-                    favStationModel.enqueue(new Callback<FavStationModel>() {
-                        @Override
-                        public void onResponse(@NonNull Call<FavStationModel> call,
-                                               @NonNull Response<FavStationModel> response) {
-                            FavStationModel model = response.body();
-                            assert model != null;
-                            FavoriteInfo favInfo = model.result.favInfoList.get(0);
-
-                            savePriceInfo(favInfo, Constants.FILE_CACHED_FAV_PRICE);
-                            task.handlePriceTaskState(DOWNLOAD_PRICE_COMPLETE);
-                        }
-
-                        @Override
-                        public void onFailure(@NonNull Call<FavStationModel> call,
-                                              @NonNull Throwable t) {
-                            log.e("Favorite Station retrofit failed");
-                        }
-                    });
-
-                    /*
-                    if(stnId != null) {
-                        task.setGasPriceThread(Thread.currentThread());
-                        if (Thread.interrupted()) throw new InterruptedException();
-                        URL stnURL = new URL(URLstn + stnId);
-                        HttpURLConnection stnConn = (HttpURLConnection) stnURL.openConnection();
-                        try (InputStream stnIn = stnConn.getInputStream()) {
-                            Opinet.StationPrice stnPrice = xmlHandler.parseStationPrice(stnIn);
-                            if (stnPrice != null) {
-                                // Save the object in the cache with the price difference if the favorite
-                                // gas stqation is left unchanged.
-                                saveStationPriceDiff(stnPrice);
-                                task.handlePriceTaskState(DOWNLOAD_PRICE_COMPLETE);
-                            } else task.handlePriceTaskState(DOWNLOAD_PRICE_FAILED);
-                        } catch(IOException e) {e.printStackTrace();}
-                        stnConn.disconnect();
-                    } else task.handlePriceTaskState(DOWNLOAD_PRICE_FAILED);
-                    break;
-
-                 */
             }
 
         } catch (InterruptedException e) { e.printStackTrace();}
@@ -421,77 +359,6 @@ public class GasPriceRunnable implements Runnable {
         public String diff;
 
     }
-
-
-    private static class FavStationModel {
-        @SerializedName("RESULT")
-        public FavoriteResult result;
-    }
-
-    private static class FavoriteResult implements Serializable {
-        @SerializedName("OIL")
-        public List<FavoriteInfo> favInfoList;
-    }
-
-    public static class FavoriteInfo implements Serializable {
-        FavProviderEntity entity = new FavProviderEntity();
-
-        @SerializedName("UNI_ID")
-        @Expose
-        public String stationid;
-        @SerializedName("OS_NM")
-        public String stationName;
-        @SerializedName("POLL_DIV_CD")
-        @Expose
-        public String companyCode;
-        /*
-        @SerializedName("VAN_ADR")
-        @Expose
-        private String addrsOld;
-        @SerializedName("NEW_ADR")
-        @Expose
-        private String addrsNew;
-        @SerializedName("CAR_WASH_YN")
-        @Expose
-        private String carWashYN;
-        @SerializedName("CVS_YN")
-        @Expose
-        private String cvsYN;
-        @SerializedName("MAINT_YN")
-        @Expose
-        private String maintYN;
-        @SerializedName("GIS_X_COOR")
-        @Expose
-        public double x;
-        @SerializedName("GIS_Y_COOR")
-        @Expose
-        public double y;
-        */
-        @SerializedName("OIL_PRICE")
-        @Expose
-        public List<OilPrice> oilPriceList;
-        /*
-        public String getStationid() { return stationid; }
-        public String getStationName() { return stationName; }
-        public String getCompanyCode() { return companyCode;}
-        public String getAddrsOld() { return addrsOld; }
-        public String getAddrsNew() { return addrsNew; }
-        public List<OilPrice> getOilPriceList() { return oilPriceList; }
-
-         */
-    }
-
-    public static class OilPrice implements Serializable {
-        @SerializedName("PRODCD")
-        public String oilCode;
-        @SerializedName("PRICE")
-        public int price;
-        @SerializedName("TRADE_DT")
-        public String tradeDate;
-        @SerializedName("TRADE_TM")
-        public String tradeTime;
-    }
-
 
     // Save the district price data in the cache directory to avoid frequent access to the Optinet,
     // which will be deleted when leaving the app.

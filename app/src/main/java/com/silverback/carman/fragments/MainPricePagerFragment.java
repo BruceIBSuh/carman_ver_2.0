@@ -103,21 +103,13 @@ public class MainPricePagerFragment extends Fragment {
 
             case FAVORITE:
                 stnBinding = MainPagerStationPriceBinding.inflate(inflater);
-                mRoom.favoriteModel().getFirstFav(Constants.GAS).observe(getViewLifecycleOwner(), firstFav -> {
-                    /*
+                mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), firstFav -> {
                     if(firstFav == null || TextUtils.isEmpty(firstFav.providerId)) {
-                        stnBinding.viewswitcherStnPrice.setDisplayedChild(0);
+
                     } else {
                         this.firstFav = firstFav;
-                        stnBinding.viewswitcherStnPrice.setDisplayedChild(1);
-                        stnBinding.stnPriceView.setStationName("test");
-                    }
-
-                     */
-                    if(firstFav != null) {
-                        this.firstFav = firstFav;
-                        log.i("fuel code: %s", fuelCode);
-                        stnBinding.stnPriceView.addPriceView(fuelCode);
+                        //stnBinding.viewswitcherStnPrice.setDisplayedChild(1);
+                        //stnBinding.stnPriceView.setStationName("test");
                     }
                 });
 

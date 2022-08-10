@@ -256,16 +256,14 @@ public class ThreadManager2 {
 
     // Downloads the average, Sido, and Sigun price from the opinet and saves them in the specified
     // file location.
-    public static GasPriceTask startGasPriceTask(
-            Context context, OpinetViewModel model, String stnId, String distCode) {
+    public static GasPriceTask startGasPriceTask(Context context, OpinetViewModel model, String distCode) {
         GasPriceTask gasPriceTask = (GasPriceTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
         if(gasPriceTask == null) gasPriceTask = new GasPriceTask(context);
-        gasPriceTask.initPriceTask(model, stnId, distCode);
+        gasPriceTask.initPriceTask(model, distCode);
 
         InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getAvgPriceRunnable());
         InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getSidoPriceRunnable());
         InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getSigunPriceRunnable());
-        InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getFavStationRunnable());
 
         return gasPriceTask;
     }

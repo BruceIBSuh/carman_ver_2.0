@@ -21,9 +21,6 @@ public class OpinetViewModel extends ViewModel {
     private MutableLiveData<Map<String, Float>> favoritePriceData;
     private MutableLiveData<List<DistDownloadRunnable.Area>> spinnerList;
 
-    private MutableLiveData<GasPriceRunnable.FavoriteInfo> favStationInfo;
-
-
     public MutableLiveData<Boolean> distCodeComplete() {
         if(distCode == null) distCode = new MutableLiveData<>();
         return distCode;
@@ -50,10 +47,5 @@ public class OpinetViewModel extends ViewModel {
     public MutableLiveData<List<DistDownloadRunnable.Area>> getSpinnerDataList() {
         if(spinnerList == null) spinnerList = new MutableLiveData<>();
         return spinnerList;
-    }
-
-    public MutableLiveData<GasPriceRunnable.FavoriteInfo> getFavStationInfo() {
-        if(favStationInfo == null) favStationInfo = new MutableLiveData<>();
-        return favStationInfo;
     }
 }

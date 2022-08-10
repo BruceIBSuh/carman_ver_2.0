@@ -75,12 +75,14 @@ public class OpinetStationPriceView extends OpinetPriceView {
 
 
     public void addPriceView(String fuelCode) {
+        /*
         File favFile = new File(getContext().getCacheDir(), Constants.FILE_CACHED_FAV_PRICE);
         Uri uri = Uri.fromFile(favFile);
         try(InputStream is = getContext().getContentResolver().openInputStream(uri);
             ObjectInputStream ois = new ObjectInputStream(is)){
             Object object = ois.readObject();
             String stnName = ((GasPriceRunnable.FavoriteInfo)object).stationName;
+            log.i("fav station name: %s", stnName);
             tvStnName.setText(stnName);
 
             List<GasPriceRunnable.OilPrice> oilPriceList = ((GasPriceRunnable.FavoriteInfo)object).oilPriceList;
@@ -93,7 +95,11 @@ public class OpinetStationPriceView extends OpinetPriceView {
                 }
             }
 
+
+
         } catch(IOException | ClassNotFoundException e) { e.printStackTrace();}
+
+         */
     }
 
 }

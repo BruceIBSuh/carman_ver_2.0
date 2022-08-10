@@ -171,13 +171,15 @@ public class IntroActivity extends BaseActivity  {
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
-
+            gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, distCode);
+            /*
             mRoom.favoriteModel().getFirstFav(Constants.GAS).observe(this, firstFav -> {
                 String id = null;
                 if(firstFav != null) id = firstFav.providerId;
+                log.i("first fav: %s", id);
                 gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, id, distCode);
             });
-
+            */
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
                 startActivity(new Intent(this, MainActivity.class));

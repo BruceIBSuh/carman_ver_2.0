@@ -18,7 +18,6 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
 
     private OpinetViewModel viewModel;
     private final Runnable mAvgPriceRunnable, mSidoPriceRunnable, mSigunPriceRunnable;
-    private final Runnable mFavStationRunnable;
     private String distCode, stnId;
     private int index = 0;
 
@@ -27,16 +26,12 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
         mAvgPriceRunnable = new GasPriceRunnable(context, this, GasPriceRunnable.AVG);
         mSidoPriceRunnable = new GasPriceRunnable(context, this, GasPriceRunnable.SIDO);
         mSigunPriceRunnable = new GasPriceRunnable(context, this, GasPriceRunnable.SIGUN);
-        mFavStationRunnable = new GasPriceRunnable(context, this, GasPriceRunnable.STATION);
 
     }
 
-    // Initialize args
-    void initPriceTask(OpinetViewModel viewModel, String stnId, String distCode) {
+    void initPriceTask(OpinetViewModel viewModel, String distCode) {
         this.distCode = distCode;
-        this.stnId = stnId;
         this.viewModel = viewModel;
-        //this.weakModelReference = new WeakReference<>(viewModel);
     }
 
     // Getter for the Runnable invoked by startGasPriceTask() in ThreadManager
@@ -49,7 +44,6 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
     Runnable getSigunPriceRunnable(){
         return mSigunPriceRunnable;
     }
-    Runnable getFavStationRunnable() { return mFavStationRunnable; }
 
     // Callback methods defined in GasPriceRunnable.OpinentPriceListMethods
     @Override
@@ -63,26 +57,13 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
         return distCode;
     }
 
-    @Override
-    public String getStationId() {
-        return stnId;
-    }
-
-    @Override
-    public void setFavStationInfo(GasPriceRunnable.FavoriteInfo info) {
-        viewModel.getFavStationInfo().postValue(info);
-    }
-
-
     // Separate the gas price by category and handle it with corresponding viewmodel
     @Override
     public void handlePriceTaskState(int state) {
         int outstate = -1;
         index++;
-        if(index == 4) {
-            log.i("post value");
+        if(index == 3) {
             viewModel.districtPriceDone().postValue(true);
-
             switch (state) {
                 case GasPriceRunnable.DOWNLOAD_PRICE_COMPLETE:
                     outstate = sThreadManager.TASK_COMPLETE;
