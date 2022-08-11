@@ -97,21 +97,10 @@ public class MainPricePagerFragment extends Fragment {
         switch(fragment) {
             case DISTRICT:
                 distBinding = MainPagerDistrictPriceBinding.inflate(inflater);
-                /*
-                distBinding.sidoPriceView.addPriceView(fuelCode);
-                distBinding.sigunPriceView.addPriceView(fuelCode);
-
-                 */
                 return distBinding.getRoot();
 
             case FAVORITE:
                 stnBinding = MainPagerStationPriceBinding.inflate(inflater);
-                /*
-
-
-                 */
-
-
                 return stnBinding.getRoot();
         }
 
@@ -151,16 +140,22 @@ public class MainPricePagerFragment extends Fragment {
         if(favTask != null) favTask = null;
     }
 
-    public void reloadGasPrice(int position, String fuelCode) {
+    public void loadGasPrice(int position, String fuelCode) {
         if(position == 0 && distBinding != null) {
-            log.i("sido and sigun gas price");
             distBinding.sidoPriceView.addPriceView(fuelCode);
             distBinding.sigunPriceView.addPriceView(fuelCode);
         } else if(position == 1 && stnBinding != null) {
-            log.i("first-set station price");
             mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), firstFav -> {
-                this.firstFav = firstFav;
-                stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
+                if(firstFav != null) {
+                    this.firstFav = firstFav;
+                    long lastUpdate = firstFav.updateTime;
+                    if((System.currentTimeMillis() - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL){
+                        favTask = ThreadManager2.startFavTask(firstFav.providerId, stnModel);
+                    } else {
+
+                    }
+                } else stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
+
             });
         }
     }

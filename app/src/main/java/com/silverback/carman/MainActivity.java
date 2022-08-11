@@ -241,18 +241,6 @@ public class MainActivity extends BaseActivity implements
         evSimpleList = new ArrayList<>();
 
         mPrevLocation = null;
-        /*
-        if(checkPriceUpdate()) {
-            mRoom.favoriteModel().getFirstFav(Constants.GAS).observe(this, firstFav -> {
-                if(firstFav == null || TextUtils.isEmpty(firstFav.providerId)) return;
-                favPriceTask = ThreadManager2.startFavTask(firstFav.providerId, stationModel);
-                stationModel.getFavStationInfo().observe(this, info -> {
-
-                });
-            });
-        }
-
-         */
 
     }
 
@@ -356,8 +344,6 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
         gasCode = (defaultParams[0].matches(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
-        //if(defaultParams[0].matches(arrGasCode[pos])) gasCode = defaultParams[0];
-        //else gasCode = arrGasCode[pos];
         binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
         mainPricePagerAdapter.setFuelCode(gasCode);
         mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
