@@ -41,7 +41,7 @@ public abstract class OpinetPriceView extends LinearLayout {
 
     // Abstract Methods
     protected abstract void getAttributes(Context context, AttributeSet attrs);
-    public abstract void addPriceView(String fuelCode);
+    //public abstract void addPriceView(String fuelCode);
 
     // Methods to switch the text color according to whether the price gets higher or lower.
     protected void setColoredTextView(TextView textView, float price, float diff) {

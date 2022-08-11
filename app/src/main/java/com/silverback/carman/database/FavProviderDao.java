@@ -34,7 +34,8 @@ public interface FavProviderDao {
     @Query("SELECT * FROM FavProviderEntity WHERE category = :category ORDER BY placeholder ASC")
     LiveData<List<FavProviderEntity>> queryFavProviders(int category);
 
-    @Query("SELECT OS_NM, UNI_ID, category FROM FavProviderEntity WHERE placeholder = 0")
+    //@Query("SELECT OS_NM, UNI_ID, category FROM FavProviderEntity WHERE placeholder = 0")
+    @Query("SELECT * FROM FavProviderEntity WHERE placeholder = 0")
     LiveData<List<FirstSetFavorite>> queryFirstFav();
 
     @Query("SELECT * FROM FavProviderEntity WHERE OS_NM = :stnName OR UNI_ID = :stnId")
@@ -49,6 +50,9 @@ public interface FavProviderDao {
 
     @Update
     void updatePlaceHolder(List<FavProviderEntity> list);
+
+    @Update
+    void updateFirstFav(FavProviderEntity entity);
 
     @Delete
     void deleteProvider(FavProviderEntity provider);
@@ -99,7 +103,8 @@ public interface FavProviderDao {
         public String providerId;
         @ColumnInfo(name="OIL_PRICE")
         public String oilPrices;
-
+        @ColumnInfo(name="update_time")
+        public long updateTime;
 
         @TypeConverter
         public String convPriceListToJson(@NonNull List<StationFavRunnable.OilPrice> oilPriceList) {

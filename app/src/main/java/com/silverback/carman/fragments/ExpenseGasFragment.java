@@ -389,6 +389,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         Gson gson = new Gson();
         Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
         entity.oilPrices = gson.toJson(favInfo.getOilPriceList(), type);
+        entity.updatePrice = System.currentTimeMillis();
 
         return entity;
     }

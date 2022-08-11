@@ -18,7 +18,6 @@
         app:layout_constraintTop_toTopOf="parent"
         app:stnPriceDown="@color/priceDown"
         app:stnPriceUp="@color/priceUp" />
-
     <!--
     <ViewSwitcher
         android:id="@+id/viewswitcher_stnPrice"
@@ -43,5 +42,4 @@
             app:stnPriceUp="@color/priceUp" />
     </ViewSwitcher>
     -->
-
 </androidx.constraintlayout.widget.ConstraintLayout>

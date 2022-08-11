@@ -46,8 +46,8 @@ public class FavProviderEntity {
     public String maintYN;
     @ColumnInfo(name = "OIL_PRICE")
     public String oilPrices;
-    @ColumnInfo(name = "update")
-    public long update;
+    @ColumnInfo(name = "update_time")
+    public long updatePrice;
 
     /*
     @PrimaryKey(autoGenerate = true)

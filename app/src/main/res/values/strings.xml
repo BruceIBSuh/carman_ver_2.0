@@ -91,7 +91,7 @@
     <string name="main_subtitle_extra">기타지출</string>
     <string name="main_subtitle_svc">서비스내역</string>
     <string name="main_subtitle_tip">오토라이프 \&amp;</string>
-    <string name="main_pricepager_no_favorite">즐겨찾는 주유소가 등록되지 않았습니다</string>
+    <string name="main_pricepager_no_favorite">등록된 주유소가 없습니댜</string>
 
     <string name="main_no_data">n/a</string>
 

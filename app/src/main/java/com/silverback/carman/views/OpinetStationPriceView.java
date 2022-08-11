@@ -2,28 +2,18 @@ package com.silverback.carman.views;
 
 import android.content.Context;
 import android.content.res.TypedArray;
-import android.net.Uri;
-import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
-
 import com.silverback.carman.R;
+import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.databinding.MainPagerViewStationBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.StationFavRunnable;
-import com.silverback.carman.utils.Constants;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.ObjectInputStream;
 import java.util.List;
 
 /**
@@ -35,14 +25,14 @@ public class OpinetStationPriceView extends OpinetPriceView {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(OpinetStationPriceView.class);
 
-    // UIs
-    private FavProviderDao.FirstSetFavorite  favInfo;
     private MainPagerViewStationBinding binding;
-    private TextView tvStnName, tvStnPrice;
-    private float currentPrice, priceDiff;
-    private String stnName;
-    private List<StationFavRunnable.OilPrice> savedPriceList;
-    private List<StationFavRunnable.OilPrice> currentPriceList;
+    //private CarmanDatabase mRoom;
+    //private FavProviderDao.FirstSetFavorite firstFav;
+    //private TextView tvStnName, tvStnPrice;
+    //private float currentPrice, priceDiff, prevPrice;
+    //private String stnName;
+    //private List<StationFavRunnable.OilPrice> prevPriceList;
+    //private List<StationFavRunnable.OilPrice> curPriceList;
 
     // Constructors of 3 different types. Here, it mainly uses the second one.
     public OpinetStationPriceView(Context context) {
@@ -58,10 +48,10 @@ public class OpinetStationPriceView extends OpinetPriceView {
     }
 
     protected void getAttributes(Context context, AttributeSet attrs) {
-        LayoutInflater.from(context).inflate(R.layout.main_pager_view_station, this, true);
-        //binding = MainPagerViewStationBinding.inflate(LayoutInflater.from(context), this, true);
-        this.tvStnName = findViewById(R.id.tv_fav_name);
-        this.tvStnPrice = findViewById(R.id.tv_fav_price);
+        //LayoutInflater.from(context).inflate(R.layout.main_pager_view_station, this, true);
+        binding = MainPagerViewStationBinding.inflate(LayoutInflater.from(context), this, true);
+        //this.tvStnName = findViewById(R.id.tv_fav_name);
+        //this.tvStnPrice = findViewById(R.id.tv_fav_price);
 
         TypedArray ta = context.obtainStyledAttributes(attrs, R.styleable.OpinetStationPriceView);
         try {
@@ -73,33 +63,21 @@ public class OpinetStationPriceView extends OpinetPriceView {
 
     }
 
-
-    public void addPriceView(String fuelCode) {
-        /*
-        File favFile = new File(getContext().getCacheDir(), Constants.FILE_CACHED_FAV_PRICE);
-        Uri uri = Uri.fromFile(favFile);
-        try(InputStream is = getContext().getContentResolver().openInputStream(uri);
-            ObjectInputStream ois = new ObjectInputStream(is)){
-            Object object = ois.readObject();
-            String stnName = ((GasPriceRunnable.FavoriteInfo)object).stationName;
-            log.i("fav station name: %s", stnName);
-            tvStnName.setText(stnName);
-
-            List<GasPriceRunnable.OilPrice> oilPriceList = ((GasPriceRunnable.FavoriteInfo)object).oilPriceList;
-            for(GasPriceRunnable.OilPrice oilPrice : oilPriceList) {
-                if(oilPrice.oilCode.matches(fuelCode)) {
-                    setColoredTextView(tvStnPrice, oilPrice.price, 0);
+    public void addPriceView(String oilCode, FavProviderDao.FirstSetFavorite firstFav) {
+        if(firstFav != null) {
+            binding.tvFavName.setText(firstFav.favoriteName);
+            for(StationFavRunnable.OilPrice price : firstFav.convJsonToPriceList(firstFav.oilPrices)){
+                if(price.getOilCode().matches(oilCode)) {
+                    setColoredTextView(binding.tvFavPrice, price.getPrice(), 0);
                     break;
-                } else {
-                    tvStnPrice.setText("N/A");
-                }
+                } else binding.tvFavPrice.setText("N/A");
             }
 
+        } else {
+            binding.tvFavName.setText(R.string.main_pricepager_no_favorite);
+            binding.tvFavPrice.setText("");
+        }
 
-
-        } catch(IOException | ClassNotFoundException e) { e.printStackTrace();}
-
-         */
     }
 
 }

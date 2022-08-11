@@ -97,21 +97,20 @@ public class MainPricePagerFragment extends Fragment {
         switch(fragment) {
             case DISTRICT:
                 distBinding = MainPagerDistrictPriceBinding.inflate(inflater);
+                /*
                 distBinding.sidoPriceView.addPriceView(fuelCode);
                 distBinding.sigunPriceView.addPriceView(fuelCode);
+
+                 */
                 return distBinding.getRoot();
 
             case FAVORITE:
                 stnBinding = MainPagerStationPriceBinding.inflate(inflater);
-                mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), firstFav -> {
-                    if(firstFav == null || TextUtils.isEmpty(firstFav.providerId)) {
+                /*
 
-                    } else {
-                        this.firstFav = firstFav;
-                        //stnBinding.viewswitcherStnPrice.setDisplayedChild(1);
-                        //stnBinding.stnPriceView.setStationName("test");
-                    }
-                });
+
+                 */
+
 
                 return stnBinding.getRoot();
         }
@@ -122,30 +121,28 @@ public class MainPricePagerFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle state) {
         super.onViewCreated(view, state);
-        /*
-        stnModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
-            log.i("favTask result");
-            List<StationFavRunnable.OilPrice> currentPrices = info.getOilPriceList();
-            List<StationFavRunnable.OilPrice> savedPrices = firstFav.convJsonToPriceList(firstFav.oilPrices);
 
-            for(StationFavRunnable.OilPrice saved : savedPrices) {
-                if(saved.getOilCode().matches(fuelCode)) {
-                    for(StationFavRunnable.OilPrice current : currentPrices) {
-                        if(current.getOilCode().matches(fuelCode)) {
-                           float priceDiff = current.getPrice() - saved.getPrice();
-                           stnBinding.stnPriceView.setFavoriteInfo(info.getStationName(), current.getPrice(), priceDiff);
-                           stnBinding.stnPriceView.addPriceView(fuelCode);
-                           break;
+        stnModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
+            List<StationFavRunnable.OilPrice> savedPrices = firstFav.convJsonToPriceList(firstFav.oilPrices);
+            boolean isPriceDiff = false;
+            // Compare the recent price with the price saved in the room.
+            for(StationFavRunnable.OilPrice curPrice : info.getOilPriceList()) {
+                if(curPrice.getOilCode().matches(fuelCode)) {
+                    for(StationFavRunnable.OilPrice savedPrice : savedPrices) {
+                        if(savedPrice.getOilCode().matches(fuelCode)) {
+                            isPriceDiff = (curPrice.getPrice() == savedPrice.getPrice());
                         }
                     }
-                    break;
                 }
             }
 
-
+            if(!isPriceDiff) {
+                FavProviderEntity entity = new FavProviderEntity();
+                entity.oilPrices = firstFav.convPriceListToJson(info.getOilPriceList());
+                entity.updatePrice = System.currentTimeMillis();
+                mRoom.favoriteModel().updateFirstFav(entity);
+            }
         });
-
-         */
     }
 
     @Override
@@ -154,30 +151,17 @@ public class MainPricePagerFragment extends Fragment {
         if(favTask != null) favTask = null;
     }
 
-    private void getFavStationPrice() throws ParseException {
-        List<StationFavRunnable.OilPrice> priceList = firstFav.convJsonToPriceList(firstFav.oilPrices);
-        for(StationFavRunnable.OilPrice price : priceList) {
-            if(price.getOilCode().matches(fuelCode)) {
-                String lastUpdate = price.getTradeDate() + price.getTradeTime();
-                long updateTime = Objects.requireNonNull(sdf.parse(lastUpdate)).getTime();
-                if(System.currentTimeMillis() - updateTime > Constants.OPINET_UPDATE_INTERVAL) {
-                    favTask = ThreadManager2.startFavTask(firstFav.providerId, stnModel);
-                } else {
-                    //stnBinding.stnPriceView.setFavoriteInfo(firstFav.favoriteName, price.getPrice(), 0);
-                }
-
-                break;
-            }
-        }
-    }
-
-    public void reload(int position, String gasCode) {
+    public void reloadGasPrice(int position, String fuelCode) {
         if(position == 0 && distBinding != null) {
-            distBinding.sidoPriceView.addPriceView(gasCode);
-            distBinding.sigunPriceView.addPriceView(gasCode);
+            log.i("sido and sigun gas price");
+            distBinding.sidoPriceView.addPriceView(fuelCode);
+            distBinding.sigunPriceView.addPriceView(fuelCode);
         } else if(position == 1 && stnBinding != null) {
-            log.i("favorite station update required");
-            stnBinding.stnPriceView.addPriceView(gasCode);
+            log.i("first-set station price");
+            mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), firstFav -> {
+                this.firstFav = firstFav;
+                stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
+            });
         }
     }
 

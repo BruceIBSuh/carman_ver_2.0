@@ -61,8 +61,10 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
-            if(position == 0) districtFragment.reload(0, (String)payloads.get(0));
-            else if(position == 1) favStationFragment.reload(1, (String)payloads.get(0));
+            if(position == 0) districtFragment.reloadGasPrice(0, (String)payloads.get(0));
+            else if(position == 1) {
+                favStationFragment.reloadGasPrice(1, (String)payloads.get(0));
+            }
         }
     }
 
