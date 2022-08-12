@@ -1,7 +1,6 @@
 package com.silverback.carman.fragments;
 
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,8 +9,9 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.silverback.carman.MainActivity;
-import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.database.FavProviderEntity;
@@ -23,17 +23,12 @@ import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationFavTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
-import com.silverback.carman.views.OpinetPriceView;
-import com.silverback.carman.views.OpinetStationPriceView;
 
-import java.text.ParseException;
+import java.lang.reflect.Type;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 /**
  * This fragment is to display the gas prices of the district and the favorite station.
@@ -43,14 +38,10 @@ public class MainPricePagerFragment extends Fragment {
     private static final LoggingHelper log = LoggingHelperFactory.create(MainPricePagerFragment.class);
 
     // Constants
-    private static final int DISTRICT_PRICE = 0;
-    private static final int STATION_PRICE = 1;
-
     private CarmanDatabase mRoom;
     private MainPagerDistrictPriceBinding distBinding;
     private MainPagerStationPriceBinding stnBinding;
     private StationFavTask favTask;
-    private OpinetViewModel opinetModel;
     private StationViewModel stnModel;
     private SimpleDateFormat sdf;
 
@@ -81,9 +72,8 @@ public class MainPricePagerFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
-        opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         stnModel = new ViewModelProvider(this).get(StationViewModel.class);
-        sdf = new SimpleDateFormat("yyyyMMddhhmmss", Locale.KOREAN);
+        sdf = new SimpleDateFormat("yyyyMMdd", Locale.KOREAN);
 
         if(getArguments() != null) {
             page = getArguments().getInt("page");
@@ -93,7 +83,7 @@ public class MainPricePagerFragment extends Fragment {
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedStateInstance) {
-        MainActivity.PricePagerEnum fragment = MainActivity.PricePagerEnum.values()[page];
+        MainActivity.PricePagerFragment fragment = MainActivity.PricePagerFragment.values()[page];
         switch(fragment) {
             case DISTRICT:
                 distBinding = MainPagerDistrictPriceBinding.inflate(inflater);
@@ -112,25 +102,19 @@ public class MainPricePagerFragment extends Fragment {
         super.onViewCreated(view, state);
 
         stnModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
-            List<StationFavRunnable.OilPrice> savedPrices = firstFav.convJsonToPriceList(firstFav.oilPrices);
-            boolean isPriceDiff = false;
-            // Compare the recent price with the price saved in the room.
-            for(StationFavRunnable.OilPrice curPrice : info.getOilPriceList()) {
-                if(curPrice.getOilCode().matches(fuelCode)) {
-                    for(StationFavRunnable.OilPrice savedPrice : savedPrices) {
-                        if(savedPrice.getOilCode().matches(fuelCode)) {
-                            isPriceDiff = (curPrice.getPrice() == savedPrice.getPrice());
-                        }
-                    }
-                }
-            }
+            FavProviderEntity entity = new FavProviderEntity();
 
-            if(!isPriceDiff) {
-                FavProviderEntity entity = new FavProviderEntity();
-                entity.oilPrices = firstFav.convPriceListToJson(info.getOilPriceList());
-                entity.updatePrice = System.currentTimeMillis();
-                mRoom.favoriteModel().updateFirstFav(entity);
-            }
+            Gson gson = new Gson();
+            Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
+
+            entity.prevPrices = gson.toJson(firstFav.prevPrices, type);
+            entity.oilPrices = gson.toJson(info.getOilPriceList(), type);
+            mRoom.favoriteModel().updateFirstFav(entity);
+
+            mRoom.favoriteModel().getFirstFav(Constants.GAS).observe(getViewLifecycleOwner(),
+                    updateFav -> stnBinding.stnPriceView.addPriceView(fuelCode, updateFav)
+            );
+
         });
     }
 
@@ -144,18 +128,27 @@ public class MainPricePagerFragment extends Fragment {
         if(position == 0 && distBinding != null) {
             distBinding.sidoPriceView.addPriceView(fuelCode);
             distBinding.sigunPriceView.addPriceView(fuelCode);
+
         } else if(position == 1 && stnBinding != null) {
             mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), firstFav -> {
-                if(firstFav != null) {
-                    this.firstFav = firstFav;
-                    long lastUpdate = firstFav.updateTime;
-                    if((System.currentTimeMillis() - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL){
+                if(firstFav == null) {
+                    stnBinding.stnPriceView.addPriceView(fuelCode, null);
+                    return;
+                }
+
+                this.firstFav = firstFav;
+                stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
+
+                List<StationFavRunnable.OilPrice> oilPriceList = firstFav.convJsonToPriceList(firstFav.oilPrices);
+                int today = Integer.parseInt(sdf.format(System.currentTimeMillis()));
+                for(StationFavRunnable.OilPrice oilPrice : oilPriceList) {
+                    int tradeDt = Integer.parseInt(oilPrice.getTradeDate());
+                    if(today > tradeDt) {
+                        stnBinding.stnPriceView.setSavedPriceList(oilPriceList);
                         favTask = ThreadManager2.startFavTask(firstFav.providerId, stnModel);
-                    } else {
-
+                        break;
                     }
-                } else stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
-
+                }
             });
         }
     }

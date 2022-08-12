@@ -86,19 +86,18 @@ public class MainActivity extends BaseActivity implements
 
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
-    public enum PricePagerEnum { DISTRICT, FAVORITE; }
+    public enum PricePagerFragment { DISTRICT, FAVORITE; }
 
     // Objects
     //private ActivityMainBinding binding;
     private ActivityMainBinding binding;
 
-    private CarmanDatabase mRoom;
     private LocationViewModel locationModel;
     private StationViewModel stationModel;
     private ImageViewModel imgModel;
     private OpinetViewModel opinetModel;
     //private DataBindingViewModel bindingModel;
-
+    private GasPriceTask gasPriceTask;
     private StationFavTask favPriceTask;
     private LocationTask locationTask;
     private StationGasTask gasTask;
@@ -178,8 +177,6 @@ public class MainActivity extends BaseActivity implements
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
         arrSidoCode = getResources().getStringArray(R.array.sido_name);
-        mRoom = CarmanDatabase.getDatabaseInstance(this);
-
 
         // MainContent RecyclerView to display main content feeds in the activity
         mainContentAdapter = new MainContentAdapter(MainActivity.this, this);
@@ -207,8 +204,6 @@ public class MainActivity extends BaseActivity implements
         binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
         //binding.mainTopFrame.avgPriceView.addPriceView(defaultParams[0]);
 
-
-
         // Set the station recyclerview
         binding.recyclerStations.setHasFixedSize(true);
         binding.recyclerStations.addItemDecoration(divider2);
@@ -235,6 +230,7 @@ public class MainActivity extends BaseActivity implements
         progbtnList.add(binding.progbtnSvc);
         progbtnList.add(binding.progbtnElec);
         progbtnList.add(binding.progbtnHydro);
+
         // Create gasstation list and the full, imple Ev list
         gasStationList = new ArrayList<>();
         evFullList = new ArrayList<>();
@@ -257,19 +253,13 @@ public class MainActivity extends BaseActivity implements
 
         // Return the fuel price pager to the first page.
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
-        log.i("price viewpager: %s", binding.mainTopFrame.viewpagerPrice.getCurrentItem());
-
-
+        binding.fab.setVisibility(View.GONE);
     }
 
     @Override
     public void onPause() {
         log.i("onPause: %s", prevBtnId);
         super.onPause();
-        if(locationTask != null) locationTask = null;
-        //if(gasTask != null) gasTask = null;
-        //if(evTask != null) evTask = null;
-        //if(hydroTask != null) hydroTask = null;
         binding.mainTopFrame.viewpagerPrice.unregisterOnPageChangeCallback(pagerCallback);
     }
 
@@ -281,6 +271,11 @@ public class MainActivity extends BaseActivity implements
         log.i("onStop: %s", prevBtnId);
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         binding.viewFlipper.setDisplayedChild(0);
+
+        if(locationTask != null) locationTask = null;
+        if(gasTask != null) gasTask = null;
+        if(evTask != null) evTask = null;
+        if(hydroTask != null) hydroTask = null;
 
     }
 
@@ -862,7 +857,7 @@ public class MainActivity extends BaseActivity implements
     private void getActivityResult(ActivityResult result) {
         // If the station reyelcerview is in the visible state, it should be gone
         //isStnViewOn = binding.stationRecyclerView.getVisibility() == View.VISIBLE;
-        /*
+
         isStnViewOn = binding.recyclerStations.getVisibility() == View.VISIBLE;
         if(isStnViewOn) {
             //binding.stationRecyclerView.setVisibility(View.GONE);
@@ -874,7 +869,6 @@ public class MainActivity extends BaseActivity implements
             progbtnList.get(0).stopProgress();
         }
 
-         */
 
         binding.appbar.setExpanded(true, true);
         binding.recyclerContents.smoothScrollToPosition(0);
@@ -911,7 +905,7 @@ public class MainActivity extends BaseActivity implements
         }
 
         if(!TextUtils.isEmpty(district)) {
-            //GasPriceTask gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, district);
+            gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, district);
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
                     if(!TextUtils.isEmpty(gasType)) {

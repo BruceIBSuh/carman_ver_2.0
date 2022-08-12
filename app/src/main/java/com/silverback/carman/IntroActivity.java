@@ -57,7 +57,6 @@ public class IntroActivity extends BaseActivity  {
     private ActivityIntroBinding binding;
     private FirebaseAuth mAuth;
     private FirebaseFirestore mDB;
-    private CarmanDatabase mRoom;
     private GasPriceTask gasPriceTask;
     private DistDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
@@ -72,7 +71,6 @@ public class IntroActivity extends BaseActivity  {
         // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
         mDB = FirebaseFirestore.getInstance();
-        mRoom = CarmanDatabase.getDatabaseInstance(this);
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         defaultDistrict = getResources().getStringArray(R.array.default_district);
 

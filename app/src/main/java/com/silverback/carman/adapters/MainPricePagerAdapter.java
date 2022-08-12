@@ -47,7 +47,7 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        MainActivity.PricePagerEnum fragment = MainActivity.PricePagerEnum.values()[position];
+        MainActivity.PricePagerFragment fragment = MainActivity.PricePagerFragment.values()[position];
         switch(fragment) {
             case DISTRICT: return districtFragment = MainPricePagerFragment.getInstance(fuelCode, 0);
             case FAVORITE: return favStationFragment = MainPricePagerFragment.getInstance(fuelCode, 1);
@@ -71,6 +71,6 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
 
     @Override
     public int getItemCount() {
-        return MainActivity.PricePagerEnum.values().length;
+        return MainActivity.PricePagerFragment.values().length;
     }
 }

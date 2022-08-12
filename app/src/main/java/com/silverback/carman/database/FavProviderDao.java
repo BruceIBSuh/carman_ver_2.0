@@ -103,8 +103,8 @@ public interface FavProviderDao {
         public String providerId;
         @ColumnInfo(name="OIL_PRICE")
         public String oilPrices;
-        @ColumnInfo(name="update_time")
-        public long updateTime;
+        @ColumnInfo(name="PREV_PRICES")
+        public String prevPrices;
 
         @TypeConverter
         public String convPriceListToJson(@NonNull List<StationFavRunnable.OilPrice> oilPriceList) {

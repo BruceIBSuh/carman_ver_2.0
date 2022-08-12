@@ -15,6 +15,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavRunnable;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Custom view extending OpinetPriceView which is an abstract class having setColoredTextView() as
@@ -26,6 +27,7 @@ public class OpinetStationPriceView extends OpinetPriceView {
     private static final LoggingHelper log = LoggingHelperFactory.create(OpinetStationPriceView.class);
 
     private MainPagerViewStationBinding binding;
+    private List<StationFavRunnable.OilPrice> savedPriceList;
     //private CarmanDatabase mRoom;
     //private FavProviderDao.FirstSetFavorite firstFav;
     //private TextView tvStnName, tvStnPrice;
@@ -63,12 +65,32 @@ public class OpinetStationPriceView extends OpinetPriceView {
 
     }
 
+    public void setSavedPriceList(List<StationFavRunnable.OilPrice> savedPriceList) {
+        this.savedPriceList = savedPriceList;
+    }
+
     public void addPriceView(String oilCode, FavProviderDao.FirstSetFavorite firstFav) {
         if(firstFav != null) {
             binding.tvFavName.setText(firstFav.favoriteName);
-            for(StationFavRunnable.OilPrice price : firstFav.convJsonToPriceList(firstFav.oilPrices)){
-                if(price.getOilCode().matches(oilCode)) {
-                    setColoredTextView(binding.tvFavPrice, price.getPrice(), 0);
+
+            List<StationFavRunnable.OilPrice> curList = firstFav.convJsonToPriceList(firstFav.oilPrices);
+            List<StationFavRunnable.OilPrice> prevList = firstFav.convJsonToPriceList(firstFav.prevPrices);
+
+            for(StationFavRunnable.OilPrice curPrice : curList){
+                if(curPrice.getOilCode().matches(oilCode)) {
+                    if(prevList == null) {
+                        log.i("previous price list null");
+                        setColoredTextView(binding.tvFavPrice, curPrice.getPrice(), 0);
+                        break;
+                    } else {
+                        for(StationFavRunnable.OilPrice prev : prevList) {
+                            if(prev.getOilCode().matches(oilCode)) {
+                                final int diff = curPrice.getPrice() - prev.getPrice();
+                                setColoredTextView(binding.tvFavPrice, curPrice.getPrice(), diff);
+                                break;
+                            }
+                        }
+                    }
                     break;
                 } else binding.tvFavPrice.setText("N/A");
             }
