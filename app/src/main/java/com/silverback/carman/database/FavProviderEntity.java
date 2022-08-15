@@ -44,9 +44,9 @@ public class FavProviderEntity {
     public String cvsYN;
     @ColumnInfo(name = "MAINT_YN")
     public String maintYN;
-    @ColumnInfo(name = "OIL_PRICE")
+    @ColumnInfo(name="OIL_PRICES")
     public String oilPrices;
-    @ColumnInfo(name = "PREV_PRICE")
+    @ColumnInfo(name="PREV_PRICES")
     public String prevPrices;
 
     /*

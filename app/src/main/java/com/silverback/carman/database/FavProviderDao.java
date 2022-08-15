@@ -101,20 +101,20 @@ public interface FavProviderDao {
         public int category;
         @ColumnInfo(name = "UNI_ID")
         public String providerId;
-        @ColumnInfo(name="OIL_PRICE")
+        @ColumnInfo(name = "OIL_PRICES")
         public String oilPrices;
-        @ColumnInfo(name="PREV_PRICES")
+        @ColumnInfo(name = "PREV_PRICES")
         public String prevPrices;
 
         @TypeConverter
-        public String convPriceListToJson(@NonNull List<StationFavRunnable.OilPrice> oilPriceList) {
+        public String convListToJson(@NonNull List<StationFavRunnable.OilPrice> oilPriceList) {
             Gson gson = new Gson();
             Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
             return gson.toJson(oilPriceList, type);
         }
 
         @TypeConverter
-        public List<StationFavRunnable.OilPrice> convJsonToPriceList(String oilPrices) {
+        public List<StationFavRunnable.OilPrice> convJsonToList(String oilPrices) {
             Gson gson = new Gson();
             Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
             return gson.fromJson(oilPrices, type);

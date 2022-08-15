@@ -4,10 +4,8 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
-import android.widget.TextView;
 
 import com.silverback.carman.R;
-import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.databinding.MainPagerViewStationBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -15,7 +13,6 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavRunnable;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * Custom view extending OpinetPriceView which is an abstract class having setColoredTextView() as
@@ -65,16 +62,13 @@ public class OpinetStationPriceView extends OpinetPriceView {
 
     }
 
-    public void setSavedPriceList(List<StationFavRunnable.OilPrice> savedPriceList) {
-        this.savedPriceList = savedPriceList;
-    }
-
     public void addPriceView(String oilCode, FavProviderDao.FirstSetFavorite firstFav) {
         if(firstFav != null) {
             binding.tvFavName.setText(firstFav.favoriteName);
 
-            List<StationFavRunnable.OilPrice> curList = firstFav.convJsonToPriceList(firstFav.oilPrices);
-            List<StationFavRunnable.OilPrice> prevList = firstFav.convJsonToPriceList(firstFav.prevPrices);
+            List<StationFavRunnable.OilPrice> curList = firstFav.convJsonToList(firstFav.oilPrices);
+            List<StationFavRunnable.OilPrice> prevList = firstFav.convJsonToList(firstFav.prevPrices);
+            log.i("prevPrcies: %s", prevList);
 
             for(StationFavRunnable.OilPrice curPrice : curList){
                 if(curPrice.getOilCode().matches(oilCode)) {

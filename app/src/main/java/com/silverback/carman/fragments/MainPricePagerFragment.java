@@ -45,8 +45,8 @@ public class MainPricePagerFragment extends Fragment {
     private StationViewModel stnModel;
     private SimpleDateFormat sdf;
 
-    private StationFavRunnable.Info stnInfo;
     private FavProviderDao.FirstSetFavorite firstFav;
+    private List<StationFavRunnable.OilPrice> oilPriceList;
 
     private int page;
     private String fuelCode;
@@ -91,6 +91,28 @@ public class MainPricePagerFragment extends Fragment {
 
             case FAVORITE:
                 stnBinding = MainPagerStationPriceBinding.inflate(inflater);
+
+                mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), firstFav -> {
+                    if(firstFav == null) {
+                        stnBinding.stnPriceView.addPriceView(fuelCode, null);
+                        return;
+                    }
+
+                    this.firstFav = firstFav;
+                    //stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
+                    oilPriceList = firstFav.convJsonToList(firstFav.oilPrices);
+                    int today = Integer.parseInt(sdf.format(System.currentTimeMillis()));
+
+                    for(StationFavRunnable.OilPrice oilPrice : oilPriceList) {
+                        int tradeDt = Integer.parseInt(oilPrice.getTradeDate());
+                        if(today > tradeDt) {
+                            log.i("update required: %s, %s", today, tradeDt);
+                            favTask = ThreadManager2.startFavTask(firstFav.providerId, stnModel);
+                            break;
+                        }
+                    }
+                });
+
                 return stnBinding.getRoot();
         }
 
@@ -100,21 +122,27 @@ public class MainPricePagerFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle state) {
         super.onViewCreated(view, state);
-
         stnModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
-            FavProviderEntity entity = new FavProviderEntity();
+            for(StationFavRunnable.OilPrice price : info.getOilPriceList()) {
+                log.i("new price: %s, %s, %s, %s", price.getOilCode(), price.getPrice(),
+                        price.getTradeDate(), price.getTradeTime());
+            }
+            // To break out of the nested for loop using label-break idiom.
+            outerloop:
+            for(StationFavRunnable.OilPrice curPrice : info.getOilPriceList()) {
+                for(StationFavRunnable.OilPrice savedPrice : oilPriceList) {
+                    if(curPrice.getOilCode().matches(savedPrice.getOilCode())) {
+                        if(curPrice.getPrice() != savedPrice.getPrice()) {
+                            log.i("price changed");
+                            updateGasPrice(info);
+                            break outerloop;
+                        } else log.i("comparison: %s, %s, %s, %s", curPrice.getOilCode(),
+                                curPrice.getPrice(), savedPrice.getOilCode(), savedPrice.getPrice());
+                    }
 
-            Gson gson = new Gson();
-            Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
 
-            entity.prevPrices = gson.toJson(firstFav.prevPrices, type);
-            entity.oilPrices = gson.toJson(info.getOilPriceList(), type);
-            mRoom.favoriteModel().updateFirstFav(entity);
-
-            mRoom.favoriteModel().getFirstFav(Constants.GAS).observe(getViewLifecycleOwner(),
-                    updateFav -> stnBinding.stnPriceView.addPriceView(fuelCode, updateFav)
-            );
-
+                }
+            }
         });
     }
 
@@ -130,27 +158,21 @@ public class MainPricePagerFragment extends Fragment {
             distBinding.sigunPriceView.addPriceView(fuelCode);
 
         } else if(position == 1 && stnBinding != null) {
-            mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), firstFav -> {
-                if(firstFav == null) {
-                    stnBinding.stnPriceView.addPriceView(fuelCode, null);
-                    return;
-                }
-
-                this.firstFav = firstFav;
-                stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
-
-                List<StationFavRunnable.OilPrice> oilPriceList = firstFav.convJsonToPriceList(firstFav.oilPrices);
-                int today = Integer.parseInt(sdf.format(System.currentTimeMillis()));
-                for(StationFavRunnable.OilPrice oilPrice : oilPriceList) {
-                    int tradeDt = Integer.parseInt(oilPrice.getTradeDate());
-                    if(today > tradeDt) {
-                        stnBinding.stnPriceView.setSavedPriceList(oilPriceList);
-                        favTask = ThreadManager2.startFavTask(firstFav.providerId, stnModel);
-                        break;
-                    }
-                }
-            });
+            stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
         }
     }
+
+    private void updateGasPrice(StationFavRunnable.Info info) {
+        FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(
+                firstFav.favoriteName, firstFav.providerId);
+        entity.prevPrices = entity.oilPrices;
+        entity.oilPrices = firstFav.convListToJson(info.getOilPriceList());
+        mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), fav -> {
+            this.firstFav = fav;
+            stnBinding.stnPriceView.addPriceView(fuelCode, fav);
+        });
+    }
+
+
 
 }

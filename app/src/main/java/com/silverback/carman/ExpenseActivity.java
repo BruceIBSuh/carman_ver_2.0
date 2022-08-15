@@ -480,7 +480,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 String[] defaults = getNearStationParams();
                 defaults[1] = Constants.MIN_RADIUS;
                 StationViewModel stnListModel = new ViewModelProvider(this).get(StationViewModel.class);
-                stationGasTask = sThreadManager.startGasStationTask(stnListModel, location, defaults);
+                stationGasTask = ThreadManager2.startGasStationTask(stnListModel, location, defaults);
             }
         });
     }

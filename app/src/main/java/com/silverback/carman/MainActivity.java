@@ -857,7 +857,6 @@ public class MainActivity extends BaseActivity implements
     private void getActivityResult(ActivityResult result) {
         // If the station reyelcerview is in the visible state, it should be gone
         //isStnViewOn = binding.stationRecyclerView.getVisibility() == View.VISIBLE;
-
         isStnViewOn = binding.recyclerStations.getVisibility() == View.VISIBLE;
         if(isStnViewOn) {
             //binding.stationRecyclerView.setVisibility(View.GONE);
@@ -868,7 +867,6 @@ public class MainActivity extends BaseActivity implements
             //binding.progbtnGas.setProgress(isStnViewOn);
             progbtnList.get(0).stopProgress();
         }
-
 
         binding.appbar.setExpanded(true, true);
         binding.recyclerContents.smoothScrollToPosition(0);

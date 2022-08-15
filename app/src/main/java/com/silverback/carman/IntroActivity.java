@@ -30,26 +30,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-/*
- * This class downloads necessary resources not only from the server but also from the local db, then
- * starts the app. The process is forked as the first time initiation and the regular initiation,
- * according to whether the user is anonymously registered with Firebase anonymous authentication.
- *
- * The first initiation downloads the district code from the Opinet server in the worker thread
- * (DistCodeTask), the result of which is back here by OpinetViewModel.distCodeComplete(boolean).
- * No matter what is the return value, it continues to the regular process, retrying to download
- * the code when the relevant spinner adapter requires to the code.
- *
- * Once initiating the reuglar process, check whether the update interval lapses or the file saving
- * the average price exists. If either of those conditions is not satisfied, make the process retrieve
- * the price data concerning avgerage, sido, sigun and the favorite gas station from the local db,
- * if any, from the Opinet Server using the worker thread(GasPriceTask), the result value of which is
- * sent back via OpinetViweModel.distPriceComplete(boolean) and saves the update time in SharedPreferences.
- *
- * Otherwise, the process goes to MainActivity and the price data should be fetched from the file
- * saved in the internal storage.
- */
-
 public class IntroActivity extends BaseActivity  {
     private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
 
@@ -91,7 +71,7 @@ public class IntroActivity extends BaseActivity  {
         if(gasPriceTask != null) gasPriceTask = null;
     }
 
-
+    // ActivityResultLauncher<String> reqPermissionLauncher defined in BaseActivit
     @Override
     public void getPermissionResult(Boolean isPermitted) {}
 
@@ -110,10 +90,10 @@ public class IntroActivity extends BaseActivity  {
                 FirebaseUser user = mAuth.getCurrentUser();
                 if(user == null) return;
                 //if(mAuth.getUid() == null || TextUtils.isEmpty(mAuth.getUid())) return
+
                 // Refactor: field names should be renamed.
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("userId", user.getUid());
-                //userData.put("install_date", FieldValue.serverTimestamp());
                 userData.put("install", FieldValue.serverTimestamp());
                 mDB.collection("users").add(userData).addOnSuccessListener(docref -> {
                     String userId = docref.getId();

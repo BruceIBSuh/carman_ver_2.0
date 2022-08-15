@@ -73,8 +73,8 @@ public abstract class BaseActivity extends AppCompatActivity {
     private static final LoggingHelper log = LoggingHelperFactory.create(BaseActivity.class);
 
     // Objects
-    protected ThreadManager2 sThreadManager;
-    protected CarmanDatabase sDB;
+    //protected ThreadManager2 sThreadManager;
+    //protected CarmanDatabase sDB;
     protected String userId;
     protected SharedPreferences mSettings;
     protected static DecimalFormat df;
@@ -101,15 +101,7 @@ public abstract class BaseActivity extends AppCompatActivity {
             super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
-        // Create the Work Thread
-        sThreadManager = ThreadManager2.getInstance();
-        sDB = CarmanDatabase.getDatabaseInstance(getApplicationContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
-        //jsonDistrict = mSettings.getString(Constants.DISTRICT, null);
-        //userId = getUserIdFromStorage(this);
-        //log.i("userId in BaseActivity: %s", userId);
-
-        // Checkk if the network connectivitis ok.
         isNetworkConnected = notifyNetworkConnected(this);
     }
 
@@ -128,9 +120,9 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     // Check a state of the network
     public static boolean notifyNetworkConnected(Context context) {
-        ConnectivityManager connManager = (ConnectivityManager)context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        ConnectivityManager connManager = (ConnectivityManager)context
+                .getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo networkInfo = connManager.getActiveNetworkInfo();
-        log.i("network status: %s", networkInfo);
         return networkInfo != null && networkInfo.isConnected();
         //return connManager.isActiveNetworkMetered();
     }
