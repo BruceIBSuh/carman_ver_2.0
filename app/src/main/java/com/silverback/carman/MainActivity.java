@@ -24,7 +24,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -46,7 +45,6 @@ import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.fragments.FinishAppDialogFragment;
-import com.silverback.carman.fragments.MainPricePagerFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -155,7 +153,7 @@ public class MainActivity extends BaseActivity implements
         public int getViewType() { return viewType;}
         public StationEvRunnable.Item getItem() { return item;}
         public String getItemId() { return item.getChgrId();}
-        public String getStatId() { return item.getStdId();}
+        public String getStatId() { return item.getStatId();}
     }
 
     @Override
@@ -406,7 +404,7 @@ public class MainActivity extends BaseActivity implements
         // of which
         int index = 1;
         for(int i = 0; i < evFullList.size(); i++) {
-            String name2 = evFullList.get(i).getStdNm().replaceAll(regexEvName, "");
+            String name2 = evFullList.get(i).getStatNm().replaceAll(regexEvName, "");
             if(name.matches(name2)) {
                 log.i("output: %s", evFullList.get(i).getOutput());
                 evSimpleList.add(position + index, new MultiTypeEvItem(evFullList.get(i), VIEW_EXPANDED));
@@ -623,7 +621,7 @@ public class MainActivity extends BaseActivity implements
 
             if(evList.size() > 0) {
                 for(int m = 0; m < tempList.size(); m++) {
-                    String name = tempList.get(m).getStdNm().replaceAll(regexEvName, "");
+                    String name = tempList.get(m).getStatNm().replaceAll(regexEvName, "");
                     int cntSame = 1;
                     int cntOpen = 0;
                     int cntCharging = 0;
@@ -632,7 +630,7 @@ public class MainActivity extends BaseActivity implements
                     else if(tempList.get(m).getStat() == 3) cntCharging++;
 
                     for(int n = tempList.size() - 1; n > m; n-- ) {
-                        String name2 = tempList.get(n).getStdNm().replaceAll(regexEvName, "");
+                        String name2 = tempList.get(n).getStatNm().replaceAll(regexEvName, "");
                         if(name.matches(name2)) {
                             cntSame++;
 

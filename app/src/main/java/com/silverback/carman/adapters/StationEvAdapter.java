@@ -129,7 +129,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 } else holder.getOpenChgrCountView().setText("");
 
                 // Set the EV station name
-                String stnName = info.getStdNm().replaceAll(MainActivity.regexEvName, "");
+                String stnName = info.getStatNm().replaceAll(MainActivity.regexEvName, "");
                 holder.getEvStationName().setText(stnName);
 
 
@@ -157,7 +157,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
             case VIEW_EXPANDED:
                 ExpandedViewHolder expandedHolder = (ExpandedViewHolder) viewHolder;
                 expandedHolder.getChgrStateView().setImageDrawable(getExpandedDrawable(info.getStat()));
-                String name = info.getStdNm() + "_" + info.getChgrId();
+                String name = info.getStatNm() + "_" + info.getChgrId();
                 expandedHolder.getChgrIdView().setText(name);
 
                 ChargerState chgrState = ChargerState.getByState(info.getStat());

@@ -9,6 +9,8 @@ import android.os.Process;
 
 import androidx.annotation.NonNull;
 
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.PropertyName;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
@@ -45,10 +47,7 @@ public class StationFavRunnable implements Runnable {
     private static final LoggingHelper log = LoggingHelperFactory.create(StationFavRunnable.class);
 
     // Objects
-    //private final Context mContext;
     private final StationFavoriteMethods mCallback;
-    private String stnId;
-
 
     // Interface
     interface StationFavoriteMethods {
@@ -215,53 +214,4 @@ public class StationFavRunnable implements Runnable {
 
         return entity;
     }
-
-
-
-    /*
-    private void calculatePriceDiff(Object obj) {
-        final File file = new File(mContext.getFilesDir(), Constants.FILE_FAVORITE_PRICE);
-        if(!file.exists()) {
-            try(FileOutputStream fos = new FileOutputStream(file);
-                ObjectOutputStream oos = new ObjectOutputStream(fos)) {
-                oos.writeObject(obj);
-            } catch (IOException e) { e.printStackTrace(); }
-
-        } else {
-            Uri uri = Uri.fromFile(file);
-            try(InputStream is = mContext.getContentResolver().openInputStream(uri);
-                ObjectInputStream ois = new ObjectInputStream(is)) {
-                Info savedInfo = (Info)ois.readObject();
-                if(savedInfo == null) {
-                    log.i("saved info null");
-                    return;
-                }
-
-                if(stnId.matches(savedInfo.getStationid())) {
-                    Map<String, Integer> priceDiff = new HashMap<>();
-                    Info currentInfo = (Info)obj;
-                    for(OilPrice newInfo : currentInfo.oilPriceList) {
-                        for(OilPrice oldInfo :savedInfo.oilPriceList) {
-                            if(newInfo.oilCode.matches(oldInfo.oilCode)) {
-                               priceDiff.put(newInfo.oilCode, (newInfo.price - oldInfo.price));
-                            }
-                        }
-                    }
-
-                    //currentInfo.setPriceDiff(priceDiff);
-
-                } else {
-                    try(FileOutputStream fos = new FileOutputStream(file);
-                        ObjectOutputStream oos = new ObjectOutputStream(fos)) {
-                        oos.writeObject(obj);
-                    } catch (IOException e) { e.printStackTrace(); }
-                }
-            } catch(IOException | ClassNotFoundException | NullPointerException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
-     */
-
 }

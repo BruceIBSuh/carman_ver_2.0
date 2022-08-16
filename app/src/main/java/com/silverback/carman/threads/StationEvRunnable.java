@@ -3,13 +3,13 @@ package com.silverback.carman.threads;
 import static com.silverback.carman.threads.StationEvTask.EV_TASK_FAIL;
 import static com.silverback.carman.threads.StationEvTask.EV_TASK_SUCCESS;
 
-import android.content.Context;
 //import android.location.Geocoder;
 import android.location.Location;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
 
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.tickaroo.tikxml.TikXml;
@@ -20,7 +20,6 @@ import com.tickaroo.tikxml.annotation.Xml;
 import com.tickaroo.tikxml.retrofit.TikXmlConverterFactory;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -38,6 +37,7 @@ public class StationEvRunnable implements Runnable {
     private static final String endPoint = "http://apis.data.go.kr/B552584/EvCharger/";
     private static final String encodingKey = "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
 
+    private FirebaseFirestore mDB;
     //private final Geocoder geocoder;
     private final ElecStationCallback callback;
     private final int queryPage;
@@ -58,6 +58,7 @@ public class StationEvRunnable implements Runnable {
     public StationEvRunnable(int queryPage, ElecStationCallback callback) {
         this.callback = callback;
         this.queryPage = queryPage;
+        mDB = FirebaseFirestore.getInstance();
     }
 
     @Override
@@ -82,7 +83,7 @@ public class StationEvRunnable implements Runnable {
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
                     .getEvStationInfo(encodingKey, queryPage,/*page,*/  9999, 5, sidoCode);
-            //.getEvStationInfo(encodingKey, queryPage, 9999, 5);
+                    //.getEvStationInfo(encodingKey, queryPage, 9999, 5);
             call.enqueue(new Callback<EvStationModel>() {
                 @Override
                 public void onResponse(@NonNull Call<EvStationModel> call,
@@ -103,6 +104,28 @@ public class StationEvRunnable implements Runnable {
                     // Exclude an item if it is out of the distance or include an item within the distance
                     List<Item> itemList = model.itemList;
                     float[] results = new float[3];
+
+                    /*
+                    int index = 0;
+                    for(Item item : itemList) {
+                        if(!sidoCode.matches("11")) break;
+                        index++;
+                        log.i("index: %s, %s", queryPage, index);
+                        EvStationObj evObj = new EvStationObj(item.statNm, item.statId, item.chgerId,
+                                item.chgerType, item.addr, item.location, item.lat, item.lng,
+                                item.useTime, item.busiId, item.bnm, item.busiNm, item.busiCall, item.stat,
+                                item.statUpdDt, item.lastTsdt, item.lastTedt, item.nowTsdt, item.output,
+                                item.method, item.zcode, item.parkingFree, item.note, item.limitYn,
+                                item.limitDetail, item.delYn, item.delDetail);
+
+                        mDB.collection("ev_station").add(evObj).addOnSuccessListener(aVoid -> {
+                                    log.i("firestore uploaded");
+                                })
+                                .addOnFailureListener(Throwable::printStackTrace);
+                    }
+
+                     */
+
 
                     if(itemList != null && itemList.size() > 0) {
                         for (int i = itemList.size() - 1; i >= 0; i--) {
@@ -215,19 +238,19 @@ public class StationEvRunnable implements Runnable {
 
     @Xml
     public static class Item { //implements Parcelable, Serializable{
-        @PropertyElement(name="statNm") String stdNm;
-        @PropertyElement(name="statId") String stdId;
+        @PropertyElement(name="statNm") String statNm;
+        @PropertyElement(name="statId") String statId;
         @PropertyElement(name="chgerId") String chgerId;
         @PropertyElement(name="chgerType") String chgerType;
         @PropertyElement(name="addr") String addr;
         @PropertyElement(name="location") String location;
         @PropertyElement(name="lat") double lat;
         @PropertyElement(name="lng") double lng;
-        //@PropertyElement(name="useTime") String useTime;
-        //@PropertyElement(name="busiId") String busiId;
-        //@PropertyElement(name="bnm") String bnm;
-        //@PropertyElement(name="busiNm") String busiNm;
-        //@PropertyElement(name="busiCall") String busiCall;
+        @PropertyElement(name="useTime") String useTime;
+        @PropertyElement(name="busiId") String busiId;
+        @PropertyElement(name="bnm") String bnm;
+        @PropertyElement(name="busiNm") String busiNm;
+        @PropertyElement(name="busiCall") String busiCall;
         @PropertyElement(name="stat") int stat;
         @PropertyElement(name="statUpdDt") String statUpdDt;
         @PropertyElement(name="lastTsdt") String lastTsdt;
@@ -235,16 +258,18 @@ public class StationEvRunnable implements Runnable {
         @PropertyElement(name="nowTsdt") String nowTsdt;
         @PropertyElement(name="powerType") String powerType;
         @PropertyElement(name="output") String output;
-        //@PropertyElement(name="method") String method;
+        @PropertyElement(name="method") String method;
         @PropertyElement(name="zcode") String zcode;
-        //@PropertyElement(name="parkingFree") boolean parkingFree;
-        //@PropertyElement(name="note") String node;
-        //@PropertyElement(name="limitYn") boolean limitYn;
+        @PropertyElement(name="parkingFree") boolean parkingFree;
+        @PropertyElement(name="note") String note;
+        @PropertyElement(name="limitYn") boolean limitYn;
         @PropertyElement(name="limitDetail") String limitDetail;
+        @PropertyElement(name="delYn") boolean delYn;
+        @PropertyElement(name="delDetail") String delDetail;
 
-        public String getStdNm() {return stdNm;}
-        public void setStdNm(String name) { this.stdNm = name; }
-        public String getStdId() {return stdId;}
+        public String getStatNm() {return statNm;}
+        public void setStatNm(String name) { this.statNm = name; }
+        public String getStatId() {return statId;}
         public String getChgrId() {return chgerId;}
         public String getChgrType() {return convChargerType(chgerType);}
         public String getAddr() {return addr;}
@@ -357,6 +382,74 @@ public class StationEvRunnable implements Runnable {
             case "5" : return "점검중";
             case "9" : return "상태미확인";
             default: return "N/A";
+        }
+    }
+
+    private class EvStationObj {
+        public String statNm;
+        public String statId;
+        public String chgerId;
+        public String chgerType;
+        public String addr;
+        public String location;
+        public double lat;
+        public double lng;
+        public String useTime;
+        public String busiId;
+        public String bnm;
+        public String busiNm;
+        public String busiCall;
+        public int stat;
+        public String statUpdDt;
+        public String lastTsdt;
+        public String lastTedt;
+        public String nowTsdt;
+        public String powerType;
+        public String output;
+        public String method;
+        public String zcode;
+        public boolean parkingFree;
+        public String note;
+        public boolean limitYn;
+        public String limitDetail;
+        public boolean delYn;
+        public String delDetail;
+
+        public EvStationObj() {}
+        public EvStationObj(String statNm, String statId, String chgerId, String chgerType, String addr,
+                            String location, double lat, double lng, String useTime, String busiId,
+                            String bnm, String busiNm, String busiCall, int stat, String statUpdDt,
+                            String lastTsdt, String lastTedt, String nowTsdt, String output, String method,
+                            String zcode, boolean parkingFree, String note, boolean limitYn, String limitDetail,
+                            boolean delYn, String delDetail) {
+
+            this.statNm = statNm;
+            this.statId = statId;
+            this.chgerId = chgerId;
+            this.chgerType = chgerType;
+            this.addr = addr;
+            this.location = location;
+            this.lat = lat;
+            this.lng = lng;
+            this.useTime = useTime;
+            this.busiId = busiId;
+            this.bnm = bnm;
+            this.busiNm = busiNm;
+            this.busiCall = busiCall;
+            this.stat = stat;
+            this.statUpdDt = statUpdDt;
+            this.lastTsdt = lastTsdt;
+            this.lastTedt = lastTedt;
+            this.nowTsdt = nowTsdt;
+            this.output = output;
+            this.method = method;
+            this.zcode = zcode;
+            this.parkingFree = parkingFree;
+            this.note = note;
+            this.limitYn = limitYn;
+            this.limitDetail = limitDetail;
+            this.delYn = delYn;
+            this.delDetail = delDetail;
         }
     }
 }

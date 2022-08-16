@@ -28,14 +28,15 @@ public interface FavProviderDao {
     @Query("SELECT COUNT(_id) FROM FavProviderEntity WHERE category = :category")
     int countFavoriteNumber(int category);
 
-    @Query("SELECT * FROM FavProviderEntity WHERE category = :category AND placeholder = 0")
+    @Query("SELECT OS_NM, category, UNI_ID, OIL_PRICES, PREV_PRICES FROM FavProviderEntity " +
+            "WHERE category = :category AND placeholder = 0")
     LiveData<FirstSetFavorite> getFirstFav(int category);
 
     @Query("SELECT * FROM FavProviderEntity WHERE category = :category ORDER BY placeholder ASC")
     LiveData<List<FavProviderEntity>> queryFavProviders(int category);
 
     //@Query("SELECT OS_NM, UNI_ID, category FROM FavProviderEntity WHERE placeholder = 0")
-    @Query("SELECT * FROM FavProviderEntity WHERE placeholder = 0")
+    @Query("SELECT OS_NM, category, UNI_ID, OIL_PRICES, PREV_PRICES FROM FavProviderEntity WHERE placeholder = 0")
     LiveData<List<FirstSetFavorite>> queryFirstFav();
 
     @Query("SELECT * FROM FavProviderEntity WHERE OS_NM = :stnName OR UNI_ID = :stnId")

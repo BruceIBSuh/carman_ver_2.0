@@ -130,7 +130,6 @@ public class SettingFavGasFragment extends Fragment implements
             // the edited fasvorte list.
             int position = 0;
             for(FavProviderEntity entity : favList) {
-                log.i("Favorite placeholder: %s, %s", entity.stationName, entity.placeHolder);
                 entity.placeHolder = position;
                 position++;
             }
@@ -156,6 +155,4 @@ public class SettingFavGasFragment extends Fragment implements
         favList.remove(position);
         mAdapter.notifyItemRemoved(position);
     }
-
-
 }

@@ -36,6 +36,7 @@ import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.ActivityExpenseBinding;
 import com.silverback.carman.fragments.ExpenseGasFragment;
 import com.silverback.carman.fragments.ExpenseServiceFragment;
@@ -143,43 +144,10 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
         // Upon saving and uploading the expense data, back to MainActivity w/ the activity result
         fragmentModel.getTotalExpenseByCategory().observe(this, totalExpense -> {
-            //recentAdapter.setCurrentFragment(key);
-            //recentAdapter.notifyItemChanged(0, total);
             Intent resultIntent = new Intent();
             resultIntent.putExtra("expense", totalExpense);
             setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
             finish();
-            /*
-            int totalExpense = 0;
-            switch(sparseExpense.keyAt(0)) {
-                case Constants.GAS:
-                    log.i("Gas Expense: %s", sparseExpense.get(0));
-                    resultIntent.putExtra("expense", sparseExpense.get(0));
-                    resultIntent.putExtra("category")
-                    totalExpense = sparseExpense.get(0);
-                    recentAdapter.setCurrentFragment(Constants.GAS);
-                    recentAdapter.notifyItemChanged(0, sparseExpense.get(Constants.GAS));
-                    break;
-                case Constants.SVC:
-                    log.i("Svc Expense: %s", sparseExpense.get(1));
-                    totalExpense = sparseExpense.get(1);
-                    recentAdapter.setCurrentFragment(Constants.SVC);
-                    recentAdapter.notifyItemChanged(0, sparseExpense.get(Constants.SVC));
-                    break;
-            }
-
-            if(totalExpense > 0) {
-                binding.pagerTabFragment.unregisterOnPageChangeCallback(addPageChangeCallback());
-                // Back to MainActivity w/ results
-                Intent resultIntent = new Intent();
-                resultIntent.putExtra("expense", totalExpense);
-                resultIntent.putExtra("category", )
-                setResult(RESULT_CANCELED, resultIntent);
-                log.i("expense result back to MainActivity");
-                finish();
-            }
-            */
-
         });
 
         // Init the task to get the current location.
@@ -209,9 +177,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     }
 
     @Override
-    public void getPermissionResult(Boolean isPermitted) {
-
-    }
+    public void getPermissionResult(Boolean isPermitted) {}
 
     @Override
     public void onStop(){
@@ -221,6 +187,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         if(stationGasTask != null) stationGasTask = null;
 
     }
+
 
     // Clear focus out of any EditText, no matter it is in child fragments. MotionEvent.ACTION_
     // BUTTON_PRESS should be excluded for scrolling.

@@ -3,6 +3,7 @@ package com.silverback.carman.fragments;
 
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
@@ -28,6 +29,7 @@ import com.google.firebase.firestore.WriteBatch;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.silverback.carman.BaseActivity;
+import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
@@ -64,12 +66,13 @@ import java.util.Objects;
 /**
  * This fragment provides the form to fill in the gas expense.
  */
-public class ExpenseGasFragment extends Fragment {//implements View.OnClickListener {
+public class ExpenseGasFragment extends Fragment  {//implements View.OnClickListener {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGasFragment.class);
 
     private static final int REQUEST_PERM_BACKGROUND_LOCATION = 1000;
+
     private FragmentGasManagerBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
@@ -314,6 +317,13 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         super.onDestroy();
     }
 
+    @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+    }
+
+
+
     private void setCurrentStation(StationGasRunnable.Item info) {
         if(info != null) {
             this.stnInfo = info;
@@ -389,7 +399,7 @@ public class ExpenseGasFragment extends Fragment {//implements View.OnClickListe
         Gson gson = new Gson();
         Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
         entity.oilPrices = gson.toJson(favInfo.getOilPriceList(), type);
-
+        entity.prevPrices = entity.oilPrices;
 
         return entity;
     }

@@ -54,7 +54,6 @@ public class FragmentSharedModel extends ViewModel {
     private MutableLiveData<Integer> totalExpense;
     private MutableLiveData<Integer> expenseCategory;
 
-
     // DatePicker, TimePickerFragment
     private MutableLiveData<Calendar> customDateAndTime;
 

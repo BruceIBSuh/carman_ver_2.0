@@ -91,7 +91,6 @@ public class MainPricePagerFragment extends Fragment {
 
             case FAVORITE:
                 stnBinding = MainPagerStationPriceBinding.inflate(inflater);
-
                 mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), firstFav -> {
                     if(firstFav == null) {
                         stnBinding.stnPriceView.addPriceView(fuelCode, null);
@@ -99,7 +98,6 @@ public class MainPricePagerFragment extends Fragment {
                     }
 
                     this.firstFav = firstFav;
-                    //stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
                     oilPriceList = firstFav.convJsonToList(firstFav.oilPrices);
                     int today = Integer.parseInt(sdf.format(System.currentTimeMillis()));
 
@@ -139,8 +137,6 @@ public class MainPricePagerFragment extends Fragment {
                         } else log.i("comparison: %s, %s, %s, %s", curPrice.getOilCode(),
                                 curPrice.getPrice(), savedPrice.getOilCode(), savedPrice.getPrice());
                     }
-
-
                 }
             }
         });
@@ -158,7 +154,10 @@ public class MainPricePagerFragment extends Fragment {
             distBinding.sigunPriceView.addPriceView(fuelCode);
 
         } else if(position == 1 && stnBinding != null) {
-            stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
+            mRoom.favoriteModel().getFirstFav(Constants.GAS).observe(getViewLifecycleOwner(), firstFav->{
+                stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
+            });
+
         }
     }
 
