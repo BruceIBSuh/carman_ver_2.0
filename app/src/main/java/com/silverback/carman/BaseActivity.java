@@ -124,7 +124,8 @@ public abstract class BaseActivity extends AppCompatActivity {
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo networkInfo = connManager.getActiveNetworkInfo();
         return networkInfo != null && networkInfo.isConnected();
-        //return connManager.isActiveNetworkMetered();
+        //return connManager.isActiveNetworkMetered
+        // ();
     }
 
     public WorkRequest requestNetworkConnectedWork() {

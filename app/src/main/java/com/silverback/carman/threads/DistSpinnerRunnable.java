@@ -29,7 +29,7 @@ public class DistSpinnerRunnable implements Runnable {
 
     public interface DistCodeMethods {
         int getSidoCode();
-        void setSigunCode(List<DistDownloadRunnable.Area> distCode);
+        void setSigunCode(List<DistrictDownloadRunnable.Area> distCode);
         void setSpinnerDistCodeThread(Thread currentThread);
         void handleDistCodeSpinnerTask(int state);
     }
@@ -46,7 +46,7 @@ public class DistSpinnerRunnable implements Runnable {
 
         // Make int position to String sidoCode
         final String sidoCode = convertCode(code);
-        List<DistDownloadRunnable.Area> distCodeList = new ArrayList<>();
+        List<DistrictDownloadRunnable.Area> distCodeList = new ArrayList<>();
 
         File file = new File(context.getFilesDir(), Constants.FILE_DISTRICT_CODE);
         Uri uri = Uri.fromFile(file);
@@ -57,8 +57,8 @@ public class DistSpinnerRunnable implements Runnable {
             Object objList = ois.readObject();
             if(objList instanceof ArrayList<?>) {
                 for(Object distcode : (ArrayList<?>)objList) {
-                    if(distcode instanceof DistDownloadRunnable.Area) {
-                        DistDownloadRunnable.Area area = (DistDownloadRunnable.Area)distcode;
+                    if(distcode instanceof DistrictDownloadRunnable.Area) {
+                        DistrictDownloadRunnable.Area area = (DistrictDownloadRunnable.Area)distcode;
                         if(area.getAreaCd().substring(0, 2).equals(sidoCode)) distCodeList.add(area);
                     }
                 }

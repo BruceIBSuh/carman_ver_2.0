@@ -4,7 +4,7 @@
     android:id="@+id/main_pager_district"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#C5E1A5">
+    android:background="#B6DC8A">
 
     <com.silverback.carman.views.OpinetSidoPriceView
         android:id="@+id/sidoPriceView"

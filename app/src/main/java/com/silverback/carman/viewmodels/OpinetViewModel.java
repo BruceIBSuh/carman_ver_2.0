@@ -3,8 +3,7 @@ package com.silverback.carman.viewmodels;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.silverback.carman.threads.DistDownloadRunnable;
-import com.silverback.carman.threads.GasPriceRunnable;
+import com.silverback.carman.threads.DistrictDownloadRunnable;
 
 import java.util.List;
 import java.util.Map;
@@ -19,7 +18,7 @@ public class OpinetViewModel extends ViewModel {
     private MutableLiveData<Boolean> districtPrice;
     private MutableLiveData<Boolean> favoritePrice;
     private MutableLiveData<Map<String, Float>> favoritePriceData;
-    private MutableLiveData<List<DistDownloadRunnable.Area>> spinnerList;
+    private MutableLiveData<List<DistrictDownloadRunnable.Area>> spinnerList;
 
     public MutableLiveData<Boolean> distCodeComplete() {
         if(distCode == null) distCode = new MutableLiveData<>();
@@ -44,7 +43,7 @@ public class OpinetViewModel extends ViewModel {
 
     // DistSpinnerTask notifies RegisterDialogFragment or SettingSpinnerDlgFragment of receiving
     // the district code list from the internal storage.
-    public MutableLiveData<List<DistDownloadRunnable.Area>> getSpinnerDataList() {
+    public MutableLiveData<List<DistrictDownloadRunnable.Area>> getSpinnerDataList() {
         if(spinnerList == null) spinnerList = new MutableLiveData<>();
         return spinnerList;
     }

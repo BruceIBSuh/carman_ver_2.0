@@ -97,7 +97,7 @@ public class ThreadManager {
     // A queue of tasks. Tasks are handed to a ThreadPool.
     //private final Queue<ThreadTask> mThreadTaskWorkQueue;
     private final Queue<ThreadTask> mTaskWorkQueue;
-    private final Queue<DistDownloadTask> mDistrictCodeTaskQueue;
+    private final Queue<DistrictDownloadTask> mDistrictCodeTaskQueue;
     private final Queue<GasPriceTask> mGasPriceTaskQueue;
     private final Queue<DistSpinnerTask> mDistSpinnerTaskQueue;
     private final Queue<StationFavTask> mStationFavTaskQueue;
@@ -245,10 +245,10 @@ public class ThreadManager {
 
     // Download the district code from Opinet, which is fulfilled only once when the app runs first
     // time.
-    public static DistDownloadTask saveDistrictCodeTask(Context context, OpinetViewModel model) {
+    public static DistrictDownloadTask saveDistrictCodeTask(Context context, OpinetViewModel model) {
 
-        DistDownloadTask task = sInstance.mDistrictCodeTaskQueue.poll();
-        if(task == null) task = new DistDownloadTask(context, model);
+        DistrictDownloadTask task = sInstance.mDistrictCodeTaskQueue.poll();
+        if(task == null) task = new DistrictDownloadTask(context, model);
 
         sInstance.mDownloadThreadPool.execute(task.getOpinetDistCodeRunnable());
         return task;

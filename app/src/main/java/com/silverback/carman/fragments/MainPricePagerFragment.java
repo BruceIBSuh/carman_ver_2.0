@@ -9,8 +9,6 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 import com.silverback.carman.MainActivity;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
@@ -25,14 +23,10 @@ import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.StationViewModel;
 
-import java.lang.reflect.Type;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * This fragment is to display the gas prices of the district and the favorite station.
- */
 public class MainPricePagerFragment extends Fragment {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(MainPricePagerFragment.class);
@@ -50,7 +44,6 @@ public class MainPricePagerFragment extends Fragment {
 
     private int page;
     private String fuelCode;
-
 
     // Constructor
     private MainPricePagerFragment() {
@@ -118,6 +111,12 @@ public class MainPricePagerFragment extends Fragment {
     }
 
     @Override
+    public void onPause() {
+        super.onPause();
+        if(favTask != null) favTask = null;
+    }
+
+    @Override
     public void onViewCreated(@NonNull View view, Bundle state) {
         super.onViewCreated(view, state);
         stnModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
@@ -125,27 +124,35 @@ public class MainPricePagerFragment extends Fragment {
                 log.i("new price: %s, %s, %s, %s", price.getOilCode(), price.getPrice(),
                         price.getTradeDate(), price.getTradeTime());
             }
-            // To break out of the nested for loop using label-break idiom.
+            // To break out of the nested  and outer loop using label-break idiom.
             outerloop:
             for(StationFavRunnable.OilPrice curPrice : info.getOilPriceList()) {
                 for(StationFavRunnable.OilPrice savedPrice : oilPriceList) {
                     if(curPrice.getOilCode().matches(savedPrice.getOilCode())) {
                         if(curPrice.getPrice() != savedPrice.getPrice()) {
-                            log.i("price changed");
-                            updateGasPrice(info);
+                            updateStationPrice(info);
                             break outerloop;
-                        } else log.i("comparison: %s, %s, %s, %s", curPrice.getOilCode(),
-                                curPrice.getPrice(), savedPrice.getOilCode(), savedPrice.getPrice());
+                        }
                     }
                 }
             }
         });
     }
 
-    @Override
-    public void onPause() {
-        super.onPause();
-        if(favTask != null) favTask = null;
+
+
+    private void updateStationPrice(StationFavRunnable.Info info) {
+        FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(
+                firstFav.favoriteName, firstFav.providerId);
+        entity.prevPrices = entity.oilPrices;
+        entity.oilPrices = firstFav.convListToJson(info.getOilPriceList());
+        mRoom.favoriteModel().updateFirstFav(entity);
+        /*
+        mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), fav -> {
+            this.firstFav = fav;
+            stnBinding.stnPriceView.addPriceView(fuelCode, fav);
+        });
+         */
     }
 
     public void loadGasPrice(int position, String fuelCode) {
@@ -154,24 +161,8 @@ public class MainPricePagerFragment extends Fragment {
             distBinding.sigunPriceView.addPriceView(fuelCode);
 
         } else if(position == 1 && stnBinding != null) {
-            mRoom.favoriteModel().getFirstFav(Constants.GAS).observe(getViewLifecycleOwner(), firstFav->{
-                stnBinding.stnPriceView.addPriceView(fuelCode, firstFav);
-            });
-
+            mRoom.favoriteModel().getFirstFav(Constants.GAS).observe(getViewLifecycleOwner(),
+                    firstFav -> stnBinding.stnPriceView.addPriceView(fuelCode, firstFav));
         }
     }
-
-    private void updateGasPrice(StationFavRunnable.Info info) {
-        FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(
-                firstFav.favoriteName, firstFav.providerId);
-        entity.prevPrices = entity.oilPrices;
-        entity.oilPrices = firstFav.convListToJson(info.getOilPriceList());
-        mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), fav -> {
-            this.firstFav = fav;
-            stnBinding.stnPriceView.addPriceView(fuelCode, fav);
-        });
-    }
-
-
-
 }

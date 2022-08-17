@@ -65,6 +65,7 @@ public class OpinetStationPriceView extends OpinetPriceView {
     public void addPriceView(String oilCode, FavProviderDao.FirstSetFavorite firstFav) {
         if(firstFav != null) {
             binding.tvFavName.setText(firstFav.favoriteName);
+
             List<StationFavRunnable.OilPrice> curList = firstFav.convJsonToList(firstFav.oilPrices);
             List<StationFavRunnable.OilPrice> prevList = firstFav.convJsonToList(firstFav.prevPrices);
             log.i("prevPrcies: %s", prevList);

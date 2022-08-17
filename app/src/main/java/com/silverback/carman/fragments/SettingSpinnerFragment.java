@@ -18,7 +18,7 @@ import com.silverback.carman.adapters.SigunSpinnerAdapter;
 import com.silverback.carman.databinding.DialogSettingSpinnerBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.DistDownloadRunnable;
+import com.silverback.carman.threads.DistrictDownloadRunnable;
 import com.silverback.carman.threads.DistSpinnerTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -93,7 +93,7 @@ public class SettingSpinnerFragment extends DialogFragment implements
             if(mSidoItemPos != tmpSidoPos) mSigunItemPos = 0;
             else {
                 int position = 0;
-                for(DistDownloadRunnable.Area code :  sigunList) {
+                for(DistrictDownloadRunnable.Area code :  sigunList) {
                     if (code.getAreaCd().equals(distCode)) mSigunItemPos = position;
                     position++;
                 }

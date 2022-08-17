@@ -94,7 +94,7 @@ public class MainActivity extends BaseActivity implements
     private StationViewModel stationModel;
     private ImageViewModel imgModel;
     private OpinetViewModel opinetModel;
-    //private DataBindingViewModel bindingModel;
+
     private GasPriceTask gasPriceTask;
     private StationFavTask favPriceTask;
     private LocationTask locationTask;
@@ -258,6 +258,7 @@ public class MainActivity extends BaseActivity implements
     public void onPause() {
         log.i("onPause: %s", prevBtnId);
         super.onPause();
+        if(gasPriceTask != null) gasPriceTask = null;
         binding.mainTopFrame.viewpagerPrice.unregisterOnPageChangeCallback(pagerCallback);
     }
 
@@ -365,7 +366,6 @@ public class MainActivity extends BaseActivity implements
                 if(file.delete()) log.i("file deleted: %s", file.getPath());
             }
         }
-
         if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
         finishAffinity();
     }

@@ -10,7 +10,7 @@ import android.widget.TextView;
 import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.DistDownloadRunnable;
+import com.silverback.carman.threads.DistrictDownloadRunnable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +25,7 @@ public class SigunSpinnerAdapter extends BaseAdapter {
     private static final LoggingHelper log = LoggingHelperFactory.create(SigunSpinnerAdapter.class);
 
     // Object references
-    private List<DistDownloadRunnable.Area> mDistCodeList;
+    private List<DistrictDownloadRunnable.Area> mDistCodeList;
     private final LayoutInflater inflater;
     private SpinnerViewHolder viewHolder;
 
@@ -41,7 +41,7 @@ public class SigunSpinnerAdapter extends BaseAdapter {
     }
 
     @Override
-    public DistDownloadRunnable.Area getItem(int position) {
+    public DistrictDownloadRunnable.Area getItem(int position) {
         return mDistCodeList.get(position);
     }
 
@@ -83,7 +83,7 @@ public class SigunSpinnerAdapter extends BaseAdapter {
 
     // The following methods are invoked by the parent fragment of SettingSpinnerDlgFragment or
     // RegisterDialogFragment as well.
-    public void addSigunList(List<DistDownloadRunnable.Area> sigunList) {
+    public void addSigunList(List<DistrictDownloadRunnable.Area> sigunList) {
         mDistCodeList = sigunList;
     }
     public void removeAll() {

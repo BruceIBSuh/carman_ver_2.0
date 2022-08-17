@@ -11,11 +11,10 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityIntroBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.DistDownloadTask;
+import com.silverback.carman.threads.DistrictDownloadTask;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
@@ -38,7 +37,7 @@ public class IntroActivity extends BaseActivity  {
     private FirebaseAuth mAuth;
     private FirebaseFirestore mDB;
     private GasPriceTask gasPriceTask;
-    private DistDownloadTask distCodeTask;
+    private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
     private String[] defaultDistrict;
 
@@ -98,7 +97,7 @@ public class IntroActivity extends BaseActivity  {
                 mDB.collection("users").add(userData).addOnSuccessListener(docref -> {
                     String userId = docref.getId();
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
-                    // Context.MODE_PRIVATE file mode into openFileOutput(), a SecurityException occurs.
+                    // Context.MODE_PRIVATE into openFileOutput(), a SecurityException occurs.
                     try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
                         fos.write(userId.getBytes());
                     } catch (IOException | SecurityException e) { e.printStackTrace();}

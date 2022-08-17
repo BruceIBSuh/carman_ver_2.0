@@ -6,7 +6,6 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
-import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -79,7 +78,7 @@ public class ThreadManager2 {
     private final Handler mMainHandler;
 
     private ThreadTask threadTask;
-    private DistDownloadTask distCodeTask;
+    private DistrictDownloadTask distCodeTask;
     private GeocoderTask geocoderTask;
     private GeocoderReverseTask geocoderReverseTask;
     private DistSpinnerTask distSpinnerTak;
@@ -218,10 +217,9 @@ public class ThreadManager2 {
 
     // Download the district code from Opinet, which is fulfilled only once when the app runs first
     // time.
-    public static DistDownloadTask saveDistrictCodeTask(Context context, OpinetViewModel model) {
-        //DistDownloadTask distCodeTask = (DistDownloadTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
-        DistDownloadTask districtTask = (DistDownloadTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
-        if(districtTask == null) districtTask = new DistDownloadTask(context, model);
+    public static DistrictDownloadTask saveDistrictCodeTask(Context context, OpinetViewModel model) {
+        DistrictDownloadTask districtTask = (DistrictDownloadTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(districtTask == null) districtTask = new DistrictDownloadTask(context, model);
         InnerClazz.sInstance.threadPoolExecutor.execute(districtTask.getOpinetDistCodeRunnable());
         return districtTask;
     }

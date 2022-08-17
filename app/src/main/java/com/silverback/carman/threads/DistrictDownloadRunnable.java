@@ -1,6 +1,6 @@
 package com.silverback.carman.threads;
 
-import static com.silverback.carman.threads.DistDownloadRunnable.RetrofitApi.BASE_URL;
+import static com.silverback.carman.threads.DistrictDownloadRunnable.RetrofitApi.BASE_URL;
 
 import android.content.Context;
 import android.os.Build;
@@ -36,10 +36,10 @@ import retrofit2.http.Query;
  * This class is to get the Sigun codes based on the Sido code defined in the string-array from the
  * Opinet. Once downloading the Sigun codes completes, it will be saved in the internal storage.
  */
-public class DistDownloadRunnable implements Runnable {
+public class DistrictDownloadRunnable implements Runnable {
 
     // Logging
-    private final LoggingHelper log = LoggingHelperFactory.create(DistDownloadRunnable.class);
+    private final LoggingHelper log = LoggingHelperFactory.create(DistrictDownloadRunnable.class);
 
     static final int TASK_COMPLETE = 1;
     static final int TASK_FAIL = -1;
@@ -59,7 +59,7 @@ public class DistDownloadRunnable implements Runnable {
     }
 
     // Constructor
-    DistDownloadRunnable(Context context, OpinetDistCodeMethods task) {
+    DistrictDownloadRunnable(Context context, OpinetDistCodeMethods task) {
         this.context = context;
         mTask = task;
 
@@ -104,8 +104,9 @@ public class DistDownloadRunnable implements Runnable {
     // Retrofit API.
     public interface RetrofitApi {
         // Constants. API 29 and higher requires http to be https.
-        String BASE_URL = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ?
-                "https://www.opinet.co.kr/api/" : "http://www.opinet.co.kr/api/";
+        String BASE_URL = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+                ? "https://www.opinet.co.kr/api/"
+                : "http://www.opinet.co.kr/api/";
         @GET("areaCode.do")
         Call<AreaCodeModel> getAreaCodeModel (
                 @Query("code") String code,
@@ -169,7 +170,7 @@ public class DistDownloadRunnable implements Runnable {
             oos.writeObject(list);
             return true;
         } catch (IOException e) { e.printStackTrace();}
-
         return false;
     }
+
 }

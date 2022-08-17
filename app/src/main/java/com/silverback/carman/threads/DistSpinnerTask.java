@@ -51,7 +51,7 @@ public class DistSpinnerTask extends ThreadTask implements
     // Post(Set) value in SpinnerDistriceModel, which is notified to the parent fragment,
     // SettingSpinnerDlgFragment as LiveData.
     @Override
-    public void setSigunCode(List<DistDownloadRunnable.Area> distCode) {
+    public void setSigunCode(List<DistrictDownloadRunnable.Area> distCode) {
         log.i("Dist Code: %s", distCode.size());
         model.getSpinnerDataList().postValue(distCode);
     }
