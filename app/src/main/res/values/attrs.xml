@@ -21,7 +21,8 @@
     </declare-styleable>
 
     <declare-styleable name="ProgressButton">
-        <attr name="btnBg" format="reference" />
+        <attr name="pbColor" format="reference"/>
+        <attr name="imgRef" format="reference" />
         <attr name="btnId" format="enum">
             <enum name="gas" value="0" />
             <enum name="svc" value="1" />

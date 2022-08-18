@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
@@ -7,19 +8,31 @@
     android:gravity="center"
     android:orientation="vertical" >
 
-    <Button
-        android:id="@+id/button"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:padding="8dp" />
+    <ImageView
+        android:id="@+id/imgview"
+        android:layout_width="35dp"
+        android:layout_height="35dp"
+        android:layout_marginTop="3dp"
+        android:contentDescription="@null"
+        android:padding="8dp"
+        android:elevation="2dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <ProgressBar style="?android:attr/progressBarStyleHorizontal"
+    <ProgressBar
         android:id="@+id/progressBar"
-        android:layout_width="30dp"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="35dp"
         android:layout_height="5dp"
         android:layout_marginTop="3dp"
+        android:elevation="1dp"
         android:indeterminateOnly="false"
         android:indeterminateTint="@android:color/holo_red_light"
-        android:indeterminateTintMode="src_in" />
+        android:indeterminateTintMode="src_in"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imgview" />
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

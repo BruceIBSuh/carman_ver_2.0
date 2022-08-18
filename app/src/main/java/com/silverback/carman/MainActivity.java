@@ -290,7 +290,6 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onPause() {
-        log.i("onPause: %s", prevBtnId);
         super.onPause();
         if(gasPriceTask != null) gasPriceTask = null;
         if(locationTask != null) locationTask = null;

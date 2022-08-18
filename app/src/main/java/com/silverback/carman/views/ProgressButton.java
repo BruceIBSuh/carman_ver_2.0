@@ -26,7 +26,8 @@ public class ProgressButton extends LinearLayout {
     private ViewProgressButtonBinding binding;
     private Context context;
     private int pbColorRef;
-    private int buttonId;
+    private int btnId;
+    private Drawable imgRef;
     private boolean isStatus;
 
     public ProgressButton(Context context) {
@@ -47,22 +48,23 @@ public class ProgressButton extends LinearLayout {
         binding = ViewProgressButtonBinding.inflate(LayoutInflater.from(context), this, true);
         this.context = context;
         this.isStatus = false;
-        Drawable btnBgRef;
+
 
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.ProgressButton);
         try {
-            //pbColorRef = typedArray.getColor(R.styleable.ProgressButton_pbColor, 0);
-            btnBgRef = typedArray.getDrawable(R.styleable.ProgressButton_btnBg);
-            buttonId = typedArray.getInt(R.styleable.ProgressButton_btnId, -1);
+            pbColorRef = typedArray.getColor(R.styleable.ProgressButton_pbColor, 0);
+            imgRef = typedArray.getDrawable(R.styleable.ProgressButton_imgRef);
+            btnId = typedArray.getInt(R.styleable.ProgressButton_btnId, -1);
         } finally { typedArray.recycle();}
 
-        //binding.progressBar.setBackgroundColor(pbColorRef);
-        binding.button.setBackground(btnBgRef);
-        binding.button.setOnClickListener(view -> {
+        binding.progressBar.setBackgroundColor(pbColorRef);
+        binding.imgview.setBackground(imgRef);
+        binding.getRoot().setOnClickListener(view -> {
+        //binding.button.setOnClickListener(view -> {
             //if(!isStatus) {
-            if(buttonId == MultiButton.SERVICE.ordinal()) return; //temp code for excluding the svc station
+            if(btnId == MultiButton.SERVICE.ordinal()) return; //temp code for excluding the svc station
             //if(!isStatus) setProgress();
-            ((MainActivity)context).locateStations(buttonId);
+            ((MainActivity)context).locateStations(btnId);
             //} else resetProgress();
         });
 
@@ -81,7 +83,7 @@ public class ProgressButton extends LinearLayout {
     public void setProgress() {
         binding.progressBar.setIndeterminate(true);
         binding.progressBar.setScaleY(5f);
-        binding.button.setClickable(false);
+        //binding.button.setClickable(false);
     }
 
     public void stopProgress() {
@@ -89,7 +91,7 @@ public class ProgressButton extends LinearLayout {
         pbColorRef = ContextCompat.getColor(context, android.R.color.holo_red_light);
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.progressBar.setScaleY(1f);
-        binding.button.setClickable(true);
+        //binding.button.setClickable(true);
         isStatus = true;
     }
 
@@ -98,7 +100,7 @@ public class ProgressButton extends LinearLayout {
         pbColorRef = ContextCompat.getColor(context, android.R.color.white);
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.progressBar.setScaleY(1f);
-        binding.button.setClickable(true);
+        //binding.button.setClickable(true);
         isStatus = false;
     }
 

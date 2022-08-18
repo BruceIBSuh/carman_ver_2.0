@@ -91,14 +91,15 @@
             layout="@layout/main_collapsed_state" />
     </ViewSwitcher>
 
+    <!--style="@style/Widget.AppCompat.Button.Borderless"-->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/view4"
-        style="@style/Widget.AppCompat.Button.Borderless"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:background="@color/recyclerDivider"
         app:layout_insetEdge="bottom">
+
         <com.silverback.carman.views.ProgressButton
             android:id="@+id/progbtn_svc"
             android:layout_width="wrap_content"
@@ -110,8 +111,10 @@
             app:layout_constraintHorizontal_chainStyle="spread_inside"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:btnBg="@drawable/bg_svc_station"
+            app:pbColor="@color/recyclerDivider"
+            app:imgRef="@drawable/bg_svc_station"
             app:btnId="svc" />
+
         <com.silverback.carman.views.ProgressButton
             android:id="@+id/progbtn_hydro"
             android:layout_width="wrap_content"
@@ -122,19 +125,21 @@
             app:layout_constraintHorizontal_chainStyle="spread_inside"
             app:layout_constraintStart_toEndOf="@+id/progbtn_svc"
             app:layout_constraintTop_toTopOf="parent"
-            app:btnBg="@drawable/bg_hydrogen_station"
+            app:pbColor="@color/recyclerDivider"
+            app:imgRef="@drawable/bg_hydrogen_station"
             app:btnId="hydro" />
+
         <View
             android:id="@+id/bottom_view2"
             android:visibility="invisible"
             android:layout_width="30dp"
             android:layout_height="30dp"
-            android:background="@android:color/holo_green_light"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/progbtn_elec"
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toEndOf="@+id/progbtn_hydro"
             app:layout_constraintTop_toTopOf="parent" />
+
         <com.silverback.carman.views.ProgressButton
             android:id="@+id/progbtn_elec"
             android:layout_width="wrap_content"
@@ -144,8 +149,10 @@
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toEndOf="@+id/bottom_view2"
             app:layout_constraintTop_toTopOf="parent"
-            app:btnBg="@drawable/ic_elec_station"
+            app:pbColor="@color/recyclerDivider"
+            app:imgRef="@drawable/ic_elec_station"
             app:btnId="elec" />
+
         <com.silverback.carman.views.ProgressButton
             android:id="@+id/progbtn_gas"
             android:layout_width="wrap_content"
@@ -156,8 +163,10 @@
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toEndOf="@+id/progbtn_elec"
             app:layout_constraintTop_toTopOf="parent"
-            app:btnBg="@drawable/bg_gas_station"
+            app:pbColor="@color/recyclerDivider"
+            app:imgRef="@drawable/bg_gas_station"
             app:btnId="gas" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
