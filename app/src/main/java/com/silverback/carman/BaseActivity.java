@@ -287,6 +287,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         try (FileInputStream fis = context.openFileInput("userId");
              InputStreamReader isr = new InputStreamReader(fis, StandardCharsets.UTF_8);
              BufferedReader br = new BufferedReader(isr)) {
+
             String line = br.readLine();
             while(line != null) {
                 sb.append(line);
@@ -295,7 +296,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         } catch(IOException e) {
             e.printStackTrace();
         }
-
+        log.i("userId: %s", sb);
         return sb.toString();
     }
 

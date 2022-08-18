@@ -56,7 +56,7 @@ public class CustomDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        final LayoutInflater inflater = requireActivity().getLayoutInflater();
+        LayoutInflater inflater = requireActivity().getLayoutInflater();
         DialogAlertGeneralBinding binding = DialogAlertGeneralBinding.inflate(inflater);
         binding.tvNumpadTitle.setText(title);
         binding.tvMessage.setText(message);

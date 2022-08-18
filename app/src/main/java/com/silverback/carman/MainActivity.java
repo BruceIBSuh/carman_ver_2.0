@@ -7,6 +7,7 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 import android.Manifest;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Location;
 import android.net.Uri;
@@ -84,7 +85,26 @@ public class MainActivity extends BaseActivity implements
 
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
+
     public enum PricePagerFragment { DISTRICT, FAVORITE; }
+
+    public enum MultiButton {
+        GAS(0, 0), EV(1, 0), HYDRO(2, 0), SERVICE(3, 0);
+        private final int state;
+        private final int position;
+        MultiButton(int position, int state) {
+            this.state = state;
+            this.position = position;
+        }
+
+        public int getButtonState() {
+            return state;
+        }
+
+        public int getButtonPosition() {
+            return position;
+        }
+    }
 
     // Objects
     //private ActivityMainBinding binding;
@@ -108,7 +128,7 @@ public class MainActivity extends BaseActivity implements
     private StationHydroAdapter hydroAdapter;
     private MainPricePagerAdapter mainPricePagerAdapter;
 
-    private Location mPrevLocation;
+    private Location mLastLocation;
     //private List<Opinet.GasStnParcelable> gasStationList;
     private List<StationGasRunnable.Item> gasStationList;
 
@@ -127,7 +147,6 @@ public class MainActivity extends BaseActivity implements
     private String[] arrGasCode, arrSidoCode, defaultParams;
     private String gasCode;
     private boolean isRadiusChanged, isGasTypeChanged, isStnViewOn;
-    //private boolean hasStationInfo = false;
     private boolean bStnOrder = false; // false: distance true:price
 
     private int statusbar;
@@ -152,8 +171,8 @@ public class MainActivity extends BaseActivity implements
 
         public int getViewType() { return viewType;}
         public StationEvRunnable.Item getItem() { return item;}
-        public String getItemId() { return item.getChgrId();}
-        public String getStatId() { return item.getStatId();}
+        public String getItemId() { return item.chgerId;}
+        public String getStatId() { return item.statId;}
     }
 
     @Override
@@ -161,7 +180,6 @@ public class MainActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
 
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
@@ -222,6 +240,7 @@ public class MainActivity extends BaseActivity implements
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
 
         imgResUtil = new ApplyImageResourceUtil(this);
+
         // Multi-button tab in the bottom
         progbtnList = new ArrayList<>();
         progbtnList.add(binding.progbtnGas);
@@ -234,8 +253,13 @@ public class MainActivity extends BaseActivity implements
         evFullList = new ArrayList<>();
         evSimpleList = new ArrayList<>();
 
-        mPrevLocation = null;
-
+        /*
+        String perm = Manifest.permission.ACCESS_FINE_LOCATION;
+        if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
+            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+            locationModel.getLocation().observe(this, location -> mLastLocation = location);
+        } else mLastLocation = null;
+        */
     }
 
     @Override
@@ -249,6 +273,16 @@ public class MainActivity extends BaseActivity implements
             if(getSupportActionBar() != null) getSupportActionBar().setIcon(userImage);
         });
 
+        /*
+        isStnViewOn = binding.recyclerStations.getVisibility() == View.VISIBLE;
+        if(isStnViewOn) {
+            binding.viewFlipper.setDisplayedChild(0);
+            binding.fab.setVisibility(View.GONE);
+            progbtnList.get(0).stopProgress();
+        }
+
+         */
+
         // Return the fuel price pager to the first page.
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
         binding.fab.setVisibility(View.GONE);
@@ -259,6 +293,11 @@ public class MainActivity extends BaseActivity implements
         log.i("onPause: %s", prevBtnId);
         super.onPause();
         if(gasPriceTask != null) gasPriceTask = null;
+        if(locationTask != null) locationTask = null;
+        if(gasTask != null) gasTask = null;
+        if(evTask != null) evTask = null;
+        if(hydroTask != null) hydroTask = null;
+
         binding.mainTopFrame.viewpagerPrice.unregisterOnPageChangeCallback(pagerCallback);
     }
 
@@ -267,15 +306,8 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onStop() {
         super.onStop();
-        log.i("onStop: %s", prevBtnId);
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         binding.viewFlipper.setDisplayedChild(0);
-
-        if(locationTask != null) locationTask = null;
-        if(gasTask != null) gasTask = null;
-        if(evTask != null) evTask = null;
-        if(hydroTask != null) hydroTask = null;
-
     }
 
     @Override
@@ -348,7 +380,7 @@ public class MainActivity extends BaseActivity implements
         isStnViewOn = binding.recyclerStations.getVisibility() == View.VISIBLE;
         if(isStnViewOn) {
             defaultParams[0] = gasCode;
-            gasTask = ThreadManager2.startGasStationTask(stationModel, mPrevLocation, defaultParams);
+            gasTask = ThreadManager2.startGasStationTask(stationModel, mLastLocation, defaultParams);
         }
 
         // Update the average gas price and the hidden price bar.
@@ -404,9 +436,9 @@ public class MainActivity extends BaseActivity implements
         // of which
         int index = 1;
         for(int i = 0; i < evFullList.size(); i++) {
-            String name2 = evFullList.get(i).getStatNm().replaceAll(regexEvName, "");
+            String name2 = evFullList.get(i).statNm.replaceAll(regexEvName, "");
             if(name.matches(name2)) {
-                log.i("output: %s", evFullList.get(i).getOutput());
+                log.i("output: %s", evFullList.get(i).output);
                 evSimpleList.add(position + index, new MultiTypeEvItem(evFullList.get(i), VIEW_EXPANDED));
                 if(index <= count) index++;
                 else break;
@@ -498,8 +530,9 @@ public class MainActivity extends BaseActivity implements
         }
     };
 
-
+    // ProgressButton click callback which is defined in ProgressButton class.
     public void locateStations(int currentBtnId){
+        log.i("progbtn clicked: %s", currentBtnId);
         if(prevBtnId != -1) {
             progbtnList.get(prevBtnId).resetProgress();
             if(prevBtnId == currentBtnId) {
@@ -511,11 +544,11 @@ public class MainActivity extends BaseActivity implements
                 return;
             } else prevBtnId = currentBtnId;
 
-            // Click a multi-button initially.
         } else {
             if(binding.viewFlipper.getDisplayedChild() != 0) binding.viewFlipper.setDisplayedChild(0);
             prevBtnId = currentBtnId;
         }
+
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = "permission required to use Fine Location";
@@ -524,8 +557,8 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
             locationObserver = location -> {
-                if(mPrevLocation == null) mPrevLocation = location;
-                else if(mPrevLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
+                if(mLastLocation == null) mLastLocation = location;
+                else if(mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
                     progbtnList.get(currentBtnId).setProgress();
                     gasTask = null;
                     evTask = null;
@@ -560,7 +593,7 @@ public class MainActivity extends BaseActivity implements
         defaultParams[0] = gasCode;
         if(gasTask == null){// || mPrevLocation.distanceTo(location) > 100) {
             gasTask = ThreadManager2.startGasStationTask(stationModel, location, defaultParams);
-            mPrevLocation = location;
+            mLastLocation = location;
         }
 
         stationModel.getNearStationList().observe(this, stnList -> {
@@ -607,7 +640,7 @@ public class MainActivity extends BaseActivity implements
         if(evTask == null) {// || mPrevLocation.distanceTo(location) > 100) {
             log.i("ev task get started");
             evTask = ThreadManager2.startEVStationTask(this, stationModel, location);
-            mPrevLocation = location;
+            mLastLocation = location;
         }
 
         stationModel.getEvStationList().observe(this, evList -> {
@@ -621,21 +654,21 @@ public class MainActivity extends BaseActivity implements
 
             if(evList.size() > 0) {
                 for(int m = 0; m < tempList.size(); m++) {
-                    String name = tempList.get(m).getStatNm().replaceAll(regexEvName, "");
+                    String name = tempList.get(m).statNm.replaceAll(regexEvName, "");
                     int cntSame = 1;
                     int cntOpen = 0;
                     int cntCharging = 0;
 
-                    if(tempList.get(m).getStat() == 2) cntOpen++;
-                    else if(tempList.get(m).getStat() == 3) cntCharging++;
+                    if(tempList.get(m).stat == 2) cntOpen++;
+                    else if(tempList.get(m).stat == 3) cntCharging++;
 
                     for(int n = tempList.size() - 1; n > m; n-- ) {
-                        String name2 = tempList.get(n).getStatNm().replaceAll(regexEvName, "");
+                        String name2 = tempList.get(n).statNm.replaceAll(regexEvName, "");
                         if(name.matches(name2)) {
                             cntSame++;
 
-                            if(tempList.get(n).getStat() == 2) cntOpen++;
-                            else if(tempList.get(n).getStat() == 3) cntCharging++;
+                            if(tempList.get(n).stat == 2) cntOpen++;
+                            else if(tempList.get(n).stat == 3) cntCharging++;
 
                             tempList.remove(n);
                         }
@@ -682,7 +715,7 @@ public class MainActivity extends BaseActivity implements
 
         if(hydroTask == null) {// || mPrevLocation.distanceTo(location) > 100)
             hydroTask = ThreadManager2.startHydroStationTask(this, stationModel, location);
-            mPrevLocation = location;
+            mLastLocation = location;
         }
         stationModel.getHydroStationList().observe(this, hydroList -> {
             if(hydroList != null && hydroList.size() > 0) {
@@ -853,19 +886,6 @@ public class MainActivity extends BaseActivity implements
 
     // Implement ActivityResultCallback<Intent> defined as a param in registerForActivityResult.
     private void getActivityResult(ActivityResult result) {
-        // If the station reyelcerview is in the visible state, it should be gone
-        //isStnViewOn = binding.stationRecyclerView.getVisibility() == View.VISIBLE;
-        isStnViewOn = binding.recyclerStations.getVisibility() == View.VISIBLE;
-        if(isStnViewOn) {
-            //binding.stationRecyclerView.setVisibility(View.GONE);
-            binding.viewFlipper.setDisplayedChild(0);
-            //binding.recyclerStations.setVisibility(View.GONE);
-            //binding.recyclerContents.setVisibility(View.VISIBLE);
-            binding.fab.setVisibility(View.GONE);
-            //binding.progbtnGas.setProgress(isStnViewOn);
-            progbtnList.get(0).stopProgress();
-        }
-
         binding.appbar.setExpanded(true, true);
         binding.recyclerContents.smoothScrollToPosition(0);
         Intent resultIntent = result.getData();
@@ -891,9 +911,8 @@ public class MainActivity extends BaseActivity implements
 
         String userName = resultIntent.getStringExtra("userName");
         String district = resultIntent.getStringExtra("distCode");
-        String gasType = resultIntent.getStringExtra("gasCode");
+        String gasCode = resultIntent.getStringExtra("gasCode");
         String searchRadius = resultIntent.getStringExtra("searchRadius");
-        log.i("getting result: %s, %s, %s, %s", userName, district, gasType, searchRadius);
 
         // Update the user name
         if(!TextUtils.isEmpty(userName)) {
@@ -904,24 +923,24 @@ public class MainActivity extends BaseActivity implements
             gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, district);
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
-                    if(!TextUtils.isEmpty(gasType)) {
+                    //if(!TextUtils.isEmpty(gasCode)) {
                         isGasTypeChanged = true;
-                        setGasSpinnerSelection(gasType);
-                        defaultParams[0] = gasType;
-                        mainPricePagerAdapter.notifyItemChanged(0, gasType);
-                    }
+                        setGasSpinnerSelection(gasCode);
+                        defaultParams[0] = gasCode;
+                        mainPricePagerAdapter.notifyItemChanged(0, gasCode);
+                    //}
 
                     createGasStatusBar();
-                    mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
+                    //mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
                 }
             });
         }
 
-        if(!TextUtils.isEmpty(gasType)) {
+        if(!TextUtils.isEmpty(gasCode)) {
             isGasTypeChanged = true;
-            setGasSpinnerSelection(gasType);
-            defaultParams[0] = gasType;
-            mainPricePagerAdapter.notifyItemChanged(0, gasType);
+            setGasSpinnerSelection(gasCode);
+            defaultParams[0] = gasCode;
+            mainPricePagerAdapter.notifyItemChanged(0, gasCode);
         }
 
         // Update the price in the viewpager, which depends upon whether either district or gas type

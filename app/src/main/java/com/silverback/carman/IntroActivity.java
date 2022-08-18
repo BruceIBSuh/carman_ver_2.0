@@ -35,7 +35,7 @@ public class IntroActivity extends BaseActivity  {
     // Objects
     private ActivityIntroBinding binding;
     private FirebaseAuth mAuth;
-    private FirebaseFirestore mDB;
+    private FirebaseFirestore firestore;
     private GasPriceTask gasPriceTask;
     private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
@@ -49,7 +49,7 @@ public class IntroActivity extends BaseActivity  {
 
         // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
-        mDB = FirebaseFirestore.getInstance();
+        firestore = FirebaseFirestore.getInstance();
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         defaultDistrict = getResources().getStringArray(R.array.default_district);
 
@@ -94,24 +94,16 @@ public class IntroActivity extends BaseActivity  {
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("userId", user.getUid());
                 userData.put("install", FieldValue.serverTimestamp());
-                mDB.collection("users").add(userData).addOnSuccessListener(docref -> {
+
+                firestore.collection("users").add(userData).addOnSuccessListener(docref -> {
                     String userId = docref.getId();
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
                     // Context.MODE_PRIVATE into openFileOutput(), a SecurityException occurs.
                     try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
                         fos.write(userId.getBytes());
                     } catch (IOException | SecurityException e) { e.printStackTrace();}
-                });
+                }).addOnFailureListener(e-> log.e("uploading userid failed"));
 
-                /*
-                mDB.collection("users").document(user.getUid()).set(userData)
-                        .addOnSuccessListener(aVoid -> {
-                            try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
-                                fos.write(user.getUid().getBytes());
-                            } catch (IOException e) { e.printStackTrace();}
-                        })
-                        .addOnFailureListener(Exception::printStackTrace);
-                */
 
                 // Put the default district(sido, sigun, code) into the setting.
                 JSONArray jsonDistrictArray = new JSONArray(Arrays.asList(

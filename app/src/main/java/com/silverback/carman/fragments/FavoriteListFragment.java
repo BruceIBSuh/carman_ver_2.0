@@ -53,7 +53,6 @@ public class FavoriteListFragment extends DialogFragment {
         return LazyHolder.INSTANCE;
     }
 
-    //@SuppressWarnings("ConstantConditions")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

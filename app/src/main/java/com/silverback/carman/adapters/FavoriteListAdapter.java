@@ -27,6 +27,11 @@ public class FavoriteListAdapter extends BaseAdapter {
         favoriteList = list;
     }
 
+    private static class ListViewHolder {
+        CheckedTextView tvFavoriteName;
+        TextView tvFavoriteAddrs;
+    }
+
     @Override
     public int getCount() {
         return favoriteList.size();
@@ -45,13 +50,12 @@ public class FavoriteListAdapter extends BaseAdapter {
     @Override
     public View getView(final int position, View convertView, ViewGroup parent) {
         final Context context = parent.getContext();
-        ListViewHolder viewHolder;
-        CheckedTextView tvFavorite;
+        ListViewHolder viewHolder = new ListViewHolder();
 
         if(convertView == null) {
             LayoutInflater inflater = (LayoutInflater)context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
             convertView = inflater.inflate(R.layout.listview_favorite, parent, false);
-            viewHolder = new ListViewHolder();
+
             viewHolder.tvFavoriteName = convertView.findViewById(R.id.tv_favorite_name);
             viewHolder.tvFavoriteAddrs = convertView.findViewById(R.id.tv_favorite_addrs);
             convertView.setTag(viewHolder);
@@ -64,8 +68,5 @@ public class FavoriteListAdapter extends BaseAdapter {
         return convertView;
     }
 
-    public static class ListViewHolder {
-        CheckedTextView tvFavoriteName;
-        TextView tvFavoriteAddrs;
-    }
+
 }

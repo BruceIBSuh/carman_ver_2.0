@@ -119,7 +119,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 CollapsedViewHolder holder = (CollapsedViewHolder)viewHolder;
                 // Set the indicator to show a charger state.
                 holder.getChgrStateView().setImageDrawable(getCollapsedDrawable(info));
-                log.i("collapsed ev station ID: %s", info.getChgrId());
+                log.i("collapsed ev station ID: %s", info.chgerId);
 
 
                 // Set the number of chargers available to charge
@@ -129,17 +129,16 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 } else holder.getOpenChgrCountView().setText("");
 
                 // Set the EV station name
-                String stnName = info.getStatNm().replaceAll(MainActivity.regexEvName, "");
+                String stnName = info.statNm.replaceAll(MainActivity.regexEvName, "");
                 holder.getEvStationName().setText(stnName);
 
-
-                String limitDetail = (TextUtils.isEmpty(info.getLimitDetail())) ?
+                String limitDetail = (TextUtils.isEmpty(info.limitDetail)) ?
                         context.getString(R.string.main_ev_no_limit) :
-                        info.getLimitDetail();
+                        info.limitDetail;
                 holder.getLimitDetailView().setText(limitDetail);
 
                 holder.getDistanceView().setText(df.format(info.getDistance()));
-                holder.getChgrTypeView().setText(info.getChgrType());
+                holder.getChgrTypeView().setText(info.chgerType);
 
                 // Set the number of chargers in an EV station and the multi-charger image overlapped.
                 // Click event handler is set to expand chargers in an Ev station.
@@ -156,19 +155,18 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
 
             case VIEW_EXPANDED:
                 ExpandedViewHolder expandedHolder = (ExpandedViewHolder) viewHolder;
-                expandedHolder.getChgrStateView().setImageDrawable(getExpandedDrawable(info.getStat()));
-                String name = info.getStatNm() + "_" + info.getChgrId();
+                expandedHolder.getChgrStateView().setImageDrawable(getExpandedDrawable(info.stat));
+                String name = info.statNm + "_" + info.chgerId;
                 expandedHolder.getChgrIdView().setText(name);
 
-                ChargerState chgrState = ChargerState.getByState(info.getStat());
+                ChargerState chgrState = ChargerState.getByState(info.stat);
                 assert chgrState != null;
                 String detail = setChargingState(info, chgrState);
                 expandedHolder.getChgrTime().setText(detail);
 
-                log.i("output: %s", info.getOutput());
-                if(!TextUtils.isEmpty(info.getOutput())) {
-                    String output = String.format("%s%2s%2s",
-                            context.getString(R.string.main_chgr_label_output), info.getOutput(), "kw");
+                if(!TextUtils.isEmpty(info.output)) {
+                    final String label = context.getString(R.string.main_chgr_label_output);
+                    String output = String.format("%s%2s%2s", label, info.output, "kw");
                     expandedHolder.getChgrOutput().setText(output);
                 } else expandedHolder.getChgrOutput().setVisibility(View.GONE);
 
@@ -224,11 +222,11 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
             case CHARGER_CLOSED: return context.getString(R.string.main_chgr_state_shutdown);
             case CHARGER_READY:
                 return String.format("%s%3s%s%3s%s", context.getString(R.string.main_chgr_label_update),
-                        info.getStatUpdDt().substring(8, 10), context.getString(R.string.unit_hour),
-                        info.getStatUpdDt().substring(10, 12), context.getString(R.string.unit_min));
+                        info.statUpdDt.substring(8, 10), context.getString(R.string.unit_hour),
+                        info.statUpdDt.substring(10, 12), context.getString(R.string.unit_min));
             case CHARGER_OCCUPIED:
-                int chgrHour = Integer.parseInt(info.getNowTsdt().substring(8, 10));
-                int chgrMin = Integer.parseInt(info.getNowTsdt().substring(10, 12));
+                int chgrHour = Integer.parseInt(info.nowTsdt.substring(8, 10));
+                int chgrMin = Integer.parseInt(info.nowTsdt.substring(10, 12));
 
                 String currentTime = BaseActivity.formatMilliseconds("HH:mm", System.currentTimeMillis());
                 int curHour = Integer.parseInt(currentTime.substring(0, 2));

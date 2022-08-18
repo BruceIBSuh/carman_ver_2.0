@@ -64,7 +64,6 @@ public class LocationRunnable implements Runnable,
     public LocationRunnable(Context context, LocationMethods task) {
         this.context = context;
         this.task = task;
-        //index = 0;
     }
 
     @Override
@@ -116,17 +115,18 @@ public class LocationRunnable implements Runnable,
 
         } else {
             try {
-                /*
+
                 mFusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
                     log.i("last location");
-                    mLastLocation = location;
-                    task.setCurrentLocation(mLastLocation);
+                    //mLastLocation = location;
+                    //task.setCurrentLocation(mLastLocation);
                     //task.handleLocationTask(LOCATION_TASK_COMPLETE);
                 });
-                */
+
                 final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
                 final CancellationToken token = new CancellationTokenSource().getToken();
                 mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
+                    log.i("current location");
                     if(location != null) {
                         task.setCurrentLocation(location);
                         task.handleLocationTask(LOCATION_TASK_COMPLETE);

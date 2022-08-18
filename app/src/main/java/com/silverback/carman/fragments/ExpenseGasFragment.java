@@ -274,6 +274,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // StationFavTask gets started to have the gas price.
         fragmentModel.getFavoriteGasEntity().observe(getViewLifecycleOwner(), entity -> {
             binding.tvStationName.setText(entity.stationName);
+
             binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
             stnId = entity.stationId;
             isFavoriteGas = true;
@@ -313,15 +314,14 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     }
 
     @Override
-    public void onDestroy() {
-        super.onDestroy();
-    }
-
-    @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
     }
 
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+    }
 
 
     private void setCurrentStation(StationGasRunnable.Item info) {
@@ -356,6 +356,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // Disable the button when the parent activity gets started by the geofence notification.
         if(isGeofenceIntent) return;
         if(TextUtils.isEmpty(stnName)) {
+            // Communicate with fragments: Option 1: a shared ViewModel opt2: Fragment  Result API.
             FavoriteListFragment.newInstance(getString(R.string.exp_title_gas), Constants.GAS)
                     .show(requireActivity().getSupportFragmentManager(), null);
         } else if(isFavoriteGas) {
@@ -364,7 +365,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                         geofenceHelper.removeFavoriteGeofence(stnName, stnId, Constants.GAS);
                     }).show();
 
-        // Add a station both to the local db and Firestore as far as the number of favorite stations
+        // Add a station both to the local db and Firestore as long as the number of favorite stations
         // is less than Constants.MAX_FAVORITE, currently set to 10.
         } else {
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
@@ -417,7 +418,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         baseEntity.category = Constants.GAS;
         gasEntity.stnName = binding.tvStationName.getText().toString();
         gasEntity.stnId = stnId;
-        //gasEntity.extraExpense = binding.tvExtraPayment.getText().toString();
 
         baseEntity.mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replaceAll(",", ""));
         gasEntity.gasPayment = Integer.parseInt(binding.tvGasPayment.getText().toString().replaceAll(",", ""));
@@ -437,7 +437,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
     }
 
-    // Batch to upload the data of rating and comment to Firestore.
+    // Batch to upload the station rating and comment to Firestore.
     public void uploadGasDataToFirestore(String userId, int gasTotal) {
         WriteBatch gasBatch = firestore.batch();
         if(binding.rbGasStation.getRating() > 0) {
