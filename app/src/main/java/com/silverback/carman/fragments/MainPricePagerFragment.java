@@ -9,7 +9,6 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.database.FavProviderEntity;
@@ -45,6 +44,8 @@ public class MainPricePagerFragment extends Fragment {
     private int page;
     private String fuelCode;
 
+    public enum PagerEnum { DISTRICT, FAVORITE; }
+
     // Constructor
     private MainPricePagerFragment() {
         // Default private construcotr leaving empty.
@@ -76,7 +77,7 @@ public class MainPricePagerFragment extends Fragment {
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedStateInstance) {
-        MainActivity.PricePagerFragment fragment = MainActivity.PricePagerFragment.values()[page];
+        PagerEnum fragment = PagerEnum.values()[page];
         switch(fragment) {
             case DISTRICT:
                 distBinding = MainPagerDistrictPriceBinding.inflate(inflater);

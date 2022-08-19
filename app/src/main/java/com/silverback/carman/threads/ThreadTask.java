@@ -41,6 +41,7 @@ public class ThreadTask {
      * notes for getCurrentThread()
      */
     protected void setCurrentThread(Thread thread) {
+        log.i("ThreadTask current Tthread: %s", thread);
         mCurrentThread = thread;
     }
 

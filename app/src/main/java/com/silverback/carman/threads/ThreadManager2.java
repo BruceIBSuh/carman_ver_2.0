@@ -205,7 +205,7 @@ public class ThreadManager2 {
         // Iterates over the array of tasks
         for (int taskArrayIndex = 0; taskArrayIndex < taskDownloadArrayLen; taskArrayIndex++) {
             // Gets the task's current thread
-            Thread thread = taskDownloadArray[taskArrayIndex].mThreadThis;
+            Thread thread = taskDownloadArray[taskArrayIndex].getCurrentThread();
             // if the Thread exists, post an interrupt to it
             if (null != thread) {
                 thread.interrupt();

@@ -6,7 +6,6 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.adapter.FragmentViewHolder;
 
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.fragments.MainPricePagerFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -27,11 +26,9 @@ import java.util.List;
  */
 
 public class MainPricePagerAdapter extends FragmentStateAdapter {
-    // Constants
+
     private static final LoggingHelper log = LoggingHelperFactory.create(MainPricePagerAdapter.class);
 
-
-    // Objects
     private MainPricePagerFragment districtFragment;
     private MainPricePagerFragment favStationFragment;
     private String fuelCode;
@@ -39,7 +36,7 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     public MainPricePagerAdapter(FragmentActivity fa) {
         super(fa);
     }
-    // Invoked when the spinner changes the value or users reset the top priority gas station.
+    // Invoked when the spinner changes or users reset the top priority gas station.
     public void setFuelCode(String fuelCode) {
         this.fuelCode = fuelCode;
     }
@@ -47,7 +44,7 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        MainActivity.PricePagerFragment fragment = MainActivity.PricePagerFragment.values()[position];
+        MainPricePagerFragment.PagerEnum fragment = MainPricePagerFragment.PagerEnum.values()[position];
         switch(fragment) {
             case DISTRICT: return districtFragment = MainPricePagerFragment.getInstance(fuelCode, 0);
             case FAVORITE: return favStationFragment = MainPricePagerFragment.getInstance(fuelCode, 1);
@@ -71,6 +68,6 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
 
     @Override
     public int getItemCount() {
-        return MainActivity.PricePagerFragment.values().length;
+        return MainPricePagerFragment.PagerEnum.values().length;
     }
 }

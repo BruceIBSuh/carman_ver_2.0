@@ -5,7 +5,7 @@
     android:id="@+id/main_pager_station"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#B6DC8A"
+    android:background="#CDE1BC"
     android:padding="8dp"
     tools:context=".fragments.MainPricePagerFragment">
 

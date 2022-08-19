@@ -244,12 +244,14 @@ public class StationEvRunnable implements Runnable {
         @PropertyElement(name="delYn") public boolean delYn;
         @PropertyElement(name="delDetail") public String delDetail;
 
+
+
         /*
         public String getStatNm() {return statNm;}
         public void setStatNm(String name) { this.statNm = name; }
         public String getStatId() {return statId;}
         public String getChgrId() {return chgerId;}
-        public String getChgrType() {return convChargerType(chgerType);}
+
         public String getAddr() {return addr;}
         public String getLocation() { return location; }
         public double getLat() {return lat;}
@@ -273,6 +275,8 @@ public class StationEvRunnable implements Runnable {
         //public boolean isLimitYn() { return limitYn; }
         public String getLimitDetail() { return limitDetail; }
         */
+        public String getChgrType() {return convChargerType(chgerType);}
+
         private int distance;
         public int getDistance() { return distance; }
         public void setDistance(int distance) { this.distance = distance; }

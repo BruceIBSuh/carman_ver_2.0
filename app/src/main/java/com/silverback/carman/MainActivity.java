@@ -36,7 +36,6 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.viewpager2.widget.ViewPager2;
 
 import com.silverback.carman.adapters.MainContentAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
@@ -53,12 +52,12 @@ import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationEvTask;
-import com.silverback.carman.threads.StationFavTask;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.StationHydroRunnable;
 import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager2;
+import com.silverback.carman.threads.ThreadTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerDividerUtil;
@@ -86,28 +85,7 @@ public class MainActivity extends BaseActivity implements
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
 
-    public enum PricePagerFragment { DISTRICT, FAVORITE; }
 
-    public enum MultiButton {
-        GAS(0, 0), EV(1, 0), HYDRO(2, 0), SERVICE(3, 0);
-        private final int state;
-        private final int position;
-        MultiButton(int position, int state) {
-            this.state = state;
-            this.position = position;
-        }
-
-        public int getButtonState() {
-            return state;
-        }
-
-        public int getButtonPosition() {
-            return position;
-        }
-    }
-
-    // Objects
-    //private ActivityMainBinding binding;
     private ActivityMainBinding binding;
 
     private LocationViewModel locationModel;
@@ -116,11 +94,10 @@ public class MainActivity extends BaseActivity implements
     private OpinetViewModel opinetModel;
 
     private GasPriceTask gasPriceTask;
-    private StationFavTask favPriceTask;
     private LocationTask locationTask;
-    private StationGasTask gasTask;
-    private StationEvTask evTask;
-    private StationHydroTask hydroTask;
+    private StationGasTask stnGasTask;
+    private StationEvTask stnEvTask;
+    private StationHydroTask stnHydroTask;
 
     private MainContentAdapter mainContentAdapter;
     private StationGasAdapter gasListAdapter;
@@ -129,7 +106,6 @@ public class MainActivity extends BaseActivity implements
     private MainPricePagerAdapter mainPricePagerAdapter;
 
     private Location mLastLocation;
-    //private List<Opinet.GasStnParcelable> gasStationList;
     private List<StationGasRunnable.Item> gasStationList;
 
     private ApplyImageResourceUtil imgResUtil;
@@ -149,7 +125,7 @@ public class MainActivity extends BaseActivity implements
     private boolean isRadiusChanged, isGasTypeChanged, isStnViewOn;
     private boolean bStnOrder = false; // false: distance true:price
 
-    private int statusbar;
+    private int infoBoard = 0;
     private String sidoName;
     private int prevBtnId = -1;
     private int prevEvPos = -1;
@@ -160,7 +136,7 @@ public class MainActivity extends BaseActivity implements
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResult);
 
-    // EV station list displays in the multi-type RecyclerView.
+    // Multi-type recyclerview for Ev stations.
     public static class MultiTypeEvItem {
         StationEvRunnable.Item item;
         int viewType;
@@ -189,15 +165,19 @@ public class MainActivity extends BaseActivity implements
         String title = mSettings.getString(Constants.USER_NAME, "Carman");
         Objects.requireNonNull(getSupportActionBar()).setTitle(title);
 
+        // Show the main content feeds first out of the three flips(content feeds, stations, empty)
+        binding.viewFlipper.setDisplayedChild(0);
+
         // Set initial values to fields
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
         arrSidoCode = getResources().getStringArray(R.array.sido_name);
 
-        // MainContent RecyclerView to display main content feeds in the activity
+        // MainContent RecyclerView to display main content feeds
         mainContentAdapter = new MainContentAdapter(MainActivity.this, this);
-        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_MAIN, 0, getColor(R.color.recyclerDivider));
-        RecyclerDividerUtil divider2 = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_STN, 0, getColor(R.color.recyclerDivider));
+        final int divColor = getColor(R.color.recyclerDivider);
+        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_MAIN, 0, divColor);
+        RecyclerDividerUtil divider2 = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_STN, 0, divColor);
         binding.recyclerContents.setAdapter(mainContentAdapter);
         binding.recyclerContents.addItemDecoration(divider);
 
@@ -208,13 +188,13 @@ public class MainActivity extends BaseActivity implements
         binding.mainTopFrame.spinnerGas.setAdapter(spinnerAdapter);
         setGasSpinnerSelection(defaultParams[0]);
 
-        binding.viewFlipper.setDisplayedChild(0);
+
+
         // Create MainPricePagerAdapter which displays the graphs for the last 3 month total expense
         // and the expense configuration of this month. More pages should be added to analyze the
         // user expense.
         binding.mainTopFrame.viewpagerPrice.setOffscreenPageLimit(1);
-        binding.mainTopFrame.viewpagerPrice.setPageTransformer((page, position) -> page.setTranslationX(position * -15));
-
+        binding.mainTopFrame.viewpagerPrice.setPageTransformer((page, pos) -> page.setTranslationX(pos * -20));
         mainPricePagerAdapter = new MainPricePagerAdapter(this);
         mainPricePagerAdapter.setFuelCode(defaultParams[0]);
         binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
@@ -226,9 +206,7 @@ public class MainActivity extends BaseActivity implements
         binding.recyclerStations.setItemAnimator(new DefaultItemAnimator());
 
         // Event Handlers
-        statusbar = 0;
-        binding.appbar.addOnOffsetChangedListener((appbar, offset) ->
-                showMultiStatusBar(offset, statusbar));
+        binding.appbar.addOnOffsetChangedListener((appbar, offset) -> showMultiInfoBar(offset, infoBoard));
         binding.mainTopFrame.spinnerGas.setOnItemSelectedListener(this);
         binding.recyclerStations.addOnScrollListener(scrollListener);
 
@@ -253,13 +231,10 @@ public class MainActivity extends BaseActivity implements
         evFullList = new ArrayList<>();
         evSimpleList = new ArrayList<>();
 
-        /*
         String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-            locationModel.getLocation().observe(this, location -> mLastLocation = location);
-        } else mLastLocation = null;
-        */
+        }
     }
 
     @Override
@@ -293,11 +268,11 @@ public class MainActivity extends BaseActivity implements
         super.onPause();
         if(gasPriceTask != null) gasPriceTask = null;
         if(locationTask != null) locationTask = null;
-        if(gasTask != null) gasTask = null;
-        if(evTask != null) evTask = null;
-        if(hydroTask != null) hydroTask = null;
+        if(stnGasTask != null) stnGasTask = null;
+        if(stnEvTask != null) stnEvTask = null;
+        if(stnHydroTask != null) stnHydroTask = null;
 
-        binding.mainTopFrame.viewpagerPrice.unregisterOnPageChangeCallback(pagerCallback);
+        //binding.mainTopFrame.viewpagerPrice.unregisterOnPageChangeCallback(pagerCallback);
     }
 
 
@@ -317,9 +292,7 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        // Turn the near station recyclerview off.
         if(item.getItemId() == R.id.action_garage) {
-            // Result back to MainExpensePagerFragment to update the expense in the feed.
             Intent expenseIntent = new Intent(this, ExpenseActivity.class);
             expenseIntent.putExtra("userId", userId);
             expenseIntent.putExtra("caller", Constants.REQUEST_MAIN_EXPENSE_TOTAL);
@@ -347,7 +320,8 @@ public class MainActivity extends BaseActivity implements
         endDialog.show(getSupportFragmentManager(), "endDialog");
     }
 
-    // Implement StationGasAdapter.OnRecyclerItemClickListener
+    // Implement StationGasAdapter.OnRecyclerItemClickListener to indicate the current station
+    // in MapActivity
     @Override
     public void onItemClicked(final int pos) {
         // Disable click until any data has been downloaded from Firestore.
@@ -365,7 +339,8 @@ public class MainActivity extends BaseActivity implements
     }
 
 
-    // Implement AdapterView(Spinner).OnItemSelectedListener
+    // Implement AdapterView(Spinner).OnItemSelectedListener to make the spinner-selecting gas code
+    // interact with the price viewpager, gas station recyclerview and info bar.
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
         gasCode = (defaultParams[0].matches(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
@@ -376,14 +351,13 @@ public class MainActivity extends BaseActivity implements
         // As far as the near-station recyclerview is in the foreground, update the price info with
         // a new gas selected. refactor required: any station with a selected gas type does not
         // exist, indicate it in the view.
-        isStnViewOn = binding.recyclerStations.getVisibility() == View.VISIBLE;
-        if(isStnViewOn) {
+        if(binding.recyclerStations.getVisibility() == View.VISIBLE) {
             defaultParams[0] = gasCode;
-            gasTask = ThreadManager2.startGasStationTask(stationModel, mLastLocation, defaultParams);
+            stnGasTask = ThreadManager2.startGasStationTask(stationModel, mLastLocation, defaultParams);
         }
 
         // Update the average gas price and the hidden price bar.
-        createGasStatusBar();
+        createGasInfoBar();
     }
     @Override
     public void onNothingSelected(AdapterView<?> adapterView) {}
@@ -455,23 +429,13 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void getPermissionResult(Boolean isLocationPermitted) {
         log.i("permission result");
-        progbtnList.get(prevBtnId).resetProgress();
-        if(isLocationPermitted) locateStations(prevBtnId);
-    }
-
-    // Reset the default fuel code
-    private void setGasSpinnerSelection(String gasCode) {
-        for(int i = 0; i < arrGasCode.length; i++) {
-            if(arrGasCode[i].matches(gasCode)) {
-                binding.mainTopFrame.spinnerGas.setSelection(i);
-                this.gasCode = arrGasCode[i];
-                break;
-            }
-        }
+        //progbtnList.get(prevBtnId).resetProgress();
+        //if(isLocationPermitted) locateStations(prevBtnId);
     }
 
     // Implement the abstract class of ViewPager2.OnPageChangeCallback to listen to the viewpager
     // changing a page.
+    /*
     private final ViewPager2.OnPageChangeCallback pagerCallback = new ViewPager2.OnPageChangeCallback() {
         @Override
         public void onPageSelected(int position) {
@@ -480,36 +444,7 @@ public class MainActivity extends BaseActivity implements
         }
     };
 
-
-    // Ref: expand the station recyclerview up to wrap_content
-    // Select a status bar using ViewSwitcher b/w gas and ev, hydro.
-    /*
-    private void showCollapsedStatusBar(int sort) {
-        binding.viewSwitcher.setDisplayedChild(sort);
-        binding.appbar.addOnOffsetChangedListener((appBarLayout, verticalOffset) -> {
-            if(Math.abs(verticalOffset) == binding.appbar.getTotalScrollRange()) {
-                binding.viewSwitcher.setVisibility(View.VISIBLE);
-                ObjectAnimator anim = ObjectAnimator.ofFloat(binding.viewSwitcher, "alpha", 0, 1);
-                anim.setDuration(500);
-                anim.start();
-
-            } else binding.viewSwitcher.setVisibility(View.GONE);
-        });
-
-    }
-
      */
-
-    private void showMultiStatusBar(int offset, int childView) {
-        binding.viewSwitcher.setDisplayedChild(childView);
-        if(Math.abs(offset) == binding.appbar.getTotalScrollRange()) {
-            binding.viewSwitcher.setVisibility(View.VISIBLE);
-            ObjectAnimator anim = ObjectAnimator.ofFloat(binding.viewSwitcher, "alpha", 0, 1);
-            anim.setDuration(250);
-            anim.start();
-        } else binding.viewSwitcher.setVisibility(View.GONE);
-    }
-
 
     // Scale the size of the fab as the station recyclerview scrolls up and down.
     private final RecyclerView.OnScrollListener scrollListener = new RecyclerView.OnScrollListener(){
@@ -529,40 +464,73 @@ public class MainActivity extends BaseActivity implements
         }
     };
 
-    // ProgressButton click callback which is defined in ProgressButton class.
+    // Reset the default fuel code
+    private void setGasSpinnerSelection(String gasCode) {
+        for(int i = 0; i < arrGasCode.length; i++) {
+            if(arrGasCode[i].matches(gasCode)) {
+                binding.mainTopFrame.spinnerGas.setSelection(i);
+                this.gasCode = arrGasCode[i];
+                break;
+            }
+        }
+    }
+
+    // Invoked by the appbar OnOffsetChangeListener to show the info bar when the appbar collapses.
+    private void showMultiInfoBar(int offset, int childView) {
+        binding.viewSwitcher.setDisplayedChild(childView);
+        if(Math.abs(offset) == binding.appbar.getTotalScrollRange()) {
+            binding.viewSwitcher.setVisibility(View.VISIBLE);
+            ObjectAnimator anim = ObjectAnimator.ofFloat(binding.viewSwitcher, "alpha", 0, 1);
+            anim.setDuration(250);
+            anim.start();
+        } else binding.viewSwitcher.setVisibility(View.GONE);
+    }
+
+    // Invoked by clicking any ProgressButton, the event listener of which is defined in the custom
+    // view of ProgressButton class.
     public void locateStations(int currentBtnId){
-        log.i("progbtn clicked: %s", currentBtnId);
+        /*
         if(prevBtnId != -1) {
             progbtnList.get(prevBtnId).resetProgress();
+            // Cancel the already selected button.
             if(prevBtnId == currentBtnId) {
                 binding.viewFlipper.setDisplayedChild(0);
                 binding.fab.setVisibility(View.GONE);
+
                 binding.appbar.setExpanded(true, true);
-                statusbar = 0;
+                infoBoard = 0;
                 prevBtnId = -1;
+
+                // Cancel any current threads
+                if(locationTask != null) locationTask.getCurrentThread().interrupt();
+                if(stnThread != null && stnThread.isAlive()) stnThread.interrupt();
+
                 return;
             } else prevBtnId = currentBtnId;
+        } else prevBtnId = currentBtnId;
+        */
 
-        } else {
-            if(binding.viewFlipper.getDisplayedChild() != 0) binding.viewFlipper.setDisplayedChild(0);
-            prevBtnId = currentBtnId;
-        }
+        if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
+        if(prevBtnId == currentBtnId) {
+            binding.viewFlipper.setDisplayedChild(0);
+            binding.fab.setVisibility(View.GONE);
 
+            binding.appbar.setExpanded(true, true);
+            infoBoard = 0;
+            prevBtnId = -1;
+            return;
+
+        } else prevBtnId = currentBtnId;
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = "permission required to use Fine Location";
         checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
             progbtnList.get(currentBtnId).setProgress();
-            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+            if(locationTask == null) locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+            else log.i("alread fetched location");
 
             locationObserver = location -> {
                 if(mLastLocation == null) mLastLocation = location;
-                else if(mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
-                    progbtnList.get(currentBtnId).setProgress();
-                    gasTask = null;
-                    evTask = null;
-                    hydroTask = null;
-                }
 
                 switch(currentBtnId) {
                     case 0: locateGasStations(location); break;
@@ -577,8 +545,8 @@ public class MainActivity extends BaseActivity implements
                 log.i("Exception occurred while fetching location");
                 String msg = getString(R.string.general_no_location);
                 SpannableString spannableString = new SpannableString(msg);
-                //binding.stationRecyclerView.setVisibility(View.VISIBLE);
-                //binding.stationRecyclerView.showSpannableTextView(spannableString);
+                binding.tvEmptyview.setText(spannableString.toString());
+                binding.viewFlipper.setDisplayedChild(2);
             });
         });
     }
@@ -590,8 +558,8 @@ public class MainActivity extends BaseActivity implements
         gasListAdapter = new StationGasAdapter(this);
 
         defaultParams[0] = gasCode;
-        if(gasTask == null){// || mPrevLocation.distanceTo(location) > 100) {
-            gasTask = ThreadManager2.startGasStationTask(stationModel, location, defaultParams);
+        if(stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
+            stnGasTask = ThreadManager2.startGasStationTask(stationModel, location, defaultParams);
             mLastLocation = location;
         }
 
@@ -604,7 +572,7 @@ public class MainActivity extends BaseActivity implements
                 progbtnList.get(0).stopProgress();
                 binding.appbar.setExpanded(true, true);
                 binding.fab.setVisibility(View.VISIBLE);
-                statusbar = 0;
+                infoBoard = 0;
 
                 binding.recyclerStations.setAdapter(gasListAdapter);
             } else {
@@ -618,7 +586,6 @@ public class MainActivity extends BaseActivity implements
         });
 
         stationModel.getStationInfoArray().observe(this, sparseInfoArray -> {
-            log.i("infoList: %s", sparseInfoArray.size());
             gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray);
         });
 
@@ -626,19 +593,22 @@ public class MainActivity extends BaseActivity implements
             String message = "Failed to fetch stations";
             binding.tvEmptyview.setText(message);
             binding.viewFlipper.setDisplayedChild(2);
+
             progbtnList.get(0).resetProgress();
+            prevBtnId = -1;
         });
     }
 
 
     private void locateEvStations(Location location) {
+        log.i("Locate EV Stations");
         locationModel.getLocation().removeObserver(locationObserver);
         if(binding.fab.getVisibility() == View.VISIBLE) binding.fab.setVisibility(View.GONE);
 
         evListAdapter = new StationEvAdapter(this);
-        if(evTask == null) {// || mPrevLocation.distanceTo(location) > 100) {
+        if(stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
             log.i("ev task get started");
-            evTask = ThreadManager2.startEVStationTask(this, stationModel, location);
+            stnEvTask = ThreadManager2.startEVStationTask(this, stationModel, location);
             mLastLocation = location;
         }
 
@@ -649,7 +619,6 @@ public class MainActivity extends BaseActivity implements
 
             evFullList.addAll(evList);
             List<StationEvRunnable.Item> tempList = new ArrayList<>(evList);
-            //stationModel.getEvStationList().removeObservers(this);
 
             if(evList.size() > 0) {
                 for(int m = 0; m < tempList.size(); m++) {
@@ -681,29 +650,25 @@ public class MainActivity extends BaseActivity implements
 
                 binding.recyclerStations.setAdapter(evListAdapter);
                 evListAdapter.submitEvList(evSimpleList);
-                //progbtnList.get(2).stopProgress();
                 binding.viewFlipper.setDisplayedChild(1);
 
             } else {
                 log.i("no ev list fetched");
                 binding.viewFlipper.setDisplayedChild(2);
-                //progbtnList.get(2).stopProgress();
             }
 
-            binding.appbar.setExpanded(true, true);
-            statusbar = 1;
             tempList.clear();
-            progbtnList.get(2).stopProgress();
 
-            //stationModel.getEvStationList().removeObservers(this);
+            infoBoard = 1;
+            binding.appbar.setExpanded(true, true);
+            progbtnList.get(2).stopProgress();
         });
 
         stationModel.getEvExceptionMessage().observe(this, err -> {
-            log.e("exception in EV");
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
 
-            //prevBtnId = -1;
+            prevBtnId = -1;
             progbtnList.get(2).resetProgress();
         });
     }
@@ -712,27 +677,23 @@ public class MainActivity extends BaseActivity implements
         locationModel.getLocation().removeObserver(locationObserver);
         if(binding.fab.getVisibility() == View.VISIBLE) binding.fab.setVisibility(View.GONE);
 
-        if(hydroTask == null) {// || mPrevLocation.distanceTo(location) > 100)
-            hydroTask = ThreadManager2.startHydroStationTask(this, stationModel, location);
+        if(stnHydroTask == null || mLastLocation.distanceTo(location) > 100) {
+            stnHydroTask = ThreadManager2.startHydroStationTask(this, stationModel, location);
             mLastLocation = location;
         }
         stationModel.getHydroStationList().observe(this, hydroList -> {
             if(hydroList != null && hydroList.size() > 0) {
-                //mPrevLocation = location;
                 hydroAdapter = new StationHydroAdapter(hydroList);
                 binding.recyclerStations.setAdapter(hydroAdapter);
-
                 binding.viewFlipper.setDisplayedChild(1);
-                //binding.recyclerStations.setVisibility(View.VISIBLE);
-                //binding.recyclerContents.setVisibility(View.GONE);
-                progbtnList.get(3).stopProgress();
+            } else {
+                log.i("no ev list fetched");
+                binding.viewFlipper.setDisplayedChild(2);
             }
 
-            //binding.fab.setVisibility(View.GONE);
+            infoBoard = 0;
             binding.appbar.setExpanded(true, true);
-            //binding.fab.setVisibility(View.VISIBLE);
-            //showCollapsedStatusBar(1);
-            statusbar = 0;
+            progbtnList.get(3).stopProgress();
         });
 
         stationModel.getHydroExceptionMessage().observe(this, err -> {
@@ -740,7 +701,7 @@ public class MainActivity extends BaseActivity implements
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
 
-            //prevBtnId = -1;
+            prevBtnId = -1;
             progbtnList.get(3).resetProgress();
         });
     }
@@ -824,7 +785,7 @@ public class MainActivity extends BaseActivity implements
 
 
     // Get the price info saved in the cache and show them in the price bar.
-    private void createGasStatusBar() {
+    private void createGasInfoBar() {
         // Display the average price in the gas status bar.
         float avgPrice = binding.mainTopFrame.avgPriceView.getAvgGasPrice();
         float avgDiff = binding.mainTopFrame.avgPriceView.getAvgGasDiff();
@@ -929,7 +890,7 @@ public class MainActivity extends BaseActivity implements
                         mainPricePagerAdapter.notifyItemChanged(0, gasCode);
                     //}
 
-                    createGasStatusBar();
+                    createGasInfoBar();
                     //mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
                 }
             });

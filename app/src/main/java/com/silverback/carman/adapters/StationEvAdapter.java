@@ -138,7 +138,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 holder.getLimitDetailView().setText(limitDetail);
 
                 holder.getDistanceView().setText(df.format(info.getDistance()));
-                holder.getChgrTypeView().setText(info.chgerType);
+                holder.getChgrTypeView().setText(info.getChgrType());
 
                 // Set the number of chargers in an EV station and the multi-charger image overlapped.
                 // Click event handler is set to expand chargers in an Ev station.

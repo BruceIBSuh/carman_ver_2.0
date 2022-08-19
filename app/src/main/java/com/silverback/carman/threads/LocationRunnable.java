@@ -71,15 +71,18 @@ public class LocationRunnable implements Runnable,
         task.setLocationThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
-        mFusedLocationClient = LocationServices.getFusedLocationProviderClient(context);
-        LocationRequest locationRequest = CarmanLocationHelper.getLocationInstance().createLocationRequest();
+        try {
+            if(Thread.interrupted()) throw new InterruptedException();
+            mFusedLocationClient = LocationServices.getFusedLocationProviderClient(context);
+            LocationRequest locationRequest = CarmanLocationHelper.getLocationInstance().createLocationRequest();
 
-        // LocationCallback should be initiated as long as LocationSettingsRequest has been
-        // successfully accepted.
-        CarmanLocationHelper.getLocationInstance()
-                .createLocationSetting(context, locationRequest)
-                .addOnSuccessListener(this)
-                .addOnFailureListener(this);
+            // LocationCallback should be initiated as long as LocationSettingsRequest has been
+            // successfully accepted.
+            CarmanLocationHelper.getLocationInstance()
+                    .createLocationSetting(context, locationRequest)
+                    .addOnSuccessListener(this)
+                    .addOnFailureListener(this);
+        } catch(InterruptedException e) { e.printStackTrace(); log.e("InterruptedException occurred"); }
 
         // Request location updates which should be handled by the Setting option.
         /*

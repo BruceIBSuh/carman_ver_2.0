@@ -27,8 +27,7 @@ public class ProgressButton extends LinearLayout {
     private Context context;
     private int pbColorRef;
     private int btnId;
-    private Drawable imgRef;
-    private boolean isStatus;
+    private boolean isProgress;
 
     public ProgressButton(Context context) {
         super(context);
@@ -47,10 +46,10 @@ public class ProgressButton extends LinearLayout {
     private void getAttribute(Context context, AttributeSet attrs) {
         binding = ViewProgressButtonBinding.inflate(LayoutInflater.from(context), this, true);
         this.context = context;
-        this.isStatus = false;
-
+        this.isProgress = false;
 
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.ProgressButton);
+        Drawable imgRef;
         try {
             pbColorRef = typedArray.getColor(R.styleable.ProgressButton_pbColor, 0);
             imgRef = typedArray.getDrawable(R.styleable.ProgressButton_imgRef);
@@ -62,7 +61,8 @@ public class ProgressButton extends LinearLayout {
         binding.getRoot().setOnClickListener(view -> {
         //binding.button.setOnClickListener(view -> {
             //if(!isStatus) {
-            if(btnId == MultiButton.SERVICE.ordinal()) return; //temp code for excluding the svc station
+            //temp code for excluding the svc station
+            if(btnId == MultiButton.SERVICE.ordinal()) return;
             //if(!isStatus) setProgress();
             ((MainActivity)context).locateStations(btnId);
             //} else resetProgress();
@@ -80,9 +80,12 @@ public class ProgressButton extends LinearLayout {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
 
+    // Refactor required. setScale should not be used. Instead, setIndeterminateDrawableDrawable
+    // be used to increase the progress indicator height.
     public void setProgress() {
         binding.progressBar.setIndeterminate(true);
-        binding.progressBar.setScaleY(5f);
+        binding.progressBar.setScaleY(4f);
+        this.isProgress = true;
         //binding.button.setClickable(false);
     }
 
@@ -92,7 +95,7 @@ public class ProgressButton extends LinearLayout {
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.progressBar.setScaleY(1f);
         //binding.button.setClickable(true);
-        isStatus = true;
+        isProgress = false;
     }
 
     public void resetProgress(){
@@ -101,7 +104,11 @@ public class ProgressButton extends LinearLayout {
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.progressBar.setScaleY(1f);
         //binding.button.setClickable(true);
-        isStatus = false;
+        isProgress = false;
+    }
+
+    public boolean getIsProgress() {
+        return isProgress;
     }
 
     private void setProgButtonEvent(int type){
