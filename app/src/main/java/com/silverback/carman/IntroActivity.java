@@ -132,9 +132,9 @@ public class IntroActivity extends BaseActivity  {
 
     }
 
-    // Once the user is authenticated by Firebase.Auth, this process is invoked to check whether the
-    // price data should be updated. The price update runs in the background using GasPriceTask with
-    // OpinetViewModel which returns the result value. The first placeholder of the favorite will be
+    // Once the user is authenticated by Firebase.Auth, this process is initiated and check whether
+    // the price data should be updated. The price update runs in the background using GasPriceTask
+    // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
         if(checkPriceUpdate()) {

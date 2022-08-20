@@ -261,20 +261,6 @@ public class GasPriceRunnable implements Runnable {
                             log.e("sigun price retrofit failed");
                         }
                     });
-
-                    /*
-                    URL sigunURL = new URL(URLsigun + sidoCode + SigunCode + sigunCode);
-                    HttpURLConnection sigunConn = (HttpURLConnection)sigunURL.openConnection();
-
-                    try(InputStream sigunIn = sigunConn.getInputStream()) {
-                        List<Opinet.SigunPrice> sigunList = xmlHandler.parseSigunPrice(sigunIn);
-                        if (sigunList.size() > 0) {
-                            savePriceInfo(sigunList, Constants.FILE_CACHED_SIGUN_PRICE);
-                            task.handlePriceTaskState(DOWNLOAD_PRICE_COMPLETE);
-                            sigunConn.disconnect();
-                        } else task.handlePriceTaskState(DOWNLOAD_PRICE_FAILED);
-                    } finally { sigunConn.disconnect(); }
-                    */
                     break;
             }
 

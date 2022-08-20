@@ -171,18 +171,18 @@
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
-        android:visibility="invisible"
+        android:visibility="gone"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
         android:alpha="0.5"
         android:contentDescription="@null"
         android:src="@drawable/bg_currency_won"
-        android:onClick="onFabClicked"
+        android:onClick="onStationFabClick"
         app:backgroundTint="@android:color/holo_blue_dark"
         app:rippleColor="@color/colorPrimary"
         app:borderWidth="0dp"
-        app:elevation="6dp"
+        app:elevation="5dp"
         app:layout_anchor="@id/recycler_stations"
         app:layout_anchorGravity="right|bottom" />
 

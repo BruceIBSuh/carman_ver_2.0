@@ -126,7 +126,7 @@ public class MainActivity extends BaseActivity implements
     private boolean bStnOrder = false; // false: distance true:price
 
     private int infoBoard = 0;
-    private String sidoName;
+    //private String sidoName;
     private int prevBtnId = -1;
     private int prevEvPos = -1;
     private int prevEvCount = -1;
@@ -160,18 +160,16 @@ public class MainActivity extends BaseActivity implements
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
         setSupportActionBar(binding.toolbar);
-        Objects.requireNonNull(getSupportActionBar()).setDisplayShowTitleEnabled(true);
-        Objects.requireNonNull(getSupportActionBar()).setHomeButtonEnabled(false);
+        assert getSupportActionBar() != null;
+        getSupportActionBar().setDisplayShowTitleEnabled(true);
+        getSupportActionBar().setHomeButtonEnabled(false);
         String title = mSettings.getString(Constants.USER_NAME, "Carman");
-        Objects.requireNonNull(getSupportActionBar()).setTitle(title);
-
-        // Show the main content feeds first out of the three flips(content feeds, stations, empty)
-        binding.viewFlipper.setDisplayedChild(0);
+        getSupportActionBar().setTitle(title);
 
         // Set initial values to fields
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
-        arrSidoCode = getResources().getStringArray(R.array.sido_name);
+        //arrSidoCode = getResources().getStringArray(R.array.sido_name);
 
         // MainContent RecyclerView to display main content feeds
         mainContentAdapter = new MainContentAdapter(MainActivity.this, this);
@@ -187,8 +185,6 @@ public class MainActivity extends BaseActivity implements
         spinnerAdapter.setDropDownViewResource(R.layout.main_spinner_dropdown);
         binding.mainTopFrame.spinnerGas.setAdapter(spinnerAdapter);
         setGasSpinnerSelection(defaultParams[0]);
-
-
 
         // Create MainPricePagerAdapter which displays the graphs for the last 3 month total expense
         // and the expense configuration of this month. More pages should be added to analyze the
@@ -235,37 +231,44 @@ public class MainActivity extends BaseActivity implements
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
         }
+
+        // Show the main content feeds first out of the three flips(content feeds, stations, empty)
+        //binding.viewFlipper.setDisplayedChild(0);
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        //binding.mainTopFrame.viewpagerPrice.registerOnPageChangeCallback(pagerCallback);
+        // Set the user image on the appbar.
         String userImg = mSettings.getString(PREF_USER_IMAGE, null);
         String imgUri = (TextUtils.isEmpty(userImg))?Constants.imgPath + "ic_user_blank_gray":userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> {
-            if(getSupportActionBar() != null) getSupportActionBar().setIcon(userImage);
+            Objects.requireNonNull(getSupportActionBar()).setIcon(userImage);
         });
 
-        /*
-        isStnViewOn = binding.recyclerStations.getVisibility() == View.VISIBLE;
-        if(isStnViewOn) {
-            binding.viewFlipper.setDisplayedChild(0);
-            binding.fab.setVisibility(View.GONE);
-            progbtnList.get(0).stopProgress();
-        }
-
-         */
-
-        // Return the fuel price pager to the first page.
+        // Initialize the activity
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
         binding.fab.setVisibility(View.GONE);
+        binding.viewFlipper.setDisplayedChild(0);
+        binding.appbar.setExpanded(true, true);
+        /*
+        if(binding.recyclerStations.getVisibility() == View.VISIBLE) {
+            binding.viewFlipper.setDisplayedChild(0);
+        }
+         */
+        if(prevBtnId != -1) {
+            progbtnList.get(prevBtnId).resetProgress();
+            prevBtnId = -1;
+        }
+
+        //binding.mainTopFrame.viewpagerPrice.registerOnPageChangeCallback(pagerCallback);
     }
 
     @Override
     public void onPause() {
         super.onPause();
+
         if(gasPriceTask != null) gasPriceTask = null;
         if(locationTask != null) locationTask = null;
         if(stnGasTask != null) stnGasTask = null;
@@ -280,8 +283,12 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onStop() {
         super.onStop();
-        if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
-        binding.viewFlipper.setDisplayedChild(0);
+        /*
+        if(prevBtnId != -1) {
+            progbtnList.get(prevBtnId).resetProgress();
+            binding.viewFlipper.setDisplayedChild(0);
+        }
+         */
     }
 
     @Override
@@ -292,6 +299,8 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        // Resource Id will be non final by default in Android Gradle Plugin 8.0. Avoid using them
+        // in switch-case statement.
         if(item.getItemId() == R.id.action_garage) {
             Intent expenseIntent = new Intent(this, ExpenseActivity.class);
             expenseIntent.putExtra("userId", userId);
@@ -305,7 +314,6 @@ public class MainActivity extends BaseActivity implements
             log.i("login process required");
 
         } else if(item.getItemId() == R.id.action_setting) {
-            // Results back to MainActivity to update the user settings
             Intent settingIntent = new Intent(this, SettingActivity.class);
             settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
             activityResultLauncher.launch(settingIntent);
@@ -330,7 +338,6 @@ public class MainActivity extends BaseActivity implements
             log.i("wait a sec"); // Check if necessary!!!
             return;
         }
-
          */
         Intent intent = new Intent(this, StationMapActivity.class);
         intent.putExtra("stationDetail", (Parcelable)gasStationList.get(pos));
@@ -356,7 +363,7 @@ public class MainActivity extends BaseActivity implements
             stnGasTask = ThreadManager2.startGasStationTask(stationModel, mLastLocation, defaultParams);
         }
 
-        // Update the average gas price and the hidden price bar.
+        // Update Mutl-info bar with a new oil code.
         createGasInfoBar();
     }
     @Override
@@ -450,14 +457,14 @@ public class MainActivity extends BaseActivity implements
     private final RecyclerView.OnScrollListener scrollListener = new RecyclerView.OnScrollListener(){
         @Override
         public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-            //if (dy > 0 || dy < 0 && binding.fab.isShown()) binding.fab.hide();
+            //if (dy > 0 || dy < 0 && binding.fabStation.isShown()) binding.fabStation.hide();
             super.onScrolled(recyclerView, dx, dy);
         }
         @Override
         public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
             /*
             if (newState == RecyclerView.SCROLL_STATE_IDLE){
-                //binding.fab.show();
+                //binding.fabStation.show();
             }
              */
             super.onScrollStateChanged(recyclerView, newState);
@@ -466,6 +473,7 @@ public class MainActivity extends BaseActivity implements
 
     // Reset the default fuel code
     private void setGasSpinnerSelection(String gasCode) {
+        log.i("set gas spinner: %s, %s", gasCode, arrGasCode.length);
         for(int i = 0; i < arrGasCode.length; i++) {
             if(arrGasCode[i].matches(gasCode)) {
                 binding.mainTopFrame.spinnerGas.setSelection(i);
@@ -495,7 +503,7 @@ public class MainActivity extends BaseActivity implements
             // Cancel the already selected button.
             if(prevBtnId == currentBtnId) {
                 binding.viewFlipper.setDisplayedChild(0);
-                binding.fab.setVisibility(View.GONE);
+                binding.fabStation.setVisibility(View.GONE);
 
                 binding.appbar.setExpanded(true, true);
                 infoBoard = 0;
@@ -603,7 +611,8 @@ public class MainActivity extends BaseActivity implements
     private void locateEvStations(Location location) {
         log.i("Locate EV Stations");
         locationModel.getLocation().removeObserver(locationObserver);
-        if(binding.fab.getVisibility() == View.VISIBLE) binding.fab.setVisibility(View.GONE);
+        if(binding.fab.getVisibility() == View.VISIBLE)
+            binding.fab.setVisibility(View.GONE);
 
         evListAdapter = new StationEvAdapter(this);
         if(stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
@@ -675,7 +684,8 @@ public class MainActivity extends BaseActivity implements
 
     private void locateHydroStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
-        if(binding.fab.getVisibility() == View.VISIBLE) binding.fab.setVisibility(View.GONE);
+        if(binding.fab.getVisibility() == View.VISIBLE)
+            binding.fab.setVisibility(View.GONE);
 
         if(stnHydroTask == null || mLastLocation.distanceTo(location) > 100) {
             stnHydroTask = ThreadManager2.startHydroStationTask(this, stationModel, location);
@@ -712,7 +722,7 @@ public class MainActivity extends BaseActivity implements
 
     // Reorder near station list according to the distance/price, which is called from the layout
     // file as well.
-    public void onFabClicked(View view) {
+    public void onStationFabClick(View view) {
         bStnOrder = !bStnOrder;
         // Switch the FAB background.
         int res = (bStnOrder) ? R.drawable.bg_location : R.drawable.bg_currency_won;
@@ -871,7 +881,7 @@ public class MainActivity extends BaseActivity implements
 
         String userName = resultIntent.getStringExtra("userName");
         String district = resultIntent.getStringExtra("distCode");
-        String gasCode = resultIntent.getStringExtra("gasCode");
+        String oilCode = resultIntent.getStringExtra("gasCode");
         String searchRadius = resultIntent.getStringExtra("searchRadius");
 
         // Update the user name
@@ -880,26 +890,27 @@ public class MainActivity extends BaseActivity implements
         }
 
         if(!TextUtils.isEmpty(district)) {
+            log.i("new district: %s", district);
             gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, district);
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
-                    //if(!TextUtils.isEmpty(gasCode)) {
+                    if(!TextUtils.isEmpty(oilCode)) {
                         isGasTypeChanged = true;
-                        setGasSpinnerSelection(gasCode);
-                        defaultParams[0] = gasCode;
-                        mainPricePagerAdapter.notifyItemChanged(0, gasCode);
-                    //}
+                        this.gasCode = oilCode;
+                        setGasSpinnerSelection(oilCode);
+                    }
 
                     createGasInfoBar();
-                    //mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
+                    mainPricePagerAdapter.notifyItemChanged(0, gasCode);
                 }
             });
         }
 
-        if(!TextUtils.isEmpty(gasCode)) {
+        if(!TextUtils.isEmpty(oilCode)) {
             isGasTypeChanged = true;
-            setGasSpinnerSelection(gasCode);
-            defaultParams[0] = gasCode;
+            this.gasCode = oilCode;
+            setGasSpinnerSelection(oilCode);
+            defaultParams[0] = oilCode;
             mainPricePagerAdapter.notifyItemChanged(0, gasCode);
         }
 
