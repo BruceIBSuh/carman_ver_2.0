@@ -37,6 +37,12 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.gms.ads.MobileAds;
+import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.silverback.carman.adapters.MainContentAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationEvAdapter;
@@ -54,10 +60,8 @@ import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationEvTask;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
-import com.silverback.carman.threads.StationHydroRunnable;
 import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager2;
-import com.silverback.carman.threads.ThreadTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerDividerUtil;
@@ -112,17 +116,17 @@ public class MainActivity extends BaseActivity implements
 
     // Define Observers
     private Observer<Location> locationObserver;
-    private Observer<List<StationGasRunnable.Item>> gasObserver;
-    private Observer<List<StationEvRunnable.Item>> evObserver;
-    private Observer<List<StationHydroRunnable.HydroStationObj>> hydroObserver;
+    //private Observer<List<StationGasRunnable.Item>> gasObserver;
+    //private Observer<List<StationEvRunnable.Item>> evObserver;
+    //private Observer<List<StationHydroRunnable.HydroStationObj>> hydroObserver;
 
     // Fields
     private List<ProgressButton> progbtnList;
     private List<StationEvRunnable.Item> evFullList;
     private List<MultiTypeEvItem> evSimpleList;
-    private String[] arrGasCode, arrSidoCode, defaultParams;
+    private String[] arrGasCode, /*arrSidoCode,*/ defaultParams;
     private String gasCode;
-    private boolean isRadiusChanged, isGasTypeChanged, isStnViewOn;
+    //private boolean isRadiusChanged, isGasTypeChanged, isStnViewOn;
     private boolean bStnOrder = false; // false: distance true:price
 
     private int infoBoard = 0;
@@ -156,6 +160,9 @@ public class MainActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        // TEMP CODE TO DELETE EV STATIONS
+        //deleteEvStation();
 
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
@@ -229,6 +236,7 @@ public class MainActivity extends BaseActivity implements
 
         String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
+            log.i("fetch location beforehand");
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
         }
 
@@ -243,9 +251,9 @@ public class MainActivity extends BaseActivity implements
         String userImg = mSettings.getString(PREF_USER_IMAGE, null);
         String imgUri = (TextUtils.isEmpty(userImg))?Constants.imgPath + "ic_user_blank_gray":userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
-        imgModel.getGlideDrawableTarget().observe(this, userImage -> {
-            Objects.requireNonNull(getSupportActionBar()).setIcon(userImage);
-        });
+        imgModel.getGlideDrawableTarget().observe(this, userImage ->
+            Objects.requireNonNull(getSupportActionBar()).setIcon(userImage)
+        );
 
         // Initialize the activity
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
@@ -539,7 +547,6 @@ public class MainActivity extends BaseActivity implements
 
             locationObserver = location -> {
                 if(mLastLocation == null) mLastLocation = location;
-
                 switch(currentBtnId) {
                     case 0: locateGasStations(location); break;
                     case 1: locateSvcStations(location); break;
@@ -588,14 +595,14 @@ public class MainActivity extends BaseActivity implements
                 progbtnList.get(0).resetProgress();
             }
 
-            isRadiusChanged = false;
-            isGasTypeChanged = false;
+            //isRadiusChanged = false;
+            //isGasTypeChanged = false;
 
         });
 
-        stationModel.getStationInfoArray().observe(this, sparseInfoArray -> {
-            gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray);
-        });
+        stationModel.getStationInfoArray().observe(this, sparseInfoArray ->
+            gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray)
+        );
 
         stationModel.getGasExceptionMessage().observe(this, msg -> {
             String message = "Failed to fetch stations";
@@ -674,11 +681,13 @@ public class MainActivity extends BaseActivity implements
         });
 
         stationModel.getEvExceptionMessage().observe(this, err -> {
+            stnEvTask.getCurrentThread().interrupt();
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
+            progbtnList.get(2).stopProgress();
 
-            prevBtnId = -1;
-            progbtnList.get(2).resetProgress();
+            //.prevBtnId = -1;
+            //progbtnList.get(2).resetProgress();
         });
     }
 
@@ -895,7 +904,7 @@ public class MainActivity extends BaseActivity implements
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
                     if(!TextUtils.isEmpty(oilCode)) {
-                        isGasTypeChanged = true;
+                        //isGasTypeChanged = true;
                         this.gasCode = oilCode;
                         setGasSpinnerSelection(oilCode);
                     }
@@ -907,7 +916,7 @@ public class MainActivity extends BaseActivity implements
         }
 
         if(!TextUtils.isEmpty(oilCode)) {
-            isGasTypeChanged = true;
+            //isGasTypeChanged = true;
             this.gasCode = oilCode;
             setGasSpinnerSelection(oilCode);
             defaultParams[0] = oilCode;
@@ -947,9 +956,22 @@ public class MainActivity extends BaseActivity implements
 
         // Reset the searching radius for near gas stations.
         if(!TextUtils.isEmpty(searchRadius)) {
-            isRadiusChanged = true;
+            //isRadiusChanged = true;
             defaultParams[1] = searchRadius;
         }
+    }
+
+    private void deleteEvStation() {
+        CollectionReference colref = FirebaseFirestore.getInstance().collection("ev_station");
+        colref.limit(5000).get().addOnCompleteListener(task -> {
+            if(task.isSuccessful()) {
+                for(QueryDocumentSnapshot snapshot : task.getResult()) {
+                    log.i("delete ev station up to 10000");
+                    snapshot.getReference().delete();
+                }
+            }
+        });
+
     }
 }
 

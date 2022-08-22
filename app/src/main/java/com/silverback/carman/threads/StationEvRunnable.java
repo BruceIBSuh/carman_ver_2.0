@@ -79,7 +79,7 @@ public class StationEvRunnable implements Runnable {
             if(Thread.interrupted()) throw new InterruptedException();
             int sido = callback.getSidoCode();
             final String sidoCode = String.valueOf(sido);
-            log.i("EV runnable");
+
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
                     .getEvStationInfo(encodingKey, queryPage,/*page,*/  9999, 5, sidoCode);
@@ -95,6 +95,7 @@ public class StationEvRunnable implements Runnable {
                         callback.notifyEvStationError(new Exception("response failed"));
                         return;
                     }
+
                     //assert model != null;
                     //final Header header = model.header;
                     //int totalCount = header.totalCount;

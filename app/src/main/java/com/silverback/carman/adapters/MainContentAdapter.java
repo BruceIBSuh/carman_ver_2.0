@@ -1,13 +1,21 @@
 package com.silverback.carman.adapters;
 
+import android.content.Context;
+import android.util.DisplayMetrics;
+import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
+import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.silverback.carman.MainActivity;
@@ -34,11 +42,12 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
         BANNER_AD_1,
         VIEWPAGER_EXPENSE,
         CARLIFE,
-        BANNDER_AD_2,
+        BANNER_AD_2,
         COMPANY_INFO
     }
 
     // Objects
+    private Context context;
     private final MainContentAdapterListener mListener;
     private final FirebaseFirestore firestore;
     private MainContentNotificationBinding notiBinding;
@@ -46,6 +55,7 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
     private MainContentAdsBinding adsBinding;
     private MainContentCarlifeBinding carlifeBinding;
     private final MainExpensePagerAdapter mainExpPagerAdapter;
+
 
     // Interface to notify the parent activity of any event
     public interface MainContentAdapterListener {
@@ -74,6 +84,7 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         ContentType contentType = ContentType.values()[viewType];
+        this.context = parent.getContext();
 
         //switch(viewType) {
         switch(contentType) {
@@ -95,8 +106,15 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
                 );
                 return new ViewHolder(carlifeBinding.getRoot());
 
-            case BANNER_AD_1: case BANNDER_AD_2:
+            case BANNER_AD_1: //case BANNDER_AD_2:
                 adsBinding = MainContentAdsBinding.inflate(inflater, parent, false);
+                return new ViewHolder(adsBinding.getRoot());
+
+            case BANNER_AD_2:
+                // ViewHolder views must not be attached when created. Ensure that you are not passing
+                // 'true' to the attachToRoot parameter of LayoutInflater.inflate(..., boolean attachToRoot)
+                adsBinding = MainContentAdsBinding.inflate(inflater, parent, false);
+                adsBinding.imgviewAd.setVisibility(View.GONE);
                 return new ViewHolder(adsBinding.getRoot());
 
             case COMPANY_INFO:
@@ -140,8 +158,16 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
                 adsBinding.imgviewAd.setImageResource(R.drawable.ad_ioniq5);
                 break;
 
-            case BANNDER_AD_2:
-                adsBinding.imgviewAd.setImageResource(R.drawable.ad_insurance);
+            case BANNER_AD_2:
+                //DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+                //int width = metrics.widthPixels;
+                AdView bannerView = new AdView(context);
+                AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, 320);
+                bannerView.setAdSize(adSize);
+                bannerView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
+                AdRequest addRequest = new AdRequest.Builder().build();
+                bannerView.loadAd(addRequest);
+                adsBinding.getRoot().addView(bannerView);
                 break;
         }
     }

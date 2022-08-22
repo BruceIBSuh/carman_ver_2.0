@@ -120,7 +120,8 @@ dependencies {
     annotationProcessor 'com.tickaroo.tikxml:processor:0.8.13'
     annotationProcessor 'com.tickaroo.tikxml:auto-value-tikxml:0.8.13'
 
-
+    // Admob
+    implementation "com.google.android.gms:play-services-ads:21.1.0"
 
     // Naver Map api
     implementation 'com.naver.maps:map-sdk:3.12.0'
