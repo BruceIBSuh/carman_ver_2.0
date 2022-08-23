@@ -37,11 +37,8 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.gms.ads.MobileAds;
 import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.silverback.carman.adapters.MainContentAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
@@ -260,6 +257,7 @@ public class MainActivity extends BaseActivity implements
         binding.fab.setVisibility(View.GONE);
         binding.viewFlipper.setDisplayedChild(0);
         binding.appbar.setExpanded(true, true);
+
         /*
         if(binding.recyclerStations.getVisibility() == View.VISIBLE) {
             binding.viewFlipper.setDisplayedChild(0);
@@ -276,13 +274,11 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onPause() {
         super.onPause();
-
         if(gasPriceTask != null) gasPriceTask = null;
         if(locationTask != null) locationTask = null;
         if(stnGasTask != null) stnGasTask = null;
         if(stnEvTask != null) stnEvTask = null;
         if(stnHydroTask != null) stnHydroTask = null;
-
         //binding.mainTopFrame.viewpagerPrice.unregisterOnPageChangeCallback(pagerCallback);
     }
 
@@ -346,7 +342,7 @@ public class MainActivity extends BaseActivity implements
             log.i("wait a sec"); // Check if necessary!!!
             return;
         }
-         */
+        */
         Intent intent = new Intent(this, StationMapActivity.class);
         intent.putExtra("stationDetail", (Parcelable)gasStationList.get(pos));
         //intent.putExtra("gasStationId", gasStationList.get(pos).getStnId());
@@ -371,7 +367,7 @@ public class MainActivity extends BaseActivity implements
             stnGasTask = ThreadManager2.startGasStationTask(stationModel, mLastLocation, defaultParams);
         }
 
-        // Update Mutl-info bar with a new oil code.
+        // Update the multi-info bar with a new oil code.
         createGasInfoBar();
     }
     @Override
@@ -614,7 +610,6 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
-
     private void locateEvStations(Location location) {
         log.i("Locate EV Stations");
         locationModel.getLocation().removeObserver(locationObserver);
@@ -682,6 +677,8 @@ public class MainActivity extends BaseActivity implements
 
         stationModel.getEvExceptionMessage().observe(this, err -> {
             stnEvTask.getCurrentThread().interrupt();
+            stnEvTask = null;
+
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
             progbtnList.get(2).stopProgress();

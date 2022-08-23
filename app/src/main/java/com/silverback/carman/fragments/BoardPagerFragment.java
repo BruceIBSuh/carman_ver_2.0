@@ -122,7 +122,6 @@ public class BoardPagerFragment extends Fragment implements
         }
 
         //progbar = ((BoardActivity)requireActivity()).getLoadingProgressBar();
-
         imgutil = new ApplyImageResourceUtil(getContext());
 
         // Instantiate objects.
@@ -146,7 +145,6 @@ public class BoardPagerFragment extends Fragment implements
     public View onCreateView(
             @NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = BoardFragmentPagerBinding.inflate(inflater);
-
         progbar = binding.progbarBoardLoading;
         progbar.getIndeterminateDrawable().setColorFilter(
                 ContextCompat.getColor(requireContext(), android.R.color.holo_blue_light),

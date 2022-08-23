@@ -103,6 +103,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         isNetworkConnected = notifyNetworkConnected(this);
+        userId = getUserIdFromStorage(this);
     }
 
     public void checkRuntimePermission(View rootView, String perm, String rationale,

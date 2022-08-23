@@ -48,6 +48,9 @@ public class IntroActivity extends BaseActivity  {
         binding = ActivityIntroBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        // Initialize AdMob.
+        MobileAds.initialize(this);
+
         // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
@@ -138,8 +141,6 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
-        // Initialize AdMob.
-        MobileAds.initialize(this);
 
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();

@@ -85,6 +85,7 @@ import java.util.Objects;
 public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffsetChangedListener {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
+
     // Constants
     private final int GAS = 0;
     private final int SVC = 1;
@@ -232,9 +233,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 Intent mainIntent = new Intent(this, MainActivity.class);
                 mainIntent.putExtra("isGeofencing", true);
                 startActivity(mainIntent);
-            } else {
-                finish();
-            }
+            } else finish();
+
             return true;
 
         } else if(item.getItemId() == R.id.save_expense) {

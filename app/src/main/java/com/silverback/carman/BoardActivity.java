@@ -27,6 +27,7 @@ import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
@@ -41,6 +42,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
@@ -67,6 +69,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.databinding.BoardActivityBinding;
 import com.silverback.carman.fragments.BoardEditFragment;
+import com.silverback.carman.fragments.BoardPagerFragment;
 import com.silverback.carman.fragments.BoardWriteFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -176,7 +179,6 @@ public class BoardActivity extends BaseActivity implements
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         mDB = FirebaseFirestore.getInstance();
-
         // chkboxList is created by whether the autodata is set. cbAutoFilter is created
         // by whether each checkbox item is checked.
         chkboxList = new ArrayList<>();
@@ -196,6 +198,22 @@ public class BoardActivity extends BaseActivity implements
         binding.boardPager.setAdapter(pagerAdapter);
         binding.boardPager.setVisibility(View.GONE);//show progressbar unitl the query completes.
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
+
+        binding.getRoot().getViewTreeObserver().addOnGlobalLayoutListener(
+                new ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        log.i("globar layout listener");
+                        if(getIntent() != null) {
+                            int category = getIntent().getIntExtra("category", 0);
+                            binding.boardPager.setCurrentItem(category, true);
+                            pagerAdapter.notifyItemRangeChanged(0, category);
+                            binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        }
+                    }
+        });
+
+
 
         // TabLayoutMediator which interconnects TabLayout and ViewPager2
         List<String> titles = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
@@ -217,7 +235,6 @@ public class BoardActivity extends BaseActivity implements
     @Override
     public void onResume() {
         super.onResume();
-
     }
     @Override
     public void onPause() {
@@ -276,6 +293,7 @@ public class BoardActivity extends BaseActivity implements
     private final ViewPager2.OnPageChangeCallback pagerCallback = new ViewPager2.OnPageChangeCallback() {
         @Override
         public void onPageSelected(int position) {
+            log.i("onPageSelected: %s", position);
             super.onPageSelected(position);
             if(menuItem != null) menuItem.setVisible(false);
             category = position;
@@ -283,7 +301,7 @@ public class BoardActivity extends BaseActivity implements
 
             switch(position) {
                 case RECENT | POPULAR:
-                    menuItem.setVisible(false);
+                    //menuItem.setVisible(false);
                     animAutoFilter(false);
                     final String general = getString(R.string.board_general_title);
                     Objects.requireNonNull(getSupportActionBar()).setTitle(general);
@@ -302,15 +320,13 @@ public class BoardActivity extends BaseActivity implements
                     break;
 
                 case NOTIFICATION:
-                    menuItem.setVisible(false);
+                    //menuItem.setVisible(false);
                     animAutoFilter(false);
                     binding.fabBoardWrite.setVisibility(View.INVISIBLE);
                     final String noti = getString(R.string.board_tab_title_notification);
                     Objects.requireNonNull(getSupportActionBar()).setTitle(noti);
                     break;
             }
-
-
         }
     };
 
@@ -339,6 +355,7 @@ public class BoardActivity extends BaseActivity implements
         // With the user name set, call the dialogfragmt for writing a post.
         if(category != AUTOCLUB) binding.boardPager.setCurrentItem(RECENT);
         writePostFragment = new BoardWriteFragment();
+        log.i("userId in BoardActivity: %s", userId);
         Bundle args = new Bundle();
         args.putString("userId", userId); // userId defined in BaseActivity
         args.putString("userName", userName);

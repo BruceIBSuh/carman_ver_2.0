@@ -159,6 +159,7 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
                 break;
 
             case BANNER_AD_2:
+                log.i("banner 2");
                 //DisplayMetrics metrics = context.getResources().getDisplayMetrics();
                 //int width = metrics.widthPixels;
                 AdView bannerView = new AdView(context);

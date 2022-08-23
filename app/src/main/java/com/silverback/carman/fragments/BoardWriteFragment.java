@@ -33,7 +33,6 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.PropertyName;
 import com.google.firebase.firestore.Transaction;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
@@ -63,7 +62,7 @@ public class BoardWriteFragment extends DialogFragment implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardWriteFragment.class);
 
-    private FirebaseFirestore mDB;
+    private FirebaseFirestore firestore;
     private BoardFragmentWriteBinding binding;
     private BoardImageAdapter imageAdapter;
     private BoardImageSpanHandler spanHandler;
@@ -112,11 +111,14 @@ public class BoardWriteFragment extends DialogFragment implements
             if(page == AUTOCLUB) autofilter = getArguments().getString("autofilter");
         }
 
-        mDB = FirebaseFirestore.getInstance();
+        firestore = FirebaseFirestore.getInstance();
         uriImageList = new ArrayList<>();
         sparseUriArray = new SparseArray<>();
         cbAutoFilter = new ArrayList<>();
         imageAdapter = new BoardImageAdapter(getContext(), uriImageList, this);
+
+        fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+        imgViewModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
 
     }
 
@@ -169,7 +171,6 @@ public class BoardWriteFragment extends DialogFragment implements
                     animAutoFilter();
                 }
             });
-
         } else binding.scrollAutofilter.setVisibility(View.GONE);
 
     }
@@ -177,16 +178,12 @@ public class BoardWriteFragment extends DialogFragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
-        imgViewModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
-
         /*
         fragmentModel.getImageChooser().observe(getViewLifecycleOwner(), chooser -> {
             log.i("getImageChooser in BoardWriteFragment");
             ((BoardActivity)requireActivity()).chooseImageMedia(chooser, binding.getRoot());
         });
         */
-
         imgViewModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
             sparseUriArray.put(sparseArray.keyAt(0), sparseArray.valueAt(0));
             if(uriImageList.size() == sparseUriArray.size()) uploadPostToFirestore();
@@ -382,6 +379,7 @@ public class BoardWriteFragment extends DialogFragment implements
             bitmapTask = ThreadManager2.uploadBitmapTask(getContext(), uri, i, imgViewModel);
         }
     }
+
     private void uploadPostToFirestore() {
         Map<String, Object> post = new HashMap<>();
         post.put("user_id", userId);
@@ -408,13 +406,13 @@ public class BoardWriteFragment extends DialogFragment implements
             post.put("isGeneral", isGeneral);
         } else post.put("isGeneral", true);
         
-        DocumentReference docRef = mDB.collection("users").document(userId);
-        mDB.runTransaction((Transaction.Function<Void>) transaction -> {
+        DocumentReference docRef = firestore.collection("users").document(userId);
+        firestore.runTransaction((Transaction.Function<Void>) transaction -> {
             DocumentSnapshot doc = transaction.get(docRef);
             log.i("user profile: %s", doc.get("user_names"));
             if(doc.exists()) {
                 post.put("user_pic", doc.getString("user_pic"));
-                mDB.collection("user_post").add(post).addOnSuccessListener(postRef -> {
+                firestore.collection("user_post").add(post).addOnSuccessListener(postRef -> {
                     log.i("post uploading done");
                     binding.progbarBoardUploading.setVisibility(View.GONE);
                     fragmentModel.getNewPosting().setValue(postRef);
