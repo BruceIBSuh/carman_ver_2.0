@@ -27,7 +27,6 @@ import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
@@ -42,19 +41,17 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
+import androidx.appcompat.app.ActionBar;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
@@ -119,10 +116,11 @@ public class BoardActivity extends BaseActivity implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardActivity.class);
 
-    public static final int NUM_PAGES = 4;
     public static final int PAGINATION = 20;
     public static final int PAGING_COMMENT = 3;
     public static final int PAGING_REPLY = 3;
+
+    public static final int NUM_PAGES = 4;
     public static final int RECENT = 0;
     public static final int POPULAR = 1;
     public static final int AUTOCLUB = 2;
@@ -135,12 +133,11 @@ public class BoardActivity extends BaseActivity implements
     public static final int GALLERY = 1;
     public static final int CAMERA = 2;
 
-    // Objects
     private FirebaseFirestore mDB;
     private BoardActivityBinding binding;
     private BoardPagerAdapter pagerAdapter;
     private BoardWriteFragment writePostFragment;
-    private MenuItem menuItem;
+    private ActionBar actionBar;
     private TextView tvMessage;
 
     // Fields
@@ -154,7 +151,7 @@ public class BoardActivity extends BaseActivity implements
     //private int tabPage;
     //private boolean isAutoFilter, isTabHeight, isLocked;
     private boolean isLocked;
-    private int category;
+    private int boardPage;
     private Uri photoUri;
 
     // Getting preference values from SettingActivity
@@ -175,15 +172,20 @@ public class BoardActivity extends BaseActivity implements
         setContentView(binding.getRoot());
 
         setSupportActionBar(binding.boardToolbar);
-        Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.board_general_title));
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        assert getSupportActionBar() != null;
+
+        actionBar = getSupportActionBar();
+        //Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.board_general_title));
+        actionBar.setTitle(getString(R.string.board_general_title));
+        //getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        actionBar.setDisplayHomeAsUpEnabled(true);
 
         mDB = FirebaseFirestore.getInstance();
         // chkboxList is created by whether the autodata is set. cbAutoFilter is created
         // by whether each checkbox item is checked.
         chkboxList = new ArrayList<>();
         cbAutoFilter = new ArrayList<>();
-        category = RECENT;
+        boardPage = RECENT;
 
         // Create the autofilter checkbox if the user's auto data is set. If null, it catches the
         // exception that calls setNoAutofilterText().
@@ -194,24 +196,38 @@ public class BoardActivity extends BaseActivity implements
         pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), userId, cbAutoFilter);
         // Set the default DEFAULT_OFFSCREEN_PAGES = 0 for this class to prevent preloading.
         //binding.boardPager.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
-        //binding.boardPager.setOffscreenPageLimit(1);
+        binding.boardPager.setOffscreenPageLimit(3);
         binding.boardPager.setAdapter(pagerAdapter);
         binding.boardPager.setVisibility(View.GONE);//show progressbar unitl the query completes.
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
 
+
+        int page = getIntent().getIntExtra("category", 0);
+        if(page == NOTIFICATION) {
+            BoardPagerFragment fragment = BoardPagerFragment.newInstance(page, userId, null);
+            pagerAdapter.notifyItemChanged(page, fragment);
+            pagerCallback.onPageSelected(page);
+        }
+
+
+        /*
         binding.getRoot().getViewTreeObserver().addOnGlobalLayoutListener(
                 new ViewTreeObserver.OnGlobalLayoutListener() {
                     @Override
                     public void onGlobalLayout() {
-                        log.i("globar layout listener");
                         if(getIntent() != null) {
-                            int category = getIntent().getIntExtra("category", 0);
-                            binding.boardPager.setCurrentItem(category, true);
-                            pagerAdapter.notifyItemRangeChanged(0, category);
                             binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                            int page = getIntent().getIntExtra("category", 0);
+                            //binding.boardPager.setOffscreenPageLimit(page);
+                            BoardPagerFragment fragment = BoardPagerFragment.newInstance(page, userId, null);
+                            pagerAdapter.notifyItemChanged(page, fragment);
+                            pagerCallback.onPageSelected(page);
+                            //binding.boardPager.setCurrentItem(page);
                         }
                     }
         });
+
+         */
 
 
 
@@ -236,6 +252,7 @@ public class BoardActivity extends BaseActivity implements
     public void onResume() {
         super.onResume();
     }
+
     @Override
     public void onPause() {
         //binding.boardPager.unregisterOnPageChangeCallback(pagerCallback);
@@ -265,13 +282,13 @@ public class BoardActivity extends BaseActivity implements
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.options_board, menu);
-        menuItem = menu.getItem(0);
+        //emblem = menu.getItem(0);
         return super.onCreateOptionsMenu(menu);
     }
 
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
-        menuItem = menu.getItem(0);
+        //emblem = menu.getItem(0);
         return super.onPrepareOptionsMenu(menu);
     }
 
@@ -295,36 +312,44 @@ public class BoardActivity extends BaseActivity implements
         public void onPageSelected(int position) {
             log.i("onPageSelected: %s", position);
             super.onPageSelected(position);
-            if(menuItem != null) menuItem.setVisible(false);
-            category = position;
             binding.fabBoardWrite.setVisibility(View.VISIBLE);
+            //if(emblem != null) emblem.setVisible(false);
+            boardPage = position;
 
             switch(position) {
                 case RECENT | POPULAR:
                     //menuItem.setVisible(false);
+                    //if(emblem != null) emblem.setVisible(false);
                     animAutoFilter(false);
                     final String general = getString(R.string.board_general_title);
-                    Objects.requireNonNull(getSupportActionBar()).setTitle(general);
+                    actionBar.setTitle(general);
+                    //Objects.requireNonNull(getSupportActionBar()).setTitle(general);
+
                     break;
                 case AUTOCLUB:
                     animAutoFilter(true);
                     if(cbAutoFilter.size() > 0) {
                         clubTitle = createAutoClubTitle();
-                        Objects.requireNonNull(getSupportActionBar()).setTitle(clubTitle);
-                        menuItem.setVisible(true);
+                        actionBar.setTitle(clubTitle);
+                        //Objects.requireNonNull(getSupportActionBar()).setTitle(clubTitle);
+                        //emblem.setVisible(true);
                     } else {
                         final String autoclub = getString(R.string.board_tab_title_autoclub);
                         Objects.requireNonNull(getSupportActionBar()).setTitle(autoclub);
-                        menuItem.setVisible(false);
+                        //emblem.setVisible(false);
                     }
+
                     break;
 
                 case NOTIFICATION:
                     //menuItem.setVisible(false);
+                    //if(emblem != null) emblem.setVisible(false);
                     animAutoFilter(false);
                     binding.fabBoardWrite.setVisibility(View.INVISIBLE);
                     final String noti = getString(R.string.board_tab_title_notification);
-                    Objects.requireNonNull(getSupportActionBar()).setTitle(noti);
+                    actionBar.setTitle(noti);
+                    //Objects.requireNonNull(getSupportActionBar()).setTitle(noti);
+                    binding.fabBoardWrite.setVisibility(View.GONE);
                     break;
             }
         }
@@ -353,14 +378,14 @@ public class BoardActivity extends BaseActivity implements
         //tabHeight = binding.tabBoard.getMeasuredHeight();
 
         // With the user name set, call the dialogfragmt for writing a post.
-        if(category != AUTOCLUB) binding.boardPager.setCurrentItem(RECENT);
+        if(boardPage != AUTOCLUB) binding.boardPager.setCurrentItem(RECENT);
         writePostFragment = new BoardWriteFragment();
         log.i("userId in BoardActivity: %s", userId);
         Bundle args = new Bundle();
         args.putString("userId", userId); // userId defined in BaseActivity
         args.putString("userName", userName);
-        args.putInt("page", category);
-        if(category == AUTOCLUB) args.putString("autofilter", jsonAutoFilter);
+        args.putInt("page", boardPage);
+        if(boardPage == AUTOCLUB) args.putString("autofilter", jsonAutoFilter);
 
         writePostFragment.setArguments(args);
         getSupportFragmentManager().beginTransaction()
@@ -396,7 +421,8 @@ public class BoardActivity extends BaseActivity implements
 
         clubTitle = createAutoClubTitle();
         log.i("club title change: %s", clubTitle);
-        if(getSupportActionBar() != null) getSupportActionBar().setTitle(clubTitle);
+        //if(getSupportActionBar() != null) getSupportActionBar().setTitle(clubTitle);
+        actionBar.setTitle(clubTitle);
 
         // Referenced in BoardPagerFragment for purpose of requerying posts with new
         // conditions
@@ -453,7 +479,7 @@ public class BoardActivity extends BaseActivity implements
             public void onAnimationEnd(Animator animation) {
                 super.onAnimationEnd(animation);
                 binding.boardPager.setVisibility(View.VISIBLE);
-                if(category != 0) binding.boardPager.setCurrentItem(category, false);
+                if(boardPage != 0) binding.boardPager.setCurrentItem(boardPage, false);
             }
         });
     }
@@ -689,9 +715,9 @@ public class BoardActivity extends BaseActivity implements
                 binding.boardPager.setCurrentItem(AUTOCLUB, true);
 
                 clubTitle = createAutoClubTitle();
-                if(getSupportActionBar() != null) getSupportActionBar().setTitle(clubTitle);
+                //if(getSupportActionBar() != null) getSupportActionBar().setTitle(clubTitle);
                 addTabIconAndTitle(this, binding.tabBoard);
-                menuItem.getActionView().setVisibility(View.VISIBLE);
+                //emblem.getActionView().setVisibility(View.VISIBLE);
                 break;
 
             default: break;

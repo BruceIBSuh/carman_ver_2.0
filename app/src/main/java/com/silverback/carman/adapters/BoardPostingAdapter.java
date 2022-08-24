@@ -6,24 +6,36 @@ import static com.silverback.carman.BoardActivity.CONTENT_VIEW_TYPE;
 import android.content.Context;
 import android.net.Uri;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
+import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+
+
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
 import com.google.common.collect.Lists;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
+import com.silverback.carman.databinding.BoardItemviewAdBinding;
+
 import com.silverback.carman.databinding.BoardItemviewPostBinding;
+import com.silverback.carman.databinding.MainContentAdsBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -43,7 +55,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     // Objects
     private Context context;
-    private final FirebaseFirestore mDB;
+    private final FirebaseFirestore firestore;
     private final OnPostingAdapterCallback postingAdapterCallback;
     //private final AsyncListDiffer<DocumentSnapshot> mDiffer;
     private final AsyncListDiffer<MultiTypePostingItem> mDiffer;
@@ -60,7 +72,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         super();
         this.postingAdapterCallback = callback;
         //snapshotList = snapshots;
-        mDB = FirebaseFirestore.getInstance();
+        firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
         sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());
     }
@@ -106,8 +118,10 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     }
 
     private static class AdViewHolder extends RecyclerView.ViewHolder {
+        BoardItemviewAdBinding adBinding;
         public AdViewHolder(View view) {
             super(view);
+            adBinding = BoardItemviewAdBinding.bind(view);
         }
     }
 
@@ -115,24 +129,21 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     // the other is to display the plug-in content which will be used for
     @NonNull
     @Override
-    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int viewType) {
-        log.i("onCreateViewHolder");
-        this.context = viewGroup.getContext();
-
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        this.context = parent.getContext();
         switch(viewType) {
             case CONTENT_VIEW_TYPE:
-                View view = LayoutInflater.from(context).inflate(R.layout.board_itemview_post, viewGroup, false);
-                ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(view.getLayoutParams());
+                View postview = LayoutInflater.from(context).inflate(R.layout.board_itemview_post, parent, false);
+                ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(postview.getLayoutParams());
                 params.setMargins(0, 0, 0, Constants.DIVIDER_HEIGHT_BOARD);
-                view.setLayoutParams(params);
+                postview.setLayoutParams(params);
 
-                return new PostViewHolder(view);
+                return new PostViewHolder(postview);
 
             case AD_VIEW_TYPE:
             default:
-                CardView bannerView = (CardView)LayoutInflater.from(context)
-                        .inflate(R.layout.cardview_board_banner, viewGroup, false);
-                return new AdViewHolder(bannerView);
+                View adView = LayoutInflater.from(context).inflate(R.layout.board_itemview_ad, parent, false);
+                return new AdViewHolder(adView);
         }
 
     }
@@ -185,8 +196,32 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 break;
 
             case AD_VIEW_TYPE:
-                log.i("Ad view type");
-                // Subtract the advertise number out of the number of posting position
+                AdViewHolder adViewHolder = (AdViewHolder)holder;
+                AdRequest adRequest = new AdRequest.Builder().build();
+                adViewHolder.adBinding.adView.loadAd(adRequest);
+
+                /*
+                AdViewHolder adViewHolder = (AdViewHolder)holder;
+                AdView adView = new AdView(context);
+                adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
+                adViewHolder.adBinding.getRoot().addView(adView);
+
+                WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
+                Display display = wm.getDefaultDisplay();
+                DisplayMetrics outMetrics = new DisplayMetrics();
+                display.getMetrics(outMetrics);
+                float pxWidth = outMetrics.widthPixels;
+                float density = outMetrics.density;
+
+                int adWidth = (int) (pxWidth / density);
+                AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context,adWidth);
+
+
+                AdRequest adRequest = new AdRequest.Builder().build();
+                adView.setAdSize(adSize);
+                adView.loadAd(adRequest);
+
+                 */
                 break;
         }
     }
@@ -249,7 +284,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     }
 
     private void setPostUserProfile(String userId, TextView textView, ImageView imageView) {
-        mDB.collection("users").document(userId).get().addOnSuccessListener(user -> {
+        firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
             List<?> names = (List<?>)user.get("user_names");
             assert names != null;
             textView.setText((String)names.get(names.size() - 1));

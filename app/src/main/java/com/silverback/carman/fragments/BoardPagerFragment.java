@@ -70,7 +70,7 @@ public class BoardPagerFragment extends Fragment implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
 
-    private FirebaseFirestore mDB;
+    private FirebaseFirestore firestore;
     private ListenerRegistration regListener;
     private CollectionReference colRef;
     private QueryPostPaginationUtil queryPagingUtil;
@@ -125,7 +125,7 @@ public class BoardPagerFragment extends Fragment implements
         imgutil = new ApplyImageResourceUtil(getContext());
 
         // Instantiate objects.
-        mDB = FirebaseFirestore.getInstance();
+        firestore = FirebaseFirestore.getInstance();
         //postingList = new ArrayList<>();
         multiTypeItemList = new ArrayList<>();
         //postingAdapter = new BoardPostingAdapter(postingList, this);
@@ -133,8 +133,8 @@ public class BoardPagerFragment extends Fragment implements
         //postingAdapter.setHasStableIds(true);
         postingNumber = 0;
 
-        queryPagingUtil = new QueryPostPaginationUtil(mDB, this);
-        colRef = mDB.collection("user_post");
+        queryPagingUtil = new QueryPostPaginationUtil(firestore, this);
+        colRef = firestore.collection("user_post");
         if(currentPage == AUTOCLUB) queryPagingUtil.setAutoClubOrder(isViewOrder);
         //regListener = queryPagingUtil.setPostQuery(colRef, currentPage);
         queryPagingUtil.setPostQuery(colRef, currentPage);
@@ -227,6 +227,7 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
         this.menu = menu;
+        menu.getItem(0).setVisible(false);
         super.onCreateOptionsMenu(menu, inflater);
     }
 
@@ -246,7 +247,7 @@ public class BoardPagerFragment extends Fragment implements
                 setAutoMakerEmblem(pbEmblem, imgEmblem);
                 actionView.setOnClickListener(view -> onOptionsItemSelected(menu.getItem(0)));
             }
-        }
+        } else menu.getItem(0).setVisible(false);
     }
 
     @Override
@@ -328,6 +329,7 @@ public class BoardPagerFragment extends Fragment implements
                     postingNumber++;
                     multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNumber));
                 }
+
             } else {
                 postingNumber++;
                 multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNumber));
@@ -464,7 +466,7 @@ public class BoardPagerFragment extends Fragment implements
 
             //CollectionReference subCollection = docref.collection("viewers");
             DocumentReference viewerRef = docref.collection("viewers").document(viewerId);
-            mDB.runTransaction(transaction -> {
+            firestore.runTransaction(transaction -> {
                 DocumentSnapshot viewershot = transaction.get(viewerRef);
                 if(!viewershot.exists()) {
                     docref.update("cnt_view", FieldValue.increment(1));
@@ -489,7 +491,7 @@ public class BoardPagerFragment extends Fragment implements
     private void setAutoMakerEmblem(ProgressBar pb, ImageView imgview) {
         // Make the progressbar visible until getting the emblem from Firetore
         pb.setVisibility(View.VISIBLE);
-        mDB.collection("autodata").document(automaker).get().addOnSuccessListener(doc -> {
+        firestore.collection("autodata").document(automaker).get().addOnSuccessListener(doc -> {
             String emblem = doc.getString("auto_emblem");
             if(TextUtils.isEmpty(emblem)) return;
             else {

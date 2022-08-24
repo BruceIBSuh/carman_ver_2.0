@@ -91,7 +91,7 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
             case NOTIFICATION:
                 notiBinding = MainContentNotificationBinding.inflate(inflater, parent, false);
                 notiBinding.imgbtnNotification.setOnClickListener(view ->
-                    mListener.onClickPostingIcon(contentType.ordinal())
+                    mListener.onClickPostingIcon(3)
                 );
                 return new ViewHolder(notiBinding.getRoot());
 
@@ -102,7 +102,7 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
             case CARLIFE:
                 carlifeBinding = MainContentCarlifeBinding.inflate(inflater, parent, false);
                 carlifeBinding.imgbtnCarlife.setOnClickListener(view ->
-                    mListener.onClickPostingIcon(contentType.ordinal())
+                    mListener.onClickPostingIcon(0)
                 );
                 return new ViewHolder(carlifeBinding.getRoot());
 
@@ -160,15 +160,36 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
 
             case BANNER_AD_2:
                 log.i("banner 2");
+                AdView adView = new AdView(context);
+                adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
+                adsBinding.getRoot().addView(adView);
+
+                WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
+                Display display = wm.getDefaultDisplay();
+                DisplayMetrics outMetrics = new DisplayMetrics();
+                display.getMetrics(outMetrics);
+                float pxWidth = outMetrics.widthPixels;
+                float density = outMetrics.density;
+
+                int adWidth = (int) (pxWidth / density);
+                AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context,adWidth);
+
+                AdRequest adRequest = new AdRequest.Builder().build();
+                adView.setAdSize(adSize);
+                adView.loadAd(adRequest);
+
                 //DisplayMetrics metrics = context.getResources().getDisplayMetrics();
                 //int width = metrics.widthPixels;
+                /*
                 AdView bannerView = new AdView(context);
                 AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, 320);
                 bannerView.setAdSize(adSize);
                 bannerView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
-                AdRequest addRequest = new AdRequest.Builder().build();
-                bannerView.loadAd(addRequest);
+                AdRequest adRequest = new AdRequest.Builder().build();
+                bannerView.loadAd(adRequest);
                 adsBinding.getRoot().addView(bannerView);
+
+                 */
                 break;
         }
     }
