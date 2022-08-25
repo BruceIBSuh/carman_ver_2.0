@@ -104,7 +104,6 @@
             android:background="@android:color/transparent"
             android:contentDescription="@null"
             android:src="@drawable/btn_favorite"
-            android:onClick="checkBackgroundLocationPermission"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_name"
             app:layout_constraintStart_toEndOf="@id/tv_label_name"
             app:layout_constraintTop_toTopOf="@id/tv_label_name" />

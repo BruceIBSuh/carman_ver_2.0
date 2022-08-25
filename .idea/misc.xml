@@ -33,6 +33,7 @@
         <entry key="app/src/main/res/layout/board_fragment_pager.xml" value="0.23385416666666667" />
         <entry key="app/src/main/res/layout/board_fragment_read.xml" value="0.24427083333333333" />
         <entry key="app/src/main/res/layout/board_fragment_write.xml" value="0.4256410256410256" />
+        <entry key="app/src/main/res/layout/board_itemview_ad.xml" value="0.23385416666666667" />
         <entry key="app/src/main/res/layout/board_itemview_post.xml" value="0.33" />
         <entry key="app/src/main/res/layout/board_read_comment.xml" value="0.23802083333333332" />
         <entry key="app/src/main/res/layout/board_read_header.xml" value="0.23854166666666668" />

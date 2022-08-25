@@ -12,6 +12,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -197,7 +198,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
 
         // Attach the event listeners
-        //binding.btnGasFavorite.setOnClickListener(imgbtn -> addGasFavorite());
+        binding.btnGasFavorite.setOnClickListener(imgbtn -> addGasFavorite());
         binding.etGasUnitPrice.addTextChangedListener(new NumberTextWatcher(binding.etGasUnitPrice));
         binding.btnResetRatingbar.setOnClickListener(view -> binding.rbGasStation.setRating(0f));
         binding.imgbtnGasSearch.setOnClickListener(view -> {
@@ -236,7 +237,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             if(isGeofenceIntent) return;
             if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
                 log.i("new location");
-                String[] defaultParams = ((BaseActivity) requireActivity()).getNearStationParams();
+                String[] defaultParams = ((BaseActivity)requireActivity()).getNearStationParams();
                 defaultParams[1] = Constants.MIN_RADIUS;
                 mPrevLocation = location;
 
@@ -356,11 +357,11 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // Disable the button when the parent activity gets started by the geofence notification.
         if(isGeofenceIntent) return;
         if(TextUtils.isEmpty(stnName)) {
-            // Communicate with fragments: Option 1: a shared ViewModel opt2: Fragment  Result API.
             FavoriteListFragment.newInstance(getString(R.string.exp_title_gas), Constants.GAS)
                     .show(requireActivity().getSupportFragmentManager(), null);
         } else if(isFavoriteGas) {
-            Snackbar.make(binding.getRoot(), getString(R.string.gas_snackbar_alert_remove_favorite), Snackbar.LENGTH_SHORT)
+            String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
                     .setAction(R.string.popup_msg_confirm, view -> {
                         geofenceHelper.removeFavoriteGeofence(stnName, stnId, Constants.GAS);
                     }).show();

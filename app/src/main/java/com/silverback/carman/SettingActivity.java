@@ -143,7 +143,8 @@ public class SettingActivity extends BaseActivity implements
         // ViewModels
         FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
         imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
-        
+
+        log.i("user id in Setting: %s", userId);
         if(TextUtils.isEmpty(userId)) userId = getUserIdFromStorage(this);
         JSONArray jsonDistArray = getDefaultDistrict();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
@@ -272,6 +273,7 @@ public class SettingActivity extends BaseActivity implements
         // which means this method will be handled in the SettingSvcItemFragment.
         } else return item.getItemId() != R.id.menu_add_service_item;
     }
+
     /*
      * Invoked when a preference which has an associated custom (dialog)fragment is tapped. If you do not
      * implement onPreferenceStartFragment(), a fallback implementation is used instead. While this works
@@ -313,6 +315,7 @@ public class SettingActivity extends BaseActivity implements
         switch(key) {
             case PREF_USERNAME:
                 String userName = mSettings.getString(key, null);
+                log.i("set user name: %s", userName);
                 if(!TextUtils.isEmpty(userName)) resultIntent.putExtra("userName", userName);
                 break;
 

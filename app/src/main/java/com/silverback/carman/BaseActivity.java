@@ -103,7 +103,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         isNetworkConnected = notifyNetworkConnected(this);
-        userId = getUserIdFromStorage(this);
+        //userId = getUserIdFromStorage(this);
     }
 
     public void checkRuntimePermission(View rootView, String perm, String rationale,
@@ -284,21 +284,21 @@ public abstract class BaseActivity extends AppCompatActivity {
     // Keep it in mind that the API 7 and above supports file-based encryption(FBE) and Android 10
     // and higher, FBE is required so that the code should be refactored at some time.
     public String getUserIdFromStorage(Context context) {
+        String userId;
         StringBuilder sb = new StringBuilder();
         try (FileInputStream fis = context.openFileInput("userId");
              InputStreamReader isr = new InputStreamReader(fis, StandardCharsets.UTF_8);
              BufferedReader br = new BufferedReader(isr)) {
 
             String line = br.readLine();
-            while(line != null) {
+            while (line != null) {
                 sb.append(line);
                 line = br.readLine();
             }
-        } catch(IOException e) {
-            e.printStackTrace();
-        }
-        log.i("userId: %s", sb);
-        return sb.toString();
+        } catch (IOException e) { e.printStackTrace();
+        } finally { userId = sb.toString();}
+
+        return userId;
     }
 
 

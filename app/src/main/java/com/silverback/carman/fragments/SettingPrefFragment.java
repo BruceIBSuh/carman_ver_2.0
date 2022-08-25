@@ -88,7 +88,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     //private static final String DIALOG_USERIMG_TAG = "carman_pref_userpic";
 
     // Objects
-    private FirebaseFirestore mDB;
+    private FirebaseFirestore firestore;
     private FirebaseStorage storage;
     private DocumentReference userRef;
     private SharedPreferences mSettings;
@@ -139,10 +139,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
         try {jsonDistrict = new JSONArray(jsonString);}
         catch(JSONException e) {e.printStackTrace();}
         userId = requireArguments().getString("userId");
-        // Instantiate objects
-        mDB = FirebaseFirestore.getInstance();
+
+        firestore = FirebaseFirestore.getInstance();
         storage = FirebaseStorage.getInstance();
-        userRef = mDB.collection("users").document(userId);
+        userRef = firestore.collection("users").document(userId);
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
         // Set the user name.
@@ -471,7 +471,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     }
 
     private void updateUserProfileToPost(Uri uri) {
-        mDB.collection("user_post").whereEqualTo("user_id", userId).get().addOnCompleteListener(postTask -> {
+        firestore.collection("user_post").whereEqualTo("user_id", userId).get().addOnCompleteListener(postTask -> {
             if(postTask.isSuccessful() && postTask.getResult() != null) {
                 for(QueryDocumentSnapshot document : postTask.getResult()) {
                     DocumentReference docRef = document.getReference();

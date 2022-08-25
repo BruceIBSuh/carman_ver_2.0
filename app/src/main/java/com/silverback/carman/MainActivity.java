@@ -159,15 +159,17 @@ public class MainActivity extends BaseActivity implements
         setContentView(binding.getRoot());
 
         // TEMP CODE TO DELETE EV STATIONS
-        //deleteEvStation();
+        deleteEvStation();
 
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
         setSupportActionBar(binding.toolbar);
         assert getSupportActionBar() != null;
+        
         getSupportActionBar().setDisplayShowTitleEnabled(true);
         getSupportActionBar().setHomeButtonEnabled(false);
         String title = mSettings.getString(Constants.USER_NAME, "Carman");
+        log.i("title: %s", title);
         getSupportActionBar().setTitle(title);
 
         // Set initial values to fields

@@ -3,6 +3,7 @@ package com.silverback.carman;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 
 import androidx.lifecycle.ViewModelProvider;
@@ -91,14 +92,21 @@ public class IntroActivity extends BaseActivity  {
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 FirebaseUser user = mAuth.getCurrentUser();
-                if(user == null) return;
-                //if(mAuth.getUid() == null || TextUtils.isEmpty(mAuth.getUid())) return
-
-                // Refactor: field names should be renamed.
+                //if(user == null) return;
+                if(mAuth.getUid() == null || TextUtils.isEmpty(mAuth.getUid())) return;
+                final String userId = mAuth.getUid();
                 Map<String, Object> userData = new HashMap<>();
-                userData.put("userId", user.getUid());
                 userData.put("install", FieldValue.serverTimestamp());
 
+                firestore.collection("users").document(userId).set(userData).addOnSuccessListener(aVoid -> {
+                    // On devices that run Android7.0(API Level 26) or higher, unless you pass the
+                    // Context.MODE_PRIVATE into openFileOutput(), a SecurityException occurs.
+                    try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
+                        fos.write(userId.getBytes());
+                    } catch (IOException | SecurityException e) { e.printStackTrace();}
+                });
+
+                /*
                 firestore.collection("users").add(userData).addOnSuccessListener(docref -> {
                     String userId = docref.getId();
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
@@ -107,7 +115,7 @@ public class IntroActivity extends BaseActivity  {
                         fos.write(userId.getBytes());
                     } catch (IOException | SecurityException e) { e.printStackTrace();}
                 }).addOnFailureListener(e-> log.e("uploading userid failed"));
-
+                */
 
                 // Put the default district(sido, sigun, code) into the setting.
                 JSONArray jsonDistrictArray = new JSONArray(Arrays.asList(

@@ -498,6 +498,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     }
 
     //Invoked when the favorite image button clicks, which is defined in android:onClick in the xml
+    /*
     public void checkBackgroundLocationPermission(View view) {
         Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -520,5 +521,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             }
         }
     }
+
+     */
 
 }
