@@ -61,6 +61,7 @@ public class IntroActivity extends BaseActivity  {
         // On clicking the start button, fork the process into the first-time launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
+            log.i("User Id from BaseActivity: %s", userId);
             binding.pbIntro.setVisibility(View.VISIBLE);
             if(mAuth.getCurrentUser() == null) firstInitProcess();
             else regularInitProcess();
@@ -92,8 +93,8 @@ public class IntroActivity extends BaseActivity  {
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 FirebaseUser user = mAuth.getCurrentUser();
-                //if(user == null) return;
-                if(mAuth.getUid() == null || TextUtils.isEmpty(mAuth.getUid())) return;
+                if(user == null || mAuth.getUid() == null) return;
+                //if(mAuth.getUid() == null || TextUtils.isEmpty(mAuth.getUid())) return;
                 final String userId = mAuth.getUid();
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());

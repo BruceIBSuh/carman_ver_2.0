@@ -1,7 +1,7 @@
 package com.silverback.carman;
 
 /*
- * Copyright (c) 2020 SilverBack Trust
+ * Copyright (c) 2020 UPILSA
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,6 +25,7 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.View;
 
@@ -72,9 +73,6 @@ public abstract class BaseActivity extends AppCompatActivity {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(BaseActivity.class);
 
-    // Objects
-    //protected ThreadManager2 sThreadManager;
-    //protected CarmanDatabase sDB;
     protected String userId;
     protected SharedPreferences mSettings;
     protected static DecimalFormat df;
@@ -103,7 +101,9 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         isNetworkConnected = notifyNetworkConnected(this);
-        //userId = getUserIdFromStorage(this);
+
+        // Get the user id if it is saved in the internal file directory.
+        userId = getUserIdFromStorage(this);
     }
 
     public void checkRuntimePermission(View rootView, String perm, String rationale,
@@ -295,8 +295,12 @@ public abstract class BaseActivity extends AppCompatActivity {
                 sb.append(line);
                 line = br.readLine();
             }
-        } catch (IOException e) { e.printStackTrace();
-        } finally { userId = sb.toString();}
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            userId = sb.toString();
+        }
 
         return userId;
     }

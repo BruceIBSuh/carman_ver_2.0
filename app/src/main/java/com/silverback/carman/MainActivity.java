@@ -159,7 +159,7 @@ public class MainActivity extends BaseActivity implements
         setContentView(binding.getRoot());
 
         // TEMP CODE TO DELETE EV STATIONS
-        deleteEvStation();
+        //deleteEvStation();
 
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
@@ -965,7 +965,7 @@ public class MainActivity extends BaseActivity implements
         colref.limit(5000).get().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 for(QueryDocumentSnapshot snapshot : task.getResult()) {
-                    log.i("delete ev station up to 10000");
+                    log.i("delete ev station up to 5000");
                     snapshot.getReference().delete();
                 }
             }

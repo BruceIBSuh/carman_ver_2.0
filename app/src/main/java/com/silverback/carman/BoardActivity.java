@@ -170,7 +170,7 @@ public class BoardActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = BoardActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
+        log.i("user id; %s", userId);
         setSupportActionBar(binding.boardToolbar);
         assert getSupportActionBar() != null;
 
