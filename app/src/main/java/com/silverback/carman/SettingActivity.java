@@ -127,11 +127,13 @@ public class SettingActivity extends BaseActivity implements
 
         // get Intent data, if any.
         if(getIntent() != null) requestCode = getIntent().getIntExtra("caller", -1);
+        final String userId = getUserIdFromStorage(this);
 
         frameLayout = binding.frameSetting;
         setSupportActionBar(binding.settingToolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle(getString(R.string.setting_toolbar_title));
+
 
         // Instantiate objects
         resultIntent = new Intent();
@@ -145,7 +147,7 @@ public class SettingActivity extends BaseActivity implements
         imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
 
         log.i("user id in Setting: %s", userId);
-        if(TextUtils.isEmpty(userId)) userId = getUserIdFromStorage(this);
+        //if(TextUtils.isEmpty(userId)) userId = getUserIdFromStorage(this);
         JSONArray jsonDistArray = getDefaultDistrict();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
