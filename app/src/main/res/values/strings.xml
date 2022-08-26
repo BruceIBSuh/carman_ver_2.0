@@ -80,6 +80,7 @@
     <string name="main_chgr_state_inspect">점검중</string>
     <string name="main_chgr_state_shutdown">운영중지</string>
     <string name="main_chgr_no_data">실시간정보없음</string>
+    <string name="main_chgr_biz">운영관리:</string>
 
 
     <!-- MainActivity updated version-->

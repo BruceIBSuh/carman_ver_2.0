@@ -50,6 +50,9 @@ public interface FavProviderDao {
     void insertProvider(FavProviderEntity favorite);
 
     @Update
+    void updateFavoriteProvider(FavProviderEntity entity);
+
+    @Update
     void updatePlaceHolder(List<FavProviderEntity> list);
 
     @Update

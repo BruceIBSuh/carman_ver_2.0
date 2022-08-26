@@ -108,14 +108,17 @@
             app:layout_constraintStart_toEndOf="@id/tv_label_name"
             app:layout_constraintTop_toTopOf="@id/tv_label_name" />
 
-        <TextView
-            android:id="@+id/tv_station_name"
+        <EditText
+            android:id="@+id/et_station_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:padding="5dp"
             android:layout_marginEnd="8dp"
             android:background="@drawable/state_view_focus"
             android:textSize="@dimen/contentNormal"
+            android:inputType="text"
+            android:labelFor="@id/tv_label_name"
+            android:hint="@null"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_name"
             app:layout_constraintEnd_toStartOf="@id/et_gas_unit_price"
             app:layout_constraintStart_toStartOf="@id/tv_gas_datetime"
@@ -129,9 +132,9 @@
             android:layout_height="20dp"
             android:layout_marginEnd="3dp"
             android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="@id/tv_station_name"
+            app:layout_constraintBottom_toBottomOf="@id/et_station_name"
             app:layout_constraintEnd_toStartOf="@id/imgbtn_gas_search"
-            app:layout_constraintTop_toTopOf="@id/tv_station_name" />
+            app:layout_constraintTop_toTopOf="@id/et_station_name" />
 
         <ImageButton
             android:id="@+id/imgbtn_gas_search"
@@ -140,9 +143,9 @@
             android:background="@color/bgToolbar"
             android:scaleType="fitCenter"
             android:contentDescription="@null"
-            app:layout_constraintBottom_toBottomOf="@+id/tv_station_name"
-            app:layout_constraintEnd_toEndOf="@+id/tv_station_name"
-            app:layout_constraintTop_toTopOf="@+id/tv_station_name"
+            app:layout_constraintBottom_toBottomOf="@+id/et_station_name"
+            app:layout_constraintEnd_toEndOf="@+id/et_station_name"
+            app:layout_constraintTop_toTopOf="@+id/et_station_name"
             app:srcCompat="@android:drawable/ic_menu_search" />
 
         <EditText
@@ -155,9 +158,9 @@
             android:padding="5dp"
             android:textAlignment="viewEnd"
             android:textSize="@dimen/contentNormal"
-            app:layout_constraintBottom_toBottomOf="@id/tv_station_name"
+            app:layout_constraintBottom_toBottomOf="@id/et_station_name"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/tv_station_name"
+            app:layout_constraintTop_toTopOf="@id/et_station_name"
             tools:ignore="Autofill" />
 
         <TextView
@@ -182,7 +185,7 @@
             android:textSize="@dimen/contentNormal"
             android:onClick="showNumPad"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_mileage"
-            app:layout_constraintStart_toStartOf="@id/tv_station_name"
+            app:layout_constraintStart_toStartOf="@id/et_station_name"
             app:layout_constraintTop_toTopOf="@id/tv_label_mileage"
             tools:ignore="AutoFill" />
 

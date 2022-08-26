@@ -123,7 +123,6 @@ public class StationFavRunnable implements Runnable {
         public static RetrofitClient getIntance() {
             return RetrofitClient.LazyHolder.sInstance;
         }
-
         public RetrofitApi getRetrofitApi() {
             return retrofitApi;
         }
@@ -144,27 +143,27 @@ public class StationFavRunnable implements Runnable {
     public static class Info {
         @SerializedName("UNI_ID")
         @Expose
-        private String stationid;
+        public String stationId;
         @SerializedName("OS_NM")
-        private String stationName;
+        public String stationName;
         @SerializedName("POLL_DIV_CD")
         @Expose
-        private String companyCode;
+        public String companyCode;
         @SerializedName("VAN_ADR")
         @Expose
-        private String addrsOld;
+        public String addrsOld;
         @SerializedName("NEW_ADR")
         @Expose
-        private String addrsNew;
+        public String addrsNew;
         @SerializedName("CAR_WASH_YN")
         @Expose
-        private String carWashYN;
+        public String carWashYN;
         @SerializedName("CVS_YN")
         @Expose
-        private String cvsYN;
+        public String cvsYN;
         @SerializedName("MAINT_YN")
         @Expose
-        private String maintYN;
+        public String maintYN;
         @SerializedName("GIS_X_COOR")
         @Expose
         public double x;
@@ -173,10 +172,10 @@ public class StationFavRunnable implements Runnable {
         public double y;
         @SerializedName("OIL_PRICE")
         @Expose
-        private List<OilPrice> oilPriceList;
+        public List<OilPrice> oilPriceList;
         //@Expose
         //private Map<String, Integer> priceDiff;
-        public String getStationid() { return stationid; }
+        public String getStationid() { return stationId; }
         public String getStationName() { return stationName; }
         public String getCompanyCode() { return companyCode;}
         public String getAddrsOld() { return addrsOld; }
@@ -204,7 +203,7 @@ public class StationFavRunnable implements Runnable {
 
     private FavProviderEntity updateFavProvider(Info info) {
         FavProviderEntity entity = new FavProviderEntity();
-        entity.stationId = info.stationid;
+        entity.stationId = info.stationId;
         entity.stationName = info.stationName;
         entity.category = Constants.GAS;
 

@@ -61,9 +61,9 @@ public class IntroActivity extends BaseActivity  {
         // On clicking the start button, fork the process into the first-time launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
-            log.i("User Id from BaseActivity: %s", userId);
             binding.pbIntro.setVisibility(View.VISIBLE);
-            if(mAuth.getCurrentUser() == null) firstInitProcess();
+            //if(mAuth.getCurrentUser() == null) firstInitProcess();
+            if(TextUtils.isEmpty(userId)) firstInitProcess();
             else regularInitProcess();
         });
 
@@ -94,10 +94,13 @@ public class IntroActivity extends BaseActivity  {
             if(task.isSuccessful()) {
                 FirebaseUser user = mAuth.getCurrentUser();
                 if(user == null || mAuth.getUid() == null) return;
-                //if(mAuth.getUid() == null || TextUtils.isEmpty(mAuth.getUid())) return;
+
                 final String userId = mAuth.getUid();
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());
+                try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
+                    fos.write(userId.getBytes());
+                } catch (IOException | SecurityException e) { e.printStackTrace();}
 
                 firestore.collection("users").document(userId).set(userData).addOnSuccessListener(aVoid -> {
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
@@ -150,7 +153,6 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
-
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);

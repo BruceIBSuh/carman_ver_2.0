@@ -29,7 +29,6 @@ public class FavoriteListFragment extends DialogFragment {
     private FavoriteListAdapter mAdapter;
     private CarmanDatabase mDB;
     private FragmentSharedModel fragmentModel;
-    private List<FavProviderEntity> favoriteList;
 
     // Fields
     private String title;
@@ -72,9 +71,8 @@ public class FavoriteListFragment extends DialogFragment {
         binding = DialogFavoriteListBinding.inflate(getLayoutInflater());
         binding.tvFavoriteTitle.setText(title);
 
-        mDB.favoriteModel().queryFavProviders(category).observe(this, data -> {
-            favoriteList = data;
-            mAdapter = new FavoriteListAdapter(favoriteList);
+        mDB.favoriteModel().queryFavProviders(category).observe(this, favStationList -> {
+            mAdapter = new FavoriteListAdapter(favStationList);
             binding.lvFavorite.setAdapter(mAdapter);
             binding.lvFavorite.setOnItemClickListener((adapterView, v, pos, id) -> {
                 FavProviderEntity entity = (FavProviderEntity)mAdapter.getItem(pos);

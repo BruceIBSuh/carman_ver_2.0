@@ -5,6 +5,7 @@ import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -198,6 +199,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
 
         // Attach the event listeners
+
         binding.btnGasFavorite.setOnClickListener(imgbtn -> addGasFavorite());
         binding.etGasUnitPrice.addTextChangedListener(new NumberTextWatcher(binding.etGasUnitPrice));
         binding.btnResetRatingbar.setOnClickListener(view -> binding.rbGasStation.setRating(0f));
@@ -206,6 +208,13 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             binding.pbSearchStation.setVisibility(View.VISIBLE);
             binding.imgbtnGasSearch.setVisibility(View.GONE);
         });
+
+        /*
+        binding.etStationName.setOnFocusChangeListener((v, hasFocus) -> {
+            if(isFavoriteGas) resetStationInfo(hasFocus);
+        });
+
+         */
         // Manager the comment and the rating bar which should be allowed to make as far as the
         // nick name(vehicle name) has been created.
         binding.rbGasStation.setOnRatingBarChangeListener((rb, rating, user) -> {
@@ -236,7 +245,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
             if(isGeofenceIntent) return;
             if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
-                log.i("new location");
                 String[] defaultParams = ((BaseActivity)requireActivity()).getNearStationParams();
                 defaultParams[1] = Constants.MIN_RADIUS;
                 mPrevLocation = location;
@@ -244,9 +252,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                 // Fetch the station within the radius.
                 stnListTask = ThreadManager2.startGasStationTask(stnListModel, location, defaultParams);
                 stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), this::setCurrentStation);
-                stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), favInfo -> {
-                    this.favInfo = favInfo;
-                });
+                stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> this.favInfo = info);
 
             } else {
                 binding.pbSearchStation.setVisibility(View.GONE);
@@ -274,24 +280,33 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // station picked out of FavoriteListFragment using FragmentSharedModel. With the station id,
         // StationFavTask gets started to have the gas price.
         fragmentModel.getFavoriteGasEntity().observe(getViewLifecycleOwner(), entity -> {
-            binding.tvStationName.setText(entity.stationName);
-
+            binding.etStationName.setText(entity.stationName);
             binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
             stnId = entity.stationId;
             isFavoriteGas = true;
 
             favPriceTask = ThreadManager2.startFavTask(stnId, stnListModel);
+            // update the price with the favorite-registered station.
+            stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), data -> {
+                log.i("update price w/ favorite");
+                String fuelCode = mSettings.getString(Constants.FUEL, "B027");
+                assert fuelCode != null;
+
+                List<StationFavRunnable.OilPrice> priceList = data.getOilPriceList();
+                for(StationFavRunnable.OilPrice price : priceList) {
+                    if(fuelCode.matches(price.getOilCode())) {
+                        binding.etGasUnitPrice.setText(df.format(price.getPrice()));
+                        break;
+                    }
+                }
+
+                if(isFavoriteGas) updateFavroiteProvider(data);
+                binding.etGasUnitPrice.setCursorVisible(false);
+            });
         });
 
         // Fetch the price info of a favorite gas station selected from FavoriteListFragment.
-        /*
-        stnListModel.getFavoritePriceData().observe(getViewLifecycleOwner(), data -> {
-            String fuelCode = mSettings.getString(Constants.FUEL, "B027");
-            binding.etGasUnitPrice.setText(String.valueOf(data.get(fuelCode)));
-            binding.etGasUnitPrice.setCursorVisible(false);
-        });
 
-         */
     }
 
     @Override
@@ -314,34 +329,24 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         if(stnListTask != null) stnListTask = null;
     }
 
-    @Override
-    public void onAttach(@NonNull Context context) {
-        super.onAttach(context);
-    }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-    }
-
-
     private void setCurrentStation(StationGasRunnable.Item info) {
         if(info != null) {
             this.stnInfo = info;
             stnName = info.getStnName();
             stnId = info.getStnId();
-            binding.tvStationName.setText(stnName);
+            binding.etStationName.setText(stnName);
             binding.etGasUnitPrice.setText(String.valueOf(info.getGasPrice()));
             binding.etGasUnitPrice.setCursorVisible(false);
 
             // Query to check if a current station registered with the favorite list in the room,
             // by which the image button background is set.
-            mRoom.favoriteModel().findFavStation(stnName, stnId, Constants.GAS).observe(getViewLifecycleOwner(), stn -> {
-                if (TextUtils.isEmpty(stn)) {
+            mRoom.favoriteModel().findFavStation(stnName, stnId, Constants.GAS).observe(getViewLifecycleOwner(), fav -> {
+                if (TextUtils.isEmpty(fav)) {
                     isFavoriteGas = false;
                     binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
                 } else {
                     isFavoriteGas = true;
+                    binding.etStationName.setEnabled(false);
                     binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
                 }
 
@@ -363,6 +368,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
                     .setAction(R.string.popup_msg_confirm, view -> {
+                        isFavoriteGas = false;
+                        binding.etStationName.setEnabled(true);
                         geofenceHelper.removeFavoriteGeofence(stnName, stnId, Constants.GAS);
                     }).show();
 
@@ -417,7 +424,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
         baseEntity.dateTime = calendar.getTimeInMillis();
         baseEntity.category = Constants.GAS;
-        gasEntity.stnName = binding.tvStationName.getText().toString();
+        gasEntity.stnName = binding.etStationName.getText().toString();
         gasEntity.stnId = stnId;
 
         baseEntity.mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replaceAll(",", ""));
@@ -477,7 +484,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     // checked.
     private boolean doEmptyCheck() {
         // Check if the gas station name is empty
-        if(TextUtils.isEmpty(binding.tvStationName.getText())) {
+        if(TextUtils.isEmpty(binding.etStationName.getText())) {
             String msg = getResources().getString(R.string.toast_station_name);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             return false;
@@ -527,7 +534,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     private void getGeofenceIntentAction() {
         switch(category) {
             case Constants.GAS:
-                binding.tvStationName.setText(geoStnName);
+                binding.etStationName.setText(geoStnName);
                 stnId = geoStnId;
                 isFavoriteGas = true;
 
@@ -544,6 +551,38 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                 break;
 
             default: break;
+        }
+    }
+
+    private void updateFavroiteProvider(StationFavRunnable.Info info) {
+        log.i("update fav station in GasManager");
+        FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(info.stationName, info.stationId);
+        entity.prevPrices = entity.oilPrices;
+        Gson gson = new Gson();
+        Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
+        entity.oilPrices = gson.toJson(info.oilPriceList, type);
+
+        mRoom.favoriteModel().updateFavoriteProvider(entity);
+    }
+
+    private void resetStationInfo(boolean hasFocus) {
+        if(!isFavoriteGas) return;
+
+        String name = binding.etStationName.getText().toString();
+        String price = binding.etGasUnitPrice.getText().toString();
+        int drawable = (hasFocus)?R.drawable.btn_favorite : R.drawable.btn_favorite_selected;
+        binding.btnGasFavorite.setBackgroundResource(drawable);
+
+        if(hasFocus) {
+            binding.etStationName.getText().clear();
+            binding.etGasUnitPrice.getText().clear();
+
+            isFavoriteGas = false;
+        } else {
+            binding.etStationName.setText(name);
+            binding.etGasUnitPrice.setText(price);
+            binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+            isFavoriteGas = true;
         }
     }
 }

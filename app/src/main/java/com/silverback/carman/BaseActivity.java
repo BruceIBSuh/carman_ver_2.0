@@ -298,6 +298,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         } catch (IOException e) {
             e.printStackTrace();
+            log.e("failed to read the user id in the storage: %s", e.getLocalizedMessage());
         } finally {
             userId = sb.toString();
         }
