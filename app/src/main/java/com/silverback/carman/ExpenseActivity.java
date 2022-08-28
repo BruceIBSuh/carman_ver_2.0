@@ -24,7 +24,9 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.appcompat.widget.Toolbar;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
@@ -32,6 +34,7 @@ import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.google.android.gms.ads.AdRequest;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
@@ -91,7 +94,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     private final int SVC = 1;
     private final int STAT = 2;
 
-    // Objects
     private ActivityExpenseBinding binding;
     private LocationViewModel locationModel;
     private ExpensePagerAdapter pagerAdapter;
@@ -104,6 +106,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     private StationGasTask stationGasTask;
     private Location mPrevLocation;
 
+    private ActionBar actionBar;
     private ViewPager2 recentExpensePager;
     private MenuItem menuSave;
 
@@ -112,7 +115,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     //private int category;
     private String pageTitle;
     private boolean isGeofencing;
-    private int prevHeight;
+    private int prevHeight = 0;
     //private int totalExpense;
     private boolean isCollapsed;
 
@@ -122,6 +125,22 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         binding = ActivityExpenseBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        setSupportActionBar(binding.toolbarExpense);
+        actionBar = getSupportActionBar();
+        assert actionBar != null;
+        actionBar.setDisplayHomeAsUpEnabled(true);
+        pageTitle = getString(R.string.exp_title_gas);
+
+        createTabLayout();
+        createExpenseViewPager();
+
+        expenseGraphFragment = new ExpenseGraphFragment();
+        numPad = new NumberPadFragment();
+        memoPad = new MemoPadFragment();
+
+        locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
+        FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
+
         // Check if the activity gets started by tabbing the geofence notification.
         final String action = getIntent().getAction();
         if(TextUtils.isEmpty(action) && Objects.equals(action, Constants.NOTI_GEOFENCE)){
@@ -129,19 +148,12 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             //category = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
         }
 
-        expenseGraphFragment = new ExpenseGraphFragment();
-        numPad = new NumberPadFragment();
-        memoPad = new MemoPadFragment();
-
-        // Create initial layouts of the appbar, tablayout, and viewpager on the top.
-        createAppbarLayout();
-        createTabLayout();
-        createExpenseViewPager();
-        binding.appbar.addOnOffsetChangedListener(this);
-
-        // ViewModels
-        locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
-        FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
+        // Init the task to get the current location.
+        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
+        final String rationale = "permission required to use Fine Location";
+        checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
+            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+        });
 
         // Upon saving and uploading the expense data, back to MainActivity w/ the activity result
         fragmentModel.getTotalExpenseByCategory().observe(this, totalExpense -> {
@@ -151,19 +163,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             finish();
         });
 
-        // Init the task to get the current location.
-        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
-        final String rationale = "permission required to use Fine Location";
-        checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
-            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-        });
-
-        // Worker Thread for getting service items and the current gas station.
-        //String jsonSvcItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
-        //tabPagerTask = sThreadManager.startExpenseTabPagerTask(pagerModel, jsonSvcItems);
-        // Initialize field values
-        prevHeight = 0;
-
+        binding.appbar.addOnOffsetChangedListener(this);
     }
 
     @Override
@@ -174,7 +174,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     @Override
     public void onPause() {
         super.onPause();
-
     }
 
     @Override
@@ -186,23 +185,23 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         binding.pagerTabFragment.unregisterOnPageChangeCallback(addPageChangeCallback());
         if(locationTask != null) locationTask = null;
         if(stationGasTask != null) stationGasTask = null;
-
     }
 
 
-    // Clear focus out of any EditText, no matter it is in child fragments. MotionEvent.ACTION_
+    // Clear focus out of any EditText, no matter it is in any child fragments. MotionEvent.ACTION_
     // BUTTON_PRESS should be excluded for scrolling.
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
-        if(event.getAction() == MotionEvent.ACTION_DOWN ){//&& event.getAction() != MotionEvent.ACTION_BUTTON_PRESS) {
-            View v= getCurrentFocus();
-            if(v instanceof EditText) {
+        //event.getAction() != MotionEvent.ACTION_BUTTON_PRESS)
+        if(event.getAction() == MotionEvent.ACTION_DOWN ){
+            View view = getCurrentFocus();
+            if(view instanceof EditText) {
                 Rect outRect = new Rect();
-                v.getGlobalVisibleRect(outRect);
+                view.getGlobalVisibleRect(outRect);
                 if(!outRect.contains((int)event.getRawX(), (int)event.getRawY())){
-                    v.clearFocus();
+                    view.clearFocus();
                     InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
-                    imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
+                    imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
                 }
             }
         }
@@ -249,10 +248,10 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     public void onOffsetChanged(AppBarLayout appBarLayout, int scroll) {
         binding.appbar.post(() -> {
             if(Math.abs(scroll) == 0) {
-                Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.exp_toolbar_title));
+                actionBar.setTitle(getString(R.string.exp_toolbar_title));
                 isCollapsed = false;
             } else if(Math.abs(scroll) == binding.appbar.getTotalScrollRange()) {
-                Objects.requireNonNull(getSupportActionBar()).setTitle(pageTitle);
+                actionBar.setTitle(pageTitle);
                 isCollapsed = true;
             }
         });
@@ -278,7 +277,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 this.state = state;
             }
              */
-
             @Override
             public void onPageSelected(int position) {
                 super.onPageSelected(position);
@@ -324,18 +322,11 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                         break;
                 }
                 //if(isCollapsed) animExpandTabLayout();
-                if(isCollapsed) binding.appbar.setExpanded(true);
+                if(isCollapsed) binding.appbar.setExpanded(true, true);
             }
         };
     }
 
-    // Create the appbarlayout
-    private void createAppbarLayout() {
-        setSupportActionBar(binding.toolbarExpense);
-        Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
-        pageTitle = getString(R.string.exp_title_gas); //default title when the appbar scrolls up.
-
-    }
 
     private void createTabLayout() {
         pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
@@ -348,6 +339,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 AppCompatResources.getDrawable(this, R.drawable.ic_service),
                 AppCompatResources.getDrawable(this, R.drawable.ic_stats)
         };
+
         // A mediator to link TabLayout w/ ViewPager2. TabLayoutMediator listens to ViewPager2
         // OnPageChangeCallback, TabLayout OnTabSelectedListener and RecyclerView AdapterDataObserver.
         new TabLayoutMediator(binding.tabExpense, binding.pagerTabFragment, true, true, (tab, pos) -> {
@@ -368,6 +360,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 (tab, pos) -> {}).attach();
     }
 
+    /*
     private void animExpandTabLayout() {
         CoordinatorLayout.LayoutParams params = (CoordinatorLayout.LayoutParams)binding.appbar.getLayoutParams();
         final AppBarLayout.Behavior behavior = (AppBarLayout.Behavior) params.getBehavior();
@@ -383,6 +376,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             valueAnimator.start();
         }
     }
+
+     */
     // Animate TabLayout and the tap-syned viewpager sequentially. As the animation completes,
     // the top viewpager is set up with ExpRecntPagerAdapter and add the viewpager to the frame and
     // start LocationTask.
@@ -487,9 +482,9 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     // should be uploaded to Firestore at the same time only if the user is logged in. The method
     // to save data is defined in each fragment.
     private void saveExpenseData() {
-        //WeakReference<Fragment> weakFragment = pagerAdapter.weakFragmentReference(currentPage);
+        log.i("user id in ExpenseActivity: %s", userId);
         Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
-        String userId = getUserIdFromStorage(this);
+        //String userId = getUserIdFromStorage(this);
         if(fragment instanceof ExpenseGasFragment) {
             ((ExpenseGasFragment)fragment).saveGasData(userId);
         } else if(fragment instanceof ExpenseServiceFragment) {
@@ -521,7 +516,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             }
         }
     }
-
      */
 
 }

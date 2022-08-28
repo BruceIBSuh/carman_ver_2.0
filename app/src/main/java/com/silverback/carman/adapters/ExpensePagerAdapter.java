@@ -15,14 +15,12 @@ import java.lang.ref.WeakReference;
 
 // Adapter for ViewPager2 placed below the top frame, which displays ExpenseGasFragment,
 // ExpenseServiceFragment, and ExpenseGraphFragment in order.
-
 public class ExpensePagerAdapter extends FragmentStateAdapter {
     //private static final LoggingHelper log = LoggingHelperFactory.create(ExpensePagerAdapter.class);
 
     public ExpensePagerAdapter(FragmentManager fm, Lifecycle lifecycle) {
         super(fm, lifecycle);
     }
-    //private WeakReference<Fragment> weakFragmentReference;
 
     private final Fragment[] fragments = new Fragment[]{
             new ExpenseGasFragment(),
