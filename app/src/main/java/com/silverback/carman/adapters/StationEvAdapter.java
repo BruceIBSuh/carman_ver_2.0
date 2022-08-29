@@ -97,15 +97,15 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         this.context = parent.getContext();
-
+        LayoutInflater inflater = LayoutInflater.from(context);
         switch(viewType) {
             case VIEW_COLLAPSED:
-                View view = LayoutInflater.from(context).inflate(R.layout.main_recycler_ev_collapsed, parent, false);
+                View view = inflater.inflate(R.layout.main_recycler_ev_collapsed, parent, false);
                 return new CollapsedViewHolder(view);
 
             case VIEW_EXPANDED:
             default:
-                View view2 = LayoutInflater.from(context).inflate(R.layout.main_recycler_ev_expanded, parent, false);
+                View view2 = inflater.inflate(R.layout.main_recycler_ev_expanded, parent, false);
                 return new ExpandedViewHolder(view2);
         }
     }
@@ -119,10 +119,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         switch(viewType) {
             case VIEW_COLLAPSED:
                 CollapsedViewHolder holder = (CollapsedViewHolder)viewHolder;
-                // Set the indicator to show a charger state.
                 holder.getChgrStateView().setImageDrawable(getCollapsedDrawable(info));
-                log.i("collapsed ev station ID: %s", info.chgerId);
-
 
                 // Set the number of chargers available to charge
                 if(info.getCntOpen() > 0) {
@@ -157,9 +154,10 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                         stnName, holder.getBindingAdapterPosition(), info.getCntCharger()
                 ));
 
-                holder.itemView.setOnClickListener(view -> {
-                    if(callback != null) callback.onEvItemClicked(position);
+                viewHolder.itemView.setOnClickListener(view -> {
+                    if(callback != null) callback.onEvItemClicked(viewHolder.getBindingAdapterPosition());
                 });
+
 
                 break;
 
@@ -179,6 +177,8 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                     String output = String.format("%s%2s%2s", label, info.output, "kw");
                     expandedHolder.getChgrOutput().setText(output);
                 } else expandedHolder.getChgrOutput().setVisibility(View.GONE);
+
+
 
                 break;
         }

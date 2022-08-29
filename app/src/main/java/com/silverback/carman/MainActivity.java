@@ -365,16 +365,16 @@ public class MainActivity extends BaseActivity implements
     public void onGasItemClicked(int pos) {
         Intent gasIntent = new Intent(this, StationMapActivity.class);
         gasIntent.putExtra("station", 0);
-        gasIntent.putExtra("gasStationInfo", (Parcelable)gasStationList.get(pos));
+        gasIntent.putExtra("gasInfo", (Parcelable)gasStationList.get(pos));
         startActivity(gasIntent);
     }
 
     @Override
     public void onEvItemClicked(int position) {
-        log.i("ev position: %s, %s", position, evFullList.get(position).bnm);
         Intent evIntent = new Intent(this, StationMapActivity.class);
-        evIntent.putExtra("station", 2);
-        evIntent.putExtra("evStationInfo", (Parcelable)evFullList.get(position));
+        evIntent.putExtra("evInfo", (Parcelable)evSimpleList.get(position).getItem());
+        //evIntent.putExtra("lat", evSimpleList.get(position).getItem().lat);
+        //evIntent.putExtra("lng", evSimpleList.get(position).getItem().lng);
         startActivity(evIntent);
     }
 

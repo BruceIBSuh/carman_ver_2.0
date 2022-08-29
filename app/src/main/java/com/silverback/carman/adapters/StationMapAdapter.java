@@ -36,7 +36,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
 
     //private final DocumentReference docRef;
     private final List<DocumentSnapshot> snapshotList;
-    private StationGasRunnable.Item gasStationInfo;
+    private final StationGasRunnable.Item gasStationInfo;
 
     /*
     public StationMapAdapter(String stnId, List<DocumentSnapshot> snapshotList) {

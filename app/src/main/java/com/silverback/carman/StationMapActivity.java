@@ -24,6 +24,8 @@ import com.naver.maps.map.OnMapReadyCallback;
 import com.naver.maps.map.overlay.Marker;
 import com.naver.maps.map.util.FusedLocationSource;
 import com.silverback.carman.adapters.StationMapAdapter;
+import com.silverback.carman.coords.GeoPoint;
+import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -42,8 +44,8 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
     // Objects
     private ActivityStationMapBinding binding;
-    private StationGasRunnable.Item gasStationInfo;
-    private StationEvRunnable.Item evStationInfo;
+    //private StationGasRunnable.Item gasStationInfo;
+    //private StationEvRunnable.Item evStationInfo;
     private FirebaseFirestore firestore;
     private Query queryComment;
     private DocumentSnapshot document;
@@ -79,22 +81,42 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
         // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
         // When using MapView instead, the activity lifecycle should be considered.
-        createNaverMap();
 
         if(getIntent() != null) {
             int category = getIntent().getIntExtra("station", 0);
             switch(category) {
                 case 0: // GAS
                     actionBar.setTitle(getString(R.string.map_title_gas));
-                    gasStationInfo = getIntent().getParcelableExtra("gasStationInfo");
-                    showGasStationInfo();
+                    StationGasRunnable.Item gasItem = getIntent().getParcelableExtra("gasInfo");
+                    if(gasItem != null) {
+                        showGasStationInfo(gasItem);
+                        createNaverMap();
+                    }
+
                     break;
                 case 2: // EV
                     actionBar.setTitle(getString(R.string.map_title_ev));
-                    evStationInfo = getIntent().getParcelableExtra("evStationInfo");
-                    showEvStationInfo();
+                    StationEvRunnable.Item evItem = getIntent().getParcelableExtra("evInfo");
+                    if(evItem != null) {
+                        showEvStationInfo(evItem);
+                        /*
+                        double x = getIntent().getDoubleExtra("lng", -1);
+                        double y = getIntent().getDoubleExtra("lat", -1);
+                        GeoPoint in_pt = new GeoPoint(x, y);
+                        GeoPoint tm_pt = GeoTrans.convert(GeoTrans.GEO, GeoTrans.TM, in_pt);
+                        GeoPoint katec_pt = GeoTrans.convert(GeoTrans.TM, GeoTrans.KATEC, tm_pt);
+                        this.lng = (double) katec_pt.getX();
+                        this.lat = (double) katec_pt.getY();
+                        */
+                        log.i("geopoint: %s, %s", evItem.lng, evItem.lat);
+
+                        createNaverMap();
+                    }
+
                     break;
             }
+
+
         }
 
         // Retrieve the station data from Firestore.
@@ -255,8 +277,6 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
      */
 
-
-    //@SuppressWarnings("ConstantConditions")
     @Override
     public void onMapReady(@NonNull NaverMap naverMap) {
         this.naverMap = naverMap;
@@ -269,6 +289,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
             //double y = document.getDouble("katec_y");
             double x = lng; //gasStationInfo.getX();
             double y = lat; //gasStationInfo.getY();
+            log.i("x y: %s, %s", x, y);
             if(x != -1 || y != -1)  displayMap(x, y);
         });
 
@@ -286,7 +307,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
                     .zoomGesturesEnabled(true);
 
             mapFragment = MapFragment.newInstance(options);
-            fm.beginTransaction().add(R.id.frame_map, mapFragment).commit();
+            fm.beginTransaction().replace(R.id.frame_map, mapFragment).commit();
         }
 
         mapFragment.getMapAsync(this);
@@ -298,7 +319,6 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
         CameraUpdate cameraUpdate = CameraUpdate.scrollAndZoomTo(coords, 13);
         naverMap.moveCamera(cameraUpdate);
-
         Marker marker = new Marker();
         marker.setPosition(coords);
         marker.setWidth(50);
@@ -306,11 +326,12 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         marker.setMap(naverMap);
     }
     
-    private void showGasStationInfo() {
+    private void showGasStationInfo(StationGasRunnable.Item item) {
         binding.viewFlipperMap.setDisplayedChild(0);
-        final String stnId = gasStationInfo.getStnId();
-        this.lng = gasStationInfo.getX();
-        this.lat = gasStationInfo.getY();
+        final String stnId = item.getStnId();
+        this.lng = item.getX();
+        this.lat = item.getY();
+        log.i("gas location: %s, %s", lng, lat);
 
         queryComment = firestore.collection("gas_eval").document(stnId).collection("comments")
                 .orderBy("timestamp", Query.Direction.DESCENDING);
@@ -319,20 +340,24 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
             if(querySnapshot.isSuccessful()) {
                 List<DocumentSnapshot> snapshotList = new ArrayList<>();
                 for(DocumentSnapshot document : querySnapshot.getResult()) snapshotList.add(document);
-                commentAdapter = new StationMapAdapter(gasStationInfo, snapshotList);
+                commentAdapter = new StationMapAdapter(item, snapshotList);
                 binding.recyclerComments.setAdapter(commentAdapter);
             }
         });
     }
 
-    private void showEvStationInfo() {
+    private void showEvStationInfo(StationEvRunnable.Item item) {
         binding.viewFlipperMap.setDisplayedChild(1);
-        this.lng = evStationInfo.lng;
-        this.lat = evStationInfo.lat;
+        /*
 
-        binding.tvEvName.setText(evStationInfo.statNm);
-        binding.tvEvAddrs.setText(evStationInfo.addr);
-        binding.tvEvBiz.setText(String.format("%s(%s)", evStationInfo.busiNm, evStationInfo.busiCall));
+        log.i("katec xy: %s, %s", lng, lat);
+        //this.lng = item.lng;
+        //this.lat = item.lat;
+        log.i("Ev location: %s, %s", lng, lat);
+        */
+        binding.tvEvName.setText(item.statNm);
+        binding.tvEvAddrs.setText(item.addr);
+        binding.tvEvBiz.setText(String.format("%s(%s)", item.busiNm, item.busiCall));
 
     }
 }

@@ -12,6 +12,8 @@ import android.os.Process;
 import androidx.annotation.NonNull;
 
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.silverback.carman.coords.GeoPoint;
+import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.tickaroo.tikxml.TikXml;
@@ -220,7 +222,6 @@ public class StationEvRunnable implements Runnable {
     public static class Item implements Parcelable {
         // Empty constructor for Parcelable
         Item() {}
-
         @PropertyElement(name="statNm") public String statNm;
         @PropertyElement(name="statId") public String statId;
         @PropertyElement(name="chgerId") public String chgerId;
@@ -267,7 +268,6 @@ public class StationEvRunnable implements Runnable {
         private int cntOpen;
         public int getCntOpen() {return cntOpen;}
         public void setCntOpen(int cntOpen) {this.cntOpen = cntOpen;}
-
 
         protected Item(Parcel in) {
             statId = in.readString();
