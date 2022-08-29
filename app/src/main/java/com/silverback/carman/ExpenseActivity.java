@@ -155,7 +155,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
         });
 
-        // Upon saving and uploading the expense data, back to MainActivity w/ the activity result
+        // Upon saving and uploading the expense data, back to MainActivity w/ the activity oil
         fragmentModel.getTotalExpenseByCategory().observe(this, totalExpense -> {
             Intent resultIntent = new Intent();
             resultIntent.putExtra("expense", totalExpense);

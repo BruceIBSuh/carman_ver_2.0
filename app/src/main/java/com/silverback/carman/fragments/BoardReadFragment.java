@@ -456,7 +456,7 @@ public class BoardReadFragment extends DialogFragment implements
 
     // Implement ActivityResultLauncher.ActivityResultCallback
     private void getActivityResultCallback(ActivityResult result) {
-        log.i("activity result: %s", result.getData());
+        log.i("activity oil: %s", result.getData());
         if(result.getData() != null) log.i("user name:");
     }
 

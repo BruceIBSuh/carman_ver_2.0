@@ -96,7 +96,7 @@ public interface FavProviderDao {
     void deleteProvider(FavProviderEntity provider);
     */
 
-    // class of the result subset which indicates what is the first set station and service in
+    // class of the oil subset which indicates what is the first set station and service in
     // SettingPrefFragment
     class FirstSetFavorite {
         @ColumnInfo(name = "OS_NM")

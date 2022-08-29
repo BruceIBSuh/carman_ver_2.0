@@ -1,6 +1,5 @@
 package com.silverback.carman.threads;
 
-import static com.silverback.carman.threads.StationGasTask.DOWNLOAD_CURRENT_STATION_FAIL;
 import static com.silverback.carman.threads.StationGasTask.DOWNLOAD_NEAR_STATIONS_FAIL;
 
 import android.location.Location;
@@ -10,7 +9,6 @@ import android.os.Process;
 
 import androidx.annotation.NonNull;
 
-import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
@@ -20,6 +18,7 @@ import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
+import com.tickaroo.tikxml.annotation.Xml;
 
 import java.io.Serializable;
 import java.util.List;
@@ -181,6 +180,7 @@ public class StationGasRunnable implements Runnable{
         @SerializedName("RESULT")
         @Expose
         public Result result;
+
     }
 
     public static class Result {
@@ -189,28 +189,28 @@ public class StationGasRunnable implements Runnable{
         public List<Item> oilList;
     }
 
-    public static class Item implements Serializable, Parcelable {
+    public static class Item implements Parcelable {
         @SerializedName("UNI_ID")
         @Expose
         String stnId;
         @SerializedName("OS_NM")
         @Expose
-        private final String stnName;
+        String stnName;
         @SerializedName("POLL_DIV_CD")
         @Expose
-        private final String stnCompany;
+        String stnCompany;
         @SerializedName("PRICE")
         @Expose
-        private final int gasPrice;
+        int gasPrice;
         @SerializedName("DISTANCE")
         @Expose
-        private final float distance;
+        float distance;
         @SerializedName("GIS_X_COOR")
         @Expose
-        private final double x;
+        double x;
         @SerializedName("GIS_Y_COOR")
         @Expose
-        private final double y;
+        double y;
 
         public String getStnId() {
             return stnId;
@@ -305,6 +305,7 @@ public class StationGasRunnable implements Runnable{
         public String getAddrsOld() { return addrsOld; }
         public void setAddrsOld(String addrsNew) { this.addrsOld = addrsOld;}
 
+        Item() {}
         // Parcelize
         protected Item(Parcel in) {
             stnId = in.readString();

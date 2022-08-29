@@ -116,6 +116,10 @@ public class BoardActivity extends BaseActivity implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardActivity.class);
 
+    public static final int CONTENT_VIEW_TYPE = 0;
+    public static final int AD_VIEW_TYPE = 1;
+    public static final int AD_POSITION = 2;
+
     public static final int PAGINATION = 20;
     public static final int PAGING_COMMENT = 3;
     public static final int PAGING_REPLY = 3;
@@ -125,10 +129,6 @@ public class BoardActivity extends BaseActivity implements
     public static final int POPULAR = 1;
     public static final int AUTOCLUB = 2;
     public static final int NOTIFICATION = 3;
-
-    public static final int CONTENT_VIEW_TYPE = 0;
-    public static final int AD_VIEW_TYPE = 1;
-    public static final int AD_POSITION = 2;
 
     public static final int GALLERY = 1;
     public static final int CAMERA = 2;
@@ -302,7 +302,7 @@ public class BoardActivity extends BaseActivity implements
 
     @Override
     public void getPermissionResult(Boolean isPermitted) {
-        log.i("permission result: %s", isPermitted);
+        log.i("permission oil: %s", isPermitted);
     }
 
     // Implement the abstract class of ViewPager2.OnPageChangeCallback, which has replaced the previous
@@ -655,7 +655,7 @@ public class BoardActivity extends BaseActivity implements
 
     // Referenced either in BoardWriteFragmnet or in BoardEditFragment and notified of which media
     // (camera or gallery) to select in ImageChooserFragment. According to the selected media,
-    // startActivityForResult() defined in the parent activity is invoked and the result is notified
+    // startActivityForResult() defined in the parent activity is invoked and the oil is notified
     // to the activity and it is, in turn, sent back here by calling
     public void chooseImageMedia(int media, View rootView) {
         switch(media) {
@@ -694,14 +694,14 @@ public class BoardActivity extends BaseActivity implements
         switch(result.getResultCode()) {
             case Constants.REQUEST_BOARD_GALLERY:
                 /*
-                Uri uri = result.getData().getStringExtra("image");
+                Uri uri = oil.getData().getStringExtra("image");
                 if(writePostFragment != null) writePostFragment.setUriFromImageChooser(uri);
                 else if(editPostFragment != null) editPostFragment.setUriFromImageChooser(uri);
                  */
                 break;
 
             case Constants.REQUEST_BOARD_SETTING_AUTOCLUB:
-                log.i("result code : %s", result.getData().getStringExtra("autodata"));
+                log.i("oil code : %s", result.getData().getStringExtra("autodata"));
                 if(TextUtils.isEmpty(result.getData().getStringExtra("autodata"))) return;
 
                 jsonAutoFilter = result.getData().getStringExtra("autodata");

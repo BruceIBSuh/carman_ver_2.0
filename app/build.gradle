@@ -58,10 +58,10 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.4.0'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
-    testImplementation 'androidx.room:room-testing:2.4.2' //room test database
+    testImplementation 'androidx.room:room-testing:2.4.3' //room test database
 
     implementation 'com.google.android.gms:play-services-location:20.0.0'
-    implementation 'com.google.android.gms:play-services-maps:18.0.2'
+    //implementation 'com.google.android.gms:play-services-maps:18.1.0'
     //AndroidX Preference Library
     //def room_version = '2.3.0' //$room_version quoted by double quote in room implementation
     implementation 'androidx.room:room-runtime:2.4.2' //Room dependency
@@ -76,7 +76,7 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview-selection:1.1.0'
     implementation 'androidx.cardview:cardview:1.0.0'
 
-    annotationProcessor 'androidx.room:room-compiler:2.4.2' // For Kotlin, use kapt.
+    annotationProcessor 'androidx.room:room-compiler:2.4.3' // For Kotlin, use kapt.
     implementation 'androidx.work:work-runtime:2.7.1' //WorkManager
     implementation 'androidx.viewpager:viewpager:1.0.0'
 
@@ -120,8 +120,7 @@ dependencies {
     annotationProcessor 'com.tickaroo.tikxml:processor:0.8.13'
     annotationProcessor 'com.tickaroo.tikxml:auto-value-tikxml:0.8.13'
 
-    // Admob
-    implementation "com.google.android.gms:play-services-ads:21.1.0"
+
 
     // Naver Map api
     implementation 'com.naver.maps:map-sdk:3.12.0'
@@ -131,9 +130,11 @@ dependencies {
         exclude group: 'com.android.support'
     }
 
-    // Misc.
-    //implementation 'com.jjoe64:graphview:4.2.1'
+    //Glide
     implementation 'com.github.bumptech.glide:glide:4.12.0' //Glide
+
+    // Admob
+    implementation "com.google.android.gms:play-services-ads:21.1.0"
 }
 
 

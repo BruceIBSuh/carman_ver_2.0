@@ -12,12 +12,13 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
+import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.MapStationCommentBinding;
 import com.silverback.carman.databinding.MapStationDetailBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
 
 import java.util.List;
@@ -30,13 +31,12 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
 
     // Define Types
     private final int TYPE_HEADER = 0;
-    private final int TYPE_ITEM = 1;
-    private final int TYPE_FOOTER = 2;
+    private final int TYPE_AD = 1;
+    private final int TYPE_ITEM = 2;
 
     //private final DocumentReference docRef;
     private final List<DocumentSnapshot> snapshotList;
-    private final StationGasRunnable.Item stationDetail;
-
+    private StationGasRunnable.Item gasStationInfo;
 
     /*
     public StationMapAdapter(String stnId, List<DocumentSnapshot> snapshotList) {
@@ -47,11 +47,12 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
      */
     public StationMapAdapter(StationGasRunnable.Item item, List<DocumentSnapshot> snapshots) {
         this.snapshotList = snapshots;
-        this.stationDetail = item;
+        this.gasStationInfo = item;
     }
 
+
     // ViewHolder
-    public static class CommentViewHolder extends RecyclerView.ViewHolder {
+    private static class CommentViewHolder extends RecyclerView.ViewHolder {
         private final MapStationCommentBinding binding;
         public CommentViewHolder(View itemView) {
             super(itemView);
@@ -65,7 +66,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         RatingBar getCommentRatingView() { return binding.rbCommentsRating; }
     }
 
-    public static class HeaderViewHolder extends RecyclerView.ViewHolder {
+    private static class HeaderViewHolder extends RecyclerView.ViewHolder {
         private final MapStationDetailBinding binding;
         public HeaderViewHolder(View headerView){
             super(headerView);
@@ -81,9 +82,11 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     }
 
 
-    public static class FooterViewHolder extends RecyclerView.ViewHolder {
-        public FooterViewHolder(View footerView){
-            super(footerView);
+    private static class AdViewHolder extends RecyclerView.ViewHolder {
+        BoardItemviewAdBinding adBinding;
+        public AdViewHolder(View adView){
+            super(adView);
+            adBinding = BoardItemviewAdBinding.bind(adView);
         }
     }
 
@@ -100,43 +103,34 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
             case TYPE_HEADER:
                 View headerView = inflater.inflate(R.layout.map_station_detail, parent, false);
                 return new HeaderViewHolder(headerView);
+            case TYPE_AD:
+                View adView = inflater.inflate(R.layout.board_itemview_ad, parent, false);
+                return new AdViewHolder(adView);
             case TYPE_ITEM:
             default:
                 View commentView = inflater.inflate(R.layout.map_station_comment, parent, false);
                 return new CommentViewHolder(commentView);
         }
-
-        /*
-        RecyclerView.ViewHolder holder;
-
-        if(viewType == TYPE_HEADER) {
-            //if(viewType == 0) {
-            log.i("Station Info");
-            stnBinding = InclMapStninfoBinding.inflate(inflater, parent, false);
-            holder = new HeaderViewHolder(stnBinding.getRoot());
-
-        } else {
-            commentBinding = CardviewCommentsBinding.inflate(inflater, parent, false);
-            holder = new ItemViewHolder(commentBinding.getRoot());
-        }
-
-        return holder;
-        */
     }
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-
         switch(position) {
             case TYPE_HEADER:
                 HeaderViewHolder header = (HeaderViewHolder)holder;
-                header.getStationNameView().setText(stationDetail.getStnName());
-                header.getStationAddrsView().setText(stationDetail.getAddrsNew());
-                header.getCarWashView().setText(String.valueOf(stationDetail.isCarWash));
-                header.getCvsView().setText(String.valueOf(stationDetail.isCVS));
-                header.getServiceView().setText(String.valueOf(stationDetail.isService));
+                header.getStationNameView().setText(gasStationInfo.getStnName());
+                header.getStationAddrsView().setText(gasStationInfo.getAddrsNew());
+                header.getCarWashView().setText(String.valueOf(gasStationInfo.isCarWash));
+                header.getCvsView().setText(String.valueOf(gasStationInfo.isCVS));
+                header.getServiceView().setText(String.valueOf(gasStationInfo.isService));
                 break;
-            case TYPE_FOOTER:
+            case TYPE_AD:
+                /*
+                AdViewHolder adViewHolder = (AdViewHolder)holder;
+                AdRequest adRequest = new AdRequest.Builder().build();
+                adViewHolder.adBinding.adView.loadAd(adRequest);
+
+                 */
                 break;
             default:
                 CommentViewHolder comment = (CommentViewHolder)holder;
@@ -201,7 +195,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     @Override
     public int getItemViewType(int position) {
         if(position == 0) return TYPE_HEADER;
-        else if(position == snapshotList.size() + 1) return TYPE_FOOTER;
+        else if(position == snapshotList.size() + 1) return TYPE_AD;
         else return TYPE_ITEM;
     }
 

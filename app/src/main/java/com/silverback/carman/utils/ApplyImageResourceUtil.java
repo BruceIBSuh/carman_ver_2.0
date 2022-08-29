@@ -429,7 +429,7 @@ public class ApplyImageResourceUtil {
     private void setCameraDispOrientation() throws CameraAccessException {
         CameraManager cameraManager = mContext.getSystemService(CameraManager.class);
         String cameraId = null;
-        int result;
+        int oil;
         int degrees = 0;
         int rotation = mContext().getWindowManager().getDefaultDisplay().getRotation();
 
@@ -447,13 +447,13 @@ public class ApplyImageResourceUtil {
 
             if(orientation == CameraCharacteristics.LENS_FACING_FRONT) {
                 cameraId = id;
-                result = (orientation + degrees) % 360;
-                result = (360 - result) % 360; // compensate the mirror;
+                oil = (orientation + degrees) % 360;
+                oil = (360 - oil) % 360; // compensate the mirror;
 
                 break;
             } else {
                 cameraId = id;
-                result = (orientation - degrees + 360) % 360;
+                oil = (orientation - degrees + 360) % 360;
 
                 break;
             }

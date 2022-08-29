@@ -151,7 +151,7 @@ public class LocationRunnable implements Runnable,
     public void onFailure(@NonNull Exception e) {
         if (e instanceof ResolvableApiException) {
             // Location Settings are not satisfied, but this can be fixed by showing the user a dialog
-            // Show the dialog by calling startResolutionForResult() and check the result in onActivityResult
+            // Show the dialog by calling startResolutionForResult() and check the oil in onActivityResult
             try {
                 ResolvableApiException resolvable = (ResolvableApiException) e;
                 resolvable.startResolutionForResult((Activity) context, REQUEST_CHECK_LOCATION_SETTINGS);

@@ -1,7 +1,6 @@
 package com.silverback.carman;
 
 import android.Manifest;
-import android.app.Activity;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
@@ -28,6 +27,7 @@ import com.silverback.carman.adapters.StationMapAdapter;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
 
 import java.util.ArrayList;
@@ -37,22 +37,21 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
-//    private static final int PERMISSION_REQUEST_CODE = 100;
-//    private static final String[] PERMISSIONS = {
-//            Manifest.permission.ACCESS_FINE_LOCATION,
-//            Manifest.permission.ACCESS_COARSE_LOCATION
-//    };
+
+    public enum STATION { GAS, SVC, EV, HYDRO }
 
     // Objects
-    private StationGasRunnable.Item stnDetail;
     private ActivityStationMapBinding binding;
-    private FirebaseFirestore mDB;
+    private StationGasRunnable.Item gasStationInfo;
+    private StationEvRunnable.Item evStationInfo;
+    private FirebaseFirestore firestore;
+    private Query queryComment;
     private DocumentSnapshot document;
     private FusedLocationSource fusedLocationSource;
     private NaverMap naverMap;
+    private double lng, lat;
     private StationMapAdapter commentAdapter;
-    private String stnName;
-    private String stnId;
+    private ActionBar actionBar;
 
     //@SuppressWarnings("ConstantConditions")
     @Override
@@ -63,29 +62,40 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         setContentView(rootView);
         // Intent data from MainActivity
         //stnId = getIntent().getStringExtra("gasStationId");
-        log.i("station id: %s", stnId);
-
         // Set ToolBar as ActionBar and attach Home Button and title on it.
         setSupportActionBar(binding.tbMap);
-        ActionBar ab = getSupportActionBar();
-        if(ab != null) ab.setDisplayHomeAsUpEnabled(true);
-
-        if(getIntent() != null) {
-            stnDetail = getIntent().getParcelableExtra("stationDetail");
-        }
-
-        // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
-        // When using MapView instead, the activity lifecycle should be considered.
-        createNaverMap();
+        actionBar = getSupportActionBar();
+        assert actionBar != null;
+        actionBar.setDisplayHomeAsUpEnabled(true);
 
         // Instantiate Objects
-        mDB = FirebaseFirestore.getInstance();
+        firestore = FirebaseFirestore.getInstance();
         fusedLocationSource = new FusedLocationSource(this, 100);//Naver api for getting the current position
 
         // Create RecyclerView for displayimg comments
         binding.recyclerComments.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerComments.setItemViewCacheSize(20);
         binding.recyclerComments.setDrawingCacheEnabled(true);
+
+        // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
+        // When using MapView instead, the activity lifecycle should be considered.
+        createNaverMap();
+
+        if(getIntent() != null) {
+            int category = getIntent().getIntExtra("station", 0);
+            switch(category) {
+                case 0: // GAS
+                    actionBar.setTitle(getString(R.string.map_title_gas));
+                    gasStationInfo = getIntent().getParcelableExtra("gasStationInfo");
+                    showGasStationInfo();
+                    break;
+                case 2: // EV
+                    actionBar.setTitle(getString(R.string.map_title_ev));
+                    evStationInfo = getIntent().getParcelableExtra("evStationInfo");
+                    showEvStationInfo();
+                    break;
+            }
+        }
 
         // Retrieve the station data from Firestore.
         /*
@@ -98,21 +108,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
             }
         });
         */
-        final String stnId = stnDetail.getStnId();
-        Query queryComment = mDB.collection("gas_eval").document(stnId).collection("comments")
-                .orderBy("timestamp", Query.Direction.DESCENDING);
-        queryComment.get().addOnCompleteListener(querySnapshot -> {
-            if(querySnapshot.isSuccessful()) {
-                List<DocumentSnapshot> snapshotList = new ArrayList<>();
-                for(DocumentSnapshot document : querySnapshot.getResult()) {
-                    snapshotList.add(document);
-                }
-                log.i("snaplist: %s", snapshotList.size());
-                //commentAdapter = new StationMapAdapter(stnId, snapshotList);
-                commentAdapter = new StationMapAdapter(stnDetail, snapshotList);
-                binding.recyclerComments.setAdapter(commentAdapter);
-            }
-        });
+
 
         /*
         firestore.collection("gas_eval").document(stnId).collection("comments")
@@ -214,7 +210,6 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     @Override
     public void onResume() {
         super.onResume();
-
         //String title = mSettings.getString(Constants.USER_NAME, null);
         //if(title != null) getSupportActionBar().setTitle(title);
 
@@ -237,7 +232,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if(item.getItemId() == android.R.id.home) {
-            setResult(Activity.RESULT_CANCELED);
+            //setResult(Activity.RESULT_CANCELED);
             finish();
             return true;
         }
@@ -270,38 +265,15 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         final String rationale = "permission required to access location";
         checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
             naverMap.setLocationTrackingMode(LocationTrackingMode.Follow);
-
             //double x = document.getDouble("katec_x");
             //double y = document.getDouble("katec_y");
-            double x = stnDetail.getX();
-            double y = stnDetail.getY();
+            double x = lng; //gasStationInfo.getX();
+            double y = lat; //gasStationInfo.getY();
             if(x != -1 || y != -1)  displayMap(x, y);
         });
 
 
     }
-
-    /*
-    @SuppressWarnings("ConstantConditions")
-    private void dispStationInfo() throws NullPointerException {
-        binding.inclStnInfo.tvStnName.setText(document.get("stn_name", String.class));
-        binding.inclStnInfo.tvStnAddrs.setText(document.get("new_addrs", String.class));
-
-        boolean isWash = (boolean)document.get("carwash");
-        boolean isCvs = (boolean)document.get("cvs");
-        boolean isSvc = (boolean)document.get("service");
-        log.i("boolean values:%s %s %s", isWash, isCvs, isSvc);
-        String wash = (isWash)? getString(R.string.map_value_ok):getString(R.string.map_value_not_ok);
-        String cvs = (isCvs)? getString(R.string.map_value_yes):getString(R.string.map_value_no);
-        String svc = (isSvc)? getString(R.string.map_value_yes):getString(R.string.map_value_no);
-
-        binding.inclStnInfo.tvWash.setText(wash);
-        binding.inclStnInfo.tvService.setText(cvs);
-        binding.inclStnInfo.tvCvs.setText(svc);
-    }
-
-     */
-
 
     private void createNaverMap() {
         FragmentManager fm = getSupportFragmentManager();
@@ -332,5 +304,35 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         marker.setWidth(50);
         marker.setHeight(80);
         marker.setMap(naverMap);
+    }
+    
+    private void showGasStationInfo() {
+        binding.viewFlipperMap.setDisplayedChild(0);
+        final String stnId = gasStationInfo.getStnId();
+        this.lng = gasStationInfo.getX();
+        this.lat = gasStationInfo.getY();
+
+        queryComment = firestore.collection("gas_eval").document(stnId).collection("comments")
+                .orderBy("timestamp", Query.Direction.DESCENDING);
+
+        queryComment.get().addOnCompleteListener(querySnapshot -> {
+            if(querySnapshot.isSuccessful()) {
+                List<DocumentSnapshot> snapshotList = new ArrayList<>();
+                for(DocumentSnapshot document : querySnapshot.getResult()) snapshotList.add(document);
+                commentAdapter = new StationMapAdapter(gasStationInfo, snapshotList);
+                binding.recyclerComments.setAdapter(commentAdapter);
+            }
+        });
+    }
+
+    private void showEvStationInfo() {
+        binding.viewFlipperMap.setDisplayedChild(1);
+        this.lng = evStationInfo.lng;
+        this.lat = evStationInfo.lat;
+
+        binding.tvEvName.setText(evStationInfo.statNm);
+        binding.tvEvAddrs.setText(evStationInfo.addr);
+        binding.tvEvBiz.setText(String.format("%s(%s)", evStationInfo.busiNm, evStationInfo.busiCall));
+
     }
 }

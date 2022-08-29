@@ -2,8 +2,6 @@ package com.silverback.carman.adapters;
 
 import static android.media.CamcorderProfile.get;
 
-import static org.apache.poi.sl.usermodel.PresetColor.Info;
-
 import android.content.Context;
 import android.os.Build;
 import android.util.SparseArray;
@@ -15,9 +13,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
-import androidx.recyclerview.widget.AdapterListUpdateCallback;
-import androidx.recyclerview.widget.AsyncListDiffer;
-import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.silverback.carman.BaseActivity;
@@ -32,7 +27,6 @@ import java.text.DecimalFormat;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 
 public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.ViewHolder> {
 
@@ -42,16 +36,16 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
     // Objects
     private Context context;
     private List<StationGasRunnable.Item> stationList;
-    private final OnItemClickCallback mListener;
+    private final OnGasItemClickCallback mListener;
     private final DecimalFormat df;
 
     // Interface
-    public interface OnItemClickCallback {
-        void onItemClicked(int pos);
+    public interface OnGasItemClickCallback {
+        void onGasItemClicked(int pos);
     }
 
     // Constructor
-    public StationGasAdapter(OnItemClickCallback listener) {
+    public StationGasAdapter(OnGasItemClickCallback listener) {
         super();
         mListener = listener;
         df = BaseActivity.getDecimalFormatInstance();
@@ -108,7 +102,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
         holder.getSvcView().setVisibility(svcVisible);
 
         holder.itemView.setOnClickListener(view -> {
-            if(mListener != null) mListener.onItemClicked(position);
+            if(mListener != null) mListener.onGasItemClicked(position);
         });
     }
 

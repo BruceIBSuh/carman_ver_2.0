@@ -171,7 +171,7 @@ public class SettingActivity extends BaseActivity implements
         }
 
 
-        // On receiving the result of the educational dialogfragment showing the permission rationale,
+        // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
         // if positive or show the message to tell the camera is disabled.
         fragmentModel.getPermission().observe(this, isPermitted -> {
@@ -248,13 +248,13 @@ public class SettingActivity extends BaseActivity implements
                         setResult(requestCode, resultIntent);
                         break;
                     case Constants.REQUEST_BOARD_SETTING_AUTOCLUB:
-                        log.i("result back to BoardActivity: %s", jsonAutoData);
+                        log.i("oil back to BoardActivity: %s", jsonAutoData);
                         Intent autoIntent = new Intent();
                         autoIntent.putExtra("autodata", jsonAutoData);
                         setResult(requestCode, autoIntent);
                         break;
                     case Constants.REQUEST_BOARD_SETTING_USERNAME:
-                        log.i("result back w/ username to BoardActivity: %s", userName);
+                        log.i("oil back w/ username to BoardActivity: %s", userName);
                         Intent userIntent = new Intent();
                         userIntent.putExtra("username", userName);
                         setResult(requestCode, userIntent);
@@ -421,9 +421,9 @@ public class SettingActivity extends BaseActivity implements
     }
 
     // Callback method for ActivityResultLauncher
-    private void getActivityResultCallback(ActivityResult result) {
-        if(result.getData() == null) return;
-        Uri croppedImageUri = Objects.requireNonNull(result.getData().getData());
+    private void getActivityResultCallback(ActivityResult oil) {
+        if(oil.getData() == null) return;
+        Uri croppedImageUri = Objects.requireNonNull(oil.getData().getData());
         mSettings.edit().putString(Constants.USER_IMAGE, croppedImageUri.toString()).apply();
         uploadUserImageToFirebase(croppedImageUri);
     }

@@ -116,7 +116,7 @@ public abstract class BaseActivity extends AppCompatActivity {
                     .show();
         } else reqPermissionLauncher.launch(perm);
     }
-    // Abstract method to get a permission result in each activity which extends BaseActivity.
+    // Abstract method to get a permission oil in each activity which extends BaseActivity.
     public abstract void getPermissionResult(Boolean isPermitted);
 
     // Check a state of the network

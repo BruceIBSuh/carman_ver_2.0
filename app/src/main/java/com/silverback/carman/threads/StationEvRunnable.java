@@ -5,6 +5,8 @@ import static com.silverback.carman.threads.StationEvTask.EV_TASK_SUCCESS;
 
 //import android.location.Geocoder;
 import android.location.Location;
+import android.os.Parcel;
+import android.os.Parcelable;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
@@ -215,7 +217,10 @@ public class StationEvRunnable implements Runnable {
     }
 
     @Xml
-    public static class Item { //implements Parcelable, Serializable{
+    public static class Item implements Parcelable {
+        // Empty constructor for Parcelable
+        Item() {}
+
         @PropertyElement(name="statNm") public String statNm;
         @PropertyElement(name="statId") public String statId;
         @PropertyElement(name="chgerId") public String chgerId;
@@ -246,38 +251,7 @@ public class StationEvRunnable implements Runnable {
         @PropertyElement(name="delDetail") public String delDetail;
 
 
-
-        /*
-        public String getStatNm() {return statNm;}
-        public void setStatNm(String name) { this.statNm = name; }
-        public String getStatId() {return statId;}
-        public String getChgrId() {return chgerId;}
-
-        public String getAddr() {return addr;}
-        public String getLocation() { return location; }
-        public double getLat() {return lat;}
-        public double getLng() {return lng;}
-        //public String getUseTime() {return useTime;}
-        //public String getBusiId() {return busiId;}
-        //public String getBnm() {return bnm;}
-        //public String getBusiNm() { return busiNm; }
-        //public String getBusiCall() { return busiCall; }
-        public int getStat() { return stat; }
-        public String getStatUpdDt() { return statUpdDt; }
-        public String getLastTsdt() { return lastTsdt; }
-        public String getLastTedt() { return lastTedt; }
-        public String getNowTsdt() { return nowTsdt; }
-        public String getPowerType() { return powerType; }
-        public String getOutput() { return output; }
-        //public String getMethod() { return method; }
-        public String getZcode() { return zcode;}
-        //public boolean isParkingFree() { return parkingFree; }
-        //public String getNode() { return node; }
-        //public boolean isLimitYn() { return limitYn; }
-        public String getLimitDetail() { return limitDetail; }
-        */
         public String getChgrType() {return convChargerType(chgerType);}
-
         private int distance;
         public int getDistance() { return distance; }
         public void setDistance(int distance) { this.distance = distance; }
@@ -293,6 +267,55 @@ public class StationEvRunnable implements Runnable {
         private int cntOpen;
         public int getCntOpen() {return cntOpen;}
         public void setCntOpen(int cntOpen) {this.cntOpen = cntOpen;}
+
+
+        protected Item(Parcel in) {
+            statId = in.readString();
+            statNm = in.readString();
+            addr = in.readString();
+            bnm = in.readString();
+            busiNm = in.readString();
+            busiCall = in.readString();
+            location = in.readString();
+            distance = in.readInt();
+            lat = in.readDouble();
+            lng = in.readDouble();
+            limitYn = in.readByte() != 0;
+            limitDetail = in.readString();
+        }
+
+        public static final Creator<Item> CREATOR = new Creator<Item>() {
+            @Override
+            public Item createFromParcel(Parcel in) {
+                return new Item(in);
+            }
+
+            @Override
+            public Item[] newArray(int size) {
+                return new Item[size];
+            }
+        };
+
+        @Override
+        public int describeContents() {
+            return 0;
+        }
+
+        @Override
+        public void writeToParcel(Parcel parcel, int flags) {
+            parcel.writeString(statId);
+            parcel.writeString(statNm);
+            parcel.writeString(addr);
+            parcel.writeString(bnm);
+            parcel.writeString(busiNm);
+            parcel.writeString(busiCall);
+            parcel.writeString(location);
+            parcel.writeDouble(lat);
+            parcel.writeDouble(lng);
+            parcel.writeInt(distance);
+            parcel.writeByte((byte)(limitYn?1:0));
+            parcel.writeString(limitDetail);
+        }
     }
 
     // Refactor required as of Android13(Tiramisu), which has added the listener for getting the

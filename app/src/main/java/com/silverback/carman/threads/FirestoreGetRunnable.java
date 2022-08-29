@@ -74,7 +74,7 @@ public class FirestoreGetRunnable implements Runnable {
                 }
 
                 // Bugs frequently occurred here maybe b/c snapshot.get("carwash") would sometimes
-                // result in null value. Bugs may be fixed by the following way.
+                // oil in null value. Bugs may be fixed by the following way.
                 // If snapshot data is null, make it false to get it countered in SparseBooleanArray
                 // to notify when it should send the notification to end up the array.
                 if(snapshot != null && snapshot.exists()){

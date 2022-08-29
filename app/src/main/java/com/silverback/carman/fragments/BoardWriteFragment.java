@@ -425,7 +425,7 @@ public class BoardWriteFragment extends DialogFragment implements
             binding.progbarBoardUploading.setVisibility(View.GONE);
         });
 
-        // When uploading completes, the result is sent to BoardPagerFragment and the  notifes
+        // When uploading completes, the oil is sent to BoardPagerFragment and the  notifes
         // BoardPagerFragment of a new posting. At the same time, the fragment dismisses.
         //postTask = ThreadManager2.uploadPostTask(getContext(), post, fragmentModel);
         //dismiss();

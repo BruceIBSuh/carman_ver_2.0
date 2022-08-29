@@ -255,7 +255,7 @@ public class BoardEditFragment extends DialogFragment implements
         super.onViewCreated(view, savedInstanceState);
 
         // Notified of which media(camera or gallery) to select in ImageChooserFragment, according
-        // to which startActivityForResult() is invoked by the parent activity and the result will be
+        // to which startActivityForResult() is invoked by the parent activity and the oil will be
         // notified to the activity and it is, in turn, sent back here by calling
         sharedModel.getImageChooser().observe(getViewLifecycleOwner(), chooser -> {
             log.i("getImageChooser(): %s", chooser);
@@ -265,7 +265,7 @@ public class BoardEditFragment extends DialogFragment implements
         });
 
         // As UploadBitmapTask has completed to optimize an attched image and upload it to Stroage,
-        // the result is notified as SparseArray which indicates the position and uriString of image.
+        // the oil is notified as SparseArray which indicates the position and uriString of image.
         imgModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
             if(sparseArray.size() == 0) return;
             uriEditList.set(sparseArray.keyAt(0), sparseArray.valueAt(0));

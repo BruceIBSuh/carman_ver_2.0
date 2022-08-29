@@ -77,10 +77,10 @@ import java.util.List;
 import java.util.Objects;
 
 public class MainActivity extends BaseActivity implements
-        StationGasAdapter.OnItemClickCallback,
+        StationGasAdapter.OnGasItemClickCallback,
+        StationEvAdapter.OnEvItemClickListener,
         FinishAppDialogFragment.NoticeDialogListener,
         MainContentAdapter.MainContentAdapterListener,
-        StationEvAdapter.OnExpandItemClicked,
         AdapterView.OnItemSelectedListener {
 
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
@@ -254,22 +254,6 @@ public class MainActivity extends BaseActivity implements
             Objects.requireNonNull(getSupportActionBar()).setIcon(userImage)
         );
 
-        // Initialize the activity
-        binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
-        binding.fab.setVisibility(View.GONE);
-        binding.viewFlipper.setDisplayedChild(0);
-        binding.appbar.setExpanded(true, true);
-
-        /*
-        if(binding.recyclerStations.getVisibility() == View.VISIBLE) {
-            binding.viewFlipper.setDisplayedChild(0);
-        }
-         */
-        if(prevBtnId != -1) {
-            progbtnList.get(prevBtnId).resetProgress();
-            prevBtnId = -1;
-        }
-
         //binding.mainTopFrame.viewpagerPrice.registerOnPageChangeCallback(pagerCallback);
     }
 
@@ -314,7 +298,9 @@ public class MainActivity extends BaseActivity implements
             activityResultLauncher.launch(expenseIntent);
 
         } else if(item.getItemId() == R.id.action_board) {
-            startActivity(new Intent(this, BoardActivity.class));
+            Intent boardIntent = new Intent(this, BoardActivity.class);
+            //startActivity(new Intent(this, BoardActivity.class));
+            activityResultLauncher.launch(boardIntent);
 
         } else if(item.getItemId() == R.id.action_login) {
             log.i("login process required");
@@ -327,30 +313,6 @@ public class MainActivity extends BaseActivity implements
 
         return true;
     }
-
-    @Override
-    public void onBackPressed() {
-        FinishAppDialogFragment endDialog = new FinishAppDialogFragment();
-        endDialog.show(getSupportFragmentManager(), "endDialog");
-    }
-
-    // Implement StationGasAdapter.OnRecyclerItemClickListener to indicate the current station
-    // in MapActivity
-    @Override
-    public void onItemClicked(final int pos) {
-        // Disable click until any data has been downloaded from Firestore.
-        /*
-        if(!hasStationInfo) {
-            log.i("wait a sec"); // Check if necessary!!!
-            return;
-        }
-        */
-        Intent intent = new Intent(this, StationMapActivity.class);
-        intent.putExtra("stationDetail", (Parcelable)gasStationList.get(pos));
-        //intent.putExtra("gasStationId", gasStationList.get(pos).getStnId());
-        activityResultLauncher.launch(intent);
-    }
-
 
     // Implement AdapterView(Spinner).OnItemSelectedListener to make the spinner-selecting gas code
     // interact with the price viewpager, gas station recyclerview and info bar.
@@ -387,19 +349,36 @@ public class MainActivity extends BaseActivity implements
         if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
         finishAffinity();
     }
+
     @Override
     public void onDialogNegativeClick(DialogFragment dialog) {}
 
-    // Implement MainContentAdapter.MainContentAdapterListener for the buttons defined in the
-    // notification and the postings feed.
     @Override
-    public void onClickPostingIcon(int category) {
-        Intent boardIntent = new Intent(this, BoardActivity.class);
-        boardIntent.putExtra("category", category);
-        startActivity(boardIntent);
+    public void onBackPressed() {
+        FinishAppDialogFragment endDialog = new FinishAppDialogFragment();
+        endDialog.show(getSupportFragmentManager(), "endDialog");
     }
 
-    // Implement StationEvAdapter.OnExpandItemClicked for expanding all chargers in the station.
+    // Implement RecyclerViewAdapter.OnRecyclerItemClickListener to indicate the current station
+    // in MapActivity
+    @Override
+    public void onGasItemClicked(int pos) {
+        Intent gasIntent = new Intent(this, StationMapActivity.class);
+        gasIntent.putExtra("station", 0);
+        gasIntent.putExtra("gasStationInfo", (Parcelable)gasStationList.get(pos));
+        startActivity(gasIntent);
+    }
+
+    @Override
+    public void onEvItemClicked(int position) {
+        log.i("ev position: %s, %s", position, evFullList.get(position).bnm);
+        Intent evIntent = new Intent(this, StationMapActivity.class);
+        evIntent.putExtra("station", 2);
+        evIntent.putExtra("evStationInfo", (Parcelable)evFullList.get(position));
+        startActivity(evIntent);
+    }
+
+    // Implement StationEvAdapter.OnEvItemClickListener for expanding all chargers in the station.
     // Any sub items already expanded should be clcosed at first, then expand new sub items.
     // SubItems has a different view type
     @Override
@@ -436,12 +415,23 @@ public class MainActivity extends BaseActivity implements
         prevEvCount = count;
     }
 
+
+    // Implement MainContentAdapter.MainContentAdapterListener for the buttons defined in the
+    // notification and the postings feed.
+    @Override
+    public void onClickPostingIcon(int category) {
+        Intent boardIntent = new Intent(this, BoardActivity.class);
+        boardIntent.putExtra("category", category);
+        startActivity(boardIntent);
+    }
+
+
     // Implement the abstract callback method of ActivityResultLauncher to check the location
     // permissiion, which is invoked in checkRuntimePermission(). Both methods are defined in
     // BaseActivity.
     @Override
     public void getPermissionResult(Boolean isLocationPermitted) {
-        log.i("permission result");
+        log.i("permission oil");
         //progbtnList.get(prevBtnId).resetProgress();
         //if(isLocationPermitted) locateStations(prevBtnId);
     }
@@ -503,27 +493,6 @@ public class MainActivity extends BaseActivity implements
     // Invoked by clicking any ProgressButton, the event listener of which is defined in the custom
     // view of ProgressButton class.
     public void locateStations(int currentBtnId){
-        /*
-        if(prevBtnId != -1) {
-            progbtnList.get(prevBtnId).resetProgress();
-            // Cancel the already selected button.
-            if(prevBtnId == currentBtnId) {
-                binding.viewFlipper.setDisplayedChild(0);
-                binding.fabStation.setVisibility(View.GONE);
-
-                binding.appbar.setExpanded(true, true);
-                infoBoard = 0;
-                prevBtnId = -1;
-
-                // Cancel any current threads
-                if(locationTask != null) locationTask.getCurrentThread().interrupt();
-                if(stnThread != null && stnThread.isAlive()) stnThread.interrupt();
-
-                return;
-            } else prevBtnId = currentBtnId;
-        } else prevBtnId = currentBtnId;
-        */
-
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         if(prevBtnId == currentBtnId) {
             binding.viewFlipper.setDisplayedChild(0);
@@ -661,6 +630,7 @@ public class MainActivity extends BaseActivity implements
                     evSimpleList.add(new MultiTypeEvItem(tempList.get(m), VIEW_COLLAPSED));
                 }
 
+                binding.recyclerStations.setHasFixedSize(true);
                 binding.recyclerStations.setAdapter(evListAdapter);
                 evListAdapter.submitEvList(evSimpleList);
                 binding.viewFlipper.setDisplayedChild(1);
@@ -864,25 +834,37 @@ public class MainActivity extends BaseActivity implements
 
     // Implement ActivityResultCallback<Intent> defined as a param in registerForActivityResult.
     private void getActivityResult(ActivityResult result) {
+        log.i("activity oil");
+
+        // Initialize the activity w/ the content in the foreground.
+        binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
+        binding.fab.setVisibility(View.GONE);
+        binding.viewFlipper.setDisplayedChild(0);
         binding.appbar.setExpanded(true, true);
         binding.recyclerContents.smoothScrollToPosition(0);
+        if(prevBtnId != -1) {
+            progbtnList.get(prevBtnId).resetProgress();
+            prevBtnId = -1;
+        }
+
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
 
         switch(result.getResultCode()) {
-            case Constants.REQUEST_MAIN_EXPENSE_TOTAL: // ExpenseActivity result
+            case Constants.REQUEST_MAIN_EXPENSE_TOTAL: // ExpenseActivity oil
                 int total = resultIntent.getIntExtra("expense", 0);
                 int content = MainContentAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
                 mainContentAdapter.notifyItemChanged(content, total);
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
+                // Initialize the activity
                 updateSettingResult(result);
                 break;
         }
     }
 
-    // Implement ActivityResult callback, the result of which is sent from SettingPrefActivity.
+    // Implement ActivityResult callback, the oil of which is sent from SettingPrefActivity.
     private void updateSettingResult(ActivityResult result) {
         final Intent resultIntent = result.getData();
         if(resultIntent == null) return;

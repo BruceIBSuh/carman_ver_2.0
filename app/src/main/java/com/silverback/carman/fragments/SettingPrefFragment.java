@@ -119,7 +119,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     /*
      * To popup a custom dialogfragment, there should be options to create it.
-     * 1. General preference calls DialogFragment, the result of which is passed via ViewModel.
+     * 1. General preference calls DialogFragment, the oil of which is passed via ViewModel.
      * 2. Create a custom preference, which invokes onDisplayPreferenceDialog() when it is called.
      */
     @NonNull
@@ -332,7 +332,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     }
 
     // queryAutoMaker() defined in the parent fragment(SettingBaseFragment) queries the auto maker,
-    // the result of which implements this to get the registration number of the auto
+    // the oil of which implements this to get the registration number of the auto
     // maker and continues to call queryAutoModel() if an auto model exists. Otherwise, ends with
     // setting the summary.
     @Override
@@ -352,7 +352,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     }
     // queryAutoModel() defined in the parent fragment(SettingBaseFragment) queries the auto model,
-    // the result of which implement the method to have the registration number of the auto model,
+    // the oil of which implement the method to have the registration number of the auto model,
     // then set the summary.
     @Override
     public void queryAutoModelSnapshot(DocumentSnapshot modelshot) {

@@ -67,7 +67,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {}
 
-    // Query an auto maker with a name selected by the automaker preference. The query result is
+    // Query an auto maker with a name selected by the automaker preference. The query oil is
     // passed as param to queryAutoMakerSnapshot(), an abstract method which should be implemented
     // either in SettingAutoFragment or SettingPrefFragment.
     void queryAutoMaker(String automaker) {
@@ -77,7 +77,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     }
 
     // Once the automaker queyr completes, continue to query the automodel if an model name is given.
-    // As like the automaker, the query result is passed as param to queryAutoModelSnapshot() an
+    // As like the automaker, the query oil is passed as param to queryAutoModelSnapshot() an
     // abstract method which should be implemented either in SettingAutoFragment or in SettingPreference
     // Fragment.
     void queryAutoModel(String automaker, String modelName) {

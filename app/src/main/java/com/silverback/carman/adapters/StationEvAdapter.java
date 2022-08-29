@@ -35,16 +35,17 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     public static final int VIEW_COLLAPSED = 0;
     public static final int VIEW_EXPANDED = 1;
 
-    private final OnExpandItemClicked callback;
+    private final OnEvItemClickListener callback;
     private final AsyncListDiffer<MainActivity.MultiTypeEvItem> mDiffer;
     private final DecimalFormat df;
     private Context context;
 
-    public interface OnExpandItemClicked {
+    public interface OnEvItemClickListener {
         void onEvExpandIconClicked(String name, int position, int count);
+        void onEvItemClicked(int position);
     }
 
-    public StationEvAdapter(OnExpandItemClicked callback) {
+    public StationEvAdapter(OnEvItemClickListener callback) {
         this.callback = callback;
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_EV);
         df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
@@ -70,9 +71,9 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         }
         TextView getDistanceView() { return binding.tvDistance;}
         TextView getCntChgrView() { return binding.tvCntChgr; }
-        TextView getLimitDetailView() { return binding.tvLimitDetail; }
+        //TextView getLimitDetailView() { return binding.tvLimitDetail; }
         TextView getChgrTypeView() { return binding.tvChgrType;}
-        TextView getChgrBizInfo() { return binding.tvBizInfo; }
+        //TextView getChgrBizInfo() { return binding.tvBizInfo; }
         ImageView getImageView() { return binding.imgviewExpand; }
 
 
@@ -133,16 +134,19 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 String stnName = info.statNm.replaceAll(MainActivity.regexEvName, "");
                 holder.getEvStationName().setText(stnName);
 
+                /*
                 String limitDetail = (TextUtils.isEmpty(info.limitDetail)) ?
                         context.getString(R.string.main_ev_no_limit) :
                         info.limitDetail;
                 holder.getLimitDetailView().setText(limitDetail);
-
+                */
                 holder.getDistanceView().setText(df.format(info.getDistance()));
                 holder.getChgrTypeView().setText(info.getChgrType());
-
+                /*
                 String bizInfo = String.format("%s (%s)", info.busiNm, info.busiCall);
                 holder.getChgrBizInfo().setText(bizInfo);
+
+                 */
                 // Set the number of chargers in an EV station and the multi-charger image overlapped.
                 // Click event handler is set to expand chargers in an Ev station.
                 holder.getCntChgrView().setText(String.valueOf(info.getCntCharger()));
@@ -152,6 +156,10 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 holder.getImageView().setOnClickListener(view -> callback.onEvExpandIconClicked(
                         stnName, holder.getBindingAdapterPosition(), info.getCntCharger()
                 ));
+
+                holder.itemView.setOnClickListener(view -> {
+                    if(callback != null) callback.onEvItemClicked(position);
+                });
 
                 break;
 

@@ -103,7 +103,7 @@ public class SettingServiceItemAdapter
     public void onBindViewHolder(
             @NonNull SettingServiceItemHolder holder, int position, @NonNull List<Object> payloads) {
 
-        // Invalidte the textview for changing the number accroding to a new position as a result of
+        // Invalidte the textview for changing the number accroding to a new position as a oil of
         // dragging.
         if(payloads.size() == 0 ) {
             super.onBindViewHolder(holder, position, payloads);
