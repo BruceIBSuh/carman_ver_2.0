@@ -372,9 +372,23 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onEvItemClicked(int position) {
         Intent evIntent = new Intent(this, StationMapActivity.class);
-        evIntent.putExtra("evInfo", (Parcelable)evSimpleList.get(position).getItem());
-        //evIntent.putExtra("lat", evSimpleList.get(position).getItem().lat);
-        //evIntent.putExtra("lng", evSimpleList.get(position).getItem().lng);
+        //evIntent.putExtra("evInfo", (Parcelable)evSimpleList.get(position).getItem());
+        evIntent.putExtra("station", 2);
+
+        Bundle evExtra = new Bundle();
+        //evExtra.putDoubleArray("coord", new double[]{evItem.lng, evItem.lat});
+        StationEvRunnable.Item evItem = evSimpleList.get(position).getItem();
+        evExtra.putDouble("lat", evItem.lat);
+        evExtra.putDouble("lng", evItem.lng);
+        evExtra.putString("name", evItem.statNm);
+        evExtra.putString("addrs", evItem.addr);
+        evExtra.putString("company", String.format("%s(%s)", evItem.busiNm, evItem.busiCall));
+        evExtra.putBoolean("limitYn", evItem.limitYn);
+        evExtra.putString("limitDetail", evItem.limitDetail);
+        evExtra.putBoolean("parkingFree", evItem.parkingFree);
+        evExtra.putString("location", evItem.location);
+
+        evIntent.putExtras(evExtra);
         startActivity(evIntent);
     }
 

@@ -219,9 +219,7 @@ public class StationEvRunnable implements Runnable {
     }
 
     @Xml
-    public static class Item implements Parcelable {
-        // Empty constructor for Parcelable
-        Item() {}
+    public static class Item { //implements Parcelable {
         @PropertyElement(name="statNm") public String statNm;
         @PropertyElement(name="statId") public String statId;
         @PropertyElement(name="chgerId") public String chgerId;
@@ -269,6 +267,7 @@ public class StationEvRunnable implements Runnable {
         public int getCntOpen() {return cntOpen;}
         public void setCntOpen(int cntOpen) {this.cntOpen = cntOpen;}
 
+        /*
         protected Item(Parcel in) {
             statId = in.readString();
             statNm = in.readString();
@@ -316,6 +315,8 @@ public class StationEvRunnable implements Runnable {
             parcel.writeByte((byte)(limitYn?1:0));
             parcel.writeString(limitDetail);
         }
+
+         */
     }
 
     // Refactor required as of Android13(Tiramisu), which has added the listener for getting the

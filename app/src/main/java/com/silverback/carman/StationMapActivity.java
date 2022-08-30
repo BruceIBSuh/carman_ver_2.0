@@ -2,6 +2,7 @@ package com.silverback.carman;
 
 import android.Manifest;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
 
@@ -10,6 +11,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
@@ -51,6 +53,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     private DocumentSnapshot document;
     private FusedLocationSource fusedLocationSource;
     private NaverMap naverMap;
+    private MapFragment mapFragment;
     private double lng, lat;
     private StationMapAdapter commentAdapter;
     private ActionBar actionBar;
@@ -90,31 +93,17 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
                     StationGasRunnable.Item gasItem = getIntent().getParcelableExtra("gasInfo");
                     if(gasItem != null) {
                         showGasStationInfo(gasItem);
-                        createNaverMap();
                     }
 
                     break;
                 case 2: // EV
                     actionBar.setTitle(getString(R.string.map_title_ev));
-                    StationEvRunnable.Item evItem = getIntent().getParcelableExtra("evInfo");
-                    if(evItem != null) {
-                        showEvStationInfo(evItem);
-                        /*
-                        double x = getIntent().getDoubleExtra("lng", -1);
-                        double y = getIntent().getDoubleExtra("lat", -1);
-                        GeoPoint in_pt = new GeoPoint(x, y);
-                        GeoPoint tm_pt = GeoTrans.convert(GeoTrans.GEO, GeoTrans.TM, in_pt);
-                        GeoPoint katec_pt = GeoTrans.convert(GeoTrans.TM, GeoTrans.KATEC, tm_pt);
-                        this.lng = (double) katec_pt.getX();
-                        this.lat = (double) katec_pt.getY();
-                        */
-                        log.i("geopoint: %s, %s", evItem.lng, evItem.lat);
-
-                        createNaverMap();
-                    }
-
+                    Bundle evBundle = getIntent().getExtras();
+                    if(evBundle != null) showEvStationInfo(evBundle);
                     break;
             }
+
+            createNaverMap();
 
 
         }
@@ -244,7 +233,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     public void onPause() {
         super.onPause();
         //if(stationInfoTask != null) stationInfoTask = null;
-
+        getSupportFragmentManager().beginTransaction().remove(mapFragment);
     }
 
     @Override
@@ -298,7 +287,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
     private void createNaverMap() {
         FragmentManager fm = getSupportFragmentManager();
-        MapFragment mapFragment = (MapFragment)fm.findFragmentById(R.id.frame_map);
+        mapFragment = (MapFragment)fm.findFragmentById(R.id.frame_map);
         if(mapFragment == null) {
             NaverMapOptions options = new NaverMapOptions()
                     .mapType(NaverMap.MapType.Navi)
@@ -331,7 +320,6 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         final String stnId = item.getStnId();
         this.lng = item.getX();
         this.lat = item.getY();
-        log.i("gas location: %s, %s", lng, lat);
 
         queryComment = firestore.collection("gas_eval").document(stnId).collection("comments")
                 .orderBy("timestamp", Query.Direction.DESCENDING);
@@ -346,18 +334,34 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         });
     }
 
-    private void showEvStationInfo(StationEvRunnable.Item item) {
+    private void showEvStationInfo(Bundle extras) {
         binding.viewFlipperMap.setDisplayedChild(1);
-        /*
+        // Disable the collapsingtoolbar scrolling
+        AppBarLayout.LayoutParams params = (AppBarLayout.LayoutParams)binding.collapsingToolbar.getLayoutParams();
+        params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
+        binding.collapsingToolbar.setLayoutParams(params);
 
-        log.i("katec xy: %s, %s", lng, lat);
-        //this.lng = item.lng;
-        //this.lat = item.lat;
-        log.i("Ev location: %s, %s", lng, lat);
-        */
-        binding.tvEvName.setText(item.statNm);
-        binding.tvEvAddrs.setText(item.addr);
-        binding.tvEvBiz.setText(String.format("%s(%s)", item.busiNm, item.busiCall));
+        // Translate into the katec
+        double x = extras.getDouble("lng");
+        double y = extras.getDouble("lat");
+        GeoPoint in_pt = new GeoPoint(x, y);
+        GeoPoint tm_pt = GeoTrans.convert(GeoTrans.GEO, GeoTrans.TM, in_pt);
+        GeoPoint katec_pt = GeoTrans.convert(GeoTrans.TM, GeoTrans.KATEC, tm_pt);
+        this.lng = (double) katec_pt.getX();
+        this.lat = (double) katec_pt.getY();
 
+
+        binding.inclEv.tvEvName.setText(extras.getString("name"));
+        binding.inclEv.tvEvAddrs.setText(extras.getString("addrs"));
+        binding.inclEv.tvEvBiz.setText(extras.getString("company"));
+
+        boolean isUseLimited = extras.getBoolean("limitYn");
+        log.i("limitYn:%s", isUseLimited);
+        String limit = (isUseLimited)?extras.getString("limitDetail"):getString(R.string.map_value_no);
+        binding.inclEv.tvAccessLimit.setText(extras.getString("limitDetail"));
+
+        boolean isParkingFee = extras.getBoolean("parkingFree");
+        String parking = (isParkingFee)?getString(R.string.map_value_yes):getString(R.string.map_value_no);
+        binding.inclEv.tvParking.setText(extras.getString("location"));
     }
 }

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/relative_station"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="8dp"
+    android:background="@drawable/bg_colored_border"
+    app:layout_insetEdge="bottom" >
+    <TextView
+        android:id="@+id/tv_ev_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentStart="true"
+        android:textColor="#0080FF"
+        android:textSize="@dimen/subtitle"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/tv_ev_addrs"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_below="@id/tv_ev_name"
+        android:textSize="@dimen/extraSmallText" />
+    <TextView
+        android:id="@+id/label_company"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_below="@id/tv_ev_addrs"
+        android:text="@string/map_ev_company"
+        android:textSize="@dimen/extraSmallText"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/tv_ev_biz"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_toEndOf="@id/label_company"
+        android:layout_alignBaseline="@id/label_company"
+        android:textSize="@dimen/extraSmallText" />
+    <TextView
+        android:id="@+id/label_access_limit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_below="@id/label_company"
+        android:text="@string/map_ev_access_limt"
+        android:textSize="@dimen/extraSmallText"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/tv_access_limit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="3dp"
+        android:layout_toEndOf="@id/label_access_limit"
+        android:layout_alignBaseline="@id/label_access_limit"
+        android:textSize="@dimen/extraSmallText"/>
+    <TextView
+        android:id="@+id/label_parking"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_below="@id/label_access_limit"
+        android:text="@string/map_ev_parking"
+        android:textSize="@dimen/extraSmallText"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/tv_parking"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="3dp"
+        android:layout_toEndOf="@id/label_parking"
+        android:layout_alignBaseline="@id/label_parking"
+        android:textSize="@dimen/extraSmallText" />
+
+
+
+    <!--
+    <ImageView
+        android:id="@+id/img_station"
+        android:layout_width="80dp"
+        android:layout_height="60dp"
+        android:layout_alignTop="@id/tv_ev_name"
+        android:layout_alignParentEnd="true"
+        android:contentDescription="@null"
+        app:srcCompat="@drawable/test_station" />
+    -->
+
+</RelativeLayout>
