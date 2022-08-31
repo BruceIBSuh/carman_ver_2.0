@@ -57,6 +57,7 @@ import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationEvTask;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
+import com.silverback.carman.threads.StationHydroRunnable;
 import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -79,6 +80,7 @@ import java.util.Objects;
 public class MainActivity extends BaseActivity implements
         StationGasAdapter.OnGasItemClickCallback,
         StationEvAdapter.OnEvItemClickListener,
+        StationHydroAdapter.OnHydroItemClickListener,
         FinishAppDialogFragment.NoticeDialogListener,
         MainContentAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener {
@@ -107,7 +109,7 @@ public class MainActivity extends BaseActivity implements
     private MainPricePagerAdapter mainPricePagerAdapter;
 
     private Location mLastLocation;
-    private List<StationGasRunnable.Item> gasStationList;
+
 
     private ApplyImageResourceUtil imgResUtil;
 
@@ -119,8 +121,10 @@ public class MainActivity extends BaseActivity implements
 
     // Fields
     private List<ProgressButton> progbtnList;
+    private List<StationGasRunnable.Item> gasStationList;
     private List<StationEvRunnable.Item> evFullList;
     private List<MultiTypeEvItem> evSimpleList;
+    private List<StationHydroRunnable.HydroStationObj> hydroList;
     private String[] arrGasCode, /*arrSidoCode,*/ defaultParams;
     private String gasCode;
     //private boolean isRadiusChanged, isGasTypeChanged, isStnViewOn;
@@ -136,6 +140,8 @@ public class MainActivity extends BaseActivity implements
     // is created
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResult);
+
+
 
     // Multi-type recyclerview for Ev stations.
     public static class MultiTypeEvItem {
@@ -232,6 +238,7 @@ public class MainActivity extends BaseActivity implements
         gasStationList = new ArrayList<>();
         evFullList = new ArrayList<>();
         evSimpleList = new ArrayList<>();
+        hydroList = new ArrayList<>();
 
         String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
@@ -372,11 +379,9 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onEvItemClicked(int position) {
         Intent evIntent = new Intent(this, StationMapActivity.class);
-        //evIntent.putExtra("evInfo", (Parcelable)evSimpleList.get(position).getItem());
         evIntent.putExtra("station", 2);
 
         Bundle evExtra = new Bundle();
-        //evExtra.putDoubleArray("coord", new double[]{evItem.lng, evItem.lat});
         StationEvRunnable.Item evItem = evSimpleList.get(position).getItem();
         evExtra.putDouble("lat", evItem.lat);
         evExtra.putDouble("lng", evItem.lng);
@@ -427,6 +432,23 @@ public class MainActivity extends BaseActivity implements
         evListAdapter.submitEvList(evSimpleList);
         prevEvPos = position;
         prevEvCount = count;
+    }
+
+    @Override
+    public void onHydroItemClicked(int position) {
+        Intent hydroIntent = new Intent(this, StationMapActivity.class);
+        hydroIntent.putExtra("station", 3);
+
+        Bundle hydroBundle = new Bundle();
+        StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
+        hydroBundle.putString("name", hydro.name);
+        hydroBundle.putString("addrs", hydro.addrs);
+        hydroBundle.putDouble("lat", hydro.lat);
+        hydroBundle.putDouble("lng", hydro.lng);
+        hydroBundle.putString("phone", hydro.phone);
+
+        hydroIntent.putExtras(hydroBundle);
+        startActivity(hydroIntent);
     }
 
 
@@ -683,15 +705,13 @@ public class MainActivity extends BaseActivity implements
             stnHydroTask = ThreadManager2.startHydroStationTask(this, stationModel, location);
             mLastLocation = location;
         }
-        stationModel.getHydroStationList().observe(this, hydroList -> {
-            if(hydroList != null && hydroList.size() > 0) {
-                hydroAdapter = new StationHydroAdapter(hydroList);
+        stationModel.getHydroStationList().observe(this, hydro -> {
+            if(hydro != null && hydro.size() > 0) {
+                hydroList.addAll(hydro);
+                hydroAdapter = new StationHydroAdapter(hydro, this);
                 binding.recyclerStations.setAdapter(hydroAdapter);
                 binding.viewFlipper.setDisplayedChild(1);
-            } else {
-                log.i("no ev list fetched");
-                binding.viewFlipper.setDisplayedChild(2);
-            }
+            } else binding.viewFlipper.setDisplayedChild(2);
 
             infoBoard = 0;
             binding.appbar.setExpanded(true, true);

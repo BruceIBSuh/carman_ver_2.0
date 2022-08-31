@@ -56,7 +56,8 @@
         <!-- Display Ev Station -->
         <include
             android:id="@+id/incl_ev"
-            layout="@layout/map_ev_info" />
+            layout="@layout/map_ev_info"
+            app:layout_insetEdge="bottom"/>
 
     </ViewFlipper>
 

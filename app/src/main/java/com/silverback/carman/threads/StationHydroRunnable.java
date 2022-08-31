@@ -279,22 +279,21 @@ public class StationHydroRunnable implements Runnable {
 
     public static class HydroStationObj {
         @PropertyName("name")
-
-        private String name;
+        public String name;
         @PropertyName("addrs")
-        private String addrs;
+        public String addrs;
         @PropertyName("phone")
-        private String phone;
+        public String phone;
         @PropertyName("price")
-        private String price;
+        public String price;
         @PropertyName("bizhour")
-        private String bizhour;
+        public String bizhour;
         @PropertyName("charger")
-        private int charger;
+        public int charger;
         @PropertyName("lat")
-        private double lat;
+        public double lat;
         @PropertyName("lng")
-        private double lng;
+        public double lng;
 
         private int distance;
 
@@ -349,7 +348,6 @@ public class StationHydroRunnable implements Runnable {
         public void setDistance(int distance) {
             this.distance = distance;
         }
-
         public int getDistance() {
             return distance;
         }

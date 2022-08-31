@@ -36,6 +36,7 @@ import com.silverback.carman.threads.StationGasRunnable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class StationMapActivity extends BaseActivity implements OnMapReadyCallback {
 
@@ -100,6 +101,12 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
                     actionBar.setTitle(getString(R.string.map_title_ev));
                     Bundle evBundle = getIntent().getExtras();
                     if(evBundle != null) showEvStationInfo(evBundle);
+                    break;
+
+                case 3: // Hydro
+                    actionBar.setTitle(getString(R.string.map_title_hydro));
+                    Bundle hydroBundle = getIntent().getExtras();
+                    if(hydroBundle != null) showHydroStationInfo(hydroBundle);
                     break;
             }
 
@@ -232,8 +239,9 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     @Override
     public void onPause() {
         super.onPause();
-        //if(stationInfoTask != null) stationInfoTask = null;
         getSupportFragmentManager().beginTransaction().remove(mapFragment);
+        naverMap = null;
+        log.i("map fragment: %s", mapFragment);
     }
 
     @Override
@@ -250,22 +258,6 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         return super.onOptionsItemSelected(item);
     }
 
-    /*
-    @Override
-    public void onRequestPermissionsResult(int requestCode,
-                                           @NonNull String[] permissions,  @NonNull int[] grantResults) {
-        if (fusedLocationSource.onRequestPermissionsResult(
-                requestCode, permissions, grantResults)) {
-            if (!fusedLocationSource.isActivated()) { // Permission denied
-                naverMap.setLocationTrackingMode(LocationTrackingMode.None);
-            }
-            return;
-        }
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-    }
-
-     */
-
     @Override
     public void onMapReady(@NonNull NaverMap naverMap) {
         this.naverMap = naverMap;
@@ -276,18 +268,16 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
             naverMap.setLocationTrackingMode(LocationTrackingMode.Follow);
             //double x = document.getDouble("katec_x");
             //double y = document.getDouble("katec_y");
-            double x = lng; //gasStationInfo.getX();
-            double y = lat; //gasStationInfo.getY();
-            log.i("x y: %s, %s", x, y);
-            if(x != -1 || y != -1)  displayMap(x, y);
+            //double x = lng; //gasStationInfo.getX();
+            //double y = lat; //gasStationInfo.getY();
+            if(lng != -1 || lat != -1)  displayMap(lng, lat);
         });
 
 
     }
 
     private void createNaverMap() {
-        FragmentManager fm = getSupportFragmentManager();
-        mapFragment = (MapFragment)fm.findFragmentById(R.id.frame_map);
+        mapFragment = (MapFragment)getSupportFragmentManager().findFragmentById(R.id.frame_map);
         if(mapFragment == null) {
             NaverMapOptions options = new NaverMapOptions()
                     .mapType(NaverMap.MapType.Navi)
@@ -296,7 +286,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
                     .zoomGesturesEnabled(true);
 
             mapFragment = MapFragment.newInstance(options);
-            fm.beginTransaction().replace(R.id.frame_map, mapFragment).commit();
+            getSupportFragmentManager().beginTransaction().add(R.id.frame_map, mapFragment).commit();
         }
 
         mapFragment.getMapAsync(this);
@@ -306,12 +296,13 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         Tm128 tm128 = new Tm128(x, y);
         LatLng coords = tm128.toLatLng();
 
-        CameraUpdate cameraUpdate = CameraUpdate.scrollAndZoomTo(coords, 13);
+        CameraUpdate cameraUpdate = CameraUpdate.scrollAndZoomTo(coords, 15);
         naverMap.moveCamera(cameraUpdate);
+
         Marker marker = new Marker();
         marker.setPosition(coords);
-        marker.setWidth(50);
-        marker.setHeight(80);
+        marker.setWidth(60);
+        marker.setHeight(90);
         marker.setMap(naverMap);
     }
     
@@ -320,7 +311,6 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         final String stnId = item.getStnId();
         this.lng = item.getX();
         this.lat = item.getY();
-
         queryComment = firestore.collection("gas_eval").document(stnId).collection("comments")
                 .orderBy("timestamp", Query.Direction.DESCENDING);
 
@@ -341,27 +331,44 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
         binding.collapsingToolbar.setLayoutParams(params);
 
-        // Translate into the katec
-        double x = extras.getDouble("lng");
-        double y = extras.getDouble("lat");
-        GeoPoint in_pt = new GeoPoint(x, y);
-        GeoPoint tm_pt = GeoTrans.convert(GeoTrans.GEO, GeoTrans.TM, in_pt);
-        GeoPoint katec_pt = GeoTrans.convert(GeoTrans.TM, GeoTrans.KATEC, tm_pt);
-        this.lng = (double) katec_pt.getX();
-        this.lat = (double) katec_pt.getY();
-
+        // Translate into the katec coordinates which Naver map requires.
+        convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
 
         binding.inclEv.tvEvName.setText(extras.getString("name"));
         binding.inclEv.tvEvAddrs.setText(extras.getString("addrs"));
         binding.inclEv.tvEvBiz.setText(extras.getString("company"));
 
-        boolean isUseLimited = extras.getBoolean("limitYn");
-        log.i("limitYn:%s", isUseLimited);
-        String limit = (isUseLimited)?extras.getString("limitDetail"):getString(R.string.map_value_no);
-        binding.inclEv.tvAccessLimit.setText(extras.getString("limitDetail"));
+        String access = (extras.getBoolean("limitYn"))?
+                extras.getString("limitDetail"): getString(R.string.map_value_no);
+        binding.inclEv.tvAccessLimit.setText(access);
 
-        boolean isParkingFee = extras.getBoolean("parkingFree");
-        String parking = (isParkingFee)?getString(R.string.map_value_yes):getString(R.string.map_value_no);
-        binding.inclEv.tvParking.setText(extras.getString("location"));
+        String parking = (extras.getBoolean("parkingFree"))?
+                getString(R.string.map_value_yes) : getString(R.string.map_value_no);
+        binding.inclEv.tvParking.setText(parking);
+
+        String charger = extras.getString("location");
+        if(TextUtils.isEmpty(charger) || Objects.requireNonNull(charger).matches("null"))
+            binding.inclEv.tvChgrLocation.setText(getString(R.string.map_ev_void));
+        else binding.inclEv.tvChgrLocation.setText(charger);
+    }
+
+    private void showHydroStationInfo(Bundle extras) {
+        binding.viewFlipperMap.setDisplayedChild(1);
+        // Disable the collapsingtoolbar scrolling
+        AppBarLayout.LayoutParams params = (AppBarLayout.LayoutParams)binding.collapsingToolbar.getLayoutParams();
+        params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
+        binding.collapsingToolbar.setLayoutParams(params);
+        // Translate into the katec coordinates which Naver map requires.
+        convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
+
+
+    }
+
+    private void convMapCoord(double x, double y) {
+        GeoPoint in_pt = new GeoPoint(x, y);
+        GeoPoint tm_pt = GeoTrans.convert(GeoTrans.GEO, GeoTrans.TM, in_pt);
+        GeoPoint katec_pt = GeoTrans.convert(GeoTrans.TM, GeoTrans.KATEC, tm_pt);
+        this.lng = (double) katec_pt.getX();
+        this.lat = (double) katec_pt.getY();
     }
 }

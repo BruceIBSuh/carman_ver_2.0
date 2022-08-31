@@ -24,11 +24,18 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroAdapter.class);
 
     private Context context;
+    private OnHydroItemClickListener callback;
     private final List<StationHydroRunnable.HydroStationObj> hydroList;
     private final DecimalFormat df;
     private String distUnit;
 
-    public StationHydroAdapter(List<StationHydroRunnable.HydroStationObj>  hydroList) {
+    public interface OnHydroItemClickListener {
+        void onHydroItemClicked(int position);
+    }
+
+    public StationHydroAdapter(List<StationHydroRunnable.HydroStationObj> hydroList,
+                               OnHydroItemClickListener callback) {
+        this.callback = callback;
         this.hydroList = hydroList;
         this.df = (DecimalFormat) DecimalFormat.getInstance();
 
@@ -74,6 +81,8 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         holder.getHydroChgrNumView().setText(String.valueOf(obj.getCharger()));
         holder.getHydroBizhourView().setText(obj.getBizhour());
         holder.getHydroPhone().setText(df.format(distance).concat(distUnit));
+
+        holder.itemView.setOnClickListener(item -> callback.onHydroItemClicked(position));
     }
 
     @Override

@@ -9,16 +9,16 @@ import android.widget.RatingBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
-import com.silverback.carman.databinding.MapStationCommentBinding;
-import com.silverback.carman.databinding.MapStationDetailBinding;
+import com.silverback.carman.databinding.MapGasCommentBinding;
+import com.silverback.carman.databinding.MapGasInfoBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
 
 import java.util.List;
@@ -35,6 +35,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     private final int TYPE_ITEM = 2;
 
     //private final DocumentReference docRef;
+    private Context context;
     private final List<DocumentSnapshot> snapshotList;
     private final StationGasRunnable.Item gasStationInfo;
 
@@ -53,10 +54,10 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
 
     // ViewHolder
     private static class CommentViewHolder extends RecyclerView.ViewHolder {
-        private final MapStationCommentBinding binding;
+        private final MapGasCommentBinding binding;
         public CommentViewHolder(View itemView) {
             super(itemView);
-            binding =MapStationCommentBinding.bind(itemView);
+            binding = MapGasCommentBinding.bind(itemView);
         }
 
         ImageView getUserImageView() { return binding.imgUserpic; }
@@ -67,10 +68,10 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     }
 
     private static class HeaderViewHolder extends RecyclerView.ViewHolder {
-        private final MapStationDetailBinding binding;
+        private final MapGasInfoBinding binding;
         public HeaderViewHolder(View headerView){
             super(headerView);
-            binding = MapStationDetailBinding.bind(headerView);
+            binding = MapGasInfoBinding.bind(headerView);
         }
 
         TextView getStationNameView() { return binding.tvStnName; }
@@ -97,18 +98,18 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         // Objects
-        Context context = parent.getContext();
+        context = parent.getContext();
         LayoutInflater inflater = LayoutInflater.from(context);
         switch(viewType) {
             case TYPE_HEADER:
-                View headerView = inflater.inflate(R.layout.map_station_detail, parent, false);
+                View headerView = inflater.inflate(R.layout.map_gas_info, parent, false);
                 return new HeaderViewHolder(headerView);
             case TYPE_AD:
                 View adView = inflater.inflate(R.layout.board_itemview_ad, parent, false);
                 return new AdViewHolder(adView);
             case TYPE_ITEM:
             default:
-                View commentView = inflater.inflate(R.layout.map_station_comment, parent, false);
+                View commentView = inflater.inflate(R.layout.map_gas_comment, parent, false);
                 return new CommentViewHolder(commentView);
         }
     }
@@ -120,10 +121,16 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                 HeaderViewHolder header = (HeaderViewHolder)holder;
                 header.getStationNameView().setText(gasStationInfo.getStnName());
                 header.getStationAddrsView().setText(gasStationInfo.getAddrsNew());
-                header.getCarWashView().setText(String.valueOf(gasStationInfo.isCarWash));
-                header.getCvsView().setText(String.valueOf(gasStationInfo.isCVS));
-                header.getServiceView().setText(String.valueOf(gasStationInfo.isService));
+
+                int wash = (gasStationInfo.isCarWash)?R.string.map_value_ok:R.string.map_value_not_ok;
+                int svc = (gasStationInfo.isService)?R.string.map_value_ok:R.string.map_value_not_ok;
+                int cvs = (gasStationInfo.isCVS)?R.string.map_value_yes:R.string.map_value_no;
+
+                header.getCarWashView().setText(context.getString(wash));
+                header.getCvsView().setText(context.getString(cvs));
+                header.getServiceView().setText(context.getString(svc));
                 break;
+
             case TYPE_AD:
                 /*
                 AdViewHolder adViewHolder = (AdViewHolder)holder;
@@ -132,6 +139,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
 
                  */
                 break;
+
             default:
                 CommentViewHolder comment = (CommentViewHolder)holder;
                 DocumentSnapshot doc = snapshotList.get(position - 1);
