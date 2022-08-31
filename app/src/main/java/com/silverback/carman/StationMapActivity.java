@@ -327,10 +327,11 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     private void showEvStationInfo(Bundle extras) {
         binding.viewFlipperMap.setDisplayedChild(1);
         // Disable the collapsingtoolbar scrolling
+        /*
         AppBarLayout.LayoutParams params = (AppBarLayout.LayoutParams)binding.collapsingToolbar.getLayoutParams();
         params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
         binding.collapsingToolbar.setLayoutParams(params);
-
+        */
         // Translate into the katec coordinates which Naver map requires.
         convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
 
@@ -353,17 +354,16 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     }
 
     private void showHydroStationInfo(Bundle extras) {
-        binding.viewFlipperMap.setDisplayedChild(1);
+        binding.viewFlipperMap.setDisplayedChild(2);
         // Disable the collapsingtoolbar scrolling
         AppBarLayout.LayoutParams params = (AppBarLayout.LayoutParams)binding.collapsingToolbar.getLayoutParams();
         params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
         binding.collapsingToolbar.setLayoutParams(params);
-        // Translate into the katec coordinates which Naver map requires.
+
         convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
-
-
     }
 
+    // Translate into the katec coordinates which Naver map requires.
     private void convMapCoord(double x, double y) {
         GeoPoint in_pt = new GeoPoint(x, y);
         GeoPoint tm_pt = GeoTrans.convert(GeoTrans.GEO, GeoTrans.TM, in_pt);

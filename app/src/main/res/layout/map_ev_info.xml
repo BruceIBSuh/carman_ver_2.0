@@ -8,7 +8,8 @@
     android:layout_margin="2dp"
     android:padding="8dp"
     android:background="@drawable/bg_colored_border"
-    app:layout_insetEdge="bottom" >
+    app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
     <TextView
         android:id="@+id/tv_ev_name"
         android:layout_width="wrap_content"
@@ -16,7 +17,7 @@
         android:layout_alignParentTop="true"
         android:layout_alignParentStart="true"
         android:textColor="#0080FF"
-        android:textSize="@dimen/smallText"
+        android:textSize="@dimen/subtitle"
         android:textStyle="bold" />
     <TextView
         android:id="@+id/tv_ev_addrs"
@@ -24,59 +25,62 @@
         android:layout_height="wrap_content"
         android:layout_alignParentStart="true"
         android:layout_below="@id/tv_ev_name"
-        android:textSize="@dimen/extraSmallText" />
+        android:layout_marginTop="3dp"
+        android:textSize="@dimen/smallText" />
     <TextView
         android:id="@+id/label_company"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentStart="true"
         android:layout_below="@id/tv_ev_addrs"
+        android:layout_marginTop="3dp"
         android:text="@string/map_ev_company"
-        android:textSize="@dimen/extraSmallText"
+        android:textSize="@dimen/smallText"
         android:textStyle="bold" />
     <TextView
         android:id="@+id/tv_ev_biz"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="3dp"
+        android:layout_marginStart="8dp"
         android:layout_toEndOf="@id/label_company"
         android:layout_alignBaseline="@id/label_company"
-        android:textSize="@dimen/extraSmallText" />
+        android:textSize="@dimen/smallText" />
     <TextView
         android:id="@+id/label_access_limit"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentStart="true"
         android:layout_below="@id/label_company"
+        android:layout_marginTop="3dp"
         android:text="@string/map_ev_access_limt"
-        android:textSize="@dimen/extraSmallText"
+        android:textSize="@dimen/smallText"
         android:textStyle="bold" />
     <TextView
         android:id="@+id/tv_access_limit"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="3dp"
+        android:layout_marginStart="8dp"
         android:layout_toEndOf="@id/label_access_limit"
         android:layout_alignBaseline="@id/label_access_limit"
-        android:textSize="@dimen/extraSmallText"/>
+        android:textSize="@dimen/smallText"/>
     <TextView
         android:id="@+id/label_parking"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_toEndOf="@id/tv_access_limit"
         android:layout_alignBaseline="@id/tv_access_limit"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="16dp"
         android:text="@string/map_ev_parking"
-        android:textSize="@dimen/extraSmallText"
+        android:textSize="@dimen/smallText"
         android:textStyle="bold" />
     <TextView
         android:id="@+id/tv_parking"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="3dp"
+        android:layout_marginStart="8dp"
         android:layout_toEndOf="@id/label_parking"
         android:layout_alignBaseline="@id/label_parking"
-        android:textSize="@dimen/extraSmallText" />
+        android:textSize="@dimen/smallText" />
 
     <TextView
         android:id="@+id/label_location"
@@ -84,8 +88,9 @@
         android:layout_height="wrap_content"
         android:layout_alignParentStart="true"
         android:layout_below="@id/label_access_limit"
+        android:layout_marginTop="3dp"
         android:text="@string/map_ev_location"
-        android:textSize="@dimen/extraSmallText"
+        android:textSize="@dimen/smallText"
         android:textStyle="bold" />
     <TextView
         android:id="@+id/tv_chgr_location"
@@ -94,7 +99,7 @@
         android:layout_toEndOf="@id/label_location"
         android:layout_alignBaseline="@id/label_location"
         android:layout_marginStart="3dp"
-        android:textSize="@dimen/extraSmallText" />
+        android:textSize="@dimen/smallText" />
 
     <!--
     <ImageView
