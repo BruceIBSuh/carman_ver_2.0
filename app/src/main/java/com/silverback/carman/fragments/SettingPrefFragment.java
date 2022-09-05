@@ -37,6 +37,7 @@ import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
+import androidx.preference.SwitchPreference;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -255,7 +256,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
         }
 
         // Preference for whether the geofence notification is permiited to receive or not.
-        SwitchPreferenceCompat switchGeofencePref = findPreference(Constants.NOTIFICATION_GEOFENCE);
+        SwitchPreference switchGeoPref = findPreference(Constants.NOTIFICATION_GEOFENCE);
+        Objects.requireNonNull(switchGeoPref).setOnPreferenceChangeListener((pref, newValue) -> {
+            switchGeoPref.setChecked((boolean)newValue);
+            return (boolean)newValue;
+        });
 
 
         // Show the user image in the icon holder and set the event handler for creating a new user

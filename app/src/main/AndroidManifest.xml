@@ -43,8 +43,7 @@
 
         <receiver
             android:name=".backgrounds.GeofenceBroadcastReceiver"
-            android:enabled="true"
-            android:exported="true" />
+            android:enabled="true" />
 
         <receiver
             android:name=".backgrounds.SnoozeBroadcastReceiver"

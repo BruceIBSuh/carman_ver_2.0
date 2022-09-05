@@ -24,7 +24,7 @@ public class RecentExpenseView extends View {
 
     public static LoggingHelper log = LoggingHelperFactory.create(RecentExpenseView.class);
 
-    private static final float ACCELERATOR = 0.02f;
+    private static final float ACCELERATOR = 0.05f;
 
     private final Context context;
     private Paint textPaint;
@@ -185,7 +185,6 @@ public class RecentExpenseView extends View {
             }
         }
     }
-
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {

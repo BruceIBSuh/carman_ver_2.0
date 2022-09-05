@@ -240,11 +240,14 @@ public class MainActivity extends BaseActivity implements
         evSimpleList = new ArrayList<>();
         hydroList = new ArrayList<>();
 
+        /*
         String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             log.i("fetch location beforehand");
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
         }
+
+         */
 
         // Show the main content feeds first out of the three flips(content feeds, stations, empty)
         //binding.viewFlipper.setDisplayedChild(0);
@@ -441,11 +444,11 @@ public class MainActivity extends BaseActivity implements
 
         Bundle hydroBundle = new Bundle();
         StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
-        hydroBundle.putString("name", hydro.name);
+        hydroBundle.putString("name", String.format("%s (%s)", hydro.name, hydro.phone));
         hydroBundle.putString("addrs", hydro.addrs);
         hydroBundle.putDouble("lat", hydro.lat);
         hydroBundle.putDouble("lng", hydro.lng);
-        hydroBundle.putString("phone", hydro.phone);
+        hydroBundle.putString("bizhour", hydro.bizhour);
 
         hydroIntent.putExtras(hydroBundle);
         startActivity(hydroIntent);
@@ -545,8 +548,7 @@ public class MainActivity extends BaseActivity implements
         final String rationale = "permission required to use Fine Location";
         checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
             progbtnList.get(currentBtnId).setProgress();
-            if(locationTask == null) locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-            else log.i("alread fetched location");
+            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
             locationObserver = location -> {
                 if(mLastLocation == null) mLastLocation = location;

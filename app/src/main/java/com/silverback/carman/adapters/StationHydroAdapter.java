@@ -49,10 +49,10 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         }
 
         TextView getHydroNameView() { return binding.tvHydroName; }
-        TextView getHydroAddrsView() { return binding.tvHydroAddrs; }
+        //TextView getHydroAddrsView() { return binding.tvHydroAddrs; }
         TextView getHydroBizhourView() { return binding.tvHydroBizhour; }
         TextView getHydroPriceView() { return binding.tvHydroPrice; }
-        TextView getHydroChgrNumView() { return binding.tvHydroChgrnum; }
+        TextView getHydroChgrNumView() { return binding.tvChgrNum; }
         TextView getHydroPhone() { return binding.tvHydroDistance; }
 
     }
@@ -76,9 +76,11 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         float distance = Math.round((float)obj.getDistance()/100) / 10f;
 
         holder.getHydroNameView().setText(obj.getName());
-        holder.getHydroAddrsView().setText(addrs);
-        holder.getHydroPriceView().setText(obj.getPrice());
-        holder.getHydroChgrNumView().setText(String.valueOf(obj.getCharger()));
+        //holder.getHydroAddrsView().setText(addrs);
+        holder.getHydroPriceView().setText(String.format(
+                "%s/%s", obj.getPrice(), context.getString(R.string.unit_kg)));
+        holder.getHydroChgrNumView().setText(String.format(
+                "%s %s", obj.charger, context.getString(R.string.unit_chgr)));
         holder.getHydroBizhourView().setText(obj.getBizhour());
         holder.getHydroPhone().setText(df.format(distance).concat(distUnit));
 

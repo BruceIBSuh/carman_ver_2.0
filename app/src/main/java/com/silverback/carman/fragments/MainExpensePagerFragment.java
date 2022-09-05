@@ -42,7 +42,7 @@ public class MainExpensePagerFragment extends Fragment {
 
     private Calendar calendar;
     private DecimalFormat df;
-    private CarmanDatabase mDB;
+    private CarmanDatabase mRoom;
     private MainContentPagerTotalBinding totalBinding;
     private MainContentPagerConfigBinding expConfigBinding;
     private int position;
@@ -64,7 +64,7 @@ public class MainExpensePagerFragment extends Fragment {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) position = getArguments().getInt("position");
 
-        mDB = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         calendar = Calendar.getInstance(Locale.getDefault());
         //SimpleDateFormat sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         //SimpleDateFormat sdf2 = new SimpleDateFormat(getString(R.string.date_format_6), Locale.getDefault());
@@ -95,7 +95,6 @@ public class MainExpensePagerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         // Must instantiate the object here to have getViewLifecycleOwner();
-        log.i("update recent expense:");
         monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
         switch(position) {
             case 0:
@@ -188,7 +187,7 @@ public class MainExpensePagerFragment extends Fragment {
         }
 
         LiveData<List<ExpenseBaseDao.ExpenseByMonth>> queryMonthlyExpense(long start, long end) {
-            return mDB.expenseBaseModel().loadTotalExpenseByMonth(start, end);
+            return mRoom.expenseBaseModel().loadTotalExpenseByMonth(start, end);
         }
 
         // Retrieve the total expense of this month, putting it in the array for the graph and
@@ -211,13 +210,11 @@ public class MainExpensePagerFragment extends Fragment {
         // BUGS AROUND HERE WHEN GETTING RESULT FROM saveExpense()!!!
         // IllegalStateException: Can't access the Fragment View's LifecycleOwner when getView() is null.
         void queryPrevMonthExpense() {
-            log.i("getViewLifecycleOwner: %s", this.lifeCycleOwner);
             for(int i = 1; i < NumOfPrevMonths; i++) {
                 final int index = i;
                 long start = setPreviousMonth(true);
                 long end = setPreviousMonth(false);
-                queryMonthlyExpense(start, end).observe(
-                        this.lifeCycleOwner, data -> calcPrevExpense(index, data));
+                queryMonthlyExpense(start, end).observe(this.lifeCycleOwner, data -> calcPrevExpense(index, data));
             }
         }
 
@@ -242,7 +239,7 @@ public class MainExpensePagerFragment extends Fragment {
 
             // First, query the gas and serviee expense in the current month from ExpenseBaseEntity, then
             // retrieve the wash expense from GasManagerEntity.
-            mDB.expenseBaseModel().queryExpenseConfig(start, end).observe(getViewLifecycleOwner(), configs -> {
+            mRoom.expenseBaseModel().queryExpenseConfig(start, end).observe(getViewLifecycleOwner(), configs -> {
                 gasTotal = 0;
                 svcTotal = 0;
                 for(ExpenseBaseDao.ExpenseConfig config : configs) {
@@ -250,7 +247,7 @@ public class MainExpensePagerFragment extends Fragment {
                     else if(config.category == Constants.SVC) svcTotal += config.totalExpense;
                 }
 
-                mDB.gasManagerModel().queryMiscExpense(start, end).observe(getViewLifecycleOwner(), expenses -> {
+                mRoom.gasManagerModel().queryMiscExpense(start, end).observe(getViewLifecycleOwner(), expenses -> {
                     int washTotal = 0;
                     int miscTotal = 0;
                     for(GasManagerDao.MiscExpense miscExpense : expenses) {

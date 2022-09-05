@@ -99,7 +99,6 @@ public class StationHydroRunnable implements Runnable {
                 callback.setFirebaseHydroList(hydroList);
             }
         }).addOnFailureListener(e -> {
-            log.e("Hydro failed");
             callback.notifyException(e.getMessage());
             e.printStackTrace();
         });

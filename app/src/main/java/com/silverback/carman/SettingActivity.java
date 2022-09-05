@@ -26,6 +26,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
 import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
 import com.silverback.carman.fragments.SettingAutoFragment;
 import com.silverback.carman.fragments.SettingFavGasFragment;
@@ -84,7 +85,7 @@ public class SettingActivity extends BaseActivity implements
 
     // Objects
     private Intent resultIntent; //back results to MainActivity
-    private FirebaseFirestore mDB;
+    private FirebaseFirestore firestore;
     private FirebaseStorage storage;
     private DocumentReference docRef;
     private ApplyImageResourceUtil applyImageResourceUtil;
@@ -93,7 +94,6 @@ public class SettingActivity extends BaseActivity implements
     private GasPriceTask gasPriceTask;
 
     private FavoriteGeofenceHelper geofenceHelper;
-    private CarmanDatabase mRoom;
 
 
     // UIs
@@ -101,6 +101,7 @@ public class SettingActivity extends BaseActivity implements
     private FrameLayout frameLayout;
 
     // Fields
+    private Preference switchPref;
     private String userId;
     private String userImage;
     private String permCamera;
@@ -137,7 +138,7 @@ public class SettingActivity extends BaseActivity implements
 
         // Instantiate objects
         resultIntent = new Intent();
-        mDB = FirebaseFirestore.getInstance();
+        firestore = FirebaseFirestore.getInstance();
         storage = FirebaseStorage.getInstance();
 
         applyImageResourceUtil = new ApplyImageResourceUtil(this);
@@ -212,10 +213,7 @@ public class SettingActivity extends BaseActivity implements
         if(gasPriceTask != null) gasPriceTask = null;
     }
 
-    @Override
-    public void getPermissionResult(Boolean isPermitted) {
 
-    }
 
 
     @Override
@@ -358,11 +356,14 @@ public class SettingActivity extends BaseActivity implements
                     String permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                     String rationale = getString(R.string.perm_background_location);
                     checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
-                       log.i("background location permitted");
-                    });
+                        log.i("runtime perm: background location permitted");
+                        log.i("swtich pref: %s", mSettings.getBoolean(key, false));
 
+                        //addFavtoGeofence(0);
+                    });
                 } else {
                     log.i("background location permitted");
+                    //addFavtoGeofence(0);
                 }
 
                 break;
@@ -372,7 +373,19 @@ public class SettingActivity extends BaseActivity implements
                 resultIntent.putExtra("userImage", userImage);
                 break;
         }
+    }
 
+    @Override
+    public void getPermissionResult(Boolean isPermitted) {
+        if(isPermitted) {
+            log.i("permitted");
+        } else {
+            log.i("not permitted");
+        }
+    }
+
+    public void addFavtoGeofence(int stn) {
+        FavoriteGeofenceHelper geofenceHelper = new FavoriteGeofenceHelper(this);
 
     }
 

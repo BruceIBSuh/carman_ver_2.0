@@ -61,14 +61,15 @@
             android:layout_height="wrap_content"
             app:layout_insetEdge="bottom"
             app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
-        <!--
+
         <include
             layout="@layout/map_hydro_info"
             android:id="@+id/incl_hydro"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             app:layout_insetEdge="bottom" />
-        -->
+
     </ViewFlipper>
 
     <!--

@@ -145,7 +145,7 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
                 break;
 
             case CARLIFE:
-                firestore.collection("board_general").orderBy("timestamp", Query.Direction.DESCENDING)
+                firestore.collection("user_post").orderBy("timestamp", Query.Direction.DESCENDING)
                         .limit(3)
                         .addSnapshotListener((querySnapshots, e) -> {
                             if(e != null || querySnapshots == null) return;

@@ -61,7 +61,7 @@
     <string name="main_general_no_service">준비중입니다</string>
     <string name="main_ev_chgrtype">충전기타입:</string>
 
-    <string name="main_hydro_chgr_num">충전기</string>
+    <string name="main_hydro_chgr_num">충전기:</string>
     <string name="main_hydro_bizhour">운영시간</string>
     <string name="main_hydro_close">운영중단</string>
     <string name="main_hydro_phone">연락처</string>
@@ -92,7 +92,6 @@
     <string name="main_subtitle_svc">서비스내역</string>
     <string name="main_subtitle_tip">오토라이프 \&amp;</string>
     <string name="main_pricepager_no_favorite">등록된 주유소가 없습니댜</string>
-
     <string name="main_no_data">n/a</string>
 
 
@@ -119,6 +118,8 @@
     <string name="map_ev_parking">주차비:</string>
     <string name="map_ev_location">충전기위치:</string>
     <string name="map_ev_void">정보없음</string>
+    <string name="map_hydro_bizhour">운영시간:</string>
+    <string name="map_hydro_price">가격:</string>
 
     <!-- ExpenseActivity -->
     <string name="exp_toolbar_title">내차 관리</string>
@@ -416,6 +417,8 @@
     <string name="unit_hour">시</string>
     <string name="unit_min">분</string>
     <string name="unit_hours">시간</string>
+    <string name="unit_chgr">대</string>
+    <string name="unit_kg">kg</string>
 
 
 
