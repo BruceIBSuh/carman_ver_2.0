@@ -14,6 +14,7 @@ import static com.silverback.carman.SettingActivity.PREF_USERNAME;
 import static com.silverback.carman.SettingActivity.REQUEST_CODE_CROP;
 
 import android.Manifest;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -40,6 +41,7 @@ import androidx.preference.PreferenceManager;
 import androidx.preference.SwitchPreference;
 import androidx.preference.SwitchPreferenceCompat;
 
+import com.google.android.gms.location.LocationServices;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -58,6 +60,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.views.AutoDataPreference;
 import com.silverback.carman.views.UserImagePreference;
@@ -256,10 +259,17 @@ public class SettingPrefFragment extends SettingBaseFragment {
         }
 
         // Preference for whether the geofence notification is permiited to receive or not.
-        SwitchPreference switchGeoPref = findPreference(Constants.NOTIFICATION_GEOFENCE);
+        SwitchPreferenceCompat switchGeoPref = findPreference(Constants.NOTIFICATION_GEOFENCE);
         Objects.requireNonNull(switchGeoPref).setOnPreferenceChangeListener((pref, newValue) -> {
-            switchGeoPref.setChecked((boolean)newValue);
+            if(!(boolean)newValue) {
+
+
+            } else {
+
+            }
+
             return (boolean)newValue;
+
         });
 
 

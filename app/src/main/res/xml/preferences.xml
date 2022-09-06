@@ -96,7 +96,7 @@
         app:title="@string/pref_category_app_setting"
         app:key="pref_app_setting"
         app:icon="@drawable/settings_category_app" >
-        <SwitchPreference
+        <SwitchPreferenceCompat
             app:title="@string/pref_app_geofence_title"
             app:key="carman_pref_geofence_notification"
             app:defaultValue="false"

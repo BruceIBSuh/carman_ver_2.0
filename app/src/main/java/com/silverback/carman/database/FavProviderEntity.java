@@ -48,33 +48,4 @@ public class FavProviderEntity {
     public String oilPrices;
     @ColumnInfo(name="PREV_PRICES")
     public String prevPrices;
-
-    /*
-    @PrimaryKey(autoGenerate = true)
-    public int _id;
-
-    @ColumnInfo(name = "favorite_name")
-    public String providerName;
-
-    @ColumnInfo(name = "category")
-    public int category;
-
-    @ColumnInfo(name = "placeholder")
-    public int placeHolder;
-
-    @ColumnInfo(name = "favorite_id")
-    public String providerId;
-
-    @ColumnInfo(name ="favorite_code")
-    public String providerCode;
-
-    @ColumnInfo(name = "favorite_addrs")
-    public String address;
-
-    @ColumnInfo(name = "geo_latitude")
-    public double latitude;
-
-    @ColumnInfo(name = "geo_longitude")
-    public double longitude;
-     */
 }

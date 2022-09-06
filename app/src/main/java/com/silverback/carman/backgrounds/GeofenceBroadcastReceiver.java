@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 
 import androidx.preference.PreferenceManager;
 
+import com.silverback.carman.SettingActivity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -26,7 +27,7 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
 
         // Trigger the geofence if the notification is set to true in the setting.
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
-        boolean isGeofence = settings.getBoolean(Constants.NOTIFICATION_GEOFENCE, true);
+        boolean isGeofence = settings.getBoolean(Constants.NOTI_GEOFENCE, true);
         log.i("isGeofence: %s", isGeofence);
         if(isGeofence) GeofenceJobIntentService.enqueueWork(context, intent);
     }

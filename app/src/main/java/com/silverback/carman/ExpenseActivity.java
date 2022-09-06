@@ -177,9 +177,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     }
 
     @Override
-    public void getPermissionResult(Boolean isPermitted) {}
-
-    @Override
     public void onStop(){
         super.onStop();
         binding.pagerTabFragment.unregisterOnPageChangeCallback(addPageChangeCallback());

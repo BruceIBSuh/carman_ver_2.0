@@ -29,6 +29,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /*
  * ***************** Reference class not working for now ***************************************
@@ -81,7 +82,7 @@ public class GeofenceJobIntentService extends JobIntentService {
         switch(action) {
             case Constants.NOTI_GEOFENCE:
                 GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
-                if(geofencingEvent.hasError()) return;
+                if(Objects.requireNonNull(geofencingEvent).hasError()) return;
 
                 //final int geofencingTransition = geofencingEvent.getGeofenceTransition();
                 final Location geofenceLocation = geofencingEvent.getTriggeringLocation();

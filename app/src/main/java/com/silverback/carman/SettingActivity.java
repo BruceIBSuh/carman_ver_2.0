@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
@@ -14,7 +15,9 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.PackageManagerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -45,6 +48,7 @@ import com.silverback.carman.viewmodels.ImageViewModel;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -85,6 +89,7 @@ public class SettingActivity extends BaseActivity implements
 
     // Objects
     private Intent resultIntent; //back results to MainActivity
+    private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
     private FirebaseStorage storage;
     private DocumentReference docRef;
@@ -352,18 +357,18 @@ public class SettingActivity extends BaseActivity implements
                 break;
 
             case PREF_GEOFENCE_NOTI:
+                log.i("switch value: %s", sharedPreferences.getBoolean(key, false));
+                if(!sharedPreferences.getBoolean(key, false)) {
+                    log.i("switch off");
+                    return;
+                }
+
                 if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     String permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                     String rationale = getString(R.string.perm_background_location);
-                    checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
-                        log.i("runtime perm: background location permitted");
-                        log.i("swtich pref: %s", mSettings.getBoolean(key, false));
-
-                        //addFavtoGeofence(0);
-                    });
+                    checkRuntimePermission(binding.getRoot(), permission, rationale, this::addFavoriteToGeofence);
                 } else {
                     log.i("background location permitted");
-                    //addFavtoGeofence(0);
                 }
 
                 break;
@@ -375,17 +380,14 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
-    @Override
-    public void getPermissionResult(Boolean isPermitted) {
-        if(isPermitted) {
-            log.i("permitted");
-        } else {
-            log.i("not permitted");
-        }
-    }
-
-    public void addFavtoGeofence(int stn) {
+    public void addFavoriteToGeofence() {
         FavoriteGeofenceHelper geofenceHelper = new FavoriteGeofenceHelper(this);
+        if(mRoom == null) mRoom = CarmanDatabase.getDatabaseInstance(this);
+        List<FavProviderEntity> favList = mRoom.favoriteModel().loadAllFavProviders();
+        for(FavProviderEntity entity : favList) {
+            log.i("fav name: %s", entity.stationName);
+            geofenceHelper.addFavoriteGeofence(entity);
+        }
 
     }
 

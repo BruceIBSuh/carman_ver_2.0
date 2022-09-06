@@ -464,17 +464,6 @@ public class MainActivity extends BaseActivity implements
         startActivity(boardIntent);
     }
 
-
-    // Implement the abstract callback method of ActivityResultLauncher to check the location
-    // permissiion, which is invoked in checkRuntimePermission(). Both methods are defined in
-    // BaseActivity.
-    @Override
-    public void getPermissionResult(Boolean isLocationPermitted) {
-        log.i("permission oil");
-        //progbtnList.get(prevBtnId).resetProgress();
-        //if(isLocationPermitted) locateStations(prevBtnId);
-    }
-
     // Implement the abstract class of ViewPager2.OnPageChangeCallback to listen to the viewpager
     // changing a page.
     /*

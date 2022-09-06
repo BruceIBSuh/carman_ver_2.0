@@ -3,8 +3,11 @@ package com.silverback.carman.fragments;
 
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
+import android.Manifest;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.location.Location;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -15,6 +18,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -330,9 +334,11 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     public void addGasFavorite() {
         // Disable the button when the parent activity gets started by the geofence notification.
         if(isGeofenceIntent) return;
+
         if(TextUtils.isEmpty(stnName)) {
             FavoriteListFragment.newInstance(getString(R.string.exp_title_gas), Constants.GAS)
                     .show(requireActivity().getSupportFragmentManager(), null);
+
         } else if(isFavoriteGas) {
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
@@ -349,16 +355,17 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             if (placeholder > Constants.MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-            } else {
-                FavProviderEntity entity = createFavoriteModel(placeholder);
-                //geofenceHelper.addFavoriteGeofence(entity, placeholder, Constants.GAS);
-                mRoom.favoriteModel().insertProvider(entity);
-                isFavoriteGas = true;
-                binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
-
-                final String msg = getString(R.string.gas_snackbar_favorite_added);
-                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                return;
             }
+
+            FavProviderEntity entity = createFavoriteModel(placeholder);
+            mRoom.favoriteModel().insertProvider(entity);
+            isFavoriteGas = true;
+            binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+
+            final String msg = getString(R.string.gas_snackbar_favorite_added);
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+
         }
 
     }

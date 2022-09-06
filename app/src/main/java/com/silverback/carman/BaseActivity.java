@@ -18,13 +18,16 @@ package com.silverback.carman;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.View;
@@ -86,7 +89,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     // Runtime Permission using RequestPermission contract
-    private final ActivityResultLauncher<String> reqPermissionLauncher = registerForActivityResult(
+    protected final ActivityResultLauncher<String> reqPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::getPermissionResult);
 
     @SuppressLint("SourceLockedOrientationActivity")
@@ -117,7 +120,17 @@ public abstract class BaseActivity extends AppCompatActivity {
         } else reqPermissionLauncher.launch(perm);
     }
     // Abstract method to get a permission oil in each activity which extends BaseActivity.
-    public abstract void getPermissionResult(Boolean isPermitted);
+    public void getPermissionResult(Boolean isPermitted){
+        if(!isPermitted) {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            Uri uri = Uri.fromParts("package", getPackageName(), null);
+            intent.setData(uri);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+            intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+            startActivity(intent);
+        }
+    }
 
     // Check a state of the network
     public static boolean notifyNetworkConnected(Context context) {

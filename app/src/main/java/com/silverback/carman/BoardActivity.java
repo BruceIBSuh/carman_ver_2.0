@@ -300,11 +300,6 @@ public class BoardActivity extends BaseActivity implements
         } else return super.onOptionsItemSelected(item);
     }
 
-    @Override
-    public void getPermissionResult(Boolean isPermitted) {
-        log.i("permission oil: %s", isPermitted);
-    }
-
     // Implement the abstract class of ViewPager2.OnPageChangeCallback, which has replaced the previous
     // interface type.
     private final ViewPager2.OnPageChangeCallback pagerCallback = new ViewPager2.OnPageChangeCallback() {
