@@ -75,7 +75,7 @@ public class ExpenseServiceFragment extends Fragment implements
     //private ServiceCenterTask serviceCenterTask;
     //private Location location;
     private FavoriteGeofenceHelper geofenceHelper;
-    private FavoriteGeofenceHelper.OnGeofenceListener geofenceListener;
+    //private FavoriteGeofenceHelper.OnGeofenceListener geofenceListener;
     private ExpServiceItemAdapter mAdapter;
     private DecimalFormat df;
     private SimpleDateFormat sdf;
@@ -138,7 +138,7 @@ public class ExpenseServiceFragment extends Fragment implements
 
         // Attach the listener which implements the following callback methods when a location is added
         // to or removed from the favorite provider as well as geofence list.
-        geofenceHelper.setGeofenceListener(getGeofenceListener());
+        //geofenceHelper.setGeofenceListener(getGeofenceListener());
 
     }
 
@@ -225,6 +225,7 @@ public class ExpenseServiceFragment extends Fragment implements
 
     // Attach the listener which implements the following callback methods when a location is added
     // to or removed from the favorite provider as well as geofence list.
+    /*
     private FavoriteGeofenceHelper.OnGeofenceListener getGeofenceListener() {
         return new FavoriteGeofenceHelper.OnGeofenceListener() {
             @Override
@@ -243,6 +244,8 @@ public class ExpenseServiceFragment extends Fragment implements
             }
         };
     }
+
+     */
 
 
     // Check if the parent activity gets started by the geofence intent and get extras.

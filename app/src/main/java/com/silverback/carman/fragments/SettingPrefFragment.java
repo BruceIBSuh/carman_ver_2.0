@@ -30,6 +30,7 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
@@ -94,6 +95,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     // Objects
     private FirebaseFirestore firestore;
     private FirebaseStorage storage;
+    private CarmanDatabase mRoom;
     private DocumentReference userRef;
     private SharedPreferences mSettings;
     private Preference namePref;
@@ -146,6 +148,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         firestore = FirebaseFirestore.getInstance();
         storage = FirebaseStorage.getInstance();
+        mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         userRef = firestore.collection("users").document(userId);
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
@@ -231,8 +234,8 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Retrieve the favorite gas station and the service station which are both set the placeholder
         // to 0 as the designated provider.
         favorite = findPreference(PREF_FAVORITE);
-        CarmanDatabase room = CarmanDatabase.getDatabaseInstance(getContext());
-        room.favoriteModel().queryFirstFav().observe(this, data -> {
+
+        mRoom.favoriteModel().queryFirstFav().observe(this, data -> {
             String favoriteStn = getString(R.string.pref_no_favorite);
             String favoriteSvc = getString(R.string.pref_no_favorite);
 
@@ -259,18 +262,15 @@ public class SettingPrefFragment extends SettingBaseFragment {
         }
 
         // Preference for whether the geofence notification is permiited to receive or not.
+        /*
         SwitchPreferenceCompat switchGeoPref = findPreference(Constants.NOTIFICATION_GEOFENCE);
         Objects.requireNonNull(switchGeoPref).setOnPreferenceChangeListener((pref, newValue) -> {
-            if(!(boolean)newValue) {
-
-
-            } else {
-
-            }
-
-            return (boolean)newValue;
-
+            log.i("swtich value: %s", (boolean)newValue);
+            return true;
         });
+
+         */
+
 
 
         // Show the user image in the icon holder and set the event handler for creating a new user

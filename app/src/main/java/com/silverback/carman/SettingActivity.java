@@ -23,7 +23,9 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SwitchPreferenceCompat;
 
+import com.google.android.gms.location.LocationServices;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -139,7 +141,6 @@ public class SettingActivity extends BaseActivity implements
         setSupportActionBar(binding.settingToolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle(getString(R.string.setting_toolbar_title));
-
 
         // Instantiate objects
         resultIntent = new Intent();
@@ -357,18 +358,20 @@ public class SettingActivity extends BaseActivity implements
                 break;
 
             case PREF_GEOFENCE_NOTI:
-                log.i("switch value: %s", sharedPreferences.getBoolean(key, false));
-                if(!sharedPreferences.getBoolean(key, false)) {
-                    log.i("switch off");
-                    return;
-                }
+                boolean switchValue = sharedPreferences.getBoolean(key, false);
+                if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(this);
+                if(mRoom == null) mRoom = CarmanDatabase.getDatabaseInstance(this);
 
-                if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    String permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-                    String rationale = getString(R.string.perm_background_location);
-                    checkRuntimePermission(binding.getRoot(), permission, rationale, this::addFavoriteToGeofence);
+                if(switchValue) {
+                    if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        String permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+                        String rationale = getString(R.string.perm_background_location);
+                        checkRuntimePermission(binding.getRoot(), permission, rationale, this::addFavToGeofence);
+                    } else addFavToGeofence();
+
                 } else {
-                    log.i("background location permitted");
+                    log.i("remove geofence");
+                    geofenceHelper.stopGeofenceMonitor(this);
                 }
 
                 break;
@@ -380,15 +383,35 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
-    public void addFavoriteToGeofence() {
-        FavoriteGeofenceHelper geofenceHelper = new FavoriteGeofenceHelper(this);
-        if(mRoom == null) mRoom = CarmanDatabase.getDatabaseInstance(this);
+    @Override
+    public void getPermissionResult(Boolean isPermitted){
+        SwitchPreferenceCompat pref = settingFragment.findPreference(Constants.NOTIFICATION_GEOFENCE);
+        assert pref != null;
+        pref.setChecked(isPermitted);
+
+        String msg = getString(R.string.perm_background_location);
+        Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).setAction(R.string.popup_msg_confirm, view -> {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            Uri uri = Uri.fromParts("package", getPackageName(), null);
+            intent.setData(uri);
+
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+            intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+
+            startActivity(intent);
+        }).show();
+        
+
+
+    }
+
+    public void addFavToGeofence() {
         List<FavProviderEntity> favList = mRoom.favoriteModel().loadAllFavProviders();
         for(FavProviderEntity entity : favList) {
             log.i("fav name: %s", entity.stationName);
             geofenceHelper.addFavoriteGeofence(entity);
         }
-
     }
 
     /*

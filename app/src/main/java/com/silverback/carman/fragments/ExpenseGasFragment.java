@@ -147,6 +147,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
          * first priority favorite it is added first time, or a removed station  is the first priority
          * one such that the second one becomes the first priority.
          */
+        /*
         geofenceHelper.setGeofenceListener(new FavoriteGeofenceHelper.OnGeofenceListener() {
             @Override
             public void notifyAddGeofenceCompleted(int placeholder) {
@@ -165,6 +166,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             @Override
             public void notifyAddGeofenceFailed() {}
         });
+
+         */
 
         // Initialize fields
         userName = mSettings.getString(Constants.USER_NAME, "n/a");
