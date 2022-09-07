@@ -15,9 +15,7 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
-import androidx.core.content.PackageManagerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -25,7 +23,6 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
-import com.google.android.gms.location.LocationServices;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -114,6 +111,7 @@ public class SettingActivity extends BaseActivity implements
     private String permCamera;
     private Uri downloadUserImageUri;
     private int requestCode;
+    private String rationale;
 
     /*
     // StratActivityForResult with ActivityResultcoracts and ActvityResultCallback.
@@ -363,11 +361,22 @@ public class SettingActivity extends BaseActivity implements
                 if(mRoom == null) mRoom = CarmanDatabase.getDatabaseInstance(this);
 
                 if(switchValue) {
+                    String permission;
                     if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        String permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-                        String rationale = getString(R.string.perm_background_location);
-                        checkRuntimePermission(binding.getRoot(), permission, rationale, this::addFavToGeofence);
-                    } else addFavToGeofence();
+                        permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+                        rationale = getString(R.string.perm_background_location);
+                    } else {
+                        permission = Manifest.permission.ACCESS_FINE_LOCATION;
+                        rationale = getString(R.string.perm_rationale_location);
+                    }
+
+                    checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
+                        List<FavProviderEntity> favList = mRoom.favoriteModel().loadAllFavProviders();
+                        for(FavProviderEntity entity : favList) {
+                            log.i("fav name: %s", entity.stationName);
+                            geofenceHelper.addFavoriteGeofence(entity);
+                        }
+                    });
 
                 } else {
                     log.i("remove geofence");
@@ -389,29 +398,17 @@ public class SettingActivity extends BaseActivity implements
         assert pref != null;
         pref.setChecked(isPermitted);
 
-        String msg = getString(R.string.perm_background_location);
-        Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).setAction(R.string.popup_msg_confirm, view -> {
+        //CharSequence msg = getPackageManager().getBackgroundPermissionOptionLabel();
+        Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             Uri uri = Uri.fromParts("package", getPackageName(), null);
             intent.setData(uri);
-
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
-            intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-
+            //intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+            //intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
             startActivity(intent);
+
         }).show();
-        
-
-
-    }
-
-    public void addFavToGeofence() {
-        List<FavProviderEntity> favList = mRoom.favoriteModel().loadAllFavProviders();
-        for(FavProviderEntity entity : favList) {
-            log.i("fav name: %s", entity.stationName);
-            geofenceHelper.addFavoriteGeofence(entity);
-        }
     }
 
     /*

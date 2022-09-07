@@ -50,19 +50,16 @@ public class FavoriteGeofenceHelper {
 
     private DocumentReference evalReference;//set or update the "favorite_num" by category.
     private List<Geofence> mGeofenceList;
-    //private OnGeofenceListener mListener;
+    private OnGeofenceListener mListener;
     private GeoPoint geoPoint;
     private PendingIntent geofencePendingIntent;
 
     // Interface for parent activities
-    /*
     public interface OnGeofenceListener {
         void notifyAddGeofenceCompleted(int placeholder);
         void notifyRemoveGeofenceCompleted(int placeholder);
         void notifyAddGeofenceFailed();
     }
-
-     */
 
     // Constructor
     public FavoriteGeofenceHelper(Context context) {
@@ -76,12 +73,9 @@ public class FavoriteGeofenceHelper {
 
     // Attach the listener to ExpenseGasFragment and ExpenseServiceFragment for notifying them
     // of whether to add the provider to Geofence and the DB successfully or not.
-    /*
     public void setGeofenceListener(OnGeofenceListener listener) {
         mListener = listener;
     }
-
-     */
 
 
     // Tell Location services that GEOFENCE_TRANSITION_ENTER should be triggerd if the device
@@ -118,21 +112,22 @@ public class FavoriteGeofenceHelper {
      * @param placeHolder the last placeholder retrieved from FavProviderEntity.
      * @param category Service provier b/w Constants.GAS and Constants.SVC.
      */
-    public void addFavoriteGeofence(FavProviderEntity info) {
+    public void addFavoriteGeofence(FavProviderEntity entity) {
     //public void addFavoriteGeofence(FavProviderEntity info, int placeHolder, int category) {
         //final String providerId = info.getStnId();
-        final String providerId = info.stationId;
+        final String providerId = entity.stationId;
         log.i("station id: %s", providerId);
 
-        switch(info.category) {
+        switch(entity.category) {
             case Constants.GAS:
                 // Get the location data saved as KATEC which is provided by Opinet and convert it
                 // to GeoPoint b/c Google map is used to display the station. At a later time when
                 // a local map is used, KATEC coords should be applied.
-                log.i("location: %s, %s", info.longitude, info.latitude);
-                GeoPoint katecPoint = new GeoPoint(info.longitude, info.latitude);
+                GeoPoint katecPoint = new GeoPoint(entity.longitude, entity.latitude);
+                log.i("katecPoint: %s, %s", entity.longitude, entity.latitude);
                 geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
-                evalReference = firestore.collection("gas_eval").document(providerId);
+                log.i("GeoPoint: %s, %s", geoPoint.getX(), geoPoint.getY());
+                //evalReference = firestore.collection("gas_eval").document(providerId);
                 break;
 
             case Constants.SVC:
@@ -151,11 +146,10 @@ public class FavoriteGeofenceHelper {
                 address = snapshot.getString("address");
 
                 evalReference = firestore.collection("svc_eval").document(providerId);
-
                  */
                 break;
 
-            default: throw new IllegalStateException("Unexpected value: " + info.category);
+            default: throw new IllegalStateException("Unexpected value: " + entity.category);
         }
 
         // Instantiate Genfence.Builder which requires List<Geofence> to add to Geofence.
@@ -174,22 +168,33 @@ public class FavoriteGeofenceHelper {
         // Geofences should be saved in FavProviderEntity as far as they have successfully done
         // Otherwise, show the error messages using GeofenceStatusCodes
         try {
-            mGeofencingClient.addGeofences(getGeofencingRequest(), getGeofencePendingIntent())
+            mGeofencingClient.addGeofences(getGeofencingRequest(), getGeofencePendingIntent());
+                    /*
                     .addOnSuccessListener(aVoid -> {
                         // Insert the provider into FavProviderEntity, which is notified to
                         // GeneralFragment by increasing the favorite provider number.
-                        //mRoom.favoriteModel().insertProvider(favoriteModel);
+                        mRoom.favoriteModel().insertProvider(entity);
 
                         // Update the favorite_num field of the evaluation collection
                         evalReference.get().addOnCompleteListener(task -> {
-                            if(task.isSuccessful()) {
-                                evalReference.update("favorite_num", FieldValue.increment(1));
-                                //mListener.notifyAddGeofenceCompleted(info.placeHolder);
-                            } //else mListener.notifyAddGeofenceFailed();
-                        });
+                            if (task.isSuccessful()) {
+                                DocumentSnapshot doc = task.getResult();
+                                if (doc != null && doc.exists()) {
+                                    evalReference.update("favorite_num", FieldValue.increment(1));
+                                } else {
+                                    Map<String, Integer> favorite = new HashMap<>();
+                                    favorite.put("favorite_num", 1);
+                                    evalReference.set(favorite);
+                                }
+                            }
 
-                    }).addOnFailureListener(Throwable::printStackTrace);
+                            // Notify ExpenseGasFragment or ExpenseServiceFragment of the completion of
+                            // geofencing.
+                            mListener.notifyAddGeofenceCompleted(entity.placeHolder);
+                        }).addOnFailureListener(Throwable::printStackTrace);
+                    });
 
+                     */
         } catch(SecurityException e) { e.printStackTrace(); }
     }
 
@@ -214,25 +219,27 @@ public class FavoriteGeofenceHelper {
         }
 
         mGeofencingClient.removeGeofences(geofenceId).addOnSuccessListener(aVoid -> {
+            /*
             FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(name, id);
             if(entity != null) {
                 // Delete the provider from FavProviderEntity, which is notified to
                 // GeneralFragment by decreasing the favorite provider number.
                 int placeholder = entity.placeHolder;
                 mRoom.favoriteModel().deleteProvider(entity);
+                mListener.notifyRemoveGeofenceCompleted(placeholder);
+
                 evalReference.get().addOnCompleteListener(task -> {
                     if(task.isSuccessful()) {
                         DocumentSnapshot doc = task.getResult();
                         Object favNum = doc.get("favorite_num");
                         if(doc.exists() && (long) Objects.requireNonNull(favNum) > 0) {
                             evalReference.update("favorite_num", FieldValue.increment(-1));
-                            //mListener.notifyRemoveGeofenceCompleted(placeholder);
                         }
-                    } //else mListener.notifyAddGeofenceFailed();
+                    } else mListener.notifyAddGeofenceFailed();
                 });
-
-
             }
+
+             */
 
         });//.addOnFailureListener(e -> mListener.notifyAddGeofenceFailed());
     }

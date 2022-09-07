@@ -18,7 +18,6 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -26,20 +25,16 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.content.res.AppCompatResources;
-import androidx.appcompat.widget.Toolbar;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.google.android.gms.ads.AdRequest;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
-import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.ActivityExpenseBinding;
 import com.silverback.carman.fragments.ExpenseGasFragment;
 import com.silverback.carman.fragments.ExpenseServiceFragment;
@@ -57,7 +52,6 @@ import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
 
-import java.lang.ref.WeakReference;
 import java.util.Objects;
 
 /*
@@ -490,7 +484,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     }
 
     //Invoked when the favorite image button clicks, which is defined in android:onClick in the xml
-    /*
     public void checkBackgroundLocationPermission(View view) {
         Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -499,7 +492,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
             checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
                 if(fragment instanceof ExpenseGasFragment) {
-                    ((ExpenseGasFragment)fragment).addGasFavorite();
+                    ((ExpenseGasFragment)fragment).crudGasFavorite();
                 } else if(fragment instanceof ExpenseServiceFragment) {
                     ((ExpenseServiceFragment)fragment).addServiceFavorite();
                 }
@@ -507,12 +500,10 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
         } else {
             if(fragment instanceof ExpenseGasFragment) {
-                ((ExpenseGasFragment)fragment).addGasFavorite();
+                ((ExpenseGasFragment)fragment).crudGasFavorite();
             } else if(fragment instanceof ExpenseServiceFragment) {
                 ((ExpenseServiceFragment)fragment).addServiceFavorite();
             }
         }
     }
-     */
-
 }

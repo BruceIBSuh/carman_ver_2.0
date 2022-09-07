@@ -270,9 +270,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         });
 
          */
-
-
-
         // Show the user image in the icon holder and set the event handler for creating a new user
         // image
         userImagePref = findPreference(PREF_USER_IMAGE);

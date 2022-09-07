@@ -1,6 +1,7 @@
 package com.silverback.carman.fragments;
 
 
+import static androidx.core.content.ContextCompat.checkSelfPermission;
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
 import android.Manifest;
@@ -25,9 +26,11 @@ import androidx.preference.PreferenceManager;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.Transaction;
 import com.google.firebase.firestore.WriteBatch;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -77,6 +80,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     private FragmentGasManagerBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
+    private DocumentReference docref;
 
     private StationGasRunnable.Item stnInfo;
     private StationFavRunnable.Info favInfo;
@@ -129,7 +133,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         firestore = FirebaseFirestore.getInstance();
         mRoom = CarmanDatabase.getDatabaseInstance(requireContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
-        geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+
         calendar = Calendar.getInstance(Locale.getDefault());
         df = ((BaseActivity)requireActivity()).getDecimalFormat();
         sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
@@ -187,8 +191,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         binding.tvGasMileage.setText(mSettings.getString(PREF_ODOMETER, "0"));
         binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
 
-        // Attach the event listeners
-        binding.btnGasFavorite.setOnClickListener(imgbtn -> addGasFavorite());
+        // Attach the event listener
+        binding.btnGasFavorite.setOnClickListener(imgbtn -> crudGasFavorite());
         binding.etGasUnitPrice.addTextChangedListener(new NumberTextWatcher(binding.etGasUnitPrice));
         binding.btnResetRatingbar.setOnClickListener(view -> binding.rbGasStation.setRating(0f));
         binding.imgbtnGasSearch.setOnClickListener(view -> {
@@ -322,7 +326,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                     binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
                 } else {
                     isFavoriteGas = true;
-                    //binding.tvStationName.setEnabled(false);
                     binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
                 }
 
@@ -334,7 +337,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
     // Being invoked by checkBackgroundLocationPermission defined in ExpenseActivity, the favorite
     // image button implements actions given the
-    public void addGasFavorite() {
+    public void crudGasFavorite() {
         // Disable the button when the parent activity gets started by the geofence notification.
         if(isGeofenceIntent) return;
 
@@ -342,33 +345,58 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             FavoriteListFragment.newInstance(getString(R.string.exp_title_gas), Constants.GAS)
                     .show(requireActivity().getSupportFragmentManager(), null);
 
+        // Delete the favorite gas station from room and update the favorite_num of firestore.
         } else if(isFavoriteGas) {
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
-                    .setAction(R.string.popup_msg_confirm, view -> {
-                        isFavoriteGas = false;
-                        binding.tvStationName.setEnabled(true);
-                        geofenceHelper.removeFavoriteGeofence(stnName, stnId, Constants.GAS);
-                    }).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setAction(R.string.confirm, view -> {
+                FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(stnName, stnId);
+                mRoom.favoriteModel().deleteProvider(entity);
 
-        // Add a station both to the local db and Firestore as long as the number of favorite stations
-        // is less than Constants.MAX_FAVORITE, currently set to 10.
+                isFavoriteGas = false;
+                binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
+
+                // Dcrease the favorite_num field of Firestore
+                firestore.collection("gas_eval").document(stnId).get().addOnSuccessListener(doc -> {
+                    if(doc.exists()) {
+                        doc.getReference().update("favorite_num", FieldValue.increment(-1));
+                    }
+                }).addOnFailureListener(Throwable::printStackTrace);
+
+                // Remove the favorite station from Geofence
+                if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+                geofenceHelper.removeFavoriteGeofence(stnName, stnId, Constants.GAS);
+
+            }).show();
+
+        // Add a new gas station to roomm and add or update the favorite_num field of firestore..
         } else {
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
             if (placeholder > Constants.MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-                return;
+            } else {
+                FavProviderEntity entity = createFavoriteModel(placeholder);
+                mRoom.favoriteModel().insertProvider(entity);
+
+                isFavoriteGas = true;
+                binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+                String msg = getString(R.string.gas_snackbar_favorite_added);
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+
+                firestore.collection("gas_eval").document(stnId).get().addOnSuccessListener(doc -> {
+                    if(doc.exists()) {
+                        doc.getReference().update("favorite_num", FieldValue.increment(1));
+                    } else {
+                        Map<String, Integer> favorite = new HashMap<>();
+                        favorite.put("favorite_num", 1);
+                        firestore.collection("gas_eval").document(stnId).set(favorite);
+                    }
+                }).addOnFailureListener(Throwable::printStackTrace);
+
+                // Add the favorite gas station to Geofence if the background location is permitted.
+                addFavToGeofence(entity);
+
             }
-
-            FavProviderEntity entity = createFavoriteModel(placeholder);
-            mRoom.favoriteModel().insertProvider(entity);
-            isFavoriteGas = true;
-            binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
-
-            final String msg = getString(R.string.gas_snackbar_favorite_added);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-
         }
 
     }
@@ -391,6 +419,20 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
         return entity;
     }
+
+    private void addFavToGeofence(FavProviderEntity entity) {
+        String perm = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ?
+                Manifest.permission.ACCESS_BACKGROUND_LOCATION :
+                Manifest.permission.ACCESS_FINE_LOCATION;
+
+        final int permResult = ContextCompat.checkSelfPermission(requireActivity(), perm);
+        if(permResult == PackageManager.PERMISSION_GRANTED) {
+            if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+            geofenceHelper.addFavoriteGeofence(entity);
+            log.i("add the station to Geofence");
+        }
+    }
+
 
     // Not only save the form data in the Room, but also upload the station rating and comment data
     // to Firestor. The local db and Firestore should be refactored to sync as long as the user gets

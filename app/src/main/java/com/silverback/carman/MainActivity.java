@@ -534,7 +534,7 @@ public class MainActivity extends BaseActivity implements
         } else prevBtnId = currentBtnId;
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
-        final String rationale = "permission required to use Fine Location";
+        final String rationale = getString(R.string.perm_rationale_location);
         checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
             progbtnList.get(currentBtnId).setProgress();
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);

@@ -393,7 +393,7 @@ public class ExpenseServiceFragment extends Fragment implements
         } else if(isSvcFavorite) {
             Snackbar snackbar = Snackbar.make(
                     binding.getRoot(), getString(R.string.svc_snackbar_alert_remove_favorite), Snackbar.LENGTH_SHORT);
-            snackbar.setAction(R.string.popup_msg_confirm, view -> {
+            snackbar.setAction(R.string.confirm, view -> {
                 geofenceHelper.removeFavoriteGeofence(svcName, svcId, Constants.SVC);
                 binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
             });
