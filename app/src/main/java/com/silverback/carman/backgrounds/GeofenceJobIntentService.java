@@ -73,10 +73,12 @@ public class GeofenceJobIntentService extends JobIntentService {
 
     @Override
     protected void onHandleWork(@NonNull Intent intent) {
+        log.i("JobIntentService deprecated");
         CarmanDatabase mDB = CarmanDatabase.getDatabaseInstance(this);
         notiManager = NotificationManagerCompat.from(this);
 
         String action = intent.getAction();
+        log.i("intent action: %s", action);
         if(action == null) return;
 
         switch(action) {
@@ -98,7 +100,7 @@ public class GeofenceJobIntentService extends JobIntentService {
                     favLocation.setLongitude(entity.longitude);
                     favLocation.setLatitude(entity.latitude);
 
-                    if(geofenceLocation.distanceTo(favLocation) < Constants.GEOFENCE_RADIUS) {
+                    //if(geofenceLocation.distanceTo(favLocation) < Constants.GEOFENCE_RADIUS) {
                         final int notiId = createID();
                         final String name = entity.stationName;
                         final String id = entity.stationId;
@@ -107,7 +109,7 @@ public class GeofenceJobIntentService extends JobIntentService {
 
                         createNotification(notiId, id, name, addrs, category);
                         break;
-                    }
+                    //}
                 }
 
                 break;

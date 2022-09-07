@@ -394,6 +394,7 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void getPermissionResult(Boolean isPermitted){
+        log.i("getPermissionResult");
         SwitchPreferenceCompat pref = settingFragment.findPreference(Constants.NOTIFICATION_GEOFENCE);
         assert pref != null;
         pref.setChecked(isPermitted);
