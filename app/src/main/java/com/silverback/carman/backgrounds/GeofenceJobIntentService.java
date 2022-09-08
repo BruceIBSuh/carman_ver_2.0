@@ -276,6 +276,5 @@ public class GeofenceJobIntentService extends JobIntentService {
 
         return false;
     }
-
      */
 }
