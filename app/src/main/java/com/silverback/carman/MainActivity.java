@@ -141,8 +141,6 @@ public class MainActivity extends BaseActivity implements
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResult);
 
-
-
     // Multi-type recyclerview for Ev stations.
     public static class MultiTypeEvItem {
         StationEvRunnable.Item item;
@@ -181,7 +179,6 @@ public class MainActivity extends BaseActivity implements
         // Set initial values to fields
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
-        //arrSidoCode = getResources().getStringArray(R.array.sido_name);
 
         // MainContent RecyclerView to display main content feeds
         mainContentAdapter = new MainContentAdapter(MainActivity.this, this);
@@ -216,8 +213,7 @@ public class MainActivity extends BaseActivity implements
         // Event Handlers
         binding.appbar.addOnOffsetChangedListener((appbar, offset) -> showMultiInfoBar(offset, infoBoard));
         binding.mainTopFrame.spinnerGas.setOnItemSelectedListener(this);
-        binding.recyclerStations.addOnScrollListener(scrollListener);
-
+        //binding.recyclerStations.addOnScrollListener(scrollListener);
 
         // ViewModels
         locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
@@ -225,7 +221,7 @@ public class MainActivity extends BaseActivity implements
         imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
 
-        imgResUtil = new ApplyImageResourceUtil(this);
+
 
         // Multi-button tab in the bottom
         progbtnList = new ArrayList<>();
@@ -239,7 +235,7 @@ public class MainActivity extends BaseActivity implements
         evFullList = new ArrayList<>();
         evSimpleList = new ArrayList<>();
         hydroList = new ArrayList<>();
-
+        imgResUtil = new ApplyImageResourceUtil(this);
         /*
         String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
@@ -478,6 +474,7 @@ public class MainActivity extends BaseActivity implements
      */
 
     // Scale the size of the fab as the station recyclerview scrolls up and down.
+    /*
     private final RecyclerView.OnScrollListener scrollListener = new RecyclerView.OnScrollListener(){
         @Override
         public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
@@ -486,14 +483,14 @@ public class MainActivity extends BaseActivity implements
         }
         @Override
         public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
-            /*
             if (newState == RecyclerView.SCROLL_STATE_IDLE){
                 //binding.fabStation.show();
             }
-             */
             super.onScrollStateChanged(recyclerView, newState);
         }
     };
+
+     */
 
     // Reset the default fuel code
     private void setGasSpinnerSelection(String gasCode) {
@@ -540,6 +537,7 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
             locationObserver = location -> {
+                log.i("new location: %s", location);
                 if(mLastLocation == null) mLastLocation = location;
                 switch(currentBtnId) {
                     case 0: locateGasStations(location); break;
@@ -550,6 +548,7 @@ public class MainActivity extends BaseActivity implements
             };
 
             locationModel.getLocation().observe(this, locationObserver);
+
             locationModel.getLocationException().observe(this, exception -> {
                 log.i("Exception occurred while fetching location");
                 String msg = getString(R.string.general_no_location);
@@ -560,14 +559,13 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
-
-
     private void locateGasStations(Location location) {
+        log.i("gas station: %s", location);
         locationModel.getLocation().removeObserver(locationObserver);
         gasListAdapter = new StationGasAdapter(this);
-
         defaultParams[0] = gasCode;
         if(stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
+            log.i("fetch new gas location: %s, %s", mLastLocation, location);
             stnGasTask = ThreadManager2.startGasStationTask(stationModel, location, defaultParams);
             mLastLocation = location;
         }
@@ -696,6 +694,7 @@ public class MainActivity extends BaseActivity implements
             stnHydroTask = ThreadManager2.startHydroStationTask(this, stationModel, location);
             mLastLocation = location;
         }
+
         stationModel.getHydroStationList().observe(this, hydro -> {
             if(hydro != null && hydro.size() > 0) {
                 hydroList.addAll(hydro);

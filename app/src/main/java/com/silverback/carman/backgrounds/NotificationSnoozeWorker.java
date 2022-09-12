@@ -20,7 +20,7 @@ public class NotificationSnoozeWorker extends Worker {
     //private static final LoggingHelper log = LoggingHelperFactory.create(NotificationSnoozeWorker.class);
 
     // Objects
-    private Context context;
+    private final Context context;
 
     public NotificationSnoozeWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);

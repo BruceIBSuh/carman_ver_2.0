@@ -9,7 +9,6 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.UiThread;
 import androidx.appcompat.app.ActionBar;
-import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.appbar.AppBarLayout;
@@ -17,25 +16,19 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.naver.maps.geometry.LatLng;
-import com.naver.maps.geometry.LatLngBounds;
 import com.naver.maps.geometry.Tm128;
 import com.naver.maps.map.CameraUpdate;
 import com.naver.maps.map.LocationTrackingMode;
 import com.naver.maps.map.MapFragment;
 import com.naver.maps.map.NaverMap;
 import com.naver.maps.map.NaverMapOptions;
-import com.naver.maps.map.NaverMapSdk;
 import com.naver.maps.map.OnMapReadyCallback;
-import com.naver.maps.map.overlay.GroundOverlay;
 import com.naver.maps.map.overlay.Marker;
 import com.naver.maps.map.util.FusedLocationSource;
 import com.silverback.carman.adapters.StationMapAdapter;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
 
 import java.util.ArrayList;
@@ -45,7 +38,7 @@ import java.util.Objects;
 public class StationMapActivity extends BaseActivity implements OnMapReadyCallback {
 
     // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
+    //private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
     public enum STATION { GAS, SVC, EV, HYDRO }
 
@@ -270,9 +263,9 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
     private void showGasStationInfo(StationGasRunnable.Item item) {
         binding.viewFlipperMap.setDisplayedChild(0);
-        final String stnId = item.getStnId();
-        this.lng = item.getX();
-        this.lat = item.getY();
+        final String stnId = item.stnId;
+        this.lng = item.x;
+        this.lat = item.y;
         Query queryComment = firestore.collection("gas_eval").document(stnId).collection("comments")
                 .orderBy("timestamp", Query.Direction.DESCENDING);
 

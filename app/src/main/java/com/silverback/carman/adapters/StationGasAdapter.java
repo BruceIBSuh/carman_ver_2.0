@@ -84,13 +84,13 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
     public void onBindViewHolder(@NonNull StationGasAdapter.ViewHolder holder, int position) {
         final StationGasRunnable.Item data = stationList.get(position);
         //String stnId = data.getStnId(); // Pass Station ID when clicking a cardview item.
-        int resLogo = getGasStationImage(data.getStnCompany());
+        int resLogo = getGasStationImage(data.stnCompany);
         //String carwash = (data.getIsCarWash())?context.getString(R.string.general_carwash_yes):context.getString(R.string.general_carwash_no);
 
         holder.getLogoImageView().setImageDrawable(ContextCompat.getDrawable(context, resLogo));
-        holder.getNameView().setText(data.getStnName());
-        holder.getPriceView().setText(String.format("%s%2s", df.format(data.getGasPrice()), context.getString(R.string.unit_won)));
-        holder.getDistanceView().setText(String.format("%s%2s", df.format(data.getStnDistance()), context.getString(R.string.unit_meter)));
+        holder.getNameView().setText(data.stnName);
+        holder.getPriceView().setText(String.format("%s%2s", df.format(data.gasPrice), context.getString(R.string.unit_won)));
+        holder.getDistanceView().setText(String.format("%s%2s", df.format(data.distance), context.getString(R.string.unit_meter)));
         
         // Set the visibility of the facility icons.
         int washVisible = (data.getIsCarWash())? View.VISIBLE : View.GONE;
@@ -131,18 +131,18 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
     public List<StationGasRunnable.Item> sortStationList(boolean isPriceOrder) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (isPriceOrder) {
-                Collections.sort(stationList, Comparator.comparingInt(t -> (int) t.getGasPrice()));
+                Collections.sort(stationList, Comparator.comparingInt(t -> (int) t.gasPrice));
             } else {
-                Collections.sort(stationList, Comparator.comparingInt(t -> (int) t.getStnDistance()));
+                Collections.sort(stationList, Comparator.comparingInt(t -> (int) t.distance));
             }
 
         } else {
             if (isPriceOrder) {
                 Collections.sort(stationList, (t1, t2) ->
-                        Integer.compare((int) t1.getGasPrice(), (int) t2.getGasPrice()));
+                        Integer.compare((int) t1.gasPrice, (int) t2.gasPrice));
             } else {
                 Collections.sort(stationList, (t1, t2) ->
-                        Integer.compare((int) t1.getStnDistance(), (int) t2.getStnDistance()));
+                        Integer.compare((int) t1.distance, (int) t2.distance));
             }
         }
 

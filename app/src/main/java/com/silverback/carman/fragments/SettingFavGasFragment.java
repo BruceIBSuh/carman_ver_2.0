@@ -24,6 +24,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavTask;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
 
 import java.util.List;
@@ -50,6 +51,7 @@ public class SettingFavGasFragment extends Fragment implements
     private SettingFragmentFavoriteBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
+    private FavoriteGeofenceHelper geofenceHelper;
     private SettingFavoriteAdapter mAdapter;
     private SparseArray<DocumentSnapshot> sparseSnapshotArray;
     private StationFavTask favStationTaskk;
@@ -107,7 +109,6 @@ public class SettingFavGasFragment extends Fragment implements
             }
         });
 
-        // Inflate the layout for this fragment
         return binding.getRoot();
     }
 
@@ -151,6 +152,12 @@ public class SettingFavGasFragment extends Fragment implements
 
     @Override
     public void deleteFavorite(int category, int position) {
+        // Remove the favorite from Geofence
+        if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+        String stationId = favList.get(position).stationId;
+        geofenceHelper.removeFavoriteGeofence(stationId);
+
+        // Delete the favorite station from the favorite list in the room.
         mRoom.favoriteModel().deleteProvider(favList.get(position));
         favList.remove(position);
         mAdapter.notifyItemRemoved(position);

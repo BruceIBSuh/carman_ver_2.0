@@ -43,7 +43,6 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
         Constraints constraints = new Constraints.Builder().build();
         Data geoData = new Data.Builder()
                 .putInt("sender", 1)
-
                 .putString(Constants.GEO_ID, providerId)
                 .putString(Constants.GEO_NAME, providerName)
                 .putString(Constants.GEO_ADDRS, providerAddrs)
@@ -51,7 +50,8 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
                 .putLong(Constants.GEO_TIME, geoTime)
                 .build();
 
-        OneTimeWorkRequest snoozeWorkRequest = new OneTimeWorkRequest.Builder(NotificationSnoozeWorker.class)
+        //OneTimeWorkRequest snoozeWorkRequest = new OneTimeWorkRequest.Builder(NotificationSnoozeWorker.class)
+        OneTimeWorkRequest snoozeWorkRequest = new OneTimeWorkRequest.Builder(GeofenceNotiWorker.class)
                 .setConstraints(constraints)
                 .setInitialDelay(pause, TimeUnit.MINUTES) //set the snooze duration by hours.
                 .setInputData(geoData)

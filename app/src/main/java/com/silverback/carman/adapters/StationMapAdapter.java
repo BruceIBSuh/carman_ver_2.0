@@ -119,7 +119,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         switch(position) {
             case TYPE_HEADER:
                 HeaderViewHolder header = (HeaderViewHolder)holder;
-                header.getStationNameView().setText(gasStationInfo.getStnName());
+                header.getStationNameView().setText(gasStationInfo.stnName);
                 header.getStationAddrsView().setText(gasStationInfo.getAddrsNew());
 
                 int wash = (gasStationInfo.isCarWash)?R.string.map_value_ok:R.string.map_value_not_ok;

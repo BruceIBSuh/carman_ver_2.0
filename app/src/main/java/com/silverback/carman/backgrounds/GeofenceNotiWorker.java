@@ -1,27 +1,23 @@
 package com.silverback.carman.backgrounds;
 
-import android.app.Activity;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.location.Location;
 import android.os.Build;
-import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.TaskStackBuilder;
-import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
-import com.google.android.gms.location.GeofencingEvent;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.ExpenseActivity;
+import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
@@ -30,23 +26,19 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
 
-public class GeofenceIntentWorker extends Worker {
+public class GeofenceNotiWorker extends Worker {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(GeofenceIntentWorker.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(GeofenceNotiWorker.class);
 
     private final Context context;
     private final CarmanDatabase mRoom;
     private final NotificationManagerCompat notiManager;
     private long geoTime;
 
-    public GeofenceIntentWorker(@NonNull Context context, @NonNull WorkerParameters params) {
+    public GeofenceNotiWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
         this.context = context;
         notiManager = NotificationManagerCompat.from(context);
@@ -56,35 +48,35 @@ public class GeofenceIntentWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-
         int sender = getInputData().getInt("sender", 0);
-        double x = getInputData().getDouble("lng", 0);
-        double y = getInputData().getDouble("lat", 0);
-        Location geofenceLocation = new Location("geofence");
-        geofenceLocation.setLongitude(x);
-        geofenceLocation.setLatitude(y);
-
-        if(x == 0 || y == 0) return Result.failure();
-
-        log.i("sender: %s, %s, %s", sender, x, y);
-
         switch(sender) {
-            case 0:
-                List<FavProviderEntity> entities = mRoom.favoriteModel().loadAllFavProviders();
-                geoTime = System.currentTimeMillis();
-                Location favLocation = new Location("favorite");
-
-                for(FavProviderEntity entity : entities) {
-                    log.i("FavoriteEntity: %s", entity.stationName);
-                    favLocation.setLongitude(entity.longitude);
-                    favLocation.setLatitude(entity.latitude);
-                    log.i("fav location: %s, %s", entity.longitude, entity.latitude);
+            case 0: // Geofence
+                String[] arrReqId = getInputData().getStringArray("arrRequestId");
+                assert arrReqId  != null;
+                for(String geoId : arrReqId) {
+                    FavProviderEntity entity = mRoom.favoriteModel().queryGeofenceProvider(geoId);
+                    final int notiId = createID();
+                    String id = entity.stationId;
+                    String name = entity.stationName;
+                    String addrs = entity.addrsNew;
+                    int category = entity.category;
+                    String oilPrice = entity.oilPrices;
+                    log.i("price: %s", oilPrice);
+                    geoTime = System.currentTimeMillis();
+                    createNotification(notiId, id, name, addrs, category);
                 }
+                break;
 
-            case 1:
+            case 1: // Notification
+                String providerId = getInputData().getString(Constants.GEO_ID);
+                String providerName = getInputData().getString(Constants.GEO_NAME);
+                String providerAddrs = getInputData().getString(Constants.GEO_ADDRS);
+                int category = getInputData().getInt(Constants.GEO_CATEGORY, -1);
+                int snoozeNotiId = getInputData().getInt(Constants.NOTI_ID, -1);
+                geoTime = getInputData().getLong(Constants.GEO_TIME, -1);
+                createNotification(snoozeNotiId, providerId, providerName, providerAddrs, category);
                 break;
         }
-
 
         return Result.success();
     }
@@ -92,8 +84,6 @@ public class GeofenceIntentWorker extends Worker {
     /*
     private void showNotification() {
         CarmanDatabase mDB = CarmanDatabase.getDatabaseInstance(context);
-
-
         switch(action) {
             case Constants.NOTI_GEOFENCE:
                 GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
@@ -147,7 +137,7 @@ public class GeofenceIntentWorker extends Worker {
         String title = null;
         String extendedText = null;
         String visitingTime = BaseActivity.formatMilliseconds(context.getString(R.string.date_format_6), geoTime);
-        String contentText = String.format("%s\n%s\n%s", name, visitingTime, addrs);
+        String contentText = String.format("%s\n%s\n%s", name, addrs, visitingTime);
 
         switch(category) {
             case Constants.GAS: // gas station
@@ -188,9 +178,7 @@ public class GeofenceIntentWorker extends Worker {
             NotificationChannel channel = createNotificationChannel();
             if(channel != null) channel.setVibrationPattern(new long[]{0, 500, 500, 500, 500, 500});
 
-        } else {
-            mBuilder.setVibrate(new long[]{0, 500, 500, 500, 500, 500}); //Vibarate on receiving notification
-        }
+        } else mBuilder.setVibrate(new long[]{0, 500, 500, 500, 500, 500});
 
         Notification notification = mBuilder.build();
         // With the Noti tag, NotificationManager.cancel(id) does not work.
@@ -201,9 +189,11 @@ public class GeofenceIntentWorker extends Worker {
 
     private PendingIntent createResultPendingIntent(int notiId, String providerId, String name, int category) {
         // Create an Intent for the activity you want to start
-        Intent resultIntent = new Intent((Activity)context, ExpenseActivity.class);
+        Intent resultIntent = new Intent(context, ExpenseActivity.class);
+        //Intent resultIntent = new Intent();
         //no idea how it works.
-        //resultIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        resultIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
         resultIntent.setAction(Constants.NOTI_GEOFENCE);
         resultIntent.putExtra(Constants.GEO_ID, providerId);
         resultIntent.putExtra(Constants.GEO_CATEGORY, category);
@@ -211,24 +201,21 @@ public class GeofenceIntentWorker extends Worker {
         resultIntent.putExtra(Constants.GEO_TIME, geoTime);
 
         // Create the TaskStackBuilder and add the intent, which inflates the back stack.
-        TaskStackBuilder stackBuilder = TaskStackBuilder.create((Activity)context);
+        TaskStackBuilder stackBuilder = TaskStackBuilder.create(context);
         stackBuilder.addNextIntentWithParentStack(resultIntent);
-        //stackBuilder.addParentStack(MainActivity.class);
-        //stackBuilder.addNextIntent(resultIntent);
-
+        stackBuilder.addParentStack(MainActivity.class);
+        stackBuilder.addNextIntent(resultIntent);
         // More research on what this works for.
-        //resultIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);)
-
+        resultIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
 
         // Get the PendingIntent containing the entire back stack
         return stackBuilder.getPendingIntent(notiId, PendingIntent.FLAG_UPDATE_CURRENT);
-
     }
 
     // When clicking the snooze button, renturn an PendingIntent that sends an broadcast to create
     // WorkManager to make an snooze work delated for a fixed period.
     private PendingIntent createSnoozePendingIntent(int notiId, String providerId, String name, int category) {
-        Intent snoozeIntent = new Intent((Activity)context, SnoozeBroadcastReceiver.class);
+        Intent snoozeIntent = new Intent(context, SnoozeBroadcastReceiver.class);
         snoozeIntent.setAction(Constants.NOTI_SNOOZE);
         snoozeIntent.putExtra(Constants.GEO_ID, providerId);
         snoozeIntent.putExtra(Constants.GEO_NAME, name);
@@ -236,7 +223,8 @@ public class GeofenceIntentWorker extends Worker {
         snoozeIntent.putExtra(Constants.GEO_TIME, geoTime);
         snoozeIntent.putExtra(Constants.NOTI_ID,  notiId);
 
-        return PendingIntent.getBroadcast((Activity)context, notiId, snoozeIntent, 0);
+        //return PendingIntent.getBroadcast(context, notiId, snoozeIntent, 0);
+        return PendingIntent.getBroadcast(context, notiId, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     // Create a unique notification id using the current time.
@@ -260,7 +248,6 @@ public class GeofenceIntentWorker extends Worker {
 
             NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
             if (notificationManager != null) notificationManager.createNotificationChannel(channel);
-
             return channel;
         }
 

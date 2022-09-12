@@ -57,7 +57,7 @@ public class FirestoreGetRunnable implements Runnable {
         // Bugs have occurred many times here. NullPointerException is brought about due to
         for(int i = 0; i < stnList.size(); i++) {
             final int pos = i;
-            String stnId = stnList.get(pos).getStnId();
+            String stnId = stnList.get(pos).stnId;
             final DocumentReference docRef = firestore.collection("gas_station").document(stnId);
 
             /* Process for adding new gas stations if no documents exists in FireStore, initiating
@@ -96,20 +96,20 @@ public class FirestoreGetRunnable implements Runnable {
     // FirestoreSetRunnable of station ids to have additional information from Opinet and upload
     // it to Firestore.
     private void uploadStationData(final int position) {
-        final String stnId = stnList.get(position).getStnId();
+        final String stnId = stnList.get(position).stnId;
         Map<String, Object> stnData = new HashMap<>();
-        stnData.put("stn_name", stnList.get(position).getStnName());
+        stnData.put("stn_name", stnList.get(position).stnName);
         //stnData.put("stn_code", stnList.get(position).getStnCode());
         //stnData.put("katec_x", stnList.get(position).getLongitude());
         //stnData.put("katec_y", stnList.get(position).getLatitude());
-        stnData.put("stn_code", stnList.get(position).getStnCompany());
-        stnData.put("katec_x", stnList.get(position).getX());
-        stnData.put("katec_y", stnList.get(position).getY());
+        stnData.put("stn_code", stnList.get(position).stnCompany);
+        stnData.put("katec_x", stnList.get(position).x);
+        stnData.put("katec_y", stnList.get(position).y);
 
         firestore.collection("gas_station").document(stnId)
                 .set(stnData)
                 .addOnSuccessListener(documentReference -> {
-                    mCallback.setStationId(stnList.get(position).getStnId());
+                    mCallback.setStationId(stnList.get(position).stnId);
                     //mCallback.handleTaskState(StationGasTask.FIRESTORE_GET_COMPLETE);
                 }).addOnFailureListener(error -> log.e("failed to add data"));
     }

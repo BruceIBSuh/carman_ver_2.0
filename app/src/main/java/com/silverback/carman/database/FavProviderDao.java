@@ -46,6 +46,9 @@ public interface FavProviderDao {
             "WHERE OS_NM = :stnName AND UNI_ID = :stnId AND category = :category")
     LiveData<String> findFavStation(String stnName, String stnId, int category);
 
+    @Query("SELECT * FROM FavProviderEntity WHERE UNI_ID = :stnId")
+    FavProviderEntity queryGeofenceProvider(String stnId);
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertProvider(FavProviderEntity favorite);
 

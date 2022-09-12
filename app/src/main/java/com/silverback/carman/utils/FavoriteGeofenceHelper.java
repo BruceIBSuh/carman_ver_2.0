@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 
 import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofencingClient;
+import com.google.android.gms.location.GeofencingEvent;
 import com.google.android.gms.location.GeofencingRequest;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.tasks.OnFailureListener;
@@ -54,7 +55,7 @@ public class FavoriteGeofenceHelper {
     //private DocumentReference evalReference;//set or update the "favorite_num" by category.
     private List<Geofence> mGeofenceList;
     //private OnGeofenceListener mListener;
-    private GeoPoint geoPoint;
+    //private GeoPoint geoPoint;
     private PendingIntent geofencePendingIntent;
 
     // Interface for parent activities
@@ -109,7 +110,6 @@ public class FavoriteGeofenceHelper {
         // and removeGeofences()
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
         geoIntent.putExtra("geofence", Constants.NOTI_GEOFENCE);
-
         geofencePendingIntent = PendingIntent.getBroadcast(
                 context, 0, geoIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 
@@ -132,7 +132,7 @@ public class FavoriteGeofenceHelper {
         // to GeoPoint b/c Google map is used to display the station. At a later time when
         // a local map is used, KATEC coords should be applied.
         GeoPoint katecPoint = new GeoPoint(entity.longitude, entity.latitude);
-        geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
+        GeoPoint geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
         /*
         switch(entity.category) {
             case Constants.GAS:
@@ -195,7 +195,8 @@ public class FavoriteGeofenceHelper {
     // removeGeofences() with its requestId which has been already set by setGeofenceParam() and
     // provided when adding it to Favorite.
     //@SuppressWarnings("ConstantConditions")
-    public void removeFavoriteGeofence(@Nullable String name, @Nullable String id, int category) {
+    //public void removeFavoriteGeofence(@Nullable String name, @Nullable String id, int category) {
+    public void removeFavoriteGeofence(@Nullable String id) {
         // Create the list which contains requestId's to remove.
         List<String> geofenceId = new ArrayList<>();
         geofenceId.add(id);

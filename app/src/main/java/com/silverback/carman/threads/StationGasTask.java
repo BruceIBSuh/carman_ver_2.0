@@ -96,7 +96,7 @@ public class StationGasTask extends ThreadTask implements
 
     @Override
     public void setCurrentStation(StationGasRunnable.Item station) {
-        this.stationId = station.getStnId();
+        this.stationId = station.stnId;
         viewModel.getCurrentStation().postValue(station);
     }
 

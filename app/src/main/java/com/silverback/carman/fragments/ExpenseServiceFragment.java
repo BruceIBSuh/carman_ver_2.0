@@ -394,7 +394,8 @@ public class ExpenseServiceFragment extends Fragment implements
             Snackbar snackbar = Snackbar.make(
                     binding.getRoot(), getString(R.string.svc_snackbar_alert_remove_favorite), Snackbar.LENGTH_SHORT);
             snackbar.setAction(R.string.confirm, view -> {
-                geofenceHelper.removeFavoriteGeofence(svcName, svcId, Constants.SVC);
+                //geofenceHelper.removeFavoriteGeofence(svcName, svcId, Constants.SVC);
+                geofenceHelper.removeFavoriteGeofence(svcId);
                 binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
             });
             snackbar.show();

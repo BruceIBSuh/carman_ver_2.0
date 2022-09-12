@@ -358,7 +358,8 @@ public class SettingActivity extends BaseActivity implements
             case PREF_GEOFENCE_NOTI:
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
                 if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(this);
-                if(mRoom == null) mRoom = CarmanDatabase.getDatabaseInstance(this);
+                List<FavProviderEntity> favList = CarmanDatabase.getDatabaseInstance(this)
+                        .favoriteModel().loadAllFavProviders();
 
                 if(switchValue) {
                     String permission;
@@ -371,7 +372,6 @@ public class SettingActivity extends BaseActivity implements
                     }
 
                     checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
-                        List<FavProviderEntity> favList = mRoom.favoriteModel().loadAllFavProviders();
                         for(FavProviderEntity entity : favList) {
                             log.i("fav name: %s", entity.stationName);
                             geofenceHelper.addFavoriteGeofence(entity);
@@ -380,7 +380,11 @@ public class SettingActivity extends BaseActivity implements
 
                 } else {
                     log.i("remove geofence");
-                    geofenceHelper.stopGeofenceMonitor(this);
+                    //geofenceHelper.stopGeofenceMonitor(this);
+                    for(FavProviderEntity entity : favList) {
+                        log.i("remove favorite: %s" ,entity.stationName);
+                        geofenceHelper.removeFavoriteGeofence(entity.stationId);
+                    }
                 }
 
                 break;
@@ -394,7 +398,7 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void getPermissionResult(Boolean isPermitted){
-        log.i("getPermissionResult");
+        log.i("getBackgroundLocationPermissionResult denied: %s", isPermitted);
         SwitchPreferenceCompat pref = settingFragment.findPreference(Constants.NOTIFICATION_GEOFENCE);
         assert pref != null;
         pref.setChecked(isPermitted);
@@ -408,7 +412,6 @@ public class SettingActivity extends BaseActivity implements
             //intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
             //intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
             startActivity(intent);
-
         }).show();
     }
 

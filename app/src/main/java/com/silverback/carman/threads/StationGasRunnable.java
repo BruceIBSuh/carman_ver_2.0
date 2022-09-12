@@ -18,9 +18,7 @@ import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-import com.tickaroo.tikxml.annotation.Xml;
 
-import java.io.Serializable;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -129,15 +127,13 @@ public class StationGasRunnable implements Runnable{
         });
     }
 
-
-
     public interface RetrofitApi {
         String BASE_URL = "https://www.opinet.co.kr/api/";
         @GET("aroundAll.do")
         Call<StationAroundModel> getGasStationAroundModel (
                 @Query("code") String code,
-                @Query("x") float x,
-                @Query("y") float y,
+                @Query("x") float x, // KATEC provided
+                @Query("y") float y, // KATEC provided
                 @Query("radius") int radius,
                 @Query("sort") int sort,
                 @Query("prodcd") String prodCd,
@@ -192,94 +188,25 @@ public class StationGasRunnable implements Runnable{
     public static class Item implements Parcelable {
         @SerializedName("UNI_ID")
         @Expose
-        String stnId;
+        public String stnId;
         @SerializedName("OS_NM")
         @Expose
-        String stnName;
+        public String stnName;
         @SerializedName("POLL_DIV_CD")
         @Expose
-        String stnCompany;
+        public String stnCompany;
         @SerializedName("PRICE")
         @Expose
-        int gasPrice;
+        public int gasPrice;
         @SerializedName("DISTANCE")
         @Expose
-        float distance;
+        public float distance;
         @SerializedName("GIS_X_COOR")
         @Expose
-        double x;
+        public double x;
         @SerializedName("GIS_Y_COOR")
         @Expose
-        double y;
-
-        public String getStnId() {
-            return stnId;
-        }
-        /*
-        public void setStnId(String stnId) {
-            this.stnId = stnId;
-        }
-         */
-        public String getStnCompany() {
-            return stnCompany;
-        }
-        /*
-        public void setStnCompany(String stnCompany) {
-            this.stnCompany = stnCompany;
-        }
-
-         */
-
-        public String getStnName() {
-            return stnName;
-        }
-        /*
-        public void setStnName(String stnName) {
-            this.stnName = stnName;
-        }
-
-         */
-
-        public int getGasPrice() {
-            return gasPrice;
-        }
-
-        /*
-        public void setGasPrice(int gasPrice) {
-            this.gasPrice = gasPrice;
-        }
-
-         */
-
-        public float getStnDistance() {
-            return distance;
-        }
-
-        /*
-        public void setStnDistance(float stnDistance) {
-            this.distance = stnDistance;
-        }
-
-         */
-
-        public double getX() {
-            return x;
-        }
-        /*
-        public void setX(double x) {
-            this.x = x;
-        }
-
-         */
-
-        public double getY() {
-            return y;
-        }
-        /*
-        public void setY(double y) {
-            this.y = y;
-        }
-         */
+        public double y;
 
         public boolean isCarWash;
         public void setIsCarWash(boolean isCarWash) {
@@ -305,7 +232,7 @@ public class StationGasRunnable implements Runnable{
         public String getAddrsOld() { return addrsOld; }
         public void setAddrsOld(String addrsNew) { this.addrsOld = addrsOld;}
 
-        Item() {}
+        //Item() {}
         // Parcelize
         protected Item(Parcel in) {
             stnId = in.readString();

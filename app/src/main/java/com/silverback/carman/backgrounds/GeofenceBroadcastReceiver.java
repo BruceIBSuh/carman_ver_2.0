@@ -11,16 +11,15 @@ import androidx.work.Data;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
+import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofenceStatusCodes;
 import com.google.android.gms.location.GeofencingEvent;
-import com.silverback.carman.SettingActivity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
 
 /*
  * Receiving geofence transition events from Location Serivces in the form of an intent which contains
@@ -37,10 +36,21 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
         // Check if the receiver safely gets the intent which contains GeofencingEvent.
         GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
         assert geofencingEvent != null;
+
         if(geofencingEvent.hasError()) {
             String errMsg = GeofenceStatusCodes.getStatusCodeString(geofencingEvent.getErrorCode());
             log.e("GeofencingEvent has an error: %s", errMsg);
         }
+
+        List<Geofence> geoList = geofencingEvent.getTriggeringGeofences();
+        assert geoList != null;
+
+        List<String> reqList = new ArrayList<>();
+        for(Geofence geofence : geoList) {
+            log.i("geofence: %s", geofence.getRequestId());
+            reqList.add(geofence.getRequestId());
+        }
+
 
         Location geofenceLocation = geofencingEvent.getTriggeringLocation();
         assert geofenceLocation != null;
@@ -49,14 +59,14 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         boolean isGeofence = sharedPreferences.getBoolean(Constants.NOTI_GEOFENCE, true);
         if(isGeofence) {
-            //GeofenceJobIntentService.enqueueWork(context, intent);
             Data data = new Data.Builder()
                     .putInt("sender", 0)
-                    .putDouble("lng", geofenceLocation.getLongitude())
-                    .putDouble("lat", geofenceLocation.getLatitude())
+                    .putStringArray("arrRequestId", reqList.toArray(new String[0]))//freesized array
+                    //.putDouble("lng", geofenceLocation.getLongitude())
+                    //.putDouble("lat", geofenceLocation.getLatitude())
                     .build();
 
-            OneTimeWorkRequest workRequest = new OneTimeWorkRequest.Builder(GeofenceIntentWorker.class)
+            OneTimeWorkRequest workRequest = new OneTimeWorkRequest.Builder(GeofenceNotiWorker.class)
                     .setInputData(data)
                     .build();
 

@@ -3,23 +3,16 @@ package com.silverback.carman.threads;
 import static com.silverback.carman.threads.StationGasTask.DOWNLOAD_STATION_INFO;
 import static com.silverback.carman.threads.StationGasTask.TASK_FAILED;
 import static com.silverback.carman.threads.StationInfoRunnable.RetrofitApi.BASE_URL;
-import static com.silverback.carman.threads.ThreadTask.TASK_FAIL;
-
 import android.os.Process;
-
 import androidx.annotation.NonNull;
-
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -58,8 +51,9 @@ public class StationInfoRunnable implements Runnable {
       try {
          if (Thread.interrupted()) throw new InterruptedException();
          Call<StationInfoModel> call = RetrofitClient.getIntance()
-                 .getRetrofitApi()
-                 .getStationInfoModel("F186170711", gasStation.getStnId(), "json");
+                  .getRetrofitApi()
+                  //.getStationInfoModel("F186170711", gasStation.getStnId(), "json");
+                  .getStationInfoModel("F186170711", gasStation.stnId, "json");
 
          call.enqueue(new Callback<StationInfoModel>() {
             @Override
@@ -152,6 +146,4 @@ public class StationInfoRunnable implements Runnable {
       @SerializedName("MAINT_YN")
       public String maintYN;
    }
-
-
 }

@@ -312,10 +312,10 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     private void setCurrentStation(StationGasRunnable.Item info) {
         if(info != null) {
             this.stnInfo = info;
-            stnName = info.getStnName();
-            stnId = info.getStnId();
+            stnName = info.stnName;
+            stnId = info.stnId;
             binding.tvStationName.setText(stnName);
-            binding.etGasUnitPrice.setText(String.valueOf(info.getGasPrice()));
+            binding.etGasUnitPrice.setText(String.valueOf(info.gasPrice));
             binding.etGasUnitPrice.setCursorVisible(false);
 
             // Query to check if a current station registered with the favorite list in the room,
@@ -364,7 +364,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
                 // Remove the favorite station from Geofence
                 if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
-                geofenceHelper.removeFavoriteGeofence(stnName, stnId, Constants.GAS);
+                //geofenceHelper.removeFavoriteGeofence(stnName, stnId, Constants.GAS);
+                geofenceHelper.removeFavoriteGeofence(stnId);
 
             }).show();
 
@@ -403,14 +404,14 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
     private FavProviderEntity createFavoriteModel(int placeHolder) {
         FavProviderEntity entity = new FavProviderEntity();
-        entity.stationName = stnInfo.getStnName();
+        entity.stationName = stnInfo.stnName;
         entity.category = category;
-        entity.stationId = stnInfo.getStnId();
-        entity.company = stnInfo.getStnCompany();
+        entity.stationId = stnInfo.stnId;
+        entity.company = stnInfo.stnCompany;
         entity.addrsNew = favInfo.getAddrsNew();
         entity.placeHolder = placeHolder;
-        entity.longitude = stnInfo.getX();
-        entity.latitude = stnInfo.getY();
+        entity.longitude = stnInfo.x;
+        entity.latitude = stnInfo.y;
 
         Gson gson = new Gson();
         Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
