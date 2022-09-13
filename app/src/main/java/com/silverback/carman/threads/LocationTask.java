@@ -16,7 +16,7 @@ public class LocationTask extends ThreadTask implements LocationRunnable.Locatio
 
     // Objects
     private LocationViewModel viewModel;
-    private Location mLocation;
+    //private Location mLocation;
     private final Runnable mLocationRunnable;
 
     // Constructor
@@ -43,7 +43,8 @@ public class LocationTask extends ThreadTask implements LocationRunnable.Locatio
 
     @Override
     public void setCurrentLocation(Location location) {
-        mLocation = location;
+        //mLocation = location;
+        log.i("current location in the task: %s", location);
         viewModel.getLocation().postValue(location);
     }
 

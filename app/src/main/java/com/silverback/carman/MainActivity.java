@@ -242,7 +242,6 @@ public class MainActivity extends BaseActivity implements
             log.i("fetch location beforehand");
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
         }
-
          */
 
         // Show the main content feeds first out of the three flips(content feeds, stations, empty)
@@ -537,8 +536,15 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
             locationObserver = location -> {
-                log.i("new location: %s", location);
+                log.i("new location: %s, %s", mLastLocation, location);
+                if(location == mLastLocation){
+                    log.i("cached location");
+                    return;
+                }
+
                 if(mLastLocation == null) mLastLocation = location;
+
+
                 switch(currentBtnId) {
                     case 0: locateGasStations(location); break;
                     case 1: locateSvcStations(location); break;
@@ -548,7 +554,6 @@ public class MainActivity extends BaseActivity implements
             };
 
             locationModel.getLocation().observe(this, locationObserver);
-
             locationModel.getLocationException().observe(this, exception -> {
                 log.i("Exception occurred while fetching location");
                 String msg = getString(R.string.general_no_location);
