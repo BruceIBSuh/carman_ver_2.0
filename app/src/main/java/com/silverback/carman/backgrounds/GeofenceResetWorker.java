@@ -43,8 +43,8 @@ public class GeofenceResetWorker extends Worker {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(GeofenceResetWorker.class);
 
-    private Context context;
-    private List<Geofence> geofenceList;
+    private final Context context;
+    private final List<Geofence> geofenceList;
     private PendingIntent mGeofencePendingIntent;
 
     public GeofenceResetWorker(@NonNull Context context, @NonNull WorkerParameters params) {

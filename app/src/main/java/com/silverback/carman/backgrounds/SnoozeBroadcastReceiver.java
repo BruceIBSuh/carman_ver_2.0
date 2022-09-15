@@ -15,16 +15,9 @@ import com.silverback.carman.utils.Constants;
 
 import java.util.concurrent.TimeUnit;
 
-/**
- * SnoozeBoradcastReceiver
- * NotificationSnoozeWorker
- * GeofenceBroadcastReceiver
- * GeofenceJobIntentService
- */
 public class SnoozeBroadcastReceiver extends BroadcastReceiver {
 
     //private static final LoggingHelper log = LoggingHelperFactory.create(SnoozeBroadcastReceiver.class);
-
     @Override
     public void onReceive(Context context, Intent intent) {
         // Get the snooze duration from sharedpreferences, the preference of which should be made
@@ -50,7 +43,7 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
                 .putLong(Constants.GEO_TIME, geoTime)
                 .build();
 
-        //OneTimeWorkRequest snoozeWorkRequest = new OneTimeWorkRequest.Builder(NotificationSnoozeWorker.class)
+
         OneTimeWorkRequest snoozeWorkRequest = new OneTimeWorkRequest.Builder(GeofenceNotiWorker.class)
                 .setConstraints(constraints)
                 .setInitialDelay(pause, TimeUnit.MINUTES) //set the snooze duration by hours.

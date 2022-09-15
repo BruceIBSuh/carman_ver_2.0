@@ -163,9 +163,11 @@ public class StationGasRunnable implements Runnable{
         private static class LazyHolder {
             private static final RetrofitClient sInstance = new RetrofitClient();
         }
+
         public static RetrofitClient getIntance() {
             return RetrofitClient.LazyHolder.sInstance;
         }
+
         public RetrofitApi getRetrofitApi() {
             return retrofitApi;
         }

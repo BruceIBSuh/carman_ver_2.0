@@ -108,83 +108,6 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
             createNaverMap();
         }
-
-
-        // When the fab is clicked, connect to a navigation which is opted between Tmap and
-        // KakaoNavi as an installed app is first applied.
-        /*
-        fabNavi.setOnClickListener(view ->
-                naviHelper = new ConnectNaviHelper(StationMapActivity.this, stnName, longitude, latitude)
-        );
-        */
-
-        //StationViewModel stnListModel = ViewModelProviders.of(this).get(StationViewModel.class);
-
-        /*
-         * Handling task results
-         * To be notified when the task succeeds, attach on an OnSuccessListener
-         * To be notified when the task fails, attach on an OnFailureListener
-         * To handle success and failure in the same listener, attach an OnCompleteListener.
-         */
-        // Retrive the gas station data from Firestore with the station id.
-        /*
-        firestore.collection("gas_station").document(stnId).get().addOnCompleteListener(task -> {
-            if(task.isSuccessful()) {
-                DocumentSnapshot snapshot = task.getResult();
-                if(snapshot != null && snapshot.exists()) {
-                    // Translate the boolean values to Strings.
-
-                    String carwash = (snapshot.getBoolean("carwash"))?
-                            getString(R.string.map_value_ok):getString(R.string.map_value_not_ok);
-                    String service = (snapshot.getBoolean("service"))?
-                            getString(R.string.map_value_yes):getString(R.string.map_value_no);
-                    String cvs = (snapshot.getBoolean("cvs"))?
-                            getString(R.string.map_value_yes):getString(R.string.map_value_no);
-
-                    // Set the String values to TextViews
-                    stnName = snapshot.getString("stn_name");
-                    binding.tvServiceItem.setText(snapshot.getString("stn_name"));
-                    binding.tvAddress.setText(String.format("%s%15s", snapshot.getString("new_addrs"), snapshot.getString("phone")));
-                    //binding.tvCarwashPayment.setText(String.format("%s%5s", getString(R.string.map_cardview_wash), carwash));
-                    //binding.tvService.setText(String.format("%s%5s", getString(R.string.map_cardview_service), service));
-                    //binding.tvCvs.setText(String.format("%s%5s", getString(R.string.map_cardview_cvs), cvs));
-
-                    xCoord = snapshot.getDouble("katec_x");
-                    yCoord = snapshot.getDouble("katec_y");
-
-                    // Convert KATEC to longitude and latitude to locate the station in the Google map.
-                    GeoPoint katec_pt = new GeoPoint(xCoord, yCoord);
-                    GeoPoint in_pt = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katec_pt);
-                    longitude = in_pt.getX();
-                    latitude = in_pt.getY();
-
-
-                    // Obtain the SupportMapFragment and get notified when the map is ready to be used.
-                    SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
-                            .findFragmentById(R.id.google_map);
-
-                    if(mapFragment != null) mapFragment.getMapAsync(this);
-
-                }
-            } else {
-                log.e("Read the FireStore failed: %s", task.getException());
-            }
-
-
-        });
-        */
-
-        // Retrive comments on the gas station from "comments" collection which is contained in
-        // a station document.
-
-        /*
-        // When the fab is clicked, connect to a navigation which is opted between Tmap and
-        // KakaoNavi as an installed app is first applied.
-        fabNavi.setOnClickListener(view ->
-                naviHelper = new ConnectNaviHelper(StationMapActivity.this, stnName, longitude, latitude)
-        );
-         */
-
     }
 
     @Override
@@ -218,7 +141,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     @Override
     public void onMapReady(@NonNull NaverMap naverMap) {
         this.naverMap = naverMap;
-        naverMap.setLayerGroupEnabled(NaverMap.LAYER_GROUP_TRAFFIC, true);
+        naverMap.setLayerGroupEnabled(NaverMap.LAYER_GROUP_TRAFFIC, false);
         naverMap.setLocationSource(fusedLocationSource);
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;

@@ -58,6 +58,9 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         boolean isGeofence = sharedPreferences.getBoolean(Constants.NOTI_GEOFENCE, true);
         if(isGeofence) {
+
+
+
             Data data = new Data.Builder()
                     .putInt("sender", 0)
                     .putStringArray("arrRequestId", reqList.toArray(new String[0]))//freesized array
@@ -70,6 +73,9 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
                     .build();
 
             WorkManager.getInstance(context).enqueue(workRequest);
+
+            // Temp Coding
+            //GeofenceJobIntentService.enqueueWork(context, intent);
         }
     }
 }

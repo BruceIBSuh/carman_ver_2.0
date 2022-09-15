@@ -5,33 +5,20 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofencingClient;
-import com.google.android.gms.location.GeofencingEvent;
 import com.google.android.gms.location.GeofencingRequest;
 import com.google.android.gms.location.LocationServices;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FieldValue;
-import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.backgrounds.GeofenceBroadcastReceiver;
 import com.silverback.carman.coords.GeoPoint;
-import com.silverback.carman.coords.GeoTrans;
-import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 
 /**
  * This class performs to add or remove a gas station or service center not only to Geofence but
@@ -47,9 +34,9 @@ public class FavoriteGeofenceHelper {
 
     // Objects
     private final Context context;
-    private final FirebaseFirestore firestore;
-    private final CarmanDatabase mRoom;
-    private final FavProviderEntity favoriteModel;
+    //private final FirebaseFirestore firestore;
+    //private final CarmanDatabase mRoom;
+    //private final FavProviderEntity favoriteModel;
     private final GeofencingClient mGeofencingClient;
 
     //private DocumentReference evalReference;//set or update the "favorite_num" by category.
@@ -58,35 +45,15 @@ public class FavoriteGeofenceHelper {
     //private GeoPoint geoPoint;
     private PendingIntent geofencePendingIntent;
 
-    // Interface for parent activities
-    /*
-    public interface OnGeofenceListener {
-        void notifyAddGeofenceCompleted(int placeholder);
-        void notifyRemoveGeofenceCompleted(int placeholder);
-        void notifyAddGeofenceFailed();
-    }
-
-     */
-
     // Constructor
     public FavoriteGeofenceHelper(Context context) {
         this.context = context;
-        mRoom = CarmanDatabase.getDatabaseInstance(context.getApplicationContext());
-        firestore = FirebaseFirestore.getInstance();
+        //mRoom = CarmanDatabase.getDatabaseInstance(context.getApplicationContext());
+        //firestore = FirebaseFirestore.getInstance();
         mGeofencingClient = LocationServices.getGeofencingClient(context);
-        favoriteModel = new FavProviderEntity();
+        //favoriteModel = new FavProviderEntity();
 
     }
-
-    // Attach the listener to ExpenseGasFragment and ExpenseServiceFragment for notifying them
-    // of whether to add the provider to Geofence and the DB successfully or not.
-    /*
-    public void setGeofenceListener(OnGeofenceListener listener) {
-        mListener = listener;
-    }
-
-     */
-
 
     // Tell Location services that GEOFENCE_TRANSITION_ENTER should be triggerd if the device
     // is already inside the geofence despite the triggers are made by entrance and exit.
@@ -106,7 +73,7 @@ public class FavoriteGeofenceHelper {
         // Reuse the PendingIntent if we have already have it
         if(geofencePendingIntent != null) return geofencePendingIntent;
 
-        // Use FLAG_UPDATE_CURRENT so that the same pending intent back when calling addGeofences()
+        // Use FLAG_UPDATE_CURRENT so that the same pendingIntent back when calling addGeofences()
         // and removeGeofences()
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
         geoIntent.putExtra("geofence", Constants.NOTI_GEOFENCE);
@@ -131,43 +98,10 @@ public class FavoriteGeofenceHelper {
         // Get the location data saved as KATEC which is provided by Opinet and convert it
         // to GeoPoint b/c Google map is used to display the station. At a later time when
         // a local map is used, KATEC coords should be applied.
-        GeoPoint katecPoint = new GeoPoint(entity.longitude, entity.latitude);
-        GeoPoint geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
-        /*
-        switch(entity.category) {
-            case Constants.GAS:
-                // Get the location data saved as KATEC which is provided by Opinet and convert it
-                // to GeoPoint b/c Google map is used to display the station. At a later time when
-                // a local map is used, KATEC coords should be applied.
-                GeoPoint katecPoint = new GeoPoint(entity.longitude, entity.latitude);
-                geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
-                //evalReference = firestore.collection("gas_eval").document(providerId);
-                break;
-
-            case Constants.SVC:
-                // Service location data should be accumulated on users' own activity and save the
-                // data in Firestore, the type of loation data is the geo point, different from the
-                // Katec.
-
-                if(snapshot.getGeoPoint("geopoint") != null) {
-                    double latitude = snapshot.getGeoPoint("geopoint").getLatitude();
-                    double longitude = snapshot.getGeoPoint("geopoint").getLongitude();
-                    geoPoint = new GeoPoint(longitude, latitude);
-                }
-
-                providerName = snapshot.getString("svc_name");
-                providerCode = snapshot.getString("svc_code");
-                address = snapshot.getString("address");
-
-                evalReference = firestore.collection("svc_eval").document(providerId);
-
-                break;
-
-            default: throw new IllegalStateException("Unexpected value: " + entity.category);
-
-        }
-
-         */
+        //GeoPoint katecPoint = new GeoPoint(entity.longitude, entity.latitude);
+        //GeoPoint geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
+        GeoPoint geoPoint = new GeoPoint(entity.longitude, entity.latitude);
+        log.i("geo point: %s, %s", geoPoint.getX(), geoPoint.getY());
 
         // Instantiate Genfence.Builder which requires List<Geofence> to add to Geofence.
         if(mGeofenceList == null) mGeofenceList = new ArrayList<>();
@@ -175,7 +109,7 @@ public class FavoriteGeofenceHelper {
                 .setRequestId(entity.stationId)
                 .setCircularRegion(geoPoint.getY(), geoPoint.getX(), Constants.GEOFENCE_RADIUS)
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)//bitwise OR only
+                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT)//bitwise OR only
                 .setLoiteringDelay(Constants.GEOFENCE_LOITERING_TIME)
                 .setNotificationResponsiveness(Constants.GEOFENCE_RESPONSE_TIME)
                 .build()
@@ -196,55 +130,12 @@ public class FavoriteGeofenceHelper {
     // provided when adding it to Favorite.
     //@SuppressWarnings("ConstantConditions")
     //public void removeFavoriteGeofence(@Nullable String name, @Nullable String id, int category) {
-    public void removeFavoriteGeofence(@Nullable String id) {
+    public void removeFavoriteGeofence(@Nullable String stnId) {
         // Create the list which contains requestId's to remove.
         List<String> geofenceId = new ArrayList<>();
-        geofenceId.add(id);
-        /*
-        switch(category) {
-            case Constants.GAS:
-                assert id != null;
-                evalReference = firestore.collection("gas_eval").document(id);
-                break;
-            case Constants.SVC:
-                assert id != null;
-                evalReference = firestore.collection("svc_eval").document(id);
-                break;
-        }
-
-         */
-
-        mGeofencingClient.removeGeofences(geofenceId).addOnSuccessListener(aVoid -> log.i("remove geofences"));
-        /*
-        mGeofencingClient.removeGeofences(geofenceId).addOnSuccessListener(aVoid -> {
-            FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(name, id);
-            if(entity != null) {
-                // Delete the provider from FavProviderEntity, which is notified to
-                // GeneralFragment by decreasing the favorite provider number.
-                int placeholder = entity.placeHolder;
-                mRoom.favoriteModel().deleteProvider(entity);
-                mListener.notifyRemoveGeofenceCompleted(placeholder);
-
-                evalReference.get().addOnCompleteListener(task -> {
-                    if(task.isSuccessful()) {
-                        DocumentSnapshot doc = task.getResult();
-                        Object favNum = doc.get("favorite_num");
-                        if(doc.exists() && (long) Objects.requireNonNull(favNum) > 0) {
-                            evalReference.update("favorite_num", FieldValue.increment(-1));
-                        }
-                    } else mListener.notifyAddGeofenceFailed();
-                });
-            }
-        });//.addOnFailureListener(e -> mListener.notifyAddGeofenceFailed());
-
-         */
+        geofenceId.add(stnId);
+        mGeofencingClient.removeGeofences(geofenceId)
+                .addOnSuccessListener(aVoid -> log.i("remove geofences"))
+                .addOnFailureListener(Throwable::printStackTrace);
     }
-
-    public void stopGeofenceMonitor(Activity parent) {
-        mGeofencingClient.removeGeofences(getGeofencePendingIntent())
-                .addOnSuccessListener(parent, unused -> {
-                    log.i("stop geofence monitoring");
-                }).addOnFailureListener(parent, Throwable::printStackTrace);
-    }
-
 }
