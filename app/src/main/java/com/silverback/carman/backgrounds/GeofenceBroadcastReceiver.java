@@ -51,7 +51,6 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
             reqList.add(geofence.getRequestId());
         }
 
-
         Location geofenceLocation = geofencingEvent.getTriggeringLocation();
         assert geofenceLocation != null;
 
