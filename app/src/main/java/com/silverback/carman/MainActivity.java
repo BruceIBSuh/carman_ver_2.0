@@ -516,7 +516,7 @@ public class MainActivity extends BaseActivity implements
 
     // Invoked by clicking any ProgressButton, the event listener of which is defined in the custom
     // view of ProgressButton class.
-    public void locateStations(int currentBtnId){
+    public void locateStations(int currentBtnId) {
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         if(prevBtnId == currentBtnId) {
             binding.viewFlipper.setDisplayedChild(0);
@@ -537,10 +537,13 @@ public class MainActivity extends BaseActivity implements
 
             locationObserver = location -> {
                 log.i("new location: %s, %s", mLastLocation, location);
+                /*
                 if(location == mLastLocation){
                     log.i("cached location");
                     return;
                 }
+
+                 */
 
                 if(mLastLocation == null) mLastLocation = location;
 

@@ -373,7 +373,7 @@ public class SettingActivity extends BaseActivity implements
 
                     checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
                         for(FavProviderEntity entity : favList) {
-                            log.i("fav name: %s", entity.stationName);
+                            log.i("fav name: %s, %s, %s", entity.stationName, entity.longitude, entity.latitude);
                             geofenceHelper.addFavoriteGeofence(entity);
                         }
                     });

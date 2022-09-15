@@ -100,7 +100,8 @@ public class GeofenceJobIntentService extends JobIntentService {
                     favLocation.setLongitude(entity.longitude);
                     favLocation.setLatitude(entity.latitude);
 
-                    //if(geofenceLocation.distanceTo(favLocation) < Constants.GEOFENCE_RADIUS) {
+                    assert geofenceLocation != null;
+                    if(geofenceLocation.distanceTo(favLocation) < Constants.GEOFENCE_RADIUS) {
                         final int notiId = createID();
                         final String name = entity.stationName;
                         final String id = entity.stationId;
@@ -109,7 +110,7 @@ public class GeofenceJobIntentService extends JobIntentService {
 
                         createNotification(notiId, id, name, addrs, category);
                         break;
-                    //}
+                    }
                 }
 
                 break;

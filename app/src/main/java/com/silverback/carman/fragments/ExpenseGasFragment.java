@@ -36,6 +36,8 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
+import com.silverback.carman.coords.GeoPoint;
+import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
 import com.silverback.carman.database.FavProviderEntity;
@@ -230,7 +232,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
             if(isGeofenceIntent) return;
-            if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
+            //if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
                 String[] defaultParams = ((BaseActivity)requireActivity()).getNearStationParams();
                 defaultParams[1] = Constants.MIN_RADIUS;
                 mPrevLocation = location;
@@ -240,10 +242,10 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                 stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), this::setCurrentStation);
                 stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> this.favInfo = info);
 
-            } else {
+            //} else {
                 binding.pbSearchStation.setVisibility(View.GONE);
                 binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
-            }
+            //}
         });
 
         fragmentModel.getNumpadValue().observe(getViewLifecycleOwner(), data -> {
@@ -384,6 +386,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                 String msg = getString(R.string.gas_snackbar_favorite_added);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
 
+                // Add/update the field of faorite number in Firestore
                 firestore.collection("gas_eval").document(stnId).get().addOnSuccessListener(doc -> {
                     if(doc.exists()) {
                         doc.getReference().update("favorite_num", FieldValue.increment(1));
@@ -392,10 +395,21 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                         favorite.put("favorite_num", 1);
                         firestore.collection("gas_eval").document(stnId).set(favorite);
                     }
+
+                    // Add the favorite gas station to Geofence if the background location is permitted.
+                    String perm = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ?
+                            Manifest.permission.ACCESS_BACKGROUND_LOCATION :
+                            Manifest.permission.ACCESS_FINE_LOCATION;
+
+                    final int permResult = ContextCompat.checkSelfPermission(requireActivity(), perm);
+                    if(permResult == PackageManager.PERMISSION_GRANTED) {
+                        if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+                        geofenceHelper.addFavoriteGeofence(entity);
+                        log.i("add the station to Geofence: %s, %s", entity.longitude, entity.latitude);
+                    }
+
                 }).addOnFailureListener(Throwable::printStackTrace);
 
-                // Add the favorite gas station to Geofence if the background location is permitted.
-                addFavToGeofence(entity);
 
             }
         }
@@ -410,8 +424,13 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         entity.company = stnInfo.stnCompany;
         entity.addrsNew = favInfo.getAddrsNew();
         entity.placeHolder = placeHolder;
-        entity.longitude = stnInfo.x;
-        entity.latitude = stnInfo.y;
+
+        // Translate the katec into the geo data.
+        GeoPoint katecPoint = new GeoPoint(stnInfo.x, stnInfo.y);
+        GeoPoint geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
+        entity.longitude = geoPoint.getX();
+        entity.latitude = geoPoint.getY();
+        log.i("geo point: %s, %s", geoPoint.getX(), geoPoint.getY());
 
         Gson gson = new Gson();
         Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
@@ -420,20 +439,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
         return entity;
     }
-
-    private void addFavToGeofence(FavProviderEntity entity) {
-        String perm = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ?
-                Manifest.permission.ACCESS_BACKGROUND_LOCATION :
-                Manifest.permission.ACCESS_FINE_LOCATION;
-
-        final int permResult = ContextCompat.checkSelfPermission(requireActivity(), perm);
-        if(permResult == PackageManager.PERMISSION_GRANTED) {
-            if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
-            geofenceHelper.addFavoriteGeofence(entity);
-            log.i("add the station to Geofence");
-        }
-    }
-
 
     // Not only save the form data in the Room, but also upload the station rating and comment data
     // to Firestor. The local db and Firestore should be refactored to sync as long as the user gets
