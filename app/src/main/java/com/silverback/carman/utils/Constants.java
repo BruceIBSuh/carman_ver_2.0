@@ -7,6 +7,7 @@ public class Constants {
     public static final int REQUEST_BOARD_SETTING_AUTOCLUB = 2000;
     public static final int REQUEST_BOARD_SETTING_USERNAME = 2001;
     public static final int REQUEST_MAIN_EXPENSE_TOTAL = 3001;
+    public static final int REQUEST_MAIN_BOARD_GENERAL = 3002;
     public static final int REQUEST_BOARD_CAMERA = 2002;
     public static final int REQUEST_BOARD_GALLERY = 2003;
     public static final int REQUEST_NETWORK_SETTING = 3000;
@@ -34,9 +35,9 @@ public class Constants {
     public static final long OPINET_UPDATE_INTERVAL = 1000 * 60 * 60;
 
     // Geofences
-    public static final String MIN_RADIUS = "500"; //Current station locating radius
+    public static final String MIN_RADIUS = "500"; //current station locating radius
     public static final int MAX_FAVORITE = 10;
-    public static final int GEOFENCE_RADIUS = 300; //Geofence zoning radius
+    public static final int GEOFENCE_RADIUS = 200; //Geofence zoning radius
     public static final int GEOFENCE_LOITERING_TIME = 1000 * 30; //setLoiteringTime()for GEOFENCE_TRANSITION_DWELL
     public static final int GEOFENCE_RESPONSE_TIME = 1000 * 30;
 

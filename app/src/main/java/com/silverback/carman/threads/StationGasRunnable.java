@@ -107,14 +107,7 @@ public class StationGasRunnable implements Runnable{
                         mTask.handleTaskState(StationGasTask.DOWNLOAD_NEAR_STATIONS);
                     }
                 } else {
-                    log.i("no station around");
                     mTask.notifyException("");
-                    /*
-                    if (radius.matches(Constants.MIN_RADIUS)) {
-                        mTask.handleTaskState(DOWNLOAD_CURRENT_STATION_FAIL);
-                    } else mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS_FAIL);
-
-                     */
                 }
             }
 

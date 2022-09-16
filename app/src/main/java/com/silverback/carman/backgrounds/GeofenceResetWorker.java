@@ -5,9 +5,11 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
@@ -20,20 +22,21 @@ import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.FavoriteGeofenceHelper;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/**
+/*
  * This class subclasses Worker class to re-register the previously registered geofences. Registered
  * geofences are kept in the com.google.process.location process owned by the com.google.android.gms.
  * However, when the device is rebooted, reinstalled, or the app data is cleard, registered geofences
  * must be re-registered.
  *
- * To do so, WorkManager is appropriate to reset the geofences, which is first required to creates
+ * To do so, WorkManager is appropriate to reset the geofences, which is first required to create
  * a custom class subclassing Worker class, then define WorkRequest which contains the work class
  * as param in the constructor. To submit the workrequest to the system, WorkManager should be
- * instantiated to put the workrequest in enqueue(workrequest).
+ * instantiated with putting the workrequest in enqueue(workrequest).
  *
  * The time the workmanager is going to be executed depends upon the constraints used in WorkRequest
  * and system optimization as well.
@@ -45,12 +48,16 @@ public class GeofenceResetWorker extends Worker {
 
     private final Context context;
     private final List<Geofence> geofenceList;
+    private final CarmanDatabase mDB;
+    private final GeofencingClient geofencingClient;
     private PendingIntent mGeofencePendingIntent;
 
     public GeofenceResetWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
         this.context = context;
         geofenceList = new ArrayList<>();
+        geofencingClient = LocationServices.getGeofencingClient(context);
+        mDB = CarmanDatabase.getDatabaseInstance(context);
     }
 
     @NonNull
@@ -61,38 +68,30 @@ public class GeofenceResetWorker extends Worker {
     }
 
     private void resetGeofence() {
-        GeofencingClient geofencingClient = LocationServices.getGeofencingClient(context);
-        CarmanDatabase mDB = CarmanDatabase.getDatabaseInstance(context);
-        List<FavProviderEntity> favoriteList = mDB.favoriteModel().loadAllFavProviders();
+        // Add the favorite gas station to Geofence if the background location is permitted.
+        String perm = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ?
+                Manifest.permission.ACCESS_BACKGROUND_LOCATION :
+                Manifest.permission.ACCESS_FINE_LOCATION;
 
-        // Registered geofences have been saved in the FavProviderEntity of the Room database,
-        // thus, retrieve the geofences, put them in the list and add it in the geofencingclient.
-        for (FavProviderEntity entity : favoriteList) {
-            log.i("Favorite: %s, %s, %s", entity.stationName, entity.category, entity.stationId);
-            geofenceList.add(new Geofence.Builder()
-                    .setRequestId(entity.stationId)
-                    .setCircularRegion(entity.latitude, entity.longitude, Constants.GEOFENCE_RADIUS)
-                    .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)
-                    .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                    .setLoiteringDelay(Constants.GEOFENCE_LOITERING_TIME)
-                    .build());
+        final int permResult = ContextCompat.checkSelfPermission(context, perm);
+        if(permResult == PackageManager.PERMISSION_GRANTED) {
+            List<FavProviderEntity> favoriteList = mDB.favoriteModel().loadAllFavProviders();
+            // Registered geofences have been saved in FavProviderEntity of the Room database,
+            for (FavProviderEntity entity : favoriteList) {
+                geofenceList.add(new Geofence.Builder()
+                        .setRequestId(entity.stationId)
+                        .setCircularRegion(entity.latitude, entity.longitude, Constants.GEOFENCE_RADIUS)
+                        .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)
+                        .setExpirationDuration(Geofence.NEVER_EXPIRE)
+                        .setLoiteringDelay(Constants.GEOFENCE_LOITERING_TIME)
+                        .build());
+            }
+
+            geofencingClient.addGeofences(getGeofencingRequest(), getGeofencePendingIntent())
+                    .addOnSuccessListener(Void -> log.i("Add geofences successfully"))
+                    .addOnFailureListener(e -> log.e("Adding geofences failed"));
+
         }
-
-        // Check permission. In this case that registered geofences should be reset, the permission
-        // should have already been given b/c it occurs when the device is rebooted or reinstalled.
-        if (ActivityCompat.checkSelfPermission(getApplicationContext(),
-                Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            // TODO: Consider calling ActivityCompat#requestPermissions
-            // here to request the missing permissions, and then overriding
-            // public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults)
-            // to handle the case where the user grants the permission. See the documentation
-            // for ActivityCompat#requestPermissions for more details.
-            return;
-        }
-
-        geofencingClient.addGeofences(getGeofencingRequest(), getGeofencePendingIntent())
-                .addOnSuccessListener(Void -> log.i("Add geofences successfully"))
-                .addOnFailureListener(e -> log.e("Adding geofences failed"));
 
     }
 
@@ -116,7 +115,10 @@ public class GeofenceResetWorker extends Worker {
         //Intent geoIntent = new Intent(context, GeofenceTransitionService.class);
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
         geoIntent.setAction(Constants.NOTI_GEOFENCE);
-        mGeofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+        mGeofencePendingIntent = PendingIntent.getBroadcast (
+                context, 0, geoIntent,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+        );
 
         return mGeofencePendingIntent;
     }
