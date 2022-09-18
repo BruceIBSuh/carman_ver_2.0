@@ -2,6 +2,7 @@ package com.silverback.carman.threads;
 
 import static com.silverback.carman.threads.StationGasTask.DOWNLOAD_NEAR_STATIONS_FAIL;
 
+import android.content.Context;
 import android.location.Location;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -19,6 +20,11 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.Serializable;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -107,7 +113,8 @@ public class StationGasRunnable implements Runnable{
                         mTask.handleTaskState(StationGasTask.DOWNLOAD_NEAR_STATIONS);
                     }
                 } else {
-                    mTask.notifyException("");
+                    mTask.setNearStationList(itemList);
+                   //mTask.notifyException("");
                 }
             }
 
@@ -180,7 +187,7 @@ public class StationGasRunnable implements Runnable{
         public List<Item> oilList;
     }
 
-    public static class Item implements Parcelable {
+    public static class Item implements Serializable, Parcelable {
         @SerializedName("UNI_ID")
         @Expose
         public String stnId;
@@ -278,5 +285,4 @@ public class StationGasRunnable implements Runnable{
             parcel.writeString(addrsOld);
         }
     }
-
 }

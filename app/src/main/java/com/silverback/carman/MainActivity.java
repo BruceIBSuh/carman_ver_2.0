@@ -6,6 +6,7 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
 import android.Manifest;
 import android.animation.ObjectAnimator;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -73,9 +74,12 @@ import com.silverback.carman.viewmodels.StationViewModel;
 import com.silverback.carman.views.ProgressButton;
 
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -218,7 +222,6 @@ public class MainActivity extends BaseActivity implements
         imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
 
-
         // Multi-button tab in the bottom
         progbtnList = new ArrayList<>();
         progbtnList.add(binding.progbtnGas);
@@ -312,7 +315,8 @@ public class MainActivity extends BaseActivity implements
         // With the near-station recyclerview in the foreground, update the price info with a new gas
         // selected.
         // Refactor required: any station with a selected gas type does not exist, indicate it in the view.
-        if(binding.recyclerStations.getVisibility() == View.VISIBLE) {
+        //if(binding.viewFlipper.getDisplayedChild() != 0) {
+        if(binding.recyclerContents.getVisibility() != View.VISIBLE) {
             defaultParams[0] = gasCode;
             stnGasTask = ThreadManager2.startGasStationTask(stationModel, mLastLocation, defaultParams);
         }
@@ -320,6 +324,7 @@ public class MainActivity extends BaseActivity implements
         // Update the multi-info bar with a new oil code.
         createGasInfoBar();
     }
+
     @Override
     public void onNothingSelected(AdapterView<?> adapterView) {}
 
@@ -465,17 +470,15 @@ public class MainActivity extends BaseActivity implements
     // Invoked by clicking any ProgressButton, the event listener of which is defined in the custom
     // view of ProgressButton class.
     public void locateStations(int currentBtnId) {
-        binding.tvEmptyview.setVisibility(View.GONE);
-        binding.viewFlipper.setDisplayedChild(0);
-
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         if(prevBtnId == currentBtnId) {
             binding.fab.setVisibility(View.GONE);
+            binding.viewFlipper.setDisplayedChild(0);
             binding.appbar.setExpanded(true, true);
+
             infoBoard = 0;
             prevBtnId = -1;
             return;
-
         } else prevBtnId = currentBtnId;
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
@@ -487,7 +490,7 @@ public class MainActivity extends BaseActivity implements
             locationObserver = location -> {
                 if(mLastLocation == null) mLastLocation = location;
                 switch(currentBtnId) {
-                    case 0: locateGasStations(location); break;
+                    case 0: locateGasStations(location);break;
                     case 1: locateSvcStations(location); break;
                     case 2: locateEvStations(location); break;
                     case 3: locateHydroStations(location); break;
@@ -496,7 +499,6 @@ public class MainActivity extends BaseActivity implements
 
             locationModel.getLocation().observe(this, locationObserver);
             locationModel.getLocationException().observe(this, exception -> {
-                log.i("Exception occurred while fetching location");
                 String msg = getString(R.string.general_no_location);
                 SpannableString spannableString = new SpannableString(msg);
                 binding.tvEmptyview.setText(spannableString.toString());
@@ -506,71 +508,75 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void locateGasStations(Location location) {
-        log.i("gas station: %s", location);
         locationModel.getLocation().removeObserver(locationObserver);
 
         gasListAdapter = new StationGasAdapter(this);
         defaultParams[0] = gasCode;
 
-
         if(stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
-            log.i("fetch new gas location: %s, %s", mLastLocation, location);
             stnGasTask = ThreadManager2.startGasStationTask(stationModel, location, defaultParams);
             mLastLocation = location;
         }
 
         stationModel.getNearStationList().observe(this, stnList -> {
             if (stnList != null && stnList.size() > 0) {
+                binding.viewFlipper.setDisplayedChild(1);
                 gasStationList = stnList;
                 gasListAdapter.setStationList(stnList);
 
-                binding.viewFlipper.setDisplayedChild(1);
                 progbtnList.get(0).stopProgress();
                 binding.appbar.setExpanded(true, true);
                 binding.fab.setVisibility(View.VISIBLE);
                 infoBoard = 0;
 
                 binding.recyclerStations.setAdapter(gasListAdapter);
-            }
-            /*
-            else {
-                binding.viewFlipper.setDisplayedChild(2);
-                progbtnList.get(0).resetProgress();
-            }
+            } else {
+                log.i("no station exists");
+                String msg;
+                switch(gasCode) {
+                    case "K015": msg = getString(R.string.main_gas_no_lpg);break;
+                    case "B034": msg = getString(R.string.main_gas_no_premium);break;
+                    default: msg = getString(R.string.main_no_station_fetched);break;
+                }
 
-             */
+                binding.tvEmptyview.setText(String.format("%s%s", defaultParams[1], msg));
+                binding.viewFlipper.setDisplayedChild(2);
+                stnGasTask = null;
+            }
         });
 
         stationModel.getStationInfoArray().observe(this, sparseInfoArray ->
             gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray)
         );
 
+        /*
         stationModel.getGasExceptionMessage().observe(this, msg -> {
+            log.i("gas exception: %s", msg);
             String message;
+            String radius = defaultParams[1];
+
             switch(gasCode) {
                 case "K015" :
-                    message = "no LPG station";
+                    message = String.format("%s%s%12s", radius, "m", getString(R.string.main_gas_no_lpg));
                     break;
                 case "B034":
-                    message = "no premium gasoline station";
+                    message = String.format("%s%s%12s", radius, "m", getString(R.string.main_gas_no_premium));
                     break;
                 default:
-                    message = "no station within the radius";
+                    message = String.format("%s%s%12s", radius, "m", getString(R.string.main_gas_no_premium));
                     break;
             }
 
-            binding.tvEmptyview.setText(message);
-            binding.tvEmptyview.setVisibility(View.VISIBLE);
+            //binding.tvEmptyview.setText(message);
             binding.viewFlipper.setDisplayedChild(2);
             stnGasTask = null;
         });
+         */
     }
 
     private void locateEvStations(Location location) {
-        log.i("Locate EV Stations");
         locationModel.getLocation().removeObserver(locationObserver);
-        if(binding.fab.getVisibility() == View.VISIBLE)
-            binding.fab.setVisibility(View.GONE);
+        binding.fab.setVisibility(View.GONE);
 
         evListAdapter = new StationEvAdapter(this);
         if(stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
@@ -584,6 +590,7 @@ public class MainActivity extends BaseActivity implements
             evFullList.clear();
             evSimpleList.clear();
 
+            binding.viewFlipper.setDisplayedChild(1);
             evFullList.addAll(evList);
             List<StationEvRunnable.Item> tempList = new ArrayList<>(evList);
 
@@ -618,12 +625,14 @@ public class MainActivity extends BaseActivity implements
                 binding.recyclerStations.setHasFixedSize(true);
                 binding.recyclerStations.setAdapter(evListAdapter);
                 evListAdapter.submitEvList(evSimpleList);
-                binding.viewFlipper.setDisplayedChild(1);
-
-            } else {
+            }
+            /*
+            else {
                 log.i("no ev list fetched");
                 binding.viewFlipper.setDisplayedChild(2);
             }
+
+             */
 
             tempList.clear();
 
@@ -633,13 +642,10 @@ public class MainActivity extends BaseActivity implements
         });
 
         stationModel.getEvExceptionMessage().observe(this, err -> {
-            stnEvTask.getCurrentThread().interrupt();
             stnEvTask = null;
-
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
             progbtnList.get(2).stopProgress();
-
             //.prevBtnId = -1;
             //progbtnList.get(2).resetProgress();
         });
@@ -670,8 +676,8 @@ public class MainActivity extends BaseActivity implements
 
         stationModel.getHydroExceptionMessage().observe(this, err -> {
             log.e("exception in Hydro");
-            binding.tvEmptyview.setText(err);
-            binding.viewFlipper.setDisplayedChild(2);
+            //binding.tvEmptyview.setText(err);
+            //binding.viewFlipper.setDisplayedChild(2);
 
             prevBtnId = -1;
             progbtnList.get(3).resetProgress();
@@ -922,6 +928,17 @@ public class MainActivity extends BaseActivity implements
             defaultParams[1] = searchRadius;
         }
     }
+
+    /*
+    private void saveGasStationList() {
+        final String fileName = "stnList";
+        File file = new File(getCacheDir(), fileName);
+        try (FileOutputStream fos = new FileOutputStream(file);
+             ObjectOutputStream oos = new ObjectOutputStream(fos)) {
+            oos.writeObject(gasStationList);
+        } catch (IOException e) { e.printStackTrace(); }
+    }
+     */
 
     private void deleteEvStation() {
         CollectionReference colref = FirebaseFirestore.getInstance().collection("ev_station");
