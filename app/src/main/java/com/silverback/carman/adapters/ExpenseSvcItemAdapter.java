@@ -1,13 +1,14 @@
 package com.silverback.carman.adapters;
 
 import android.animation.ValueAnimator;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
-import android.os.Build;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
+import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.util.SparseArray;
 import android.util.SparseIntArray;
@@ -15,13 +16,11 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.view.animation.Animation;
 import android.view.animation.Transformation;
 import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
-import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -41,10 +40,10 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
-public class ExpServiceItemAdapter extends RecyclerView.Adapter<ExpServiceItemAdapter.ServiceItemViewHolder> {
+public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAdapter.ServiceItemViewHolder> {
 
     // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(ExpServiceItemAdapter.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseSvcItemAdapter.class);
 
     private final OnParentFragmentListener callback;
     private final JSONArray jsonArray;
@@ -73,7 +72,7 @@ public class ExpServiceItemAdapter extends RecyclerView.Adapter<ExpServiceItemAd
     }
 
     // Constructor
-    public ExpServiceItemAdapter(JSONArray jsonArray, int opt, OnParentFragmentListener callback) {
+    public ExpenseSvcItemAdapter(JSONArray jsonArray, int opt, OnParentFragmentListener callback) {
         super();
         this.callback = callback;
         this.jsonArray = jsonArray;
@@ -156,16 +155,17 @@ public class ExpServiceItemAdapter extends RecyclerView.Adapter<ExpServiceItemAd
         ssb.append(mileageUnit).append("/").append(monthUnit);
         // Service option label and the inital values should differ according to the service option.
         if (serviceOpt == 0) {
-            ssb.setSpan(new StyleSpan(Typeface.BOLD),
+            ssb.setSpan(new ForegroundColorSpan(Color.RED), //new StyleSpan(Typeface.BOLD),
                     0, mileageUnit.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             lapse = Math.min(curMileage - lastMileage, defaultMileage);
             maxValue = defaultMileage;
+            log.i("mileage lapse: %s, %s", lapse, maxValue);
         } else if (serviceOpt == 1) {
-            log.i("progress bar");
-            ssb.setSpan(new StyleSpan(Typeface.BOLD),
+            ssb.setSpan(new ForegroundColorSpan(Color.RED), //new StyleSpan(Typeface.BOLD),
                     mileageUnit.length() + 1, ssb.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             lapse = (int)(Math.min(System.currentTimeMillis() - lastTime, maxValue) / (1000 * 60));
             maxValue = defaultMonth * 30 * 24 * 60;
+            log.i("Time lapse: %s, %s", lapse, maxValue);
         }
 
         holder.binding.tvDefaultPeriod.setText(ssb);
@@ -184,23 +184,23 @@ public class ExpServiceItemAdapter extends RecyclerView.Adapter<ExpServiceItemAd
      * will be received by onBindViewHolder()
      */
     @Override
-    public void onBindViewHolder(
-            @NonNull ServiceItemViewHolder holder, int pos, @NonNull List<Object> payloads){
+    public void onBindViewHolder(@NonNull ServiceItemViewHolder holder,
+                                 int position, @NonNull List<Object> payloads){
 
-        if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
+        if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
             for(Object payload: payloads) {
                 if(payload instanceof SparseIntArray) {
                     log.i("SparseIntArray");
                     SparseIntArray data = (SparseIntArray)payload;
                     holder.binding.tvItemCost.setText(df.format(data.valueAt(0)));
-                    arrItemCost[pos] = data.valueAt(0);
+                    arrItemCost[position] = data.valueAt(0);
 
                 } else if(payload instanceof SparseArray<?>) {
                     log.i("SparseArray<?>");
                     SparseArray<?> data = (SparseArray<?>)payload;
                     holder.binding.tvItemMemo.setText(data.valueAt(0).toString());
-                    arrItemMemo[pos] = data.valueAt(0).toString();
+                    arrItemMemo[position] = data.valueAt(0).toString();
 
 
                 } else if(payload instanceof ServiceManagerDao.LatestServiceData) {
@@ -210,7 +210,7 @@ public class ExpServiceItemAdapter extends RecyclerView.Adapter<ExpServiceItemAd
                     String date = sdf.format(data.dateTime);
                     String mileage = df.format(data.mileage);
 
-                    JSONObject jsonObject = jsonArray.optJSONObject(pos);
+                    JSONObject jsonObject = jsonArray.optJSONObject(position);
                     int lapse = 0;
                     int maxValue = 0;
                     if(serviceOpt == 0) {

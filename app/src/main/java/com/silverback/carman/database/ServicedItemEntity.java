@@ -11,7 +11,6 @@ import androidx.room.PrimaryKey;
         indices = @Index("svc_id"))
 
 public class ServicedItemEntity {
-
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "item_id")
     public int itemId;
@@ -27,5 +26,4 @@ public class ServicedItemEntity {
 
     @ColumnInfo(name = "item_memo")
     public String itemMemo;
-
 }

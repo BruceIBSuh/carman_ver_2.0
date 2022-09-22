@@ -18,17 +18,13 @@ package com.silverback.carman;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
-import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.View;
 
@@ -46,10 +42,8 @@ import androidx.work.WorkRequest;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.backgrounds.NetworkStateWorker;
-import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
 
 import org.json.JSONArray;
@@ -104,7 +98,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
-        isNetworkConnected = notifyNetworkConnected(this);
+        isNetworkConnected = isNetworkConnected(this);
 
         // Get the user id if it is saved in the internal file directory.
         userId = getUserIdFromStorage(this);
@@ -140,7 +134,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     // Check a state of the network
-    public static boolean notifyNetworkConnected(Context context) {
+    public static boolean isNetworkConnected(Context context) {
         ConnectivityManager connManager = (ConnectivityManager)context
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo networkInfo = connManager.getActiveNetworkInfo();

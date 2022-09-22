@@ -20,14 +20,13 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.adapters.ExpServiceItemAdapter;
+import com.silverback.carman.adapters.ExpenseSvcItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
 import com.silverback.carman.database.ServiceManagerEntity;
@@ -53,7 +52,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 public class ExpenseServiceFragment extends Fragment implements
-        ExpServiceItemAdapter.OnParentFragmentListener {
+        ExpenseSvcItemAdapter.OnParentFragmentListener {
 
     // Constants
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseServiceFragment.class);
@@ -63,7 +62,7 @@ public class ExpenseServiceFragment extends Fragment implements
     //private SparseArray<ServiceManagerDao.LatestServiceData> sparseServiceArray;
     private FragmentServiceManagerBinding binding;
     private SharedPreferences mSettings;
-    private CarmanDatabase mDB;
+    private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
     private Calendar calendar;
 
@@ -76,7 +75,7 @@ public class ExpenseServiceFragment extends Fragment implements
     //private Location location;
     private FavoriteGeofenceHelper geofenceHelper;
     //private FavoriteGeofenceHelper.OnGeofenceListener geofenceListener;
-    private ExpServiceItemAdapter mAdapter;
+    private ExpenseSvcItemAdapter mAdapter;
     private DecimalFormat df;
     private SimpleDateFormat sdf;
     private JSONArray jsonServiceArray;
@@ -114,9 +113,9 @@ public class ExpenseServiceFragment extends Fragment implements
         getGeofenceIntent();
 
         // Instantiate objects.
-        //mSettings = ((BaseActivity)requireActivity()).getSharedPreferernces();
-        mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
-        mDB = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
+        mSettings = ((BaseActivity)requireActivity()).getSharedPreferernces();
+        //mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         firestore = FirebaseFirestore.getInstance();
         calendar = Calendar.getInstance(Locale.getDefault());
         sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
@@ -125,8 +124,6 @@ public class ExpenseServiceFragment extends Fragment implements
 
         // Get the service periond unit from SharedPreferences and pass it to the adapter as int type.
         String period = mSettings.getString(Constants.SERVICE_PERIOD, getString(R.string.pref_svc_period_mileage));
-        //if(period.equals(getString(R.string.pref_svc_period_mileage))) svcPeriod = 0;
-        //else if(period.equals(getString(R.string.pref_svc_period_month))) svcPeriod = 1;
         svcPeriod = (Objects.equals(period, getString(R.string.pref_svc_period_mileage)))? 0 : 1;
 
         // ViewModels
@@ -154,6 +151,7 @@ public class ExpenseServiceFragment extends Fragment implements
         binding.tvSvcPayment.setText("0");
         binding.tvSvcMileage.setText(mSettings.getString(PREF_ODOMETER, "0"));
         binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
+
         createRecyclerServiceItemView();
 
         // Set event listeners.
@@ -199,7 +197,7 @@ public class ExpenseServiceFragment extends Fragment implements
     }
 
 
-    // Implement ExpServiceItemAdapter.OnParentFragmentListener to pop up NumberPadFragmnet and
+    // Implement ExpenseSvcItemAdapter.OnParentFragmentListener to pop up NumberPadFragmnet and
     // intput the amount of expense in each service item.
     // setItemPosition():
     // getCurrentMileage():
@@ -319,19 +317,15 @@ public class ExpenseServiceFragment extends Fragment implements
 
     private void createRecyclerServiceItemView() {
         String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
-        try {
-            jsonServiceArray = new JSONArray(jsonServiceItems);
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
+        try {jsonServiceArray = new JSONArray(jsonServiceItems);}
+        catch (JSONException e) { e.printStackTrace();}
 
         binding.recyclerServiceItems.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.recyclerServiceItems.setHasFixedSize(true);
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
-
         binding.recyclerServiceItems.addItemDecoration(divider);
-        mAdapter = new ExpServiceItemAdapter(jsonServiceArray, svcPeriod, this);
+        mAdapter = new ExpenseSvcItemAdapter(jsonServiceArray, svcPeriod, this);
         binding.recyclerServiceItems.setAdapter(mAdapter);
     }
 
@@ -341,7 +335,7 @@ public class ExpenseServiceFragment extends Fragment implements
             final int pos = i;
             final String name = jsonServiceArray.optJSONObject(pos).getString("name");
             // Sync issue!!!!
-            mDB.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
+            mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
                 if (data != null) {
                     mAdapter.setServiceData(pos, data);
                     //mAdapter.notifyItemChanged(pos, data);
@@ -414,7 +408,7 @@ public class ExpenseServiceFragment extends Fragment implements
 
             } else {
                 // Check if the total number of the service favorites are out of the max limit.
-                final int placeholder = mDB.favoriteModel().countFavoriteNumber(Constants.SVC);
+                final int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.SVC);
                 if (placeholder == Constants.MAX_FAVORITE) {
                     Snackbar.make(binding.getRoot(), getString(R.string.exp_snackbar_favorite_limit), Snackbar.LENGTH_SHORT).show();
 
@@ -482,7 +476,7 @@ public class ExpenseServiceFragment extends Fragment implements
 
         // Insert data into both ExpenseBaseEntity and ServiceManagerEntity at the same time
         // using @Transaction in ServiceManagerDao.
-        int rowId = mDB.serviceManagerModel().insertAll(baseEntity, serviceEntity, itemEntityList);
+        int rowId = mRoom.serviceManagerModel().insertAll(baseEntity, serviceEntity, itemEntityList);
         if(rowId > 0) {
             mSettings.edit().putString(PREF_ODOMETER, binding.tvSvcMileage.getText().toString()).apply();
             //SparseIntArray sparseArray = new SparseIntArray();

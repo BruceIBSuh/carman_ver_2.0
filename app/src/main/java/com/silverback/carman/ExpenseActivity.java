@@ -168,18 +168,23 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     @Override
     public void onPause() {
         super.onPause();
-    }
-
-    @Override
-    public void onStop(){
-        super.onStop();
         binding.pagerTabFragment.unregisterOnPageChangeCallback(addPageChangeCallback());
         if(locationTask != null) locationTask = null;
         if(stationGasTask != null) stationGasTask = null;
     }
 
+    @Override
+    public void onStop(){
+        super.onStop();
+        /*
+        binding.pagerTabFragment.unregisterOnPageChangeCallback(addPageChangeCallback());
+        if(locationTask != null) locationTask = null;
+        if(stationGasTask != null) stationGasTask = null;
+         */
+    }
 
-    // Clear focus out of any EditText, no matter it is in any child fragments. MotionEvent.ACTION_
+
+    // Clear focus out of any EditText, no matter what is in any child fragments. MotionEvent.ACTION_
     // BUTTON_PRESS should be excluded for scrolling.
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {

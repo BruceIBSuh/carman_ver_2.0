@@ -4,7 +4,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.silverback.carman.adapters.ExpensePagerAdapter;
-import com.silverback.carman.adapters.ExpServiceItemAdapter;
+import com.silverback.carman.adapters.ExpenseSvcItemAdapter;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -15,7 +15,7 @@ public class PagerAdapterViewModel extends ViewModel {
     private static final LoggingHelper log = LoggingHelperFactory.create(PagerAdapterViewModel.class);
 
     private MutableLiveData<ExpensePagerAdapter> pagerAdapter;
-    private MutableLiveData<ExpServiceItemAdapter> serviceAdapter;
+    private MutableLiveData<ExpenseSvcItemAdapter> serviceAdapter;
     private MutableLiveData<JSONArray> jsonServiceArray;
 
 
@@ -29,7 +29,7 @@ public class PagerAdapterViewModel extends ViewModel {
         return pagerAdapter;
     }
 
-    public MutableLiveData<ExpServiceItemAdapter> getServiceAdapter() {
+    public MutableLiveData<ExpenseSvcItemAdapter> getServiceAdapter() {
         if(serviceAdapter == null) {
             serviceAdapter = new MutableLiveData<>();
         }

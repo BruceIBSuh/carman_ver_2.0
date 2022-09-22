@@ -6,13 +6,11 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
 import android.Manifest;
 import android.animation.ObjectAnimator;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Location;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.Settings;
@@ -20,6 +18,7 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
 import android.view.Menu;
@@ -38,11 +37,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
-import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.silverback.carman.adapters.MainContentAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationEvAdapter;
@@ -65,7 +60,6 @@ import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.utils.RecyclerDividerUtil;
 import com.silverback.carman.viewmodels.ImageViewModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
@@ -74,12 +68,9 @@ import com.silverback.carman.viewmodels.StationViewModel;
 import com.silverback.carman.views.ProgressButton;
 
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -119,10 +110,7 @@ public class MainActivity extends BaseActivity implements
     private Location mLastLocation;
     private ApplyImageResourceUtil imgResUtil;
 
-    // Define Observers
     private Observer<Location> locationObserver;
-
-    // Fields
     private List<ProgressButton> progbtnList;
     private List<StationGasRunnable.Item> gasStationList;
     private List<StationEvRunnable.Item> evFullList;
@@ -130,8 +118,8 @@ public class MainActivity extends BaseActivity implements
     private List<StationHydroRunnable.HydroStationObj> hydroList;
     private String[] arrGasCode, /*arrSidoCode,*/ defaultParams;
     private String gasCode;
-    private boolean bStnOrder = false; // false: distance true:price
 
+    private boolean bStnOrder = false; // false: distance true:price
     private int infoBoard = 0;
     private int prevBtnId = -1;
     private int prevEvPos = -1;
@@ -162,10 +150,6 @@ public class MainActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
-        // TEMP CODE TO DELETE EV STATIONS
-        //deleteEvStation();
-
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
         setSupportActionBar(binding.toolbar);
@@ -436,8 +420,8 @@ public class MainActivity extends BaseActivity implements
     }
 
 
-    // Implement MainContentAdapter.MainContentAdapterListener for the buttons defined in the
-    // notification and the postings feed.
+    // Implement MainContentAdapter.MainContentAdapterListener for clicking the buttons defined in
+    // the notification and the postings feed.
     @Override
     public void onClickPostingIcon(int category) {
         Intent boardIntent = new Intent(this, BoardActivity.class);
@@ -519,28 +503,24 @@ public class MainActivity extends BaseActivity implements
         }
 
         stationModel.getNearStationList().observe(this, stnList -> {
+            progbtnList.get(0).stopProgress();
             if (stnList != null && stnList.size() > 0) {
                 binding.viewFlipper.setDisplayedChild(1);
                 gasStationList = stnList;
                 gasListAdapter.setStationList(stnList);
 
-                progbtnList.get(0).stopProgress();
                 binding.appbar.setExpanded(true, true);
                 binding.fab.setVisibility(View.VISIBLE);
                 infoBoard = 0;
 
                 binding.recyclerStations.setAdapter(gasListAdapter);
             } else {
-                log.i("no station exists");
-                String msg;
-                switch(gasCode) {
-                    case "K015": msg = getString(R.string.main_gas_no_lpg);break;
-                    case "B034": msg = getString(R.string.main_gas_no_premium);break;
-                    default: msg = getString(R.string.main_no_station_fetched);break;
-                }
-
-                binding.tvEmptyview.setText(String.format("%s%s", defaultParams[1], msg));
                 binding.viewFlipper.setDisplayedChild(2);
+                SpannableString spannableMsg = getNoStationMessage();
+                binding.tvEmptyview.setText(spannableMsg);
+                binding.tvEmptyview.setMovementMethod(LinkMovementMethod.getInstance());
+                binding.tvEmptyview.setHighlightColor(Color.TRANSPARENT);
+
                 stnGasTask = null;
             }
         });
@@ -548,30 +528,6 @@ public class MainActivity extends BaseActivity implements
         stationModel.getStationInfoArray().observe(this, sparseInfoArray ->
             gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray)
         );
-
-        /*
-        stationModel.getGasExceptionMessage().observe(this, msg -> {
-            log.i("gas exception: %s", msg);
-            String message;
-            String radius = defaultParams[1];
-
-            switch(gasCode) {
-                case "K015" :
-                    message = String.format("%s%s%12s", radius, "m", getString(R.string.main_gas_no_lpg));
-                    break;
-                case "B034":
-                    message = String.format("%s%s%12s", radius, "m", getString(R.string.main_gas_no_premium));
-                    break;
-                default:
-                    message = String.format("%s%s%12s", radius, "m", getString(R.string.main_gas_no_premium));
-                    break;
-            }
-
-            //binding.tvEmptyview.setText(message);
-            binding.viewFlipper.setDisplayedChild(2);
-            stnGasTask = null;
-        });
-         */
     }
 
     private void locateEvStations(Location location) {
@@ -705,43 +661,44 @@ public class MainActivity extends BaseActivity implements
         binding.recyclerStations.smoothScrollToPosition(0);
     }
 
-    private SpannableString handleStationListException(){
+    private SpannableString getNoStationMessage(){
         SpannableString spannableString;
         if(isNetworkConnected) {
-            String msg = getString(R.string.main_no_station_fetched);
-            String radius = defaultParams[1];
+            String msg;
+            switch(gasCode) {
+                case "K015": msg = getString(R.string.main_gas_no_lpg);break;
+                case "B034": msg = getString(R.string.main_gas_no_premium);break;
+                default: msg = getString(R.string.main_no_station_fetched);break;
+            }
+
+            final String radius = defaultParams[1];
             // In case the radius is already set to the maximum value(5000m), no need to change the value.
             if(radius != null && radius.matches("5000")) {
                 msg = msg.substring(0, msg.indexOf("\n"));
-                return new SpannableString(defaultParams[1] + msg);
+                return new SpannableString(String.format(msg, radius));
             }
 
-            String format = String.format("%s%s", radius, msg);
-
-            spannableString = new SpannableString(format);
-            spannableString.setSpan(
-                    new ForegroundColorSpan(Color.RED), 0,
+            spannableString = new SpannableString(String.format(msg, radius));
+            spannableString.setSpan(new ForegroundColorSpan(Color.RED), 0,
                     Objects.requireNonNull(radius).length(),
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-            // Set the ClickableSpan range
             String spanned = getString(R.string.main_index_reset);
-            int start = format.indexOf(spanned);
+            int start = String.format(msg, radius).indexOf(spanned);
             int end = start + spanned.length();
-
             spannableString.setSpan(new ClickableSpan() {
                 @Override
-                public void onClick(@NonNull View widget) {
+                public void onClick(@NonNull View view) {
+                    int requestCode = Constants.REQUEST_MAIN_SETTING_RADIUS;
                     Intent settingIntent = new Intent(MainActivity.this, SettingActivity.class);
+                    settingIntent.putExtra("caller", requestCode);
                     activityResultLauncher.launch(settingIntent);
                 }
-            }, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
+            }, start, end, Spanned.SPAN_INCLUSIVE_INCLUSIVE);
 
         } else {
             String message = getString(R.string.errror_no_network);
             spannableString = new SpannableString(message);
-
             // Set the ClickableSpan range.
             String spanned = getString(R.string.error_index_retry);
             int start = message.indexOf(spanned);
@@ -769,23 +726,8 @@ public class MainActivity extends BaseActivity implements
         float avgDiff = binding.mainTopFrame.avgPriceView.getAvgGasDiff();
         String value = String.format("%s (%s)", avgPrice, avgDiff);
         binding.gasStatus.tvCollapsedAvgPrice.setText(value);
-        //binding.mainTopFrame.avgPriceView.setColoredTextView(avgView, avgPrice, avgDiff);
 
-        /*
-        MainPricePagerFragment fragment = mainPricePagerAdapter.getPagerFragment();
-        TextView sidoView = binding.gasStatus.tvCollapsedSidoPrice;
-        float[] sidoPrice = fragment.getBinding().sidoPriceView.getSidoGasPrice();
-        String sidoName = fragment.getBinding().sidoPriceView.getSidoName();
-        binding.gasStatus.tvCollapsedSido.setText(sidoName);
-        fragment.getBinding().sidoPriceView.setColoredTextView(sidoView, sidoPrice[0], sidoPrice[1]);
-
-        TextView sigunView = binding.gasStatus.tvCollapsedSigunPrice;
-        String sigunName = fragment.getBinding().sigunPriceView.getSigunName();
-        float[] sigunPrice = fragment.getBinding().sigunPriceView.getSigunPrice();
-        binding.gasStatus.tvCollapsedSigun.setText(sigunName);
-        fragment.getBinding().sigunPriceView.setColoredTextView(sigunView, sigunPrice[0], sigunPrice[1]);
-        */
-
+        // Shwo the district(sido & sigun) price which is saved in the cache directory.
         final String[] arrFile = {Constants.FILE_CACHED_SIDO_PRICE, Constants.FILE_CACHED_SIGUN_PRICE };
         for(String fName : arrFile) {
             File file = new File(getCacheDir(), fName);
@@ -816,16 +758,12 @@ public class MainActivity extends BaseActivity implements
                             break;
                     }
                 }
-            } catch (IOException | ClassNotFoundException e) {
-                e.printStackTrace();
-            }
+            } catch (IOException | ClassNotFoundException e) { e.printStackTrace();}
         }
     }
 
     // Implement ActivityResultCallback<Intent> defined as a param in registerForActivityResult.
     private void getActivityResult(ActivityResult result) {
-        log.i("activity oil");
-
         // Initialize the activity w/ the content in the foreground.
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
         binding.fab.setVisibility(View.GONE);
@@ -848,9 +786,15 @@ public class MainActivity extends BaseActivity implements
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
-                // Initialize the activity
                 updateSettingResult(result);
                 break;
+
+            case Constants.REQUEST_MAIN_SETTING_RADIUS:
+                log.i("Radius reset: %s", resultIntent.getStringExtra("searchRadius"));
+                defaultParams[1] = resultIntent.getStringExtra("searchRadius");
+                break;
+
+            default: log.i("startActivityForresult: %s", resultIntent); break;
         }
     }
 
@@ -867,12 +811,10 @@ public class MainActivity extends BaseActivity implements
         // Update the user name
         if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);
         if(!TextUtils.isEmpty(district)) {
-            log.i("new district: %s", district);
             gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, district);
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
                     if(!TextUtils.isEmpty(oilCode)) {
-                        //isGasTypeChanged = true;
                         this.gasCode = oilCode;
                         setGasSpinnerSelection(oilCode);
                     }
@@ -884,73 +826,16 @@ public class MainActivity extends BaseActivity implements
         }
 
         if(!TextUtils.isEmpty(oilCode)) {
-            //isGasTypeChanged = true;
             this.gasCode = oilCode;
             setGasSpinnerSelection(oilCode);
             defaultParams[0] = oilCode;
             mainPricePagerAdapter.notifyItemChanged(0, gasCode);
         }
 
-        // Update the price in the viewpager, which depends upon whether either district or gas type
-        // or both changes.
-        /*
-        if(district != null && gasType != null) {
-            gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, district);
-            opinetModel.distPriceComplete().observe(this, isDone -> {
-                if(isDone) {
-                    mainPricePagerAdapter.notifyItemChanged(0, gasType);
-                    setGasSpinnerSelection(gasType);
-                    setCollapsedPriceBar();
-                }
-            });
-
-        } else if (district != null) {
-            gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, district);
-            opinetModel.distPriceComplete().observe(this, isDone -> {
-                if(isDone) {
-                    log.i("GasPriceTask successfully done: %s", gasCode);
-                    mainPricePagerAdapter.notifyItemChanged(0, gasCode);
-                    setCollapsedPriceBar();
-                }
-            });
-
-        } else if(gasType != null) {
-            isGasTypeChanged = true;
-            setGasSpinnerSelection(gasType);
-            defaultParams[0] = gasType;
-            mainPricePagerAdapter.notifyItemChanged(0, gasType);
-        }
-         */
-
         // Reset the searching radius for near gas stations.
         if(!TextUtils.isEmpty(searchRadius)) {
-            //isRadiusChanged = true;
             defaultParams[1] = searchRadius;
         }
-    }
-
-    /*
-    private void saveGasStationList() {
-        final String fileName = "stnList";
-        File file = new File(getCacheDir(), fileName);
-        try (FileOutputStream fos = new FileOutputStream(file);
-             ObjectOutputStream oos = new ObjectOutputStream(fos)) {
-            oos.writeObject(gasStationList);
-        } catch (IOException e) { e.printStackTrace(); }
-    }
-     */
-
-    private void deleteEvStation() {
-        CollectionReference colref = FirebaseFirestore.getInstance().collection("ev_station");
-        colref.limit(5000).get().addOnCompleteListener(task -> {
-            if(task.isSuccessful()) {
-                for(QueryDocumentSnapshot snapshot : task.getResult()) {
-                    log.i("delete ev station up to 5000");
-                    snapshot.getReference().delete();
-                }
-            }
-        });
-
     }
 }
 

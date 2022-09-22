@@ -55,7 +55,7 @@
     <string name="general_snackkbar_inbounds">같은 구역입니다. 잠시 후 다시 확인하여 주세요</string>
     <string name="general_carwash_yes">가능</string>
     <string name="general_carwash_no">불가</string>
-    <string name="main_index_reset">변경</string>
+    <string name="main_index_reset">탐색 반경</string>
     <string name="general_no_location">현재 위치 정보를 찾을 수 없습니다.\n버튼을 눌려서 현재위치를 업데이트해 주세요.</string>
     <string name="main_general_no_service">준비중입니다</string>
     <string name="main_ev_chgrtype">충전기타입:</string>
@@ -79,9 +79,9 @@
     <string name="main_chgr_state_shutdown">운영중지</string>
     <string name="main_chgr_no_data">실시간정보없음</string>
 
-    <string name="main_no_station_fetched">미터 반경에서 주유소를 찾을 수 없습니다\n 탐색 반경을 변경해 주세요</string>
-    <string name="main_gas_no_premium">미터 반경내에 고급휘발유 주유소 없습니다</string>
-    <string name="main_gas_no_lpg">미터 반경내에 LPG 충전소가 없습니다</string>
+    <string name="main_no_station_fetched">%sm 반경내에 주유소가 없습니다\n 탐색 반경을 변경해 주세요</string>
+    <string name="main_gas_no_premium">%sm 반경내에 고급휘발유 주유소가 없습니다\n 탐색 반경을 변경해 주세요</string>
+    <string name="main_gas_no_lpg">%sm 반경내에 LPG 충전소가 없습니다\n 탐색 반경을 변경해 주세요</string>
 
 
 
@@ -407,8 +407,8 @@
     <string name="title_activity_maps">Map</string>
 
 
-    <string name="unit_km">\u0020 km</string>
-    <string name="unit_meter">m</string> <!--\u0020-->
+    <string name="unit_km">km</string>
+    <string name="unit_meter">m</string> <!--\u0020 for put in the whitespace-->
     <string name="unit_kw">\u0020kw</string>
     <string name="unit_liter">리터</string>
     <string name="unit_won">원</string>

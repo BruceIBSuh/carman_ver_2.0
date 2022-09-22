@@ -74,7 +74,7 @@ public class SettingActivity extends BaseActivity implements
     public static final String PREF_DISTRICT ="carman_pref_district";
     //public static final String PREF_AUTODATA_TAG = "carman_pref_autodata";
     public static final String PREF_FUELTYPE = "carman_pref_ls_fuel";
-    public static final String PREF_SEARCH_RADIOUS_TAG = "carman_pref_searching_radius";
+    public static final String PREF_SEARCH_RADIUS = "carman_pref_searching_radius";
     public static final String PREF_GEOFENCE_NOTI = "carman_pref_geofence_notification";
     public static final String PREF_USER_IMAGE = "carman_pref_userpic";
     public static final String PREF_FAVORITE = "carman_pref_favorite_provider";
@@ -316,6 +316,7 @@ public class SettingActivity extends BaseActivity implements
     // Implement SharedPreferences.OnSharedPreferenceChangeListener
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        log.i("onSharedPreferenceChanged");
         switch(key) {
             case PREF_USERNAME:
                 String userName = mSettings.getString(key, null);
@@ -350,7 +351,7 @@ public class SettingActivity extends BaseActivity implements
                 } catch(JSONException e) {e.printStackTrace();}
                 break;
 
-            case PREF_SEARCH_RADIOUS_TAG:
+            case PREF_SEARCH_RADIUS:
                 String radius = mSettings.getString(key, null);
                 resultIntent.putExtra("searchRadius", radius);
                 break;
@@ -360,7 +361,6 @@ public class SettingActivity extends BaseActivity implements
                 if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(this);
                 List<FavProviderEntity> favList = CarmanDatabase.getDatabaseInstance(this)
                         .favoriteModel().loadAllFavProviders();
-
                 if(switchValue) {
                     String permission;
                     if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -476,8 +476,8 @@ public class SettingActivity extends BaseActivity implements
 
         fm.registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
             @Override
-            public void onFragmentAttached(
-                    @NonNull FragmentManager fm, @NonNull Fragment f, @NonNull Context context) {
+            public void onFragmentAttached(@NonNull FragmentManager fm,
+                                           @NonNull Fragment f, @NonNull Context context) {
                 super.onFragmentAttached(fm, f, context);
             }
 
@@ -509,6 +509,12 @@ public class SettingActivity extends BaseActivity implements
                 Preference autoPref = fragment.findPreference(PREF_AUTODATA);
                 Objects.requireNonNull(autoPref).setIcon(R.drawable.setting_arrow_indicator);
                 break;
+
+            case Constants.REQUEST_MAIN_SETTING_RADIUS:
+                Preference radiusPref = fragment.findPreference(PREF_SEARCH_RADIUS);
+                Objects.requireNonNull(radiusPref).setIcon(R.drawable.setting_arrow_indicator);
+                break;
+
 
         }
     }
