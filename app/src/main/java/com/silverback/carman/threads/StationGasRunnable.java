@@ -104,7 +104,7 @@ public class StationGasRunnable implements Runnable{
                 assert model != null;
                 List<Item> itemList = model.result.oilList;
 
-                if(itemList.size() > 0) {
+                //if(itemList.size() > 0) {
                     if(radius.matches(Constants.MIN_RADIUS)) {
                         mTask.setCurrentStation(itemList.get(0));
                         mTask.handleTaskState(StationGasTask.DOWNLOAD_CURRENT_STATION);
@@ -112,10 +112,8 @@ public class StationGasRunnable implements Runnable{
                         mTask.setNearStationList(itemList);
                         mTask.handleTaskState(StationGasTask.DOWNLOAD_NEAR_STATIONS);
                     }
-                } else {
-                    mTask.setNearStationList(itemList);
-                   //mTask.notifyException("");
-                }
+                //} else mTask.setNearStationList(itemList);
+
             }
 
             @Override
