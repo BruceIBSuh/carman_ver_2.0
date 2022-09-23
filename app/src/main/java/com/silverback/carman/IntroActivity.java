@@ -13,6 +13,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityIntroBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -23,6 +24,8 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.OpinetViewModel;
 
 import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -127,6 +130,11 @@ public class IntroActivity extends BaseActivity  {
                 JSONArray jsonServiceItemArray = setDefaultServiceItems();
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
 
+                // Save the default service items in the local db.
+                CarmanDatabase room = CarmanDatabase.getDatabaseInstance(this);
+
+
+
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
                 // them in the internal storage. It may be replaced by downloading it from the server
                 // every time the app starts for decreasing the app size
@@ -174,4 +182,37 @@ public class IntroActivity extends BaseActivity  {
             finish();
         }
     }
+
+
+    public JSONArray setDefaultServiceItems() {
+        JSONArray jsonArray = new JSONArray();
+        try {
+            jsonArray.put(0, createJsonSvcItemObject("엔진오일 및 오일필터", 5000, 6));
+            jsonArray.put(1, createJsonSvcItemObject("에어클리너", 5000, 6));
+            jsonArray.put(2, createJsonSvcItemObject("에어컨 필터", 3000, 6));
+            jsonArray.put(3, createJsonSvcItemObject("에어컨 가스", 5000, 6));
+            jsonArray.put(4, createJsonSvcItemObject("냉각수", 10000, 12));
+            jsonArray.put(5, createJsonSvcItemObject("얼라인먼트", 10000, 12));
+            jsonArray.put(6, createJsonSvcItemObject("타이어 위치 교환", 25000, 30));
+            jsonArray.put(7, createJsonSvcItemObject("타이어 교체", 50000, 60));
+            jsonArray.put(8, createJsonSvcItemObject("브레이크 패드", 20000, 24));
+            jsonArray.put(9, createJsonSvcItemObject("브레이크 라이닝", 10000, 12));
+            jsonArray.put(10, createJsonSvcItemObject("배터리 교체", 70000, 84));
+            jsonArray.put(11, createJsonSvcItemObject("트랜스미션오일 교체", 50000, 60));
+            jsonArray.put(12, createJsonSvcItemObject("타이밍벨트", 70000, 84));
+
+        } catch(JSONException e) { e.printStackTrace();}
+
+        return jsonArray;
+    }
+
+    public static JSONObject createJsonSvcItemObject(String name, int mileage, int period) throws JSONException {
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.put("name", name);
+        jsonObject.put("mileage", mileage);
+        jsonObject.put("month", period);
+
+        return jsonObject;
+    }
+
 }

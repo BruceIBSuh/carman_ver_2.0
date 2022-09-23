@@ -260,6 +260,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         return resId;
     }
 
+    /*
     public static JSONObject createJsonSvcItemObject(String name, int mileage, int period) throws JSONException {
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("name", name);
@@ -291,6 +292,8 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         return jsonArray;
     }
+
+     */
 
     // The document id with which user data is uploaded to Firestore is used as USER ID. The Firebase
     // Auth id is not used for a security reason. Open and close file is so expensive that BaseActivity
