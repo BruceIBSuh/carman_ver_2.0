@@ -7,6 +7,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -35,6 +36,8 @@ import com.silverback.carman.utils.ItemTouchHelperCallback;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import java.util.Objects;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -68,21 +71,21 @@ public class SettingSvcItemFragment extends Fragment implements
         // Required empty public constructor
     }
 
-    @SuppressWarnings("ConstantConditions")
+    //@SuppressWarnings("ConstantConditions")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         // Indicate the fragment has the option menu, invoking onCreateOptionsMenu()
         setHasOptionsMenu(true);
-        getActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         mDB = CarmanDatabase.getDatabaseInstance(getContext());
-        mSettings =((BaseActivity)getActivity()).getSharedPreferernces();
+        mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         dlgFragment = new SettingSvcItemDlgFragment();
 
         String json = mSettings.getString(Constants.SERVICE_ITEMS, null);
-        int average = Integer.parseInt(mSettings.getString(Constants.AVERAGE, "10000"));
+        int average = Integer.parseInt(Objects.requireNonNull(mSettings.getString(Constants.AVERAGE, "10000")));
         log.i("average mileage: %s", average);
         try {
             jsonSvcItemArray = new JSONArray(json);
@@ -121,8 +124,8 @@ public class SettingSvcItemFragment extends Fragment implements
     }
 
     @Override
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         fragmentModel.getJsonServiceItemObj().observe(requireActivity(), jsonObject -> {
             // This is kind of an expedient code to invoke getItemCount() in which a new item is added
             // to ArrayList(svcItemList). A right coding should be notifyItemChanged(position, payloads)

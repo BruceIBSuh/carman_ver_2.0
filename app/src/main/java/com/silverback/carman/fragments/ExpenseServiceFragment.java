@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -112,9 +113,7 @@ public class ExpenseServiceFragment extends Fragment implements
         // action and extras for the geofance data.
         getGeofenceIntent();
 
-        // Instantiate objects.
-        mSettings = ((BaseActivity)requireActivity()).getSharedPreferernces();
-        //mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         firestore = FirebaseFirestore.getInstance();
         calendar = Calendar.getInstance(Locale.getDefault());
@@ -157,7 +156,7 @@ public class ExpenseServiceFragment extends Fragment implements
         // Set event listeners.
         binding.btnRegisterService.setOnClickListener(v -> registerFavorite());
         binding.radioGroup.setOnCheckedChangeListener(this::switchServiceSpanType);
-        //binding.btnSvcFavorite.setOnClickListener(v -> addServiceFavorite());
+        binding.btnSvcFavorite.setOnClickListener(v -> addServiceFavorite());
 
         // Fill in the form automatically with the data transferred from the PendingIntent of Geofence
         // only if the parent activity gets started by the notification and its category should be
@@ -180,7 +179,6 @@ public class ExpenseServiceFragment extends Fragment implements
     @Override
     public void onPause() {
         super.onPause();
-        log.i("ExpenseServiceFragment in Pause state");
         // When clicking the save button, prevent the observer from invoking the method, which
         // occasionally
         fragmentModel.getCurrentFragment().removeObservers(this);

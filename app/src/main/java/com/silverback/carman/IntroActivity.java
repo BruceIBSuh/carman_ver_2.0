@@ -118,9 +118,9 @@ public class IntroActivity extends BaseActivity  {
                 */
 
                 // Put the default district(sido, sigun, code) into the setting.
-                JSONArray jsonDistrictArray = new JSONArray(Arrays.asList(
+                JSONArray jsonDistArray = new JSONArray(Arrays.asList(
                         getResources().getStringArray(R.array.default_district)));
-                mSettings.edit().putString(Constants.DISTRICT, jsonDistrictArray.toString()).apply();
+                mSettings.edit().putString(Constants.DISTRICT, jsonDistArray.toString()).apply();
 
                 // Retrive the default service items as JSONArray defined in BaseActvitiy and save
                 // them in SharedPreferences. It may be also replaced by downloading from the server

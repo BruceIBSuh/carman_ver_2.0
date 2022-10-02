@@ -84,33 +84,28 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
 
     // Constants
-    private final int GAS = 0;
-    private final int SVC = 1;
-    private final int STAT = 2;
+    //private final int GAS = 0;
+    //private final int SVC = 1;
+    //private final int STAT = 2;
+    public enum Category { GAS, SVC, STAT }
 
     private ActivityExpenseBinding binding;
-    private LocationViewModel locationModel;
     private ExpensePagerAdapter pagerAdapter;
     private ExpenseGraphFragment expenseGraphFragment;
     private NumberPadFragment numPad;
     private MemoPadFragment memoPad;
-
-    //private ThreadTask tabPagerTask;
+    private ViewPager2 recentExpensePager;
+    private MenuItem menuSave;
+    private LocationViewModel locationModel;
     private LocationTask locationTask;
     private StationGasTask stationGasTask;
     private Location mPrevLocation;
 
-    private ActionBar actionBar;
-    private ViewPager2 recentExpensePager;
-    private MenuItem menuSave;
-
     // Fields
     private int currentPage;
-    //private int category;
     private String pageTitle;
     private boolean isGeofencing;
     private int prevHeight = 0;
-    //private int totalExpense;
     private boolean isCollapsed;
 
     @Override
@@ -120,13 +115,12 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         setContentView(binding.getRoot());
 
         setSupportActionBar(binding.toolbarExpense);
-        actionBar = getSupportActionBar();
-        assert actionBar != null;
-        actionBar.setDisplayHomeAsUpEnabled(true);
+        Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         pageTitle = getString(R.string.exp_title_gas);
 
         createTabLayout();
         createExpenseViewPager();
+        binding.appbar.addOnOffsetChangedListener(this);
 
         expenseGraphFragment = new ExpenseGraphFragment();
         numPad = new NumberPadFragment();
@@ -145,9 +139,9 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         // Init the task to get the current location.
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = "permission required to use Fine Location";
-        checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
-            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-        });
+        checkRuntimePermission(binding.getRoot(), perm, rationale,  () ->
+                locationTask = ThreadManager2.fetchLocationTask(this, locationModel)
+        );
 
         // Upon saving and uploading the expense data, back to MainActivity w/ the activity oil
         fragmentModel.getTotalExpenseByCategory().observe(this, totalExpense -> {
@@ -156,8 +150,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
             finish();
         });
-
-        binding.appbar.addOnOffsetChangedListener(this);
     }
 
     @Override
@@ -216,7 +208,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
         menuSave = menu.findItem(R.id.save_expense);
-        menuSave.setVisible(currentPage != STAT);
+        menuSave.setVisible(currentPage != Category.STAT.ordinal());
+
         return true;
     }
     @Override
@@ -224,7 +217,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         if(item.getItemId() == android.R.id.home) {
             // DEBUG & REFACTOR REQURIED
             if(isGeofencing) {
-                log.i("isGeofencing");
                 Intent mainIntent = new Intent(this, MainActivity.class);
                 mainIntent.putExtra("isGeofencing", true);
                 startActivity(mainIntent);
@@ -244,10 +236,10 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     public void onOffsetChanged(AppBarLayout appBarLayout, int scroll) {
         binding.appbar.post(() -> {
             if(Math.abs(scroll) == 0) {
-                actionBar.setTitle(getString(R.string.exp_toolbar_title));
+                Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.exp_toolbar_title));
                 isCollapsed = false;
             } else if(Math.abs(scroll) == binding.appbar.getTotalScrollRange()) {
-                actionBar.setTitle(pageTitle);
+                Objects.requireNonNull(getSupportActionBar()).setTitle(pageTitle);
                 isCollapsed = true;
             }
         });
@@ -288,7 +280,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 invalidateOptionsMenu();
                 binding.topframePage.setVisibility(View.VISIBLE);
 
-                switch (position) {
+                Category category = Category.values()[position];
+                switch (category) {
                     case GAS:
                         pageTitle = getString(R.string.exp_title_gas);
                         recentExpensePager.setCurrentItem(0);
@@ -461,7 +454,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         args.putString("initValue", value);
         numPad.setArguments(args);
         numPad.show(getSupportFragmentManager(), "numberPad");
-
     }
 
     public void showServiceItemMemo(View view) {

@@ -26,12 +26,14 @@
         <EditTextPreference
             app:key="carman_pref_odometer"
             app:title="누적 주행거리(Odometer)"
-            app:defaultValue="0" />
+            app:defaultValue="@string/default_odometer"
+            app:useSimpleSummaryProvider="true"/>
 
         <EditTextPreference
             app:key="carman_pref_avg_mileage"
             app:title="연간 평균 주행거리(Mileage)"
-            app:defaultValue="0" />
+            app:defaultValue="@string/default_mileage"
+            app:useSimpleSummaryProvider="true"/>
 
     </PreferenceCategory>
 
@@ -53,9 +55,17 @@
             app:entryValues="@array/list_station_radius_value"
             app:defaultValue="2500"/>
         <SwitchPreferenceCompat
+            app:title="@string/pref_app_geofence_title"
+            app:key="carman_pref_geofence_notification"
+            app:defaultValue="false"
+            app:summaryOn="@string/pref_app_geofnece_on"
+            app:summaryOff= "@string/pref_app_geofence_off" />
+        <!--
+        <SwitchPreferenceCompat
             app:key="carman_pref_location_update"
             app:title="@string/pref_title_autoupdate"
             app:summary="@string/pref_summary_autoupdate" />
+        -->
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -96,12 +106,7 @@
         app:title="@string/pref_category_app_setting"
         app:key="pref_app_setting"
         app:icon="@drawable/settings_category_app" >
-        <SwitchPreferenceCompat
-            app:title="@string/pref_app_geofence_title"
-            app:key="carman_pref_geofence_notification"
-            app:defaultValue="false"
-            app:summaryOn="@string/pref_app_geofnece_on"
-            app:summaryOff= "@string/pref_app_geofence_off" />
+
 
         <com.silverback.carman.views.UserImagePreference
             app:key="carman_pref_userpic"
