@@ -14,7 +14,6 @@ import static com.silverback.carman.SettingActivity.PREF_USERNAME;
 import static com.silverback.carman.SettingActivity.REQUEST_CODE_CROP;
 
 import android.Manifest;
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -30,7 +29,6 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
@@ -39,10 +37,7 @@ import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
-import androidx.preference.SwitchPreference;
-import androidx.preference.SwitchPreferenceCompat;
 
-import com.google.android.gms.location.LocationServices;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -61,7 +56,6 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.views.AutoDataPreference;
 import com.silverback.carman.views.UserImagePreference;
@@ -84,9 +78,9 @@ import java.util.Objects;
  * PreferenceManager.OnDisplayDialogPreferenceListener to pop up the dialog fragment, passing params
  * to the singleton constructor.
  */
-public class SettingPrefFragment extends SettingBaseFragment {
+public class SettingPreferenceFragment extends SettingBaseFragment {
     // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingPreferenceFragment.class);
 
     //private static final String DIALOG_USERNAME_TAG = "carman_pref_nickname";
     //private static final String DIALOG_DISTRICT_TAG ="carman_pref_district";
@@ -189,7 +183,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // and ListPreference.
         EditTextPreference etMileage = findPreference(PREF_ODOMETER);
         if(etMileage != null) {
-            etMileage.setOnBindEditTextListener(editText -> editText.setInputType(InputType.TYPE_CLASS_NUMBER));
+            etMileage.setOnBindEditTextListener(editText -> {
+                editText.setOnClickListener(v -> editText.setText(""));
+                editText.setInputType(InputType.TYPE_CLASS_NUMBER);
+            });
             etMileage.setSummaryProvider(pref -> {
                 String summary = ((EditTextPreference)pref).getText();
                 return String.format("%s%3s", summary, "km");
@@ -197,10 +194,13 @@ public class SettingPrefFragment extends SettingBaseFragment {
         }
 
         // Average miles per year
-        EditTextPreference etAvg = findPreference(Constants.AVERAGE);
-        if(etAvg != null) {
-            etAvg.setOnBindEditTextListener(editText -> editText.setInputType(InputType.TYPE_CLASS_NUMBER));
-            etAvg.setSummaryProvider(preference -> {
+        EditTextPreference etAverage = findPreference(Constants.AVERAGE);
+        if(etAverage != null) {
+            etAverage.setOnBindEditTextListener(editText -> {
+                editText.setOnClickListener(v -> editText.setText(""));
+                editText.setInputType(InputType.TYPE_CLASS_NUMBER);
+            });
+            etAverage.setSummaryProvider(preference -> {
                 String summary = ((EditTextPreference)preference).getText();
                 return String.format("%s%3s", summary, "km");
             });

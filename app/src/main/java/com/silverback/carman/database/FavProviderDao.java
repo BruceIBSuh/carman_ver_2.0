@@ -100,7 +100,7 @@ public interface FavProviderDao {
     */
 
     // class of the oil subset which indicates what is the first set station and service in
-    // SettingPrefFragment
+    // SettingPreferenceFragment
     class FirstSetFavorite {
         @ColumnInfo(name = "OS_NM")
         public String favoriteName;

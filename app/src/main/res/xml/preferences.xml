@@ -107,6 +107,20 @@
         app:key="pref_app_setting"
         app:icon="@drawable/settings_category_app" >
 
+        <SwitchPreferenceCompat
+            app:title="@string/pref_ev_title"
+            app:key="carman_btn_ev"
+            app:defaultValue="@bool/default_btn_ev"
+            app:summaryOn="@string/pref_btn_on"
+            app:summaryOff="@string/pref_btn_off" />
+
+        <SwitchPreferenceCompat
+            app:title="@string/pref_hydro_title"
+            app:key="carman_btn_hydro"
+            app:defaultValue="@bool/default_btn_hydro"
+            app:summaryOn="@string/pref_btn_on"
+            app:summaryOff="@string/pref_btn_off" />
+
 
         <com.silverback.carman.views.UserImagePreference
             app:key="carman_pref_userpic"

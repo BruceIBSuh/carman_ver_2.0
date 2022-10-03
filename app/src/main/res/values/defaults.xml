@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="default_mileage">10000</string>
+    <string name="default_odometer">10000</string>
+    <bool name="default_btn_ev">true</bool>
+    <bool name="default_btn_hydro">true</bool>
+</resources>

@@ -23,10 +23,10 @@ import android.view.WindowManager;
 import android.widget.TextView;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.SettingServiceItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.databinding.SettingFragmentChklstBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -54,7 +54,8 @@ public class SettingSvcItemFragment extends Fragment implements
 
 
     // Objects
-    private CarmanDatabase mDB;
+    private SettingFragmentChklstBinding binding;
+    private CarmanDatabase mRoom;
     private FragmentSharedModel fragmentModel;
     private SharedPreferences mSettings;
     private SettingServiceItemAdapter mAdapter;
@@ -80,13 +81,14 @@ public class SettingSvcItemFragment extends Fragment implements
         setHasOptionsMenu(true);
         requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
-        mDB = CarmanDatabase.getDatabaseInstance(getContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         dlgFragment = new SettingSvcItemDlgFragment();
 
         String json = mSettings.getString(Constants.SERVICE_ITEMS, null);
-        int average = Integer.parseInt(Objects.requireNonNull(mSettings.getString(Constants.AVERAGE, "10000")));
-        log.i("average mileage: %s", average);
+        String avgMileage = mSettings.getString(Constants.AVERAGE, "10000");
+        //int average = Integer.parseInt(Objects.requireNonNull(mSettings.getString(Constants.AVERAGE, "10000")));
+        int average = Integer.parseInt(Objects.requireNonNull(avgMileage));
         try {
             jsonSvcItemArray = new JSONArray(json);
             mAdapter = new SettingServiceItemAdapter(jsonSvcItemArray, average, this);
@@ -103,18 +105,19 @@ public class SettingSvcItemFragment extends Fragment implements
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
-        View localView = inflater.inflate(R.layout.setting_fragment_chklst, container, false);
-        recyclerView = localView.findViewById(R.id.recycler_chklist);
-        recyclerView.setHasFixedSize(true);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        //View localView = inflater.inflate(R.layout.setting_fragment_chklst, container, false);
+        binding = SettingFragmentChklstBinding.inflate(inflater, container, false);
+        ///recyclerView = localView.findViewById(R.id.recycler_chklist);
+        binding.recyclerChklist.setHasFixedSize(true);
+        binding.recyclerChklist.setLayoutManager(new LinearLayoutManager(getActivity()));
 
         ItemTouchHelperCallback callback = new ItemTouchHelperCallback(getContext(), mAdapter);
         ItemTouchHelper itemTouchHelper = new ItemTouchHelper(callback);
-        itemTouchHelper.attachToRecyclerView(recyclerView);
+        itemTouchHelper.attachToRecyclerView(binding.recyclerChklist);
 
-        recyclerView.setAdapter(mAdapter);
+        binding.recyclerChklist.setAdapter(mAdapter);
 
-        return localView;
+        return binding.getRoot();
     }
 
     @Override
@@ -167,6 +170,23 @@ public class SettingSvcItemFragment extends Fragment implements
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if(item.getItemId() == android.R.id.home) {
+            mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonSvcItemArray.toString()).apply();
+            return true;
+
+        } else if(item.getItemId() == R.id.menu_add_service_item) {
+            dlgFragment.show(getChildFragmentManager(), null);
+            // FragmentResult API to communicate b/w fragment and child fragment.
+            getChildFragmentManager().setFragmentResultListener("item", this, (requestKey, result) -> {
+                if(requestKey.matches("item")) {
+                    addServiceItem(result);
+                    //recyclerView.scrollToPosition(jsonSvcItemArray.length() -1);
+                }
+            });
+            return true;
+        }
+
+        /*
         switch(item.getItemId()) {
             case android.R.id.home:
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonSvcItemArray.toString()).apply();
@@ -176,6 +196,8 @@ public class SettingSvcItemFragment extends Fragment implements
                 if(getActivity() != null) dlgFragment.show(getActivity().getSupportFragmentManager(), null);
                 return true;
         }
+
+         */
 
         return false;
     }
@@ -188,7 +210,6 @@ public class SettingSvcItemFragment extends Fragment implements
             jsonSvcItemArray.put(from, toObject);
             jsonSvcItemArray.put(to, fromObject);
             mAdapter.notifyItemMoved(from, to);
-
             // Partial binding to change the index number ahead of each item when dragging the item.
             // notifyItemRangeChanged(int start, int count, Object payload)
             mAdapter.notifyItemRangeChanged(Math.min(from, to), Math.abs(from - to) + 1, true);
@@ -201,7 +222,7 @@ public class SettingSvcItemFragment extends Fragment implements
 
         // Check if any maintenance history exists with this item.
         String itemName = jsonSvcItemArray.optJSONObject(position).optString("name");
-        int itemId = mDB.servicedItemModel().queryServicedItemByName(itemName);
+        int itemId = mRoom.servicedItemModel().queryServicedItemByName(itemName);
         isHistory = itemId > 0;
 
         // Split the Snackbar message according to whehter the history exists or not.
@@ -243,6 +264,44 @@ public class SettingSvcItemFragment extends Fragment implements
             jsonSvcItemArray.optJSONObject(position).put("month", month);
 
         } catch(JSONException e) {e.printStackTrace();}
+    }
+
+    private void addServiceItem(Bundle result) {
+        String itemName = result.getString("name");
+        int mileage = result.getInt("mileage");
+        int month = result.getInt("month");
+        boolean isItemExist = false;
+
+        try {
+            for (int i = 0; i < jsonSvcItemArray.length(); i++) {
+                String name = jsonSvcItemArray.optJSONObject(i).getString("name");
+                assert itemName != null;
+                isItemExist = itemName.matches(name);
+                if(isItemExist) break;
+            }
+
+            if(!isItemExist) {
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("name", itemName);
+                jsonObject.put("mileage", mileage);
+                jsonObject.put("month", month);
+                jsonSvcItemArray.put(jsonObject);
+
+                recyclerView.scrollToPosition(jsonSvcItemArray.length() - 1);
+                mAdapter.notifyItemChanged(mAdapter.getItemCount());
+
+            } else {
+                String msg = getString(R.string.pref_snackbar_msg);
+                Snackbar snackbar = Snackbar.make(recyclerView, msg, Snackbar.LENGTH_SHORT);
+                TextView tvMessage = snackbar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
+                tvMessage.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+                snackbar.show();
+            }
+
+        } catch (JSONException | NullPointerException e) { e.printStackTrace(); }
+
+
+
     }
 
     /*

@@ -211,7 +211,7 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
         snackbar.show();
     }
 
-    // Retrieve the first row gas station, invoked by SettingFavor which is set to the Favorite in SettingPrefFragment
+    // Retrieve the first row gas station, invoked by SettingFavor which is set to the Favorite in SettingPreferenceFragment
     // and its price information is to display in the main page,
     public List<FavProviderEntity> getFavoriteList() {
         return favoriteList;

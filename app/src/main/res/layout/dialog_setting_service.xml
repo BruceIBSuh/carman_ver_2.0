@@ -34,6 +34,22 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_dlg_title" />
 
+    <EditText
+        android:id="@+id/et_item_name"
+        android:layout_width="0dp"
+        android:layout_height="30dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/bg_view_outfocus"
+        android:ems="10"
+        android:padding="5dp"
+        android:textSize="@dimen/smallText"
+        app:layout_constraintBottom_toBottomOf="@+id/expense_tv_label_name"
+        app:layout_constraintStart_toEndOf="@+id/expense_tv_label_name"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/expense_tv_label_name"
+        tools:ignore="AutoFill" />
+
     <TextView
         android:id="@+id/tv_label_period"
         android:layout_width="wrap_content"
@@ -49,24 +65,8 @@
         app:layout_constraintTop_toBottomOf="@+id/expense_tv_label_name" />
 
     <EditText
-        android:id="@+id/et_item_name"
-        android:layout_width="0dp"
-        android:layout_height="30dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="8dp"
-        android:background="@drawable/bg_view_outfocus"
-        android:ems="10"
-        android:padding="5dp"
-        android:textSize="@dimen/smallText"
-        app:layout_constraintBottom_toBottomOf="@+id/expense_tv_label_name"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/expense_tv_label_name"
-        app:layout_constraintTop_toTopOf="@+id/expense_tv_label_name"
-        tools:ignore="AutoFill" />
-
-    <EditText
-        android:id="@+id/et_period_km"
-        android:layout_width="0dp"
+        android:id="@+id/et_mileage"
+        android:layout_width="80dp"
         android:layout_height="30dp"
         android:layout_marginStart="24dp"
         android:background="@drawable/bg_view_outfocus"
@@ -81,6 +81,7 @@
         app:layout_constraintHorizontal_chainStyle="spread_inside"
         app:layout_constraintStart_toEndOf="@+id/tv_label_period"
         app:layout_constraintTop_toTopOf="@+id/tv_label_period"
+        app:layout_constraintVertical_bias="0.0"
         tools:ignore="AutoFill" />
 
     <TextView
@@ -89,16 +90,16 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:text="@string/unit_km"
-        app:layout_constraintBottom_toBottomOf="@+id/et_period_km"
-        app:layout_constraintEnd_toStartOf="@+id/et_period_month"
+        app:layout_constraintBottom_toBottomOf="@+id/et_mileage"
+        app:layout_constraintEnd_toStartOf="@+id/et_mileage"
         app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/et_period_km"
-        app:layout_constraintTop_toTopOf="@+id/et_period_km"
+        app:layout_constraintStart_toEndOf="@+id/et_mileage"
+        app:layout_constraintTop_toTopOf="@+id/et_mileage"
         app:layout_constraintVertical_bias="0.545" />
 
     <EditText
-        android:id="@+id/et_period_month"
-        android:layout_width="0dp"
+        android:id="@+id/et_month"
+        android:layout_width="80dp"
         android:layout_height="30dp"
         android:layout_marginStart="24dp"
         android:layout_marginEnd="8dp"
@@ -122,12 +123,12 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
         android:text="@string/unit_month"
-        app:layout_constraintBottom_toBottomOf="@+id/et_period_month"
+        app:layout_constraintBottom_toBottomOf="@+id/et_month"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/et_period_month"
-        app:layout_constraintTop_toTopOf="@+id/et_period_month" />
-
+        app:layout_constraintStart_toEndOf="@+id/et_month"
+        app:layout_constraintTop_toTopOf="@+id/et_month"
+        app:layout_constraintVertical_bias="0.272" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

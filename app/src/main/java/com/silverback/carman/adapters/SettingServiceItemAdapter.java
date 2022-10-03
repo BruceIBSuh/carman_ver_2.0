@@ -15,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.silverback.carman.R;
+import com.silverback.carman.databinding.SettingCardviewChecklistBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
@@ -27,11 +28,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * This RecyclerView adapter
- */
-public class SettingServiceItemAdapter
-        extends RecyclerView.Adapter<SettingServiceItemAdapter.SettingServiceItemHolder>
+public class SettingServiceItemAdapter extends RecyclerView.Adapter<SettingServiceItemAdapter.ViewHolder>
         implements ItemTouchHelperCallback.RecyclerItemMoveListener {
 
     // Logging
@@ -57,59 +54,73 @@ public class SettingServiceItemAdapter
     }
 
     // Constructor
-    public SettingServiceItemAdapter(JSONArray jsonArray, int average, OnServiceItemAdapterCallback callback) {
+    public SettingServiceItemAdapter(JSONArray jsonArray, int average,
+                                     OnServiceItemAdapterCallback callback) {
 
+        this.average = average;
         mCallback = callback;
         jsonSvcItemArray = jsonArray;
-        this.average = average;
         svcItemList = new ArrayList<>();
         sparseItemArray = new SparseArray<>();
 
-        for(int i = 0; i < jsonSvcItemArray.length(); i++)
+        for(int i = 0; i < jsonSvcItemArray.length(); i++) {
             svcItemList.add(jsonSvcItemArray.optJSONObject(i));
+        }
     }
 
+    protected static class ViewHolder extends RecyclerView.ViewHolder {
+        private final SettingCardviewChecklistBinding binding;
+        public ViewHolder(View view) {
+            super(view);
+            binding = SettingCardviewChecklistBinding.bind(view);
+        }
+
+        TextView getNumber() { return binding.tvNumber; }
+        TextView getItemName() { return binding.tvName; }
+        EditText getMileage() { return binding.etDefaultMileage; }
+        EditText getMonth() { return binding.etDefaultMonth; }
+    }
 
     @NonNull
     @Override
-    public SettingServiceItemHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        //this.parent = parent;
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.cardview_setting_service, parent, false);
-        return new SettingServiceItemHolder(view);
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        View itemView = inflater.inflate(R.layout.setting_cardview_checklist, parent, false);
+        return new ViewHolder(itemView);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull SettingServiceItemHolder holder, int position) {
-
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         try {
-            holder.tvNumber.setText(String.valueOf(position + 1));
-            holder.tvItemName.setText(jsonSvcItemArray.getJSONObject(position).getString("name"));
-            holder.etMileage.setHint(jsonSvcItemArray.getJSONObject(position).getString("mileage"));
-            holder.etMonth.setHint(jsonSvcItemArray.getJSONObject(position).getString("month"));
+            holder.getNumber().setText(String.valueOf(position + 1));
+            holder.getItemName().setText(jsonSvcItemArray.getJSONObject(position).getString("name"));
+            holder.getMileage().setHint(jsonSvcItemArray.getJSONObject(position).getString("mileage"));
+            holder.getMonth().setHint(jsonSvcItemArray.getJSONObject(position).getString("month"));
 
-            // The edittexts gains focus, call
-            holder.etMileage.setOnFocusChangeListener((v, hasFocus) -> {
-                if (hasFocus) setServiceMileage(holder.etMileage, holder.etMonth, position);
+            holder.getMileage().setOnFocusChangeListener((v, hasFocus) -> {
+                if (hasFocus) setServiceMileage(holder.getMileage(), holder.getMonth());
+                //else mCallback.changeServicePeriod(position, sparseItemArray);
             });
 
-           holder.etMonth.setOnFocusChangeListener((v, hasFocus) -> {
-               if(hasFocus) setServiceMonth(holder.etMonth, holder.etMileage, position);
-           });
+            holder.getMonth().setOnFocusChangeListener((v, hasFocus) -> {
+                if(hasFocus) setServicePeriod(holder.getMonth(), holder.getMileage());
+                //else mCallback.changeServicePeriod(position, sparseItemArray);
+            });
 
         } catch(JSONException e) { e.printStackTrace();}
     }
 
     @Override
-    public void onBindViewHolder(
-            @NonNull SettingServiceItemHolder holder, int position, @NonNull List<Object> payloads) {
-
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads) {
         // Invalidte the textview for changing the number accroding to a new position as a oil of
         // dragging.
-        if(payloads.size() == 0 ) {
-            super.onBindViewHolder(holder, position, payloads);
-        // When dragging, change the postion number betweein from and to position.
-        } else if(payloads.get(0) instanceof Boolean) {
-            holder.tvNumber.setText(String.valueOf((position + 1)));
+        if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
+        else {
+            for(Object obj : payloads) {
+                if(obj instanceof Boolean && ((Boolean) obj)) {
+                    holder.getNumber().setText(String.valueOf(position + 1));
+                }
+            }
         }
 
     }
@@ -119,17 +130,18 @@ public class SettingServiceItemAdapter
         // Kind of cheat coding to add a new item to ServiceItemList.
         svcItemList.add(jsonSvcItemArray.optJSONObject(jsonSvcItemArray.length()));
         return jsonSvcItemArray.length();
+
     }
 
     // The following 2 callback methods are invoked by ItemTouchHelperCallback.RecyclerItemMoveListener
     // to drag or swipe of the RecycerView items.
     @Override
     public void onDragItem(int from, int to) {
-
+        /*
         if (from < to) for (int i = from; i < to; i++) Collections.swap(svcItemList, i, i + 1);
         else for (int i = from; i > to; i--) Collections.swap(svcItemList, i, i - 1);
+         */
         //notifyItemRangeChanged(to, Math.abs(from - to) + 1, true);
-
         mCallback.dragServiceItem(from, to);
     }
 
@@ -155,57 +167,46 @@ public class SettingServiceItemAdapter
         */
     }
 
-    private void setServiceMileage(EditText mileage, EditText month, int position) {
-        mileage.addTextChangedListener(new TextWatcher() {
+    private void setServiceMileage(EditText etMileage, EditText etMonth) {
+        etMileage.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
             @Override
             public void afterTextChanged(Editable editable) {
-                int mileagePeriod = Integer.parseInt(editable.toString());
-                // (mileage/average) * 12 not workng due to int casting.
-                int monthPeriod = mileagePeriod * 12 / average;
-                if(monthPeriod > 0) {
-                    month.setText(String.valueOf(monthPeriod));
-                    sparseItemArray.put(0, editable.toString());
-                    sparseItemArray.put(1, month.getText().toString());
-                    mCallback.changeServicePeriod(position, sparseItemArray);
+                String mileage = (TextUtils.isEmpty(etMileage.getText()))
+                        ? etMileage.getHint().toString()
+                        : etMileage.getText().toString();
+
+                int month = (Integer.parseInt(mileage) * 12) / average;
+                if(month > 0) {
+                    etMonth.setText(String.valueOf(month));
+                    sparseItemArray.clear();
+                    sparseItemArray.put(0, mileage);
+                    sparseItemArray.put(1, etMonth.getText().toString());
                 }
             }
         });
     }
-    
-    private void setServiceMonth(EditText month, EditText mileage, int position) {
-        month.addTextChangedListener(new TextWatcher() {
+
+    private void setServicePeriod(EditText etMonth, EditText etMileage) {
+        etMonth.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
             @Override
             public void afterTextChanged(Editable editable) {
-                log.i("mileage hint: %s", mileage.getHint().toString());
-                CharSequence period = (TextUtils.isEmpty(editable)? month.getHint() : month.getText());
-                sparseItemArray.put(0, mileage.getHint().toString());
-                sparseItemArray.put(1, period.toString());
-                mCallback.changeServicePeriod(position, sparseItemArray);
+                String month = (TextUtils.isEmpty(etMonth.getText()) ?
+                        etMonth.getHint().toString() : etMonth.getText().toString());
+                sparseItemArray.clear();
+                sparseItemArray.put(0, etMileage.getHint().toString());
+                sparseItemArray.put(1, month);
             }
         });
     }
 
 
-    static class SettingServiceItemHolder extends RecyclerView.ViewHolder {
 
-        TextView tvNumber;
-        TextView tvItemName;
-        EditText etMileage, etMonth;
-
-        SettingServiceItemHolder(View v) {
-            super(v);
-            tvNumber = v.findViewById(R.id.tv_number);
-            tvItemName = v.findViewById(R.id.tv_name);
-            etMileage = v.findViewById(R.id.et_default_mileage);
-            etMonth = v.findViewById(R.id.et_default_month);
-        }
-    }
 }

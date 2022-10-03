@@ -33,7 +33,7 @@ import com.silverback.carman.databinding.ActivitySettingsBinding;
 import com.silverback.carman.fragments.SettingAutoFragment;
 import com.silverback.carman.fragments.SettingFavGasFragment;
 import com.silverback.carman.fragments.SettingFavSvcFragment;
-import com.silverback.carman.fragments.SettingPrefFragment;
+import com.silverback.carman.fragments.SettingPreferenceFragment;
 import com.silverback.carman.fragments.SettingSvcItemFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -94,7 +94,7 @@ public class SettingActivity extends BaseActivity implements
     private DocumentReference docRef;
     private ApplyImageResourceUtil applyImageResourceUtil;
     private ImageViewModel imgModel;
-    private SettingPrefFragment settingFragment;
+    private SettingPreferenceFragment settingFragment;
     private GasPriceTask gasPriceTask;
 
     private FavoriteGeofenceHelper geofenceHelper;
@@ -156,7 +156,7 @@ public class SettingActivity extends BaseActivity implements
         JSONArray jsonDistArray = getDefaultDistrict();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
-        settingFragment = new SettingPrefFragment();
+        settingFragment = new SettingPreferenceFragment();
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putString("district", jsonDistArray.toString());
@@ -235,14 +235,14 @@ public class SettingActivity extends BaseActivity implements
     //@SuppressWarnings("ConstantConditions")
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        // Check which fragment the parent activity contains, then if the fragment is SettingPrefFragment,
+        // Check which fragment the parent activity contains, then if the fragment is SettingPreferenceFragment,
         // send back to MainActivity an intent holding preference changes when clicking the Up button.
-        // Otherwise, if the parent activity contains any fragment other than SettingPrefFragment,
+        // Otherwise, if the parent activity contains any fragment other than SettingPreferenceFragment,
         // just pop the fragment off the back stack, which works like the Back command.
         if (item.getItemId() == android.R.id.home) {
             Fragment childFragment = getSupportFragmentManager().findFragmentById(R.id.frame_setting);
             //childFragment = getSupportFragmentManager().findFragmentByTag("settingGeneral"); seems not working
-            if(childFragment instanceof SettingPrefFragment) {
+            if(childFragment instanceof SettingPreferenceFragment) {
                 setResult(requestCode, resultIntent);
                 /*
                 switch(requestCode) {
@@ -267,7 +267,7 @@ public class SettingActivity extends BaseActivity implements
                 return true;
 
             } else {
-                log.i("Back to SettingPrefFragment");
+                log.i("Back to SettingPreferenceFragment");
                 getSupportFragmentManager().popBackStack();
                 Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.setting_toolbar_title));
                 return false;
@@ -296,7 +296,7 @@ public class SettingActivity extends BaseActivity implements
                 (requestKey, result) -> {});
 
         // Chagne the toolbar title according to the fragment the parent activity contains. When
-        // returning to the SettingPrefFragment, the title
+        // returning to the SettingPreferenceFragment, the title
         String title = null;
         if(fragment instanceof SettingAutoFragment) title = getString(R.string.pref_auto_title);
         else if(fragment instanceof SettingFavGasFragment) title = getString(R.string.pref_favorite_gas);
@@ -488,7 +488,7 @@ public class SettingActivity extends BaseActivity implements
                 super.onFragmentViewCreated(fm, fragment, v, savedInstanceState);
                 // To prevent SettingAutoFragment from invoking the method, which leads to cause
                 // NullPointerException due to no autoRef reference.
-                if(fragment instanceof SettingPrefFragment){
+                if(fragment instanceof SettingPreferenceFragment){
                     if(requestCode != -1)
                         markupPreference((PreferenceFragmentCompat)fragment, requestCode);
                 }

@@ -275,7 +275,7 @@
     <string name="setting_toolbar_menu_edit">편집</string>
     <string name="setting_msg_remove_image">이미지 삭제</string>
     <string name="setting_msg_upload_image">이미지 업로드</string>
-    <!--SettingPreferenceActivity$SettingPrefFragment$preferences.xml-->
+    <!--SettingPreferenceActivity$SettingPreferenceFragment$preferences.xml-->
     <string name="pref_category_auto_info">차량정보</string>
     <string name="pref_title_username">사용자(차량) 이름</string>
     <string name="pref_title_autodata">차량 정보(브랜드, 모델명)</string>
@@ -318,6 +318,10 @@
     <string name="pref_radius_1000">1000미터</string>
     <string name="pref_radius_2500">2500미터</string>
     <string name="pref_radius_5000">5000미터</string>
+    <string name="pref_ev_title">전기충전소 찾기버튼</string>
+    <string name="pref_hydro_title">수소충전소 찾기버튼</string>
+    <string name="pref_btn_on">버튼 활성화</string>
+    <string name="pref_btn_off">버튼 사용안함</string>
     <string name="pref_edit_image_gallery">갤러리</string>
     <string name="pref_edit_image_camera">카메라</string>
     <string name="pref_edit_image_delete">이미지 삭제</string>
