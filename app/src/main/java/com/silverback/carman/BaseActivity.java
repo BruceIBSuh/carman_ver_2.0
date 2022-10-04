@@ -21,12 +21,16 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Rect;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.TypedValue;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -103,6 +107,27 @@ public abstract class BaseActivity extends AppCompatActivity {
         // Get the user id if it is saved in the internal file directory.
         userId = getUserIdFromStorage(this);
     }
+
+    // Clear focus out of any EditText, no matter what is in any child fragments. MotionEvent.ACTION_
+    // BUTTON_PRESS should be excluded for scrolling.
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        //if(event.getAction() != MotionEvent.ACTION_BUTTON_PRESS)
+        if(event.getAction() == MotionEvent.ACTION_DOWN ){
+            View view = getCurrentFocus();
+            if(view instanceof EditText) {
+                Rect outRect = new Rect();
+                view.getGlobalVisibleRect(outRect);
+                if(!outRect.contains((int)event.getRawX(), (int)event.getRawY())){
+                    view.clearFocus();
+                    InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                    imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+                }
+            }
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
 
     public void checkRuntimePermission(View rootView, String perm, String rationale,
                                        PermissionCallback callback){

@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.SettingFavoriteAdapter;
-import com.silverback.carman.adapters.SettingServiceItemAdapter;
+import com.silverback.carman.adapters.SettingSvcItemAdapter;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -40,7 +40,7 @@ public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
         background = new ColorDrawable(Color.parseColor("#606060"));
         iconTrash = ContextCompat.getDrawable(context, R.drawable.ic_trash);
 
-       if(listener instanceof SettingServiceItemAdapter) mListener = (SettingServiceItemAdapter)listener;
+       if(listener instanceof SettingSvcItemAdapter) mListener = (SettingSvcItemAdapter)listener;
        else if(listener instanceof SettingFavoriteAdapter) mListener = (SettingFavoriteAdapter)listener;
     }
 
@@ -58,14 +58,15 @@ public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
                           @NonNull RecyclerView.ViewHolder target) {
 
         iconTrash.setVisible(false, true);
-        mListener.onDragItem(viewHolder.getAdapterPosition(), target.getAdapterPosition());
+        mListener.onDragItem(viewHolder.getBindingAdapterPosition(), target.getBindingAdapterPosition());
+
         return true;
     }
 
     @Override
     public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
-        log.i("onSiped: %s %s", viewHolder.getAdapterPosition(), direction);
-        mListener.onDeleteItem(viewHolder.getAdapterPosition());
+        log.i("onSiped: %s %s", viewHolder.getBindingAdapterPosition(), direction);
+        mListener.onDeleteItem(viewHolder.getBindingAdapterPosition());
 
     }
 

@@ -24,7 +24,7 @@ import android.widget.TextView;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.R;
-import com.silverback.carman.adapters.SettingServiceItemAdapter;
+import com.silverback.carman.adapters.SettingSvcItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.SettingFragmentChklstBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -43,7 +43,7 @@ import java.util.Objects;
  * A simple {@link Fragment} subclass.
  */
 public class SettingSvcItemFragment extends Fragment implements
-        SettingServiceItemAdapter.OnServiceItemAdapterCallback {
+        SettingSvcItemAdapter.OnServiceItemAdapterCallback {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingSvcItemFragment.class);
@@ -58,7 +58,7 @@ public class SettingSvcItemFragment extends Fragment implements
     private CarmanDatabase mRoom;
     private FragmentSharedModel fragmentModel;
     private SharedPreferences mSettings;
-    private SettingServiceItemAdapter mAdapter;
+    private SettingSvcItemAdapter mAdapter;
     private SettingSvcItemDlgFragment dlgFragment;
     private JSONArray jsonSvcItemArray;
     private RecyclerView recyclerView;
@@ -91,7 +91,7 @@ public class SettingSvcItemFragment extends Fragment implements
         int average = Integer.parseInt(Objects.requireNonNull(avgMileage));
         try {
             jsonSvcItemArray = new JSONArray(json);
-            mAdapter = new SettingServiceItemAdapter(jsonSvcItemArray, average, this);
+            mAdapter = new SettingSvcItemAdapter(jsonSvcItemArray, average, this);
         } catch(JSONException e) { e.printStackTrace();}
 
         // ViewModel to share data b/w SettingServiceItemFragment and SettingSvcItemDlgFragment.
@@ -129,6 +129,7 @@ public class SettingSvcItemFragment extends Fragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        /*
         fragmentModel.getJsonServiceItemObj().observe(requireActivity(), jsonObject -> {
             // This is kind of an expedient code to invoke getItemCount() in which a new item is added
             // to ArrayList(svcItemList). A right coding should be notifyItemChanged(position, payloads)
@@ -149,7 +150,7 @@ public class SettingSvcItemFragment extends Fragment implements
 
             if(!isItemExist) {
                 jsonSvcItemArray.put(jsonObject);
-                recyclerView.scrollToPosition(jsonSvcItemArray.length() - 1);
+                binding.recyclerChklist.scrollToPosition(jsonSvcItemArray.length() - 1);
                 mAdapter.notifyItemChanged(mAdapter.getItemCount());
 
             } else {
@@ -159,6 +160,8 @@ public class SettingSvcItemFragment extends Fragment implements
                 snackbar.show();
             }
         });
+
+         */
     }
 
     // Create the Toolbar option menu when the fragment is instantiated.
@@ -179,25 +182,13 @@ public class SettingSvcItemFragment extends Fragment implements
             // FragmentResult API to communicate b/w fragment and child fragment.
             getChildFragmentManager().setFragmentResultListener("item", this, (requestKey, result) -> {
                 if(requestKey.matches("item")) {
-                    addServiceItem(result);
+                    log.i("FragmentResult API: %s", result.getString("json"));
+                    //addServiceItem(result);
                     //recyclerView.scrollToPosition(jsonSvcItemArray.length() -1);
                 }
             });
             return true;
         }
-
-        /*
-        switch(item.getItemId()) {
-            case android.R.id.home:
-                mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonSvcItemArray.toString()).apply();
-                return true;
-
-            case R.id.menu_add_service_item:
-                if(getActivity() != null) dlgFragment.show(getActivity().getSupportFragmentManager(), null);
-                return true;
-        }
-
-         */
 
         return false;
     }
@@ -219,24 +210,22 @@ public class SettingSvcItemFragment extends Fragment implements
 
     @Override
     public void delServiceItem(int position) {
-
         // Check if any maintenance history exists with this item.
         String itemName = jsonSvcItemArray.optJSONObject(position).optString("name");
         int itemId = mRoom.servicedItemModel().queryServicedItemByName(itemName);
-        isHistory = itemId > 0;
 
         // Split the Snackbar message according to whehter the history exists or not.
-        String warning = (isHistory)?getString(R.string.pref_snackbar_delete_history)
+        String warning = (itemId > 0)
+                ? getString(R.string.pref_snackbar_delete_history)
                 :getString(R.string.pref_snackbar_delete_no_history);
 
         // Set Snackbar action to remove the item from the list and the adapter should be rebound
         // when clicking the confirm.
-        Snackbar snackbar = Snackbar.make(recyclerView, warning, Snackbar.LENGTH_LONG);
+        Snackbar snackbar = Snackbar.make(binding.recyclerChklist, warning, Snackbar.LENGTH_LONG);
         snackbar.setAction("REMOVE", v -> {
             jsonSvcItemArray.remove(position);
             mAdapter.notifyItemRemoved(position);
             mAdapter.notifyItemRangeChanged(position, jsonSvcItemArray.length() - position, true);
-
             snackbar.dismiss();
 
         }).addCallback(new Snackbar.Callback() {
@@ -287,12 +276,12 @@ public class SettingSvcItemFragment extends Fragment implements
                 jsonObject.put("month", month);
                 jsonSvcItemArray.put(jsonObject);
 
-                recyclerView.scrollToPosition(jsonSvcItemArray.length() - 1);
+                binding.recyclerChklist.scrollToPosition(jsonSvcItemArray.length() - 1);
                 mAdapter.notifyItemChanged(mAdapter.getItemCount());
 
             } else {
                 String msg = getString(R.string.pref_snackbar_msg);
-                Snackbar snackbar = Snackbar.make(recyclerView, msg, Snackbar.LENGTH_SHORT);
+                Snackbar snackbar = Snackbar.make(binding.recyclerChklist, msg, Snackbar.LENGTH_SHORT);
                 TextView tvMessage = snackbar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
                 tvMessage.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
                 snackbar.show();
@@ -305,7 +294,7 @@ public class SettingSvcItemFragment extends Fragment implements
     }
 
     /*
-    // The following 2 callback methods are invoked by SettingServiceItemAdapter.OnAdapterListener
+    // The following 2 callback methods are invoked by SettingSvcItemAdapter.OnAdapterListener
     // to notify dragging or removing an item of RecyclerView.
     @Override
     public void dragItem(int from, int to) {

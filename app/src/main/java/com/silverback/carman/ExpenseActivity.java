@@ -178,6 +178,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
     // Clear focus out of any EditText, no matter what is in any child fragments. MotionEvent.ACTION_
     // BUTTON_PRESS should be excluded for scrolling.
+    /*
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
         //event.getAction() != MotionEvent.ACTION_BUTTON_PRESS)
@@ -195,6 +196,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         }
         return super.dispatchTouchEvent(event);
     }
+
+     */
 
 
     @Override

@@ -25,14 +25,13 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
-public class SettingServiceItemAdapter extends RecyclerView.Adapter<SettingServiceItemAdapter.ViewHolder>
+public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAdapter.ViewHolder>
         implements ItemTouchHelperCallback.RecyclerItemMoveListener {
 
     // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingServiceItemAdapter.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingSvcItemAdapter.class);
 
     // Objects & UIs
     private Context mContext;
@@ -54,8 +53,8 @@ public class SettingServiceItemAdapter extends RecyclerView.Adapter<SettingServi
     }
 
     // Constructor
-    public SettingServiceItemAdapter(JSONArray jsonArray, int average,
-                                     OnServiceItemAdapterCallback callback) {
+    public SettingSvcItemAdapter(JSONArray jsonArray, int average,
+                                 OnServiceItemAdapterCallback callback) {
 
         this.average = average;
         mCallback = callback;
@@ -99,12 +98,18 @@ public class SettingServiceItemAdapter extends RecyclerView.Adapter<SettingServi
 
             holder.getMileage().setOnFocusChangeListener((v, hasFocus) -> {
                 if (hasFocus) setServiceMileage(holder.getMileage(), holder.getMonth());
-                else mCallback.changeServicePeriod(position, sparseItemArray);
+                else {
+                    log.i("lose mileage focus: %s", position);
+                    if(position != 0) mCallback.changeServicePeriod(position, sparseItemArray);
+                }
             });
 
             holder.getMonth().setOnFocusChangeListener((v, hasFocus) -> {
                 if(hasFocus) setServicePeriod(holder.getMonth(), holder.getMileage());
-                else mCallback.changeServicePeriod(position, sparseItemArray);
+                else {
+                    log.i("lose month focus: %s", position);
+                    if(position != 0) mCallback.changeServicePeriod(position, sparseItemArray);
+                }
             });
 
         } catch(JSONException e) { e.printStackTrace();}
@@ -178,7 +183,7 @@ public class SettingServiceItemAdapter extends RecyclerView.Adapter<SettingServi
                 String mileage = (TextUtils.isEmpty(etMileage.getText()))
                         ? etMileage.getHint().toString()
                         : etMileage.getText().toString();
-
+                log.i("mileage: %s", mileage);
                 int month = (Integer.parseInt(mileage) * 12) / average;
                 if(month > 0) {
                     etMonth.setText(String.valueOf(month));
@@ -198,8 +203,10 @@ public class SettingServiceItemAdapter extends RecyclerView.Adapter<SettingServi
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
             @Override
             public void afterTextChanged(Editable editable) {
-                String month = (TextUtils.isEmpty(etMonth.getText()) ?
-                        etMonth.getHint().toString() : etMonth.getText().toString());
+                String month = (TextUtils.isEmpty(etMonth.getText())
+                        ? etMonth.getHint().toString()
+                        : etMonth.getText().toString());
+                log.i("month: %s", month);
                 sparseItemArray.clear();
                 sparseItemArray.put(0, etMileage.getHint().toString());
                 sparseItemArray.put(1, month);

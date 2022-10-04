@@ -41,8 +41,7 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
     // Objects
     private DialogSettingServiceBinding binding;
     private SharedPreferences mSettings;
-
-    //private FragmentSharedModel fragmentModel;
+    private FragmentSharedModel fragmentModel;
 
     public SettingSvcItemDlgFragment() {
         // Required empty public constructor
@@ -53,7 +52,7 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
         super.onCreate(savedInstanceState);
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         assert mSettings != null;
-        //fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+        fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
     }
 
 
@@ -102,10 +101,10 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
                 jsonObject.put("name", binding.etItemName.getText().toString());
                 jsonObject.put("mileage", binding.etMileage.getText().toString());
                 jsonObject.put("month", binding.etMonth.getText().toString());
-                //fragmentModel.getJsonServiceItemObj().setValue(jsonObject);
-                result.putString("name", binding.etItemName.getText().toString());
-                result.putString("json", jsonObject.toString());
+                String jsonString = jsonObject.toString();
+                result.putString("json", jsonString);
                 getParentFragmentManager().setFragmentResult("item", result);
+                //fragmentModel.getJsonServiceItemObj().setValue(jsonObject);
 
             } catch(JSONException e) { e.printStackTrace();}
 
