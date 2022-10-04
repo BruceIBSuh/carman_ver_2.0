@@ -99,12 +99,12 @@ public class SettingServiceItemAdapter extends RecyclerView.Adapter<SettingServi
 
             holder.getMileage().setOnFocusChangeListener((v, hasFocus) -> {
                 if (hasFocus) setServiceMileage(holder.getMileage(), holder.getMonth());
-                //else mCallback.changeServicePeriod(position, sparseItemArray);
+                else mCallback.changeServicePeriod(position, sparseItemArray);
             });
 
             holder.getMonth().setOnFocusChangeListener((v, hasFocus) -> {
                 if(hasFocus) setServicePeriod(holder.getMonth(), holder.getMileage());
-                //else mCallback.changeServicePeriod(position, sparseItemArray);
+                else mCallback.changeServicePeriod(position, sparseItemArray);
             });
 
         } catch(JSONException e) { e.printStackTrace();}

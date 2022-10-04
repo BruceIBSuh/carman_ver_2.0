@@ -257,7 +257,6 @@ public class SettingSvcItemFragment extends Fragment implements
     public void changeServicePeriod(int position, SparseArray<String> sparseArray) {
         String mileage = sparseArray.valueAt(0);
         String month = sparseArray.valueAt(1);
-
         log.i("callback values: %s, %s", mileage, month);
         try {
             jsonSvcItemArray.optJSONObject(position).put("mileage", mileage);
@@ -270,6 +269,7 @@ public class SettingSvcItemFragment extends Fragment implements
         String itemName = result.getString("name");
         int mileage = result.getInt("mileage");
         int month = result.getInt("month");
+        log.i("add an item: %s, %s, %s", itemName, mileage, month);
         boolean isItemExist = false;
 
         try {

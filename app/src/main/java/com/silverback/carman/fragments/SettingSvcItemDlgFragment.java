@@ -67,8 +67,8 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
         //EditText etItemName = localView.findViewById(R.id.et_item_name);
         //EditText etMileage = localView.findViewById(R.id.et_mileage);
         //EditText etMonth = localView.findViewById(R.id.et_month);
-        LayoutInflater inflater = requireActivity().getLayoutInflater();
-        binding = DialogSettingServiceBinding.inflate(inflater);
+        //LayoutInflater inflater = requireActivity().getLayoutInflater();
+        binding = DialogSettingServiceBinding.inflate(requireActivity().getLayoutInflater());
         String avg = mSettings.getString(Constants.AVERAGE, "5000");
 
         binding.etMileage.setOnFocusChangeListener((v, hasFocus) -> {
@@ -79,7 +79,7 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
                 int average = 5000; // Temp code
                 int period = Integer.parseInt(mileage);
                 int month = (period / average) * 12;
-                binding.etMonth.setText(String.valueOf(month));
+                binding.etMonth.setText(String.valueOf(month))  ;
             }
         });
         /*
