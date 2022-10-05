@@ -16,6 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.Transformation;
+import android.widget.CheckBox;
 import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
@@ -80,6 +81,8 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         arrItemCost = new int[jsonArray.length()];
         arrItemMemo = new String[jsonArray.length()];
         sparseArray = new SparseArray<>();
+
+
     }
 
     protected static class ViewHolder extends RecyclerView.ViewHolder {
@@ -92,6 +95,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             params.setMargins(0, 0, 0, Constants.DIVIDER_HEIGHT_EXPENSE);
             itemView.setLayoutParams(params);
         }
+
 
         void animSlideUpAndDown(View target, int startValue, int endValue) {
             // Convert dp to int
@@ -121,7 +125,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         ExpenseServiceItemBinding binding = ExpenseServiceItemBinding.inflate(inflater, parent, false);
-
         // Set initial values.
         format = parent.getResources().getString(R.string.date_format_2);
         unit = parent.getResources().getString(R.string.unit_km);
@@ -135,6 +138,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        log.i("full binding");
         JSONObject jsonObject = jsonArray.optJSONObject(position);
         final int defaultMileage = jsonObject.optInt("mileage");
         final int defaultMonth = jsonObject.optInt("month");
@@ -146,8 +150,19 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         holder.binding.tvItemName.setText(jsonObject.optString("name"));
         holder.binding.chkbox.setChecked(arrCheckedState[position]);
         holder.binding.chkbox.setOnCheckedChangeListener((buttion, isChecked) -> {
-            arrCheckedState[position] = isChecked;
-            dispInputDataLayout(holder, isChecked, position);
+            final int pos = holder.getBindingAdapterPosition();
+            arrCheckedState[pos] = isChecked;
+            if(isChecked) {
+                callback.setItemPosition(pos);
+                calcLayoutMargin(holder);
+                holder.animSlideUpAndDown(holder.binding.layoutInputData, 0, 80);
+
+            } else {
+                callback.subtractCost(arrItemCost[pos]);
+                holder.animSlideUpAndDown(holder.binding.layoutInputData, 80, 0);
+                holder.binding.tvItemCost.setText("0");
+                holder.binding.tvItemMemo.setText("");
+            }
         });
 
         // Retain the values of service cost and memo when rebound.
@@ -159,22 +174,19 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         // SparseArray should be used to sync the adapter w/ the db, the data of which are set by
         // setServiceData() defined below. It is because the data from the db are not guaranteed
         // in order by the loop index.
-
         if(sparseArray.get(position) != null) {
-            log.i("sparsearray in binding: %s", position);
             lastMileage = sparseArray.get(position).mileage;
             lastTime = sparseArray.get(position).dateTime;
+            log.i("last time in sparseArray: %s", lastTime);
             String date = BaseActivity.formatMilliseconds(format, lastTime);
             String mileage = df.format(lastMileage);
             holder.binding.tvLastService.setText(String.format("%s %s%s", date, mileage, unit));
         } else holder.binding.tvLastService.setText("");
 
-
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         String mileageUnit = df.format(defaultMileage) + unit;
         String monthUnit = jsonObject.optInt("month") + month;
         ssb.append(mileageUnit).append("/").append(monthUnit);
-
         // Service option label and the inital values should differ according to the service option.
         if (option == 0) { // Mileage
             ssb.setSpan(new StyleSpan(Typeface.BOLD), //new ForegroundColorSpan(Color.RED),
@@ -223,7 +235,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
                     arrItemMemo[position] = data.valueAt(0).toString();
 
                 // Latest servce mileage and month
-                } else if(payload instanceof ServiceManagerDao.LatestServiceData) {
+                } if(payload instanceof ServiceManagerDao.LatestServiceData) {
                     log.i("partial binding for period and progressbar");
                     // Big Bugs due to async issue.
                     ServiceManagerDao.LatestServiceData data = (ServiceManagerDao.LatestServiceData)payload;
@@ -245,6 +257,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
                         final int defaultMonth = jsonObject.optInt("month");
                         maxValue = defaultMonth * 30 * 24 * 60;
                         final long lastTime = data.dateTime;
+                        log.i("time lapse: %s, %s", maxValue, lastTime);
                         lapse = (int)(Math.min(System.currentTimeMillis() - lastTime, maxValue) / (1000 * 60));
                     }
 
@@ -275,9 +288,10 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         params.topMargin = height;
     }
 
-    public void setServiceOption(int spanType) {
-        option = spanType;
-
+    public void setServiceOption(int option) {
+        log.i("option: %s", option);
+        this.option = option;
+        notifyItemRangeChanged(0, jsonArray.length());
     }
 
     // Invoked in RecyclerServiceItemView
@@ -287,22 +301,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         //notifyDataSetChanged();
         notifyItemChanged(position, data);
     }
-
-
-    private void dispInputDataLayout(ViewHolder holder, boolean isChecked, int position) {
-        if(isChecked) {
-            callback.setItemPosition(position);
-            calcLayoutMargin(holder);
-            holder.animSlideUpAndDown(holder.binding.layoutInputData, 0, 80);
-
-        } else {
-            callback.subtractCost(arrItemCost[position]);
-            holder.animSlideUpAndDown(holder.binding.layoutInputData, 80, 0);
-            holder.binding.tvItemCost.setText("0");
-            holder.binding.tvItemMemo.setText("");
-        }
-    }
-
 
     private synchronized void setServiceProgressBar(ViewHolder holder, int lapse, int maxValue) {
         //log.i("progressbar anim: %s, %s", holder.binding.tvItemName.getText(), lapse);

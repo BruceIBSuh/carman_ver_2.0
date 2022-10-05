@@ -143,7 +143,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 locationTask = ThreadManager2.fetchLocationTask(this, locationModel)
         );
 
-        // Upon saving and uploading the expense data, back to MainActivity w/ the activity oil
+        // Upon saving and uploading the expense data, back to MainActivity w/ a total expense
         fragmentModel.getTotalExpenseByCategory().observe(this, totalExpense -> {
             Intent resultIntent = new Intent();
             resultIntent.putExtra("expense", totalExpense);
@@ -168,37 +168,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     @Override
     public void onStop(){
         super.onStop();
-        /*
-        binding.pagerTabFragment.unregisterOnPageChangeCallback(addPageChangeCallback());
-        if(locationTask != null) locationTask = null;
-        if(stationGasTask != null) stationGasTask = null;
-         */
     }
-
-
-    // Clear focus out of any EditText, no matter what is in any child fragments. MotionEvent.ACTION_
-    // BUTTON_PRESS should be excluded for scrolling.
-    /*
-    @Override
-    public boolean dispatchTouchEvent(MotionEvent event) {
-        //event.getAction() != MotionEvent.ACTION_BUTTON_PRESS)
-        if(event.getAction() == MotionEvent.ACTION_DOWN ){
-            View view = getCurrentFocus();
-            if(view instanceof EditText) {
-                Rect outRect = new Rect();
-                view.getGlobalVisibleRect(outRect);
-                if(!outRect.contains((int)event.getRawX(), (int)event.getRawY())){
-                    view.clearFocus();
-                    InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
-                    imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-                }
-            }
-        }
-        return super.dispatchTouchEvent(event);
-    }
-
-     */
-
 
     @Override
     public boolean onCreateOptionsMenu(@NonNull Menu menu) {
@@ -212,7 +182,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     public boolean onPrepareOptionsMenu(Menu menu) {
         menuSave = menu.findItem(R.id.save_expense);
         menuSave.setVisible(currentPage != Category.STAT.ordinal());
-
         return true;
     }
     @Override
@@ -313,7 +282,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                         prevHeight = 190;
                         break;
                 }
-                //if(isCollapsed) animExpandTabLayout();
+
                 if(isCollapsed) binding.appbar.setExpanded(true, true);
             }
         };
@@ -352,24 +321,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 (tab, pos) -> {}).attach();
     }
 
-    /*
-    private void animExpandTabLayout() {
-        CoordinatorLayout.LayoutParams params = (CoordinatorLayout.LayoutParams)binding.appbar.getLayoutParams();
-        final AppBarLayout.Behavior behavior = (AppBarLayout.Behavior) params.getBehavior();
-        if (behavior != null) {
-            ValueAnimator valueAnimator = ValueAnimator.ofInt();
-            valueAnimator.setInterpolator(new DecelerateInterpolator());
-            valueAnimator.addUpdateListener(animation -> {
-                behavior.setTopAndBottomOffset((int)animation.getAnimatedValue());
-                binding.appbar.requestLayout();
-            });
-            valueAnimator.setIntValues(0, 0);
-            valueAnimator.setDuration(5000);
-            valueAnimator.start();
-        }
-    }
-
-     */
     // Animate TabLayout and the tap-syned viewpager sequentially. As the animation completes,
     // the top viewpager is set up with ExpRecntPagerAdapter and add the viewpager to the frame and
     // start LocationTask.
@@ -411,7 +362,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 oldY, getResources().getDisplayMetrics());
         int newHeight = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
                 newY, getResources().getDisplayMetrics());
-
 
         // Animate to slide the top frame down to the measured height.
         ValueAnimator anim = ValueAnimator.ofInt(prevHeight, newHeight);

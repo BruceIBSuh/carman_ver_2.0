@@ -150,7 +150,19 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.tvSvcMileage.setText(mSettings.getString(PREF_ODOMETER, "0"));
         binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
 
-        createRecyclerServiceItemView();
+        // Set the service item recyclerview
+        String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
+        try {jsonServiceArray = new JSONArray(jsonServiceItems);}
+        catch (JSONException e) { e.printStackTrace();}
+        binding.recyclerServiceItems.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.recyclerServiceItems.setHasFixedSize(true);
+        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_EXPENSE, 0,
+                ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
+        binding.recyclerServiceItems.addItemDecoration(divider);
+        mAdapter = new ExpenseSvcItemAdapter(jsonServiceArray, option, this);
+        binding.recyclerServiceItems.setAdapter(mAdapter);
+
+        //createRecyclerServiceItemView();
 
         // Set event listeners.
         binding.btnRegisterService.setOnClickListener(v -> registerFavorite());
@@ -171,7 +183,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.tvServiceDate.setText(sdf.format(System.currentTimeMillis()));
         // To sync the fragment w/ the viewpager in the top frame. MUST be declared here, not in
         // onViewCreated.
-        fragmentModel.getCurrentFragment().setValue(ExpenseActivity.Category.GAS.ordinal());
+        fragmentModel.getCurrentFragment().setValue(ExpenseActivity.Category.SVC.ordinal());
 
     }
 
@@ -312,20 +324,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         }
     }
 
-    private void createRecyclerServiceItemView() {
-        String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
-        try {jsonServiceArray = new JSONArray(jsonServiceItems);}
-        catch (JSONException e) { e.printStackTrace();}
-
-        binding.recyclerServiceItems.setLayoutManager(new LinearLayoutManager(getContext()));
-        binding.recyclerServiceItems.setHasFixedSize(true);
-        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_EXPENSE, 0,
-                ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
-        binding.recyclerServiceItems.addItemDecoration(divider);
-        mAdapter = new ExpenseSvcItemAdapter(jsonServiceArray, option, this);
-        binding.recyclerServiceItems.setAdapter(mAdapter);
-    }
-
     // Show the lastest service and and animate the progress bar with it
     private void setLatestService() throws JSONException {
         for(int i = 0; i < jsonServiceArray.length(); i++) {
@@ -333,14 +331,10 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             final String name = jsonServiceArray.optJSONObject(pos).getString("name");
             // Sync issue!!!!
             mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
-                if (data != null) {
-                    mAdapter.setServiceData(pos, data);
-                    //mAdapter.notifyItemChanged(pos, data);
-                }
+                if (data != null) mAdapter.setServiceData(pos, data);
             });
         }
     }
-
 
     private void registerFavorite() {
         svcName = binding.etServiceProvider.getText().toString();

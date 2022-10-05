@@ -137,7 +137,9 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 // Set the number of chargers in an EV station and the multi-charger image overlapped.
                 // Click event handler is set to expand chargers in an Ev station.
                 holder.getCntChgrView().setText(String.valueOf(info.getCntCharger()));
-                int res = (info.getCntCharger() > 1)?R.drawable.main_ev_expand_multi:R.drawable.main_ev_expand_single;
+                int res = (info.getCntCharger() > 1)
+                        ? R.drawable.main_ev_expand_multi
+                        : R.drawable.main_ev_expand_single;
                 holder.getImageView().setImageResource(res);
 
                 holder.getImageView().setOnClickListener(view -> callback.onEvExpandIconClicked(
