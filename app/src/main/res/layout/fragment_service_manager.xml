@@ -200,7 +200,7 @@ ConstraintLayout is used as the root layout.
         android:layout_below="@id/view_boxing" />
 
     <RadioGroup
-        android:id="@+id/radio_group"
+        android:id="@+id/radioGroup_period"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -209,21 +209,20 @@ ConstraintLayout is used as the root layout.
         android:layout_below="@+id/view_boxing"
         android:layout_alignParentEnd="true"
         tools:ignore="RelativeOverlap" >
-
         <RadioButton
-            android:id="@+id/radio1"
+            android:id="@+id/radio_mileage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
             android:text="@string/svc_radiobtn_mileage"
-            android:textSize="@dimen/contentSmall"/>
+            android:textSize="@dimen/contentSmall" />
         <RadioButton
-            android:id="@+id/radio2"
+            android:id="@+id/radio_month"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="@string/svc_radiobtn_period"
-            android:textSize="@dimen/contentSmall"/>
+            android:textSize="@dimen/contentSmall" />
     </RadioGroup>
     <!--
     <Spinner

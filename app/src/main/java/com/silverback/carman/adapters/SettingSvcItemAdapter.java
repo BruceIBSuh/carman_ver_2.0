@@ -100,7 +100,7 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
                 if (hasFocus) setServiceMileage(holder.getMileage(), holder.getMonth());
                 else {
                     log.i("lose mileage focus: %s", position);
-                    if(position != 0) mCallback.changeServicePeriod(position, sparseItemArray);
+                    mCallback.changeServicePeriod(position, sparseItemArray);
                 }
             });
 
@@ -108,7 +108,7 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
                 if(hasFocus) setServicePeriod(holder.getMonth(), holder.getMileage());
                 else {
                     log.i("lose month focus: %s", position);
-                    if(position != 0) mCallback.changeServicePeriod(position, sparseItemArray);
+                    mCallback.changeServicePeriod(position, sparseItemArray);
                 }
             });
 

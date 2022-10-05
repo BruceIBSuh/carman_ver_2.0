@@ -16,6 +16,8 @@ import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.GasManagerDao;
 import com.silverback.carman.database.ServiceManagerDao;
 import com.silverback.carman.databinding.FragmentPagerExpenseBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
@@ -28,7 +30,7 @@ import java.util.List;
 public class ExpensePagerFragment extends Fragment {
 
     // Logging
-    //private static final LoggingHelper log = LoggingHelperFactory.create(ExpensePagerFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(ExpensePagerFragment.class);
 
     private final static DecimalFormat df = BaseActivity.getDecimalFormatInstance();
     // Objects
@@ -72,6 +74,7 @@ public class ExpensePagerFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if(getArguments() != null) page = getArguments().getInt("page");
+        log.i("page: %s", page);
         // Instantiate CarmanDatabase as a type of singleton instance
         mDB = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -90,6 +93,7 @@ public class ExpensePagerFragment extends Fragment {
         // FragmentSharedModel observes if the fragment in the bottom viewpager changes b/w
         // ExpenseGasFragment and ExpenseServiceFragment.
         fragmentModel.getCurrentFragment().observe(getViewLifecycleOwner(), category -> {
+            log.i("category: %s", category);
             this.category = category;
             dispRecentExpensePager(category, page);
         });

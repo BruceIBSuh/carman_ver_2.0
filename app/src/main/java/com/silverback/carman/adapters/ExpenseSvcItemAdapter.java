@@ -1,14 +1,12 @@
 package com.silverback.carman.adapters;
 
 import android.animation.ValueAnimator;
-import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
-import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.util.SparseArray;
 import android.util.SparseIntArray;
@@ -27,7 +25,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.ServiceManagerDao;
-import com.silverback.carman.databinding.CardviewServiceItemBinding;
+import com.silverback.carman.databinding.ExpenseServiceItemBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -40,7 +38,7 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
-public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAdapter.ServiceItemViewHolder> {
+public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAdapter.ViewHolder> {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseSvcItemAdapter.class);
@@ -59,9 +57,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private String format, unit, month;
     private int curMileage;
     private int safeColor, warningColor;
-    private int serviceOpt;
-    private int layoutHeight;
-
+    private int option;
 
     // Listener to communicate b/w the parent fragment and the recyclerview adapter to get the values
     // from the service item recyclerview.
@@ -72,11 +68,11 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     }
 
     // Constructor
-    public ExpenseSvcItemAdapter(JSONArray jsonArray, int opt, OnParentFragmentListener callback) {
+    public ExpenseSvcItemAdapter(JSONArray jsonArray, int option, OnParentFragmentListener callback) {
         super();
         this.callback = callback;
         this.jsonArray = jsonArray;
-        this.serviceOpt = opt;
+        this.option = option;
 
         df = BaseActivity.getDecimalFormatInstance();
         sdf = new SimpleDateFormat("yy.MM.dd(E)HH:mm", Locale.getDefault());
@@ -86,11 +82,45 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         sparseArray = new SparseArray<>();
     }
 
+    protected static class ViewHolder extends RecyclerView.ViewHolder {
+        ExpenseServiceItemBinding binding;
+        ViewHolder(ExpenseServiceItemBinding binding){
+            super(binding.getRoot());
+            this.binding = binding;
+            // Take the divider consideration into calculating the height.
+            ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(itemView.getLayoutParams());
+            params.setMargins(0, 0, 0, Constants.DIVIDER_HEIGHT_EXPENSE);
+            itemView.setLayoutParams(params);
+        }
+
+        void animSlideUpAndDown(View target, int startValue, int endValue) {
+            // Convert dp to int
+            int convEndValue = (int) TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP, endValue, target.getResources().getDisplayMetrics());
+            int convStartValue = (int)TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP, startValue, target.getResources().getDisplayMetrics());
+
+
+            ViewGroup.LayoutParams params = binding.layoutInputData.getLayoutParams();
+            ValueAnimator animSlide = ValueAnimator.ofInt(convStartValue, convEndValue);
+            animSlide.addUpdateListener(valueAnimator -> {
+                //target.getLayoutParams().height = (Integer)valueAnimator.getAnimatedValue();
+                // target.requestLayout();
+                params.height = (Integer)valueAnimator.getAnimatedValue();
+                binding.layoutInputData.setLayoutParams(params);
+            });
+
+            animSlide.setDuration(500);
+            animSlide.start();
+        }
+
+    }
+
     @NonNull
     @Override
-    public ServiceItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        CardviewServiceItemBinding binding = CardviewServiceItemBinding.inflate(inflater, parent, false);
+        ExpenseServiceItemBinding binding = ExpenseServiceItemBinding.inflate(inflater, parent, false);
 
         // Set initial values.
         format = parent.getResources().getString(R.string.date_format_2);
@@ -100,11 +130,11 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         warningColor = ContextCompat.getColor(parent.getContext(), R.color.pbWarning);
         curMileage = callback.getCurrentMileage();
 
-        return new ServiceItemViewHolder(binding);
+        return new ViewHolder(binding);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ServiceItemViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         JSONObject jsonObject = jsonArray.optJSONObject(position);
         final int defaultMileage = jsonObject.optInt("mileage");
         final int defaultMonth = jsonObject.optInt("month");
@@ -117,18 +147,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         holder.binding.chkbox.setChecked(arrCheckedState[position]);
         holder.binding.chkbox.setOnCheckedChangeListener((buttion, isChecked) -> {
             arrCheckedState[position] = isChecked;
-            if(isChecked) {
-                callback.setItemPosition(position);
-                // Set the margin of the data input layout
-                calcLayoutMargin(holder);
-                holder.animSlideUpAndDown(holder.binding.layoutInputData, 0, 80);
-
-            } else {
-                callback.subtractCost(arrItemCost[position]);
-                holder.animSlideUpAndDown(holder.binding.layoutInputData, 80, 0);
-                holder.binding.tvItemCost.setText("0");
-                holder.binding.tvItemMemo.setText("");
-            }
+            dispInputDataLayout(holder, isChecked, position);
         });
 
         // Retain the values of service cost and memo when rebound.
@@ -140,8 +159,9 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         // SparseArray should be used to sync the adapter w/ the db, the data of which are set by
         // setServiceData() defined below. It is because the data from the db are not guaranteed
         // in order by the loop index.
+
         if(sparseArray.get(position) != null) {
-            log.i("sparsearray: %s", position);
+            log.i("sparsearray in binding: %s", position);
             lastMileage = sparseArray.get(position).mileage;
             lastTime = sparseArray.get(position).dateTime;
             String date = BaseActivity.formatMilliseconds(format, lastTime);
@@ -149,19 +169,22 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             holder.binding.tvLastService.setText(String.format("%s %s%s", date, mileage, unit));
         } else holder.binding.tvLastService.setText("");
 
+
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         String mileageUnit = df.format(defaultMileage) + unit;
         String monthUnit = jsonObject.optInt("month") + month;
         ssb.append(mileageUnit).append("/").append(monthUnit);
+
         // Service option label and the inital values should differ according to the service option.
-        if (serviceOpt == 0) {
-            ssb.setSpan(new ForegroundColorSpan(Color.RED), //new StyleSpan(Typeface.BOLD),
+        if (option == 0) { // Mileage
+            ssb.setSpan(new StyleSpan(Typeface.BOLD), //new ForegroundColorSpan(Color.RED),
                     0, mileageUnit.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             lapse = Math.min(curMileage - lastMileage, defaultMileage);
             maxValue = defaultMileage;
             log.i("mileage lapse: %s, %s", lapse, maxValue);
-        } else if (serviceOpt == 1) {
-            ssb.setSpan(new ForegroundColorSpan(Color.RED), //new StyleSpan(Typeface.BOLD),
+
+        } else if (option == 1) { // Month
+            ssb.setSpan(new StyleSpan(Typeface.BOLD), //new ForegroundColorSpan(Color.RED),
                     mileageUnit.length() + 1, ssb.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             lapse = (int)(Math.min(System.currentTimeMillis() - lastTime, maxValue) / (1000 * 60));
             maxValue = defaultMonth * 30 * 24 * 60;
@@ -169,8 +192,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         }
 
         holder.binding.tvDefaultPeriod.setText(ssb);
-
-        // Set the progressbar color and animate it
         setServiceProgressBar(holder, lapse, maxValue);
     }
 
@@ -184,26 +205,26 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
      * will be received by onBindViewHolder()
      */
     @Override
-    public void onBindViewHolder(@NonNull ServiceItemViewHolder holder,
-                                 int position, @NonNull List<Object> payloads){
-
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads){
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
             for(Object payload: payloads) {
+                // Service cost holder.binding.layoutInputData.setVisibility(View.GONE);
                 if(payload instanceof SparseIntArray) {
                     log.i("SparseIntArray");
                     SparseIntArray data = (SparseIntArray)payload;
                     holder.binding.tvItemCost.setText(df.format(data.valueAt(0)));
                     arrItemCost[position] = data.valueAt(0);
-
+                // Service memo
                 } else if(payload instanceof SparseArray<?>) {
                     log.i("SparseArray<?>");
                     SparseArray<?> data = (SparseArray<?>)payload;
                     holder.binding.tvItemMemo.setText(data.valueAt(0).toString());
                     arrItemMemo[position] = data.valueAt(0).toString();
 
-
+                // Latest servce mileage and month
                 } else if(payload instanceof ServiceManagerDao.LatestServiceData) {
+                    log.i("partial binding for period and progressbar");
                     // Big Bugs due to async issue.
                     ServiceManagerDao.LatestServiceData data = (ServiceManagerDao.LatestServiceData)payload;
                     //String date = BaseActivity.formatMilliseconds(format, data.dateTime);
@@ -213,12 +234,13 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
                     JSONObject jsonObject = jsonArray.optJSONObject(position);
                     int lapse = 0;
                     int maxValue = 0;
-                    if(serviceOpt == 0) {
+
+                    if(option == 0) {
                         maxValue = jsonObject.optInt("mileage");
                         final int lastMileage = data.mileage;
                         lapse = Math.min(curMileage - lastMileage, maxValue);
 
-                    } else if(serviceOpt == 1) {
+                    } else if(option == 1) {
                         log.i("option changed");
                         final int defaultMonth = jsonObject.optInt("month");
                         maxValue = defaultMonth * 30 * 24 * 60;
@@ -246,7 +268,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         return jsonArray.length();
     }
 
-    private void calcLayoutMargin(ServiceItemViewHolder holder) {
+    private void calcLayoutMargin(ViewHolder holder) {
         int height = holder.binding.layoutShowData.getMeasuredHeight();
         ViewGroup.MarginLayoutParams params =
                 (ViewGroup.MarginLayoutParams)holder.binding.layoutInputData.getLayoutParams();
@@ -254,8 +276,8 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     }
 
     public void setServiceOption(int spanType) {
-        serviceOpt = spanType;
-        notifyDataSetChanged();
+        option = spanType;
+
     }
 
     // Invoked in RecyclerServiceItemView
@@ -266,40 +288,23 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         notifyItemChanged(position, data);
     }
 
-    static class ServiceItemViewHolder extends RecyclerView.ViewHolder {
-        CardviewServiceItemBinding binding;
-        ServiceItemViewHolder(CardviewServiceItemBinding binding){
-            super(binding.getRoot());
-            this.binding = binding;
-            // Take the divider consideration into calculating the height.
-            ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(itemView.getLayoutParams());
-            params.setMargins(0, 0, 0, Constants.DIVIDER_HEIGHT_EXPENSE);
-            itemView.setLayoutParams(params);
+
+    private void dispInputDataLayout(ViewHolder holder, boolean isChecked, int position) {
+        if(isChecked) {
+            callback.setItemPosition(position);
+            calcLayoutMargin(holder);
+            holder.animSlideUpAndDown(holder.binding.layoutInputData, 0, 80);
+
+        } else {
+            callback.subtractCost(arrItemCost[position]);
+            holder.animSlideUpAndDown(holder.binding.layoutInputData, 80, 0);
+            holder.binding.tvItemCost.setText("0");
+            holder.binding.tvItemMemo.setText("");
         }
-
-        void animSlideUpAndDown(View target, int startValue, int endValue) {
-            // Convert dp to int
-            int convEndValue = (int) TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP, endValue, target.getResources().getDisplayMetrics());
-            int convStartValue = (int)TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP, startValue, target.getResources().getDisplayMetrics());
-
-            ViewGroup.LayoutParams params = binding.layoutInputData.getLayoutParams();
-            ValueAnimator animSlide = ValueAnimator.ofInt(convStartValue, convEndValue);
-            animSlide.addUpdateListener(valueAnimator -> {
-                //target.getLayoutParams().height = (Integer)valueAnimator.getAnimatedValue();
-               // target.requestLayout();
-                params.height = (Integer)valueAnimator.getAnimatedValue();
-                binding.layoutInputData.setLayoutParams(params);
-            });
-
-            animSlide.setDuration(500);
-            animSlide.start();
-        }
-
     }
 
-    private synchronized void setServiceProgressBar(ServiceItemViewHolder holder, int lapse, int maxValue) {
+
+    private synchronized void setServiceProgressBar(ViewHolder holder, int lapse, int maxValue) {
         //log.i("progressbar anim: %s, %s", holder.binding.tvItemName.getText(), lapse);
         int progressColor = (lapse >= (maxValue * 0.8))? warningColor : safeColor;
         final ProgressBar pb = holder.binding.progbarServicePeriod;

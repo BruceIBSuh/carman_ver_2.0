@@ -41,7 +41,6 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
     // Objects
     private DialogSettingServiceBinding binding;
     private SharedPreferences mSettings;
-    private FragmentSharedModel fragmentModel;
 
     public SettingSvcItemDlgFragment() {
         // Required empty public constructor
@@ -52,21 +51,12 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
         super.onCreate(savedInstanceState);
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         assert mSettings != null;
-        fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
     }
 
 
-    //@SuppressWarnings("ConstantConditions")
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        //LayoutInflater inflater = requireActivity().getLayoutInflater();
-        //View localView = inflater.inflate(R.layout.dialog_setting_service, null);
-        //View localView = View.inflate(getContext(), R.layout.dialog_setting_service, null);
-        //EditText etItemName = localView.findViewById(R.id.et_item_name);
-        //EditText etMileage = localView.findViewById(R.id.et_mileage);
-        //EditText etMonth = localView.findViewById(R.id.et_month);
-        //LayoutInflater inflater = requireActivity().getLayoutInflater();
         binding = DialogSettingServiceBinding.inflate(requireActivity().getLayoutInflater());
         String avg = mSettings.getString(Constants.AVERAGE, "5000");
 
@@ -75,38 +65,25 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
                 String mileage = binding.etMileage.getText().toString();
                 assert avg != null;
 
-                int average = 5000; // Temp code
+                //int average = 5000; // Temp code
+                String avgMileage = mSettings.getString(Constants.AVERAGE, "5000");
+                assert avgMileage != null;
+                int average = Integer.parseInt(avgMileage);
                 int period = Integer.parseInt(mileage);
                 int month = (period / average) * 12;
                 binding.etMonth.setText(String.valueOf(month))  ;
             }
         });
-        /*
-        binding.etMonth.setOnFocusChangeListener((v, hasFocus) -> {
-            if(!TextUtils.isEmpty(binding.etMileage.getText()) && !hasFocus) {
-                int average = Integer.parseInt(mSettings.getString(Constants.AVERAGE, "5000"));
-                int calcMileage = (Integer.parseInt(binding.etMileage.getText().toString()) / average) * 12;
-                binding.etMonth.setText(String.valueOf(calcMileage));
-            }
-        });
-        */
 
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         String confirm = getString(R.string.dialog_btn_confirm);
         String cancel = getString(R.string.dialog_btn_cancel);
         builder.setView(binding.getRoot()).setPositiveButton(confirm, (dialog, which) -> {
             Bundle result = new Bundle();
-            JSONObject jsonObject = new JSONObject();
-            try {
-                jsonObject.put("name", binding.etItemName.getText().toString());
-                jsonObject.put("mileage", binding.etMileage.getText().toString());
-                jsonObject.put("month", binding.etMonth.getText().toString());
-                String jsonString = jsonObject.toString();
-                result.putString("json", jsonString);
-                getParentFragmentManager().setFragmentResult("item", result);
-                //fragmentModel.getJsonServiceItemObj().setValue(jsonObject);
-
-            } catch(JSONException e) { e.printStackTrace();}
+            result.putString("name", binding.etItemName.getText().toString());
+            result.putInt("mileage", Integer.parseInt(binding.etMileage.getText().toString()));
+            result.putInt("month", Integer.parseInt(binding.etMonth.getText().toString()));
+            getParentFragmentManager().setFragmentResult("item", result);
 
         }).setNegativeButton(cancel, (dialog, which) -> dismiss());
 

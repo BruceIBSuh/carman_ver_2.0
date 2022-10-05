@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.BaseActivity;
+import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.ExpenseSvcItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
@@ -52,8 +53,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-public class ExpenseServiceFragment extends Fragment implements
-        ExpenseSvcItemAdapter.OnParentFragmentListener {
+public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAdapter.OnParentFragmentListener {
 
     // Constants
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseServiceFragment.class);
@@ -93,8 +93,7 @@ public class ExpenseServiceFragment extends Fragment implements
     private String userId;
     private String svcId;
     private String svcName;
-    //private String svcComment;
-    private int svcPeriod;
+    private int option;
     private String geoSvcName;
     //private float svcRating;
     private long geoTime;
@@ -123,7 +122,7 @@ public class ExpenseServiceFragment extends Fragment implements
 
         // Get the service periond unit from SharedPreferences and pass it to the adapter as int type.
         String period = mSettings.getString(Constants.SERVICE_PERIOD, getString(R.string.pref_svc_period_mileage));
-        svcPeriod = (Objects.equals(period, getString(R.string.pref_svc_period_mileage)))? 0 : 1;
+        option = (Objects.equals(period, getString(R.string.pref_svc_period_mileage)))? 0 : 1;
 
         // ViewModels
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -155,7 +154,7 @@ public class ExpenseServiceFragment extends Fragment implements
 
         // Set event listeners.
         binding.btnRegisterService.setOnClickListener(v -> registerFavorite());
-        binding.radioGroup.setOnCheckedChangeListener(this::switchServiceSpanType);
+        binding.radioGroupPeriod.setOnCheckedChangeListener(this::switchServiceSpanType);
         binding.btnSvcFavorite.setOnClickListener(v -> addServiceFavorite());
 
         // Fill in the form automatically with the data transferred from the PendingIntent of Geofence
@@ -172,7 +171,7 @@ public class ExpenseServiceFragment extends Fragment implements
         binding.tvServiceDate.setText(sdf.format(System.currentTimeMillis()));
         // To sync the fragment w/ the viewpager in the top frame. MUST be declared here, not in
         // onViewCreated.
-        fragmentModel.getCurrentFragment().setValue(Constants.SVC);
+        fragmentModel.getCurrentFragment().setValue(ExpenseActivity.Category.GAS.ordinal());
 
     }
 
@@ -188,9 +187,9 @@ public class ExpenseServiceFragment extends Fragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        addViewModelObserver(fragmentModel);
+        setViewModelObserver(fragmentModel);
         // Show the service data and animate the progressbar to indicate when to check an item.
-        try { createServiceProgressBar();}
+        try { setLatestService();}
         catch (JSONException e) { e.printStackTrace(); }
     }
 
@@ -266,7 +265,7 @@ public class ExpenseServiceFragment extends Fragment implements
         binding.btnResetDatetime.setVisibility(View.GONE);
     }
 
-    private void addViewModelObserver(ViewModel model) {
+    private void setViewModelObserver(ViewModel model) {
         if(model instanceof FragmentSharedModel) {
             // To notify ExpensePagerFragment of the current fragment to show its recent expenses
             //fragmentModel.getCurrentFragment().setValue(Constants.SVC);
@@ -323,12 +322,12 @@ public class ExpenseServiceFragment extends Fragment implements
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerServiceItems.addItemDecoration(divider);
-        mAdapter = new ExpenseSvcItemAdapter(jsonServiceArray, svcPeriod, this);
+        mAdapter = new ExpenseSvcItemAdapter(jsonServiceArray, option, this);
         binding.recyclerServiceItems.setAdapter(mAdapter);
     }
 
     // Show the lastest service and and animate the progress bar with it
-    private void createServiceProgressBar() throws JSONException {
+    private void setLatestService() throws JSONException {
         for(int i = 0; i < jsonServiceArray.length(); i++) {
             final int pos = i;
             final String name = jsonServiceArray.optJSONObject(pos).getString("name");
@@ -341,6 +340,7 @@ public class ExpenseServiceFragment extends Fragment implements
             });
         }
     }
+
 
     private void registerFavorite() {
         svcName = binding.etServiceProvider.getText().toString();
@@ -433,8 +433,9 @@ public class ExpenseServiceFragment extends Fragment implements
     }
     // Implement RadioGroup.setOnCheckedChangeListener.
     private void switchServiceSpanType(RadioGroup group, int checkedId) {
-        if(checkedId == R.id.radio1) mAdapter.setServiceOption(0);
-        else if(checkedId == R.id.radio2) mAdapter.setServiceOption(1);
+        log.i("switch radio button: %s", checkedId);
+        if(checkedId == R.id.radio_mileage) mAdapter.setServiceOption(0);
+        else if(checkedId == R.id.radio_month) mAdapter.setServiceOption(1);
     }
 
     public void saveServiceData(String userId) {

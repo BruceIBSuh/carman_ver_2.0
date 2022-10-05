@@ -89,7 +89,6 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
     // Objects
     private FirebaseFirestore firestore;
     private FirebaseStorage storage;
-    private CarmanDatabase mRoom;
     private DocumentReference userRef;
     private SharedPreferences mSettings;
     private Preference namePref;
@@ -142,7 +141,7 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
 
         firestore = FirebaseFirestore.getInstance();
         storage = FirebaseStorage.getInstance();
-        mRoom = CarmanDatabase.getDatabaseInstance(getContext());
+        CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         userRef = firestore.collection("users").document(userId);
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
 

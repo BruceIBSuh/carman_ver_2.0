@@ -3,15 +3,6 @@ package com.silverback.carman.fragments;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
-import androidx.preference.PreferenceManager;
-import androidx.recyclerview.widget.ItemTouchHelper;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -22,6 +13,13 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
 import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.SettingSvcItemAdapter;
@@ -30,8 +28,8 @@ import com.silverback.carman.databinding.SettingFragmentChklstBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
+import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -39,19 +37,11 @@ import org.json.JSONObject;
 
 import java.util.Objects;
 
-/**
- * A simple {@link Fragment} subclass.
- */
 public class SettingSvcItemFragment extends Fragment implements
         SettingSvcItemAdapter.OnServiceItemAdapterCallback {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingSvcItemFragment.class);
-
-    // Constants for the mode param in modifyJSONArray()
-    private static final int MOVEUP = 3;
-    private static final int MOVEDOWN = 4;
-
 
     // Objects
     private SettingFragmentChklstBinding binding;
@@ -61,18 +51,11 @@ public class SettingSvcItemFragment extends Fragment implements
     private SettingSvcItemAdapter mAdapter;
     private SettingSvcItemDlgFragment dlgFragment;
     private JSONArray jsonSvcItemArray;
-    private RecyclerView recyclerView;
-
-    // Fields
-    private boolean bEditMode = false;
-    private int removedPos;
-    private boolean isHistory;
 
     public SettingSvcItemFragment() {
         // Required empty public constructor
     }
 
-    //@SuppressWarnings("ConstantConditions")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -129,39 +112,6 @@ public class SettingSvcItemFragment extends Fragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        /*
-        fragmentModel.getJsonServiceItemObj().observe(requireActivity(), jsonObject -> {
-            // This is kind of an expedient code to invoke getItemCount() in which a new item is added
-            // to ArrayList(svcItemList). A right coding should be notifyItemChanged(position, payloads)
-            // which calls the partial binding to update the dataset but it seems not work here.
-            // It looks like the new item has not been added to the list before notifyItemChanged
-            // is called such that payloads shouldn't be passed.
-            boolean isItemExist = false;
-
-            // Check if a new item is valid by comparing its name w/ existing item names.
-            for(int i = 0; i < jsonSvcItemArray.length(); i++) {
-                // Compare Strings which is required to refactor with RegExp.
-                try {
-                    String itemName = jsonSvcItemArray.optJSONObject(i).getString("name");
-                    isItemExist = itemName.equalsIgnoreCase(jsonObject.getString("name"));
-                    if(isItemExist) break;
-                } catch (JSONException e) {e.printStackTrace();}
-            }
-
-            if(!isItemExist) {
-                jsonSvcItemArray.put(jsonObject);
-                binding.recyclerChklist.scrollToPosition(jsonSvcItemArray.length() - 1);
-                mAdapter.notifyItemChanged(mAdapter.getItemCount());
-
-            } else {
-                Snackbar snackbar = Snackbar.make(recyclerView, R.string.pref_snackbar_msg, Snackbar.LENGTH_SHORT);
-                TextView tvMessage = snackbar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
-                tvMessage.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-                snackbar.show();
-            }
-        });
-
-         */
     }
 
     // Create the Toolbar option menu when the fragment is instantiated.
@@ -181,11 +131,7 @@ public class SettingSvcItemFragment extends Fragment implements
             dlgFragment.show(getChildFragmentManager(), null);
             // FragmentResult API to communicate b/w fragment and child fragment.
             getChildFragmentManager().setFragmentResultListener("item", this, (requestKey, result) -> {
-                if(requestKey.matches("item")) {
-                    log.i("FragmentResult API: %s", result.getString("json"));
-                    //addServiceItem(result);
-                    //recyclerView.scrollToPosition(jsonSvcItemArray.length() -1);
-                }
+                if(requestKey.matches("item")) addNewItem(result);
             });
             return true;
         }
@@ -246,15 +192,14 @@ public class SettingSvcItemFragment extends Fragment implements
     public void changeServicePeriod(int position, SparseArray<String> sparseArray) {
         String mileage = sparseArray.valueAt(0);
         String month = sparseArray.valueAt(1);
-        log.i("callback values: %s, %s", mileage, month);
         try {
-            jsonSvcItemArray.optJSONObject(position).put("mileage", mileage);
-            jsonSvcItemArray.optJSONObject(position).put("month", month);
+            jsonSvcItemArray.getJSONObject(position).put("mileage", mileage);
+            jsonSvcItemArray.getJSONObject(position).put("month", month);
 
         } catch(JSONException e) {e.printStackTrace();}
     }
 
-    private void addServiceItem(Bundle result) {
+    private void addNewItem(Bundle result) {
         String itemName = result.getString("name");
         int mileage = result.getInt("mileage");
         int month = result.getInt("month");
@@ -288,53 +233,5 @@ public class SettingSvcItemFragment extends Fragment implements
             }
 
         } catch (JSONException | NullPointerException e) { e.printStackTrace(); }
-
-
-
     }
-
-    /*
-    // The following 2 callback methods are invoked by SettingSvcItemAdapter.OnAdapterListener
-    // to notify dragging or removing an item of RecyclerView.
-    @Override
-    public void dragItem(int from, int to) {
-
-    }
-
-    @Override
-    public void removeItem(int position) {
-        String title = "ALERT";
-        String msg = "Remove the Service Item";
-        removedPos = position;
-        CustomDialogFragment alert = CustomDialogFragment.newInstance(title, msg, 3);
-        if(getFragmentManager() != null) alert.show(getFragmentManager(), null);
-    }
-    */
-
-
-    // Method for switching the location of an service item using Up and Down button
-    /*
-    private void swapJSONObject(int index, int mode) {
-        JSONObject obj = jsonSvcItemArray.optJSONObject(index);
-        try {
-            switch(mode) {
-                case MOVEUP:
-                    JSONObject tempUp = jsonSvcItemArray.optJSONObject(index - 1);
-                    jsonSvcItemArray.put(index - 1, obj);
-                    jsonSvcItemArray.put(index, tempUp);
-                    break;
-
-                case MOVEDOWN:
-                    JSONObject tempDown = jsonSvcItemArray.optJSONObject(index + 1);
-                    jsonSvcItemArray.put(index + 1, obj);
-                    jsonSvcItemArray.put(index, tempDown);
-                    break;
-            }
-
-        } catch(JSONException e) {
-            log.e("JSONException: %s", e.getMessage());
-        }
-    }
-
-     */
 }

@@ -206,11 +206,11 @@ public class IntroActivity extends BaseActivity  {
         return jsonArray;
     }
 
-    public static JSONObject createJsonSvcItemObject(String name, int mileage, int period) throws JSONException {
+    public static JSONObject createJsonSvcItemObject(String name, int mileage, int month) throws JSONException {
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("name", name);
         jsonObject.put("mileage", mileage);
-        jsonObject.put("month", period);
+        jsonObject.put("month", month);
 
         return jsonObject;
     }
