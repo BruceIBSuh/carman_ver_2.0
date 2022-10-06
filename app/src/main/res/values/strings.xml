@@ -395,7 +395,7 @@
 
     <!--Time Formatter-->
     <string name="date_format_1">yyyy년 MM월dd일(E) HH시 mm분</string>
-    <string name="date_format_2">yyyy/MM/dd(E)HH:mm</string>
+    <string name="date_format_2">yy/MM/dd(E)HH:mm</string>
     <!--<string name="date_format_3">%d년%d월%d일(%s)</string>-->
     <string name="date_format_4">yy년MM월dd일</string>
     <string name="date_format_5">MM월dd일</string>

@@ -159,10 +159,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerServiceItems.addItemDecoration(divider);
-        mAdapter = new ExpenseSvcItemAdapter(jsonServiceArray, option, this);
+        mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
         binding.recyclerServiceItems.setAdapter(mAdapter);
 
-        //createRecyclerServiceItemView();
 
         // Set event listeners.
         binding.btnRegisterService.setOnClickListener(v -> registerFavorite());
@@ -336,6 +335,13 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         }
     }
 
+    // Implement RadioGroup.setOnCheckedChangeListener.
+    private void switchServiceSpanType(RadioGroup group, int checkedId) {
+        log.i("switch radio button: %s", checkedId);
+        if(checkedId == R.id.radio_mileage) mAdapter.setServiceOption(0);
+        else if(checkedId == R.id.radio_month) mAdapter.setServiceOption(1);
+    }
+
     private void registerFavorite() {
         svcName = binding.etServiceProvider.getText().toString();
         if(svcName.isEmpty()) {
@@ -425,12 +431,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         }
 
     }
-    // Implement RadioGroup.setOnCheckedChangeListener.
-    private void switchServiceSpanType(RadioGroup group, int checkedId) {
-        log.i("switch radio button: %s", checkedId);
-        if(checkedId == R.id.radio_mileage) mAdapter.setServiceOption(0);
-        else if(checkedId == R.id.radio_month) mAdapter.setServiceOption(1);
-    }
+
 
     public void saveServiceData(String userId) {
         if(!doEmptyCheck()) return;
