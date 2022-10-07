@@ -84,6 +84,9 @@ public abstract class ServiceManagerDao {
     }
 
     public static class LatestServiceData {
+        @ColumnInfo(name = "item_name")
+        public String jsonItemName;
+
         @ColumnInfo(name = "date_time")
         public long dateTime;
 
@@ -93,8 +96,6 @@ public abstract class ServiceManagerDao {
         @ColumnInfo(name = "service_center")
         public String serviceCenter;
 
-        @ColumnInfo(name = "item_name")
-        public String jsonItemName;
 
         /*
         @ColumnInfo(name = "item_price")

@@ -104,7 +104,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // Required empty public constructor
     }
 
-    //@SuppressWarnings("ConstantConditions")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -126,10 +125,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         // ViewModels
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
-        //svcCenterModel = new ViewModelProvider(this).get(ServiceCenterViewModel.class);
-        //pagerAdapterModel = new ViewModelProvider(requireActivity()).get(PagerAdapterViewModel.class);
-        //locationModel = new ViewModelProvider(requireActivity()).get(LocationViewModel.class);
-        //stationModel = new ViewModelProvider(requireActivity()).get(StationViewModel.class);
 
         // Attach the listener which implements the following callback methods when a location is added
         // to or removed from the favorite provider as well as geofence list.
@@ -199,9 +194,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         setViewModelObserver(fragmentModel);
-        // Show the service data and animate the progressbar to indicate when to check an item.
-        try { setLatestService();}
-        catch (JSONException e) { e.printStackTrace(); }
+        setLatestService();
     }
 
 
@@ -324,14 +317,19 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     }
 
     // Show the lastest service and and animate the progress bar with it
-    private void setLatestService() throws JSONException {
+    private void setLatestService()  {
         for(int i = 0; i < jsonServiceArray.length(); i++) {
-            final int pos = i;
-            final String name = jsonServiceArray.optJSONObject(pos).getString("name");
-            // Sync issue!!!!
-            mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
-                if (data != null) mAdapter.setServiceData(pos, data);
-            });
+            try {
+                final int pos = i;
+                final String name = jsonServiceArray.optJSONObject(pos).getString("name");
+                mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
+                    if (data != null) {
+                        String itemName = data.jsonItemName;
+                        mAdapter.setServiceData(pos, data);
+                        log.i("load service data: %s, %s, %s, %s", pos, itemName, data.mileage, data.dateTime);
+                    }
+                });
+            } catch(JSONException e) { e. printStackTrace(); }
         }
     }
 

@@ -55,6 +55,7 @@
         <entry key="app/src/main/res/layout/dialog_setting_name.xml" value="0.25" />
         <entry key="app/src/main/res/layout/dialog_setting_service.xml" value="0.5" />
         <entry key="app/src/main/res/layout/dialog_setting_spinner.xml" value="0.25" />
+        <entry key="app/src/main/res/layout/expense_service_item.xml" value="0.2677083333333333" />
         <entry key="app/src/main/res/layout/fragment_board_edit.xml" value="0.33" />
         <entry key="app/src/main/res/layout/fragment_board_pager.xml" value="0.24635416666666668" />
         <entry key="app/src/main/res/layout/fragment_board_read.xml" value="0.25" />
