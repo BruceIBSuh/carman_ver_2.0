@@ -244,9 +244,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     public int getItemCount() {
         return jsonArray.length();
     }
-
-
-
+    
     private void calcLayoutMargin(ViewHolder holder) {
         int height = holder.binding.layoutShowData.getMeasuredHeight();
         ViewGroup.MarginLayoutParams params =
