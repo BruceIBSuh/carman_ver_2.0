@@ -116,7 +116,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             int convStartValue = (int)TypedValue.applyDimension(
                     TypedValue.COMPLEX_UNIT_DIP, startValue, target.getResources().getDisplayMetrics());
 
-
             ViewGroup.LayoutParams params = binding.layoutInputData.getLayoutParams();
             ValueAnimator animSlide = ValueAnimator.ofInt(convStartValue, convEndValue);
             animSlide.addUpdateListener(valueAnimator -> {
@@ -281,11 +280,13 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             ssb.setSpan(new ForegroundColorSpan(color),/*new StyleSpan(Typeface.BOLD),*/ 0, mileageUnit.length(), flag);
             lapse = Math.min(curMileage - lastMileage, defaultMileage);
             maxValue = defaultMileage;
+            log.i("mileage lapse: %s, %s", position, lapse);
 
         } else if (option == 1) { // Month
             ssb.setSpan(new ForegroundColorSpan(color),/*new StyleSpan(Typeface.BOLD),*/ mileageUnit.length() + 3, ssb.length(), flag);
             maxValue = defaultMonth * 30;// * 24 * 60;
             lapse = (int)Math.min(((System.currentTimeMillis() - lastTime) / (1000 * 60 * 60 * 24)), maxValue);
+            log.i("month lapse: %s, %s, %s", position, sdf.format(lastTime), lapse);
         }
 
         holder.binding.tvDefaultPeriod.setText(ssb);
