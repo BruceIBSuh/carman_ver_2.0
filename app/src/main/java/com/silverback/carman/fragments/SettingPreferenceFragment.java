@@ -139,9 +139,9 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
         catch(JSONException e) {e.printStackTrace();}
         userId = requireArguments().getString("userId");
 
+        CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         firestore = FirebaseFirestore.getInstance();
         storage = FirebaseStorage.getInstance();
-        CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         userRef = firestore.collection("users").document(userId);
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
 

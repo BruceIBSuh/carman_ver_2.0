@@ -97,6 +97,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private String geoSvcName;
     //private float svcRating;
     private long geoTime;
+    private long installTime;
     private int category;
     //private Location mPrevLocation;
 
@@ -122,6 +123,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // Get the service periond unit from SharedPreferences and pass it to the adapter as int type.
         String period = mSettings.getString(Constants.SERVICE_PERIOD, getString(R.string.pref_svc_period_mileage));
         option = (Objects.equals(period, getString(R.string.pref_svc_period_mileage)))? 0 : 1;
+        installTime = mSettings.getLong("install_time", System.currentTimeMillis());
+        log.i("install time: %s", installTime);
 
         // ViewModels
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -156,7 +159,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.recyclerServiceItems.addItemDecoration(divider);
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
         binding.recyclerServiceItems.setAdapter(mAdapter);
-
 
         // Set event listeners.
         binding.btnRegisterService.setOnClickListener(v -> registerFavorite());
@@ -207,6 +209,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     public void setItemPosition(int position) {
         itemPos = position;
     }
+
     @Override
     public int getCurrentMileage() {
         try {
@@ -216,6 +219,12 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         return 0;
     }
+
+    @Override
+    public long getInitTime() {
+        return mSettings.getLong("install_time", System.currentTimeMillis());
+    }
+
     @Override
     public void subtractCost(int value) {
         serviceTotal -= value;
@@ -324,8 +333,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 final String name = jsonServiceArray.optJSONObject(pos).getString("name");
                 mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
                     if (data != null) {
-                        String itemName = data.jsonItemName;
-                        mAdapter.setServiceData(pos, data);
+                        String itemName = data.itemName;
+                        //mAdapter.setServiceData(pos, data);
+                        mAdapter.notifyItemChanged(pos, data);
                         log.i("load service data: %s, %s, %s, %s", pos, itemName, data.mileage, data.dateTime);
                     }
                 });

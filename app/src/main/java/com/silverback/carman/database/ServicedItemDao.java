@@ -1,6 +1,7 @@
 package com.silverback.carman.database;
 
 import androidx.lifecycle.LiveData;
+import androidx.room.ColumnInfo;
 import androidx.room.Dao;
 import androidx.room.Query;
 

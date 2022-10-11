@@ -97,15 +97,17 @@ public class IntroActivity extends BaseActivity  {
                 final String userId = mAuth.getUid();
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());
+                /*
                 try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
                     fos.write(userId.getBytes());
                 } catch (IOException | SecurityException e) { e.printStackTrace();}
-
+                */
                 firestore.collection("users").document(userId).set(userData).addOnSuccessListener(aVoid -> {
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
                     // Context.MODE_PRIVATE into openFileOutput(), a SecurityException occurs.
                     try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
                         fos.write(userId.getBytes());
+
                     } catch (IOException | SecurityException e) { e.printStackTrace();}
                 });
 
@@ -129,11 +131,7 @@ public class IntroActivity extends BaseActivity  {
                 // them in SharedPreferences. It may be also replaced by downloading from the server
                 JSONArray jsonServiceItemArray = setDefaultServiceItems();
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
-
-                // Save the default service items in the local db.
-                CarmanDatabase room = CarmanDatabase.getDatabaseInstance(this);
-
-
+                mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
 
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
                 // them in the internal storage. It may be replaced by downloading it from the server

@@ -2,6 +2,7 @@ package com.silverback.carman.adapters;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
@@ -22,6 +23,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.ServiceManagerDao;
@@ -36,6 +38,7 @@ import org.json.JSONObject;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
@@ -70,17 +73,17 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         void setItemPosition(int position);
         void subtractCost(int value);
         int getCurrentMileage();
+        long getInitTime();
     }
 
     // Constructor
-    public ExpenseSvcItemAdapter(Context context, JSONArray jsonArray, int option,
-                                 OnParentFragmentListener callback)
+    public ExpenseSvcItemAdapter(Context context, JSONArray json, int opt, OnParentFragmentListener callback)
     {
         super();
         this.context = context;
         this.callback = callback;
-        this.jsonArray = jsonArray;
-        this.option = option;
+        this.jsonArray = json;
+        this.option = opt;
 
         // Fields
         String dateFormat = context.getResources().getString(R.string.date_format_2);
@@ -89,6 +92,14 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         safeColor = ContextCompat.getColor(context, R.color.pbSafe);
         warningColor = ContextCompat.getColor(context, R.color.pbWarning);
         curMileage = callback.getCurrentMileage();
+
+        lastMileage = 0;
+
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.MONTH,  -6);
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        lastTime = cal.getTimeInMillis();
+
 
         sdf = new SimpleDateFormat(dateFormat, Locale.KOREAN);
         df = BaseActivity.getDecimalFormatInstance();
@@ -107,7 +118,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             this.binding = binding;
 
         }
-
 
         void animSlideUpAndDown(View target, int startValue, int endValue) {
             // Convert dp to int
@@ -179,15 +189,20 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         // setServiceData() defined below. It is because the data from the db are not guaranteed
         // in order by the loop index.
         if(sparseArray.get(position) != null) {
+            log.i("position: %s", position);
             lastMileage = sparseArray.get(position).mileage;
             lastTime = sparseArray.get(position).dateTime;
             setServiceHistory(holder, lastTime, lastMileage);
-        } else {
-            try {lastMileage = Integer.parseInt(jsonArray.optJSONObject(position).getString("mileage"));}
-            catch(JSONException e) { e.printStackTrace(); }
-            lastTime = 0;
-            //holder.binding.tvLastService.setText("");
+        } else holder.binding.tvLastService.setText("");
+        /*
+        else {
+            try {
+                lastMileage = Integer.parseInt(jsonArray.optJSONObject(position).getString("mileage"));
+                holder.binding.tvLastService.setText("");
+            } catch (JSONException e) { e.printStackTrace();}
         }
+
+         */
 
         // Set the default values of mileage and month and animate the progressbar based on it.
         setPeriodByOption(holder, position, lastMileage, lastTime);
@@ -222,9 +237,8 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
                 // Latest servce mileage and month
                 } else if(payload instanceof ServiceManagerDao.LatestServiceData) {
-                    log.i("partial binding for period and progressbar");
-                    // Big Bugs due to async issue.
                     ServiceManagerDao.LatestServiceData data = (ServiceManagerDao.LatestServiceData)payload;
+                    sparseArray.put(position, data);
                     setServiceHistory(holder, data.dateTime, data.mileage);
                     setPeriodByOption(holder, position, data.mileage, data.dateTime);
                 }
@@ -244,15 +258,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         ViewGroup.MarginLayoutParams params =
                 (ViewGroup.MarginLayoutParams)holder.binding.layoutInputData.getLayoutParams();
         params.topMargin = height;
-    }
-
-
-
-    // Partial binding for the latest service history.
-    public void setServiceData(int position, ServiceManagerDao.LatestServiceData data) {
-        log.i("latest service history: %s", position);
-        sparseArray.put(position, data);
-        notifyItemChanged(position, data);
     }
 
     public void setServiceOption(int option) {
@@ -280,7 +285,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             ssb.setSpan(new ForegroundColorSpan(color),/*new StyleSpan(Typeface.BOLD),*/ 0, mileageUnit.length(), flag);
             lapse = Math.min(curMileage - lastMileage, defaultMileage);
             maxValue = defaultMileage;
-            log.i("mileage lapse: %s, %s", position, lapse);
+            log.i("mileage lapse: %s, %s, %s", position, lastMileage, lapse);
 
         } else if (option == 1) { // Month
             ssb.setSpan(new ForegroundColorSpan(color),/*new StyleSpan(Typeface.BOLD),*/ mileageUnit.length() + 3, ssb.length(), flag);
@@ -324,7 +329,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
 
     // ProgressBar Animation class referenced from StackOverflow
-    static class ProgressBarAnimation extends Animation {
+    private static class ProgressBarAnimation extends Animation {
         private final ProgressBar progressBar;
         private final float from;
         private final float to;
@@ -345,4 +350,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         }
 
     }
+
+
 }
