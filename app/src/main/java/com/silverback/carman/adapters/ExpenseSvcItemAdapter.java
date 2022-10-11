@@ -41,6 +41,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAdapter.ViewHolder> {
 
@@ -77,7 +78,8 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     }
 
     // Constructor
-    public ExpenseSvcItemAdapter(Context context, JSONArray json, int opt, OnParentFragmentListener callback)
+    public ExpenseSvcItemAdapter(Context context, JSONArray json, int opt,
+                                 OnParentFragmentListener callback)
     {
         super();
         this.context = context;
@@ -86,22 +88,22 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         this.option = opt;
 
         // Fields
-        String dateFormat = context.getResources().getString(R.string.date_format_2);
         unit = context.getResources().getString(R.string.unit_km);
         month = context.getResources().getString(R.string.unit_month);
         safeColor = ContextCompat.getColor(context, R.color.pbSafe);
         warningColor = ContextCompat.getColor(context, R.color.pbWarning);
         curMileage = callback.getCurrentMileage();
-
+        /*
         lastMileage = 0;
 
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.MONTH,  -6);
         cal.set(Calendar.DAY_OF_MONTH, 1);
         lastTime = cal.getTimeInMillis();
+        log.i("init and current time: %s, %s", lastTime, System.currentTimeMillis());
+        */
 
-
-        sdf = new SimpleDateFormat(dateFormat, Locale.KOREAN);
+        sdf = new SimpleDateFormat(context.getResources().getString(R.string.date_format_2), Locale.KOREAN);
         df = BaseActivity.getDecimalFormatInstance();
 
         arrCheckedState = new boolean[jsonArray.length()];
@@ -157,14 +159,11 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        //JSONObject jsonObject = jsonArray.optJSONObject(position);
-        //final int defaultMileage = jsonObject.optInt("mileage");
-        //final int defaultMonth = jsonObject.optInt("month");
-        //log.i("default month: %s", defaultMonth);
         holder.binding.tvItemName.setText(jsonArray.optJSONObject(position).optString("name"));
         holder.binding.chkbox.setChecked(arrCheckedState[position]);
         holder.binding.chkbox.setOnCheckedChangeListener((buttion, isChecked) -> {
             final int pos = holder.getBindingAdapterPosition();
+            log.i("Binding position: %s, %s", position, pos);
             arrCheckedState[pos] = isChecked;
             if(isChecked) {
                 callback.setItemPosition(pos);
@@ -189,11 +188,18 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         // setServiceData() defined below. It is because the data from the db are not guaranteed
         // in order by the loop index.
         if(sparseArray.get(position) != null) {
-            log.i("position: %s", position);
             lastMileage = sparseArray.get(position).mileage;
             lastTime = sparseArray.get(position).dateTime;
             setServiceHistory(holder, lastTime, lastMileage);
-        } else holder.binding.tvLastService.setText("");
+        } else {
+            log.i("item: %s", jsonArray.optJSONObject(position).optString("name"));
+            holder.binding.tvLastService.setText("");
+            lastMileage = 0;
+            Calendar cal = Calendar.getInstance();
+            cal.set(Calendar.MONTH,  -6);
+            cal.set(Calendar.DAY_OF_MONTH, 1);
+            lastTime = cal.getTimeInMillis();
+        }
         /*
         else {
             try {
@@ -237,6 +243,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
                 // Latest servce mileage and month
                 } else if(payload instanceof ServiceManagerDao.LatestServiceData) {
+                    log.i("LatestVerviceData:");
                     ServiceManagerDao.LatestServiceData data = (ServiceManagerDao.LatestServiceData)payload;
                     sparseArray.put(position, data);
                     setServiceHistory(holder, data.dateTime, data.mileage);
@@ -267,7 +274,21 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         notifyItemRangeChanged(0, jsonArray.length());
     }
 
-    private void setPeriodByOption(ViewHolder holder, int position, int lastMileage, long lastTime) {
+    private void setServiceHistory(ViewHolder holder, long dateTime, int miles) {
+        String date = sdf.format(dateTime);
+        String mileage = df.format(miles);
+        SpannableStringBuilder ssb = new SpannableStringBuilder();
+        ssb.append(date).append(" ").append(mileage).append("km");
+        int color = ContextCompat.getColor(context, android.R.color.holo_orange_dark);
+
+        int flag = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE;
+        if(option == 0) ssb.setSpan(new ForegroundColorSpan(color), date.length(), ssb.length(), flag);
+        else if(option == 1) ssb.setSpan(new ForegroundColorSpan(color), 0, date.length(), flag);
+
+        holder.binding.tvLastService.setText(ssb);
+    }
+
+    private void setPeriodByOption(ViewHolder holder, final int position, int lastMileage, long lastTime) {
         JSONObject jsonObject = jsonArray.optJSONObject(position);
         final int defaultMileage = jsonObject.optInt("mileage");
         final int defaultMonth = jsonObject.optInt("month");
@@ -280,37 +301,29 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         String monthUnit = jsonObject.optInt("month") + month;
         ssb.append(mileageUnit).append(" / ").append(monthUnit);
         int color = ContextCompat.getColor(context, android.R.color.holo_orange_dark);
+
         // Service option label and the inital values should differ according to the service option.
         if (option == 0) { // Mileage
-            ssb.setSpan(new ForegroundColorSpan(color),/*new StyleSpan(Typeface.BOLD),*/ 0, mileageUnit.length(), flag);
+            ssb.setSpan(new ForegroundColorSpan(color), 0, mileageUnit.length(), flag);
             lapse = Math.min(curMileage - lastMileage, defaultMileage);
             maxValue = defaultMileage;
             log.i("mileage lapse: %s, %s, %s", position, lastMileage, lapse);
 
         } else if (option == 1) { // Month
-            ssb.setSpan(new ForegroundColorSpan(color),/*new StyleSpan(Typeface.BOLD),*/ mileageUnit.length() + 3, ssb.length(), flag);
+            ssb.setSpan(new ForegroundColorSpan(color), mileageUnit.length() + 3, ssb.length(), flag);
             maxValue = defaultMonth * 30;// * 24 * 60;
-            lapse = (int)Math.min(((System.currentTimeMillis() - lastTime) / (1000 * 60 * 60 * 24)), maxValue);
-            log.i("month lapse: %s, %s, %s", position, sdf.format(lastTime), lapse);
+            long days = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - lastTime);
+            //lapse = (int)Math.min(((System.currentTimeMillis() - lastTime) / (1000 * 60 * 60 * 24)), maxValue);
+            lapse = (int)Math.min(days, maxValue);
+            log.i("lapse time: %s, %s", lapse, maxValue);
+
         }
 
         holder.binding.tvDefaultPeriod.setText(ssb);
         setServiceProgressBar(holder, lapse, maxValue);
     }
 
-    private void setServiceHistory(ViewHolder holder, long dateTime, int miles) {
-        String date = sdf.format(dateTime);
-        String mileage = df.format(miles);
-        SpannableStringBuilder ssb = new SpannableStringBuilder();
-        ssb.append(date).append(" ").append(mileage).append("km");
-        int color = ContextCompat.getColor(context, android.R.color.holo_orange_dark);
 
-        int flag = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE;
-        if(option == 0) ssb.setSpan(new ForegroundColorSpan(color),/*new StyleSpan(Typeface.BOLD),*/ date.length(), ssb.length(), flag);
-        else if(option == 1) ssb.setSpan(new ForegroundColorSpan(color), /*new StyleSpan(Typeface.BOLD),*/ 0, date.length(), flag);
-
-        holder.binding.tvLastService.setText(ssb);
-    }
 
     private synchronized void setServiceProgressBar(ViewHolder holder, int lapse, int maxValue) {
         int progressColor = (lapse >= (maxValue * 0.8))? warningColor : safeColor;
