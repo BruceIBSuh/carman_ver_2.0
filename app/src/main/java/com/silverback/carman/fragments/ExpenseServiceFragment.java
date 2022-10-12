@@ -31,6 +31,7 @@ import com.silverback.carman.R;
 import com.silverback.carman.adapters.ExpenseSvcItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
+import com.silverback.carman.database.ServiceManagerDao;
 import com.silverback.carman.database.ServiceManagerEntity;
 import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.FragmentServiceManagerBinding;
@@ -49,8 +50,10 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAdapter.OnParentFragmentListener {
@@ -157,6 +160,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerServiceItems.addItemDecoration(divider);
+
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
         binding.recyclerServiceItems.setAdapter(mAdapter);
 
@@ -334,13 +338,16 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
                     if (data != null) {
                         String itemName = data.itemName;
-                        //mAdapter.setServiceData(pos, data);
-                        mAdapter.notifyItemChanged(pos, data);
                         log.i("load service data: %s, %s, %s, %s", pos, itemName, data.mileage, data.dateTime);
+                        mAdapter.setLatestService(pos, data);
+                        //mAdapter.notifyItemChanged(pos, data);
+
                     }
                 });
             } catch(JSONException e) { e. printStackTrace(); }
         }
+
+        //mAdapter.notifyItemRangeChanged(0, jsonServiceArray.length());
     }
 
     // Implement RadioGroup.setOnCheckedChangeListener.
