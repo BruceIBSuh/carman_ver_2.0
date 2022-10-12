@@ -514,6 +514,7 @@ public class MainActivity extends BaseActivity implements
                 infoBoard = 0;
 
                 binding.recyclerStations.setAdapter(gasListAdapter);
+
             } else {
                 binding.viewFlipper.setDisplayedChild(2);
                 SpannableString spannableMsg = getNoStationMessage();
