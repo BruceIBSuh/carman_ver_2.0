@@ -11,6 +11,7 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.RadioGroup;
 import android.widget.Toast;
@@ -50,10 +51,8 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 
 public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAdapter.OnParentFragmentListener {
@@ -126,8 +125,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // Get the service periond unit from SharedPreferences and pass it to the adapter as int type.
         String period = mSettings.getString(Constants.SERVICE_PERIOD, getString(R.string.pref_svc_period_mileage));
         option = (Objects.equals(period, getString(R.string.pref_svc_period_mileage)))? 0 : 1;
-        installTime = mSettings.getLong("install_time", System.currentTimeMillis());
-        log.i("install time: %s", installTime);
+        installTime = mSettings.getLong("install_time", 0);
+
 
         // ViewModels
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -152,9 +151,11 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
 
         // Set the service item recyclerview
+
         String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
         try {jsonServiceArray = new JSONArray(jsonServiceItems);}
         catch (JSONException e) { e.printStackTrace();}
+
         binding.recyclerServiceItems.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.recyclerServiceItems.setHasFixedSize(true);
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_EXPENSE, 0,
@@ -162,6 +163,13 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.recyclerServiceItems.addItemDecoration(divider);
 
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
+        int initMileage = Integer.parseInt(getString(R.string.default_mileage));
+        long installTime = mSettings.getLong("install_time", 0);
+
+        log.i("initial value: %s, %s", installTime, initMileage);
+
+        mAdapter.setInitValues(initMileage, installTime);
+        setLatestServiceData();
         binding.recyclerServiceItems.setAdapter(mAdapter);
 
         // Set event listeners.
@@ -200,7 +208,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         setViewModelObserver(fragmentModel);
-        setLatestService();
+        //setLatestServiceData();
     }
 
 
@@ -259,6 +267,26 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
      */
 
+    // Show the lastest service and and animate the progress bar with it
+    private void setLatestServiceData()  {
+        for(int i = 0; i < jsonServiceArray.length(); i++) {
+            try {
+                int pos = i;
+                String name = jsonServiceArray.optJSONObject(pos).getString("name");
+                mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
+                    if (data != null) {
+                        log.i("query the service history:%s, %s", pos, name);
+                        mAdapter.setLatestService(pos, data);
+                        //mAdapter.notifyItemChanged(pos, data);
+                    }
+                });
+            } catch(JSONException e) { e. printStackTrace(); }
+        }
+
+
+    }
+
+
 
     // Check if the parent activity gets started by the geofence intent and get extras.
     private void getGeofenceIntent(){
@@ -272,6 +300,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             //}
         }
     }
+
+
 
     private void setGeofenceIntent() {
         binding.etServiceProvider.setText(geoSvcName);
@@ -329,30 +359,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         }
     }
 
-    // Show the lastest service and and animate the progress bar with it
-    private void setLatestService()  {
-        for(int i = 0; i < jsonServiceArray.length(); i++) {
-            try {
-                final int pos = i;
-                final String name = jsonServiceArray.optJSONObject(pos).getString("name");
-                mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
-                    if (data != null) {
-                        String itemName = data.itemName;
-                        log.i("load service data: %s, %s, %s, %s", pos, itemName, data.mileage, data.dateTime);
-                        mAdapter.setLatestService(pos, data);
-                        //mAdapter.notifyItemChanged(pos, data);
-
-                    }
-                });
-            } catch(JSONException e) { e. printStackTrace(); }
-        }
-
-        //mAdapter.notifyItemRangeChanged(0, jsonServiceArray.length());
-    }
 
     // Implement RadioGroup.setOnCheckedChangeListener.
     private void switchServiceSpanType(RadioGroup group, int checkedId) {
-        log.i("switch radio button: %s", checkedId);
         if(checkedId == R.id.radio_mileage) mAdapter.setServiceOption(0);
         else if(checkedId == R.id.radio_month) mAdapter.setServiceOption(1);
     }

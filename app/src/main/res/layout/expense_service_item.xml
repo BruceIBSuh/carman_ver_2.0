@@ -68,7 +68,7 @@
 
         <ProgressBar
             style="?android:attr/progressBarStyleHorizontal"
-            android:id="@+id/progbar_service_period"
+            android:id="@+id/progbar"
             android:layout_width="0dp"
             android:layout_height="3dp"
             android:layout_marginStart="15dp"

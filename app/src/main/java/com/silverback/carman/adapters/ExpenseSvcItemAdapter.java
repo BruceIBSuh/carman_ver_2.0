@@ -34,6 +34,8 @@ import com.silverback.carman.database.ServiceManagerDao;
 import com.silverback.carman.databinding.ExpenseServiceItemBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.threads.ServiceProgressTask;
+import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
 
 import org.json.JSONArray;
@@ -59,6 +61,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private final SimpleDateFormat sdf;
 
     private final SparseArray<ServiceManagerDao.LatestServiceData> sparseArray;
+    private ServiceProgressTask svcProgressTask;
     public boolean[] arrCheckedState;
     public int[] arrItemCost;
     public String[] arrItemMemo;
@@ -97,12 +100,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         warningColor = ContextCompat.getColor(context, R.color.pbWarning);
         curMileage = callback.getCurrentMileage();
 
-        lastMileage = 1000;
-        Calendar cal = Calendar.getInstance();
-        cal.set(Calendar.MONTH,  -6);
-        cal.set(Calendar.DAY_OF_MONTH, 1);
-        lastTime = cal.getTimeInMillis();
-
         sdf = new SimpleDateFormat(context.getResources().getString(R.string.date_format_2), Locale.KOREAN);
         df = BaseActivity.getDecimalFormatInstance();
 
@@ -113,12 +110,16 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     }
 
-    protected static class ViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder {
         ExpenseServiceItemBinding binding;
         ViewHolder(ExpenseServiceItemBinding binding){
             super(binding.getRoot());
             this.binding = binding;
 
+        }
+
+        public ProgressBar getProgBar() {
+            return binding.progbar;
         }
 
         void animSlideUpAndDown(View target, int startValue, int endValue) {
@@ -163,7 +164,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         holder.binding.chkbox.setChecked(arrCheckedState[position]);
         holder.binding.chkbox.setOnCheckedChangeListener((buttion, isChecked) -> {
             final int pos = holder.getBindingAdapterPosition();
-            log.i("Binding position: %s, %s", position, pos);
             arrCheckedState[pos] = isChecked;
             if(isChecked) {
                 callback.setItemPosition(pos);
@@ -187,19 +187,17 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         // SparseArray should be used to sync the adapter w/ the db, the data of which are set by
         // setServiceData() defined below. It is because the data from the db are not guaranteed
         // in order by the loop index.
-        if(sparseArray.get(position) != null) {
+        if(sparseArray.indexOfKey(position) >= 0) {
+            log.i("full binding: %s, %s", position, jsonArray.optJSONObject(position).optString("name"));
             lastMileage = sparseArray.get(position).mileage;
             lastTime = sparseArray.get(position).dateTime;
             setServiceHistory(holder, lastTime, lastMileage);
+            //setPeriodByOption(holder, lastMileage, lastTime);
 
-        } else {
-            log.i("item: %s, %s", position, jsonArray.optJSONObject(position).optString("name"));
-            holder.binding.tvLastService.setText("");
-            //setPeriodByOption(holder, position, lastMileage, lastTime);
-        }
-
+        } else holder.binding.tvLastService.setText("");
 
         setPeriodByOption(holder, lastMileage, lastTime);
+
     }
 
     /*
@@ -218,23 +216,19 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             for(Object payload: payloads) {
                 // Service cost holder.binding.layoutInputData.setVisibility(View.GONE);
                 if(payload instanceof SparseIntArray) {
-                    log.i("SparseIntArray");
                     SparseIntArray data = (SparseIntArray)payload;
                     holder.binding.tvItemCost.setText(df.format(data.valueAt(0)));
                     arrItemCost[position] = data.valueAt(0);
                 // Service memo
                 } else if(payload instanceof SparseArray<?>) {
-                    log.i("SparseArray<?>");
                     SparseArray<?> data = (SparseArray<?>)payload;
                     holder.binding.tvItemMemo.setText(data.valueAt(0).toString());
                     arrItemMemo[position] = data.valueAt(0).toString();
 
                 // Latest servce mileage and month
                 } else if(payload instanceof ServiceManagerDao.LatestServiceData) {
+                    log.i("partial binding: %s", position);
                     ServiceManagerDao.LatestServiceData data = (ServiceManagerDao.LatestServiceData)payload;
-                    //sparseArray.put(position, data);
-                    log.i("bind sparsearray: %s, %s, %s", data.itemName, data.dateTime, data.mileage);
-                    sparseArray.put(position, data);
                     lastMileage = data.mileage;
                     lastTime = data.dateTime;
                     setServiceHistory(holder, lastTime, lastMileage);
@@ -258,15 +252,21 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         params.topMargin = height;
     }
 
+    public void setInitValues(int initMileage, long installTime) {
+        this.lastMileage = initMileage;
+        this.lastTime = installTime;
+    }
+
     public void setServiceOption(int option) {
+        log.i("sparsearray: %s", sparseArray.size());
         this.option = option;
         notifyItemRangeChanged(0, jsonArray.length());
     }
 
     public void setLatestService(int position, ServiceManagerDao.LatestServiceData data) {
-        log.i("latest service to sparearray: %s, %s", position, data.itemName);
+        log.i("latest service to sparearray: %s, %s, %s", sparseArray.size(), position, data.itemName);
         sparseArray.put(position, data);
-        notifyItemChanged(position, data);
+        //notifyItemChanged(position, data);
     }
 
 
@@ -308,31 +308,29 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             ssb.setSpan(new StyleSpan(Typeface.BOLD), mileageUnit.length() + 3, ssb.length(), flag);
             maxValue = defaultMonth * 30;// * 24 * 60;
             long days = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - lastTime);
-            lapse = (int)Math.min(days, maxValue);
+            log.i("lapse by days: %s, %s", days, maxValue);
+            //lapse = (int)Math.min(days - 100, maxValue);
+            lapse = 90;
         }
 
         holder.binding.tvDefaultPeriod.setText(ssb);
-
-        log.i("progbar: %s, %s,  %s, %s", holder.getBindingAdapterPosition(), jsonObject.optString("name"), lapse, maxValue);
-        setServiceProgressBar(holder, lapse, maxValue);
+        //setServiceProgressBar(holder, lapse, maxValue);
+        svcProgressTask = ThreadManager2.setServiceProgress(holder, lapse, maxValue);
     }
-
-
 
     private void setServiceProgressBar(ViewHolder holder, int lapse, int maxValue) {
         int progressColor = (lapse >= (maxValue * 0.8))? warningColor : safeColor;
-        final ProgressBar pb = holder.binding.progbarServicePeriod;
+        final ProgressBar pb = holder.binding.progbar;
 
         Drawable progressDrawable = ((LayerDrawable)pb.getProgressDrawable()).getDrawable(1);
         progressDrawable.setColorFilter(progressColor, PorterDuff.Mode.SRC_IN);
 
         // Animate the progress
         ProgressBarAnimation pbAnim = new ProgressBarAnimation(pb, 0, lapse);
-        pbAnim.setDuration(1000);
+        pbAnim.setDuration(100);
         pb.setMax(maxValue);
         pb.startAnimation(pbAnim);
     }
-
 
 
     // ProgressBar Animation class referenced from StackOverflow
@@ -355,7 +353,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             float value = from + (to - from) * interpolatedTime;
             progressBar.setProgress((int)value);
         }
-
     }
 
 

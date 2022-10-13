@@ -6,9 +6,11 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
+import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -344,6 +346,14 @@ public class ThreadManager2 {
         InnerClazz.sInstance.threadPoolExecutor.execute(updatePostTask.getUploadPostRunnable2());
 
         return updatePostTask;
+    }
+
+    public static ServiceProgressTask setServiceProgress(RecyclerView.ViewHolder holder, int lapse, int max) {
+        ServiceProgressTask svcProgbarTask = (ServiceProgressTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(svcProgbarTask == null) svcProgbarTask = new ServiceProgressTask(holder, lapse, max);
+        InnerClazz.sInstance.threadPoolExecutor.execute(svcProgbarTask.getSvcProgressRunnable());
+        return svcProgbarTask;
+
     }
 
 
