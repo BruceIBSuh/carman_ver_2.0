@@ -11,7 +11,6 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.RadioGroup;
 import android.widget.Toast;
@@ -32,7 +31,6 @@ import com.silverback.carman.R;
 import com.silverback.carman.adapters.ExpenseSvcItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
-import com.silverback.carman.database.ServiceManagerDao;
 import com.silverback.carman.database.ServiceManagerEntity;
 import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.FragmentServiceManagerBinding;
@@ -99,7 +97,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private String geoSvcName;
     //private float svcRating;
     private long geoTime;
-    private long installTime;
     private int category;
     //private Location mPrevLocation;
 
@@ -125,8 +122,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // Get the service periond unit from SharedPreferences and pass it to the adapter as int type.
         String period = mSettings.getString(Constants.SERVICE_PERIOD, getString(R.string.pref_svc_period_mileage));
         option = (Objects.equals(period, getString(R.string.pref_svc_period_mileage)))? 0 : 1;
-        installTime = mSettings.getLong("install_time", 0);
-
 
         // ViewModels
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -163,10 +158,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.recyclerServiceItems.addItemDecoration(divider);
 
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
-        int initMileage = Integer.parseInt(getString(R.string.default_mileage));
-        long installTime = mSettings.getLong("install_time", 0);
-
-        log.i("initial value: %s, %s", installTime, initMileage);
+        final int initMileage = Integer.parseInt(getString(R.string.default_mileage));
+        final long installTime = mSettings.getLong("install_time", 0);
 
         mAdapter.setInitValues(initMileage, installTime);
         setLatestServiceData();
@@ -175,7 +168,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // Set event listeners.
         binding.btnRegisterService.setOnClickListener(v -> registerFavorite());
         binding.radioGroupPeriod.setOnCheckedChangeListener(this::switchServiceSpanType);
-        binding.btnSvcFavorite.setOnClickListener(v -> addServiceFavorite());
+        binding.btnSvcFavorite.setOnClickListener(v -> setServiceFavorite());
 
         // Fill in the form automatically with the data transferred from the PendingIntent of Geofence
         // only if the parent activity gets started by the notification and its category should be
@@ -282,8 +275,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 });
             } catch(JSONException e) { e. printStackTrace(); }
         }
-
-
     }
 
 
@@ -393,10 +384,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
     }
 
-
-
     // Register the service center with the favorite list and the geofence.
-    public void addServiceFavorite() {
+    public void setServiceFavorite() {
         // if(isGeofenceIntent) return;
         // Retrieve a service center from the favorite list, the value of which is sent via
         // fragmentSharedModel.getFavoriteName()

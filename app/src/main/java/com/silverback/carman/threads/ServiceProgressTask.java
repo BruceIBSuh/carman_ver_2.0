@@ -17,7 +17,6 @@ public class ServiceProgressTask extends ThreadTask implements
         this.viewHolder = viewHolder;
         this.max = max;
         this.lapse = lapse;
-
         svcProgressRunnable = new ServiceProgressRunnable(viewHolder, this);
     }
 

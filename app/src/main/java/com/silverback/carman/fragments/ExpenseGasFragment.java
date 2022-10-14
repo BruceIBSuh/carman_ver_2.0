@@ -1,7 +1,6 @@
 package com.silverback.carman.fragments;
 
 
-import static androidx.core.content.ContextCompat.checkSelfPermission;
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
 import android.Manifest;
@@ -26,11 +25,9 @@ import androidx.preference.PreferenceManager;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
-import com.google.firebase.firestore.Transaction;
 import com.google.firebase.firestore.WriteBatch;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -194,7 +191,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
 
         // Attach the event listener
-        binding.btnGasFavorite.setOnClickListener(imgbtn -> crudGasFavorite());
+        binding.btnGasFavorite.setOnClickListener(imgbtn -> setGasFavorite());
         binding.etGasUnitPrice.addTextChangedListener(new NumberTextWatcher(binding.etGasUnitPrice));
         binding.btnResetRatingbar.setOnClickListener(view -> binding.rbGasStation.setRating(0f));
         binding.imgbtnGasSearch.setOnClickListener(view -> {
@@ -339,7 +336,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
     // Being invoked by checkBackgroundLocationPermission defined in ExpenseActivity, the favorite
     // image button implements actions given the
-    public void crudGasFavorite() {
+    public void setGasFavorite() {
         // Disable the button when the parent activity gets started by the geofence notification.
         if(isGeofenceIntent) return;
 

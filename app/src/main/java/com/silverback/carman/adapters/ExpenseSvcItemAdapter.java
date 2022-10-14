@@ -1,5 +1,8 @@
 package com.silverback.carman.adapters;
 
+import static com.silverback.carman.BoardActivity.AD_VIEW_TYPE;
+import static com.silverback.carman.BoardActivity.CONTENT_VIEW_TYPE;
+
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -23,6 +26,8 @@ import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.AsyncListDiffer;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.room.Room;
 
@@ -37,6 +42,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.ServiceProgressTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.MultiTypePostingItem;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -72,8 +78,9 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private final int safeColor;
     private final int warningColor;
     private int option;
-    private long lastTime;
-    private int lastMileage;
+    private long currentTime;
+    private long initTime, lastTime;
+    private int initMileage, lastMileage;
 
     // Listener to communicate b/w the parent fragment and the recyclerview adapter to get the values
     // from the service item recyclerview.
@@ -188,15 +195,16 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         // setServiceData() defined below. It is because the data from the db are not guaranteed
         // in order by the loop index.
         if(sparseArray.indexOfKey(position) >= 0) {
-            log.i("full binding: %s, %s", position, jsonArray.optJSONObject(position).optString("name"));
             lastMileage = sparseArray.get(position).mileage;
             lastTime = sparseArray.get(position).dateTime;
             setServiceHistory(holder, lastTime, lastMileage);
-            //setPeriodByOption(holder, lastMileage, lastTime);
+        } else {
+            lastMileage = 0;
+            lastTime = initTime;
+            holder.binding.tvLastService.setText("");
+        }
 
-        } else holder.binding.tvLastService.setText("");
-
-        setPeriodByOption(holder, lastMileage, lastTime);
+        setPeriodByOption(holder, lastTime, lastMileage);
 
     }
 
@@ -214,25 +222,22 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
             for(Object payload: payloads) {
-                // Service cost holder.binding.layoutInputData.setVisibility(View.GONE);
                 if(payload instanceof SparseIntArray) {
                     SparseIntArray data = (SparseIntArray)payload;
                     holder.binding.tvItemCost.setText(df.format(data.valueAt(0)));
                     arrItemCost[position] = data.valueAt(0);
-                // Service memo
+
                 } else if(payload instanceof SparseArray<?>) {
                     SparseArray<?> data = (SparseArray<?>)payload;
                     holder.binding.tvItemMemo.setText(data.valueAt(0).toString());
                     arrItemMemo[position] = data.valueAt(0).toString();
 
-                // Latest servce mileage and month
                 } else if(payload instanceof ServiceManagerDao.LatestServiceData) {
-                    log.i("partial binding: %s", position);
                     ServiceManagerDao.LatestServiceData data = (ServiceManagerDao.LatestServiceData)payload;
                     lastMileage = data.mileage;
                     lastTime = data.dateTime;
                     setServiceHistory(holder, lastTime, lastMileage);
-                    setPeriodByOption(holder, lastMileage, lastTime);
+                    setPeriodByOption(holder, lastTime, lastMileage);
                 }
             }
 
@@ -253,30 +258,27 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     }
 
     public void setInitValues(int initMileage, long installTime) {
-        this.lastMileage = initMileage;
-        this.lastTime = installTime;
+        this.initMileage = initMileage;
+        this.initTime = installTime;
     }
 
     public void setServiceOption(int option) {
-        log.i("sparsearray: %s", sparseArray.size());
         this.option = option;
+        if(option == 1) currentTime = System.currentTimeMillis();
         notifyItemRangeChanged(0, jsonArray.length());
     }
 
     public void setLatestService(int position, ServiceManagerDao.LatestServiceData data) {
-        log.i("latest service to sparearray: %s, %s, %s", sparseArray.size(), position, data.itemName);
         sparseArray.put(position, data);
-        //notifyItemChanged(position, data);
+        notifyItemChanged(position, data);
     }
 
 
-    private void setServiceHistory(ViewHolder holder, long dateTime, int miles) {
+    private void setServiceHistory(ViewHolder holder, final long dateTime, final int miles) {
         String date = sdf.format(dateTime);
         String mileage = df.format(miles);
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         ssb.append(date).append(" ").append(mileage).append("km");
-        //int color = ContextCompat.getColor(context, android.R.color.holo_orange_dark);
-
         int flag = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE;
         if(option == 0) ssb.setSpan(new StyleSpan(Typeface.BOLD), date.length(), ssb.length(), flag);
         else if(option == 1) ssb.setSpan(new StyleSpan(Typeface.BOLD), 0, date.length(), flag);
@@ -284,7 +286,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         holder.binding.tvLastService.setText(ssb);
     }
 
-    private void setPeriodByOption(ViewHolder holder, /*int position,*/ int lastMileage, long lastTime) {
+    private void setPeriodByOption(ViewHolder holder, final long lastTime, final int lastMileage) {
         JSONObject jsonObject = jsonArray.optJSONObject(holder.getBindingAdapterPosition());
         final int defaultMileage = jsonObject.optInt("mileage");
         final int defaultMonth = jsonObject.optInt("month");
@@ -296,64 +298,22 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         String mileageUnit = df.format(defaultMileage) + unit;
         String monthUnit = jsonObject.optInt("month") + month;
         ssb.append(mileageUnit).append(" / ").append(monthUnit);
-        //int color = ContextCompat.getColor(context, android.R.color.holo_orange_dark);
 
-        // Service option label and the inital values should differ according to the service option.
         if (option == 0) { // Mileage
             ssb.setSpan(new StyleSpan(Typeface.BOLD), 0, mileageUnit.length(), flag);
             maxValue = defaultMileage;
-            lapse = Math.min(curMileage - lastMileage, defaultMileage);
+            lapse = Math.min((curMileage - lastMileage), maxValue);
 
         } else if (option == 1) { // Month
             ssb.setSpan(new StyleSpan(Typeface.BOLD), mileageUnit.length() + 3, ssb.length(), flag);
-            maxValue = defaultMonth * 30;// * 24 * 60;
-            long days = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - lastTime);
-            log.i("lapse by days: %s, %s", days, maxValue);
-            //lapse = (int)Math.min(days - 100, maxValue);
-            lapse = 90;
+            maxValue = defaultMonth * 30;;
+            int days = (int)((currentTime - lastTime) / (1000 * 60 * 60 * 24));
+            lapse = Math.min(days, maxValue);
         }
 
         holder.binding.tvDefaultPeriod.setText(ssb);
-        //setServiceProgressBar(holder, lapse, maxValue);
+        holder.binding.progbar.setMax(maxValue);
+        holder.binding.progbar.setProgress(lapse);
         svcProgressTask = ThreadManager2.setServiceProgress(holder, lapse, maxValue);
     }
-
-    private void setServiceProgressBar(ViewHolder holder, int lapse, int maxValue) {
-        int progressColor = (lapse >= (maxValue * 0.8))? warningColor : safeColor;
-        final ProgressBar pb = holder.binding.progbar;
-
-        Drawable progressDrawable = ((LayerDrawable)pb.getProgressDrawable()).getDrawable(1);
-        progressDrawable.setColorFilter(progressColor, PorterDuff.Mode.SRC_IN);
-
-        // Animate the progress
-        ProgressBarAnimation pbAnim = new ProgressBarAnimation(pb, 0, lapse);
-        pbAnim.setDuration(100);
-        pb.setMax(maxValue);
-        pb.startAnimation(pbAnim);
-    }
-
-
-    // ProgressBar Animation class referenced from StackOverflow
-    private static class ProgressBarAnimation extends Animation {
-        private final ProgressBar progressBar;
-        private final int from;
-        private final int to;
-
-        //ProgressBarAnimation(ProgressBar progressBar, float from, float to) {
-        ProgressBarAnimation(ProgressBar progressBar, int from, int to) {
-            super();
-            this.from = from;
-            this.to = to;
-            this.progressBar = progressBar;
-        }
-
-        @Override
-        protected void applyTransformation(float interpolatedTime, Transformation t) {
-            super.applyTransformation(interpolatedTime, t);
-            float value = from + (to - from) * interpolatedTime;
-            progressBar.setProgress((int)value);
-        }
-    }
-
-
 }

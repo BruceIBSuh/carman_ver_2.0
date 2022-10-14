@@ -4,9 +4,7 @@ import android.Manifest;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
-import android.content.Context;
 import android.content.Intent;
-import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Build;
@@ -15,15 +13,11 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
@@ -442,17 +436,17 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
             checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
                 if(fragment instanceof ExpenseGasFragment) {
-                    ((ExpenseGasFragment)fragment).crudGasFavorite();
+                    ((ExpenseGasFragment)fragment).setGasFavorite();
                 } else if(fragment instanceof ExpenseServiceFragment) {
-                    ((ExpenseServiceFragment)fragment).addServiceFavorite();
+                    ((ExpenseServiceFragment)fragment).setServiceFavorite();
                 }
             });
 
         } else {
             if(fragment instanceof ExpenseGasFragment) {
-                ((ExpenseGasFragment)fragment).crudGasFavorite();
+                ((ExpenseGasFragment)fragment).setGasFavorite();
             } else if(fragment instanceof ExpenseServiceFragment) {
-                ((ExpenseServiceFragment)fragment).addServiceFavorite();
+                ((ExpenseServiceFragment)fragment).setServiceFavorite();
             }
         }
     }

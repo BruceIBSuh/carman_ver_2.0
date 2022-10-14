@@ -43,13 +43,11 @@ class ServiceProgressRunnable implements Runnable {
     public void run() {
         callback.setServiceProgressThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+        log.i("service progressbar thread:%s", Thread.currentThread());
 
-        int max = callback.getMax();
-        int lapse = callback.getLapse();
-        log.i("default period: %s", max, lapse);
-
+        final int max = callback.getMax();
+        final int lapse = callback.getLapse();
         setServiceProgressBar(lapse, max);
-
     }
 
     private void setServiceProgressBar(int lapse, int maxValue) {
@@ -61,7 +59,7 @@ class ServiceProgressRunnable implements Runnable {
 
         // Animate the progress
         ProgressBarAnimation pbAnim = new ProgressBarAnimation(pb, 0, lapse);
-        pbAnim.setDuration(100);
+        pbAnim.setDuration(500);
         pb.setMax(maxValue);
         pb.startAnimation(pbAnim);
     }
@@ -70,11 +68,11 @@ class ServiceProgressRunnable implements Runnable {
     // ProgressBar Animation class referenced from StackOverflow
     private static class ProgressBarAnimation extends Animation {
         private final ProgressBar progressBar;
-        private final int from;
-        private final int to;
+        private final float from;
+        private final float to;
 
         //ProgressBarAnimation(ProgressBar progressBar, float from, float to) {
-        ProgressBarAnimation(ProgressBar progressBar, int from, int to) {
+        ProgressBarAnimation(ProgressBar progressBar, float from, float to) {
             super();
             this.from = from;
             this.to = to;
