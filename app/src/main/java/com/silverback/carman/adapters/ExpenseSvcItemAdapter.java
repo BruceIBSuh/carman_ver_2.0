@@ -191,9 +191,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             holder.binding.tvItemMemo.setText(arrItemMemo[position]);
         }
 
-        // SparseArray should be used to sync the adapter w/ the db, the data of which are set by
-        // setServiceData() defined below. It is because the data from the db are not guaranteed
-        // in order by the loop index.
         if(sparseArray.indexOfKey(position) >= 0) {
             lastMileage = sparseArray.get(position).mileage;
             lastTime = sparseArray.get(position).dateTime;

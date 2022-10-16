@@ -60,7 +60,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     //private static final int SVC_CENTER = 2;
 
     // Objects
-    //private SparseArray<ServiceManagerDao.LatestServiceData> sparseServiceArray;
     private FragmentServiceManagerBinding binding;
     private SharedPreferences mSettings;
     private CarmanDatabase mRoom;
@@ -68,12 +67,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private Calendar calendar;
 
     private FragmentSharedModel fragmentModel;
-    //private PagerAdapterViewModel pagerAdapterModel;
-    //private LocationViewModel locationModel;
-    //private ServiceCenterViewModel svcCenterModel;
-    //private StationViewModel stationModel;
-    //private ServiceCenterTask serviceCenterTask;
-    //private Location location;
     private FavoriteGeofenceHelper geofenceHelper;
     //private FavoriteGeofenceHelper.OnGeofenceListener geofenceListener;
     private ExpenseSvcItemAdapter mAdapter;
@@ -146,7 +139,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
 
         // Set the service item recyclerview
-
         String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
         try {jsonServiceArray = new JSONArray(jsonServiceItems);}
         catch (JSONException e) { e.printStackTrace();}
@@ -156,13 +148,13 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerServiceItems.addItemDecoration(divider);
-
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
+
         final int initMileage = Integer.parseInt(getString(R.string.default_mileage));
         final long installTime = mSettings.getLong("install_time", 0);
-
         mAdapter.setInitValues(initMileage, installTime);
         setLatestServiceData();
+
         binding.recyclerServiceItems.setAdapter(mAdapter);
 
         // Set event listeners.
@@ -201,7 +193,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         setViewModelObserver(fragmentModel);
-        //setLatestServiceData();
     }
 
 
@@ -291,8 +282,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             //}
         }
     }
-
-
 
     private void setGeofenceIntent() {
         binding.etServiceProvider.setText(geoSvcName);

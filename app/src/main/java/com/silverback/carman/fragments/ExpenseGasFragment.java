@@ -71,11 +71,9 @@ import java.util.Objects;
  */
 public class ExpenseGasFragment extends Fragment  {//implements View.OnClickListener {
 
-    // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGasFragment.class);
 
     //private static final int REQUEST_PERM_BACKGROUND_LOCATION = 1000;
-
     private FragmentGasManagerBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
@@ -112,7 +110,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // Required empty public constructor
     }
 
-    //@SuppressWarnings("ConstantConditions")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -121,6 +118,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // the gas or service form acoording to the transferred category.
         String action = requireActivity().getIntent().getAction();
         if(action != null && action.equals(Constants.NOTI_GEOFENCE)) {
+            log.i("geofencing initiated");
             isGeofenceIntent = true;
             geoStnName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
             geoStnId = requireActivity().getIntent().getStringExtra(Constants.GEO_ID);
@@ -217,7 +215,10 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         });
         // In case the activity and this fragment get started by tabbing the geofence notification,
         // the pendingintent passes the name, id, time.
-        if(isGeofenceIntent) getGeofenceIntentAction();
+        if(isGeofenceIntent) {
+            log.i("geofencing in the gas fragment");
+            getGeofenceIntentAction();
+        }
 
         return binding.getRoot();
     }
@@ -334,17 +335,22 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         }
     }
 
-    // Being invoked by checkBackgroundLocationPermission defined in ExpenseActivity, the favorite
-    // image button implements actions given the
-    public void setGasFavorite() {
-        // Disable the button when the parent activity gets started by the geofence notification.
-        if(isGeofenceIntent) return;
 
+    // When clicking the favorite button, its action should be done separatelybased on the given
+    // conditions.
+    // When the app initiated by the geofence, no action should be done. With no station is fetched,
+    // a dialog with the favorite list, if any, pops up to collect a favorite from the list.
+    // If a station is fetched and it is registered w/ the favorite one, remove it out of the favorite
+    // list, updating related fields in the local and remove db as well.
+    // At last, if a new station is fetched, the background perm, which is defined in the parent
+    // activity, should be checked and register it w/ the favorite list, updating the local and
+    // the remove server.
+    public void setGasFavorite() {
+        if(isGeofenceIntent) return;
         if(TextUtils.isEmpty(stnName)) {
             FavoriteListFragment.newInstance(getString(R.string.exp_title_gas), Constants.GAS)
                     .show(requireActivity().getSupportFragmentManager(), null);
 
-        // Delete the favorite gas station from room and update the favorite_num of firestore.
         } else if(isFavoriteGas) {
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setAction(R.string.confirm, view -> {
@@ -368,7 +374,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
             }).show();
 
-        // Add a new gas station to roomm and add or update the favorite_num field of firestore..
         } else {
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
             if (placeholder > Constants.MAX_FAVORITE) {

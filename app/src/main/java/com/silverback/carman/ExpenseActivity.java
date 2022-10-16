@@ -74,10 +74,8 @@ import java.util.Objects;
  */
 
 public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffsetChangedListener {
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
 
-    // Constants
+    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
     //private final int GAS = 0;
     //private final int SVC = 1;
     //private final int STAT = 2;
@@ -99,8 +97,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     private int currentPage;
     private String pageTitle;
     private boolean isGeofencing;
-    private int prevHeight = 0;
     private boolean isCollapsed;
+    private int prevHeight = 0;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -123,12 +121,17 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
         FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
 
-        // Check if the activity gets started by tabbing the geofence notification.
-        final String action = getIntent().getAction();
-        if(TextUtils.isEmpty(action) && Objects.equals(action, Constants.NOTI_GEOFENCE)){
+        // Check if the activity gets started by clicking the notification.
+        /* This should be Defined in each fragment
+        String action = getIntent().getAction();
+        //if(action != null && action.equals(Constants.NOTI_GEOFENCE)) {
+        if(!TextUtils.isEmpty(action) && Objects.equals(action, Constants.NOTI_GEOFENCE)){
+            log.i("carman gets started by the notification");
             isGeofencing = true;
             //category = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
         }
+
+         */
 
         // Init the task to get the current location.
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
@@ -234,10 +237,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             @Override
             public void onPageSelected(int position) {
                 super.onPageSelected(position);
-                //if(state > 0 && position != STAT) return;
-                // To prevent the ExpenseServiceFragment from being called twice. Not sure why it
-                // is called twice. Seems a bug in ViewPager2.
-                //if(state > 0) return;
                 currentPage = position;
                 if(binding.topframeExpense.getChildCount() > 0){
                     binding.topframeExpense.removeAllViews();
@@ -308,7 +307,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     private void createExpenseViewPager() {
         // Add the viewpager in the framelayout.
         recentExpensePager = new ViewPager2(this);
-        ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
+        ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(
+                getSupportFragmentManager(), getLifecycle());
         recentExpensePager.setAdapter(recentAdapter);
         recentExpensePager.setCurrentItem(0);
         new TabLayoutMediator(binding.topframePage, recentExpensePager, true, true,
@@ -417,7 +417,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     // should be uploaded to Firestore at the same time only if the user is logged in. The method
     // to save data is defined in each fragment.
     private void saveExpenseData() {
-        log.i("user id in ExpenseActivity: %s", userId);
         Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
         //String userId = getUserIdFromStorage(this);
         if(fragment instanceof ExpenseGasFragment) {
