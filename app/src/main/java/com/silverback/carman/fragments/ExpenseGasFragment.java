@@ -354,12 +354,13 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                     .show(requireActivity().getSupportFragmentManager(), null);
 
         } else if(isFavoriteGas) {
+            isFavoriteGas = false;
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setAction(R.string.confirm, view -> {
                 FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(stnName, stnId);
                 mRoom.favoriteModel().deleteProvider(entity);
 
-                isFavoriteGas = false;
+
                 binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
 
                 // Dcrease the favorite_num field of Firestore
@@ -377,6 +378,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             }).show();
 
         } else {
+            log.i("add geofence");
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
             if (placeholder > Constants.MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
@@ -564,8 +566,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     private void getGeofenceIntentAction() {
         switch(category) {
             case Constants.GAS:
-                log.i("geo price: %s", geoPrice);
                 binding.tvStationName.setText(geoStnName);
+                binding.etGasUnitPrice.setText(df.format(geoPrice));
                 stnId = geoStnId;
                 isFavoriteGas = true;
 

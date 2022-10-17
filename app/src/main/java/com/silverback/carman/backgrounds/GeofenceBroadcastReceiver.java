@@ -37,12 +37,11 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(GeofenceBroadcastReceiver.class);
 
-
     @Override
     public void onReceive(Context context, Intent intent) {
         // Check if the receiver safely gets the intent which contains GeofencingEvent.
         GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
-        assert geofencingEvent != null;
+        if(geofencingEvent == null) return;
 
         if(geofencingEvent.hasError()) {
             String errMsg = GeofenceStatusCodes.getStatusCodeString(geofencingEvent.getErrorCode());

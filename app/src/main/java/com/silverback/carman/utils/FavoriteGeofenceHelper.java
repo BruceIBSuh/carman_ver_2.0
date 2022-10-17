@@ -27,9 +27,6 @@ public class FavoriteGeofenceHelper {
     private static final LoggingHelper log = LoggingHelperFactory.create(FavoriteGeofenceHelper.class);
 
     private final Context context;
-    //private final FirebaseFirestore firestore;
-    //private final CarmanDatabase mRoom;
-    //private final FavProviderEntity favoriteModel;
     private final GeofencingClient mGeofencingClient;
 
     //private DocumentReference evalReference;//set or update the "favorite_num" by category.
@@ -65,13 +62,12 @@ public class FavoriteGeofenceHelper {
     private PendingIntent getGeofencePendingIntent() {
         // Reuse the PendingIntent if we have already have it
         if(geofencePendingIntent != null) return geofencePendingIntent;
-
         // Use FLAG_UPDATE_CURRENT so that the same pendingIntent gets back when calling addGeofences()
         // and removeGeofences()
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
         geoIntent.putExtra("geofence", Constants.NOTI_GEOFENCE);
         geofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
         return geofencePendingIntent;
@@ -101,7 +97,7 @@ public class FavoriteGeofenceHelper {
                 .setRequestId(entity.stationId)
                 .setCircularRegion(geoPoint.getY(), geoPoint.getX(), Constants.GEOFENCE_RADIUS)
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER|Geofence.GEOFENCE_TRANSITION_EXIT)//bitwise OR only
+                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)// |Geofence.GEOFENCE_TRANSITION_EXIT)//bitwise OR only
                 .setLoiteringDelay(Constants.GEOFENCE_LOITERING_TIME)
                 .setNotificationResponsiveness(Constants.GEOFENCE_RESPONSE_TIME)
                 .build()
@@ -111,7 +107,6 @@ public class FavoriteGeofenceHelper {
             mGeofencingClient.addGeofences(getGeofencingRequest(), getGeofencePendingIntent())
                     .addOnSuccessListener((Activity)context, Void -> log.i("Geofence successfully added"))
                     .addOnFailureListener((Activity) context, e -> log.e("Geofence failed to add"));
-
         } catch(SecurityException e) { e.printStackTrace();}
     }
 

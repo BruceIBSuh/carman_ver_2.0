@@ -17,6 +17,7 @@ import androidx.preference.Preference;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
@@ -27,11 +28,11 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 public class SettingNameFragment extends DialogFragment {
 
@@ -67,7 +68,7 @@ public class SettingNameFragment extends DialogFragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         AlertDialog alertDialog = builder.setView(binding.getRoot())
                 .setTitle(R.string.pref_title_username)
-                .setPositiveButton(getString(R.string.dialog_btn_confirm), (dialog, which) -> updateUserProfile())
+                .setPositiveButton(getString(R.string.dialog_btn_confirm), (dialog, which) -> uploadUserProfile())
                 .setNegativeButton(getString(R.string.dialog_btn_cancel), (dialog, which) -> dismiss())
                 .create();
 
@@ -97,40 +98,58 @@ public class SettingNameFragment extends DialogFragment {
         binding.btnVerify.setOnClickListener(v -> {
             userName = binding.etUserName.getText().toString().trim();
             if(TextUtils.isEmpty(userName) || userName.matches(currentName)) {
-                final String msg = getString(R.string.pref_hint_username);
+                String msg = getString(R.string.pref_hint_username);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
             }
             // Query the name to check if there exists the same name in Firestore
             // Firestore does not provide case insensitive query. To do so, make the full text search
             // using a dedicated thrid party service such as Elastic, Algolia, or Typesense.
-            Query queryName = firestore.collection("users").whereArrayContains("user_names", userName).limit(1);
-            queryName.get().addOnSuccessListener(querySnapshot -> {
+            Query query = firestore.collection("users").whereArrayContains("user_names", userName).limit(1);
+            query.get().addOnSuccessListener(querySnapshot -> {
                 if(querySnapshot.size() > 0) {
                     alertDialog.getButton(BUTTON_POSITIVE).setEnabled(false);
                     binding.btnVerify.setEnabled(false);
-                    Snackbar.make(binding.getRoot(), getString(R.string.pref_username_msg_invalid), Snackbar.LENGTH_SHORT).show();
+                    String msg = getString(R.string.pref_username_msg_invalid);
+                    Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 } else {
                     alertDialog.getButton(BUTTON_POSITIVE).setEnabled(true);
-                    Snackbar.make(binding.getRoot(), getString(R.string.pref_username_msg_available), Snackbar.LENGTH_SHORT).show();
-                }
-            }).addOnFailureListener(Throwable::printStackTrace);
+                    String msg = getString(R.string.pref_username_msg_available);
+                    Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                }})
+
+            .addOnFailureListener(aVoid -> {
+                log.i("query failed");
+                alertDialog.getButton(BUTTON_POSITIVE).setEnabled(true);
+                String msg = getString(R.string.pref_username_msg_available);
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+            });
         });
 
         return alertDialog;
     }
 
-    private void updateUserProfile() {
+    private void uploadUserProfile() {
         // When a new username has replaced the current name, update the new name in Firestore.
-        DocumentReference docRef = firestore.collection("users").document(userId);
-        WriteBatch batch = firestore.batch();
-        Date regDate = Timestamp.now().toDate();
-        batch.update(docRef, "user_names", FieldValue.arrayUnion(userName));
-        batch.update(docRef, "reg_dates", FieldValue.arrayUnion(regDate));
-        batch.commit().addOnCompleteListener(task -> {
-            if(task.isSuccessful()) fragmentModel.getUserName().setValue(userName);
-            else Snackbar.make(binding.getRoot(), "failed to update", Snackbar.LENGTH_SHORT).show();
-            dismiss();
-        });
+        firestore.collection("users").document(userId).get()
+                .addOnSuccessListener(doc -> {
+                    log.i("update user");
+                    WriteBatch batch = firestore.batch();
+                    Date regDate = Timestamp.now().toDate();
+                    batch.update(doc.getReference(), "user_names", FieldValue.arrayUnion(userName));
+                    batch.update(doc.getReference(), "reg_dates", FieldValue.arrayUnion(regDate));
+                    batch.commit().addOnCompleteListener(task -> {
+                        log.i("bach commit: %s", task);
+                        if(task.isSuccessful()) fragmentModel.getUserName().setValue(userName);
+                        else Snackbar.make(binding.getRoot(), "failed to update", Snackbar.LENGTH_SHORT).show();
+                        dismiss();
+                    });
+                }).addOnFailureListener(aVoid -> {
+                    log.i("new user");
+                    Map<String, Object> users = new HashMap<>();
+                    users.put("user_names", Collections.singletonList(userName));
+                    users.put("reg_dates", Collections.singletonList(Timestamp.now().toDate()));
+                    firestore.collection("users").document(userId).set(users);
+                });
     }
 }

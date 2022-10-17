@@ -316,16 +316,15 @@ public class SettingActivity extends BaseActivity implements
     // Implement SharedPreferences.OnSharedPreferenceChangeListener
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        log.i("onSharedPreferenceChanged");
         switch(key) {
             case PREF_USERNAME:
-                String userName = mSettings.getString(key, null);
+                String userName = sharedPreferences.getString(key, null);
                 log.i("set user name: %s", userName);
                 if(!TextUtils.isEmpty(userName)) resultIntent.putExtra("userName", userName);
                 break;
 
             case PREF_AUTODATA:
-                String jsonAutoData = mSettings.getString(PREF_AUTODATA, null);
+                String jsonAutoData = sharedPreferences.getString(PREF_AUTODATA, null);
                 // Auto data should be saved both in SharedPreferences and Firestore for a statistical
                 // use.
                 if(jsonAutoData != null && !jsonAutoData.isEmpty()) {
@@ -337,14 +336,15 @@ public class SettingActivity extends BaseActivity implements
                 break;
 
             case PREF_FUELTYPE:
-                String gasCode = mSettings.getString(key, null);
+                String gasCode = sharedPreferences.getString(key, null);
+                log.i("gas code: %s", gasCode);
                 resultIntent.putExtra("gasCode", gasCode);
                 break;
 
             case PREF_DISTRICT:
                 try {
                     log.i("district changed");
-                    String jsonDist = mSettings.getString(key, null);
+                    String jsonDist = sharedPreferences.getString(key, null);
                     JSONArray jsonDistArray = new JSONArray(jsonDist);
                     String distCode = jsonDistArray.optString(2);
                     resultIntent.putExtra("distCode", distCode);
@@ -352,7 +352,7 @@ public class SettingActivity extends BaseActivity implements
                 break;
 
             case PREF_SEARCH_RADIUS:
-                String radius = mSettings.getString(key, null);
+                String radius = sharedPreferences.getString(key, null);
                 resultIntent.putExtra("searchRadius", radius);
                 break;
 

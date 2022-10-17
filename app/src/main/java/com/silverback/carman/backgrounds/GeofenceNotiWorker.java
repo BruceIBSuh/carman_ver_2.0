@@ -77,7 +77,6 @@ public class GeofenceNotiWorker extends Worker {
                 .baseUrl(BASE_URL)
                 .addConverterFactory(GsonConverterFactory.create(gson))
                 .build();
-
     }
 
     @NonNull
