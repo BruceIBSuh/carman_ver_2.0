@@ -43,7 +43,10 @@ public class StationFavTask extends ThreadTask implements StationFavRunnable.Sta
 
     @Override
     public void setFavoriteInfo(StationFavRunnable.Info info) {
-        viewModel.getFavStationInfo().postValue(info);
+        if(viewModel != null) viewModel.getFavStationInfo().postValue(info);
+        else {
+            log.i("favorite station info from geofence");
+        }
     }
 
     // OpinetViewModel LiveData having price data of a favroite gas station in the favorite list

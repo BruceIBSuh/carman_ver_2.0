@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 
 import androidx.annotation.Nullable;
 
@@ -20,19 +21,11 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * This class performs to add or remove a gas station or service center not only to Geofence but
- * also to FavProviderEntity of the local db.
- * GeofencingClient:
- * Geofence.Builder:
- * GeofencingRequest.Builder:
- */
+
 public class FavoriteGeofenceHelper {
 
-    // Constants
     private static final LoggingHelper log = LoggingHelperFactory.create(FavoriteGeofenceHelper.class);
 
-    // Objects
     private final Context context;
     //private final FirebaseFirestore firestore;
     //private final CarmanDatabase mRoom;
@@ -73,12 +66,13 @@ public class FavoriteGeofenceHelper {
         // Reuse the PendingIntent if we have already have it
         if(geofencePendingIntent != null) return geofencePendingIntent;
 
-        // Use FLAG_UPDATE_CURRENT so that the same pendingIntent back when calling addGeofences()
+        // Use FLAG_UPDATE_CURRENT so that the same pendingIntent gets back when calling addGeofences()
         // and removeGeofences()
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
         geoIntent.putExtra("geofence", Constants.NOTI_GEOFENCE);
-        geofencePendingIntent = PendingIntent.getBroadcast(
-                context, 0, geoIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+        geofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+        );
 
         return geofencePendingIntent;
     }
@@ -101,15 +95,13 @@ public class FavoriteGeofenceHelper {
         //GeoPoint katecPoint = new GeoPoint(entity.longitude, entity.latitude);
         //GeoPoint geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
         GeoPoint geoPoint = new GeoPoint(entity.longitude, entity.latitude);
-        log.i("geo point: %s, %s", geoPoint.getX(), geoPoint.getY());
-
         // Instantiate Genfence.Builder which requires List<Geofence> to add to Geofence.
         if(mGeofenceList == null) mGeofenceList = new ArrayList<>();
         mGeofenceList.add(new Geofence.Builder()
                 .setRequestId(entity.stationId)
                 .setCircularRegion(geoPoint.getY(), geoPoint.getX(), Constants.GEOFENCE_RADIUS)
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER | Geofence.GEOFENCE_TRANSITION_EXIT)//bitwise OR only
+                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER|Geofence.GEOFENCE_TRANSITION_EXIT)//bitwise OR only
                 .setLoiteringDelay(Constants.GEOFENCE_LOITERING_TIME)
                 .setNotificationResponsiveness(Constants.GEOFENCE_RESPONSE_TIME)
                 .build()
@@ -120,9 +112,7 @@ public class FavoriteGeofenceHelper {
                     .addOnSuccessListener((Activity)context, Void -> log.i("Geofence successfully added"))
                     .addOnFailureListener((Activity) context, e -> log.e("Geofence failed to add"));
 
-        } catch(SecurityException e) {
-            e.printStackTrace();
-        }
+        } catch(SecurityException e) { e.printStackTrace();}
     }
 
     // Delete the current station from DB and Geofence. To remove a favorite from Geofence, use

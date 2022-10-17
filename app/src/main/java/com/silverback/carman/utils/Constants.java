@@ -149,6 +149,7 @@ public class Constants {
     public static final String GEO_TIME = "com.silverback.carman.geofence.time";
     public static final String GEO_ADDRS = "com.silverback.carman.geofence.addrs";
     public static final String GEO_LOCATION = "com.silverback.carman.geofence.location";
+    public static final String GEO_OILPRICE = "com.silverback.carman.geofence.oilprice";
 
 
 

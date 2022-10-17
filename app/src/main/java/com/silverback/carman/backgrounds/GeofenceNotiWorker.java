@@ -15,6 +15,10 @@ import androidx.core.app.TaskStackBuilder;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.MainActivity;
@@ -23,11 +27,22 @@ import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.utils.Constants;
 
+import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
+import retrofit2.http.GET;
+import retrofit2.http.Query;
 
 public class GeofenceNotiWorker extends Worker {
 
@@ -36,34 +51,82 @@ public class GeofenceNotiWorker extends Worker {
     private final Context context;
     private final CarmanDatabase mRoom;
     private final NotificationManagerCompat notiManager;
+    private final Retrofit retrofit;
     private long geoTime;
+    private String fuelCode;
+    private int geoPrice;
+
+    public interface RetrofitApi {
+        @GET("detailById.do")
+        Call<FavPriceModel> getFavPriceModel (
+                @Query("code") String code,
+                @Query("id") String id,
+                @Query("out") String out
+        );
+    }
 
     public GeofenceNotiWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
         this.context = context;
         notiManager = NotificationManagerCompat.from(context);
         mRoom = CarmanDatabase.getDatabaseInstance(context);
+
+        final String BASE_URL = "https://www.opinet.co.kr/api/";
+        Gson gson = new GsonBuilder().setLenient().create(); //make it less strict
+        retrofit = new Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create(gson))
+                .build();
+
     }
 
     @NonNull
     @Override
     public Result doWork() {
-        int sender = getInputData().getInt("sender", 0);
+        int sender = getInputData().getInt("geofence", 0);
         switch(sender) {
             case 0: // Geofence
-                String[] arrReqId = getInputData().getStringArray("arrRequestId");
+                String[] arrReqId = getInputData().getStringArray("requestId");
+                fuelCode = getInputData().getString("fuelCode");
+                log.i("Geofence initiated: %s", fuelCode);
                 assert arrReqId  != null;
                 for(String geoId : arrReqId) {
                     FavProviderEntity entity = mRoom.favoriteModel().queryGeofenceProvider(geoId);
                     final int notiId = createID();
-                    String id = entity.stationId;
+                    String stnId = entity.stationId;
                     String name = entity.stationName;
                     String addrs = entity.addrsNew;
                     int category = entity.category;
-                    String oilPrice = entity.oilPrices;
-                    log.i("price: %s", oilPrice);
                     geoTime = System.currentTimeMillis();
-                    createNotification(notiId, id, name, addrs, category);
+
+                    // Get the price list of a station triggered by the geofence.
+                    Call<FavPriceModel> call = retrofit.create(RetrofitApi.class)
+                            .getFavPriceModel("F186170711", stnId, "json");
+                    call.enqueue(new Callback<FavPriceModel>() {
+                        @Override
+                        public void onResponse(@NonNull Call<FavPriceModel> call,
+                                               @NonNull Response<FavPriceModel> response) {
+                            FavPriceModel model = response.body();
+                            assert model != null;
+                            PriceInfo info = model.result.info.get(0);
+                            for(OilPrice oilPrice : info.oilPriceList){
+                                if(oilPrice.oilCode.matches(fuelCode)) {
+                                    geoPrice = oilPrice.price;
+                                    log.i("geofence notification price: %s", geoPrice);
+                                    break;
+                                }
+                            }
+                            createNotification(notiId, stnId, name, addrs, category);
+                        }
+
+                        @Override
+                        public void onFailure(@NonNull Call<FavPriceModel> call,
+                                              @NonNull Throwable t) {
+                            // Exception handling required.
+                            log.i("call failed: %s", t);
+                        }
+                    });
+
                 }
                 break;
 
@@ -80,57 +143,6 @@ public class GeofenceNotiWorker extends Worker {
 
         return Result.success();
     }
-
-    /*
-    private void showNotification() {
-        CarmanDatabase mDB = CarmanDatabase.getDatabaseInstance(context);
-        switch(action) {
-            case Constants.NOTI_GEOFENCE:
-                GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
-                if(Objects.requireNonNull(geofencingEvent).hasError()) return;
-
-                //final int geofencingTransition = geofencingEvent.getGeofenceTransition();
-                final Location geofenceLocation = geofencingEvent.getTriggeringLocation();
-                Location favLocation = new Location("@null");
-
-                // Retrieve all the favorite list.
-                // What if multiple providers are closely located within the radius?
-                List<FavProviderEntity> entities = mDB.favoriteModel().loadAllFavProviders();
-                geoTime = System.currentTimeMillis();
-
-                for(FavProviderEntity entity : entities) {
-                    log.i("FavoriteEntity: %s", entity.stationName);
-                    favLocation.setLongitude(entity.longitude);
-                    favLocation.setLatitude(entity.latitude);
-
-                    //if(geofenceLocation.distanceTo(favLocation) < Constants.GEOFENCE_RADIUS) {
-                    final int notiId = createID();
-                    final String name = entity.stationName;
-                    final String id = entity.stationId;
-                    final String addrs = entity.addrsNew;
-                    final int category = entity.category;
-
-                    createNotification(notiId, id, name, addrs, category);
-                    break;
-                    //}
-                }
-
-                break;
-
-            case Constants.NOTI_SNOOZE:
-                String providerId = intent.getStringExtra(Constants.GEO_ID);
-                String providerName = intent.getStringExtra(Constants.GEO_NAME);
-                String providerAddrs = intent.getStringExtra(Constants.GEO_ADDRS);
-                int category = intent.getIntExtra(Constants.GEO_CATEGORY, -1);
-                int snoozeNotiId = intent.getIntExtra(Constants.NOTI_ID, -1);
-                geoTime = intent.getLongExtra(Constants.GEO_TIME, -1);
-
-                createNotification(snoozeNotiId, providerId, providerName, providerAddrs, category);
-                break;
-        }
-    }
-
-     */
 
     private void createNotification(int notiId, String providerId, String name, String addrs, int category) {
         // Make the notification title and bigText(contentText and extendedText).
@@ -190,8 +202,6 @@ public class GeofenceNotiWorker extends Worker {
     private PendingIntent createResultPendingIntent(int notiId, String providerId, String name, int category) {
         // Create an Intent for the activity you want to start
         Intent resultIntent = new Intent(context, ExpenseActivity.class);
-        //Intent resultIntent = new Intent();
-        //no idea how it works.
         resultIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
         resultIntent.setAction(Constants.NOTI_GEOFENCE);
@@ -199,6 +209,7 @@ public class GeofenceNotiWorker extends Worker {
         resultIntent.putExtra(Constants.GEO_CATEGORY, category);
         resultIntent.putExtra(Constants.GEO_NAME, name);
         resultIntent.putExtra(Constants.GEO_TIME, geoTime);
+        resultIntent.putExtra(Constants.GEO_OILPRICE, geoPrice);
 
         // Create the TaskStackBuilder and add the intent, which inflates the back stack.
         TaskStackBuilder stackBuilder = TaskStackBuilder.create(context);
@@ -221,10 +232,13 @@ public class GeofenceNotiWorker extends Worker {
         snoozeIntent.putExtra(Constants.GEO_NAME, name);
         snoozeIntent.putExtra(Constants.GEO_CATEGORY, category);
         snoozeIntent.putExtra(Constants.GEO_TIME, geoTime);
+        snoozeIntent.putExtra(Constants.GEO_OILPRICE, geoPrice);
         snoozeIntent.putExtra(Constants.NOTI_ID,  notiId);
 
         //return PendingIntent.getBroadcast(context, notiId, snoozeIntent, 0);
-        return PendingIntent.getBroadcast(context, notiId, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+        return PendingIntent.getBroadcast(context, notiId, snoozeIntent,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+        );
     }
 
     // Create a unique notification id using the current time.
@@ -252,5 +266,35 @@ public class GeofenceNotiWorker extends Worker {
         }
 
         return null;
+    }
+
+
+    private static class FavPriceModel {
+        @SerializedName("RESULT")
+        @Expose
+        public RetrofitResult result;
+    }
+
+    private static class RetrofitResult {
+        @SerializedName("OIL")
+        @Expose
+        public List<PriceInfo> info;
+    }
+
+    private static class PriceInfo {
+        @SerializedName("OIL_PRICE")
+        @Expose
+        public List<OilPrice> oilPriceList;
+    }
+
+    private static class OilPrice implements Serializable {
+        @SerializedName("PRODCD")
+        public String oilCode;
+        @SerializedName("PRICE")
+        public int price;
+        @SerializedName("TRADE_DT")
+        public String tradeDate;
+        @SerializedName("TRADE_TM")
+        public String tradeTime;
     }
 }

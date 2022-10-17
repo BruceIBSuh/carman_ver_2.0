@@ -130,7 +130,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             isGeofencing = true;
             //category = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
         }
-
          */
 
         // Init the task to get the current location.

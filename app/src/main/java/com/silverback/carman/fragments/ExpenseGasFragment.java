@@ -102,6 +102,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     private String userName;
     private String geoStnName, geoStnId;
     private long geoTime;
+    private int geoPrice;
     private boolean isGeofenceIntent, isFavoriteGas;
     private int category;
 
@@ -123,7 +124,9 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             geoStnName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
             geoStnId = requireActivity().getIntent().getStringExtra(Constants.GEO_ID);
             geoTime = requireActivity().getIntent().getLongExtra(Constants.GEO_TIME, -1);
+            geoPrice = requireActivity().getIntent().getIntExtra(Constants.GEO_OILPRICE, 0);
             category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
+            log.i("geoPrice: %s", geoPrice);
         }
 
         // Instantiate objects
@@ -336,12 +339,11 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     }
 
 
-    // When clicking the favorite button, its action should be done separatelybased on the given
-    // conditions.
-    // When the app initiated by the geofence, no action should be done. With no station is fetched,
-    // a dialog with the favorite list, if any, pops up to collect a favorite from the list.
-    // If a station is fetched and it is registered w/ the favorite one, remove it out of the favorite
-    // list, updating related fields in the local and remove db as well.
+    // When clicking the favorite button, its action should be done separately based on the given
+    // conditions. First, If the app initiated by the geofence, no action should be done, and
+    // with no station is fetched, a dialog with the favorite list, if any, pops up to collect
+    // a favorite from the list. If a station is fetched and it is registered w/ the favorite one,
+    // remove it out of the favorite  list, updating related fields in the local and remove db as well.
     // At last, if a new station is fetched, the background perm, which is defined in the parent
     // activity, should be checked and register it w/ the favorite list, updating the local and
     // the remove server.
@@ -432,7 +434,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         GeoPoint geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
         entity.longitude = geoPoint.getX();
         entity.latitude = geoPoint.getY();
-        log.i("geo point: %s, %s", geoPoint.getX(), geoPoint.getY());
 
         Gson gson = new Gson();
         Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
@@ -563,6 +564,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     private void getGeofenceIntentAction() {
         switch(category) {
             case Constants.GAS:
+                log.i("geo price: %s", geoPrice);
                 binding.tvStationName.setText(geoStnName);
                 stnId = geoStnId;
                 isFavoriteGas = true;
@@ -572,7 +574,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                 //btnChangeDate.setVisibility(View.GONE);
 
                 // Task to fetch the gas price of a station with the station ID.
-                favPriceTask = ThreadManager2.startFavTask(stnId, stnListModel);
+                //favPriceTask = ThreadManager2.startFavTask(stnId, stnListModel);
                 break;
             case Constants.SVC:
                 binding.pbSearchStation.setVisibility(View.GONE);

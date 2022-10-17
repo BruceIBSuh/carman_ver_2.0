@@ -31,8 +31,6 @@ public class StationViewModel extends ViewModel {
     private MutableLiveData<Opinet.GasStationInfo> stnInfo;
 
 
-
-
     private MutableLiveData<List<StationEvRunnable.Item>> evStationList;
     private MutableLiveData<List<StationHydroRunnable.HydroStationObj>> hydroStationList;
 
