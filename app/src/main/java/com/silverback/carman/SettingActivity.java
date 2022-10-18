@@ -151,8 +151,6 @@ public class SettingActivity extends BaseActivity implements
         FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
         imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
 
-        log.i("user id in Setting: %s", userId);
-        //if(TextUtils.isEmpty(userId)) userId = getUserIdFromStorage(this);
         JSONArray jsonDistArray = getDefaultDistrict();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
@@ -319,7 +317,6 @@ public class SettingActivity extends BaseActivity implements
         switch(key) {
             case PREF_USERNAME:
                 String userName = sharedPreferences.getString(key, null);
-                log.i("set user name: %s", userName);
                 if(!TextUtils.isEmpty(userName)) resultIntent.putExtra("userName", userName);
                 break;
 
@@ -358,6 +355,7 @@ public class SettingActivity extends BaseActivity implements
 
             case PREF_GEOFENCE_NOTI:
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
+                log.i("geofence noti: %s", switchValue);
                 if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(this);
                 List<FavProviderEntity> favList = CarmanDatabase.getDatabaseInstance(this)
                         .favoriteModel().loadAllFavProviders();
@@ -373,16 +371,12 @@ public class SettingActivity extends BaseActivity implements
 
                     checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
                         for(FavProviderEntity entity : favList) {
-                            log.i("fav name: %s, %s, %s", entity.stationName, entity.longitude, entity.latitude);
                             geofenceHelper.addFavoriteGeofence(entity);
                         }
                     });
 
                 } else {
-                    log.i("remove geofence");
-                    //geofenceHelper.stopGeofenceMonitor(this);
                     for(FavProviderEntity entity : favList) {
-                        log.i("remove favorite: %s" ,entity.stationName);
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
                     }
                 }
@@ -390,7 +384,7 @@ public class SettingActivity extends BaseActivity implements
                 break;
 
             case PREF_USER_IMAGE:
-                userImage = mSettings.getString(key, null);
+                userImage = sharedPreferences.getString(key, null);
                 resultIntent.putExtra("userImage", userImage);
                 break;
         }
@@ -404,7 +398,7 @@ public class SettingActivity extends BaseActivity implements
         pref.setChecked(isPermitted);
 
         //CharSequence msg = getPackageManager().getBackgroundPermissionOptionLabel();
-        Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
+        //Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             Uri uri = Uri.fromParts("package", getPackageName(), null);
             intent.setData(uri);
@@ -412,7 +406,7 @@ public class SettingActivity extends BaseActivity implements
             //intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
             //intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
             startActivity(intent);
-        }).show();
+        //}).show();
     }
 
     /*

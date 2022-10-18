@@ -114,6 +114,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         // Get the service periond unit from SharedPreferences and pass it to the adapter as int type.
         String period = mSettings.getString(Constants.SERVICE_PERIOD, getString(R.string.pref_svc_period_mileage));
+        log.i("service option: %s", period);
         option = (Objects.equals(period, getString(R.string.pref_svc_period_mileage)))? 0 : 1;
 
         // ViewModels
@@ -137,6 +138,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.tvSvcPayment.setText("0");
         binding.tvSvcMileage.setText(mSettings.getString(PREF_ODOMETER, "0"));
         binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
+        binding.radioMileage.setChecked(option == 0);
+        binding.radioMonth.setChecked(option == 1);
 
         // Set the service item recyclerview
         String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
@@ -149,12 +152,10 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerServiceItems.addItemDecoration(divider);
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
-
         final int initMileage = Integer.parseInt(getString(R.string.default_mileage));
         final long installTime = mSettings.getLong("install_time", 0);
         mAdapter.setInitValues(initMileage, installTime);
         setLatestServiceData();
-
         binding.recyclerServiceItems.setAdapter(mAdapter);
 
         // Set event listeners.

@@ -9,18 +9,22 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.Preference;
 
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.Transaction;
 import com.google.firebase.firestore.WriteBatch;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogSettingNameBinding;
@@ -117,20 +121,28 @@ public class SettingNameFragment extends DialogFragment {
                     String msg = getString(R.string.pref_username_msg_available);
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 }})
-
-            .addOnFailureListener(aVoid -> {
-                log.i("query failed");
-                alertDialog.getButton(BUTTON_POSITIVE).setEnabled(true);
-                String msg = getString(R.string.pref_username_msg_available);
-                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-            });
+            .addOnFailureListener(aVoid -> log.i("query failed"));
         });
 
         return alertDialog;
     }
 
     private void uploadUserProfile() {
+        final DocumentReference docRef = firestore.collection("users").document(userId);
+        firestore.runTransaction((Transaction.Function<Void>) transaction -> {
+            WriteBatch batch = firestore.batch();
+            Date regDate = Timestamp.now().toDate();
+            batch.update(docRef, "user_names", FieldValue.arrayUnion(userName));
+            batch.update(docRef, "reg_dates", FieldValue.arrayUnion(regDate));
+            batch.commit().addOnSuccessListener(aVoid -> {
+                fragmentModel.getUserName().setValue(userName);
+            });
+
+            return null;
+        });
+
         // When a new username has replaced the current name, update the new name in Firestore.
+        /*
         firestore.collection("users").document(userId).get()
                 .addOnSuccessListener(doc -> {
                     log.i("update user");
@@ -139,17 +151,12 @@ public class SettingNameFragment extends DialogFragment {
                     batch.update(doc.getReference(), "user_names", FieldValue.arrayUnion(userName));
                     batch.update(doc.getReference(), "reg_dates", FieldValue.arrayUnion(regDate));
                     batch.commit().addOnCompleteListener(task -> {
-                        log.i("bach commit: %s", task);
                         if(task.isSuccessful()) fragmentModel.getUserName().setValue(userName);
                         else Snackbar.make(binding.getRoot(), "failed to update", Snackbar.LENGTH_SHORT).show();
                         dismiss();
                     });
-                }).addOnFailureListener(aVoid -> {
-                    log.i("new user");
-                    Map<String, Object> users = new HashMap<>();
-                    users.put("user_names", Collections.singletonList(userName));
-                    users.put("reg_dates", Collections.singletonList(Timestamp.now().toDate()));
-                    firestore.collection("users").document(userId).set(users);
-                });
+                }).addOnFailureListener(aVoid -> log.i("upload user profile failed"));
+
+         */
     }
 }

@@ -32,6 +32,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
@@ -157,6 +158,7 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
             return true;//true if the click was handled
         });
 
+
         // Call SettingAutoFragment which contains preferences to have car related data which are
         // used as filters for querying the posting board. On clicking the UP button, the preference
         // values are notified here as the JSONString and reset the preference summary.
@@ -225,10 +227,14 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
 
 
         // Set the searching radius within which near stations should be located.
+        /*
         ListPreference searchingRadius = findPreference(Constants.SEARCHING_RADIUS);
         if(searchingRadius != null) {
             searchingRadius.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
         }
+
+         */
+
 
         // Retrieve the favorite gas station and the service station which are both set the placeholder
         // to 0 as the designated provider.
@@ -254,10 +260,14 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
         Objects.requireNonNull(svcCenter).setSummaryProvider(preference -> getString(R.string.pref_summary_svc));
 
         // Set the standard of period between month and mileage.
+        /*
         ListPreference svcPeriod = findPreference("pref_service_period");
         if(svcPeriod != null) {
-            svcPeriod.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+            log.i("service period: %s", svcPeriod.getSummary());
+            //svcPeriod.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
         }
+
+         */
 
         // Preference for whether the geofence notification is permiited to receive or not.
         /*
@@ -284,7 +294,6 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
                 Snackbar.make(parentView, msg, Snackbar.LENGTH_SHORT).show();
                 return false;
             }
-
 
             DialogFragment dialogFragment = new ImageChooserFragment();
             FragmentManager fragmentManager = getChildFragmentManager();
@@ -327,16 +336,15 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
                 autoPref.setSummaryProvider(preference -> "Loading...");
                 queryAutoMaker(makerName);
                 autoPref.showProgressBar(true);
-
             } else autoPref.setSummaryProvider(pref -> getString(R.string.pref_entry_void));
         });
 
         // Observe whether the district has changed in the custom spinner list view. If any change
         // has been made, set summary and save it as JSONArray string in SharedPreferences.
-        fragmentModel.getDefaultDistrict().observe(getViewLifecycleOwner(), distList -> {
-            sigunCode = distList.get(2);
-            spinnerPref.setSummaryProvider(pref -> String.format("%s %s", distList.get(0), distList.get(1)));
-            JSONArray jsonArray = new JSONArray(distList);
+        fragmentModel.getDefaultDistrict().observe(getViewLifecycleOwner(), dist -> {
+            sigunCode = dist.get(2);
+            spinnerPref.setSummaryProvider(pref -> String.format("%s %s", dist.get(0), dist.get(1)));
+            JSONArray jsonArray = new JSONArray(dist);
             mSettings.edit().putString(PREF_DISTRICT, jsonArray.toString()).apply();
         });
     }
@@ -480,6 +488,7 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
         });
     }
 
+    // Query the posting board to match any post and update the user image.
     private void updateUserProfileToPost(Uri uri) {
         firestore.collection("user_post").whereEqualTo("user_id", userId).get().addOnCompleteListener(postTask -> {
             if(postTask.isSuccessful() && postTask.getResult() != null) {

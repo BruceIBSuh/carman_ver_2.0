@@ -82,11 +82,6 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected String rationale;
     protected boolean isNetworkConnected;
 
-    // Implemented by checkRuntimePermission callback to check a specific permission.
-    public interface PermissionCallback {
-        void performAction();
-    }
-
     // Runtime Permission using RequestPermission contract
     protected final ActivityResultLauncher<String> reqPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::getPermissionResult);
@@ -129,34 +124,24 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
 
+    // Implemented by checkRuntimePermission callback to check a specific permission.
+    public interface PermissionCallback {
+        void performAction();
+    }
+
     public void checkRuntimePermission(View rootView, String perm, String rationale,
                                        PermissionCallback callback){
-
         this.rationale = rationale;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             callback.performAction();
         } else if(ActivityCompat.shouldShowRequestPermissionRationale(this, perm)) {
-            Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
+            Snackbar.make(rootView, rationale, Snackbar.LENGTH_LONG)
                     .setAction("OK", v -> reqPermissionLauncher.launch(perm))
                     .show();
         } else reqPermissionLauncher.launch(perm);
     }
-    // Abstract method to get a permission oil in each activity which extends BaseActivity.
-    public void getPermissionResult(Boolean isPermitted){
-        log.i("permission result in BaseActivity: %s", isPermitted);
-        /*
-        if(!isPermitted) {
-            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-            Uri uri = Uri.fromParts("package", getPackageName(), null);
-            intent.setData(uri);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            //intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
-            intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-            startActivity(intent);
-        }
 
-         */
-    }
+    public void getPermissionResult(Boolean isPermitted){}
 
     // Check a state of the network
     public static boolean isNetworkConnected(Context context) {

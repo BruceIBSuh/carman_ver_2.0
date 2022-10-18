@@ -380,10 +380,12 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         } else {
             log.i("add geofence");
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
+            log.i("placeholder: %s", placeholder);
             if (placeholder > Constants.MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             } else {
+                log.i("add station to room");
                 FavProviderEntity entity = createFavoriteModel(placeholder);
                 mRoom.favoriteModel().insertProvider(entity);
 
@@ -402,18 +404,27 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                         firestore.collection("gas_eval").document(stnId).set(favorite);
                     }
 
-                    // Add the favorite gas station to Geofence if the background location is permitted.
-                    String perm = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ?
-                            Manifest.permission.ACCESS_BACKGROUND_LOCATION :
-                            Manifest.permission.ACCESS_FINE_LOCATION;
+                    boolean isGeofence = mSettings.getBoolean(Constants.NOTI_GEOFENCE, false);
+                    if(isGeofence) {
+                        if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+                        geofenceHelper.addFavoriteGeofence(entity);
+                        log.i("add the station to Geofence: %s, %s", entity.longitude, entity.latitude);
+                    } else log.i("geofencing not allowed");
 
-                    final int permResult = ContextCompat.checkSelfPermission(requireActivity(), perm);
+                    // Add the favorite gas station to Geofence if the background location is permitted.
+                    /*
+                    String perm = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+                            ? Manifest.permission.ACCESS_BACKGROUND_LOCATION
+                            : Manifest.permission.ACCESS_FINE_LOCATION;
+                    boolean isGeofence = mSettings.getBoolean(Constants.NOTI_GEOFENCE, false);
+                    log.i("Geofencing: %s", isGeofence);
+                    int permResult = ContextCompat.checkSelfPermission(requireActivity(), perm);
                     if(permResult == PackageManager.PERMISSION_GRANTED) {
                         if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
                         geofenceHelper.addFavoriteGeofence(entity);
                         log.i("add the station to Geofence: %s, %s", entity.longitude, entity.latitude);
-                    }
-
+                    } else log.i("permission denied");
+                    */
                 }).addOnFailureListener(Throwable::printStackTrace);
 
 

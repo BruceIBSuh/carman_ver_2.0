@@ -6,6 +6,7 @@
         app:title="@string/pref_category_auto_info"
         app:key="carman_pref_basic_info"
         app:icon="@drawable/settings_category_info" >
+
         <Preference
             app:key="carman_pref_nickname"
             app:title="@string/pref_title_username" />
@@ -53,13 +54,9 @@
             app:key="carman_pref_searching_radius"
             app:entries="@array/list_station_radius_name"
             app:entryValues="@array/list_station_radius_value"
-            app:defaultValue="2500"/>
-        <SwitchPreferenceCompat
-            app:title="@string/pref_app_geofence_title"
-            app:key="carman_pref_geofence_notification"
-            app:defaultValue="false"
-            app:summaryOn="@string/pref_app_geofnece_on"
-            app:summaryOff= "@string/pref_app_geofence_off" />
+            app:defaultValue="@string/default_search_radius"
+            app:useSimpleSummaryProvider="true"/>
+
         <!--
         <SwitchPreferenceCompat
             app:key="carman_pref_location_update"
@@ -83,6 +80,12 @@
             app:fragment="com.silverback.carman.fragments.SettingFavSvcFragment"
             app:title="@string/pref_favorite_svc"
             app:key="carman_pref_favorite_svc" />
+        <SwitchPreferenceCompat
+            app:title="@string/pref_app_geofence_title"
+            app:key="carman_pref_geofence_notification"
+            app:defaultValue="@bool/default_switch_geofence"
+            app:summaryOn="@string/pref_app_geofnece_on"
+            app:summaryOff= "@string/pref_app_geofence_off" />
     </PreferenceCategory>
 
     <PreferenceCategory

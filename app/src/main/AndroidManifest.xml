@@ -48,13 +48,12 @@
         <receiver
             android:name=".backgrounds.SnoozeBroadcastReceiver"
             android:enabled="true" />
-
+        <!--
         <service
             android:name=".backgrounds.GeofenceJobIntentService"
             android:permission="android.permission.BIND_JOB_SERVICE" />
-
+        -->
         <activity android:name=".BaseActivity" />
-
         <activity android:name=".IntroActivity" android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

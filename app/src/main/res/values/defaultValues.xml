@@ -2,6 +2,8 @@
 <resources>
     <string name="default_mileage">5000</string>
     <string name="default_odometer">5000</string>
+    <string name="default_search_radius">1000</string>
+    <bool name="default_switch_geofence">false</bool>
     <bool name="default_btn_ev">true</bool>
     <bool name="default_btn_hydro">true</bool>
 </resources>
