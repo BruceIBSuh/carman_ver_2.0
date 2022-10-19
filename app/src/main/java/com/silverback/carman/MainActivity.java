@@ -472,7 +472,7 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
             locationObserver = location -> {
-                if(mLastLocation == null) mLastLocation = location;
+                //if(mLastLocation == null) mLastLocation = location;
                 switch(currentBtnId) {
                     case 0: locateGasStations(location);break;
                     case 1: locateSvcStations(location); break;
@@ -498,6 +498,7 @@ public class MainActivity extends BaseActivity implements
         defaultParams[0] = gasCode;
 
         if(stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
+            log.i("out of the radius");
             stnGasTask = ThreadManager2.startGasStationTask(stationModel, location, defaultParams);
             mLastLocation = location;
         }

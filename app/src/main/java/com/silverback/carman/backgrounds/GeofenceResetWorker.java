@@ -8,7 +8,6 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
-import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
@@ -22,7 +21,6 @@ import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FavoriteGeofenceHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -114,7 +112,7 @@ public class GeofenceResetWorker extends Worker {
         // use FLAG_UPDATE_CURRENT.
         //Intent geoIntent = new Intent(context, GeofenceTransitionService.class);
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
-        geoIntent.setAction(Constants.NOTI_GEOFENCE);
+        geoIntent.setAction(Constants.GEOFENCE_NOTI);
         mGeofencePendingIntent = PendingIntent.getBroadcast (
                 context, 0, geoIntent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT

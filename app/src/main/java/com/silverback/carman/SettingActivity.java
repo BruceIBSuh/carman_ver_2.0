@@ -38,6 +38,7 @@ import com.silverback.carman.fragments.SettingSvcItemFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceTask;
+import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.FavoriteGeofenceHelper;
@@ -185,6 +186,11 @@ public class SettingActivity extends BaseActivity implements
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             }
         });
+
+        // Init the task to get the current location.
+        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
+        final String rationale = "permission required to use Fine Location";
+        PermissionCheckUtil permUtil = new PermissionCheckUtil(binding.getRoot(), perm, rationale);
     }
 
     @Override
@@ -359,24 +365,29 @@ public class SettingActivity extends BaseActivity implements
                 if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(this);
                 List<FavProviderEntity> favList = CarmanDatabase.getDatabaseInstance(this)
                         .favoriteModel().loadAllFavProviders();
+
                 if(switchValue) {
                     String permission;
                     if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        log.i("AndroidQ or above: %s", Build.VERSION.SDK_INT);
                         permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                         rationale = getString(R.string.perm_background_location);
                     } else {
+                        log.i("AndroidQ or below: %s", Build.VERSION.SDK_INT);
                         permission = Manifest.permission.ACCESS_FINE_LOCATION;
                         rationale = getString(R.string.perm_rationale_location);
                     }
 
                     checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
                         for(FavProviderEntity entity : favList) {
+                            log.i("add geofence station when turning on the switch");
                             geofenceHelper.addFavoriteGeofence(entity);
                         }
                     });
 
                 } else {
                     for(FavProviderEntity entity : favList) {
+                        log.i("remove geofence station when turning off the switch");
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
                     }
                 }
@@ -393,7 +404,7 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public void getPermissionResult(Boolean isPermitted){
         log.i("getBackgroundLocationPermissionResult denied: %s", isPermitted);
-        SwitchPreferenceCompat pref = settingFragment.findPreference(Constants.NOTIFICATION_GEOFENCE);
+        SwitchPreferenceCompat pref = settingFragment.findPreference(PREF_GEOFENCE_NOTI);
         assert pref != null;
         pref.setChecked(isPermitted);
 

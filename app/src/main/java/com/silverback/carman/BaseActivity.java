@@ -16,16 +16,21 @@ package com.silverback.carman;
  *
  */
 
+import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Rect;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
@@ -52,7 +57,6 @@ import com.silverback.carman.utils.Constants;
 
 import org.json.JSONArray;
 import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.FileInputStream;
@@ -135,13 +139,18 @@ public abstract class BaseActivity extends AppCompatActivity {
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             callback.performAction();
         } else if(ActivityCompat.shouldShowRequestPermissionRationale(this, perm)) {
-            Snackbar.make(rootView, rationale, Snackbar.LENGTH_LONG)
+            log.i("show rationale");
+            Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
                     .setAction("OK", v -> reqPermissionLauncher.launch(perm))
                     .show();
         } else reqPermissionLauncher.launch(perm);
     }
 
-    public void getPermissionResult(Boolean isPermitted){}
+
+    public void getPermissionResult(Boolean isPermitted){
+        log.i("getPermissionResult: %s", isPermitted);
+    }
+
 
     // Check a state of the network
     public static boolean isNetworkConnected(Context context) {
@@ -311,7 +320,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     // Keep it in mind that the API 7 and above supports file-based encryption(FBE) and Android 10
     // and higher, FBE is required so that the code should be refactored at some time.
     public String getUserIdFromStorage(Context context) {
-        String userId;
+        //String userId;
         StringBuilder sb = new StringBuilder();
         try (FileInputStream fis = context.openFileInput("userId");
              InputStreamReader isr = new InputStreamReader(fis, StandardCharsets.UTF_8);
@@ -333,10 +342,57 @@ public abstract class BaseActivity extends AppCompatActivity {
         return userId;
     }
 
+    public class PermissionCheckUtil {
+        // Runtime Permission using RequestPermission contract
+        private final Context context;
+        private final View rootView;
+        private final String perm;
+        private final String rationale;
+        private Snackbar snackbar;
+        public boolean isPermitted;
 
-    public SharedPreferences getSharedPreferernces() {
-        return mSettings;
+        public final ActivityResultLauncher<String> reqPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(), this::reqPermissionCallback);
+
+
+        public PermissionCheckUtil(View rootView, String perm, String rationale) {
+            this.context = rootView.getContext();
+            this.rootView = rootView;
+            this.perm = perm;
+            this.rationale = rationale;
+
+            checkRuntimePermission();
+        }
+
+        private void checkRuntimePermission(){
+            if(ContextCompat.checkSelfPermission(context, perm) == PackageManager.PERMISSION_GRANTED) {
+                isPermitted = true;
+            } else if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
+                log.i("show rationale");
+                snackbar = Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE);
+                snackbar.setAction("OK", v -> reqPermissionLauncher.launch(perm)).show();
+            } else reqPermissionLauncher.launch(perm);
+        }
+
+        public void hideSnackbar() { snackbar.dismiss();}
+        protected void reqPermissionCallback(boolean result){
+            log.i("request permissioin callback: %s", result);
+            if(result) return;
+
+            Snackbar.make(rootView, rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
+                Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                Uri uri = Uri.fromParts("package", getPackageName(), null);
+                intent.setData(uri);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                //intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+                //intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+                startActivity(intent);
+            }).show();
+        }
+
+
     }
+
 
 
 }

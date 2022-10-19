@@ -82,7 +82,7 @@ public class GeofenceJobIntentService extends JobIntentService {
         if(action == null) return;
 
         switch(action) {
-            case Constants.NOTI_GEOFENCE:
+            case Constants.GEOFENCE_NOTI:
                 GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
                 if(Objects.requireNonNull(geofencingEvent).hasError()) return;
 
@@ -191,7 +191,7 @@ public class GeofenceJobIntentService extends JobIntentService {
         Intent resultIntent = new Intent(this, ExpenseActivity.class);
         //no idea how it works.
         //resultIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        resultIntent.setAction(Constants.NOTI_GEOFENCE);
+        resultIntent.setAction(Constants.GEOFENCE_NOTI);
         resultIntent.putExtra(Constants.GEO_ID, providerId);
         resultIntent.putExtra(Constants.GEO_CATEGORY, category);
         resultIntent.putExtra(Constants.GEO_NAME, name);

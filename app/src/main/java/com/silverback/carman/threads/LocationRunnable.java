@@ -118,12 +118,15 @@ public class LocationRunnable implements Runnable,
 
         } else {
             try {
+                /*
                 mFusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
                     log.i("last location:%s", location);
                     //mLastLocation = location;
                     //task.setCurrentLocation(mLastLocation);
                     //task.handleLocationTask(LOCATION_TASK_COMPLETE);
-                });
+               });
+
+                 */
 
                 final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
                 final CancellationToken token = new CancellationTokenSource().getToken();

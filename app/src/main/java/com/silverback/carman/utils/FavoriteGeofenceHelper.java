@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 
 import androidx.annotation.Nullable;
 
@@ -12,6 +11,7 @@ import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofencingClient;
 import com.google.android.gms.location.GeofencingRequest;
 import com.google.android.gms.location.LocationServices;
+import com.silverback.carman.SettingActivity;
 import com.silverback.carman.backgrounds.GeofenceBroadcastReceiver;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.database.FavProviderEntity;
@@ -65,10 +65,8 @@ public class FavoriteGeofenceHelper {
         // Use FLAG_UPDATE_CURRENT so that the same pendingIntent gets back when calling addGeofences()
         // and removeGeofences()
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
-        geoIntent.putExtra("geofence", Constants.NOTI_GEOFENCE);
-        geofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
+        geoIntent.putExtra("geofence", SettingActivity.PREF_GEOFENCE_NOTI);
+        geofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 
         return geofencePendingIntent;
     }
@@ -90,6 +88,7 @@ public class FavoriteGeofenceHelper {
         // a local map is used, KATEC coords should be applied.
         //GeoPoint katecPoint = new GeoPoint(entity.longitude, entity.latitude);
         //GeoPoint geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
+        log.i("favorite entity: %s, %s, %s", entity._id, entity.longitude, entity.latitude);
         GeoPoint geoPoint = new GeoPoint(entity.longitude, entity.latitude);
         // Instantiate Genfence.Builder which requires List<Geofence> to add to Geofence.
         if(mGeofenceList == null) mGeofenceList = new ArrayList<>();
@@ -97,7 +96,7 @@ public class FavoriteGeofenceHelper {
                 .setRequestId(entity.stationId)
                 .setCircularRegion(geoPoint.getY(), geoPoint.getX(), Constants.GEOFENCE_RADIUS)
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)// |Geofence.GEOFENCE_TRANSITION_EXIT)//bitwise OR only
+                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER|Geofence.GEOFENCE_TRANSITION_EXIT)//bitwise OR only
                 .setLoiteringDelay(Constants.GEOFENCE_LOITERING_TIME)
                 .setNotificationResponsiveness(Constants.GEOFENCE_RESPONSE_TIME)
                 .build()

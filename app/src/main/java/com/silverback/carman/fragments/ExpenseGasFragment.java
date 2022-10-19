@@ -3,11 +3,8 @@ package com.silverback.carman.fragments;
 
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
-import android.Manifest;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.location.Location;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -18,7 +15,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -33,6 +29,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
+import com.silverback.carman.SettingActivity;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.database.CarmanDatabase;
@@ -118,7 +115,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // that contains the station id, name, geofencing time, and category. The data will fill out
         // the gas or service form acoording to the transferred category.
         String action = requireActivity().getIntent().getAction();
-        if(action != null && action.equals(Constants.NOTI_GEOFENCE)) {
+        if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             log.i("geofencing initiated");
             isGeofenceIntent = true;
             geoStnName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
@@ -230,10 +227,11 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     //public void onActivityCreated(Bundle savedInstanceState) {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
+            log.i("location model");
             if(isGeofenceIntent) return;
-            //if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
+            if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
+                log.i("outside the radius");
                 String[] defaultParams = ((BaseActivity)requireActivity()).getNearStationParams();
                 defaultParams[1] = Constants.MIN_RADIUS;
                 mPrevLocation = location;
@@ -243,10 +241,11 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                 stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), this::setCurrentStation);
                 stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> this.favInfo = info);
 
-            //} else {
+            } else {
+                log.i("within the radius");
                 binding.pbSearchStation.setVisibility(View.GONE);
                 binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
-            //}
+            }
         });
 
         fragmentModel.getNumpadValue().observe(getViewLifecycleOwner(), data -> {
@@ -354,6 +353,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                     .show(requireActivity().getSupportFragmentManager(), null);
 
         } else if(isFavoriteGas) {
+            log.i("remove geofence in Gas manager");
             isFavoriteGas = false;
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setAction(R.string.confirm, view -> {
@@ -404,7 +404,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                         firestore.collection("gas_eval").document(stnId).set(favorite);
                     }
 
-                    boolean isGeofence = mSettings.getBoolean(Constants.NOTI_GEOFENCE, false);
+                    boolean isGeofence = mSettings.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, false);
+                    log.i("geofencing: %s", isGeofence);
                     if(isGeofence) {
                         if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
                         geofenceHelper.addFavoriteGeofence(entity);

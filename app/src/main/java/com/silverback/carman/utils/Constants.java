@@ -39,8 +39,8 @@ public class Constants {
     public static final String MIN_RADIUS = "500"; //current station locating radius
     public static final int MAX_FAVORITE = 10;
     public static final int GEOFENCE_RADIUS = 200; //Geofence zoning radius
-    public static final int GEOFENCE_LOITERING_TIME = 1000 * 30; //setLoiteringTime()for GEOFENCE_TRANSITION_DWELL
-    public static final int GEOFENCE_RESPONSE_TIME = 1000 * 30;
+    public static final int GEOFENCE_LOITERING_TIME = 1000 * 10; //setLoiteringTime()for GEOFENCE_TRANSITION_DWELL
+    public static final int GEOFENCE_RESPONSE_TIME = 1000 * 10;
 
     // Location Request Settings
     public static final int INTERVAL = 1000 * 60; //Location update interval set by the app
@@ -137,7 +137,7 @@ public class Constants {
     public static final String CHANNEL_ID = "com.silverback.carman";
     public static final String NOTI_TAG = "com.silverback.carman.notification";
     public static final String NOTI_ID = "com.silverback.carman.notiId";
-    public static final String NOTI_GEOFENCE= "com.silverback.carman.geofencetranstionservice.geofencing";
+    public static final String GEOFENCE_NOTI = "com.silverback.carman.geofencetranstionservice.geofencing";
     public static final String NOTI_SNOOZE = "com.silverback.carman.geofencetransitionservice.snooze";
     public static final String NOTI_DISMISS = "com.silverback.carman.geofencetransitionservice.dismiss";
 

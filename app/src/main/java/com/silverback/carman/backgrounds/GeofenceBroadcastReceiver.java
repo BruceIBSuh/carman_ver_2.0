@@ -1,16 +1,11 @@
 package com.silverback.carman.backgrounds;
 
-import android.app.Application;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.location.Location;
 
-import androidx.annotation.NonNull;
-import androidx.lifecycle.AndroidViewModel;
-import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.work.Data;
 import androidx.work.OneTimeWorkRequest;
@@ -19,11 +14,10 @@ import androidx.work.WorkManager;
 import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofenceStatusCodes;
 import com.google.android.gms.location.GeofencingEvent;
+import com.silverback.carman.SettingActivity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.viewmodels.StationViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +33,7 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        log.i("Broadcast Receiver initiated: %s", intent);
         // Check if the receiver safely gets the intent which contains GeofencingEvent.
         GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
         if(geofencingEvent == null) return;
@@ -57,15 +52,15 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
             reqList.add(geofence.getRequestId());
         }
 
-
-
         Location geofenceLocation = geofencingEvent.getTriggeringLocation();
         assert geofenceLocation != null;
 
         // Trigger the geofence if the notification is set to true in the setting.
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        boolean isGeofence = sharedPreferences.getBoolean(Constants.NOTI_GEOFENCE, true);
+        boolean isGeofence = sharedPreferences.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, true);
         String fuelCode = sharedPreferences.getString(Constants.FUEL, "B027");
+        log.i("isGeofence allowed: %s", isGeofence);
+
         if(isGeofence) {
             assert fuelCode != null;
             Data data = new Data.Builder()

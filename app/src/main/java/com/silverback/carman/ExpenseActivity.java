@@ -9,7 +9,6 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -135,9 +134,17 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         // Init the task to get the current location.
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = "permission required to use Fine Location";
+        PermissionCheckUtil permUtil = new PermissionCheckUtil(binding.getRoot(), perm, rationale);
+        log.i("permission: %s", permUtil.isPermitted);
+        if(permUtil.isPermitted) locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+
+
+        /*
         checkRuntimePermission(binding.getRoot(), perm, rationale,  () ->
                 locationTask = ThreadManager2.fetchLocationTask(this, locationModel)
         );
+
+         */
 
         // Upon saving and uploading the expense data, back to MainActivity w/ a total expense
         fragmentModel.getTotalExpenseByCategory().observe(this, totalExpense -> {

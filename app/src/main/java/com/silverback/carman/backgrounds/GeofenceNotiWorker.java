@@ -27,7 +27,6 @@ import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.utils.Constants;
 
 import java.io.Serializable;
@@ -203,7 +202,7 @@ public class GeofenceNotiWorker extends Worker {
         Intent resultIntent = new Intent(context, ExpenseActivity.class);
         resultIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
-        resultIntent.setAction(Constants.NOTI_GEOFENCE);
+        resultIntent.setAction(Constants.GEOFENCE_NOTI);
         resultIntent.putExtra(Constants.GEO_ID, providerId);
         resultIntent.putExtra(Constants.GEO_CATEGORY, category);
         resultIntent.putExtra(Constants.GEO_NAME, name);

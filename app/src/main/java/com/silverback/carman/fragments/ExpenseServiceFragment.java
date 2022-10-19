@@ -274,7 +274,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     // Check if the parent activity gets started by the geofence intent and get extras.
     private void getGeofenceIntent(){
         String action = requireActivity().getIntent().getAction();
-        if(action != null && action.equals(Constants.NOTI_GEOFENCE)) {
+        if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             //if(getActivity().getIntent().getAction().equals(Constants.NOTI_GEOFENCE)) {
             isGeofenceIntent = true;
             geoSvcName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
