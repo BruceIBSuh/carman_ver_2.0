@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
@@ -38,7 +37,6 @@ import com.silverback.carman.fragments.SettingSvcItemFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceTask;
-import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.FavoriteGeofenceHelper;
@@ -97,6 +95,7 @@ public class SettingActivity extends BaseActivity implements
     private ImageViewModel imgModel;
     private SettingPreferenceFragment settingFragment;
     private GasPriceTask gasPriceTask;
+    private PermCheckUtil permUtil;
 
     private FavoriteGeofenceHelper geofenceHelper;
 
@@ -112,7 +111,7 @@ public class SettingActivity extends BaseActivity implements
     private String permCamera;
     private Uri downloadUserImageUri;
     private int requestCode;
-    private String rationale;
+    private String perm, rationale;
 
     /*
     // StratActivityForResult with ActivityResultcoracts and ActvityResultCallback.
@@ -187,10 +186,11 @@ public class SettingActivity extends BaseActivity implements
             }
         });
 
-        // Init the task to get the current location.
-        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
-        final String rationale = "permission required to use Fine Location";
-        PermissionCheckUtil permUtil = new PermissionCheckUtil(binding.getRoot(), perm, rationale);
+        String perm = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)?
+                Manifest.permission.ACCESS_BACKGROUND_LOCATION :
+                Manifest.permission.ACCESS_FINE_LOCATION;
+        String rationale = getString(R.string.perm_background_location);
+        permUtil = new PermCheckUtil(binding.getRoot(), perm, rationale);
     }
 
     @Override
@@ -360,36 +360,47 @@ public class SettingActivity extends BaseActivity implements
                 break;
 
             case PREF_GEOFENCE_NOTI:
+                SwitchPreferenceCompat pref = settingFragment.findPreference(PREF_GEOFENCE_NOTI);
+                assert pref != null;
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
-                log.i("geofence noti: %s", switchValue);
+
                 if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(this);
                 List<FavProviderEntity> favList = CarmanDatabase.getDatabaseInstance(this)
                         .favoriteModel().loadAllFavProviders();
 
                 if(switchValue) {
-                    String permission;
+                    permUtil.checkRuntimePermission();
+                    log.i("perm: %s", permUtil.getPermissionResult());
+                    if(permUtil.getPermissionResult()) {
+                        for(FavProviderEntity entity : favList) {
+                            geofenceHelper.addFavoriteGeofence(entity);
+                        }
+                    }
+                    /*
                     if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         log.i("AndroidQ or above: %s", Build.VERSION.SDK_INT);
-                        permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+                        perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                         rationale = getString(R.string.perm_background_location);
                     } else {
                         log.i("AndroidQ or below: %s", Build.VERSION.SDK_INT);
-                        permission = Manifest.permission.ACCESS_FINE_LOCATION;
+                        perm = Manifest.permission.ACCESS_FINE_LOCATION;
                         rationale = getString(R.string.perm_rationale_location);
                     }
 
-                    checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
+                    checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
                         for(FavProviderEntity entity : favList) {
                             log.i("add geofence station when turning on the switch");
                             geofenceHelper.addFavoriteGeofence(entity);
                         }
                     });
 
+                     */
+
                 } else {
                     for(FavProviderEntity entity : favList) {
-                        log.i("remove geofence station when turning off the switch");
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
                     }
+
                 }
 
                 break;
@@ -401,6 +412,7 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
+    /*
     @Override
     public void getPermissionResult(Boolean isPermitted){
         log.i("getBackgroundLocationPermissionResult denied: %s", isPermitted);
@@ -419,6 +431,8 @@ public class SettingActivity extends BaseActivity implements
             startActivity(intent);
         //}).show();
     }
+
+     */
 
     /*
     // Referenced from the fragment to pass the media which has been decided in the dialog fragment.

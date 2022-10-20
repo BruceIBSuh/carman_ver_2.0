@@ -39,6 +39,7 @@ import android.widget.EditText;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -71,6 +72,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 public abstract class BaseActivity extends AppCompatActivity {
@@ -279,40 +281,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         return resId;
     }
 
-    /*
-    public static JSONObject createJsonSvcItemObject(String name, int mileage, int period) throws JSONException {
-        JSONObject jsonObject = new JSONObject();
-        jsonObject.put("name", name);
-        jsonObject.put("mileage", mileage);
-        jsonObject.put("month", period);
-
-        return jsonObject;
-    }
-
-    // Default service items and check period and time span(premise: 10000 km / year)
-    public JSONArray setDefaultServiceItems() {
-        JSONArray jsonArray = new JSONArray();
-        try {
-            jsonArray.put(0, createJsonSvcItemObject("엔진오일 및 오일필터", 5000, 6));
-            jsonArray.put(1, createJsonSvcItemObject("에어클리너", 5000, 6));
-            jsonArray.put(2, createJsonSvcItemObject("에어컨 필터", 3000, 6));
-            jsonArray.put(3, createJsonSvcItemObject("에어컨 가스", 5000, 6));
-            jsonArray.put(4, createJsonSvcItemObject("냉각수", 10000, 12));
-            jsonArray.put(5, createJsonSvcItemObject("얼라인먼트", 10000, 12));
-            jsonArray.put(6, createJsonSvcItemObject("타이어 위치 교환", 25000, 30));
-            jsonArray.put(7, createJsonSvcItemObject("타이어 교체", 50000, 60));
-            jsonArray.put(8, createJsonSvcItemObject("브레이크 패드", 20000, 24));
-            jsonArray.put(9, createJsonSvcItemObject("브레이크 라이닝", 10000, 12));
-            jsonArray.put(10, createJsonSvcItemObject("배터리 교체", 70000, 84));
-            jsonArray.put(11, createJsonSvcItemObject("트랜스미션오일 교체", 50000, 60));
-            jsonArray.put(12, createJsonSvcItemObject("타이밍벨트", 70000, 84));
-
-        } catch(JSONException e) { e.printStackTrace();}
-
-        return jsonArray;
-    }
-
-     */
 
     // The document id with which user data is uploaded to Firestore is used as USER ID. The Firebase
     // Auth id is not used for a security reason. Open and close file is so expensive that BaseActivity
@@ -342,7 +310,11 @@ public abstract class BaseActivity extends AppCompatActivity {
         return userId;
     }
 
-    public class PermissionCheckUtil {
+
+    public class PermCheckUtil {
+        public final ActivityResultLauncher<String> requestPermLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
+
         // Runtime Permission using RequestPermission contract
         private final Context context;
         private final View rootView;
@@ -351,48 +323,94 @@ public abstract class BaseActivity extends AppCompatActivity {
         private Snackbar snackbar;
         public boolean isPermitted;
 
-        public final ActivityResultLauncher<String> reqPermissionLauncher = registerForActivityResult(
-                new ActivityResultContracts.RequestPermission(), this::reqPermissionCallback);
-
-
-        public PermissionCheckUtil(View rootView, String perm, String rationale) {
+        public PermCheckUtil(View rootView, String perm, String rationale) {
             this.context = rootView.getContext();
             this.rootView = rootView;
             this.perm = perm;
             this.rationale = rationale;
-
-            checkRuntimePermission();
         }
 
-        private void checkRuntimePermission(){
+        public void checkRuntimePermission(){
             if(ContextCompat.checkSelfPermission(context, perm) == PackageManager.PERMISSION_GRANTED) {
+                log.i("permission granted");
                 isPermitted = true;
             } else if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
-                log.i("show rationale");
                 snackbar = Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE);
-                snackbar.setAction("OK", v -> reqPermissionLauncher.launch(perm)).show();
-            } else reqPermissionLauncher.launch(perm);
+                snackbar.setAction("OK", v -> requestPermLauncher.launch(perm)).show();
+            } else requestPermLauncher.launch(perm);
         }
 
-        public void hideSnackbar() { snackbar.dismiss();}
-        protected void reqPermissionCallback(boolean result){
-            log.i("request permissioin callback: %s", result);
-            if(result) return;
+        private void requestPermCallback(boolean result){
+            if(!result) snackbar.dismiss();
 
-            Snackbar.make(rootView, rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
-                Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                Uri uri = Uri.fromParts("package", getPackageName(), null);
-                intent.setData(uri);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                //intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
-                //intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-                startActivity(intent);
-            }).show();
+            /*
+            else {
+                Snackbar.make(rootView, rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
+                    Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    Uri uri = Uri.fromParts("package", getPackageName(), null);
+                    intent.setData(uri);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    //intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+                    //intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+                    startActivity(intent);
+                }).show();
+            }
+
+             */
         }
-
-
+        public boolean getPermissionResult() {
+            return isPermitted;
+        }
     }
 
 
+    // To determine which permissions the system has granted to your app, check the return value of
+    // your permissions request using Jetpack libraries.(alternatively, may use the platform library.
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    public class MultiPermsCheckUtil {
+        ActivityResultLauncher<String[]> locationPermissionRequest = registerForActivityResult(
+                new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
+
+        private Context context;
+        private View rootView;
+        private String[] perms;
+
+        private Snackbar snackbar;
+        public boolean isFineGranted, isCoarseGranted;
+
+        public MultiPermsCheckUtil(View rootView, String[] perms) {
+            this.rootView = rootView;
+            this.perms = perms;
+            //checkRuntimePermission();
+        }
+
+        public void checkRuntimePermission(){
+            locationPermissionRequest.launch(perms);
+        }
+
+        private void requestPermCallback(Map<String, Boolean> result) {
+            Boolean fineLocationGranted = result.getOrDefault(
+                    Manifest.permission.ACCESS_FINE_LOCATION, false);
+            Boolean coarseLocationGranted = result.getOrDefault(
+                    Manifest.permission.ACCESS_COARSE_LOCATION, false);
+            if (fineLocationGranted != null && fineLocationGranted) {
+                isFineGranted = true;
+                // Precise location access granted.
+            } else if (coarseLocationGranted != null && coarseLocationGranted) {
+                isCoarseGranted = true;
+                // Only approximate location access granted.
+            } else {
+                isFineGranted = false;
+                isCoarseGranted = false;
+                // No location access granted.
+            }
+        }
+
+        public boolean getPermissionResult() {
+            boolean isGranted = isFineGranted && isCoarseGranted;
+            log.i("both granted: %s", isGranted);
+            return isGranted;
+        }
+    }
 
 }

@@ -11,6 +11,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Location;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.Settings;
@@ -220,13 +221,34 @@ public class MainActivity extends BaseActivity implements
         hydroList = new ArrayList<>();
         imgResUtil = new ApplyImageResourceUtil(this);
 
+        // Show the main content feeds first out of the three flips(content feeds, stations, empty)
+        //binding.viewFlipper.setDisplayedChild(0);
+        /*
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
         }
+        */
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            String[] perms = new String[] {
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            };
+            MultiPermsCheckUtil multiPermUtil = new MultiPermsCheckUtil(binding.getRoot(), perms);
+            multiPermUtil.checkRuntimePermission();
+            if(multiPermUtil.getPermissionResult()) {
+                locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+            }
 
-        // Show the main content feeds first out of the three flips(content feeds, stations, empty)
-        //binding.viewFlipper.setDisplayedChild(0);
+        } else {
+            String perm = Manifest.permission.ACCESS_FINE_LOCATION;
+            String rationale = getString(R.string.perm_fine_location);
+            PermCheckUtil permCheck = new PermCheckUtil(binding.getRoot(), perm, rationale);
+            permCheck.checkRuntimePermission();
+            if(permCheck.getPermissionResult()) {
+                locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+            }
+        }
     }
 
     @Override
@@ -466,7 +488,7 @@ public class MainActivity extends BaseActivity implements
         } else prevBtnId = currentBtnId;
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
-        final String rationale = getString(R.string.perm_rationale_location);
+        final String rationale = getString(R.string.perm_fine_location);
         checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
             progbtnList.get(currentBtnId).setProgress();
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
@@ -763,6 +785,7 @@ public class MainActivity extends BaseActivity implements
             } catch (IOException | ClassNotFoundException e) { e.printStackTrace();}
         }
     }
+
 
     // Implement ActivityResultCallback<Intent> defined as a param in registerForActivityResult.
     private void getActivityResult(ActivityResult result) {

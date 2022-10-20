@@ -132,13 +132,16 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
          */
 
         // Init the task to get the current location.
+        /*
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
-        final String rationale = "permission required to use Fine Location";
-        PermissionCheckUtil permUtil = new PermissionCheckUtil(binding.getRoot(), perm, rationale);
-        log.i("permission: %s", permUtil.isPermitted);
-        if(permUtil.isPermitted) locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+        final String rationale = getString(R.string.perm_fine_location);
+        PermCheckUtil permUtil = new PermCheckUtil(binding.getRoot(), perm, rationale);
+        if(permUtil.getPermissionResult()) {
+            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+        }
+         */
 
-
+        locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
         /*
         checkRuntimePermission(binding.getRoot(), perm, rationale,  () ->
                 locationTask = ThreadManager2.fetchLocationTask(this, locationModel)
