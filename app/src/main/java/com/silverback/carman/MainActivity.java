@@ -29,9 +29,11 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 
 import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
@@ -61,6 +63,7 @@ import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.utils.RecyclerDividerUtil;
 import com.silverback.carman.viewmodels.ImageViewModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
@@ -74,6 +77,7 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public class MainActivity extends BaseActivity implements
@@ -87,6 +91,7 @@ public class MainActivity extends BaseActivity implements
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
 
+    private PermissionCheckUtil permUtil;
 
     private ActivityMainBinding binding;
     private ActionBar actionBar;
@@ -130,6 +135,8 @@ public class MainActivity extends BaseActivity implements
     // is created
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResult);
+
+
 
     // EV station recyclerview multi-type items
     public static class MultiTypeEvItem {
@@ -221,34 +228,19 @@ public class MainActivity extends BaseActivity implements
         hydroList = new ArrayList<>();
         imgResUtil = new ApplyImageResourceUtil(this);
 
+
         // Show the main content feeds first out of the three flips(content feeds, stations, empty)
         //binding.viewFlipper.setDisplayedChild(0);
-        /*
+
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-        }
-        */
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            String[] perms = new String[] {
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-            };
-            MultiPermsCheckUtil multiPermUtil = new MultiPermsCheckUtil(binding.getRoot(), perms);
-            multiPermUtil.checkRuntimePermission();
-            if(multiPermUtil.getPermissionResult()) {
-                locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-            }
 
-        } else {
-            String perm = Manifest.permission.ACCESS_FINE_LOCATION;
-            String rationale = getString(R.string.perm_fine_location);
-            PermCheckUtil permCheck = new PermCheckUtil(binding.getRoot(), perm, rationale);
-            permCheck.checkRuntimePermission();
-            if(permCheck.getPermissionResult()) {
-                locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-            }
-        }
+
+        // TEST CODE
+        } else permUtil = new PermissionCheckUtil();
+
+
     }
 
     @Override
@@ -489,7 +481,9 @@ public class MainActivity extends BaseActivity implements
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = getString(R.string.perm_fine_location);
-        checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
+
+        //checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
+        permUtil.checkSinglePermission(binding.getRoot(), perm, rationale,  () -> {
             progbtnList.get(currentBtnId).setProgress();
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
@@ -512,6 +506,7 @@ public class MainActivity extends BaseActivity implements
             });
         });
     }
+
 
     private void locateGasStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
@@ -784,6 +779,14 @@ public class MainActivity extends BaseActivity implements
                 }
             } catch (IOException | ClassNotFoundException e) { e.printStackTrace();}
         }
+    }
+
+    private void requestPermCallback(Map<String, Boolean> result) {
+
+    }
+
+    private void requestPermCallback(boolean isGranted) {
+
     }
 
 

@@ -71,6 +71,7 @@ import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -80,6 +81,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(BaseActivity.class);
 
+    private View rootView;
     protected String userId;
     protected SharedPreferences mSettings;
     protected static DecimalFormat df;
@@ -89,8 +91,8 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected boolean isNetworkConnected;
 
     // Runtime Permission using RequestPermission contract
-    protected final ActivityResultLauncher<String> reqPermissionLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), this::getPermissionResult);
+    protected ActivityResultLauncher<String> reqSinglePermLauncher;
+    protected ActivityResultLauncher<String[]> regMultiPermLauncher;
 
     @SuppressLint("SourceLockedOrientationActivity")
     @Override
@@ -101,6 +103,20 @@ public abstract class BaseActivity extends AppCompatActivity {
         if(Build.VERSION.SDK_INT != Build.VERSION_CODES.O_MR1)
             super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+
+        // Runtime Permission using RequestPermission contract
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            regMultiPermLauncher = registerForActivityResult(
+                    new ActivityResultContracts.RequestMultiplePermissions(),
+                    this::getPermissionResult
+            );
+        } else {
+            reqSinglePermLauncher = registerForActivityResult(
+                    new ActivityResultContracts.RequestPermission(),
+                    this::getPermissionResult
+            );
+        }
+
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         isNetworkConnected = isNetworkConnected(this);
@@ -137,20 +153,47 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     public void checkRuntimePermission(View rootView, String perm, String rationale,
                                        PermissionCallback callback){
-        this.rationale = rationale;
+        this.rootView = rootView;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             callback.performAction();
         } else if(ActivityCompat.shouldShowRequestPermissionRationale(this, perm)) {
-            log.i("show rationale");
             Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
-                    .setAction("OK", v -> reqPermissionLauncher.launch(perm))
-                    .show();
-        } else reqPermissionLauncher.launch(perm);
+                    .setAction("OK", v -> reqSinglePermLauncher.launch(perm)).show();
+        } else reqSinglePermLauncher.launch(perm);
     }
 
+    public void checkMultiPermissions(View rootView, String[] perms, String rationale,
+                                      PermissionCallback callback) {
+        this.rootView = rootView;
+        regMultiPermLauncher.launch(perms);
+    }
 
     public void getPermissionResult(Boolean isPermitted){
         log.i("getPermissionResult: %s", isPermitted);
+        if(isPermitted) return;
+        String rationale = getString(R.string.perm_fine_location_detail);
+        Snackbar.make(rootView, rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            Uri uri = Uri.fromParts("package", getPackageName(), null);
+            intent.setData(uri);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            //intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+            //intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+            startActivity(intent);
+        }).show();
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    public void getPermissionResult(Map<String, Boolean> result) {
+        Boolean isFineGranted = result.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false);
+        Boolean isCoarseGranted = result.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false);
+        if(isFineGranted != null && isFineGranted) {
+
+        } else if(isCoarseGranted != null && isCoarseGranted){
+
+        } else {
+
+        }
     }
 
 
