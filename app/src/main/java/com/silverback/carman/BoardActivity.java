@@ -659,7 +659,8 @@ public class BoardActivity extends BaseActivity implements
                 break;
             case CAMERA:
                 String rationale = "permission required to use camera";
-                checkRuntimePermission(rootView, Manifest.permission.CAMERA, rationale, () -> {
+
+                checkSinglePermission(rootView, Manifest.permission.CAMERA, rationale, () -> {
                     File tmpFile = new File(getCacheDir(), new SimpleDateFormat(
                             "yyyyMMdd_HHmmss", Locale.US ).format(new Date( )) + ".jpg" );
                     photoUri = FileProvider.getUriForFile(this, Constants.FILE_IMAGES, tmpFile);

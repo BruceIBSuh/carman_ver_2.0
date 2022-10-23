@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -12,9 +13,12 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -95,8 +99,6 @@ public class SettingActivity extends BaseActivity implements
     private ImageViewModel imgModel;
     private SettingPreferenceFragment settingFragment;
     private GasPriceTask gasPriceTask;
-    private PermCheckUtil permUtil;
-
     private FavoriteGeofenceHelper geofenceHelper;
 
 
@@ -169,7 +171,6 @@ public class SettingActivity extends BaseActivity implements
             applyImageResourceUtil.applyGlideToDrawable(imageUri, Constants.ICON_SIZE_PREFERENCE, imgModel);
             imgModel.getGlideDrawableTarget().observe(this, drawable ->
                 settingFragment.getUserImagePreference().setIcon(drawable));
-
              */
         }
 
@@ -190,7 +191,7 @@ public class SettingActivity extends BaseActivity implements
                 Manifest.permission.ACCESS_BACKGROUND_LOCATION :
                 Manifest.permission.ACCESS_FINE_LOCATION;
         String rationale = getString(R.string.perm_background_location);
-        permUtil = new PermCheckUtil(binding.getRoot(), perm, rationale);
+        //permUtil = new PermCheckUtil(binding.getRoot(), perm, rationale);
     }
 
     @Override
@@ -369,38 +370,36 @@ public class SettingActivity extends BaseActivity implements
                         .favoriteModel().loadAllFavProviders();
 
                 if(switchValue) {
-                    permUtil.checkRuntimePermission();
-                    log.i("perm: %s", permUtil.getPermissionResult());
-                    if(permUtil.getPermissionResult()) {
-                        for(FavProviderEntity entity : favList) {
-                            geofenceHelper.addFavoriteGeofence(entity);
-                        }
-                    }
-                    /*
-                    if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        log.i("AndroidQ or above: %s", Build.VERSION.SDK_INT);
-                        perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-                        rationale = getString(R.string.perm_background_location);
-                    } else {
-                        log.i("AndroidQ or below: %s", Build.VERSION.SDK_INT);
-                        perm = Manifest.permission.ACCESS_FINE_LOCATION;
-                        rationale = getString(R.string.perm_rationale_location);
+                    String perm = Manifest.permission.ACCESS_FINE_LOCATION;
+                    String rationale = getString(R.string.perm_fine_location);
+                    if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_DENIED) {
+                        pref.setChecked(false);
                     }
 
-                    checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
-                        for(FavProviderEntity entity : favList) {
-                            log.i("add geofence station when turning on the switch");
-                            geofenceHelper.addFavoriteGeofence(entity);
+                    checkLocatePermission(binding.getRoot(), perm, rationale, () -> {
+                        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            log.i("background perm required");
+                            String backgroundPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+                            checkLocatePermission(rootView, backgroundPerm, rationale, () -> {
+                                log.i("background perm granted");
+                                for(FavProviderEntity entity : favList) {
+                                    geofenceHelper.addFavoriteGeofence(entity);
+                                }
+                            });
+                        } else {
+                            log.i("background perm not necessary");
+                            for(FavProviderEntity entity : favList) {
+                                geofenceHelper.addFavoriteGeofence(entity);
+                            }
                         }
                     });
 
-                     */
-
                 } else {
+
                     for(FavProviderEntity entity : favList) {
+                        log.i("remove favorite: %s", entity.stationName);
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
                     }
-
                 }
 
                 break;
@@ -411,6 +410,8 @@ public class SettingActivity extends BaseActivity implements
                 break;
         }
     }
+
+
 
     /*
     @Override

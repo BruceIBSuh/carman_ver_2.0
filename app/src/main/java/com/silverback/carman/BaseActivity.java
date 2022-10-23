@@ -18,7 +18,6 @@ package com.silverback.carman;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -71,7 +70,6 @@ import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -81,18 +79,22 @@ public abstract class BaseActivity extends AppCompatActivity {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(BaseActivity.class);
 
-    private View rootView;
-    protected String userId;
-    protected SharedPreferences mSettings;
-    protected static DecimalFormat df;
-
-    // Fields
-    protected String rationale;
-    protected boolean isNetworkConnected;
-
     // Runtime Permission using RequestPermission contract
     protected ActivityResultLauncher<String> reqSinglePermLauncher;
     protected ActivityResultLauncher<String[]> regMultiPermLauncher;
+
+    protected SharedPreferences mSettings;
+    protected static DecimalFormat df;
+
+    protected View rootView;
+    protected String userId;
+    protected String rationale;
+    protected boolean isNetworkConnected;
+
+    // Implemented by checkRuntimePermission callback to check a specific permission.
+    public interface PermissionCallback {
+        void performAction();
+    }
 
     @SuppressLint("SourceLockedOrientationActivity")
     @Override
@@ -117,11 +119,8 @@ public abstract class BaseActivity extends AppCompatActivity {
             );
         }
 
-
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         isNetworkConnected = isNetworkConnected(this);
-
-        // Get the user id if it is saved in the internal file directory.
         userId = getUserIdFromStorage(this);
     }
 
@@ -145,15 +144,17 @@ public abstract class BaseActivity extends AppCompatActivity {
         return super.dispatchTouchEvent(event);
     }
 
-
-    // Implemented by checkRuntimePermission callback to check a specific permission.
-    public interface PermissionCallback {
-        void performAction();
-    }
-
-    public void checkRuntimePermission(View rootView, String perm, String rationale,
+    // Permission: Android 7(Api 24), Android 10(Api 29), Android 11(Api 30), Android 12(
+    public void checkLocatePermission(View rootView, String perm, String rationale,
                                        PermissionCallback callback){
         this.rootView = rootView;
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+            checkMultiPermissions(rationale, callback);
+        else checkSinglePermission(rootView, perm, rationale, callback);
+    }
+
+    public void checkSinglePermission(View rootView, String perm, String rationale,
+                                      PermissionCallback callback){
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             callback.performAction();
         } else if(ActivityCompat.shouldShowRequestPermissionRationale(this, perm)) {
@@ -162,16 +163,41 @@ public abstract class BaseActivity extends AppCompatActivity {
         } else reqSinglePermLauncher.launch(perm);
     }
 
-    public void checkMultiPermissions(View rootView, String[] perms, String rationale,
-                                      PermissionCallback callback) {
-        this.rootView = rootView;
-        regMultiPermLauncher.launch(perms);
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    public void checkMultiPermissions(String rationale, PermissionCallback callback) {
+        String[] perms = {
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+        };
+
+        if(ContextCompat.checkSelfPermission(this, perms[0]) == PackageManager.PERMISSION_GRANTED) {
+            callback.performAction();
+        } else if(ActivityCompat.shouldShowRequestPermissionRationale(this, perms[0])) {
+            Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
+                    .setAction("OK", v -> regMultiPermLauncher.launch(perms)).show();
+        } else regMultiPermLauncher.launch(perms);
+
     }
 
-    public void getPermissionResult(Boolean isPermitted){
-        log.i("getPermissionResult: %s", isPermitted);
+    protected void getPermissionResult(Boolean isPermitted){
         if(isPermitted) return;
         String rationale = getString(R.string.perm_fine_location_detail);
+        confirmRationale(rationale);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    public void getPermissionResult(Map<String, Boolean> result) {
+        Boolean isFineGranted = result.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false);
+        Boolean isCoarseGranted = result.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false);
+        assert isFineGranted != null;
+        assert isCoarseGranted != null;
+
+        if(isFineGranted && isCoarseGranted) return;
+        String rationale = getString(R.string.perm_fine_location_detail);
+        confirmRationale(rationale);
+    }
+
+    private void confirmRationale(String rationale) {
         Snackbar.make(rootView, rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             Uri uri = Uri.fromParts("package", getPackageName(), null);
@@ -182,20 +208,6 @@ public abstract class BaseActivity extends AppCompatActivity {
             startActivity(intent);
         }).show();
     }
-
-    @RequiresApi(api = Build.VERSION_CODES.N)
-    public void getPermissionResult(Map<String, Boolean> result) {
-        Boolean isFineGranted = result.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false);
-        Boolean isCoarseGranted = result.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false);
-        if(isFineGranted != null && isFineGranted) {
-
-        } else if(isCoarseGranted != null && isCoarseGranted){
-
-        } else {
-
-        }
-    }
-
 
     // Check a state of the network
     public static boolean isNetworkConnected(Context context) {
@@ -351,109 +363,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         }
 
         return userId;
-    }
-
-
-    public class PermCheckUtil {
-        public final ActivityResultLauncher<String> requestPermLauncher = registerForActivityResult(
-                new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
-
-        // Runtime Permission using RequestPermission contract
-        private final Context context;
-        private final View rootView;
-        private final String perm;
-        private final String rationale;
-        private Snackbar snackbar;
-        public boolean isPermitted;
-
-        public PermCheckUtil(View rootView, String perm, String rationale) {
-            this.context = rootView.getContext();
-            this.rootView = rootView;
-            this.perm = perm;
-            this.rationale = rationale;
-        }
-
-        public void checkRuntimePermission(){
-            if(ContextCompat.checkSelfPermission(context, perm) == PackageManager.PERMISSION_GRANTED) {
-                log.i("permission granted");
-                isPermitted = true;
-            } else if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
-                snackbar = Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE);
-                snackbar.setAction("OK", v -> requestPermLauncher.launch(perm)).show();
-            } else requestPermLauncher.launch(perm);
-        }
-
-        private void requestPermCallback(boolean result){
-            if(!result) snackbar.dismiss();
-
-            /*
-            else {
-                Snackbar.make(rootView, rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
-                    Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                    Uri uri = Uri.fromParts("package", getPackageName(), null);
-                    intent.setData(uri);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    //intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
-                    //intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-                    startActivity(intent);
-                }).show();
-            }
-
-             */
-        }
-        public boolean getPermissionResult() {
-            return isPermitted;
-        }
-    }
-
-
-    // To determine which permissions the system has granted to your app, check the return value of
-    // your permissions request using Jetpack libraries.(alternatively, may use the platform library.
-    @RequiresApi(api = Build.VERSION_CODES.N)
-    public class MultiPermsCheckUtil {
-        ActivityResultLauncher<String[]> locationPermissionRequest = registerForActivityResult(
-                new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
-
-        private Context context;
-        private View rootView;
-        private String[] perms;
-
-        private Snackbar snackbar;
-        public boolean isFineGranted, isCoarseGranted;
-
-        public MultiPermsCheckUtil(View rootView, String[] perms) {
-            this.rootView = rootView;
-            this.perms = perms;
-            //checkRuntimePermission();
-        }
-
-        public void checkRuntimePermission(){
-            locationPermissionRequest.launch(perms);
-        }
-
-        private void requestPermCallback(Map<String, Boolean> result) {
-            Boolean fineLocationGranted = result.getOrDefault(
-                    Manifest.permission.ACCESS_FINE_LOCATION, false);
-            Boolean coarseLocationGranted = result.getOrDefault(
-                    Manifest.permission.ACCESS_COARSE_LOCATION, false);
-            if (fineLocationGranted != null && fineLocationGranted) {
-                isFineGranted = true;
-                // Precise location access granted.
-            } else if (coarseLocationGranted != null && coarseLocationGranted) {
-                isCoarseGranted = true;
-                // Only approximate location access granted.
-            } else {
-                isFineGranted = false;
-                isCoarseGranted = false;
-                // No location access granted.
-            }
-        }
-
-        public boolean getPermissionResult() {
-            boolean isGranted = isFineGranted && isCoarseGranted;
-            log.i("both granted: %s", isGranted);
-            return isGranted;
-        }
     }
 
 }

@@ -400,12 +400,13 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
                 final String rationale = "permission required to use Camera";
                 final Context context = parentView.getContext();
 
-                ((BaseActivity)context).checkRuntimePermission(parentView, perm, rationale, () -> {
+                ((BaseActivity)context).checkSinglePermission(parentView, perm, rationale, () -> {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US);
                     File tmpFile = new File(parentView.getContext().getCacheDir(), sdf.format(new Date( )) + ".jpg" );
                     photoUri = FileProvider.getUriForFile(context, Constants.FILE_IMAGES, tmpFile);
                     mTakePicture.launch(photoUri);
                 });
+
                 break;
         }
 

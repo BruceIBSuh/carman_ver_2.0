@@ -146,11 +146,11 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = "permission required to access location";
-        checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
+
+        checkLocatePermission(binding.getRoot(), perm, rationale, () -> {
             naverMap.setLocationTrackingMode(LocationTrackingMode.Follow);
             if(lng != -1 || lat != -1)  displayMap(lng, lat);
         });
-
 
     }
 

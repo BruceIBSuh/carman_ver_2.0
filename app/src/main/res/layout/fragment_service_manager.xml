@@ -82,9 +82,8 @@ ConstraintLayout is used as the root layout.
         android:layout_toEndOf="@id/tv_label_provider"
         android:background="@android:color/transparent"
         android:src="@drawable/btn_favorite"
-        android:onClick="checkBackgroundLocationPermission"
         android:contentDescription="@null" />
-
+        <!--android:onClick="checkBackgroundLocationPermission"-->
     <EditText
         android:id="@+id/et_service_provider"
         android:layout_width="wrap_content"

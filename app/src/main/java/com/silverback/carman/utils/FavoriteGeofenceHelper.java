@@ -66,7 +66,8 @@ public class FavoriteGeofenceHelper {
         // and removeGeofences()
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
         geoIntent.putExtra("geofence", SettingActivity.PREF_GEOFENCE_NOTI);
-        geofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+        geofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         return geofencePendingIntent;
     }

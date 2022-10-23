@@ -442,13 +442,17 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             String permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
             String rationale = getString(R.string.perm_background_location);
 
-            checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
+            /*
+            checkLocatePermission(binding.getRoot(), permission, rationale, () -> {
                 if(fragment instanceof ExpenseGasFragment) {
                     ((ExpenseGasFragment)fragment).setGasFavorite();
                 } else if(fragment instanceof ExpenseServiceFragment) {
                     ((ExpenseServiceFragment)fragment).setServiceFavorite();
                 }
             });
+
+             */
+
 
         } else {
             if(fragment instanceof ExpenseGasFragment) {
