@@ -11,7 +11,6 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Location;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.Settings;
@@ -29,11 +28,9 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 
 import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
@@ -135,6 +132,9 @@ public class MainActivity extends BaseActivity implements
     // is created
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResult);
+
+    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
 
 
@@ -238,7 +238,7 @@ public class MainActivity extends BaseActivity implements
 
 
         // TEST CODE
-        } else permUtil = new PermissionCheckUtil();
+        } else permUtil = new PermissionCheckUtil(permLaucher);
 
 
     }
@@ -481,9 +481,8 @@ public class MainActivity extends BaseActivity implements
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = getString(R.string.perm_fine_location);
-
         //checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
-        permUtil.checkSinglePermission(binding.getRoot(), perm, rationale,  () -> {
+        permUtil.checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
             progbtnList.get(currentBtnId).setProgress();
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
@@ -507,6 +506,9 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
+    private void requestPermCallback() {
+
+    }
 
     private void locateGasStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);

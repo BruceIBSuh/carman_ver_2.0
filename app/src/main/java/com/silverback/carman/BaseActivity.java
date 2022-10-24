@@ -105,6 +105,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
         // Runtime Permission using RequestPermission contract
+        /*
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             regMultiPermLauncher = registerForActivityResult(
                     new ActivityResultContracts.RequestMultiplePermissions(),
@@ -116,6 +117,8 @@ public abstract class BaseActivity extends AppCompatActivity {
                     this::getPermissionResult
             );
         }
+
+         */
 
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
@@ -151,6 +154,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         void performAction();
     }
 
+    /*
     public void checkRuntimePermission(View rootView, String perm, String rationale,
                                        PermissionCallback callback){
         this.rootView = rootView;
@@ -195,6 +199,8 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         }
     }
+
+     */
 
 
     // Check a state of the network
@@ -354,6 +360,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
 
+    /*
     public class PermCheckUtil {
         public final ActivityResultLauncher<String> requestPermLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
@@ -383,10 +390,9 @@ public abstract class BaseActivity extends AppCompatActivity {
             } else requestPermLauncher.launch(perm);
         }
 
-        private void requestPermCallback(boolean result){
+        private void requestPermCallback(boolean result) {
             if(!result) snackbar.dismiss();
 
-            /*
             else {
                 Snackbar.make(rootView, rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
                     Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
@@ -398,8 +404,6 @@ public abstract class BaseActivity extends AppCompatActivity {
                     startActivity(intent);
                 }).show();
             }
-
-             */
         }
         public boolean getPermissionResult() {
             return isPermitted;
@@ -455,5 +459,6 @@ public abstract class BaseActivity extends AppCompatActivity {
             return isGranted;
         }
     }
+    */
 
 }

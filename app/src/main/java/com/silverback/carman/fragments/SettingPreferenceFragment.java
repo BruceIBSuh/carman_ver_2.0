@@ -32,7 +32,6 @@ import androidx.annotation.NonNull;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
@@ -48,7 +47,6 @@ import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
-import com.silverback.carman.BaseActivity;
 import com.silverback.carman.CropImageActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
@@ -57,6 +55,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.views.AutoDataPreference;
 import com.silverback.carman.views.UserImagePreference;
@@ -88,6 +87,7 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
     //private static final String DIALOG_USERIMG_TAG = "carman_pref_userpic";
 
     // Objects
+    private PermissionCheckUtil permUtil;
     private FirebaseFirestore firestore;
     private FirebaseStorage storage;
     private DocumentReference userRef;
@@ -117,6 +117,9 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
     private final ActivityResultLauncher<Intent> cropImageResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getCropImageResult);
 
+    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), result -> requestPermCallback());
+
     /*
      * To popup a custom dialogfragment, there should be options to create it.
      * 1. General preference calls DialogFragment, the oil of which is passed via ViewModel.
@@ -126,6 +129,7 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState){
         this.parentView = parent;
+        permUtil = new PermissionCheckUtil(permLaucher);
         return super.onCreateView(inflater, parent, savedInstanceState);
     }
 
@@ -387,6 +391,10 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
         }
     }
 
+    public void requestPermCallback() {
+
+    }
+
     public void selectImageMedia(int media) {
         switch(media) {
             case 0: //no image
@@ -400,7 +408,8 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
                 final String rationale = "permission required to use Camera";
                 final Context context = parentView.getContext();
 
-                ((BaseActivity)context).checkRuntimePermission(parentView, perm, rationale, () -> {
+                //((BaseActivity)context).checkRuntimePermission(parentView, perm, rationale, () -> {
+                permUtil.checkRuntimePermission(parentView, perm, rationale, () -> {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US);
                     File tmpFile = new File(parentView.getContext().getCacheDir(), sdf.format(new Date( )) + ".jpg" );
                     photoUri = FileProvider.getUriForFile(context, Constants.FILE_IMAGES, tmpFile);

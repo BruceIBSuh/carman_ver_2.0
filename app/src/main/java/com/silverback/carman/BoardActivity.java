@@ -71,6 +71,7 @@ import com.silverback.carman.fragments.BoardWriteFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.PermissionCheckUtil;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -134,6 +135,9 @@ public class BoardActivity extends BaseActivity implements
     public static final int CAMERA = 2;
 
     private FirebaseFirestore mDB;
+
+    private PermissionCheckUtil permUtil;
+
     private BoardActivityBinding binding;
     private BoardPagerAdapter pagerAdapter;
     private BoardWriteFragment writePostFragment;
@@ -154,6 +158,8 @@ public class BoardActivity extends BaseActivity implements
     private int boardPage;
     private Uri photoUri;
 
+
+
     // Getting preference values from SettingActivity
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
@@ -163,6 +169,10 @@ public class BoardActivity extends BaseActivity implements
     // Getting Uri from Camera
     private final ActivityResultLauncher<Uri> mTakePicture = registerForActivityResult(
             new ActivityResultContracts.TakePicture(), this::getCameraImage);
+
+    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), result -> requestPermCallback());
+
 
 
     @Override
@@ -244,6 +254,9 @@ public class BoardActivity extends BaseActivity implements
         // Add the listeners to the viewpager and AppbarLayout
         //binding.appBar.addOnOffsetChangedListener((appbar, offset) -> {});
         animTabLayout();
+
+        permUtil = new PermissionCheckUtil(permLaucher);
+
     }
 
     // Should be defined for the autofilter to property work as long as the activity is resumed
@@ -659,7 +672,9 @@ public class BoardActivity extends BaseActivity implements
                 break;
             case CAMERA:
                 String rationale = "permission required to use camera";
-                checkRuntimePermission(rootView, Manifest.permission.CAMERA, rationale, () -> {
+                //checkRuntimePermission(rootView, Manifest.permission.CAMERA, rationale, () -> {
+                String perm = Manifest.permission.CAMERA;
+                permUtil.checkRuntimePermission(rootView, perm, rationale, () -> {
                     File tmpFile = new File(getCacheDir(), new SimpleDateFormat(
                             "yyyyMMdd_HHmmss", Locale.US ).format(new Date( )) + ".jpg" );
                     photoUri = FileProvider.getUriForFile(this, Constants.FILE_IMAGES, tmpFile);
@@ -669,6 +684,10 @@ public class BoardActivity extends BaseActivity implements
 
             default: break;
         }
+    }
+
+    private void requestPermCallback() {
+
     }
 
     // ActivityResultCallback for ActivityResultContracts.GetContent()

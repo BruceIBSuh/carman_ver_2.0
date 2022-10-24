@@ -41,19 +41,18 @@ public class PermissionCheckUtil extends AppCompatActivity {
     private PermissionCallback permissionCallback;
 
     private View rootView;
+    private boolean isGranted;
 
-
-    private final String[] arrPerm = {
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-    };
 
     public interface PermissionCallback {
         void performAction();
     }
 
 
-    public PermissionCheckUtil() {
+    public PermissionCheckUtil(ActivityResultLauncher<String> activityResultLauncher) {
+        this.reqSinglePermLauncher = activityResultLauncher;
+
+        /*
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             reqMultiPermLauncher = registerForActivityResult(
                     new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
@@ -61,11 +60,13 @@ public class PermissionCheckUtil extends AppCompatActivity {
             reqSinglePermLauncher = registerForActivityResult(
                     new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
         }
+
+         */
     }
 
 
-    public void checkSinglePermission(View rootView, String perm, String rationale,
-                                      PermissionCallback callback){
+    public void checkRuntimePermission(View rootView, String perm, String rationale,
+                                       PermissionCallback callback){
         this.rootView = rootView;
         Context context = rootView.getContext();
 
@@ -77,9 +78,9 @@ public class PermissionCheckUtil extends AppCompatActivity {
         } else reqSinglePermLauncher.launch(perm);
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.N)
-    public void checkMultiPermission(View rootView, String[] perms, String rationale,
-                                     PermissionCallback callback) {
+    @RequiresApi(api=Build.VERSION_CODES.S)
+    public void checkRuntimePermission(View rootView, String[] perms, String rationale,
+                                       PermissionCallback callback) {
         Context context = rootView.getContext();
 
         for(String perm : perms) {
@@ -94,13 +95,20 @@ public class PermissionCheckUtil extends AppCompatActivity {
         reqMultiPermLauncher.launch(perms);
     }
 
+    /*
     private void requestPermCallback(boolean result) {
-
+        this.isGranted = result;
     }
 
     @RequiresApi(api = Build.VERSION_CODES.N)
     private void requestPermCallback(Map<String, Boolean> result) {
 
+    }
+
+     */
+
+    public boolean isPermGranted() {
+        return isGranted;
     }
 
 
