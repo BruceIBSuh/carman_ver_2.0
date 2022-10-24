@@ -11,7 +11,6 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Location;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.Settings;
@@ -32,7 +31,6 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
@@ -40,7 +38,6 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.adapters.MainContentAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationEvAdapter;
@@ -135,6 +132,9 @@ public class MainActivity extends BaseActivity implements
     // is created
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResult);
+
+    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
 
 
@@ -235,7 +235,12 @@ public class MainActivity extends BaseActivity implements
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-        }
+
+
+        // TEST CODE
+        } else permUtil = new PermissionCheckUtil(permLaucher);
+
+
     }
 
     @Override
@@ -468,6 +473,7 @@ public class MainActivity extends BaseActivity implements
             binding.fab.setVisibility(View.GONE);
             binding.viewFlipper.setDisplayedChild(0);
             binding.appbar.setExpanded(true, true);
+
             infoBoard = 0;
             prevBtnId = -1;
             return;
@@ -475,31 +481,33 @@ public class MainActivity extends BaseActivity implements
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = getString(R.string.perm_fine_location);
-        checkLocatePermission(binding.getRoot(), perm, rationale, () -> {
-            fetchCurrentLocation(currentBtnId);
+        //checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
+        permUtil.checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
+            progbtnList.get(currentBtnId).setProgress();
+            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+
+            locationObserver = location -> {
+                //if(mLastLocation == null) mLastLocation = location;
+                switch(currentBtnId) {
+                    case 0: locateGasStations(location);break;
+                    case 1: locateSvcStations(location); break;
+                    case 2: locateEvStations(location); break;
+                    case 3: locateHydroStations(location); break;
+                }
+            };
+
+            locationModel.getLocation().observe(this, locationObserver);
+            locationModel.getLocationException().observe(this, exception -> {
+                String msg = getString(R.string.general_no_location);
+                SpannableString spannableString = new SpannableString(msg);
+                binding.tvEmptyview.setText(spannableString.toString());
+                binding.viewFlipper.setDisplayedChild(2);
+            });
         });
     }
 
-    private void fetchCurrentLocation(int buttonId) {
-        progbtnList.get(buttonId).setProgress();
-        locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-        locationObserver = location -> {
-            //if(mLastLocation == null) mLastLocation = location;
-            switch(buttonId) {
-                case 0: locateGasStations(location);break;
-                case 1: locateSvcStations(location); break;
-                case 2: locateEvStations(location); break;
-                case 3: locateHydroStations(location); break;
-            }
-        };
+    private void requestPermCallback() {
 
-        locationModel.getLocation().observe(this, locationObserver);
-        locationModel.getLocationException().observe(this, exception -> {
-            String msg = getString(R.string.general_no_location);
-            SpannableString spannableString = new SpannableString(msg);
-            binding.tvEmptyview.setText(spannableString.toString());
-            binding.viewFlipper.setDisplayedChild(2);
-        });
     }
 
     private void locateGasStations(Location location) {

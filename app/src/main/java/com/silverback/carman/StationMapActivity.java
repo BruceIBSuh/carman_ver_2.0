@@ -6,6 +6,8 @@ import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.UiThread;
 import androidx.appcompat.app.ActionBar;
@@ -30,6 +32,7 @@ import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
 import com.silverback.carman.threads.StationGasRunnable;
+import com.silverback.carman.utils.PermissionCheckUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +46,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     public enum STATION { GAS, SVC, EV, HYDRO }
 
     // Objects
+    private PermissionCheckUtil permUtil;
     private ActivityStationMapBinding binding;
     private FirebaseFirestore firestore;
     private FusedLocationSource fusedLocationSource;
@@ -52,6 +56,9 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     private AppBarLayout.LayoutParams params;
     private int mapScale;
     private double lng, lat;
+
+    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), result -> requestPermCallback());
 
     //@SuppressWarnings("ConstantConditions")
     @Override
@@ -108,6 +115,8 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
             createNaverMap();
         }
+
+        permUtil = new PermissionCheckUtil(permLaucher);
     }
 
     @Override
@@ -146,11 +155,13 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = "permission required to access location";
-
-        checkLocatePermission(binding.getRoot(), perm, rationale, () -> {
+        permUtil.checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
             naverMap.setLocationTrackingMode(LocationTrackingMode.Follow);
             if(lng != -1 || lat != -1)  displayMap(lng, lat);
         });
+    }
+
+    private void requestPermCallback() {
 
     }
 
