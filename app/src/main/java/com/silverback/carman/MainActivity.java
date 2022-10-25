@@ -11,6 +11,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Location;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.Settings;
@@ -31,6 +32,7 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
@@ -136,6 +138,10 @@ public class MainActivity extends BaseActivity implements
     private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
+    @RequiresApi(api= Build.VERSION_CODES.S)
+    private final ActivityResultLauncher<String[]> permLaucher2 = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
+
 
 
     // EV station recyclerview multi-type items
@@ -232,15 +238,11 @@ public class MainActivity extends BaseActivity implements
         // Show the main content feeds first out of the three flips(content feeds, stations, empty)
         //binding.viewFlipper.setDisplayedChild(0);
 
+        permUtil = new PermissionCheckUtil(permLaucher, null);
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-
-
-        // TEST CODE
-        } else permUtil = new PermissionCheckUtil(permLaucher);
-
-
+        }
     }
 
     @Override

@@ -5,13 +5,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.FrameLayout;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -147,8 +145,8 @@ public class SettingActivity extends BaseActivity implements
         setContentView(binding.getRoot());
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            //permUtil = new PermissionCheckUtil(permLaucher2);
-        } else permUtil = new PermissionCheckUtil(permLaucher);
+            permUtil = new PermissionCheckUtil(permLaucher, permLaucher2);
+        } else permUtil = new PermissionCheckUtil(permLaucher, null);
 
         // get Intent data, if any.
         if(getIntent() != null) requestCode = getIntent().getIntExtra("caller", -1);
@@ -188,7 +186,6 @@ public class SettingActivity extends BaseActivity implements
             applyImageResourceUtil.applyGlideToDrawable(imageUri, Constants.ICON_SIZE_PREFERENCE, imgModel);
             imgModel.getGlideDrawableTarget().observe(this, drawable ->
                 settingFragment.getUserImagePreference().setIcon(drawable));
-
              */
         }
 
@@ -405,7 +402,6 @@ public class SettingActivity extends BaseActivity implements
     // API 29(Android 10): ACCESS BACKGROUND LOCATION REQUIRED.
     // API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
     private void setLocationPermissionByVersion(List<FavProviderEntity> favList) {
-        switchCompat.setChecked(false);
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = getString(R.string.perm_fine_location);
 
@@ -416,31 +412,28 @@ public class SettingActivity extends BaseActivity implements
             };
 
             permUtil.checkRuntimePermission(binding.getRoot(), perms, rationale, () ->{
+                switchCompat.setChecked(true);
                 String backPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                 String backRationale = getString(R.string.perm_background_location);
                 permUtil.checkRuntimePermission(binding.getRoot(), backPerm, backRationale, () -> {
-                    for(FavProviderEntity entity : favList) {
-                        geofenceHelper.addFavoriteGeofence(entity);
-                    }
+                    for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
                 });
             });
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             permUtil.checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
+                switchCompat.setChecked(true);
                 String backPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                 String backRationale = getString(R.string.perm_background_location);
                 permUtil.checkRuntimePermission(binding.getRoot(), backPerm, backRationale, () -> {
-                    for(FavProviderEntity entity : favList) {
-                        geofenceHelper.addFavoriteGeofence(entity);
-                    }
+                    for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
                 });
             });
 
         } else {
             permUtil.checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
-                for (FavProviderEntity entity : favList) {
-                    geofenceHelper.addFavoriteGeofence(entity);
-                }
+                switchCompat.setChecked(true);
+                for (FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             });
         }
     }
@@ -450,7 +443,7 @@ public class SettingActivity extends BaseActivity implements
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
             switchCompat.setChecked(ContextCompat.checkSelfPermission(this, perm)
-                    == PackageManager.PERMISSION_GRANTED);
+                    != PackageManager.PERMISSION_DENIED);
         } else switchCompat.setChecked(true);
     }
 
@@ -459,7 +452,7 @@ public class SettingActivity extends BaseActivity implements
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
             switchCompat.setChecked(ContextCompat.checkSelfPermission(this, perm)
-                    == PackageManager.PERMISSION_GRANTED);
+                    != PackageManager.PERMISSION_DENIED);
         }
     }
 

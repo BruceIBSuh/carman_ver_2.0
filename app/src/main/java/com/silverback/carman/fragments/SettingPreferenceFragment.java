@@ -18,6 +18,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -29,6 +30,7 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
@@ -118,7 +120,11 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
             new ActivityResultContracts.StartActivityForResult(), this::getCropImageResult);
 
     private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), result -> requestPermCallback());
+            new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
+
+    @RequiresApi(api= Build.VERSION_CODES.S)
+    private final ActivityResultLauncher<String[]> permLauncher2 = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
     /*
      * To popup a custom dialogfragment, there should be options to create it.
@@ -129,7 +135,9 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState){
         this.parentView = parent;
-        permUtil = new PermissionCheckUtil(permLaucher);
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permUtil = new PermissionCheckUtil(null, permLauncher2);
+        } else permUtil = new PermissionCheckUtil(permLaucher, null);
         return super.onCreateView(inflater, parent, savedInstanceState);
     }
 
@@ -391,7 +399,12 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
         }
     }
 
-    public void requestPermCallback() {
+    public void requestPermCallback(boolean result) {
+
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.S)
+    public void requestPermCallback(Map<String, Boolean> result) {
 
     }
 

@@ -1,16 +1,21 @@
 package com.silverback.carman;
 
 import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
 
+import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.annotation.UiThread;
 import androidx.appcompat.app.ActionBar;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.appbar.AppBarLayout;
@@ -31,17 +36,20 @@ import com.silverback.carman.adapters.StationMapAdapter;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.utils.PermissionCheckUtil;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public class StationMapActivity extends BaseActivity implements OnMapReadyCallback {
 
     // Logging
-    //private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
     public enum STATION { GAS, SVC, EV, HYDRO }
 
@@ -58,7 +66,12 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     private double lng, lat;
 
     private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), result -> requestPermCallback());
+            new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
+
+
+    @RequiresApi(api= Build.VERSION_CODES.S)
+    private final ActivityResultLauncher<String[]> permLaucher2 = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
     //@SuppressWarnings("ConstantConditions")
     @Override
@@ -116,7 +129,10 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
             createNaverMap();
         }
 
-        permUtil = new PermissionCheckUtil(permLaucher);
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permUtil = new PermissionCheckUtil(null, permLaucher2);
+        } else permUtil = new PermissionCheckUtil(permLaucher, null);
+
     }
 
     @Override
@@ -161,7 +177,13 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         });
     }
 
-    private void requestPermCallback() {
+    private void requestPermCallback(boolean result) {
+        log.i("callback result: %s", result);
+
+    }
+
+    private void requestPermCallback(Map<String, Boolean> result) {
+        log.i("callback result: %s", result);
 
     }
 

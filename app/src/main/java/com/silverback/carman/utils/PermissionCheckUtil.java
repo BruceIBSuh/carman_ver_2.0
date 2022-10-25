@@ -17,6 +17,10 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 
+import org.apache.poi.ss.formula.functions.T;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /*
@@ -37,6 +41,7 @@ public class PermissionCheckUtil extends AppCompatActivity {
 
     private ActivityResultLauncher<String[]> reqMultiPermLauncher;
     private ActivityResultLauncher<String> reqSinglePermLauncher;
+    private ActivityResultLauncher<?> requestPermLaunher;
     private ActivityResultCallback<String[]> activityResultCallback;
     private PermissionCallback permissionCallback;
 
@@ -48,10 +53,11 @@ public class PermissionCheckUtil extends AppCompatActivity {
         void performAction();
     }
 
+    public PermissionCheckUtil(ActivityResultLauncher<String> singleLauncher,
+                               ActivityResultLauncher<String[]> multiLauncher) {
 
-    public PermissionCheckUtil(ActivityResultLauncher<String> activityResultLauncher) {
-        this.reqSinglePermLauncher = activityResultLauncher;
-
+        if(singleLauncher != null) this.reqSinglePermLauncher = singleLauncher;
+        if(multiLauncher != null) this.reqMultiPermLauncher = multiLauncher;
         /*
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             reqMultiPermLauncher = registerForActivityResult(
@@ -82,17 +88,27 @@ public class PermissionCheckUtil extends AppCompatActivity {
     public void checkRuntimePermission(View rootView, String[] perms, String rationale,
                                        PermissionCallback callback) {
         Context context = rootView.getContext();
-
+        List<String> permList = new ArrayList<>();
+        int result;
         for(String perm : perms) {
-            if(ContextCompat.checkSelfPermission(context, perm) == PackageManager.PERMISSION_GRANTED) {
-                callback.performAction();
-            } else if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
-                Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
-                        .setAction("OK", v -> reqSinglePermLauncher.launch(perm)).show();
-            } else break;
+            result = ContextCompat.checkSelfPermission(context, perm);
+            if(result != PackageManager.PERMISSION_GRANTED) permList.add(perm);
         }
 
-        reqMultiPermLauncher.launch(perms);
+        if(permList.isEmpty()) callback.performAction();
+        else {
+            /*
+            for(String perm : permList) {
+                if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
+                    Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
+                            .setAction("OK", v -> reqSinglePermLauncher.launch(perm)).show();
+                }
+            }
+
+             */
+
+            reqMultiPermLauncher.launch(perms);
+        }
     }
 
     /*

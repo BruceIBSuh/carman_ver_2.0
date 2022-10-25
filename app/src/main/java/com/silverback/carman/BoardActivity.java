@@ -26,6 +26,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -51,6 +52,7 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
@@ -83,6 +85,7 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 /*
@@ -171,9 +174,11 @@ public class BoardActivity extends BaseActivity implements
             new ActivityResultContracts.TakePicture(), this::getCameraImage);
 
     private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), result -> requestPermCallback());
+            new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
-
+    @RequiresApi(api= Build.VERSION_CODES.S)
+    private final ActivityResultLauncher<String[]> permLaucher2 = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -255,7 +260,7 @@ public class BoardActivity extends BaseActivity implements
         //binding.appBar.addOnOffsetChangedListener((appbar, offset) -> {});
         animTabLayout();
 
-        permUtil = new PermissionCheckUtil(permLaucher);
+        permUtil = new PermissionCheckUtil(permLaucher, null);
 
     }
 
@@ -686,7 +691,11 @@ public class BoardActivity extends BaseActivity implements
         }
     }
 
-    private void requestPermCallback() {
+    private void requestPermCallback(boolean result) {
+
+    }
+
+    private void requestPermCallback(Map<String, Boolean> result) {
 
     }
 
