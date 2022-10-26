@@ -679,7 +679,7 @@ public class BoardActivity extends BaseActivity implements
                 String rationale = "permission required to use camera";
                 //checkRuntimePermission(rootView, Manifest.permission.CAMERA, rationale, () -> {
                 String perm = Manifest.permission.CAMERA;
-                permUtil.checkRuntimePermission(rootView, perm, rationale, () -> {
+                permUtil.checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
                     File tmpFile = new File(getCacheDir(), new SimpleDateFormat(
                             "yyyyMMdd_HHmmss", Locale.US ).format(new Date( )) + ".jpg" );
                     photoUri = FileProvider.getUriForFile(this, Constants.FILE_IMAGES, tmpFile);

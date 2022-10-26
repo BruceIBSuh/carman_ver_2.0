@@ -35,7 +35,7 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
         // is created with Worker class and WorkManager enqueue the request.
         Constraints constraints = new Constraints.Builder().build();
         Data geoData = new Data.Builder()
-                .putInt("sender", 1)
+                .putInt("geofence", 1)
                 .putString(Constants.GEO_ID, providerId)
                 .putString(Constants.GEO_NAME, providerName)
                 .putString(Constants.GEO_ADDRS, providerAddrs)

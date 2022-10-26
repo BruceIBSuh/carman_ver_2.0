@@ -6,6 +6,7 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
 import android.Manifest;
 import android.animation.ObjectAnimator;
+import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -40,6 +41,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.adapters.MainContentAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationEvAdapter;
@@ -139,7 +141,7 @@ public class MainActivity extends BaseActivity implements
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
     @RequiresApi(api= Build.VERSION_CODES.S)
-    private final ActivityResultLauncher<String[]> permLaucher2 = registerForActivityResult(
+    private final ActivityResultLauncher<String[]> permLauncher2 = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
 
@@ -237,8 +239,10 @@ public class MainActivity extends BaseActivity implements
 
         // Show the main content feeds first out of the three flips(content feeds, stations, empty)
         //binding.viewFlipper.setDisplayedChild(0);
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permUtil = new PermissionCheckUtil(permLaucher, permLauncher2);
+        } else permUtil = new PermissionCheckUtil(permLaucher, null);
 
-        permUtil = new PermissionCheckUtil(permLaucher, null);
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
@@ -481,35 +485,61 @@ public class MainActivity extends BaseActivity implements
             return;
         } else prevBtnId = currentBtnId;
 
-        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
+        // Permission Check and, if granted, call the method for fetching the current location
+        final String[] perms = {
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION };
         final String rationale = getString(R.string.perm_fine_location);
-        //checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
-        permUtil.checkRuntimePermission(binding.getRoot(), perm, rationale,  () -> {
-            progbtnList.get(currentBtnId).setProgress();
-            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
-            locationObserver = location -> {
-                //if(mLastLocation == null) mLastLocation = location;
-                switch(currentBtnId) {
-                    case 0: locateGasStations(location);break;
-                    case 1: locateSvcStations(location); break;
-                    case 2: locateEvStations(location); break;
-                    case 3: locateHydroStations(location); break;
-                }
-            };
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permUtil.checkRuntimePermission(binding.getRoot(), perms, rationale, () ->
+                    setPermissionLocaiton(currentBtnId));
+        } else {
+            permUtil.checkRuntimePermission(binding.getRoot(), perms[0], rationale, () ->
+                    setPermissionLocaiton(currentBtnId));
+        }
+    }
 
-            locationModel.getLocation().observe(this, locationObserver);
-            locationModel.getLocationException().observe(this, exception -> {
-                String msg = getString(R.string.general_no_location);
-                SpannableString spannableString = new SpannableString(msg);
-                binding.tvEmptyview.setText(spannableString.toString());
-                binding.viewFlipper.setDisplayedChild(2);
-            });
+    private void setPermissionLocaiton(int buttonId) {
+        progbtnList.get(buttonId).setProgress();
+        locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+
+        locationObserver = location -> {
+            //if(mLastLocation == null) mLastLocation = location;
+            switch(buttonId) {
+                case 0: locateGasStations(location);break;
+                case 1: locateSvcStations(location); break;
+                case 2: locateEvStations(location); break;
+                case 3: locateHydroStations(location); break;
+            }
+        };
+
+        locationModel.getLocation().observe(this, locationObserver);
+        locationModel.getLocationException().observe(this, exception -> {
+            String msg = getString(R.string.general_no_location);
+            SpannableString spannableString = new SpannableString(msg);
+            binding.tvEmptyview.setText(spannableString.toString());
+            binding.viewFlipper.setDisplayedChild(2);
         });
     }
 
-    private void requestPermCallback() {
+    private void requestPermCallback(boolean result) {
 
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.S)
+    private void requestPermCallback(Map<String, Boolean> result) {
+        if(Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) return;
+
+        Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            Uri uri = Uri.fromParts("package", getPackageName(), null);
+            intent.setData(uri);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            //intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+            //intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+            startActivity(intent);
+        }).show();
     }
 
     private void locateGasStations(Location location) {
@@ -785,13 +815,6 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
-    private void requestPermCallback(Map<String, Boolean> result) {
-
-    }
-
-    private void requestPermCallback(boolean isGranted) {
-
-    }
 
 
     // Implement ActivityResultCallback<Intent> defined as a param in registerForActivityResult.

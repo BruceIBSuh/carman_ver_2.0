@@ -385,7 +385,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             } else {
-                log.i("add station to room");
                 FavProviderEntity entity = createFavoriteModel(placeholder);
                 mRoom.favoriteModel().insertProvider(entity);
 
@@ -409,7 +408,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                     if(isGeofence) {
                         if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
                         geofenceHelper.addFavoriteGeofence(entity);
-                        log.i("add the station to Geofence: %s, %s", entity.longitude, entity.latitude);
                     } else log.i("geofencing not allowed");
 
                     // Add the favorite gas station to Geofence if the background location is permitted.

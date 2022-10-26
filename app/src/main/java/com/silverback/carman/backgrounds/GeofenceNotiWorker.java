@@ -86,8 +86,8 @@ public class GeofenceNotiWorker extends Worker {
             case 0: // Geofence
                 String[] arrReqId = getInputData().getStringArray("requestId");
                 fuelCode = getInputData().getString("fuelCode");
-                log.i("Geofence initiated: %s", fuelCode);
                 assert arrReqId  != null;
+
                 for(String geoId : arrReqId) {
                     FavProviderEntity entity = mRoom.favoriteModel().queryGeofenceProvider(geoId);
                     final int notiId = createID();
@@ -106,6 +106,7 @@ public class GeofenceNotiWorker extends Worker {
                                                @NonNull Response<FavPriceModel> response) {
                             FavPriceModel model = response.body();
                             assert model != null;
+
                             PriceInfo info = model.result.info.get(0);
                             for(OilPrice oilPrice : info.oilPriceList){
                                 if(oilPrice.oilCode.matches(fuelCode)) {
@@ -120,7 +121,6 @@ public class GeofenceNotiWorker extends Worker {
                         @Override
                         public void onFailure(@NonNull Call<FavPriceModel> call,
                                               @NonNull Throwable t) {
-                            // Exception handling required.
                             log.i("call failed: %s", t);
                         }
                     });
@@ -160,13 +160,12 @@ public class GeofenceNotiWorker extends Worker {
                 extendedText = context.getResources().getString(R.string.noti_geofence_content_svc);
                 break;
 
-            default:
-                break;
+            default: break;
         }
 
         // Create PendingIntents for setContentIntent and addAction(Snooze)
         PendingIntent resultPendingIntent = createResultPendingIntent(notiId, providerId, name, category);
-        PendingIntent snoozePendingIntent = createSnoozePendingIntent(notiId, providerId, name, category);
+        PendingIntent snoozeIntent = createSnoozePendingIntent(notiId, providerId, name, category, addrs);
         int icon = (category == Constants.GAS)? R.drawable.ic_gas_station:R.drawable.ic_service_center;
 
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context, Constants.CHANNEL_ID);
@@ -180,7 +179,7 @@ public class GeofenceNotiWorker extends Worker {
                 .setAutoCancel(true)
                 // addAction(drawable, charsequence, pendingintent) is deprecated as of Android 7.
                 // The icon is not available any more but it should be provided for the under 7.
-                .addAction(R.drawable.ic_notification_snooze, "Snooze", snoozePendingIntent)
+                .addAction(R.drawable.ic_notification_snooze, "Snooze", snoozeIntent)
                 .build();
 
         // Set an vibrator to the notification by the build version
@@ -218,17 +217,23 @@ public class GeofenceNotiWorker extends Worker {
         resultIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
 
         // Get the PendingIntent containing the entire back stack
-        return stackBuilder.getPendingIntent(notiId, PendingIntent.FLAG_UPDATE_CURRENT);
+        int flag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ?
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE :
+                PendingIntent.FLAG_UPDATE_CURRENT;
+        return stackBuilder.getPendingIntent(notiId, flag);
     }
 
     // When clicking the snooze button, renturn an PendingIntent that sends an broadcast to create
     // WorkManager to make an snooze work delated for a fixed period.
-    private PendingIntent createSnoozePendingIntent(int notiId, String providerId, String name, int category) {
+    private PendingIntent createSnoozePendingIntent(
+            int notiId, String providerId, String name, int category, String addrs) {
+
         Intent snoozeIntent = new Intent(context, SnoozeBroadcastReceiver.class);
         snoozeIntent.setAction(Constants.NOTI_SNOOZE);
         snoozeIntent.putExtra(Constants.GEO_ID, providerId);
         snoozeIntent.putExtra(Constants.GEO_NAME, name);
         snoozeIntent.putExtra(Constants.GEO_CATEGORY, category);
+        snoozeIntent.putExtra(Constants.GEO_ADDRS, addrs);
         snoozeIntent.putExtra(Constants.GEO_TIME, geoTime);
         snoozeIntent.putExtra(Constants.GEO_OILPRICE, geoPrice);
         snoozeIntent.putExtra(Constants.NOTI_ID,  notiId);

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 
 import androidx.annotation.Nullable;
 
@@ -62,13 +63,21 @@ public class FavoriteGeofenceHelper {
     private PendingIntent getGeofencePendingIntent() {
         // Reuse the PendingIntent if we have already have it
         if(geofencePendingIntent != null) return geofencePendingIntent;
+
         // Use FLAG_UPDATE_CURRENT so that the same pendingIntent gets back when calling addGeofences()
         // and removeGeofences()
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
-        geoIntent.putExtra("geofence", SettingActivity.PREF_GEOFENCE_NOTI);
-        geofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        log.i("geofence noti state: %s", SettingActivity.PREF_GEOFENCE_NOTI);
+        //geoIntent.putExtra("geofence", SettingActivity.PREF_GEOFENCE_NOTI);
 
+        // Targetting S+(Version 31 and higher) requires that one of FLAG_IMMUTABLE or FLAG_MUTABLE
+        // be specified when creating a PendingIntent.
+        // Strongly consider using FLAG_IMMUTABLE, only use FLAG_MUTABLE if some functionality depends
+        // on the PendingIntent being mutable, e.g. if it needs to be used with inline replies or bubbles.
+        int flag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ?
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE :
+                PendingIntent.FLAG_UPDATE_CURRENT;
+        geofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent, flag);
         return geofencePendingIntent;
     }
 
@@ -97,7 +106,7 @@ public class FavoriteGeofenceHelper {
                 .setRequestId(entity.stationId)
                 .setCircularRegion(geoPoint.getY(), geoPoint.getX(), Constants.GEOFENCE_RADIUS)
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER|Geofence.GEOFENCE_TRANSITION_EXIT)//bitwise OR only
+                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)// | Geofence.GEOFENCE_TRANSITION_EXIT)//bitwise OR only
                 .setLoiteringDelay(Constants.GEOFENCE_LOITERING_TIME)
                 .setNotificationResponsiveness(Constants.GEOFENCE_RESPONSE_TIME)
                 .build()

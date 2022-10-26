@@ -45,6 +45,7 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
 
         List<Geofence> geofenceList = geofencingEvent.getTriggeringGeofences();
         assert geofenceList != null;
+        log.i("goefence list: %s", geofenceList.get(0).getRequestId());
 
         List<String> reqList = new ArrayList<>();
         for(Geofence geofence : geofenceList) {

@@ -91,23 +91,6 @@ public abstract class BaseActivity extends AppCompatActivity {
             super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
-        // Runtime Permission using RequestPermission contract
-        /*
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            regMultiPermLauncher = registerForActivityResult(
-                    new ActivityResultContracts.RequestMultiplePermissions(),
-                    this::getPermissionResult
-            );
-        } else {
-            reqSinglePermLauncher = registerForActivityResult(
-                    new ActivityResultContracts.RequestPermission(),
-                    this::getPermissionResult
-            );
-        }
-
-         */
-
-
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         isNetworkConnected = isNetworkConnected(this);
 

@@ -380,9 +380,8 @@ public class SettingActivity extends BaseActivity implements
                 List<FavProviderEntity> favList = CarmanDatabase.getDatabaseInstance(this)
                         .favoriteModel().loadAllFavProviders();
 
-                if(switchValue) {
-                    setLocationPermissionByVersion(favList);
-                } else {
+                if(switchValue) setLocationPermissionByVersion(favList);
+                else {
                     for(FavProviderEntity entity : favList) {
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
                     }
@@ -399,10 +398,10 @@ public class SettingActivity extends BaseActivity implements
 
     // Permission policy.
     // API 31(Android 12) and above: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
-    // API 29(Android 10): ACCESS BACKGROUND LOCATION REQUIRED.
+    // API 30(Android 11): ACCESS BACKGROUND LOCATION REQUIRED.
     // API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
     private void setLocationPermissionByVersion(List<FavProviderEntity> favList) {
-        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
+        final String permission = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = getString(R.string.perm_fine_location);
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -411,17 +410,17 @@ public class SettingActivity extends BaseActivity implements
                     Manifest.permission.ACCESS_COARSE_LOCATION
             };
 
-            permUtil.checkRuntimePermission(binding.getRoot(), perms, rationale, () ->{
+            permUtil.checkRuntimePermission(binding.getRoot(), perms, rationale, () -> {
                 switchCompat.setChecked(true);
-                String backPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-                String backRationale = getString(R.string.perm_background_location);
-                permUtil.checkRuntimePermission(binding.getRoot(), backPerm, backRationale, () -> {
+                final String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+                final String backRationale = getString(R.string.perm_background_location);
+                permUtil.checkRuntimePermission(binding.getRoot(), perm, backRationale, () -> {
                     for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
                 });
             });
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            permUtil.checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
+            permUtil.checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
                 switchCompat.setChecked(true);
                 String backPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                 String backRationale = getString(R.string.perm_background_location);
@@ -431,7 +430,7 @@ public class SettingActivity extends BaseActivity implements
             });
 
         } else {
-            permUtil.checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
+            permUtil.checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
                 switchCompat.setChecked(true);
                 for (FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             });
@@ -447,7 +446,7 @@ public class SettingActivity extends BaseActivity implements
         } else switchCompat.setChecked(true);
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.S)
+    //@RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
@@ -455,7 +454,6 @@ public class SettingActivity extends BaseActivity implements
                     != PackageManager.PERMISSION_DENIED);
         }
     }
-
     /*
     // Referenced from the fragment to pass the media which has been decided in the dialog fragment.
     public void selectImageMedia(int media) {

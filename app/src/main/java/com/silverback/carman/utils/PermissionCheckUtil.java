@@ -3,8 +3,11 @@ package com.silverback.carman.utils;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import android.view.View;
 
 import androidx.activity.result.ActivityResultCallback;
@@ -16,6 +19,9 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.silverback.carman.R;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
 import org.apache.poi.ss.formula.functions.T;
 
@@ -38,16 +44,10 @@ import java.util.Map;
 
 public class PermissionCheckUtil extends AppCompatActivity {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(PermissionCheckUtil.class);
 
     private ActivityResultLauncher<String[]> reqMultiPermLauncher;
     private ActivityResultLauncher<String> reqSinglePermLauncher;
-    private ActivityResultLauncher<?> requestPermLaunher;
-    private ActivityResultCallback<String[]> activityResultCallback;
-    private PermissionCallback permissionCallback;
-
-    private View rootView;
-    private boolean isGranted;
-
 
     public interface PermissionCallback {
         void performAction();
@@ -58,27 +58,14 @@ public class PermissionCheckUtil extends AppCompatActivity {
 
         if(singleLauncher != null) this.reqSinglePermLauncher = singleLauncher;
         if(multiLauncher != null) this.reqMultiPermLauncher = multiLauncher;
-        /*
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            reqMultiPermLauncher = registerForActivityResult(
-                    new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
-        } else {
-            reqSinglePermLauncher = registerForActivityResult(
-                    new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
-        }
-
-         */
     }
 
 
     public void checkRuntimePermission(View rootView, String perm, String rationale,
                                        PermissionCallback callback){
-        this.rootView = rootView;
-        Context context = rootView.getContext();
-
         if(ContextCompat.checkSelfPermission(rootView.getContext(), perm) == PackageManager.PERMISSION_GRANTED) {
             callback.performAction();
-        } else if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
+        } else if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)rootView.getContext(), perm)) {
             Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
                     .setAction("OK", v -> reqSinglePermLauncher.launch(perm)).show();
         } else reqSinglePermLauncher.launch(perm);
@@ -97,17 +84,20 @@ public class PermissionCheckUtil extends AppCompatActivity {
 
         if(permList.isEmpty()) callback.performAction();
         else {
-            /*
+            log.i("show rationale");
             for(String perm : permList) {
-                if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
+                if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)rootView.getContext(), perm)) {
                     Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
-                            .setAction("OK", v -> reqSinglePermLauncher.launch(perm)).show();
+                            .setAction("OK", v -> reqMultiPermLauncher.launch(perms))
+                            .show();
+                } else {
+                    log.i("move to the setting page");
+
+                    //reqMultiPermLauncher.launch(perms);
                 }
+
+                break;
             }
-
-             */
-
-            reqMultiPermLauncher.launch(perms);
         }
     }
 
@@ -122,10 +112,6 @@ public class PermissionCheckUtil extends AppCompatActivity {
     }
 
      */
-
-    public boolean isPermGranted() {
-        return isGranted;
-    }
 
 
 }
