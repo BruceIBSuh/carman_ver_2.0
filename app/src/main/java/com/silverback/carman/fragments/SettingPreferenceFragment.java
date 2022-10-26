@@ -119,7 +119,7 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
     private final ActivityResultLauncher<Intent> cropImageResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getCropImageResult);
 
-    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+    private final ActivityResultLauncher<String> permLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
     @RequiresApi(api= Build.VERSION_CODES.S)
@@ -136,8 +136,8 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState){
         this.parentView = parent;
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil = new PermissionCheckUtil(null, permLauncher2);
-        } else permUtil = new PermissionCheckUtil(permLaucher, null);
+            permUtil = new PermissionCheckUtil(permLauncher, permLauncher2);
+        } else permUtil = new PermissionCheckUtil(permLauncher, null);
         return super.onCreateView(inflater, parent, savedInstanceState);
     }
 

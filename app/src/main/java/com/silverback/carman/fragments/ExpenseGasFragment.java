@@ -313,6 +313,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
     private void setCurrentStation(StationGasRunnable.Item info) {
         if(info != null) {
+            log.i("curent station: %s, %s, %s", info.stnName, info.addrsOld, info.addrsNew);
             this.stnInfo = info;
             stnName = info.stnName;
             stnId = info.stnId;
@@ -385,6 +386,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             } else {
+
+                // Bug here to get an addrs from Fav
                 FavProviderEntity entity = createFavoriteModel(placeholder);
                 mRoom.favoriteModel().insertProvider(entity);
 
@@ -438,7 +441,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         entity.category = category;
         entity.stationId = stnInfo.stnId;
         entity.company = stnInfo.stnCompany;
-        entity.addrsNew = favInfo.getAddrsNew();
+        if(favInfo != null) entity.addrsNew = favInfo.getAddrsNew();
+        entity.addrsNew = stnInfo.getAddrsNew();
         entity.placeHolder = placeHolder;
 
         // Translate the katec into the geo data.

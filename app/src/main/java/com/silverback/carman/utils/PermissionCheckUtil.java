@@ -13,6 +13,8 @@ import android.view.View;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
@@ -48,14 +50,14 @@ public class PermissionCheckUtil extends AppCompatActivity {
 
     private ActivityResultLauncher<String[]> reqMultiPermLauncher;
     private ActivityResultLauncher<String> reqSinglePermLauncher;
+    private ActivityResultLauncher<?> launcher;
 
     public interface PermissionCallback {
         void performAction();
     }
 
-    public PermissionCheckUtil(ActivityResultLauncher<String> singleLauncher,
-                               ActivityResultLauncher<String[]> multiLauncher) {
-
+    public PermissionCheckUtil(@Nullable ActivityResultLauncher<String> singleLauncher,
+                               @Nullable ActivityResultLauncher<String[]> multiLauncher) {
         if(singleLauncher != null) this.reqSinglePermLauncher = singleLauncher;
         if(multiLauncher != null) this.reqMultiPermLauncher = multiLauncher;
     }
@@ -63,9 +65,10 @@ public class PermissionCheckUtil extends AppCompatActivity {
 
     public void checkRuntimePermission(View rootView, String perm, String rationale,
                                        PermissionCallback callback){
-        if(ContextCompat.checkSelfPermission(rootView.getContext(), perm) == PackageManager.PERMISSION_GRANTED) {
+        Context context = rootView.getContext();
+        if(ContextCompat.checkSelfPermission(context, perm) == PackageManager.PERMISSION_GRANTED) {
             callback.performAction();
-        } else if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)rootView.getContext(), perm)) {
+        } else if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
             Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
                     .setAction("OK", v -> reqSinglePermLauncher.launch(perm)).show();
         } else reqSinglePermLauncher.launch(perm);
@@ -74,44 +77,30 @@ public class PermissionCheckUtil extends AppCompatActivity {
     @RequiresApi(api=Build.VERSION_CODES.S)
     public void checkRuntimePermission(View rootView, String[] perms, String rationale,
                                        PermissionCallback callback) {
-        Context context = rootView.getContext();
+        final Context context = rootView.getContext();
         List<String> permList = new ArrayList<>();
-        int result;
+
         for(String perm : perms) {
-            result = ContextCompat.checkSelfPermission(context, perm);
-            if(result != PackageManager.PERMISSION_GRANTED) permList.add(perm);
+            if(ContextCompat.checkSelfPermission(context, perm) != PackageManager.PERMISSION_GRANTED)
+                permList.add(perm);
         }
 
         if(permList.isEmpty()) callback.performAction();
         else {
             log.i("show rationale");
             for(String perm : permList) {
-                if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)rootView.getContext(), perm)) {
+                if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
                     Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
                             .setAction("OK", v -> reqMultiPermLauncher.launch(perms))
                             .show();
                 } else {
                     log.i("move to the setting page");
-
-                    //reqMultiPermLauncher.launch(perms);
+                    reqMultiPermLauncher.launch(perms);
                 }
 
                 break;
             }
         }
     }
-
-    /*
-    private void requestPermCallback(boolean result) {
-        this.isGranted = result;
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.N)
-    private void requestPermCallback(Map<String, Boolean> result) {
-
-    }
-
-     */
-
 
 }

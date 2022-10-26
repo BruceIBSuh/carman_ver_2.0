@@ -65,9 +65,8 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     private int mapScale;
     private double lng, lat;
 
-    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+    private final ActivityResultLauncher<String> permLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
-
 
     @RequiresApi(api= Build.VERSION_CODES.S)
     private final ActivityResultLauncher<String[]> permLaucher2 = registerForActivityResult(
@@ -130,8 +129,8 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         }
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil = new PermissionCheckUtil(null, permLaucher2);
-        } else permUtil = new PermissionCheckUtil(permLaucher, null);
+            permUtil = new PermissionCheckUtil(permLauncher, permLaucher2);
+        } else permUtil = new PermissionCheckUtil(permLauncher, null);
 
     }
 
