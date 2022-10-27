@@ -11,11 +11,14 @@ import androidx.work.Data;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import java.util.concurrent.TimeUnit;
 
 public class SnoozeBroadcastReceiver extends BroadcastReceiver {
+    private static LoggingHelper log = LoggingHelperFactory.create(SnoozeBroadcastReceiver.class);
 
     //private static final LoggingHelper log = LoggingHelperFactory.create(SnoozeBroadcastReceiver.class);
     @Override
@@ -29,6 +32,7 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
         String providerAddrs = intent.getStringExtra(Constants.GEO_ADDRS);
         int category = intent.getIntExtra(Constants.GEO_CATEGORY, -1);
         int notiId = intent.getIntExtra(Constants.NOTI_ID, -1);
+        int oilPrice = intent.getIntExtra(Constants.GEO_OILPRICE, -1);
         long geoTime = intent.getLongExtra(Constants.GEO_TIME, -1);
 
         // Create Constraints and Data, both of which are applied to (OneTime)WorkRequest. The WorkRequest
@@ -40,6 +44,7 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
                 .putString(Constants.GEO_NAME, providerName)
                 .putString(Constants.GEO_ADDRS, providerAddrs)
                 .putInt(Constants.GEO_CATEGORY, category)
+                .putInt(Constants.GEO_OILPRICE, oilPrice)
                 .putLong(Constants.GEO_TIME, geoTime)
                 .build();
 

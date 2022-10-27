@@ -119,8 +119,10 @@ public class StationGasRunnable implements Runnable{
             @Override
             public void onFailure(@NonNull Call<StationAroundModel> call, @NonNull Throwable t) {
                 log.e("retrofit failed: %s, %s", call, t);
+                Thread.currentThread().interrupt();
                 mTask.notifyException(t.getMessage());
                 mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS_FAIL);
+
             }
         });
     }
@@ -171,7 +173,9 @@ public class StationGasRunnable implements Runnable{
         }
     }
 
-
+    // Gson Annotation
+    // @SerializedName: matched field name when serializing JSON
+    // @Expose: leave out a field when it has null value.
     public static class StationAroundModel {
         @SerializedName("RESULT")
         @Expose
@@ -185,6 +189,7 @@ public class StationGasRunnable implements Runnable{
         public List<Item> oilList;
     }
 
+    // Parcelable is required for MainActivity to pass this to StationMapActivity as an Intent extra.
     public static class Item implements Serializable, Parcelable {
         @SerializedName("UNI_ID")
         @Expose
@@ -230,7 +235,7 @@ public class StationGasRunnable implements Runnable{
 
         public String addrsOld;
         public String getAddrsOld() { return addrsOld; }
-        public void setAddrsOld(String addrsNew) { this.addrsOld = addrsOld;}
+        public void setAddrsOld(String addrsOld) { this.addrsOld = addrsOld;}
 
         //Item() {}
         // Parcelize

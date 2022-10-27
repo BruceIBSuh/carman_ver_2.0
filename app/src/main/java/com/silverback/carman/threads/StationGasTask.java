@@ -35,7 +35,7 @@ public class StationGasTask extends ThreadTask implements
     private int count;
 
     // Constructor
-    StationGasTask() {
+    public StationGasTask() {
         super();
         mStnListRunnable = new StationGasRunnable(this);
         mStationInfoArray = new SparseArray<>();
@@ -95,17 +95,23 @@ public class StationGasTask extends ThreadTask implements
     }
 
     @Override
+    public void setStationInfo(int index, StationInfoRunnable.Info info) {
+        mStationInfoArray.put(index, info);
+        if(count == mStationInfoArray.size()) {
+            viewModel.getStationInfoArray().postValue(mStationInfoArray);
+        }
+    }
+
+    @Override
     public void setCurrentStation(StationGasRunnable.Item station) {
         this.stationId = station.stnId;
         viewModel.getCurrentStation().postValue(station);
     }
 
     @Override
-    public void setStationInfo(int index, StationInfoRunnable.Info info) {
-        mStationInfoArray.put(index, info);
-        if(count == mStationInfoArray.size()) {
-            viewModel.getStationInfoArray().postValue(mStationInfoArray);
-        }
+    public void setFavoriteInfo(StationFavRunnable.Info info) {
+        log.i("favorite info: %s", info.getAddrsNew());
+        viewModel.getFavStationInfo().postValue(info);
     }
 
     @Override
@@ -122,11 +128,7 @@ public class StationGasTask extends ThreadTask implements
 
 
 
-    @Override
-    public void setFavoriteInfo(StationFavRunnable.Info info) {
-        log.i("favorite info: %s", info);
-        viewModel.getFavStationInfo().postValue(info);
-    }
+
     // FirestoreGetRunnable invokes this for having the near stations retrieved by StationGasRunnable,
     // each of which is queried for whether it has the carwash or has been visited.
     /*
@@ -136,7 +138,6 @@ public class StationGasTask extends ThreadTask implements
     }
      */
 
-    //@Override
     public List<StationGasRunnable.Item> getStationList() {
         return mStationList;
     }

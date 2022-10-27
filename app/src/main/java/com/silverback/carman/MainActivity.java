@@ -146,7 +146,7 @@ public class MainActivity extends BaseActivity implements
 
 
 
-    // EV station recyclerview multi-type items
+    // EV station recyclerview multi-type items(collapsed and expanded mode)
     public static class MultiTypeEvItem {
         StationEvRunnable.Item item;
         int viewType;
@@ -332,7 +332,14 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onNothingSelected(AdapterView<?> adapterView) {}
 
-    // Implement FinishAppDialogFragment.NoticeDialogListener interface ;
+    @Override
+    public void onBackPressed() {
+        FinishAppDialogFragment endDialog = new FinishAppDialogFragment();
+        endDialog.show(getSupportFragmentManager(), "endDialog");
+    }
+
+    // Implement FinishAppDialogFragment.NoticeDialogListener callback, in which the cached files
+    // should be deleted and kill the room instance before finishing the app.
     @Override
     public void onDialogPositiveClick(DialogFragment dialog) {
         File cacheDir = getCacheDir();
@@ -341,6 +348,7 @@ public class MainActivity extends BaseActivity implements
                 if(file.delete()) log.i("file deleted: %s", file.getPath());
             }
         }
+
         if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
         finishAffinity();
     }
@@ -348,11 +356,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onDialogNegativeClick(DialogFragment dialog) {}
 
-    @Override
-    public void onBackPressed() {
-        FinishAppDialogFragment endDialog = new FinishAppDialogFragment();
-        endDialog.show(getSupportFragmentManager(), "endDialog");
-    }
+
 
     // Implement RecyclerViewAdapter.OnRecyclerItemClickListener to indicate the current station
     // in MapActivity
@@ -449,7 +453,7 @@ public class MainActivity extends BaseActivity implements
         startActivity(boardIntent);
     }
 
-    // Reset the default fuel code
+    // Reset the default fuel code by chaning the fuel spinner
     private void setGasSpinnerSelection(String gasCode) {
         for(int i = 0; i < arrGasCode.length; i++) {
             if(arrGasCode[i].matches(gasCode)) {
@@ -500,6 +504,8 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
+    // With the location permission granted, fetch the current location and invoke each method by
+    // the clicked button id.
     private void setPermissionLocaiton(int buttonId) {
         progbtnList.get(buttonId).setProgress();
         locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
@@ -549,13 +555,13 @@ public class MainActivity extends BaseActivity implements
         defaultParams[0] = gasCode;
 
         if(stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
-            log.i("out of the radius");
             stnGasTask = ThreadManager2.startGasStationTask(stationModel, location, defaultParams);
             mLastLocation = location;
         }
 
         stationModel.getNearStationList().observe(this, stnList -> {
             progbtnList.get(0).stopProgress();
+
             if (stnList != null && stnList.size() > 0) {
                 binding.viewFlipper.setDisplayedChild(1);
                 gasStationList = stnList;
@@ -573,7 +579,6 @@ public class MainActivity extends BaseActivity implements
                 binding.tvEmptyview.setText(spannableMsg);
                 binding.tvEmptyview.setMovementMethod(LinkMovementMethod.getInstance());
                 binding.tvEmptyview.setHighlightColor(Color.TRANSPARENT);
-
                 stnGasTask = null;
             }
         });

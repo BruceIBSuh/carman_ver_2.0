@@ -29,6 +29,10 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -111,16 +115,15 @@ public class GeofenceNotiWorker extends Worker {
                             for(OilPrice oilPrice : info.oilPriceList){
                                 if(oilPrice.oilCode.matches(fuelCode)) {
                                     geoPrice = oilPrice.price;
-                                    log.i("geofence notification price: %s", geoPrice);
                                     break;
                                 }
                             }
-                            createNotification(notiId, stnId, name, addrs, category);
+
+                            createNotification(notiId, stnId, name, addrs, category, geoPrice);
                         }
 
                         @Override
-                        public void onFailure(@NonNull Call<FavPriceModel> call,
-                                              @NonNull Throwable t) {
+                        public void onFailure(@NonNull Call<FavPriceModel> call, @NonNull Throwable t) {
                             log.i("call failed: %s", t);
                         }
                     });
@@ -133,21 +136,25 @@ public class GeofenceNotiWorker extends Worker {
                 String providerName = getInputData().getString(Constants.GEO_NAME);
                 String providerAddrs = getInputData().getString(Constants.GEO_ADDRS);
                 int category = getInputData().getInt(Constants.GEO_CATEGORY, -1);
+                int geoPrice = getInputData().getInt(Constants.GEO_OILPRICE, -1);
                 int snoozeNotiId = getInputData().getInt(Constants.NOTI_ID, -1);
                 geoTime = getInputData().getLong(Constants.GEO_TIME, -1);
-                createNotification(snoozeNotiId, providerId, providerName, providerAddrs, category);
+                createNotification(snoozeNotiId, providerId, providerName, providerAddrs, category, geoPrice);
                 break;
         }
 
         return Result.success();
     }
 
-    private void createNotification(int notiId, String providerId, String name, String addrs, int category) {
+    private void createNotification(
+            int notiId, String providerId, String name, String addrs, int category, int geoPrice) {
         // Make the notification title and bigText(contentText and extendedText).
         String title = null;
         String extendedText = null;
         String visitingTime = BaseActivity.formatMilliseconds(context.getString(R.string.date_format_6), geoTime);
         String contentText = String.format("%s\n%s\n%s", name, addrs, visitingTime);
+        this.geoPrice = geoPrice;
+        log.i("geo price in createNotification: %s", geoPrice);
 
         switch(category) {
             case Constants.GAS: // gas station
@@ -164,8 +171,8 @@ public class GeofenceNotiWorker extends Worker {
         }
 
         // Create PendingIntents for setContentIntent and addAction(Snooze)
-        PendingIntent resultPendingIntent = createResultPendingIntent(notiId, providerId, name, category);
-        PendingIntent snoozeIntent = createSnoozePendingIntent(notiId, providerId, name, category, addrs);
+        PendingIntent resultIntent = createResultPendingIntent(notiId, providerId, name, category, geoPrice);
+        PendingIntent snoozeIntent = createSnoozePendingIntent(notiId, providerId, name, category, addrs, geoPrice);
         int icon = (category == Constants.GAS)? R.drawable.ic_gas_station:R.drawable.ic_service_center;
 
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context, Constants.CHANNEL_ID);
@@ -175,7 +182,7 @@ public class GeofenceNotiWorker extends Worker {
                 .setContentText(contentText)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(contentText + "\n\n" + extendedText))
                 .setPriority(NotificationCompat.PRIORITY_HIGH) // Android 7 and below instead of the channel
-                .setContentIntent(resultPendingIntent)
+                .setContentIntent(resultIntent)
                 .setAutoCancel(true)
                 // addAction(drawable, charsequence, pendingintent) is deprecated as of Android 7.
                 // The icon is not available any more but it should be provided for the under 7.
@@ -196,7 +203,8 @@ public class GeofenceNotiWorker extends Worker {
 
     }
 
-    private PendingIntent createResultPendingIntent(int notiId, String providerId, String name, int category) {
+    private PendingIntent createResultPendingIntent(int notiId, String providerId, String name,
+                                                    int category, int geoPrice) {
         // Create an Intent for the activity you want to start
         Intent resultIntent = new Intent(context, ExpenseActivity.class);
         resultIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -225,9 +233,10 @@ public class GeofenceNotiWorker extends Worker {
 
     // When clicking the snooze button, renturn an PendingIntent that sends an broadcast to create
     // WorkManager to make an snooze work delated for a fixed period.
-    private PendingIntent createSnoozePendingIntent(
-            int notiId, String providerId, String name, int category, String addrs) {
+    private PendingIntent createSnoozePendingIntent(int notiId, String providerId, String name,
+                                                    int category, String addrs, int geoPrice) {
 
+        log.i("geo price in snooze: %s", geoPrice);
         Intent snoozeIntent = new Intent(context, SnoozeBroadcastReceiver.class);
         snoozeIntent.setAction(Constants.NOTI_SNOOZE);
         snoozeIntent.putExtra(Constants.GEO_ID, providerId);

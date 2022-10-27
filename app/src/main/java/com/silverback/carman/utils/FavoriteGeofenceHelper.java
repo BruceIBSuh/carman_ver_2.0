@@ -68,7 +68,7 @@ public class FavoriteGeofenceHelper {
         // and removeGeofences()
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
         log.i("geofence noti state: %s", SettingActivity.PREF_GEOFENCE_NOTI);
-        //geoIntent.putExtra("geofence", SettingActivity.PREF_GEOFENCE_NOTI);
+        geoIntent.putExtra("geofence", SettingActivity.PREF_GEOFENCE_NOTI);
 
         // Targetting S+(Version 31 and higher) requires that one of FLAG_IMMUTABLE or FLAG_MUTABLE
         // be specified when creating a PendingIntent.

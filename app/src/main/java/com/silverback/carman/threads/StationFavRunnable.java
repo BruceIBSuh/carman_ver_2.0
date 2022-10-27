@@ -36,15 +36,15 @@ public class StationFavRunnable implements Runnable {
     private final StationFavoriteMethods mCallback;
 
     // Interface
-    interface StationFavoriteMethods {
+    public interface StationFavoriteMethods {
+        void setFavoriteThread(Thread thread);
         String getStationId();
         //boolean getIsFirst();//if true, the station will be viewed in MainActivity w/ the price.
-        void setFavoriteThread(Thread thread);
         void setFavoriteInfo(Info info);
     }
 
     // Constructor
-    StationFavRunnable(StationFavoriteMethods callback) {
+    public StationFavRunnable(StationFavoriteMethods callback) {
         mCallback = callback;
     }
 

@@ -86,7 +86,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     private FavoriteGeofenceHelper geofenceHelper;
     private LocationTask locationTask;
     private StationGasTask stnListTask;
-    private StationFavTask favPriceTask;
+    private StationFavTask stnFavTask;
     private SharedPreferences mSettings;
     private SimpleDateFormat sdf;
     private DecimalFormat df;
@@ -238,8 +238,11 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
                 // Fetch the station within the radius.
                 stnListTask = ThreadManager2.startGasStationTask(stnListModel, location, defaultParams);
-                stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), this::setCurrentStation);
-                stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> this.favInfo = info);
+                stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), info -> this.stnInfo = info);
+                stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
+                    this.favInfo = info;
+                    setCurrentStation(stnInfo);
+                });
 
             } else {
                 log.i("within the radius");
@@ -273,7 +276,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             stnId = entity.stationId;
             isFavoriteGas = true;
 
-            favPriceTask = ThreadManager2.startFavTask(stnId, stnListModel);
+            stnFavTask = ThreadManager2.startFavTask(stnId, stnListModel);
             stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), data -> {
                 String fuelCode = mSettings.getString(Constants.FUEL, "B027");
                 assert fuelCode != null;
@@ -307,13 +310,13 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // occasionally
         fragmentModel.getCurrentFragment().removeObservers(this);
         if(locationTask != null) locationTask = null;
-        if(favPriceTask != null) favPriceTask = null;
+        if(stnFavTask != null) stnFavTask = null;
         if(stnListTask != null) stnListTask = null;
     }
 
     private void setCurrentStation(StationGasRunnable.Item info) {
         if(info != null) {
-            log.i("curent station: %s, %s, %s", info.stnName, info.addrsOld, info.addrsNew);
+            log.i("curent station: %s, %s, %s", info.stnName, favInfo.addrsOld, favInfo.addrsNew);
             this.stnInfo = info;
             stnName = info.stnName;
             stnId = info.stnId;
@@ -389,6 +392,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
                 // Bug here to get an addrs from Fav
                 FavProviderEntity entity = createFavoriteModel(placeholder);
+                log.i("entity address: %s", entity.addrsNew);
                 mRoom.favoriteModel().insertProvider(entity);
 
                 isFavoriteGas = true;
@@ -436,13 +440,13 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     }
 
     private FavProviderEntity createFavoriteModel(int placeHolder) {
+        log.i("address: %s", favInfo.addrsNew);
         FavProviderEntity entity = new FavProviderEntity();
         entity.stationName = stnInfo.stnName;
         entity.category = category;
         entity.stationId = stnInfo.stnId;
         entity.company = stnInfo.stnCompany;
-        if(favInfo != null) entity.addrsNew = favInfo.getAddrsNew();
-        entity.addrsNew = stnInfo.getAddrsNew();
+        entity.addrsNew = favInfo.addrsNew;
         entity.placeHolder = placeHolder;
 
         // Translate the katec into the geo data.
