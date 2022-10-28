@@ -44,7 +44,7 @@ public class MainPricePagerFragment extends Fragment {
     private int page;
     private String fuelCode;
 
-    public enum PagerEnum { DISTRICT, FAVORITE; }
+    public enum PagerEnum { DISTRICT, FAVORITE }
 
     // Constructor
     private MainPricePagerFragment() {
@@ -121,13 +121,16 @@ public class MainPricePagerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle state) {
         super.onViewCreated(view, state);
         stnModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
-            for(StationFavRunnable.OilPrice price : info.getOilPriceList()) {
+            /*
+            for(StationFavRunnable.OilPrice price : info.oilPriceList) {
                 log.i("new price: %s, %s, %s, %s", price.getOilCode(), price.getPrice(),
                         price.getTradeDate(), price.getTradeTime());
             }
+
+             */
             // To break out of the nested  and outer loop using label-break idiom.
             outerloop:
-            for(StationFavRunnable.OilPrice curPrice : info.getOilPriceList()) {
+            for(StationFavRunnable.OilPrice curPrice : info.oilPriceList) {
                 for(StationFavRunnable.OilPrice savedPrice : oilPriceList) {
                     if(curPrice.getOilCode().matches(savedPrice.getOilCode())) {
                         if(curPrice.getPrice() != savedPrice.getPrice()) {
@@ -146,7 +149,7 @@ public class MainPricePagerFragment extends Fragment {
         FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(
                 firstFav.favoriteName, firstFav.providerId);
         entity.prevPrices = entity.oilPrices;
-        entity.oilPrices = firstFav.convListToJson(info.getOilPriceList());
+        entity.oilPrices = firstFav.convListToJson(info.oilPriceList);
         mRoom.favoriteModel().updateFirstFav(entity);
         /*
         mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), fav -> {

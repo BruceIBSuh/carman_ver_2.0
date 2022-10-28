@@ -3,11 +3,13 @@ package com.silverback.carman.fragments;
 
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -115,7 +117,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // that contains the station id, name, geofencing time, and category. The data will fill out
         // the gas or service form acoording to the transferred category.
         String action = requireActivity().getIntent().getAction();
-        if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
+        if(requireActivity().getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false)) {
+        //if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             log.i("geofencing initiated");
             isGeofenceIntent = true;
             geoStnName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
@@ -230,6 +233,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
             log.i("location model");
             if(isGeofenceIntent) return;
+
             if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
                 log.i("outside the radius");
                 String[] defaultParams = ((BaseActivity)requireActivity()).getNearStationParams();
@@ -281,7 +285,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                 String fuelCode = mSettings.getString(Constants.FUEL, "B027");
                 assert fuelCode != null;
 
-                List<StationFavRunnable.OilPrice> priceList = data.getOilPriceList();
+                List<StationFavRunnable.OilPrice> priceList = data.oilPriceList;
                 for(StationFavRunnable.OilPrice price : priceList) {
                     if(fuelCode.matches(price.getOilCode())) {
                         binding.etGasUnitPrice.setText(df.format(price.getPrice()));
@@ -312,6 +316,11 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         if(locationTask != null) locationTask = null;
         if(stnFavTask != null) stnFavTask = null;
         if(stnListTask != null) stnListTask = null;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        return true;
     }
 
     private void setCurrentStation(StationGasRunnable.Item info) {
@@ -457,7 +466,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
         Gson gson = new Gson();
         Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
-        entity.oilPrices = gson.toJson(favInfo.getOilPriceList(), type);
+        entity.oilPrices = gson.toJson(favInfo.oilPriceList, type);
         entity.prevPrices = entity.oilPrices;
 
         return entity;

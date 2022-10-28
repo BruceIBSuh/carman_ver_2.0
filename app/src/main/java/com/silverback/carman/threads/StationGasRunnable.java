@@ -190,7 +190,7 @@ public class StationGasRunnable implements Runnable{
     }
 
     // Parcelable is required for MainActivity to pass this to StationMapActivity as an Intent extra.
-    public static class Item implements Serializable, Parcelable {
+    public static class Item implements Parcelable {
         @SerializedName("UNI_ID")
         @Expose
         public String stnId;
@@ -217,25 +217,29 @@ public class StationGasRunnable implements Runnable{
         public void setIsCarWash(boolean isCarWash) {
             this.isCarWash = isCarWash;
         }
+        /*
         public boolean getIsCarWash() {
             return isCarWash;
         }
 
+         */
+
         public boolean isCVS;
         public void setIsCVS(boolean isCVS) { this.isCVS = isCVS; }
+        /*
         public boolean getIsCVS() { return isCVS; }
-
+        */
         public boolean isService;
         public void setIsService(boolean isService) { this.isService = isService; }
-        public boolean getIsService() { return isService; }
+        /*public boolean getIsService() { return isService; }*/
 
         public String addrsNew;
-        public String getAddrsNew() { return addrsNew; }
         public void setAddrsNew(String addrsNew) { this.addrsNew = addrsNew;}
+        /*public String getAddrsNew() { return addrsNew; }*/
 
         public String addrsOld;
-        public String getAddrsOld() { return addrsOld; }
         public void setAddrsOld(String addrsOld) { this.addrsOld = addrsOld;}
+        /*public String getAddrsOld() { return addrsOld; }*/
 
         //Item() {}
         // Parcelize

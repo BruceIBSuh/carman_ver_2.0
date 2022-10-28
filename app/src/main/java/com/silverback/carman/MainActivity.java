@@ -72,6 +72,8 @@ import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
 import com.silverback.carman.views.ProgressButton;
 
+import org.json.JSONArray;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -204,7 +206,6 @@ public class MainActivity extends BaseActivity implements
         mainPricePagerAdapter = new MainPricePagerAdapter(this);
         mainPricePagerAdapter.setFuelCode(defaultParams[0]);
         binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
-        //binding.mainTopFrame.avgPriceView.addPriceView(defaultParams[0]);
 
         // Set the station recyclerview
         binding.recyclerStations.setHasFixedSize(true);
@@ -229,24 +230,28 @@ public class MainActivity extends BaseActivity implements
         progbtnList.add(binding.progbtnElec);
         progbtnList.add(binding.progbtnHydro);
 
-        // Create gasstation list and the full, imple Ev list
+        // Create the station list of gas, ev, hydro.
         gasStationList = new ArrayList<>();
         evFullList = new ArrayList<>();
         evSimpleList = new ArrayList<>();
         hydroList = new ArrayList<>();
         imgResUtil = new ApplyImageResourceUtil(this);
 
-
-        // Show the main content feeds first out of the three flips(content feeds, stations, empty)
-        //binding.viewFlipper.setDisplayedChild(0);
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil = new PermissionCheckUtil(permLaucher, permLauncher2);
-        } else permUtil = new PermissionCheckUtil(permLaucher, null);
-
+        // If the location is granted, start 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
         }
+        // Show the main content feeds first out of the three flips(content feeds, stations, empty)
+        //binding.viewFlipper.setDisplayedChild(0);
+
+        // Instantiate ActivityResultLauncher for granting the locaiton permission, which should be
+        // separately handled by the version.
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permUtil = new PermissionCheckUtil(permLaucher, permLauncher2);
+        } else permUtil = new PermissionCheckUtil(permLaucher, null);
+
+
     }
 
     @Override

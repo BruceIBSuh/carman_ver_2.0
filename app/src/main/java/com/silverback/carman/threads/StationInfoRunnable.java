@@ -59,6 +59,7 @@ public class StationInfoRunnable implements Runnable {
             @Override
             public void onResponse(@NonNull Call<StationInfoModel> call,
                                    @NonNull Response<StationInfoModel> response) {
+
                StationInfoModel model = response.body();
                assert model != null;
                Info info = model.result.info.get(0);

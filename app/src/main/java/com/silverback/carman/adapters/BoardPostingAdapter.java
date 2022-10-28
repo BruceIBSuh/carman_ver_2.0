@@ -283,10 +283,14 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         return mDiffer.getCurrentList().size();
     }
 
+    // Set the user(post owner) profile
     private void setPostUserProfile(String userId, TextView textView, ImageView imageView) {
         firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
             List<?> names = (List<?>)user.get("user_names");
-            assert names != null;
+            if(names == null || names.size() == 0) {
+                return;
+            }
+
             textView.setText((String)names.get(names.size() - 1));
 
             String image = user.getString("user_pic");

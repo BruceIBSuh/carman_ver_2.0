@@ -93,9 +93,9 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
         holder.getDistanceView().setText(String.format("%s%2s", df.format(data.distance), context.getString(R.string.unit_meter)));
         
         // Set the visibility of the facility icons.
-        int washVisible = (data.getIsCarWash())? View.VISIBLE : View.GONE;
-        int cvsVisible = (data.getIsCVS())? View.VISIBLE : View.GONE;
-        int svcVisible = (data.getIsService())? View.VISIBLE : View.GONE;
+        int washVisible = (data.isCarWash)? View.VISIBLE : View.GONE;
+        int cvsVisible = (data.isCVS)? View.VISIBLE : View.GONE;
+        int svcVisible = (data.isService)? View.VISIBLE : View.GONE;
 
         holder.getCarWashView().setVisibility(washVisible);
         holder.getCvSView().setVisibility(cvsVisible);

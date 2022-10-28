@@ -9,6 +9,7 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -121,15 +122,17 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
 
         // Check if the activity gets started by clicking the notification.
-        /* This should be Defined in each fragment
+
         String action = getIntent().getAction();
         //if(action != null && action.equals(Constants.NOTI_GEOFENCE)) {
-        if(!TextUtils.isEmpty(action) && Objects.equals(action, Constants.NOTI_GEOFENCE)){
+        //if(!TextUtils.isEmpty(action) && Objects.equals(action, Constants.GEOFENCE_NOTI)){
+        if(getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false)) {
             log.i("carman gets started by the notification");
-            isGeofencing = true;
-            //category = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
-        }
-         */
+            isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
+            int category = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
+
+        } else locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+
 
         // Init the task to get the current location.
         /*
@@ -141,7 +144,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         }
          */
 
-        locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+
         /*
         checkRuntimePermission(binding.getRoot(), perm, rationale,  () ->
                 locationTask = ThreadManager2.fetchLocationTask(this, locationModel)
@@ -195,7 +198,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         if(item.getItemId() == android.R.id.home) {
             // DEBUG & REFACTOR REQURIED
             if(isGeofencing) {
-                Intent mainIntent = new Intent(this, MainActivity.class);
+                Intent mainIntent = new Intent(this, IntroActivity.class);
                 mainIntent.putExtra("isGeofencing", true);
                 startActivity(mainIntent);
             } else finish();
@@ -316,8 +319,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     private void createExpenseViewPager() {
         // Add the viewpager in the framelayout.
         recentExpensePager = new ViewPager2(this);
-        ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(
-                getSupportFragmentManager(), getLifecycle());
+        ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
         recentExpensePager.setAdapter(recentAdapter);
         recentExpensePager.setCurrentItem(0);
         new TabLayoutMediator(binding.topframePage, recentExpensePager, true, true,

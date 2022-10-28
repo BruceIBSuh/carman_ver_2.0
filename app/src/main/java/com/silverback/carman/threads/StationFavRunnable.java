@@ -43,6 +43,17 @@ public class StationFavRunnable implements Runnable {
         void setFavoriteInfo(Info info);
     }
 
+    public interface RetrofitApi {
+        String BASE_URL = "https://www.opinet.co.kr/api/";
+        @GET("detailById.do")
+        Call<FavStationModel> getStationInfoModel (
+                @Query("code") String code,
+                @Query("id") String id,
+                @Query("out") String out
+        );
+
+    }
+
     // Constructor
     public StationFavRunnable(StationFavoriteMethods callback) {
         mCallback = callback;
@@ -69,8 +80,7 @@ public class StationFavRunnable implements Runnable {
                 }
 
                 @Override
-                public void onFailure(@NonNull Call<FavStationModel> call,
-                                      @NonNull Throwable t) {
+                public void onFailure(@NonNull Call<FavStationModel> call, @NonNull Throwable t) {
                     // Exception handling required.
                 }
             });
@@ -80,16 +90,7 @@ public class StationFavRunnable implements Runnable {
         }
     }
 
-    public interface RetrofitApi {
-        String BASE_URL = "https://www.opinet.co.kr/api/";
-        @GET("detailById.do")
-        Call<FavStationModel> getStationInfoModel (
-                @Query("code") String code,
-                @Query("id") String id,
-                @Query("out") String out
-        );
 
-    }
 
     private static class RetrofitClient {
         private final RetrofitApi retrofitApi;
@@ -161,12 +162,15 @@ public class StationFavRunnable implements Runnable {
         public List<OilPrice> oilPriceList;
         //@Expose
         //private Map<String, Integer> priceDiff;
+        /*
         public String getStationid() { return stationId; }
         public String getStationName() { return stationName; }
         public String getCompanyCode() { return companyCode;}
         public String getAddrsOld() { return addrsOld; }
         public String getAddrsNew() { return addrsNew; }
         public List<OilPrice> getOilPriceList() { return oilPriceList; }
+
+         */
     }
 
 
@@ -186,7 +190,7 @@ public class StationFavRunnable implements Runnable {
         public String getTradeTime() { return tradeTime; }
     }
 
-
+    /*
     private FavProviderEntity updateFavProvider(Info info) {
         FavProviderEntity entity = new FavProviderEntity();
         entity.stationId = info.stationId;
@@ -199,4 +203,6 @@ public class StationFavRunnable implements Runnable {
 
         return entity;
     }
+
+     */
 }

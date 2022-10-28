@@ -62,7 +62,7 @@ public class IntroActivity extends BaseActivity  {
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         defaultDistrict = getResources().getStringArray(R.array.default_district);
 
-        // On clicking the start button, fork the process into the first-time launching or the regular
+        // On clicking the start button, fork the process into the first launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
             binding.pbIntro.setVisibility(View.VISIBLE);
@@ -70,6 +70,12 @@ public class IntroActivity extends BaseActivity  {
             if(TextUtils.isEmpty(userId)) firstInitProcess();
             else regularInitProcess();
         });
+
+        // The activity is invoked by ExpenseActivity when it is initiated by Geofence notification.
+        if(getIntent().getBooleanExtra("isGeofencing", false)) {
+            binding.btnStart.setVisibility(View.GONE);
+            regularInitProcess();
+        }
 
     }
 
@@ -80,13 +86,7 @@ public class IntroActivity extends BaseActivity  {
         if(gasPriceTask != null) gasPriceTask = null;
     }
 
-    // Invoked when and only when the application runs for the first time, authenticating the user
-    // in Firebase.Auth. Once authenticated, upload the user to the "user" collection with data null
-    // at the moment, then have the document id saved in the internal storage. The user document ID
-    // is used to identify users instead of using Firebase.Auth UID for security reason. Finally,
-    // initiate DistCodeTask to retrieve the district codes from the Opinet.
-    //
-    // Refactor requried: JSONARray as to the sido code and the service items currently defined as
+    // Refactor requried: JSONArray as to the sido code and the service items currently defined as
     // resources and saved in SharedPreferences should be refactored to download directly from the server.
     // mAuth.getCurrentUser().getUid() / mAuth.getUid() what's difference?**/
     private void firstInitProcess() {
@@ -98,30 +98,14 @@ public class IntroActivity extends BaseActivity  {
                 final String userId = mAuth.getUid();
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());
-                /*
-                try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
-                    fos.write(userId.getBytes());
-                } catch (IOException | SecurityException e) { e.printStackTrace();}
-                */
+
                 firestore.collection("users").document(userId).set(userData).addOnSuccessListener(aVoid -> {
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
                     // Context.MODE_PRIVATE into openFileOutput(), a SecurityException occurs.
-                    try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
+                    try (FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
                         fos.write(userId.getBytes());
-
                     } catch (IOException | SecurityException e) { e.printStackTrace();}
                 });
-
-                /*
-                firestore.collection("users").add(userData).addOnSuccessListener(docref -> {
-                    String userId = docref.getId();
-                    // On devices that run Android7.0(API Level 26) or higher, unless you pass the
-                    // Context.MODE_PRIVATE into openFileOutput(), a SecurityException occurs.
-                    try(FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
-                        fos.write(userId.getBytes());
-                    } catch (IOException | SecurityException e) { e.printStackTrace();}
-                }).addOnFailureListener(e-> log.e("uploading userid failed"));
-                */
 
                 // Put the default district(sido, sigun, code) into the setting.
                 JSONArray jsonDistArray = new JSONArray(Arrays.asList(
@@ -160,14 +144,7 @@ public class IntroActivity extends BaseActivity  {
             JSONArray json = getDefaultDistrict();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
             gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, distCode);
-            /*
-            mRoom.favoriteModel().getFirstFav(Constants.GAS).observe(this, firstFav -> {
-                String id = null;
-                if(firstFav != null) id = firstFav.providerId;
-                log.i("first fav: %s", id);
-                gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, id, distCode);
-            });
-            */
+
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
                 startActivity(new Intent(this, MainActivity.class));
@@ -181,7 +158,6 @@ public class IntroActivity extends BaseActivity  {
             finish();
         }
     }
-
 
     public JSONArray setDefaultServiceItems() {
         JSONArray jsonArray = new JSONArray();

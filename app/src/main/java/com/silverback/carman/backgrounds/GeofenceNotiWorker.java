@@ -209,7 +209,8 @@ public class GeofenceNotiWorker extends Worker {
         Intent resultIntent = new Intent(context, ExpenseActivity.class);
         resultIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
-        resultIntent.setAction(Constants.GEOFENCE_NOTI);
+        //resultIntent.setAction(Constants.GEOFENCE_NOTI);
+        resultIntent.putExtra(Constants.GEOFENCE_NOTI, true);
         resultIntent.putExtra(Constants.GEO_ID, providerId);
         resultIntent.putExtra(Constants.GEO_CATEGORY, category);
         resultIntent.putExtra(Constants.GEO_NAME, name);
