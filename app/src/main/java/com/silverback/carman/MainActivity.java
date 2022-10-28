@@ -237,7 +237,7 @@ public class MainActivity extends BaseActivity implements
         hydroList = new ArrayList<>();
         imgResUtil = new ApplyImageResourceUtil(this);
 
-        // If the location is granted, start 
+        // If the location is granted, start
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
