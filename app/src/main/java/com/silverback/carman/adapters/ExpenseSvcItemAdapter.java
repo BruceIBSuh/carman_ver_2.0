@@ -1,18 +1,10 @@
 package com.silverback.carman.adapters;
 
-import static com.silverback.carman.BoardActivity.AD_VIEW_TYPE;
-import static com.silverback.carman.BoardActivity.CONTENT_VIEW_TYPE;
-
 import android.animation.ValueAnimator;
 import android.content.Context;
-import android.content.SharedPreferences;
-import android.graphics.PorterDuff;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.LayerDrawable;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
-import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.util.SparseArray;
 import android.util.SparseIntArray;
@@ -20,18 +12,12 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.Animation;
-import android.view.animation.Transformation;
 import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
-import androidx.recyclerview.widget.AsyncListDiffer;
-import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.room.Room;
 
-import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
@@ -42,18 +28,14 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.ServiceProgressTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.MultiTypePostingItem;
 
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.TimeUnit;
 
 public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAdapter.ViewHolder> {
 
@@ -159,7 +141,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
         // Take the divider consideration into calculating the height.
         ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(binding.getRoot().getLayoutParams());
-        params.setMargins(0, 0, 0, Constants.DIVIDER_HEIGHT_EXPENSE);
+        params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_EXPENSE);
         binding.getRoot().setLayoutParams(params);
 
         return new ViewHolder(binding);

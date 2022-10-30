@@ -1,14 +1,13 @@
 package com.silverback.carman;
 
+
 import android.Manifest;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
 
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -16,6 +15,7 @@ import androidx.annotation.RequiresApi;
 import androidx.annotation.UiThread;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.appbar.AppBarLayout;
@@ -39,7 +39,10 @@ import com.silverback.carman.databinding.ActivityStationMapBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationGasRunnable;
+import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.MultiTypePostingItem;
 import com.silverback.carman.utils.PermissionCheckUtil;
+import com.silverback.carman.utils.RecyclerDividerUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,6 +55,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
     public enum STATION { GAS, SVC, EV, HYDRO }
+    public enum ItemType { STATION_INFO, COMMENT, AD }
 
     // Objects
     private PermissionCheckUtil permUtil;
@@ -64,6 +68,32 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     private AppBarLayout.LayoutParams params;
     private int mapScale;
     private double lng, lat;
+    private List<MultiTypeCommentItem> multiTypeCommentItemList;
+
+    public static class MultiTypeCommentItem {
+        private StationGasRunnable.Item stnInfo;
+        private DocumentSnapshot snapshot;
+        private int viewType;
+
+        public MultiTypeCommentItem(StationGasRunnable.Item stnInfo, int viewType) {
+            this.stnInfo = stnInfo;
+            this.viewType = viewType;
+        }
+
+        public MultiTypeCommentItem(DocumentSnapshot snapshot, int viewType) {
+            this.snapshot = snapshot;
+            this.viewType = viewType;
+        }
+
+        public MultiTypeCommentItem(int viewType) {
+            this.viewType = viewType;
+        }
+
+        public StationGasRunnable.Item getStationInfo() { return this.stnInfo; }
+        public DocumentSnapshot getDocument() { return this.snapshot; }
+        public int getViewType() { return this.viewType; }
+        public int getViewId() { return this.hashCode(); }
+    }
 
     private final ActivityResultLauncher<String> permLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
@@ -72,7 +102,6 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     private final ActivityResultLauncher<String[]> permLaucher2 = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
-    //@SuppressWarnings("ConstantConditions")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -92,10 +121,20 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         firestore = FirebaseFirestore.getInstance();
         fusedLocationSource = new FusedLocationSource(this, 100);//Naver api for getting the current position
 
-        // Create RecyclerView for displayimg comments
-        binding.recyclerComments.setLayoutManager(new LinearLayoutManager(this));
+        // TEST CODING FOR MULTI TYPE
+        multiTypeCommentItemList = new ArrayList<>();
+
+        // Recyclerview for displaying the station info as Header, ADs and station comments.
+        LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
+        final int divColor = getColor(R.color.recyclerDivider);
+        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_MAP, 0, divColor);
+        binding.recyclerComments.setHasFixedSize(false);
+        binding.recyclerComments.setLayoutManager(layout);
+        binding.recyclerComments.addItemDecoration(divider);
+        binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerComments.setItemViewCacheSize(20);
         binding.recyclerComments.setDrawingCacheEnabled(true);
+
 
         // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
         // When using MapView instead, the activity lifecycle should be considered.
@@ -178,12 +217,10 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
     private void requestPermCallback(boolean result) {
         log.i("callback result: %s", result);
-
     }
 
     private void requestPermCallback(Map<String, Boolean> result) {
         log.i("callback result: %s", result);
-
     }
 
     private void createNaverMap() {
@@ -218,16 +255,38 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
     private void showGasStationInfo(StationGasRunnable.Item item) {
         binding.viewFlipperMap.setDisplayedChild(0);
+
+        // TEST CODE FOR MULTI TYPE STATION INFO
+        final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
+        multiTypeCommentItemList.add(new MultiTypeCommentItem(item, stnInfoItemType));
+
         final String stnId = item.stnId;
         this.lng = item.x;
         this.lat = item.y;
-        Query queryComment = firestore.collection("gas_eval").document(stnId).collection("comments")
+        log.i("station id in the map:%s", stnId);
+        Query queryComment = firestore.collection("gas_eval")
+                .document(stnId).collection("comments")
                 .orderBy("timestamp", Query.Direction.DESCENDING);
 
         queryComment.get().addOnCompleteListener(querySnapshot -> {
             if(querySnapshot.isSuccessful()) {
                 List<DocumentSnapshot> snapshotList = new ArrayList<>();
-                for(DocumentSnapshot document : querySnapshot.getResult()) snapshotList.add(document);
+                for(DocumentSnapshot document : querySnapshot.getResult()) {
+                    snapshotList.add(document);
+
+                    // TEST CODE FOR MULTI TYPE AD
+                    log.i("ItemType: %s", ItemType.COMMENT.ordinal());
+                    final int commentItemType = ItemType.COMMENT.ordinal();
+                    multiTypeCommentItemList.add(new MultiTypeCommentItem(document, commentItemType));
+                }
+
+                // TEST CODE FOR MULTI TYPE
+                int adpos = Math.round((float)multiTypeCommentItemList.size() / 2);
+                final int adItemType = ItemType.AD.ordinal();
+                multiTypeCommentItemList.add(adpos, new MultiTypeCommentItem(adItemType));
+
+                log.i("MultitypeCommentIteList: %s", multiTypeCommentItemList.size());
+
                 commentAdapter = new StationMapAdapter(item, snapshotList);
                 binding.recyclerComments.setAdapter(commentAdapter);
             }

@@ -6,18 +6,13 @@ import static com.silverback.carman.BoardActivity.CONTENT_VIEW_TYPE;
 import android.content.Context;
 import android.net.Uri;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
-import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.cardview.widget.CardView;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
@@ -26,8 +21,6 @@ import com.bumptech.glide.Glide;
 
 
 import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdSize;
-import com.google.android.gms.ads.AdView;
 import com.google.common.collect.Lists;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -35,7 +28,6 @@ import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 
 import com.silverback.carman.databinding.BoardItemviewPostBinding;
-import com.silverback.carman.databinding.MainContentAdsBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -135,7 +127,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             case CONTENT_VIEW_TYPE:
                 View postview = LayoutInflater.from(context).inflate(R.layout.board_itemview_post, parent, false);
                 ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(postview.getLayoutParams());
-                params.setMargins(0, 0, 0, Constants.DIVIDER_HEIGHT_BOARD);
+                params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_BOARD);
                 postview.setLayoutParams(params);
 
                 return new PostViewHolder(postview);
@@ -229,7 +221,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     // Do a partial binding for updating either the view count or the comment count, which is passed
     // with payloads. No payload performs the full binding.
     @Override
-    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position, @NonNull List<Object> payloads){
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
+                                 @NonNull List<Object> payloads) {
         //holder.setIsRecyclable(false);
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {

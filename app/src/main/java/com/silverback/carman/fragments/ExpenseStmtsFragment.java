@@ -72,7 +72,7 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         binding.recyclerStats.setHasFixedSize(false);
 
         // RecyclerDividerUtil(float height, float padding, int color)
-        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_EXPENSE, 0,
+        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerStats.addItemDecoration(divider);
 

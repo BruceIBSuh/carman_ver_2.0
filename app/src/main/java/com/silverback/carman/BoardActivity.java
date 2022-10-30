@@ -161,8 +161,6 @@ public class BoardActivity extends BaseActivity implements
     private int boardPage;
     private Uri photoUri;
 
-
-
     // Getting preference values from SettingActivity
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);

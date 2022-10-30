@@ -210,7 +210,7 @@ public class BoardReadFragment extends DialogFragment implements
         binding.tvCntCompathy.setText(String.valueOf(cntCompathy));
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
-        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_BOARD,
+        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_BOARD,
                 0, ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerRead.setHasFixedSize(false);
         binding.recyclerRead.setLayoutManager(layout);

@@ -6,7 +6,6 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
 import android.Manifest;
 import android.animation.ObjectAnimator;
-import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -71,8 +70,6 @@ import com.silverback.carman.viewmodels.LocationViewModel;
 import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
 import com.silverback.carman.views.ProgressButton;
-
-import org.json.JSONArray;
 
 import java.io.File;
 import java.io.IOException;
@@ -186,7 +183,7 @@ public class MainActivity extends BaseActivity implements
         // MainContent RecyclerView adapter to display main content feeds
         mainContentAdapter = new MainContentAdapter(MainActivity.this, this);
         final int divColor = getColor(R.color.recyclerDivider);
-        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_MAIN, 0, divColor);
+        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
         RecyclerDividerUtil divider2 = new RecyclerDividerUtil(Constants.DIVIDER_HEIGHT_STN, 0, divColor);
         binding.recyclerContents.setAdapter(mainContentAdapter);
         binding.recyclerContents.addItemDecoration(divider);

@@ -169,8 +169,6 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                     expandedHolder.getChgrOutput().setText(output);
                 } else expandedHolder.getChgrOutput().setVisibility(View.GONE);
 
-
-
                 break;
         }
 

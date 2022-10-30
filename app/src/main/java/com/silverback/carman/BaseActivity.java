@@ -32,6 +32,8 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 import androidx.work.BackoffPolicy;
@@ -61,6 +63,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 public abstract class BaseActivity extends AppCompatActivity {
@@ -76,10 +79,6 @@ public abstract class BaseActivity extends AppCompatActivity {
     // Fields
     protected String rationale;
     protected boolean isNetworkConnected;
-
-    // Runtime Permission using RequestPermission contract
-    protected ActivityResultLauncher<String> reqSinglePermLauncher;
-    protected ActivityResultLauncher<String[]> regMultiPermLauncher;
 
     @SuppressLint("SourceLockedOrientationActivity")
     @Override
@@ -116,12 +115,6 @@ public abstract class BaseActivity extends AppCompatActivity {
             }
         }
         return super.dispatchTouchEvent(event);
-    }
-
-
-    // Implemented by checkRuntimePermission callback to check a specific permission.
-    public interface PermissionCallback {
-        void performAction();
     }
 
     /*

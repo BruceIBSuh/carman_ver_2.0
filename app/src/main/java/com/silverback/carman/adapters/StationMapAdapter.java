@@ -1,6 +1,8 @@
 package com.silverback.carman.adapters;
 
 import android.content.Context;
+import android.net.Uri;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,10 +12,15 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.google.android.gms.ads.AdRequest;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
+import com.silverback.carman.StationMapActivity;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.MapGasCommentBinding;
 import com.silverback.carman.databinding.MapGasInfoBinding;
@@ -30,12 +37,14 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapAdapter.class);
 
     // Define Types
-    private final int TYPE_HEADER = 0;
-    private final int TYPE_AD = 1;
-    private final int TYPE_ITEM = 2;
+    //private final int TYPE_HEADER = 0;
+    //private final int TYPE_AD = 1;
+    //private final int TYPE_ITEM = 2;
+    private enum ItemType { STATION_INFO, COMMENT, AD }
 
     //private final DocumentReference docRef;
     private Context context;
+    private FirebaseFirestore firestore;
     private final List<DocumentSnapshot> snapshotList;
     private final StationGasRunnable.Item gasStationInfo;
 
@@ -49,6 +58,8 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     public StationMapAdapter(StationGasRunnable.Item item, List<DocumentSnapshot> snapshots) {
         this.snapshotList = snapshots;
         this.gasStationInfo = item;
+        log.i("gas station info: %s", item.addrsNew);
+        firestore = FirebaseFirestore.getInstance();
     }
 
 
@@ -91,15 +102,27 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         }
     }
 
-
-
-
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         // Objects
         context = parent.getContext();
         LayoutInflater inflater = LayoutInflater.from(context);
+        ItemType itemType = ItemType.values()[viewType];
+        switch(itemType) {
+            case STATION_INFO:
+                View headerView = inflater.inflate(R.layout.map_gas_info, parent, false);
+                return new HeaderViewHolder(headerView);
+            case AD:
+                View adView = inflater.inflate(R.layout.board_itemview_ad, parent, false);
+                return new AdViewHolder(adView);
+            case COMMENT:
+            default:
+                View commentView = inflater.inflate(R.layout.map_gas_comment, parent, false);
+                return new CommentViewHolder(commentView);
+        }
+
+        /*
         switch(viewType) {
             case TYPE_HEADER:
                 View headerView = inflater.inflate(R.layout.map_gas_info, parent, false);
@@ -112,12 +135,16 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                 View commentView = inflater.inflate(R.layout.map_gas_comment, parent, false);
                 return new CommentViewHolder(commentView);
         }
+
+         */
     }
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        switch(position) {
-            case TYPE_HEADER:
+        int viewType = getItemViewType(position);
+        ItemType type = ItemType.values()[viewType];
+        switch(type) {
+            case STATION_INFO:
                 HeaderViewHolder header = (HeaderViewHolder)holder;
                 header.getStationNameView().setText(gasStationInfo.stnName);
                 header.getStationAddrsView().setText(gasStationInfo.addrsNew);
@@ -131,16 +158,15 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                 header.getServiceView().setText(context.getString(svc));
                 break;
 
-            case TYPE_AD:
-                /*
+            case AD:
                 AdViewHolder adViewHolder = (AdViewHolder)holder;
                 AdRequest adRequest = new AdRequest.Builder().build();
                 adViewHolder.adBinding.adView.loadAd(adRequest);
-
-                 */
                 break;
 
+            case COMMENT:
             default:
+                log.i("comment on station");
                 CommentViewHolder comment = (CommentViewHolder)holder;
                 DocumentSnapshot doc = snapshotList.get(position - 1);
                 comment.getUserNameView().setText(doc.getString("name"));
@@ -149,8 +175,16 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                 Long rating = doc.getLong("rating");
                 if(rating != null) comment.getCommentRatingView().setRating((float)rating);
 
+                final String userId = doc.getString("userId");
+                if(TextUtils.isEmpty(userId)) {
+                    comment.getUserNameView().setText(doc.getString("user_name"));
+                    Glide.with(context).load(R.drawable.ic_user_blank_white).into(comment.getUserImageView());
+                } else setPostUserProfile(userId, comment.getUserNameView(), comment.getUserImageView());
+
                 break;
         }
+
+
         /*
         if(position == 0) dispStationInfo();
         else bindCommentToView(snapshotList.get(position));
@@ -173,8 +207,8 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     }
 
     @Override
-    public void onBindViewHolder(
-            @NonNull RecyclerView.ViewHolder holder, int position, @NonNull List<Object> payloads) {
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
+                                 @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
 
         /*
@@ -197,14 +231,31 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
 
     @Override
     public int getItemCount() {
-        return snapshotList.size() + 1;
+
+        return snapshotList.size() + 2;
     }
 
     @Override
     public int getItemViewType(int position) {
-        if(position == 0) return TYPE_HEADER;
-        else if(position == snapshotList.size() + 1) return TYPE_AD;
-        else return TYPE_ITEM;
+        if(position == 0) return ItemType.STATION_INFO.ordinal();
+        else if(position == snapshotList.size() + 1) return ItemType.AD.ordinal();
+        else return ItemType.COMMENT.ordinal();
+    }
+
+    private void setPostUserProfile(String userId, TextView textView, ImageView imageView) {
+        firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
+            List<?> names = (List<?>)user.get("user_names");
+            if(names == null || names.size() == 0) {
+                return;
+            }
+
+            textView.setText((String)names.get(names.size() - 1));
+
+            String image = user.getString("user_pic");
+            Uri uri = (!TextUtils.isEmpty(image))? Uri.parse(image) : null;
+            Glide.with(context).load(uri).placeholder(R.drawable.ic_user_blank_white).fitCenter()
+                    .circleCrop().into(imageView);
+        });
     }
 
     // ViewHolder class

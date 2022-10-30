@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.ExpenseBaseDao;
-import com.silverback.carman.databinding.CardviewExpenseStmtsBinding;
 import com.silverback.carman.databinding.RecyclerExpenseStmtsBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -37,7 +36,7 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         public ExpenseStmtsHolder(View view) {
             super(view);
             ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(view.getLayoutParams());
-            params.setMargins(0, 0, 0, Constants.DIVIDER_HEIGHT_EXPENSE);
+            params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_EXPENSE);
             view.setLayoutParams(params);
         }
     }
