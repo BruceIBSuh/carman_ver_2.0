@@ -26,14 +26,13 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
         // Get the snooze duration from sharedpreferences, the preference of which should be made
         // in SettingPreferenceActivity.
         int pause = PreferenceManager.getDefaultSharedPreferences(context).getInt("snooze", 5);
-
         String providerId = intent.getStringExtra(Constants.GEO_ID);
         String providerName = intent.getStringExtra(Constants.GEO_NAME);
         String providerAddrs = intent.getStringExtra(Constants.GEO_ADDRS);
         int category = intent.getIntExtra(Constants.GEO_CATEGORY, -1);
         int notiId = intent.getIntExtra(Constants.NOTI_ID, -1);
         int oilPrice = intent.getIntExtra(Constants.GEO_OILPRICE, -1);
-        long geoTime = intent.getLongExtra(Constants.GEO_TIME, -1);
+        long visitTime = intent.getLongExtra(Constants.GEO_TIME, -1);
 
         // Create Constraints and Data, both of which are applied to (OneTime)WorkRequest. The WorkRequest
         // is created with Worker class and WorkManager enqueue the request.
@@ -45,7 +44,7 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
                 .putString(Constants.GEO_ADDRS, providerAddrs)
                 .putInt(Constants.GEO_CATEGORY, category)
                 .putInt(Constants.GEO_OILPRICE, oilPrice)
-                .putLong(Constants.GEO_TIME, geoTime)
+                .putLong(Constants.GEO_TIME, visitTime)
                 .build();
 
 

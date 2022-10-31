@@ -50,12 +50,14 @@ import retrofit2.http.Query;
 public class GeofenceNotiWorker extends Worker {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(GeofenceNotiWorker.class);
+    private enum Sender {Geofence, Snooze}
 
     private final Context context;
     private final CarmanDatabase mRoom;
     private final NotificationManagerCompat notiManager;
     private final Retrofit retrofit;
-    private long geoTime;
+    private SimpleDateFormat sdf;
+    private final long geoTime;
     private String fuelCode;
     private int geoPrice;
 
@@ -73,6 +75,7 @@ public class GeofenceNotiWorker extends Worker {
         this.context = context;
         notiManager = NotificationManagerCompat.from(context);
         mRoom = CarmanDatabase.getDatabaseInstance(context);
+        geoTime = System.currentTimeMillis();
 
         final String BASE_URL = "https://www.opinet.co.kr/api/";
         Gson gson = new GsonBuilder().setLenient().create(); //make it less strict
@@ -85,11 +88,15 @@ public class GeofenceNotiWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-        int sender = getInputData().getInt("geofence", 0);
+        int senderCode = getInputData().getInt("geofence", 0);
+        Sender sender = Sender.values()[senderCode];
+
         switch(sender) {
-            case 0: // Geofence
+            case Geofence:
                 String[] arrReqId = getInputData().getStringArray("requestId");
                 fuelCode = getInputData().getString("fuelCode");
+                long visitTime = getInputData().getLong("visitTime", -1);
+
                 assert arrReqId  != null;
 
                 for(String geoId : arrReqId) {
@@ -99,9 +106,9 @@ public class GeofenceNotiWorker extends Worker {
                     String name = entity.stationName;
                     String addrs = entity.addrsNew;
                     int category = entity.category;
-                    geoTime = System.currentTimeMillis();
 
-                    // Get the price list of a station triggered by the geofence.
+
+                    // Get the pric list of a station triggered by the geofence
                     Call<FavPriceModel> call = retrofit.create(RetrofitApi.class)
                             .getFavPriceModel("F186170711", stnId, "json");
                     call.enqueue(new Callback<FavPriceModel>() {
@@ -110,7 +117,6 @@ public class GeofenceNotiWorker extends Worker {
                                                @NonNull Response<FavPriceModel> response) {
                             FavPriceModel model = response.body();
                             assert model != null;
-
                             PriceInfo info = model.result.info.get(0);
                             for(OilPrice oilPrice : info.oilPriceList){
                                 if(oilPrice.oilCode.matches(fuelCode)) {
@@ -119,42 +125,42 @@ public class GeofenceNotiWorker extends Worker {
                                 }
                             }
 
-                            createNotification(notiId, stnId, name, addrs, category, geoPrice);
+                            createNotification(notiId, stnId, name, addrs, category, geoPrice, visitTime);
                         }
 
                         @Override
-                        public void onFailure(@NonNull Call<FavPriceModel> call, @NonNull Throwable t) {
-                            log.i("call failed: %s", t);
-                        }
+                        public void onFailure(@NonNull Call<FavPriceModel> call, @NonNull Throwable t) {}
                     });
 
                 }
                 break;
 
-            case 1: // Notification
-                String providerId = getInputData().getString(Constants.GEO_ID);
-                String providerName = getInputData().getString(Constants.GEO_NAME);
-                String providerAddrs = getInputData().getString(Constants.GEO_ADDRS);
+            case Snooze:
+                String id = getInputData().getString(Constants.GEO_ID);
+                String name = getInputData().getString(Constants.GEO_NAME);
+                String addrs = getInputData().getString(Constants.GEO_ADDRS);
                 int category = getInputData().getInt(Constants.GEO_CATEGORY, -1);
                 int geoPrice = getInputData().getInt(Constants.GEO_OILPRICE, -1);
-                int snoozeNotiId = getInputData().getInt(Constants.NOTI_ID, -1);
-                geoTime = getInputData().getLong(Constants.GEO_TIME, -1);
-                createNotification(snoozeNotiId, providerId, providerName, providerAddrs, category, geoPrice);
+                int snoozeId = getInputData().getInt(Constants.NOTI_ID, -1);
+                long snoozeTime = getInputData().getLong(Constants.GEO_TIME, -1);
+                createNotification(snoozeId, id, name, addrs, category, geoPrice, snoozeTime);
                 break;
         }
 
         return Result.success();
     }
 
-    private void createNotification(
-            int notiId, String providerId, String name, String addrs, int category, int geoPrice) {
+    private void createNotification(int notiId, String providerId, String name, String addrs,
+                                    int category, int geoPrice, long visitTime)
+    {
         // Make the notification title and bigText(contentText and extendedText).
         String title = null;
         String extendedText = null;
-        String visitingTime = BaseActivity.formatMilliseconds(context.getString(R.string.date_format_6), geoTime);
-        String contentText = String.format("%s\n%s\n%s", name, addrs, visitingTime);
+
+        final String pattern = context.getString(R.string.date_format_6);
+        String time = BaseActivity.formatMilliseconds(pattern, visitTime);
+        String contentText = String.format("%s\n%s\n%s", name, addrs, time);
         this.geoPrice = geoPrice;
-        log.i("geo price in createNotification: %s", geoPrice);
 
         switch(category) {
             case Constants.GAS: // gas station
@@ -172,7 +178,7 @@ public class GeofenceNotiWorker extends Worker {
 
         // Create PendingIntents for setContentIntent and addAction(Snooze)
         PendingIntent resultIntent = createResultPendingIntent(notiId, providerId, name, category, geoPrice);
-        PendingIntent snoozeIntent = createSnoozePendingIntent(notiId, providerId, name, category, addrs, geoPrice);
+        //PendingIntent snoozeIntent = createSnoozePendingIntent(notiId, providerId, name, category, addrs, geoPrice);
         int icon = (category == Constants.GAS)? R.drawable.ic_gas_station:R.drawable.ic_service_center;
 
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context, Constants.CHANNEL_ID);
@@ -186,8 +192,9 @@ public class GeofenceNotiWorker extends Worker {
                 .setAutoCancel(true)
                 // addAction(drawable, charsequence, pendingintent) is deprecated as of Android 7.
                 // The icon is not available any more but it should be provided for the under 7.
-                .addAction(R.drawable.ic_notification_snooze, "Snooze", snoozeIntent)
-                .build();
+                .addAction(R.drawable.ic_notification_snooze, "Snooze", createSnoozePendingIntent(
+                        notiId, providerId, name, category, addrs, geoPrice, visitTime)
+                ).build();
 
         // Set an vibrator to the notification by the build version
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -197,6 +204,7 @@ public class GeofenceNotiWorker extends Worker {
         } else mBuilder.setVibrate(new long[]{0, 500, 500, 500, 500, 500});
 
         Notification notification = mBuilder.build();
+
         // With the Noti tag, NotificationManager.cancel(id) does not work.
         //notiManager.notify(tag, notiId, notification);
         notiManager.notify(notiId, notification);
@@ -234,22 +242,22 @@ public class GeofenceNotiWorker extends Worker {
 
     // When clicking the snooze button, renturn an PendingIntent that sends an broadcast to create
     // WorkManager to make an snooze work delated for a fixed period.
-    private PendingIntent createSnoozePendingIntent(int notiId, String providerId, String name,
-                                                    int category, String addrs, int geoPrice) {
+    private PendingIntent createSnoozePendingIntent(int snoozeId, String id, String name,
+                                                    int category, String addrs, int geoPrice,
+                                                    long snoozeTime ) {
 
-        log.i("geo price in snooze: %s", geoPrice);
         Intent snoozeIntent = new Intent(context, SnoozeBroadcastReceiver.class);
         snoozeIntent.setAction(Constants.NOTI_SNOOZE);
-        snoozeIntent.putExtra(Constants.GEO_ID, providerId);
+        snoozeIntent.putExtra(Constants.GEO_ID, id);
         snoozeIntent.putExtra(Constants.GEO_NAME, name);
         snoozeIntent.putExtra(Constants.GEO_CATEGORY, category);
         snoozeIntent.putExtra(Constants.GEO_ADDRS, addrs);
-        snoozeIntent.putExtra(Constants.GEO_TIME, geoTime);
+        snoozeIntent.putExtra(Constants.GEO_TIME, snoozeTime);
         snoozeIntent.putExtra(Constants.GEO_OILPRICE, geoPrice);
-        snoozeIntent.putExtra(Constants.NOTI_ID,  notiId);
+        snoozeIntent.putExtra(Constants.NOTI_ID,  snoozeId);
 
         //return PendingIntent.getBroadcast(context, notiId, snoozeIntent, 0);
-        return PendingIntent.getBroadcast(context, notiId, snoozeIntent,
+        return PendingIntent.getBroadcast(context, snoozeId, snoozeIntent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
         );
     }
@@ -284,19 +292,17 @@ public class GeofenceNotiWorker extends Worker {
 
     private static class FavPriceModel {
         @SerializedName("RESULT")
-        @Expose
+        //@Expose
         public RetrofitResult result;
     }
-
     private static class RetrofitResult {
         @SerializedName("OIL")
-        @Expose
+        //@Expose
         public List<PriceInfo> info;
     }
-
     private static class PriceInfo {
         @SerializedName("OIL_PRICE")
-        @Expose
+        //@Expose
         public List<OilPrice> oilPriceList;
     }
 
@@ -306,8 +312,10 @@ public class GeofenceNotiWorker extends Worker {
         @SerializedName("PRICE")
         public int price;
         @SerializedName("TRADE_DT")
+        @Expose
         public String tradeDate;
         @SerializedName("TRADE_TM")
+        @Expose
         public String tradeTime;
     }
 }

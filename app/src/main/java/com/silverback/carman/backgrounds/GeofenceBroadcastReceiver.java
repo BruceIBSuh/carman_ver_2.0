@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.location.Location;
+import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
 import androidx.work.Data;
@@ -14,6 +15,8 @@ import androidx.work.WorkManager;
 import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofenceStatusCodes;
 import com.google.android.gms.location.GeofencingEvent;
+import com.google.android.material.snackbar.Snackbar;
+import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -33,23 +36,23 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        log.i("Broadcast Receiver initiated: %s", intent);
         // Check if the receiver safely gets the intent which contains GeofencingEvent.
         GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
-        if(geofencingEvent == null) return;
-
-        if(geofencingEvent.hasError()) {
+        if(geofencingEvent == null) {
+            String errMsg = context.getString(R.string.err_geofence_null);
+            Toast.makeText(context, errMsg, Toast.LENGTH_LONG).show();
+            return;
+        } else if(geofencingEvent.hasError()) {
             String errMsg = GeofenceStatusCodes.getStatusCodeString(geofencingEvent.getErrorCode());
-            log.e("GeofencingEvent has an error: %s", errMsg);
+            Toast.makeText(context, errMsg, Toast.LENGTH_LONG).show();
+            return;
         }
 
         List<Geofence> geofenceList = geofencingEvent.getTriggeringGeofences();
         assert geofenceList != null;
-        log.i("goefence list: %s", geofenceList.get(0).getRequestId());
 
         List<String> reqList = new ArrayList<>();
         for(Geofence geofence : geofenceList) {
-            log.i("geofence: %s", geofence.getRequestId());
             reqList.add(geofence.getRequestId());
         }
 
@@ -60,15 +63,14 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         boolean isGeofence = sharedPreferences.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, true);
         String fuelCode = sharedPreferences.getString(Constants.FUEL, "B027");
-        log.i("isGeofence allowed: %s", isGeofence);
 
         if(isGeofence) {
             assert fuelCode != null;
             Data data = new Data.Builder()
                     .putInt("geofence", 0)
                     .putString("fuelCode", fuelCode)
+                    .putLong("visitTime", System.currentTimeMillis())
                     .putStringArray("requestId", reqList.toArray(new String[0]))//freesized array
-
                     //.putDouble("lng", geofenceLocation.getLongitude())
                     //.putDouble("lat", geofenceLocation.getLatitude())
                     .build();
@@ -78,9 +80,6 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
                     .build();
 
             WorkManager.getInstance(context).enqueue(workRequest);
-
-            // Temp Coding
-            //GeofenceJobIntentService.enqueueWork(context, intent);
         }
     }
 

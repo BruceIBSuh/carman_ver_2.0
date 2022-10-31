@@ -117,8 +117,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // that contains the station id, name, geofencing time, and category. The data will fill out
         // the gas or service form acoording to the transferred category.
         String action = requireActivity().getIntent().getAction();
-        if(requireActivity().getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false)) {
-        //if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
+        //if(requireActivity().getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false)) {
+        if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             log.i("geofencing initiated");
             isGeofenceIntent = true;
             geoStnName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
@@ -127,7 +127,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             geoPrice = requireActivity().getIntent().getIntExtra(Constants.GEO_OILPRICE, 0);
             category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
             log.i("geoPrice: %s", geoPrice);
-        }
+
+        } else isGeofenceIntent = false;
 
         // Instantiate objects
         firestore = FirebaseFirestore.getInstance();
@@ -220,6 +221,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // the pendingintent passes the name, id, time.
         if(isGeofenceIntent) {
             log.i("geofencing in the gas fragment");
+            binding.btnGasDatetime.setVisibility(View.GONE);
             getGeofenceIntentAction();
         }
 

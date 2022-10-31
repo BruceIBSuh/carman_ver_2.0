@@ -49,7 +49,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private Context context;
     private final FirebaseFirestore firestore;
     private final OnPostingAdapterCallback postingAdapterCallback;
-    //private final AsyncListDiffer<DocumentSnapshot> mDiffer;
     private final AsyncListDiffer<MultiTypePostingItem> mDiffer;
     //private final AsyncListDiffer<BoardPagerFragment.MultiTypeItemList> mDiffer;
     private final SimpleDateFormat sdf;

@@ -73,7 +73,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     public static class MultiTypeCommentItem {
         private StationGasRunnable.Item stnInfo;
         private DocumentSnapshot snapshot;
-        private int viewType;
+        private final int viewType;
 
         public MultiTypeCommentItem(StationGasRunnable.Item stnInfo, int viewType) {
             this.stnInfo = stnInfo;
@@ -120,20 +120,18 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         // Instantiate Objects
         firestore = FirebaseFirestore.getInstance();
         fusedLocationSource = new FusedLocationSource(this, 100);//Naver api for getting the current position
-
-        // TEST CODING FOR MULTI TYPE
         multiTypeCommentItemList = new ArrayList<>();
 
         // Recyclerview for displaying the station info as Header, ADs and station comments.
         LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
         final int divColor = getColor(R.color.recyclerDivider);
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_MAP, 0, divColor);
+        binding.recyclerComments.addItemDecoration(divider);
         binding.recyclerComments.setHasFixedSize(false);
         binding.recyclerComments.setLayoutManager(layout);
-        binding.recyclerComments.addItemDecoration(divider);
         binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
-        binding.recyclerComments.setItemViewCacheSize(20);
-        binding.recyclerComments.setDrawingCacheEnabled(true);
+        //binding.recyclerComments.setItemViewCacheSize(20);
+        //binding.recyclerComments.setDrawingCacheEnabled(true);
 
 
         // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
@@ -256,38 +254,35 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     private void showGasStationInfo(StationGasRunnable.Item item) {
         binding.viewFlipperMap.setDisplayedChild(0);
 
-        // TEST CODE FOR MULTI TYPE STATION INFO
-        final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
-        multiTypeCommentItemList.add(new MultiTypeCommentItem(item, stnInfoItemType));
-
         final String stnId = item.stnId;
         this.lng = item.x;
         this.lat = item.y;
-        log.i("station id in the map:%s", stnId);
+
+        // Query comments with the station id, which should be paginated.
         Query queryComment = firestore.collection("gas_eval")
                 .document(stnId).collection("comments")
                 .orderBy("timestamp", Query.Direction.DESCENDING);
 
         queryComment.get().addOnCompleteListener(querySnapshot -> {
             if(querySnapshot.isSuccessful()) {
-                List<DocumentSnapshot> snapshotList = new ArrayList<>();
-                for(DocumentSnapshot document : querySnapshot.getResult()) {
-                    snapshotList.add(document);
+                // Add the station info to MultiTypeCommentItem w/ the view type.
+                final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
+                multiTypeCommentItemList.add(new MultiTypeCommentItem(item, stnInfoItemType));
 
-                    // TEST CODE FOR MULTI TYPE AD
-                    log.i("ItemType: %s", ItemType.COMMENT.ordinal());
-                    final int commentItemType = ItemType.COMMENT.ordinal();
+
+                // Add the comment list to MultiTypeCommentItem
+                final int commentItemType = ItemType.COMMENT.ordinal();
+                for(DocumentSnapshot document : querySnapshot.getResult()) {
                     multiTypeCommentItemList.add(new MultiTypeCommentItem(document, commentItemType));
                 }
 
-                // TEST CODE FOR MULTI TYPE
+                // Add the AD in the designated slot of MultiTypeCommentItem.
                 int adpos = Math.round((float)multiTypeCommentItemList.size() / 2);
                 final int adItemType = ItemType.AD.ordinal();
                 multiTypeCommentItemList.add(adpos, new MultiTypeCommentItem(adItemType));
 
-                log.i("MultitypeCommentIteList: %s", multiTypeCommentItemList.size());
-
-                commentAdapter = new StationMapAdapter(item, snapshotList);
+                commentAdapter = new StationMapAdapter();
+                commentAdapter.submitPostList(multiTypeCommentItemList);
                 binding.recyclerComments.setAdapter(commentAdapter);
             }
         });
@@ -322,6 +317,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
     private void showHydroStationInfo(Bundle extras) {
         binding.viewFlipperMap.setDisplayedChild(2);
+
         // Disable the collapsingtoolbar scrolling
         params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
         binding.collapsingToolbar.setLayoutParams(params);

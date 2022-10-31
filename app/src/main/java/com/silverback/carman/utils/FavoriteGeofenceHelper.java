@@ -29,21 +29,13 @@ public class FavoriteGeofenceHelper {
 
     private final Context context;
     private final GeofencingClient mGeofencingClient;
-
-    //private DocumentReference evalReference;//set or update the "favorite_num" by category.
     private List<Geofence> mGeofenceList;
-    //private OnGeofenceListener mListener;
-    //private GeoPoint geoPoint;
     private PendingIntent geofencePendingIntent;
 
     // Constructor
     public FavoriteGeofenceHelper(Context context) {
         this.context = context;
-        //mRoom = CarmanDatabase.getDatabaseInstance(context.getApplicationContext());
-        //firestore = FirebaseFirestore.getInstance();
         mGeofencingClient = LocationServices.getGeofencingClient(context);
-        //favoriteModel = new FavProviderEntity();
-
     }
 
     // Tell Location services that GEOFENCE_TRANSITION_ENTER should be triggerd if the device
@@ -74,6 +66,7 @@ public class FavoriteGeofenceHelper {
         // be specified when creating a PendingIntent.
         // Strongly consider using FLAG_IMMUTABLE, only use FLAG_MUTABLE if some functionality depends
         // on the PendingIntent being mutable, e.g. if it needs to be used with inline replies or bubbles.
+        // In terms of Geofencing, flag must be FLAG_UPDATE_CURRENT.
         int flag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ?
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE :
                 PendingIntent.FLAG_UPDATE_CURRENT;
