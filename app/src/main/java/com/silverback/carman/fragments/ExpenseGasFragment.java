@@ -36,6 +36,7 @@ import com.google.firebase.firestore.WriteBatch;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.silverback.carman.BaseActivity;
+import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.coords.GeoPoint;
@@ -135,8 +136,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // The parent activity gets started by tabbing the Geofence notification w/ the pendingintent
         // that contains the station id, name, geofencing time, and category. The data will fill out
         // the gas or service form acoording to the transferred category.
-        String action = requireActivity().getIntent().getAction();
-        //if(requireActivity().getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false)) {
+        final String action = requireActivity().getIntent().getAction();
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             log.i("geofencing initiated");
             isGeofenceIntent = true;
@@ -354,8 +354,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setAction(R.string.confirm, view -> {
                 FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(stnName, stnId);
                 mRoom.favoriteModel().deleteProvider(entity);
-
-
                 binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
 
                 // Dcrease the favorite_num field of Firestore
@@ -380,7 +378,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             } else {
-
                 // Bug here to get an addrs from Fav
                 FavProviderEntity entity = createFavoriteModel(placeholder);
                 log.i("entity address: %s", entity.addrsNew);
@@ -619,8 +616,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
     private void getSettingResultBack(ActivityResult result) {
         log.i("getSettingResultBack: %s", result.getResultCode());
-        if(result.getData() == null) return;
-        if(result.getResultCode() == Constants.REQUEST_EXPENSE_SETTING_USERNAME) {
+        if (result.getData() == null) return;
+        if (result.getResultCode() == Constants.REQUEST_EXPENSE_SETTING_USERNAME) {
             userName = result.getData().getStringExtra("userName");
         }
     }

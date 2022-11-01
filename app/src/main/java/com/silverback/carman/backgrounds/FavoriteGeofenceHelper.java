@@ -67,7 +67,7 @@ public class FavoriteGeofenceHelper {
         // e.g. if it needs to be used with inline replies or bubbles.
         // In terms of Geofencing, flag must be FLAG_UPDATE_CURRENT.
         int flag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ?
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE :
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE :
                 PendingIntent.FLAG_UPDATE_CURRENT;
         geofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent, flag);
         return geofencePendingIntent;

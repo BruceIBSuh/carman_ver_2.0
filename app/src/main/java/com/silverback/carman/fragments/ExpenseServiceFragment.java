@@ -5,6 +5,7 @@ import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Build;
@@ -17,24 +18,29 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
+import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.ExpenseSvcItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.ServiceManagerEntity;
 import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.FragmentServiceManagerBinding;
@@ -91,7 +97,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private int serviceTotal;
     private boolean isGeofenceIntent; // check if this has been launched by Geofence.
     private boolean isSvcFavorite;
-    private String userId;
+    private String userName;
     private String svcId;
     private String svcName;
     private int option;
@@ -105,6 +111,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     public ExpenseServiceFragment() {
         // Required empty public constructor
     }
+
+    private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -129,7 +138,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         // Get the service periond unit from SharedPreferences and pass it to the adapter as int type.
         String period = mSettings.getString(Constants.SERVICE_PERIOD, getString(R.string.pref_svc_period_mileage));
-        log.i("service option: %s", period);
         option = (Objects.equals(period, getString(R.string.pref_svc_period_mileage)))? 0 : 1;
 
         // ViewModels
@@ -138,7 +146,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // Attach the listener which implements the following callback methods when a location is added
         // to or removed from the favorite provider as well as geofence list.
         //geofenceHelper.setGeofenceListener(getGeofenceListener());
-
+        userName = mSettings.getString(Constants.USER_NAME, null);
     }
 
 
@@ -166,7 +174,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.recyclerServiceItems.setHasFixedSize(true);
         int color = requireContext().getColor(R.color.recyclerDivider);
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_EXPENSE, 0, color);
-                //ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
+
         binding.recyclerServiceItems.addItemDecoration(divider);
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
         final int initMileage = Integer.parseInt(getString(R.string.default_mileage));
@@ -331,7 +339,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             fragmentModel.getFavoriteSvcEntity().observe(getViewLifecycleOwner(), entity -> {
                 svcName = entity.stationName;
                 svcId = entity.stationId;
-                //etServiceName.setText(svcName);
+
                 binding.etServiceProvider.setText(svcName);
                 binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
                 isSvcFavorite = true;
@@ -360,7 +368,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         if(isSvcFavorite || svcLocation != null) {
             Snackbar.make(binding.getRoot(), "Already Registered", Snackbar.LENGTH_SHORT).show();
-
         } else {
             String district = mSettings.getString(Constants.DISTRICT, null);
             String distCode;
@@ -368,12 +375,20 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 JSONArray jsonArray = new JSONArray(district);
                 distCode = (String)jsonArray.get(2);
             } catch(JSONException e) {
-                log.e("JSONException: %s", e.getMessage());
                 distCode = "0101";
+                e.printStackTrace();
             }
 
+            RegisterDialogFragment dialogFragment = RegisterDialogFragment.newInstance(svcName, distCode);
+            getChildFragmentManager().beginTransaction().add(dialogFragment, "register").commit();
+            getChildFragmentManager().setFragmentResultListener("favService", this, (key, result) -> {
+
+            });
+
+            /*
             RegisterDialogFragment.newInstance(svcName, distCode)
                     .show(getChildFragmentManager(), "registerDialog");
+             */
         }
 
     }
@@ -414,24 +429,27 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 // Check if the total number of the service favorites are out of the max limit.
                 final int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.SVC);
                 if (placeholder == Constants.MAX_FAVORITE) {
-                    Snackbar.make(binding.getRoot(), getString(R.string.exp_snackbar_favorite_limit), Snackbar.LENGTH_SHORT).show();
+                    final String msg = getString(R.string.exp_snackbar_favorite_limit);
+                    Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
 
                 } else {
+                    FavProviderEntity entity = new FavProviderEntity();
+                    entity.stationName = svcName;
+                    entity.stationId = svcId;
+                    entity.category = category;
+
+
                     // Query the data of a station from Firestore and pass the data to FavoriteGeofenceHelper
                     // for adding the favoirte list to the local db and Firestore as well.
-                    /*
                     firestore.collection("svc_station").document(svcId).get().addOnCompleteListener(task -> {
                         if (task.isSuccessful()) {
                             DocumentSnapshot snapshot = task.getResult();
                             if (snapshot != null && snapshot.exists()) {
                                 binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
-                                geofenceHelper.addFavoriteGeofence(snapshot, placeholder, Constants.SVC);
+                                geofenceHelper.addFavoriteGeofence(entity);
                             }
                         }
                     });
-
-                     */
-
                 }
             }
         }
@@ -514,6 +532,24 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         }
 
         return true;
+    }
+
+    private void createUserName() {
+        Snackbar snackbar = Snackbar.make(
+                binding.getRoot(), getString(R.string.board_msg_username), Snackbar.LENGTH_LONG);
+        snackbar.setAction(R.string.board_msg_action_setting, v -> {
+            Intent intent = new Intent(requireActivity(), SettingActivity.class);
+            intent.putExtra("caller", Constants.REQUEST_EXPENSE_SETTING_USERNAME);
+            activityResultLauncher.launch(intent);
+        }).show();
+    }
+
+    private void getSettingResultBack(ActivityResult result) {
+        log.i("getSettingResultBack: %s", result.getResultCode());
+        if (result.getData() == null) return;
+        if (result.getResultCode() == Constants.REQUEST_EXPENSE_SETTING_USERNAME) {
+            userName = result.getData().getStringExtra("userName");
+        }
     }
 
 

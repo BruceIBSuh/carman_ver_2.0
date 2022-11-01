@@ -3,6 +3,7 @@ package com.silverback.carman.fragments;
 
 import android.Manifest;
 import android.app.Dialog;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Build;
@@ -15,6 +16,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ProgressBar;
 
+import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -36,6 +38,7 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.WriteBatch;
 import com.silverback.carman.R;
+import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
 import com.silverback.carman.databinding.DialogRegisterProviderBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -78,12 +81,15 @@ public class RegisterDialogFragment extends DialogFragment implements
     private String mAddress;
     private String svcName;
     private String distCode;
-    private String nickname;
+    private String userName;
 
     // Fields
     private int mSidoItemPos, mSigunItemPos, tmpSigunPos;
     private boolean isLocationFetched;
     private boolean isRegistered;
+
+    private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
 
     private final ActivityResultLauncher<String> permLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
@@ -113,6 +119,7 @@ public class RegisterDialogFragment extends DialogFragment implements
         super.onCreate(savedInstanceState);
         svcName = requireArguments().getString("provider");
         distCode = requireArguments().getString("distCode");
+
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         firestore = FirebaseFirestore.getInstance();
 
@@ -122,15 +129,13 @@ public class RegisterDialogFragment extends DialogFragment implements
         locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
     }
 
-
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        LayoutInflater inflater = getLayoutInflater();
-        binding = DialogRegisterProviderBinding.inflate(inflater);
+        binding = DialogRegisterProviderBinding.inflate(getLayoutInflater());
         setCancelable(false);
 
-        nickname = mSettings.getString(Constants.USER_NAME, null);
+        userName = mSettings.getString(Constants.USER_NAME, null);
         binding.tvRegisterTitle.setText(svcName);
         createDistrictSpinners();// Create the spinners for Sido, Sigun and entity.
 
@@ -138,17 +143,20 @@ public class RegisterDialogFragment extends DialogFragment implements
         binding.spinnerSido.setOnItemSelectedListener(this);
         binding.spinnerSigun.setOnItemSelectedListener(this);
         binding.btnCurrentLocation.setOnClickListener(view -> checkPermission());
+
         binding.expenseBtnResetRatingbar.setOnClickListener(view -> binding.rbService.setRating(0f));
         binding.rbService.setOnRatingBarChangeListener((rb, rating, user) -> {
-            if(TextUtils.isEmpty(nickname) && rating > 0) {
+            if(TextUtils.isEmpty(userName) && rating > 0) {
                 binding.rbService.setRating(0f);
-                Snackbar.make(binding.getRoot(), "Nickname required", Snackbar.LENGTH_SHORT).show();
+                createUserName();
+                //Snackbar.make(binding.getRoot(), "Nickname required", Snackbar.LENGTH_SHORT).show();
             }
         });
 
         binding.etServiceComment.setOnFocusChangeListener((view, b) -> {
-            if(b && TextUtils.isEmpty(nickname)) {
-                Snackbar.make(binding.getRoot(), "Nickname required", Snackbar.LENGTH_SHORT).show();
+            if(b && TextUtils.isEmpty(userName)) {
+                //Snackbar.make(binding.getRoot(), "Nickname required", Snackbar.LENGTH_SHORT).show();
+                createUserName();
                 view.clearFocus();
             }
         });
@@ -413,4 +421,22 @@ public class RegisterDialogFragment extends DialogFragment implements
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {}
+
+    private void createUserName() {
+        Snackbar snackbar = Snackbar.make(
+                binding.getRoot(), getString(R.string.board_msg_username), Snackbar.LENGTH_LONG);
+        snackbar.setAction(R.string.board_msg_action_setting, v -> {
+            Intent intent = new Intent(requireActivity(), SettingActivity.class);
+            intent.putExtra("caller", Constants.REQUEST_EXPENSE_SETTING_USERNAME);
+            activityResultLauncher.launch(intent);
+        }).show();
+    }
+
+    private void getSettingResultBack(ActivityResult result) {
+        log.i("getSettingResultBack: %s", result.getResultCode());
+        if (result.getData() == null) return;
+        if (result.getResultCode() == Constants.REQUEST_EXPENSE_SETTING_USERNAME) {
+            userName = result.getData().getStringExtra("userName");
+        }
+    }
 }

@@ -17,6 +17,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.DialogFragment;
@@ -26,6 +29,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
@@ -92,6 +96,9 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
     // Fields
     private int currentPage;
+
+    private String userName;
+
     private String pageTitle;
     private boolean isGeofencing;
     private boolean isCollapsed;
@@ -136,6 +143,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
             finish();
         });
+
+        userName = mSettings.getString(Constants.USER_NAME, null);
     }
 
     @Override
