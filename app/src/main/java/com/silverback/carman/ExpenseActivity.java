@@ -76,9 +76,6 @@ import java.util.Objects;
 public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffsetChangedListener {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
-    //private final int GAS = 0;
-    //private final int SVC = 1;
-    //private final int STAT = 2;
     public enum Category { GAS, SVC, STAT }
 
     private ActivityExpenseBinding binding;
@@ -122,35 +119,15 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
 
         // Check if the activity gets started by clicking the notification.
-
         String action = getIntent().getAction();
-        //if(action != null && action.equals(Constants.NOTI_GEOFENCE)) {
+        if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
         //if(!TextUtils.isEmpty(action) && Objects.equals(action, Constants.GEOFENCE_NOTI)){
-        if(getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false)) {
+        //if(getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false)) {
             log.i("carman gets started by the notification");
             isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
             int category = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
 
         } else locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-
-
-        // Init the task to get the current location.
-        /*
-        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
-        final String rationale = getString(R.string.perm_fine_location);
-        PermCheckUtil permUtil = new PermCheckUtil(binding.getRoot(), perm, rationale);
-        if(permUtil.getPermissionResult()) {
-            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-        }
-         */
-
-
-        /*
-        checkRuntimePermission(binding.getRoot(), perm, rationale,  () ->
-                locationTask = ThreadManager2.fetchLocationTask(this, locationModel)
-        );
-
-         */
 
         // Upon saving and uploading the expense data, back to MainActivity w/ a total expense
         fragmentModel.getTotalExpenseByCategory().observe(this, totalExpense -> {
@@ -316,8 +293,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         animSlideTabLayout();
     }
 
+    // Add the viewpager in the framelayout.
     private void createExpenseViewPager() {
-        // Add the viewpager in the framelayout.
         recentExpensePager = new ViewPager2(this);
         ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
         recentExpensePager.setAdapter(recentAdapter);

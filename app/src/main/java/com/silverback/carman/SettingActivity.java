@@ -42,7 +42,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FavoriteGeofenceHelper;
+import com.silverback.carman.backgrounds.FavoriteGeofenceHelper;
 import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
@@ -401,15 +401,14 @@ public class SettingActivity extends BaseActivity implements
     // API 30(Android 11): ACCESS BACKGROUND LOCATION REQUIRED.
     // API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
     private void setLocationPermissionByVersion(List<FavProviderEntity> favList) {
-        final String permission = Manifest.permission.ACCESS_FINE_LOCATION;
+        //final String permission = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = getString(R.string.perm_fine_location);
+        final String[] perms = {
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+        };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            final String[] perms = {
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-            };
-
             permUtil.checkRuntimePermission(binding.getRoot(), perms, rationale, () -> {
                 switchCompat.setChecked(true);
                 final String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
@@ -420,7 +419,7 @@ public class SettingActivity extends BaseActivity implements
             });
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            permUtil.checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
+            permUtil.checkRuntimePermission(binding.getRoot(), perms[0], rationale, () -> {
                 switchCompat.setChecked(true);
                 String backPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                 String backRationale = getString(R.string.perm_background_location);
@@ -430,7 +429,7 @@ public class SettingActivity extends BaseActivity implements
             });
 
         } else {
-            permUtil.checkRuntimePermission(binding.getRoot(), permission, rationale, () -> {
+            permUtil.checkRuntimePermission(binding.getRoot(), perms[0], rationale, () -> {
                 switchCompat.setChecked(true);
                 for (FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             });
@@ -454,60 +453,8 @@ public class SettingActivity extends BaseActivity implements
                     != PackageManager.PERMISSION_DENIED);
         }
     }
-    /*
-    // Referenced from the fragment to pass the media which has been decided in the dialog fragment.
-    public void selectImageMedia(int media) {
-        switch(media) {
-            case 1: //gallery
-                mGetContent.launch("image/*");
-                break;
 
-            case 2: //camera
-                final String perm = Manifest.permission.CAMERA;
-                final String rationale = "permission required to use Camera";
-                checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
-                    File tmpFile = new File(getCacheDir(), new SimpleDateFormat(
-                            "yyyyMMdd_HHmmss", Locale.US ).format(new Date( )) + ".jpg" );
-                    Uri photoUri = FileProvider.getUriForFile(this, Constants.FILE_IMAGES, tmpFile);
-                    mTakePicture.launch(photoUri);
-                });
-                break;
-
-            default: break;
-        }
-
-    }
-
-    // ActivityResult callback to pass the uri of an attached image, then get the image orientation
-    // using the util class.
-    private void getAttachedImageUriCallback(Uri uri) {
-        if(uri == null) return;
-
-        ApplyImageResourceUtil cropHelper = new ApplyImageResourceUtil(this);
-        int orientation = cropHelper.getImageOrientation(uri);
-        if(orientation != 0) uri = cropHelper.rotateBitmapUri(uri, orientation);
-
-        Intent intent = new Intent(this, CropImageActivity.class);
-        intent.setData(uri);
-        intent.putExtra("requestCrop", REQUEST_CODE_CROP);
-        //startActivityForResult(galleryIntent, REQUEST_CODE_CROP);
-        cropImageResultLauncher.launch(intent);
-    }
-
-    private void getCameraImage(boolean isTaken) {
-        if(isTaken) mGetContent.launch("image/*");
-    }
-
-    // Callback method for ActivityResultLauncher
-    private void getActivityResultCallback(ActivityResult oil) {
-        if(oil.getData() == null) return;
-        Uri croppedImageUri = Objects.requireNonNull(oil.getData().getData());
-        mSettings.edit().putString(Constants.USER_IMAGE, croppedImageUri.toString()).apply();
-        uploadUserImageToFirebase(croppedImageUri);
-    }
-     */
-
-    // Add the setting fragmnet and regster the fragment lifecycle listener.
+    // Add the setting fragmnet and register the fragment lifecycle listener.
     private void addPreferenceFragment(FragmentManager fm, PreferenceFragmentCompat fragment) {
         fm.beginTransaction().replace(R.id.frame_setting, fragment, "settingGeneral")
                 .addToBackStack(null)
@@ -528,8 +475,9 @@ public class SettingActivity extends BaseActivity implements
                 // To prevent SettingAutoFragment from invoking the method, which leads to cause
                 // NullPointerException due to no autoRef reference.
                 if(fragment instanceof SettingPreferenceFragment){
-                    if(requestCode != -1)
+                    if(requestCode != -1) {
                         markupPreference((PreferenceFragmentCompat)fragment, requestCode);
+                    }
                 }
 
             }}, false);

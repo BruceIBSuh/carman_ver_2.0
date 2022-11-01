@@ -87,7 +87,6 @@ public class PermissionCheckUtil extends AppCompatActivity {
 
         if(permList.isEmpty()) callback.performAction();
         else {
-            log.i("show rationale");
             for(String perm : permList) {
                 if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
                     Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)

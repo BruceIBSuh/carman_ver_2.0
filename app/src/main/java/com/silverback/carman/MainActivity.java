@@ -170,11 +170,9 @@ public class MainActivity extends BaseActivity implements
         setSupportActionBar(binding.toolbar);
         assert getSupportActionBar() != null;
         actionBar = getSupportActionBar();
-
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
-        String title = mSettings.getString(Constants.USER_NAME, "Carman");
-        actionBar.setTitle(title);
+
 
         // Set initial values to fields
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
@@ -254,6 +252,10 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onResume() {
         super.onResume();
+        // Set the user name and image, if any.
+        String title = mSettings.getString(Constants.USER_NAME, "Carman");
+        actionBar.setTitle(title);
+
         String userImg = mSettings.getString(PREF_USER_IMAGE, null);
         String imgUri = (TextUtils.isEmpty(userImg))? Constants.imgPath + "ic_user_blank_gray": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
@@ -479,9 +481,9 @@ public class MainActivity extends BaseActivity implements
 
     // Invoked by clicking any ProgressButton, the event listener of which is defined in the custom
     // view of ProgressButton class.
-    public void locateStations(int currentBtnId) {
+    public void locateStations(int btnId) {
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
-        if(prevBtnId == currentBtnId) {
+        if(prevBtnId == btnId) {
             binding.fab.setVisibility(View.GONE);
             binding.viewFlipper.setDisplayedChild(0);
             binding.appbar.setExpanded(true, true);
@@ -489,20 +491,21 @@ public class MainActivity extends BaseActivity implements
             infoBoard = 0;
             prevBtnId = -1;
             return;
-        } else prevBtnId = currentBtnId;
+        } else prevBtnId = btnId;
 
         // Permission Check and, if granted, call the method for fetching the current location
+        final String rationale = getString(R.string.perm_fine_location);
         final String[] perms = {
                 Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION };
-        final String rationale = getString(R.string.perm_fine_location);
+                Manifest.permission.ACCESS_COARSE_LOCATION
+        };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil.checkRuntimePermission(binding.getRoot(), perms, rationale, () ->
-                    setPermissionLocaiton(currentBtnId));
+                    setPermissionLocaiton(btnId));
         } else {
             permUtil.checkRuntimePermission(binding.getRoot(), perms[0], rationale, () ->
-                    setPermissionLocaiton(currentBtnId));
+                    setPermissionLocaiton(btnId));
         }
     }
 
@@ -531,14 +534,11 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
-    private void requestPermCallback(boolean result) {
-
-    }
+    private void requestPermCallback(boolean result) {}
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
         if(Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) return;
-
         Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             Uri uri = Uri.fromParts("package", getPackageName(), null);
@@ -899,5 +899,7 @@ public class MainActivity extends BaseActivity implements
             defaultParams[1] = searchRadius;
         }
     }
+
+
 }
 

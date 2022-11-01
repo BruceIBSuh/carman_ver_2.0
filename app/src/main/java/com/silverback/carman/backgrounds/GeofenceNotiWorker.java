@@ -56,8 +56,6 @@ public class GeofenceNotiWorker extends Worker {
     private final CarmanDatabase mRoom;
     private final NotificationManagerCompat notiManager;
     private final Retrofit retrofit;
-    private SimpleDateFormat sdf;
-    private final long geoTime;
     private String fuelCode;
     private int geoPrice;
 
@@ -75,7 +73,6 @@ public class GeofenceNotiWorker extends Worker {
         this.context = context;
         notiManager = NotificationManagerCompat.from(context);
         mRoom = CarmanDatabase.getDatabaseInstance(context);
-        geoTime = System.currentTimeMillis();
 
         final String BASE_URL = "https://www.opinet.co.kr/api/";
         Gson gson = new GsonBuilder().setLenient().create(); //make it less strict
@@ -94,10 +91,9 @@ public class GeofenceNotiWorker extends Worker {
         switch(sender) {
             case Geofence:
                 String[] arrReqId = getInputData().getStringArray("requestId");
+                assert arrReqId  != null;
                 fuelCode = getInputData().getString("fuelCode");
                 long visitTime = getInputData().getLong("visitTime", -1);
-
-                assert arrReqId  != null;
 
                 for(String geoId : arrReqId) {
                     FavProviderEntity entity = mRoom.favoriteModel().queryGeofenceProvider(geoId);
@@ -150,10 +146,10 @@ public class GeofenceNotiWorker extends Worker {
         return Result.success();
     }
 
+    // Make the notification title and bigText(contentText and extendedText).
     private void createNotification(int notiId, String providerId, String name, String addrs,
-                                    int category, int geoPrice, long visitTime)
-    {
-        // Make the notification title and bigText(contentText and extendedText).
+                                    int category, int geoPrice, long visitTime) {
+
         String title = null;
         String extendedText = null;
 
@@ -177,7 +173,7 @@ public class GeofenceNotiWorker extends Worker {
         }
 
         // Create PendingIntents for setContentIntent and addAction(Snooze)
-        PendingIntent resultIntent = createResultPendingIntent(notiId, providerId, name, category, geoPrice);
+        PendingIntent resultIntent = createResultPendingIntent(notiId, providerId, name, category, geoPrice, visitTime);
         //PendingIntent snoozeIntent = createSnoozePendingIntent(notiId, providerId, name, category, addrs, geoPrice);
         int icon = (category == Constants.GAS)? R.drawable.ic_gas_station:R.drawable.ic_service_center;
 
@@ -204,7 +200,6 @@ public class GeofenceNotiWorker extends Worker {
         } else mBuilder.setVibrate(new long[]{0, 500, 500, 500, 500, 500});
 
         Notification notification = mBuilder.build();
-
         // With the Noti tag, NotificationManager.cancel(id) does not work.
         //notiManager.notify(tag, notiId, notification);
         notiManager.notify(notiId, notification);
@@ -212,17 +207,17 @@ public class GeofenceNotiWorker extends Worker {
     }
 
     private PendingIntent createResultPendingIntent(int notiId, String providerId, String name,
-                                                    int category, int geoPrice) {
+                                                    int category, int geoPrice, long visitTime) {
         // Create an Intent for the activity you want to start
         Intent resultIntent = new Intent(context, ExpenseActivity.class);
         resultIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
-        //resultIntent.setAction(Constants.GEOFENCE_NOTI);
+        resultIntent.setAction(Constants.GEOFENCE_NOTI); // More research on the custom Intent action.
         resultIntent.putExtra(Constants.GEOFENCE_NOTI, true);
         resultIntent.putExtra(Constants.GEO_ID, providerId);
         resultIntent.putExtra(Constants.GEO_CATEGORY, category);
         resultIntent.putExtra(Constants.GEO_NAME, name);
-        resultIntent.putExtra(Constants.GEO_TIME, geoTime);
+        resultIntent.putExtra(Constants.GEO_TIME, visitTime);
         resultIntent.putExtra(Constants.GEO_OILPRICE, geoPrice);
 
         // Create the TaskStackBuilder and add the intent, which inflates the back stack.
@@ -265,7 +260,6 @@ public class GeofenceNotiWorker extends Worker {
     // Create a unique notification id using the current time.
     private int createID() {
         Calendar calendar = Calendar.getInstance();
-        //calendar.setTimeInMillis(System.currentTimeMillis());
         return Integer.parseInt(new SimpleDateFormat("ddHHmmss", Locale.getDefault()).format(calendar.getTime()));
 
     }

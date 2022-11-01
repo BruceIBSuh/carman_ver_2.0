@@ -24,7 +24,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavTask;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FavoriteGeofenceHelper;
+import com.silverback.carman.backgrounds.FavoriteGeofenceHelper;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
 
 import java.util.List;

@@ -26,8 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /*
- * This class subclasses Worker class to re-register the previously registered geofences. Registered
- * geofences are kept in the com.google.process.location process owned by the com.google.android.gms.
+ * This class subclasses Worker class to re-register previously registered geofences. Registered
+ * geofences are kept in the com.google.process.location process owned by com.google.android.gms.
  * However, when the device is rebooted, reinstalled, or the app data is cleard, registered geofences
  * must be re-registered.
  *
@@ -74,6 +74,7 @@ public class GeofenceResetWorker extends Worker {
         final int permResult = ContextCompat.checkSelfPermission(context, perm);
         if(permResult == PackageManager.PERMISSION_GRANTED) {
             List<FavProviderEntity> favoriteList = mDB.favoriteModel().loadAllFavProviders();
+            log.i("reset geofence: %s", favoriteList.size());
             // Registered geofences have been saved in FavProviderEntity of the Room database,
             for (FavProviderEntity entity : favoriteList) {
                 geofenceList.add(new Geofence.Builder()
@@ -105,18 +106,13 @@ public class GeofenceResetWorker extends Worker {
     }
 
     private PendingIntent getGeofencePendingIntent() {
-        if(mGeofencePendingIntent != null) {
-            return mGeofencePendingIntent;
-        }
+        if(mGeofencePendingIntent != null) return mGeofencePendingIntent;
         // To get the same pending intent back when calling addGeofences() and removeGeofences(),
         // use FLAG_UPDATE_CURRENT.
-        //Intent geoIntent = new Intent(context, GeofenceTransitionService.class);
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
         geoIntent.setAction(Constants.GEOFENCE_NOTI);
-        mGeofencePendingIntent = PendingIntent.getBroadcast (
-                context, 0, geoIntent,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
-        );
+        mGeofencePendingIntent = PendingIntent.getBroadcast (context, 0, geoIntent,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
         return mGeofencePendingIntent;
     }

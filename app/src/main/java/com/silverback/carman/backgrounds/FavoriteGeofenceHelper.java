@@ -1,4 +1,4 @@
-package com.silverback.carman.utils;
+package com.silverback.carman.backgrounds;
 
 import android.app.Activity;
 import android.app.PendingIntent;
@@ -13,11 +13,11 @@ import com.google.android.gms.location.GeofencingClient;
 import com.google.android.gms.location.GeofencingRequest;
 import com.google.android.gms.location.LocationServices;
 import com.silverback.carman.SettingActivity;
-import com.silverback.carman.backgrounds.GeofenceBroadcastReceiver;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,7 +53,6 @@ public class FavoriteGeofenceHelper {
     // On Android 8.0 (API level 26) and higher, if an app is running in the background while monitoring
     // a geofence, then the device responds to geofencing events every couple of minutes.
     private PendingIntent getGeofencePendingIntent() {
-        // Reuse the PendingIntent if we have already have it
         if(geofencePendingIntent != null) return geofencePendingIntent;
 
         // Use FLAG_UPDATE_CURRENT so that the same pendingIntent gets back when calling addGeofences()
@@ -63,9 +62,9 @@ public class FavoriteGeofenceHelper {
         geoIntent.putExtra("geofence", SettingActivity.PREF_GEOFENCE_NOTI);
 
         // Targetting S+(Version 31 and higher) requires that one of FLAG_IMMUTABLE or FLAG_MUTABLE
-        // be specified when creating a PendingIntent.
-        // Strongly consider using FLAG_IMMUTABLE, only use FLAG_MUTABLE if some functionality depends
-        // on the PendingIntent being mutable, e.g. if it needs to be used with inline replies or bubbles.
+        // be specified when creating a PendingIntent. Strongly consider using FLAG_IMMUTABLE,
+        // only use FLAG_MUTABLE if some functionality depends on the PendingIntent being mutable,
+        // e.g. if it needs to be used with inline replies or bubbles.
         // In terms of Geofencing, flag must be FLAG_UPDATE_CURRENT.
         int flag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ?
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE :
@@ -82,17 +81,8 @@ public class FavoriteGeofenceHelper {
      * @param category Service provier b/w Constants.GAS and Constants.SVC.
      */
     public void addFavoriteGeofence(FavProviderEntity entity) {
-    //public void addFavoriteGeofence(FavProviderEntity info, int placeHolder, int category) {
-        //final String providerId = info.getStnId();
-        //final String providerId = entity.stationId;
-        //log.i("station id: %s", providerId);
-        // Get the location data saved as KATEC which is provided by Opinet and convert it
-        // to GeoPoint b/c Google map is used to display the station. At a later time when
-        // a local map is used, KATEC coords should be applied.
-        //GeoPoint katecPoint = new GeoPoint(entity.longitude, entity.latitude);
-        //GeoPoint geoPoint = GeoTrans.convert(GeoTrans.KATEC, GeoTrans.GEO, katecPoint);
-        log.i("favorite entity: %s, %s, %s", entity._id, entity.longitude, entity.latitude);
         GeoPoint geoPoint = new GeoPoint(entity.longitude, entity.latitude);
+
         // Instantiate Genfence.Builder which requires List<Geofence> to add to Geofence.
         if(mGeofenceList == null) mGeofenceList = new ArrayList<>();
         mGeofenceList.add(new Geofence.Builder()

@@ -3,9 +3,11 @@ package com.silverback.carman.fragments;
 
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.location.Location;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -15,8 +17,10 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
+import androidx.annotation.RequiresApi;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
@@ -36,14 +40,17 @@ import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.FragmentServiceManagerBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FavoriteGeofenceHelper;
+import com.silverback.carman.backgrounds.FavoriteGeofenceHelper;
+import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.utils.RecyclerDividerUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.security.Permission;
 import java.text.DecimalFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -51,6 +58,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAdapter.OnParentFragmentListener {
@@ -93,6 +101,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private int category;
     //private Location mPrevLocation;
 
+
     public ExpenseServiceFragment() {
         // Required empty public constructor
     }
@@ -102,7 +111,13 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         super.onCreate(savedInstanceState);
         // In case the activity is initiated by tabbing the notification, which sent the intent w/
         // action and extras for the geofance data.
-        getGeofenceIntent();
+        String action = requireActivity().getIntent().getAction();
+        if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
+            isGeofenceIntent = true;
+            geoSvcName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
+            geoTime = requireActivity().getIntent().getLongExtra(Constants.GEO_TIME, -1);
+            category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
+        }
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
@@ -133,6 +148,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         binding = FragmentServiceManagerBinding.inflate(inflater);
 
+        if(isGeofenceIntent && category == Constants.SVC) setGeofenceIntent();
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvServiceDate.setText(sdf.format(visitTime));
         binding.tvSvcPayment.setText("0");
@@ -148,8 +164,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         binding.recyclerServiceItems.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.recyclerServiceItems.setHasFixedSize(true);
-        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_EXPENSE, 0,
-                ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
+        int color = requireContext().getColor(R.color.recyclerDivider);
+        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_EXPENSE, 0, color);
+                //ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerServiceItems.addItemDecoration(divider);
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
         final int initMileage = Integer.parseInt(getString(R.string.default_mileage));
@@ -158,15 +175,11 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         setLatestServiceData();
         binding.recyclerServiceItems.setAdapter(mAdapter);
 
-        // Set event listeners.
-        binding.btnRegisterService.setOnClickListener(v -> registerFavorite());
+        // Event handler
+        binding.btnRegisterService.setOnClickListener(v -> registerFavService());
         binding.radioGroupPeriod.setOnCheckedChangeListener(this::switchServiceSpanType);
         binding.btnSvcFavorite.setOnClickListener(v -> setServiceFavorite());
 
-        // Fill in the form automatically with the data transferred from the PendingIntent of Geofence
-        // only if the parent activity gets started by the notification and its category should be
-        // Constants.SVC
-        if(isGeofenceIntent && category == Constants.SVC) setGeofenceIntent();
         return binding.getRoot();
     }
 
@@ -273,15 +286,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
     // Check if the parent activity gets started by the geofence intent and get extras.
     private void getGeofenceIntent(){
-        String action = requireActivity().getIntent().getAction();
-        if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
-            //if(getActivity().getIntent().getAction().equals(Constants.NOTI_GEOFENCE)) {
-            isGeofenceIntent = true;
-            geoSvcName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
-            geoTime = requireActivity().getIntent().getLongExtra(Constants.GEO_TIME, -1);
-            category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
-            //}
-        }
+
     }
 
     private void setGeofenceIntent() {
@@ -334,7 +339,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
             // Get the id of a registered
             fragmentModel.getRegisteredServiceId().observe(getViewLifecycleOwner(), svcId -> {
-                log.i("Registered: %s", svcId);
                 this.svcId = svcId;
             });
         }
@@ -347,9 +351,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         else if(checkedId == R.id.radio_month) mAdapter.setServiceOption(1);
     }
 
-    private void registerFavorite() {
+    private void registerFavService() {
         svcName = binding.etServiceProvider.getText().toString();
-        if(svcName.isEmpty()) {
+        if(TextUtils.isEmpty(svcName)) {
             Snackbar.make(binding.getRoot(), R.string.svc_msg_empty_name, Snackbar.LENGTH_SHORT).show();
             return;
         }
@@ -376,7 +380,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
     // Register the service center with the favorite list and the geofence.
     public void setServiceFavorite() {
-        // if(isGeofenceIntent) return;
+        if(isGeofenceIntent) return;
         // Retrieve a service center from the favorite list, the value of which is sent via
         // fragmentSharedModel.getFavoriteName()
         if(TextUtils.isEmpty(binding.etServiceProvider.getText())) {
@@ -392,8 +396,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 //geofenceHelper.removeFavoriteGeofence(svcName, svcId, Constants.SVC);
                 geofenceHelper.removeFavoriteGeofence(svcId);
                 binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
-            });
-            snackbar.show();
+            }).show();
             //firestore.collection("svc_eval").document(svcId).update("favorite_num", FieldValue.increment(-1));
 
         // Add the service center with the favorite list and geofence as far as it has been
@@ -512,4 +515,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         return true;
     }
+
+
 }

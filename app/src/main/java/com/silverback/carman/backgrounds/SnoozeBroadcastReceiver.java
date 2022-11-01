@@ -25,7 +25,7 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         // Get the snooze duration from sharedpreferences, the preference of which should be made
         // in SettingPreferenceActivity.
-        int pause = PreferenceManager.getDefaultSharedPreferences(context).getInt("snooze", 5);
+        int pause = PreferenceManager.getDefaultSharedPreferences(context).getInt("snooze", 30);
         String providerId = intent.getStringExtra(Constants.GEO_ID);
         String providerName = intent.getStringExtra(Constants.GEO_NAME);
         String providerAddrs = intent.getStringExtra(Constants.GEO_ADDRS);

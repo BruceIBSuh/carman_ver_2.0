@@ -30,11 +30,10 @@ public class GeofenceRebootReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        log.i("geofence reboot receiver: %s", intent);
         if(intent.getAction() == null) return;
-
-        if(intent.getAction().equalsIgnoreCase (
-                Intent.ACTION_BOOT_COMPLETED) ||
-                intent.getAction().equalsIgnoreCase(Intent.ACTION_LOCKED_BOOT_COMPLETED))
+        if(intent.getAction().equalsIgnoreCase (Intent.ACTION_BOOT_COMPLETED)
+                || intent.getAction().equalsIgnoreCase(Intent.ACTION_LOCKED_BOOT_COMPLETED))
         {
 
             // Create WorkRequest to put it in WorkManager.enqueue(). Constraints may be defined here

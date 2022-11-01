@@ -3,9 +3,11 @@ package com.silverback.carman.fragments;
 
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.location.Location;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -16,7 +18,11 @@ import android.view.WindowManager;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -48,8 +54,9 @@ import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FavoriteGeofenceHelper;
+import com.silverback.carman.backgrounds.FavoriteGeofenceHelper;
 import com.silverback.carman.utils.NumberTextWatcher;
+import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
@@ -73,6 +80,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGasFragment.class);
 
     //private static final int REQUEST_PERM_BACKGROUND_LOCATION = 1000;
+    private PermissionCheckUtil permUtil;
     private FragmentGasManagerBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
@@ -110,6 +118,17 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // Required empty public constructor
     }
 
+    // Getting preference values from SettingActivity
+    private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
+
+    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
+
+    @RequiresApi(api= Build.VERSION_CODES.S)
+    private final ActivityResultLauncher<String[]> permLauncher2 = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -126,7 +145,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             geoTime = requireActivity().getIntent().getLongExtra(Constants.GEO_TIME, -1);
             geoPrice = requireActivity().getIntent().getIntExtra(Constants.GEO_OILPRICE, 0);
             category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
-            log.i("geoPrice: %s", geoPrice);
 
         } else isGeofenceIntent = false;
 
@@ -143,40 +161,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         stnListModel = new ViewModelProvider(requireActivity()).get(StationViewModel.class);
         locationModel = new ViewModelProvider(requireActivity()).get(LocationViewModel.class);
 
-        /*
-         * Implements the interface of FavoriteGeofenceHelper.SetGefenceListener to notify the
-         * favorite button of having the favroite station added or removed, re-setting the flag
-         * and pop up the snackbar.
-         *
-         * At the same time, handle some exceptional conditions; the current station becomes the
-         * first priority favorite it is added first time, or a removed station  is the first priority
-         * one such that the second one becomes the first priority.
-         */
-        /*
-        geofenceHelper.setGeofenceListener(new FavoriteGeofenceHelper.OnGeofenceListener() {
-            @Override
-            public void notifyAddGeofenceCompleted(int placeholder) {
-                String msg = getString(R.string.gas_snackbar_favorite_added);
-                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-                isFavoriteGas = true;
-            }
-
-            @Override
-            public void notifyRemoveGeofenceCompleted(int placeholder) {
-                String msg = getString(R.string.gas_snackbar_favorite_removed);
-                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-                isFavoriteGas = false;
-            }
-
-            @Override
-            public void notifyAddGeofenceFailed() {}
-        });
-
-         */
-
         // Initialize fields
-        userName = mSettings.getString(Constants.USER_NAME, "n/a");
-        log.i("user name: %s", userName);
+        userName = mSettings.getString(Constants.USER_NAME, null);
     }
 
     @Override
@@ -187,6 +173,11 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         // Check if it's possible to change the soft input mode on the fragment basis. Seems not work.
         requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
 
+
+        // In case the activity and this fragment get started by tabbing the geofence notification,
+        // the pendingintent passes the name, id, time.
+        if(isGeofenceIntent) getGeofenceIntentAction();
+
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvGasDatetime.setText(sdf.format(visitTime));
         binding.tvGasMileage.setText(mSettings.getString(PREF_ODOMETER, "0"));
@@ -196,34 +187,24 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         binding.btnGasFavorite.setOnClickListener(imgbtn -> setGasFavorite());
         binding.etGasUnitPrice.addTextChangedListener(new NumberTextWatcher(binding.etGasUnitPrice));
         binding.btnResetRatingbar.setOnClickListener(view -> binding.rbGasStation.setRating(0f));
-        binding.imgbtnGasSearch.setOnClickListener(view -> {
-            locationTask = ThreadManager2.fetchLocationTask(requireActivity(), locationModel);
-            binding.pbSearchStation.setVisibility(View.VISIBLE);
-            binding.imgbtnGasSearch.setVisibility(View.GONE);
-        });
+        binding.imgbtnGasSearch.setOnClickListener(view -> checkPermission());
 
-        // Manager the comment and the rating bar which should be allowed to make as far as the
+        // Manager the comment and the rating bar which should be allowed to make as long as the
         // nick name(vehicle name) has been created.
         binding.rbGasStation.setOnRatingBarChangeListener((rb, rating, user) -> {
             if(TextUtils.isEmpty(userName) && rating > 0) {
                 binding.rbGasStation.setRating(0f);
-                Snackbar.make(binding.getRoot(), "Nickname required", Snackbar.LENGTH_SHORT).show();
+                createUserName();
             }
         });
 
         binding.etGasComment.setOnFocusChangeListener((view, b) -> {
             if(b && TextUtils.isEmpty(userName)) {
-                Snackbar.make(binding.getRoot(), "Nickname required", Snackbar.LENGTH_SHORT).show();
+                createUserName();
                 view.clearFocus();
             }
         });
-        // In case the activity and this fragment get started by tabbing the geofence notification,
-        // the pendingintent passes the name, id, time.
-        if(isGeofenceIntent) {
-            log.i("geofencing in the gas fragment");
-            binding.btnGasDatetime.setVisibility(View.GONE);
-            getGeofenceIntentAction();
-        }
+
 
         return binding.getRoot();
     }
@@ -233,7 +214,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
-            log.i("location model");
             if(isGeofenceIntent) return;
 
             if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
@@ -306,7 +286,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         super.onResume();
         // To sync the fragment w/ the viewpager in the top frame.
         fragmentModel.getCurrentFragment().setValue(Constants.GAS);
-        binding.tvGasDatetime.setText(sdf.format(System.currentTimeMillis()));
+        if(!isGeofenceIntent) binding.tvGasDatetime.setText(sdf.format(System.currentTimeMillis()));
     }
 
     @Override
@@ -602,7 +582,7 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
                 binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
                 binding.pbSearchStation.setVisibility(View.GONE);
-                //btnChangeDate.setVisibility(View.GONE);
+                binding.btnGasDatetime.setVisibility(View.GONE);
 
                 // Task to fetch the gas price of a station with the station ID.
                 //favPriceTask = ThreadManager2.startFavTask(stnId, stnListModel);
@@ -626,4 +606,55 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
         mRoom.favoriteModel().updateFavoriteProvider(entity);
     }
+
+    private void createUserName() {
+        Snackbar snackbar = Snackbar.make(
+                binding.getRoot(), getString(R.string.board_msg_username), Snackbar.LENGTH_LONG);
+        snackbar.setAction(R.string.board_msg_action_setting, v -> {
+            Intent intent = new Intent(requireActivity(), SettingActivity.class);
+            intent.putExtra("caller", Constants.REQUEST_EXPENSE_SETTING_USERNAME);
+            activityResultLauncher.launch(intent);
+        }).show();
+    }
+
+    private void getSettingResultBack(ActivityResult result) {
+        log.i("getSettingResultBack: %s", result.getResultCode());
+        if(result.getData() == null) return;
+        if(result.getResultCode() == Constants.REQUEST_EXPENSE_SETTING_USERNAME) {
+            userName = result.getData().getStringExtra("userName");
+        }
+    }
+
+    // Invoked when the gas station find button initially clicks for granting the locaiton permission.
+    private void checkPermission() {
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permUtil = new PermissionCheckUtil(permLaucher, permLauncher2);
+        } else permUtil = new PermissionCheckUtil(permLaucher, null);
+
+        final String rationale = getString(R.string.perm_fine_location);
+        final String[] perms = {
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+        };
+
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permUtil.checkRuntimePermission(binding.getRoot(), perms, rationale, () -> {
+                locationTask = ThreadManager2.fetchLocationTask(requireActivity(), locationModel);
+                binding.pbSearchStation.setVisibility(View.VISIBLE);
+                binding.imgbtnGasSearch.setVisibility(View.GONE);
+            });
+        } else {
+            permUtil.checkRuntimePermission(binding.getRoot(), perms[0], rationale, () -> {
+                locationTask = ThreadManager2.fetchLocationTask(requireActivity(), locationModel);
+                binding.pbSearchStation.setVisibility(View.VISIBLE);
+                binding.imgbtnGasSearch.setVisibility(View.GONE);
+            });
+        }
+    }
+
+    private void requestPermCallback(boolean result) {}
+
+    @RequiresApi(api = Build.VERSION_CODES.S)
+    private void requestPermCallback(Map<String, Boolean> result) {}
+
 }

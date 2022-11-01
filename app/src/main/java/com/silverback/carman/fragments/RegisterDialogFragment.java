@@ -1,9 +1,11 @@
 package com.silverback.carman.fragments;
 
 
+import android.Manifest;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.location.Location;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -13,7 +15,10 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ProgressBar;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.fragment.app.DialogFragment;
@@ -41,6 +46,7 @@ import com.silverback.carman.threads.GeocoderTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.threads.ThreadTask;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 import com.silverback.carman.viewmodels.OpinetViewModel;
@@ -54,10 +60,8 @@ import java.util.Map;
 public class RegisterDialogFragment extends DialogFragment implements
         AdapterView.OnItemSelectedListener {
 
-    // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(RegisterDialogFragment.class);
 
-    // Objects
     private DialogRegisterProviderBinding binding;
     private SharedPreferences mSettings;
     private FirebaseFirestore firestore;
@@ -81,13 +85,21 @@ public class RegisterDialogFragment extends DialogFragment implements
     private boolean isLocationFetched;
     private boolean isRegistered;
 
+    private final ActivityResultLauncher<String> permLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
+
+    @RequiresApi(api= Build.VERSION_CODES.S)
+    private final ActivityResultLauncher<String[]> permLauncher2 = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
+
+
     // Default constructor
     private RegisterDialogFragment() {
         // Required empty public constructor
     }
 
     // Instantiate DialogFragment as a SingleTon which passes args to onCreate() as Bundle
-    static RegisterDialogFragment newInstance(String name, String distCode) {
+    public static RegisterDialogFragment newInstance(String name, String distCode) {
         RegisterDialogFragment dialogFragment = new RegisterDialogFragment();
         Bundle args = new Bundle();
         args.putString("provider", name);
@@ -125,7 +137,7 @@ public class RegisterDialogFragment extends DialogFragment implements
         // Event Handlers
         binding.spinnerSido.setOnItemSelectedListener(this);
         binding.spinnerSigun.setOnItemSelectedListener(this);
-        binding.btnCurrentLocation.setOnClickListener(view -> setReverseGeocoderAddress());
+        binding.btnCurrentLocation.setOnClickListener(view -> checkPermission());
         binding.expenseBtnResetRatingbar.setOnClickListener(view -> binding.rbService.setRating(0f));
         binding.rbService.setOnRatingBarChangeListener((rb, rating, user) -> {
             if(TextUtils.isEmpty(nickname) && rating > 0) {
@@ -231,7 +243,7 @@ public class RegisterDialogFragment extends DialogFragment implements
 
     // Make te reverse geocoding process to get the official address of an service station based on
     // the current geo-location (latitude and longitude)
-    private void setReverseGeocoderAddress() {
+    private void setReverseGeocoderAddrs() {
         //setRegisterProgressBar(true);
         isLocationFetched = true;
         locationTask = ThreadManager2.fetchLocationTask(getContext(), locationModel);
@@ -377,4 +389,28 @@ public class RegisterDialogFragment extends DialogFragment implements
             } else Snackbar.make(binding.getRoot(), "Fail to upload", Snackbar.LENGTH_SHORT).show();
         });
     }
+
+    // Invoked when the gas station find button initially clicks for granting the locaiton permission.
+    private void checkPermission() {
+        PermissionCheckUtil permUtil = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ?
+                new PermissionCheckUtil(permLauncher, permLauncher2) :
+                new PermissionCheckUtil(permLauncher, null);
+
+        final String rationale = getString(R.string.perm_fine_location);
+        final String[] perms = {
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+        };
+
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permUtil.checkRuntimePermission(binding.getRoot(), perms, rationale, this::setReverseGeocoderAddrs);
+        } else {
+            permUtil.checkRuntimePermission(binding.getRoot(), perms[0], rationale, this::setReverseGeocoderAddrs);
+        }
+    }
+
+    private void requestPermCallback(boolean result) {}
+
+    @RequiresApi(api = Build.VERSION_CODES.S)
+    private void requestPermCallback(Map<String, Boolean> result) {}
 }

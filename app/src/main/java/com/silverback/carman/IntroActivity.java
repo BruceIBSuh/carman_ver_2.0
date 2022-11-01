@@ -73,7 +73,7 @@ public class IntroActivity extends BaseActivity  {
 
         // The activity is invoked by ExpenseActivity when it is initiated by Geofence notification.
         if(getIntent().getBooleanExtra("isGeofencing", false)) {
-            binding.btnStart.setVisibility(View.GONE);
+            binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
         }
 
