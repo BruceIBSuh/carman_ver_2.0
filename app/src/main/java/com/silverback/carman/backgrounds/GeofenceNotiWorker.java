@@ -103,30 +103,35 @@ public class GeofenceNotiWorker extends Worker {
                     String addrs = entity.addrsNew;
                     int category = entity.category;
 
-
-                    // Get the pric list of a station triggered by the geofence
-                    Call<FavPriceModel> call = retrofit.create(RetrofitApi.class)
-                            .getFavPriceModel("F186170711", stnId, "json");
-                    call.enqueue(new Callback<FavPriceModel>() {
-                        @Override
-                        public void onResponse(@NonNull Call<FavPriceModel> call,
-                                               @NonNull Response<FavPriceModel> response) {
-                            FavPriceModel model = response.body();
-                            assert model != null;
-                            PriceInfo info = model.result.info.get(0);
-                            for(OilPrice oilPrice : info.oilPriceList){
-                                if(oilPrice.oilCode.matches(fuelCode)) {
-                                    geoPrice = oilPrice.price;
-                                    break;
+                    if(category == Constants.GAS) {
+                        // Get the pric list of a station triggered by the geofence
+                        Call<FavPriceModel> call = retrofit.create(RetrofitApi.class)
+                                .getFavPriceModel("F186170711", stnId, "json");
+                        call.enqueue(new Callback<FavPriceModel>() {
+                            @Override
+                            public void onResponse(@NonNull Call<FavPriceModel> call,
+                                                   @NonNull Response<FavPriceModel> response) {
+                                FavPriceModel model = response.body();
+                                assert model != null;
+                                PriceInfo info = model.result.info.get(0);
+                                for(OilPrice oilPrice : info.oilPriceList){
+                                    if(oilPrice.oilCode.matches(fuelCode)) {
+                                        geoPrice = oilPrice.price;
+                                        break;
+                                    }
                                 }
+                                createNotification(notiId, stnId, name, addrs, category, geoPrice, visitTime);
                             }
 
-                            createNotification(notiId, stnId, name, addrs, category, geoPrice, visitTime);
-                        }
+                            @Override
+                            public void onFailure(@NonNull Call<FavPriceModel> call, @NonNull Throwable t) {}
+                        });
 
-                        @Override
-                        public void onFailure(@NonNull Call<FavPriceModel> call, @NonNull Throwable t) {}
-                    });
+                    } else if(category == Constants.SVC) {
+                        createNotification(notiId, stnId, name, addrs, category, geoPrice, visitTime);
+                    }
+
+
 
                 }
                 break;

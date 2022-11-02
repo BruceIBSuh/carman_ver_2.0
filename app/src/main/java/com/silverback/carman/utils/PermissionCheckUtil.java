@@ -3,17 +3,11 @@ package com.silverback.carman.utils;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Build;
-import android.provider.Settings;
 import android.view.View;
 
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
@@ -25,11 +19,8 @@ import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
-import org.apache.poi.ss.formula.functions.T;
-
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /*
  * On Android 12 (API level 31) or higher, users can request that your app retrieve only approximate
@@ -48,9 +39,8 @@ public class PermissionCheckUtil extends AppCompatActivity {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(PermissionCheckUtil.class);
 
-    private ActivityResultLauncher<String[]> reqMultiPermLauncher;
-    private ActivityResultLauncher<String> reqSinglePermLauncher;
-    private ActivityResultLauncher<?> launcher;
+    private ActivityResultLauncher<String[]> multiLauncher;
+    private ActivityResultLauncher<String> singleLauncher;
 
     public interface PermissionCallback {
         void performAction();
@@ -58,25 +48,25 @@ public class PermissionCheckUtil extends AppCompatActivity {
 
     public PermissionCheckUtil(@Nullable ActivityResultLauncher<String> singleLauncher,
                                @Nullable ActivityResultLauncher<String[]> multiLauncher) {
-        if(singleLauncher != null) this.reqSinglePermLauncher = singleLauncher;
-        if(multiLauncher != null) this.reqMultiPermLauncher = multiLauncher;
+
+        if(singleLauncher != null) this.singleLauncher = singleLauncher;
+        if(multiLauncher != null) this.multiLauncher = multiLauncher;
     }
 
-
-    public void checkRuntimePermission(View rootView, String perm, String rationale,
-                                       PermissionCallback callback){
+    public void checkPerm(View rootView, String perm, String rationale,
+                          PermissionCallback callback){
         Context context = rootView.getContext();
         if(ContextCompat.checkSelfPermission(context, perm) == PackageManager.PERMISSION_GRANTED) {
             callback.performAction();
         } else if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
             Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
-                    .setAction("OK", v -> reqSinglePermLauncher.launch(perm)).show();
-        } else reqSinglePermLauncher.launch(perm);
+                    .setAction("OK", v -> singleLauncher.launch(perm)).show();
+        } else singleLauncher.launch(perm);
     }
 
     @RequiresApi(api=Build.VERSION_CODES.S)
-    public void checkRuntimePermission(View rootView, String[] perms, String rationale,
-                                       PermissionCallback callback) {
+    public void checkkPerm(View rootView, String[] perms, String rationale,
+                           PermissionCallback callback) {
         final Context context = rootView.getContext();
         List<String> permList = new ArrayList<>();
 
@@ -90,11 +80,11 @@ public class PermissionCheckUtil extends AppCompatActivity {
             for(String perm : permList) {
                 if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
                     Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
-                            .setAction("OK", v -> reqMultiPermLauncher.launch(perms))
+                            .setAction("OK", v -> multiLauncher.launch(perms))
                             .show();
                 } else {
                     log.i("move to the setting page");
-                    reqMultiPermLauncher.launch(perms);
+                    multiLauncher.launch(perms);
                 }
 
                 break;

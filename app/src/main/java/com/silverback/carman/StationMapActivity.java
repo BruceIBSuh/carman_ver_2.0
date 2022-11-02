@@ -14,7 +14,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.annotation.UiThread;
 import androidx.appcompat.app.ActionBar;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -40,7 +39,6 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.MultiTypePostingItem;
 import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.utils.RecyclerDividerUtil;
 
@@ -207,7 +205,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = "permission required to access location";
-        permUtil.checkRuntimePermission(binding.getRoot(), perm, rationale, () -> {
+        permUtil.checkPerm(binding.getRoot(), perm, rationale, () -> {
             naverMap.setLocationTrackingMode(LocationTrackingMode.Follow);
             if(lng != -1 || lat != -1)  displayMap(lng, lat);
         });

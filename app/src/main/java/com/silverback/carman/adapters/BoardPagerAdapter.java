@@ -66,7 +66,7 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
             for(Object payload : payloads) {
                 log.i("payload: %s", payload);
                 if(payload instanceof ArrayList<?>) {
-                    ArrayList<?> tempList = (ArrayList<?>)payloads.get(0);
+                    ArrayList<?> tempList = (ArrayList<?>)payload;//(ArrayList<?>)payloads.get(0);
                     ArrayList<String> autofilter = new ArrayList<>();
                     for(Object obj : tempList) autofilter.add((String)obj);
                     //autoFragment.updateAutoFilter(autofilter);

@@ -9,7 +9,6 @@ import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -40,6 +39,7 @@ import com.google.firebase.firestore.WriteBatch;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
+import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.DialogRegisterProviderBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -78,12 +78,15 @@ public class RegisterDialogFragment extends DialogFragment implements
     private SigunSpinnerAdapter sigunAdapter;
     private AlertDialog dialog;
     private Location mLocation;
+    private ProgressBar progressBar;
+
+    private Map<String, Object> svcData;
+    private FavProviderEntity svcEntity;
     private String mAddress;
     private String svcName;
     private String distCode;
     private String userName;
 
-    // Fields
     private int mSidoItemPos, mSigunItemPos, tmpSigunPos;
     private boolean isLocationFetched;
     private boolean isRegistered;
@@ -149,13 +152,11 @@ public class RegisterDialogFragment extends DialogFragment implements
             if(TextUtils.isEmpty(userName) && rating > 0) {
                 binding.rbService.setRating(0f);
                 createUserName();
-                //Snackbar.make(binding.getRoot(), "Nickname required", Snackbar.LENGTH_SHORT).show();
             }
         });
 
         binding.etServiceComment.setOnFocusChangeListener((view, b) -> {
             if(b && TextUtils.isEmpty(userName)) {
-                //Snackbar.make(binding.getRoot(), "Nickname required", Snackbar.LENGTH_SHORT).show();
                 createUserName();
                 view.clearFocus();
             }
@@ -209,7 +210,7 @@ public class RegisterDialogFragment extends DialogFragment implements
 
     // Create ProgressBar when clicking the confirm button on the Dialog.
     private void setRegisterProgressBar() {
-        ProgressBar progressBar = new ProgressBar(getContext(), null, android.R.attr.progressBarStyleSmall);
+        progressBar = new ProgressBar(getContext(), null, android.R.attr.progressBarStyleSmall);
         progressBar.setIndeterminate(true);
         ConstraintLayout.LayoutParams  params = new ConstraintLayout.LayoutParams(100, 100);
         params.topToTop = binding.getRoot().getId();
@@ -252,10 +253,10 @@ public class RegisterDialogFragment extends DialogFragment implements
     // Make te reverse geocoding process to get the official address of an service station based on
     // the current geo-location (latitude and longitude)
     private void setReverseGeocoderAddrs() {
-        //setRegisterProgressBar(true);
-        isLocationFetched = true;
+        setRegisterProgressBar();
         locationTask = ThreadManager2.fetchLocationTask(getContext(), locationModel);
         locationModel.getLocation().observe(this, location -> {
+            isLocationFetched = true;
             mLocation = location;
             geoReverseTask = ThreadManager2.startReverseGeocoderTask(getContext(), locationModel, location);
         });
@@ -265,19 +266,20 @@ public class RegisterDialogFragment extends DialogFragment implements
         // the remaining address names.
         locationModel.getAddress().observe(this, address -> {
             log.i("Address: %s", address);
+            binding.rootviewRegister.removeView(progressBar);
             mAddress = address;
             final String[] arrAddrs = TextUtils.split(address, "\\s+");
             final StringBuilder strbldr = new StringBuilder();
             for(int i = 2; i < arrAddrs.length; i++) strbldr.append(arrAddrs[i]).append(" ");
 
-            binding.tvSido.setText(arrAddrs[0]);
-            binding.tvSigun.setText(arrAddrs[1]);
-            binding.etAddrsDetail.setText(strbldr.toString());
-
             binding.tvSido.setVisibility(View.VISIBLE);
             binding.tvSigun.setVisibility(View.VISIBLE);
             binding.spinnerSido.setVisibility(View.GONE);
             binding.spinnerSigun.setVisibility(View.GONE);
+
+            binding.tvSido.setText(arrAddrs[0]);
+            binding.tvSigun.setText(arrAddrs[1]);
+            binding.etAddrsDetail.setText(strbldr.toString());
         });
 
 
@@ -314,10 +316,7 @@ public class RegisterDialogFragment extends DialogFragment implements
     // location, whatever it gets from the reverse geocoder or LocationServices, with the geopoint
     // location. Then, if the distance is out of the preset distance, set the data to Firestore.
     private boolean checkNearArea(GeoPoint geoPoint) {
-        if(mLocation == null || geoPoint == null) {
-            log.e("Incorrect address or location data");
-            return false;
-        }
+        if(mLocation == null || geoPoint == null) return false;
 
         Location geoLocation = new Location("geopoint");
         geoLocation.setLatitude(geoPoint.getLatitude());
@@ -331,48 +330,54 @@ public class RegisterDialogFragment extends DialogFragment implements
         isRegistered = false;
         if(TextUtils.isEmpty(binding.etAddrsDetail.getText())) {
             Snackbar.make(binding.getRoot(), "Empty address", Snackbar.LENGTH_SHORT).show();
+            binding.rootviewRegister.removeView(progressBar);
             return;
         }
+
+        Map<String, Object> svcData = new HashMap<>();
+        svcData.put("svc_name", svcName);
+        svcData.put("svc_entity", binding.spinnerCompany.getSelectedItem().toString());
+        svcData.put("phone", binding.etPhone.getText().toString());
+        svcData.put("address", mAddress);
+        svcData.put("geopoint", new GeoPoint(mLocation.getLatitude(), mLocation.getLongitude()));
 
         // Query the Service Station with service name. If the same name exists, check if the station
         // is within the preset distance(50m), it should be regarded as the same one.
         // Pay attention to the usage of whereGreaterThanOrEqualTo w/ String query.
         final CollectionReference colRef = firestore.collection("svc_station");
         colRef.whereGreaterThanOrEqualTo("svc_name", svcName).get().addOnSuccessListener(snapshot -> {
+        //colRef.whereEqualTo("svc_name", svcName).get().addOnSuccessListener(snapshot -> {
             if(snapshot.size() > 0) {
                 for(QueryDocumentSnapshot doc : snapshot) {
+                    log.i("servce name: %s", doc.get("svc_name"));
                     GeoPoint geoPoint = (GeoPoint)doc.get("geopoint");
                     isRegistered = checkNearArea(geoPoint);
+                    //svcData.put("svc_id", doc.getId());
+                    //svcEntity.stationId = doc.getId();
                     uploadServiceComment(doc.getId());
                     break;
                 }
-
-            } //else {
+            }
 
             if(!isRegistered) {
-                Map<String, Object> svcData = new HashMap<>();
-                svcData.put("svc_name", svcName);
-                svcData.put("svc_entity", binding.spinnerCompany.getSelectedItem().toString());
-                svcData.put("address", mAddress);
-                svcData.put("phone", binding.etPhone.getText().toString());
-                svcData.put("geopoint", new GeoPoint(mLocation.getLatitude(), mLocation.getLongitude()));
-
                 firestore.collection("svc_station").add(svcData).addOnCompleteListener(docRef -> {
                     String docId = docRef.getResult().getId();
                     uploadServiceComment(docId);
                 });
             }
 
+
+
         }).addOnFailureListener(Throwable::printStackTrace);
 
     }
+
 
     // On having queried or set a service station, upload any rating or comments to the difference
     // collection by WriteBatch.
     private void uploadServiceComment(String docId) {
         WriteBatch batch = firestore.batch();
         DocumentReference docRef = firestore.collection("svc_eval").document(docId);
-
         if(binding.rbService.getRating() > 0) {
             Map<String, Object> ratingData = new HashMap<>();
             ratingData.put("eval_num", FieldValue.increment(1));
@@ -392,7 +397,20 @@ public class RegisterDialogFragment extends DialogFragment implements
 
         batch.commit().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
-                fragmentModel.getRegisteredServiceId().setValue(docId);
+                FavProviderEntity svcEntity = new FavProviderEntity();
+                svcEntity.stationId = docId;
+                svcEntity.addrsNew = mAddress;
+                svcEntity.addrsOld = mAddress;
+                svcEntity.stationName = svcName;
+                svcEntity.latitude = mLocation.getLatitude();
+                svcEntity.longitude = mLocation.getLongitude();
+
+                fragmentModel.getRegisteredSvcEntity().setValue(svcEntity);
+                /*
+                Bundle bundle = new Bundle();
+                bundle.putString("serviceId", docId);
+                getParentFragmentManager().setFragmentResult("favService", bundle);
+                 */
                 dialog.dismiss();
             } else Snackbar.make(binding.getRoot(), "Fail to upload", Snackbar.LENGTH_SHORT).show();
         });
@@ -411,9 +429,9 @@ public class RegisterDialogFragment extends DialogFragment implements
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkRuntimePermission(binding.getRoot(), perms, rationale, this::setReverseGeocoderAddrs);
+            permUtil.checkkPerm(binding.getRoot(), perms, rationale, this::setReverseGeocoderAddrs);
         } else {
-            permUtil.checkRuntimePermission(binding.getRoot(), perms[0], rationale, this::setReverseGeocoderAddrs);
+            permUtil.checkPerm(binding.getRoot(), perms[0], rationale, this::setReverseGeocoderAddrs);
         }
     }
 
@@ -422,6 +440,7 @@ public class RegisterDialogFragment extends DialogFragment implements
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {}
 
+    // Check if you set the user name. Otherwise, move to SettingActivity using ActivityResultLauncher.
     private void createUserName() {
         Snackbar snackbar = Snackbar.make(
                 binding.getRoot(), getString(R.string.board_msg_username), Snackbar.LENGTH_LONG);
@@ -432,8 +451,8 @@ public class RegisterDialogFragment extends DialogFragment implements
         }).show();
     }
 
+    // Get the username back from SettingActivity.
     private void getSettingResultBack(ActivityResult result) {
-        log.i("getSettingResultBack: %s", result.getResultCode());
         if (result.getData() == null) return;
         if (result.getResultCode() == Constants.REQUEST_EXPENSE_SETTING_USERNAME) {
             userName = result.getData().getStringExtra("userName");

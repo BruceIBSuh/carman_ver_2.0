@@ -3,6 +3,7 @@ package com.silverback.carman.fragments;
 
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -20,6 +21,7 @@ import com.silverback.carman.R;
 import com.silverback.carman.adapters.SettingFavoriteAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
+import com.silverback.carman.databinding.SettingFragmentFavoriteBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -37,11 +39,13 @@ public class SettingFavSvcFragment extends Fragment implements
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavSvcFragment.class);
 
     // Objects
-    private CarmanDatabase mDB;
+    private SettingFragmentFavoriteBinding binding;
+    private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
-    private List<FavProviderEntity> favoriteEntityList;
+    private List<FavProviderEntity> favList;
     private SparseArray<DocumentSnapshot> snapshotArray;
     private SettingFavoriteAdapter mAdapter;
+
 
 
     public SettingFavSvcFragment() {
@@ -52,15 +56,52 @@ public class SettingFavSvcFragment extends Fragment implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setHasOptionsMenu(true);
-        mDB = CarmanDatabase.getDatabaseInstance(getContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         firestore = FirebaseFirestore.getInstance();
         snapshotArray = new SparseArray<>();
     }
 
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+
+        binding = SettingFragmentFavoriteBinding.inflate(LayoutInflater.from(getContext()), container, false);
+        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext());
+        binding.recyclerFavorite.setLayoutManager(layoutManager);
+
+        // Query the favorite gas stations from FavProviderEntity
+        mRoom.favoriteModel().queryFavProviders(Constants.SVC).observe(getViewLifecycleOwner(), favList -> {
+            this.favList = favList;
+            int view = (favList.size() == 0)? 0 : 1;
+            binding.viewswitcher.setDisplayedChild(view);
+
+            mAdapter = new SettingFavoriteAdapter(favList, snapshotArray, this);
+            ItemTouchHelperCallback callback = new ItemTouchHelperCallback(getContext(), mAdapter);
+            ItemTouchHelper itemTouchHelper = new ItemTouchHelper(callback);
+            itemTouchHelper.attachToRecyclerView(binding.recyclerFavorite);
+            binding.recyclerFavorite.setAdapter(mAdapter);
+
+            // Retrieve the evaluation of favroite stations from Firestore, add it to the
+            // SparseArray, then make the partial binding of recyclerview items.
+            for(int i = 0; i < favList.size(); i++) {
+                final int pos = i;
+                final String stnId = favList.get(pos).stationId;
+
+                firestore.collection("svc_eval").document(stnId).get().addOnCompleteListener(task -> {
+                    if(task.isSuccessful()) {
+                        DocumentSnapshot snapshot = task.getResult();
+                        if(snapshot != null && snapshot.exists()) {
+                            mAdapter.addSparseSnapshotArray(pos, snapshot);
+                            mAdapter.notifyItemChanged(pos, snapshot);
+                        }
+                    }
+                });
+            }
+        });
+
+        return binding.getRoot();
+        /*
         // Inflate the layout for this fragment
         View localView = inflater.inflate(R.layout.setting_fragment_favorite, container, false);
         RecyclerView recyclerView = localView.findViewById(R.id.recycler_favorite);
@@ -101,6 +142,8 @@ public class SettingFavSvcFragment extends Fragment implements
         });
 
         return localView;
+
+         */
     }
 
     @Override
@@ -114,7 +157,7 @@ public class SettingFavSvcFragment extends Fragment implements
                 entity.placeHolder = position;
                 position++;
             }
-            mDB.favoriteModel().updatePlaceHolder(favoriteList);
+            mRoom.favoriteModel().updatePlaceHolder(favoriteList);
         }
         return true;
     }
@@ -134,7 +177,7 @@ public class SettingFavSvcFragment extends Fragment implements
 
     @Override
     public void deleteFavorite(int category, int position) {
-        log.i("Listener: delete Favorite - %s", favoriteEntityList.get(position).stationName);
-        mDB.favoriteModel().deleteProvider(favoriteEntityList.get(position));
+        log.i("Listener: delete Favorite - %s", favList.get(position).stationName);
+        mRoom.favoriteModel().deleteProvider(favList.get(position));
     }
 }

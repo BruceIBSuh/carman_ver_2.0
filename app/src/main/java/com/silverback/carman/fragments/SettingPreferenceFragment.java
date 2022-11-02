@@ -422,7 +422,7 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
                 final Context context = parentView.getContext();
 
                 //((BaseActivity)context).checkRuntimePermission(parentView, perm, rationale, () -> {
-                permUtil.checkRuntimePermission(parentView, perm, rationale, () -> {
+                permUtil.checkPerm(parentView, perm, rationale, () -> {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US);
                     File tmpFile = new File(parentView.getContext().getCacheDir(), sdf.format(new Date( )) + ".jpg" );
                     photoUri = FileProvider.getUriForFile(context, Constants.FILE_IMAGES, tmpFile);

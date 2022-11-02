@@ -16,6 +16,7 @@ import org.json.JSONObject;
 
 import java.util.Calendar;
 import java.util.List;
+import java.util.Map;
 
 public class FragmentSharedModel extends ViewModel {
 
@@ -28,7 +29,7 @@ public class FragmentSharedModel extends ViewModel {
 
     // ExpenseServiceFragment and RegisterDialogFragment
     private MutableLiveData<SparseArray<Object>> serviceLocation;
-    private MutableLiveData<String> registeredServiceId;
+
 
     // SettingSvcItemDlgFragment and SettingServiceItemFragment
     private MutableLiveData<JSONObject> jsonServiceItemObj;
@@ -41,6 +42,7 @@ public class FragmentSharedModel extends ViewModel {
     private MutableLiveData<SparseLongArray> newComment;
     private MutableLiveData<SparseIntArray> commentCount;
 
+    private MutableLiveData<FavProviderEntity> registeredService;
     private MutableLiveData<FavProviderEntity> favoriteGasEntity;
     private MutableLiveData<FavProviderEntity> favoriteSvcEntity;
     private MutableLiveData<Integer> fragmentIndex;
@@ -86,9 +88,9 @@ public class FragmentSharedModel extends ViewModel {
         return numpadValue;
     }
 
-    public MutableLiveData<String> getRegisteredServiceId() {
-        if(registeredServiceId == null) registeredServiceId = new MutableLiveData<>();
-        return registeredServiceId;
+    public MutableLiveData<FavProviderEntity> getRegisteredSvcEntity() {
+        if(registeredService == null) registeredService = new MutableLiveData<>();
+        return registeredService;
     }
     
 

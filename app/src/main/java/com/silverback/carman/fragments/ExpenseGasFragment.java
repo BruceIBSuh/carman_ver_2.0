@@ -36,7 +36,6 @@ import com.google.firebase.firestore.WriteBatch;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.silverback.carman.BaseActivity;
-import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.coords.GeoPoint;
@@ -76,7 +75,7 @@ import java.util.Objects;
 /**
  * This fragment provides the form to fill in the gas expense.
  */
-public class ExpenseGasFragment extends Fragment  {//implements View.OnClickListener {
+public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.PermissionCallback {//implements View.OnClickListener {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGasFragment.class);
 
@@ -349,7 +348,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
         } else if(isFavoriteGas) {
             log.i("remove geofence in Gas manager");
-            isFavoriteGas = false;
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setAction(R.string.confirm, view -> {
                 FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(stnName, stnId);
@@ -365,13 +363,12 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
 
                 // Remove the favorite station from Geofence
                 if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
-                //geofenceHelper.removeFavoriteGeofence(stnName, stnId, Constants.GAS);
                 geofenceHelper.removeFavoriteGeofence(stnId);
+                isFavoriteGas = false;
 
             }).show();
 
         } else {
-            log.i("add geofence");
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
             log.i("placeholder: %s", placeholder);
             if (placeholder > Constants.MAX_FAVORITE) {
@@ -380,13 +377,18 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
             } else {
                 // Bug here to get an addrs from Fav
                 FavProviderEntity entity = createFavoriteModel(placeholder);
-                log.i("entity address: %s", entity.addrsNew);
                 mRoom.favoriteModel().insertProvider(entity);
 
                 isFavoriteGas = true;
                 binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
                 String msg = getString(R.string.gas_snackbar_favorite_added);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+
+                boolean isGeofence = mSettings.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, false);
+                if(isGeofence) {
+                    if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+                    geofenceHelper.addFavoriteGeofence(entity);
+                } else log.i("geofencing not allowed");
 
                 // Add/update the field of faorite number in Firestore
                 firestore.collection("gas_eval").document(stnId).get().addOnSuccessListener(doc -> {
@@ -397,28 +399,6 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
                         favorite.put("favorite_num", 1);
                         firestore.collection("gas_eval").document(stnId).set(favorite);
                     }
-
-                    boolean isGeofence = mSettings.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, false);
-                    log.i("geofencing: %s", isGeofence);
-                    if(isGeofence) {
-                        if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
-                        geofenceHelper.addFavoriteGeofence(entity);
-                    } else log.i("geofencing not allowed");
-
-                    // Add the favorite gas station to Geofence if the background location is permitted.
-                    /*
-                    String perm = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-                            ? Manifest.permission.ACCESS_BACKGROUND_LOCATION
-                            : Manifest.permission.ACCESS_FINE_LOCATION;
-                    boolean isGeofence = mSettings.getBoolean(Constants.NOTI_GEOFENCE, false);
-                    log.i("Geofencing: %s", isGeofence);
-                    int permResult = ContextCompat.checkSelfPermission(requireActivity(), perm);
-                    if(permResult == PackageManager.PERMISSION_GRANTED) {
-                        if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
-                        geofenceHelper.addFavoriteGeofence(entity);
-                        log.i("add the station to Geofence: %s, %s", entity.longitude, entity.latitude);
-                    } else log.i("permission denied");
-                    */
                 }).addOnFailureListener(Throwable::printStackTrace);
 
 
@@ -635,13 +615,13 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkRuntimePermission(binding.getRoot(), perms, rationale, () -> {
+            permUtil.checkkPerm(binding.getRoot(), perms, rationale, () -> {
                 locationTask = ThreadManager2.fetchLocationTask(requireActivity(), locationModel);
                 binding.pbSearchStation.setVisibility(View.VISIBLE);
                 binding.imgbtnGasSearch.setVisibility(View.GONE);
             });
         } else {
-            permUtil.checkRuntimePermission(binding.getRoot(), perms[0], rationale, () -> {
+            permUtil.checkPerm(binding.getRoot(), perms[0], rationale, () -> {
                 locationTask = ThreadManager2.fetchLocationTask(requireActivity(), locationModel);
                 binding.pbSearchStation.setVisibility(View.VISIBLE);
                 binding.imgbtnGasSearch.setVisibility(View.GONE);
@@ -654,4 +634,8 @@ public class ExpenseGasFragment extends Fragment  {//implements View.OnClickList
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {}
 
+    @Override
+    public void performAction() {
+
+    }
 }

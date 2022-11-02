@@ -501,10 +501,10 @@ public class MainActivity extends BaseActivity implements
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkRuntimePermission(binding.getRoot(), perms, rationale, () ->
+            permUtil.checkkPerm(binding.getRoot(), perms, rationale, () ->
                     setPermissionLocaiton(btnId));
         } else {
-            permUtil.checkRuntimePermission(binding.getRoot(), perms[0], rationale, () ->
+            permUtil.checkPerm(binding.getRoot(), perms[0], rationale, () ->
                     setPermissionLocaiton(btnId));
         }
     }
