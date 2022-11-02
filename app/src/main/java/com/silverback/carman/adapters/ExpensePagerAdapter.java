@@ -17,7 +17,6 @@ import java.lang.ref.WeakReference;
 // ExpenseServiceFragment, and ExpenseGraphFragment in order.
 public class ExpensePagerAdapter extends FragmentStateAdapter {
     //private static final LoggingHelper log = LoggingHelperFactory.create(ExpensePagerAdapter.class);
-
     public ExpensePagerAdapter(FragmentManager fm, Lifecycle lifecycle) {
         super(fm, lifecycle);
     }

@@ -104,7 +104,6 @@ public class GeofenceNotiWorker extends Worker {
                     int category = entity.category;
 
                     if(category == Constants.GAS) {
-                        // Get the pric list of a station triggered by the geofence
                         Call<FavPriceModel> call = retrofit.create(RetrofitApi.class)
                                 .getFavPriceModel("F186170711", stnId, "json");
                         call.enqueue(new Callback<FavPriceModel>() {
@@ -120,6 +119,7 @@ public class GeofenceNotiWorker extends Worker {
                                         break;
                                     }
                                 }
+
                                 createNotification(notiId, stnId, name, addrs, category, geoPrice, visitTime);
                             }
 
@@ -179,7 +179,6 @@ public class GeofenceNotiWorker extends Worker {
 
         // Create PendingIntents for setContentIntent and addAction(Snooze)
         PendingIntent resultIntent = createResultPendingIntent(notiId, providerId, name, category, geoPrice, visitTime);
-        //PendingIntent snoozeIntent = createSnoozePendingIntent(notiId, providerId, name, category, addrs, geoPrice);
         int icon = (category == Constants.GAS)? R.drawable.ic_gas_station:R.drawable.ic_service_center;
 
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context, Constants.CHANNEL_ID);

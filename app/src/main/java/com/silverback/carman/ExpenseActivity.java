@@ -97,7 +97,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     // Fields
     private int currentPage;
 
-    private String userName;
+    //private String userName;
 
     private String pageTitle;
     private boolean isGeofencing;
@@ -128,11 +128,9 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         // Check if the activity gets started by clicking the notification.
         String action = getIntent().getAction();
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
-        //if(!TextUtils.isEmpty(action) && Objects.equals(action, Constants.GEOFENCE_NOTI)){
-        //if(getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false)) {
-            log.i("carman gets started by the notification");
             isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
             int category = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
+            binding.pagerTabFragment.post(() -> binding.pagerTabFragment.setCurrentItem(category));
 
         } else locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
@@ -144,7 +142,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             finish();
         });
 
-        userName = mSettings.getString(Constants.USER_NAME, null);
+        //userName = mSettings.getString(Constants.USER_NAME, null);
     }
 
     @Override
