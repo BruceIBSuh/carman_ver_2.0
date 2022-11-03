@@ -80,8 +80,6 @@ public class RegisterDialogFragment extends DialogFragment implements
     private Location mLocation;
     private ProgressBar progressBar;
 
-    private Map<String, Object> svcData;
-    private FavProviderEntity svcEntity;
     private String mAddress;
     private String svcName;
     private String distCode;
@@ -352,30 +350,41 @@ public class RegisterDialogFragment extends DialogFragment implements
                     log.i("servce name: %s", doc.get("svc_name"));
                     GeoPoint geoPoint = (GeoPoint)doc.get("geopoint");
                     isRegistered = checkNearArea(geoPoint);
-                    //svcData.put("svc_id", doc.getId());
-                    //svcEntity.stationId = doc.getId();
                     uploadServiceComment(doc.getId());
                     break;
                 }
             }
 
+            // Upload the service center data to Firestore
             if(!isRegistered) {
                 firestore.collection("svc_station").add(svcData).addOnCompleteListener(docRef -> {
                     String docId = docRef.getResult().getId();
                     uploadServiceComment(docId);
                 });
             }
-
-
-
         }).addOnFailureListener(Throwable::printStackTrace);
 
+    }
+
+    private FavProviderEntity createFavServiceModel(String docId) {
+        FavProviderEntity svcEntity = new FavProviderEntity();
+        svcEntity.stationId = docId;
+        svcEntity.addrsNew = mAddress;
+        svcEntity.addrsOld = mAddress;
+        svcEntity.stationName = svcName;
+        svcEntity.latitude = mLocation.getLatitude();
+        svcEntity.longitude = mLocation.getLongitude();
+
+        return svcEntity;
     }
 
 
     // On having queried or set a service station, upload any rating or comments to the difference
     // collection by WriteBatch.
     private void uploadServiceComment(String docId) {
+        FavProviderEntity svcEntity = createFavServiceModel(docId);
+        fragmentModel.getRegisteredSvcEntity().setValue(svcEntity);
+
         WriteBatch batch = firestore.batch();
         DocumentReference docRef = firestore.collection("svc_eval").document(docId);
         if(binding.rbService.getRating() > 0) {
@@ -396,23 +405,8 @@ public class RegisterDialogFragment extends DialogFragment implements
         }
 
         batch.commit().addOnCompleteListener(task -> {
-            if(task.isSuccessful()) {
-                FavProviderEntity svcEntity = new FavProviderEntity();
-                svcEntity.stationId = docId;
-                svcEntity.addrsNew = mAddress;
-                svcEntity.addrsOld = mAddress;
-                svcEntity.stationName = svcName;
-                svcEntity.latitude = mLocation.getLatitude();
-                svcEntity.longitude = mLocation.getLongitude();
-
-                fragmentModel.getRegisteredSvcEntity().setValue(svcEntity);
-                /*
-                Bundle bundle = new Bundle();
-                bundle.putString("serviceId", docId);
-                getParentFragmentManager().setFragmentResult("favService", bundle);
-                 */
-                dialog.dismiss();
-            } else Snackbar.make(binding.getRoot(), "Fail to upload", Snackbar.LENGTH_SHORT).show();
+            if(task.isSuccessful()) dialog.dismiss();
+            else Snackbar.make(binding.getRoot(), "Fail to upload", Snackbar.LENGTH_SHORT).show();
         });
     }
 

@@ -130,8 +130,11 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
             int category = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
-            binding.pagerTabFragment.post(() -> binding.pagerTabFragment.setCurrentItem(category));
 
+            // Set the viewpager page by the category passed from the geofence intent.
+            // Must refer to the following animSlidTabLayout method
+            // THIS CODE NOT WORKING AT ALL!!!!
+            binding.pagerTabFragment.post(() -> binding.pagerTabFragment.setCurrentItem(category));
         } else locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
         // Upon saving and uploading the expense data, back to MainActivity w/ a total expense
@@ -142,7 +145,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             finish();
         });
 
-        //userName = mSettings.getString(Constants.USER_NAME, null);
     }
 
     @Override
@@ -420,34 +422,4 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             ((ExpenseServiceFragment)fragment).saveServiceData(userId);
         }
     }
-
-    //Invoked when the favorite image button clicks, which is defined in android:onClick in the xml
-    /*
-    public void checkBackgroundLocationPermission(View view) {
-        Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            String permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-            String rationale = getString(R.string.perm_background_location);
-
-            /*
-            checkLocatePermission(binding.getRoot(), permission, rationale, () -> {
-                if(fragment instanceof ExpenseGasFragment) {
-                    ((ExpenseGasFragment)fragment).setGasFavorite();
-                } else if(fragment instanceof ExpenseServiceFragment) {
-                    ((ExpenseServiceFragment)fragment).setServiceFavorite();
-                }
-            });
-
-
-
-
-        } else {
-            if(fragment instanceof ExpenseGasFragment) {
-                ((ExpenseGasFragment)fragment).setGasFavorite();
-            } else if(fragment instanceof ExpenseServiceFragment) {
-                ((ExpenseServiceFragment)fragment).setServiceFavorite();
-            }
-        }
-    }
-     */
 }

@@ -75,11 +75,13 @@ public class StationGasRunnable implements Runnable{
         // Get the default params and location passed over here from MainActivity
         String fuelCode = defaultParams[0];
         String radius = defaultParams[1];
+        log.i("radius: %s", radius);
         int rad = Integer.parseInt(defaultParams[1]);
         int order = Integer.parseInt(defaultParams[2]);
 
         // Convert longitute and latitude-based location to TM(Transverse Mercator), then again to
         // Katec location using the coords package, which is distributed over internet^^.
+        // Opinet provides the goe data as Katec.
         GeoPoint in_pt = new GeoPoint(location.getLongitude(), location.getLatitude());
         GeoPoint tm_pt = GeoTrans.convert(GeoTrans.GEO, GeoTrans.TM, in_pt);
         GeoPoint katec_pt = GeoTrans.convert(GeoTrans.TM, GeoTrans.KATEC, tm_pt);
@@ -104,15 +106,15 @@ public class StationGasRunnable implements Runnable{
                 assert model != null;
                 List<Item> itemList = model.result.oilList;
 
-                //if(itemList.size() > 0) {
-                    if(radius.matches(Constants.MIN_RADIUS)) {
+                if(itemList.size() > 0) {
+                    if (radius.matches(Constants.MIN_RADIUS)) {
                         mTask.setCurrentStation(itemList.get(0));
                         mTask.handleTaskState(StationGasTask.DOWNLOAD_CURRENT_STATION);
                     } else {
                         mTask.setNearStationList(itemList);
                         mTask.handleTaskState(StationGasTask.DOWNLOAD_NEAR_STATIONS);
                     }
-                //} else mTask.setNearStationList(itemList);
+                } //else mTask.setNearStationList(itemList);
 
             }
 

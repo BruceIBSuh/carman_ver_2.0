@@ -110,7 +110,6 @@ public class StationGasTask extends ThreadTask implements
 
     @Override
     public void setFavoriteInfo(StationFavRunnable.Info info) {
-        log.i("favorite info: %s", info.addrsNew);
         viewModel.getFavStationInfo().postValue(info);
     }
 

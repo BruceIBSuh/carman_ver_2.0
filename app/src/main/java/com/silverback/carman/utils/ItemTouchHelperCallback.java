@@ -26,8 +26,8 @@ public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
     private static final LoggingHelper log = LoggingHelperFactory.create(ItemTouchHelperCallback.class);
     // Objects
     private RecyclerItemMoveListener mListener;
-    private Drawable iconTrash;
-    private ColorDrawable background;
+    private final Drawable iconTrash;
+    private final ColorDrawable background;
 
     public interface RecyclerItemMoveListener {
         void onDragItem(int from, int to);
@@ -35,7 +35,7 @@ public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
     }
 
     // Constructor
-    public ItemTouchHelperCallback(Context context, RecyclerView.Adapter listener) {
+    public ItemTouchHelperCallback(Context context, RecyclerView.Adapter<?> listener) {
         // Set the Background color and the icon in the item background.
         background = new ColorDrawable(Color.parseColor("#606060"));
         iconTrash = ContextCompat.getDrawable(context, R.drawable.ic_trash);

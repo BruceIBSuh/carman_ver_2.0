@@ -119,7 +119,6 @@ public class GeofenceNotiWorker extends Worker {
                                         break;
                                     }
                                 }
-
                                 createNotification(notiId, stnId, name, addrs, category, geoPrice, visitTime);
                             }
 
@@ -130,9 +129,6 @@ public class GeofenceNotiWorker extends Worker {
                     } else if(category == Constants.SVC) {
                         createNotification(notiId, stnId, name, addrs, category, geoPrice, visitTime);
                     }
-
-
-
                 }
                 break;
 
@@ -243,7 +239,7 @@ public class GeofenceNotiWorker extends Worker {
     // WorkManager to make an snooze work delated for a fixed period.
     private PendingIntent createSnoozePendingIntent(int snoozeId, String id, String name,
                                                     int category, String addrs, int geoPrice,
-                                                    long snoozeTime ) {
+                                                    long visitTime ) {
 
         Intent snoozeIntent = new Intent(context, SnoozeBroadcastReceiver.class);
         snoozeIntent.setAction(Constants.NOTI_SNOOZE);
@@ -251,7 +247,7 @@ public class GeofenceNotiWorker extends Worker {
         snoozeIntent.putExtra(Constants.GEO_NAME, name);
         snoozeIntent.putExtra(Constants.GEO_CATEGORY, category);
         snoozeIntent.putExtra(Constants.GEO_ADDRS, addrs);
-        snoozeIntent.putExtra(Constants.GEO_TIME, snoozeTime);
+        snoozeIntent.putExtra(Constants.GEO_TIME, visitTime);
         snoozeIntent.putExtra(Constants.GEO_OILPRICE, geoPrice);
         snoozeIntent.putExtra(Constants.NOTI_ID,  snoozeId);
 

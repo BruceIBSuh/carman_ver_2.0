@@ -49,10 +49,9 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
     }
 
     // Constructor
-    public SettingFavoriteAdapter(
-            List<FavProviderEntity> favoriteList,
-            SparseArray<DocumentSnapshot> snapshotArray,
-            OnFavoriteAdapterListener listener) {
+    public SettingFavoriteAdapter(List<FavProviderEntity> favoriteList,
+                                  SparseArray<DocumentSnapshot> snapshotArray,
+                                  OnFavoriteAdapterListener listener) {
 
         mListener = listener;
         this.favoriteList = favoriteList;

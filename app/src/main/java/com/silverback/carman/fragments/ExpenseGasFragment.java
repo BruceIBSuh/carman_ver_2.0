@@ -75,12 +75,11 @@ import java.util.Objects;
 /**
  * This fragment provides the form to fill in the gas expense.
  */
-public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.PermissionCallback {//implements View.OnClickListener {
+public class ExpenseGasFragment extends Fragment {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGasFragment.class);
 
     //private static final int REQUEST_PERM_BACKGROUND_LOCATION = 1000;
-    private PermissionCheckUtil permUtil;
     private FragmentGasManagerBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
@@ -175,7 +174,7 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
 
         // In case the activity and this fragment get started by tabbing the geofence notification,
         // the pendingintent passes the name, id, time.
-        if(isGeofenceIntent) getGeofenceIntentAction();
+        if(isGeofenceIntent && category == Constants.GAS) getGeofenceIntentAction();
 
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvGasDatetime.setText(sdf.format(visitTime));
@@ -214,9 +213,7 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
         super.onViewCreated(view, savedInstanceState);
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
             if(isGeofenceIntent) return;
-
             if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
-                log.i("outside the radius");
                 String[] defaultParams = ((BaseActivity)requireActivity()).getNearStationParams();
                 defaultParams[1] = Constants.MIN_RADIUS;
                 mPrevLocation = location;
@@ -230,7 +227,6 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
                 });
 
             } else {
-                log.i("within the radius");
                 binding.pbSearchStation.setVisibility(View.GONE);
                 binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
             }
@@ -246,7 +242,6 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
 
         fragmentModel.getCustomDateAndTime().observe(getViewLifecycleOwner(), calendar -> {
             this.calendar = calendar;
-            //long customTime = calendar.getTimeInMillis();
             binding.tvGasDatetime.setText(sdf.format(calendar.getTimeInMillis()));
         });
 
@@ -306,7 +301,6 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
 
     private void setCurrentStation(StationGasRunnable.Item info) {
         if(info != null) {
-            log.i("curent station: %s, %s, %s", info.stnName, favInfo.addrsOld, favInfo.addrsNew);
             this.stnInfo = info;
             stnName = info.stnName;
             stnId = info.stnId;
@@ -314,36 +308,28 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
             binding.etGasUnitPrice.setText(String.valueOf(info.gasPrice));
             binding.etGasUnitPrice.setCursorVisible(false);
 
-            // Query to check if a current station registered with the favorite list in the room,
-            // by which the image button background is set.
-            mRoom.favoriteModel().findFavStation(stnName, stnId, Constants.GAS).observe(getViewLifecycleOwner(), fav -> {
-                if (TextUtils.isEmpty(fav)) {
-                    isFavoriteGas = false;
-                    binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
-                } else {
-                    isFavoriteGas = true;
-                    binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
-                }
+            // Query to check if the fetched current station registered with the favorite list
+            // in the room, by which the image button background is set.
+            mRoom.favoriteModel().findFavStation(stnName, stnId, Constants.GAS).observe(
+                    getViewLifecycleOwner(), stnName -> {
+                        if (TextUtils.isEmpty(stnName)) {
+                            isFavoriteGas = false;
+                            binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
+                        } else {
+                            isFavoriteGas = true;
+                            binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+                        }
 
-                binding.pbSearchStation.setVisibility(View.GONE);
-                binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
-            });
+                    binding.pbSearchStation.setVisibility(View.GONE);
+                    binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
+                });
         }
     }
 
-
-    // When clicking the favorite button, its action should be done separately based on the given
-    // conditions. First, If the app initiated by the geofence, no action should be done, and
-    // with no station is fetched, a dialog with the favorite list, if any, pops up to collect
-    // a favorite from the list. If a station is fetched and it is registered w/ the favorite one,
-    // remove it out of the favorite  list, updating related fields in the local and remove db as well.
-    // At last, if a new station is fetched, the background perm, which is defined in the parent
-    // activity, should be checked and register it w/ the favorite list, updating the local and
-    // the remove server.
     public void setGasFavorite() {
         if(isGeofenceIntent) return;
         if(TextUtils.isEmpty(stnName)) {
-            FavoriteListFragment.newInstance(getString(R.string.exp_title_gas), Constants.GAS)
+            FavoriteListFragment.newInstance(getString(R.string.exp_title_fav_gas), Constants.GAS)
                     .show(requireActivity().getSupportFragmentManager(), null);
 
         } else if(isFavoriteGas) {
@@ -356,9 +342,7 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
 
                 // Dcrease the favorite_num field of Firestore
                 firestore.collection("gas_eval").document(stnId).get().addOnSuccessListener(doc -> {
-                    if(doc.exists()) {
-                        doc.getReference().update("favorite_num", FieldValue.increment(-1));
-                    }
+                    if(doc.exists()) doc.getReference().update("favorite_num", FieldValue.increment(-1));
                 }).addOnFailureListener(Throwable::printStackTrace);
 
                 // Remove the favorite station from Geofence
@@ -376,25 +360,34 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             } else {
                 // Bug here to get an addrs from Fav
-                FavProviderEntity entity = createFavoriteModel(placeholder);
+                FavProviderEntity entity = createGasFavoriteModel(placeholder);
                 mRoom.favoriteModel().insertProvider(entity);
+
+                // TEST CODING TO CHECK IF THE PLACEHOLDER IS POSITIONED IN THE RIGET WAY
+                mRoom.favoriteModel().queryFavProviders(Constants.GAS).observe(
+                        getViewLifecycleOwner(), favList -> {
+                            for(FavProviderEntity fav : favList) {
+                                log.i("favorite gas provider: %s, %s", fav.stationName, fav.placeHolder);
+                            }
+                        });
 
                 isFavoriteGas = true;
                 binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
                 String msg = getString(R.string.gas_snackbar_favorite_added);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
 
+                // AS far as Geofence is allowed(Background location permission granted), add the
+                // current station to Geofence.
                 boolean isGeofence = mSettings.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, false);
                 if(isGeofence) {
                     if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
                     geofenceHelper.addFavoriteGeofence(entity);
-                } else log.i("geofencing not allowed");
+                } //else log.i("geofencing not allowed");
 
-                // Add/update the field of faorite number in Firestore
+                // Add/update the field of favorite number of the gas_eval collection in Firestore
                 firestore.collection("gas_eval").document(stnId).get().addOnSuccessListener(doc -> {
-                    if(doc.exists()) {
-                        doc.getReference().update("favorite_num", FieldValue.increment(1));
-                    } else {
+                    if(doc.exists()) doc.getReference().update("favorite_num", FieldValue.increment(1));
+                    else {
                         Map<String, Integer> favorite = new HashMap<>();
                         favorite.put("favorite_num", 1);
                         firestore.collection("gas_eval").document(stnId).set(favorite);
@@ -407,8 +400,7 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
 
     }
 
-    private FavProviderEntity createFavoriteModel(int placeHolder) {
-        log.i("address: %s", favInfo.addrsNew);
+    private FavProviderEntity createGasFavoriteModel(int placeHolder) {
         FavProviderEntity entity = new FavProviderEntity();
         entity.stationName = stnInfo.stnName;
         entity.category = category;
@@ -458,15 +450,20 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
         long rowId = mRoom.gasManagerModel().insertBoth(baseEntity, gasEntity);
         if(rowId > 0) {
             mSettings.edit().putString(PREF_ODOMETER, binding.tvGasMileage.getText().toString()).apply();
-            uploadGasDataToFirestore(userId, baseEntity.totalExpense);
+            fragmentModel.getTotalExpenseByCategory().setValue(baseEntity.totalExpense);
+            uploadComment(userId);
         }
 
     }
 
     // Batch to upload the station rating and comment to Firestore.
-    public void uploadGasDataToFirestore(String userId, int gasTotal) {
+    public void uploadComment(String userId) {
         WriteBatch gasBatch = firestore.batch();
-        if(binding.rbGasStation.getRating() > 0) {
+        boolean isRating = binding.rbGasStation.getRating() > 0;
+        boolean isComment = TextUtils.isEmpty(binding.etGasComment.getText());
+        if(!isRating && !isComment) return;
+
+        if(isRating) {
             Map<String, Object> ratingData = new HashMap<>();
             ratingData.put("eval_num", FieldValue.increment(1));
             ratingData.put("eval_sum", FieldValue.increment(binding.rbGasStation.getRating()));
@@ -476,7 +473,7 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
         }
 
         // Add rating or comments to the Firestore, if any.
-        if(!TextUtils.isEmpty(binding.etGasComment.getText())) {
+        if(isComment) {
             Map<String, Object> commentData = new HashMap<>();
             commentData.put("timestamp", FieldValue.serverTimestamp());
             commentData.put("userId", userId);
@@ -490,10 +487,8 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
         }
 
         gasBatch.commit().addOnCompleteListener(task -> {
-            if(task.isSuccessful()) {
-                log.i("Total GasExpense: %s", gasTotal);
-                fragmentModel.getTotalExpenseByCategory().setValue(gasTotal);
-            } else log.e("Failed to save the form data");
+            if(task.isSuccessful()) log.i("Comments successfully uploaded");
+            else log.e("Failed to save the form data");
         });
     }
 
@@ -548,8 +543,17 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
         }
     }
 
-    // In case the parent activity get started by GeofenceIntent which the notification has sent.
+    // The parent activity is started by GeofenceIntent notification.
     private void getGeofenceIntentAction() {
+        binding.tvStationName.setText(geoStnName);
+        binding.etGasUnitPrice.setText(df.format(geoPrice));
+        stnId = geoStnId;
+        isFavoriteGas = true;
+
+        binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+        binding.pbSearchStation.setVisibility(View.GONE);
+        binding.btnGasDatetime.setVisibility(View.GONE);
+        /*
         switch(category) {
             case Constants.GAS:
                 binding.tvStationName.setText(geoStnName);
@@ -571,6 +575,8 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
 
             default: break;
         }
+
+         */
     }
 
     private void updateFavroiteProvider(StationFavRunnable.Info info) {
@@ -604,6 +610,7 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
 
     // Invoked when the gas station find button initially clicks for granting the locaiton permission.
     private void checkPermission() {
+        PermissionCheckUtil permUtil;
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil = new PermissionCheckUtil(permLaucher, permLauncher2);
         } else permUtil = new PermissionCheckUtil(permLaucher, null);
@@ -634,8 +641,5 @@ public class ExpenseGasFragment extends Fragment implements PermissionCheckUtil.
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {}
 
-    @Override
-    public void performAction() {
 
-    }
 }

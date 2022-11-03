@@ -26,35 +26,26 @@ public class Constants {
     public static final int GALLERY = 1;
     public static final int CAMERA = 2;
 
-    // MainActivity Content Feed Placeholder
-    //public static final int NOTIFICATION = 0;
-    //public static final int BANNER_AD_1 = 1;
-    //public static final int VIEWPAGER_EXPENSE = 2;
-    //public static final int CARLIFE = 3;
-    //public static final int BANNER_AD_2 = 4;
-    //public static final int COMPANY_INFO = 5;
-
     public static final long OPINET_UPDATE_INTERVAL = 1000 * 60 * 60;
 
     // Geofences
-    public static final String MIN_RADIUS = "500"; //current station locating radius
+    public static final String MIN_RADIUS = "200"; //current station locating radius
     public static final int MAX_FAVORITE = 10;
     public static final int GEOFENCE_RADIUS = 200; //Geofence zoning radius
-    public static final int GEOFENCE_LOITERING_TIME = 1000 * 10; //setLoiteringTime()for GEOFENCE_TRANSITION_DWELL
-    public static final int GEOFENCE_RESPONSE_TIME = 1000 * 10;
+    public static final int GEOFENCE_LOITERING_TIME = 1000; //setLoiteringTime()for GEOFENCE_TRANSITION_DWELL
+    public static final int GEOFENCE_RESPONSE_TIME = 1000;
 
     // Location Request Settings
-    public static final int INTERVAL = 1000 * 60; //Location update interval set by the app
+    public static final int INTERVAL = 1000 * 30; //Location update interval set by the app
     public static final int FASTEST_INTERVAL = 1000 * 30; //Fastest location update interval set by any app.
-    public static final int MAX_WAIT = 1000 * 60; //Max latency to receive location info.
-    public static final float UPDATE_DISTANCE = 100; //Distance difference to update near stations
+    public static final int MAX_WAIT = 1000 * 30; //Max latency to receive location info.
+    public static final float UPDATE_DISTANCE = 50; //Distance difference to update near stations
 
     // ExpensePagerFragment max pages of ExpRecentPagerAdapter
     public static final int NUM_RECENT_PAGES = 5;
-    //public static final int ICON_SIZE = 50;
 
     // Notification Snooze
-    public static final int SNOOZE_DURATION = 1000 * 60 * 60;
+    public static final int SNOOZE_DURATION = 5;//Time Unit defined as Minutes in SoozeBroadcastReceiver.
 
     // Image and Icon Size
     public static final int ICON_SIZE_TOOLBAR_USERPIC = 45;

@@ -12,10 +12,11 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" >
         <TextView
+            android:id="@+id/tv_empty_fav"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
-            android:text="no favorite gas station" />
+            android:textSize="@dimen/largeText" />
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_favorite"
             android:layout_width="match_parent"

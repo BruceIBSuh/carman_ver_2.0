@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.silverback.carman.R;
 import com.silverback.carman.adapters.SettingFavoriteAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
@@ -30,7 +31,7 @@ import com.silverback.carman.utils.ItemTouchHelperCallback;
 import java.util.List;
 
 /**
- * This fragment is to show favorite gas statoins which are retrieved from CarmanDatabase and passed
+ * This fragment is to show favorite gas statoins which are retrieved from the room db and passed
  * to SettingFavoriteAdapter extending RecyclerView.Adapter.
  *
  * Drag and drop action is set to the RecyclerView using ItemTouchHelperCallback, the util class
@@ -44,10 +45,8 @@ import java.util.List;
 public class SettingFavGasFragment extends Fragment implements
         SettingFavoriteAdapter.OnFavoriteAdapterListener {
 
-    // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavGasFragment.class);
 
-    // Objects
     private SettingFragmentFavoriteBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
@@ -57,7 +56,6 @@ public class SettingFavGasFragment extends Fragment implements
     private StationFavTask favStationTaskk;
     private List<FavProviderEntity> favList;
 
-    // Constructor
     public SettingFavGasFragment() {
         // Required empty public constructor
     }
@@ -75,8 +73,10 @@ public class SettingFavGasFragment extends Fragment implements
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+
         binding = SettingFragmentFavoriteBinding.inflate(LayoutInflater.from(getContext()), container, false);
-        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext());
+        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(
+                getContext(), LinearLayoutManager.VERTICAL, false);
         binding.recyclerFavorite.setLayoutManager(layoutManager);
 
         // Query the favorite gas stations from FavProviderEntity
@@ -84,6 +84,10 @@ public class SettingFavGasFragment extends Fragment implements
             this.favList = favList;
             int view = (favList.size() == 0)? 0 : 1;
             binding.viewswitcher.setDisplayedChild(view);
+            if(view == 0) {
+                binding.tvEmptyFav.setText(getString(R.string.setting_fav_gas));
+                return;
+            }
 
             mAdapter = new SettingFavoriteAdapter(favList, sparseSnapshotArray, this);
             ItemTouchHelperCallback callback = new ItemTouchHelperCallback(getContext(), mAdapter);
@@ -91,8 +95,8 @@ public class SettingFavGasFragment extends Fragment implements
             itemTouchHelper.attachToRecyclerView(binding.recyclerFavorite);
             binding.recyclerFavorite.setAdapter(mAdapter);
 
-            // Retrieve the evaluation of favroite stations from Firestore, add it to the
-            // SparseArray, then make the partial binding of recyclerview items.
+            // Retrieve the evaluation of favroite stations from Firestore, put it to the SparseArray,
+            // then make the partial binding of the recyclerview
             for(int i = 0; i < favList.size(); i++) {
                 final int pos = i;
                 final String stnId = favList.get(pos).stationId;

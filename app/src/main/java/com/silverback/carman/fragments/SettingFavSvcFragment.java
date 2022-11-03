@@ -67,7 +67,10 @@ public class SettingFavSvcFragment extends Fragment implements
                              Bundle savedInstanceState) {
 
         binding = SettingFragmentFavoriteBinding.inflate(LayoutInflater.from(getContext()), container, false);
-        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext());
+        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(
+                getContext(), LinearLayoutManager.VERTICAL, false
+        );
+
         binding.recyclerFavorite.setLayoutManager(layoutManager);
 
         // Query the favorite gas stations from FavProviderEntity
@@ -75,6 +78,11 @@ public class SettingFavSvcFragment extends Fragment implements
             this.favList = favList;
             int view = (favList.size() == 0)? 0 : 1;
             binding.viewswitcher.setDisplayedChild(view);
+
+            if(view == 0) {
+                binding.tvEmptyFav.setText(R.string.setting_fav_svc);
+                return;
+            }
 
             mAdapter = new SettingFavoriteAdapter(favList, snapshotArray, this);
             ItemTouchHelperCallback callback = new ItemTouchHelperCallback(getContext(), mAdapter);
