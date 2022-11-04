@@ -1,7 +1,6 @@
 package com.silverback.carman.adapters;
 
 import android.graphics.Color;
-import android.text.TextUtils;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -77,7 +76,7 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
 
         void bindToEval(DocumentSnapshot snapshot) {
             if(!snapshot.exists()) return;
-            EvaluateGasStation eval = snapshot.toObject(EvaluateGasStation.class);
+            EvaluateFavStation eval = snapshot.toObject(EvaluateFavStation.class);
             if(eval != null) {
                 long favNum = eval.getFavoriteNum();
                 long evalNum = eval.getEvalNum();
@@ -107,6 +106,7 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         final FavProviderEntity provider = favoriteList.get(position);
+        log.i("provider placeholder: %s", provider.placeHolder);
         // Bind the favorite name and address
         holder.bindToFavorite(provider);
 
@@ -153,8 +153,9 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
             sparseSnapshotArray.remove(to);
 
             for (int i = from; i < to; i++) {
-                // Swap the FavorteProviderEntity positioned at from with that positioned at to.
+                // Swap the FavorteProviderEntity positioned at from with that positioned at to,
                 Collections.swap(favoriteList, i, i + 1);
+
                 // Swap the DocumentSnapshot positioned at the key of from and the key of to.
                 if(fromSnapshot != null) sparseSnapshotArray.put(to, fromSnapshot);
                 if(toSnapshot != null) sparseSnapshotArray.put(from, toSnapshot);
@@ -224,7 +225,7 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
 
     // @ProperyName marks a field to be renamed when serialized, with which specifies the name
     // a Java property gets in the JSON of the document.
-    public static class EvaluateGasStation {
+    public static class EvaluateFavStation {
         @PropertyName("eval_num")
         private long evalNum;
         @PropertyName("eval_sum")
@@ -232,11 +233,11 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
         @PropertyName("favorite_num")
         private long favoriteNum;
 
-        public EvaluateGasStation() {
+        public EvaluateFavStation() {
             // Leave empty constructor
         }
         /*
-        public EvaluateGasStation(int evalNum, int evalSum, int favoriteNum) {
+        public EvaluateFavStation(int evalNum, int evalSum, int favoriteNum) {
             this.evalNum = evalNum;
             this.evalSum = evalSum;
             this.favoriteNum = favoriteNum;

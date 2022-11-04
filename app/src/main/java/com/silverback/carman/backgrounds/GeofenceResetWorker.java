@@ -66,13 +66,12 @@ public class GeofenceResetWorker extends Worker {
     }
 
     private void resetGeofence() {
-        // Add the favorite gas station to Geofence if the background location is permitted.
         String perm = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ?
                 Manifest.permission.ACCESS_BACKGROUND_LOCATION :
                 Manifest.permission.ACCESS_FINE_LOCATION;
 
-        final int permResult = ContextCompat.checkSelfPermission(context, perm);
-        if(permResult == PackageManager.PERMISSION_GRANTED) {
+        final int permGranted = ContextCompat.checkSelfPermission(context, perm);
+        if(permGranted == PackageManager.PERMISSION_GRANTED) {
             List<FavProviderEntity> favoriteList = mDB.favoriteModel().loadAllFavProviders();
             log.i("reset geofence: %s", favoriteList.size());
             // Registered geofences have been saved in FavProviderEntity of the Room database,

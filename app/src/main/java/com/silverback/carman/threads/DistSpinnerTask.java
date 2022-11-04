@@ -61,10 +61,10 @@ public class DistSpinnerTask extends ThreadTask implements
         int outState = -1;
         switch(state) {
             case DistSpinnerRunnable.SPINNER_DIST_CODE_COMPLETE:
-                outState = ThreadManager.LOAD_SPINNER_DIST_CODE_COMPLETE;
+                //outState = ThreadManager.LOAD_SPINNER_DIST_CODE_COMPLETE;
                 break;
             case DistSpinnerRunnable.SPINNER_DIST_CODE_FAIL:
-                outState = ThreadManager.LOAD_SPINNER_DIST_CODE_FAILED;
+                //outState = ThreadManager.LOAD_SPINNER_DIST_CODE_FAILED;
                 break;
         }
         sThreadManager.handleState(this, outState);

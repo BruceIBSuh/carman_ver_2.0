@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.ExpenseStmtsAdapter;
@@ -39,7 +40,7 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
 
     // Objects
     private FragmentExpenseStmtsBinding binding;
-    private CarmanDatabase mDB;
+    private CarmanDatabase mRoom;
     private ExpenseStmtsAdapter mAdapter;
     private FragmentSharedModel fragmentModel;
     private List<ExpenseBaseDao.ExpenseStatements> expList;
@@ -51,7 +52,7 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mDB = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
     }
 
@@ -68,9 +69,9 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         binding.spinnerExpense.setOnItemSelectedListener(this);
 
         // Create the recyclerview to show the expense list sorted by category
-        binding.recyclerStats.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.recyclerStats.setLayoutManager(new LinearLayoutManager(
+                requireContext(), RecyclerView.VERTICAL, false));
         binding.recyclerStats.setHasFixedSize(false);
-
         // RecyclerDividerUtil(float height, float padding, int color)
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
@@ -82,11 +83,13 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstancestate) {
         super.onViewCreated(view, savedInstancestate);
-        mDB.expenseBaseModel().loadExpenseByCategory(Constants.GAS, Constants.SVC)
+        mRoom.expenseBaseModel().loadExpenseByCategory(Constants.GAS, Constants.SVC)
                 .observe(getViewLifecycleOwner(), data -> {
+                    log.i("expense statements: %s", data.size());
                     mAdapter = new ExpenseStmtsAdapter(data);
                     binding.recyclerStats.setAdapter(mAdapter);
                     binding.spinnerExpense.setSelection(0);
+                    mAdapter.notifyItemRangeChanged(0, data.size());
                 });
     }
 
@@ -112,12 +115,15 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
     }
 
     public void queryExpenseByCategory(int category1, int category2) {
-        mDB.expenseBaseModel().loadExpenseByCategory(category1, category2).observe(
+        mRoom.expenseBaseModel().loadExpenseByCategory(category1, category2).observe(
                 getViewLifecycleOwner(), data -> {
+                    log.i("onItemSelected: %s", data.size());
+                    /*
+                    //mAdapter = new ExpenseStmtsAdapter(data);
+                    //binding.recyclerStats.setAdapter(mAdapter);
+                    //binding.spinnerExpense.setSelection(0);
+                    */
                     mAdapter.setStatsStmtList(data);
-                    mAdapter.notifyDataSetChanged();
-                    //mAdapter.notifyItemRangeChanged(0, mAdapter.getItemCount(), data);
-
                 });
     }
 

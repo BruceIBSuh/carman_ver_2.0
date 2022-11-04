@@ -3,6 +3,7 @@ package com.silverback.carman.backgrounds;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.text.TextUtils;
 
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
@@ -31,16 +32,15 @@ public class GeofenceRebootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         log.i("geofence reboot receiver: %s", intent);
-        if(intent.getAction() == null) return;
-        if(intent.getAction().equalsIgnoreCase (Intent.ACTION_BOOT_COMPLETED)
-                || intent.getAction().equalsIgnoreCase(Intent.ACTION_LOCKED_BOOT_COMPLETED))
-        {
+        final String action = intent.getAction();
+        if(action != null && action.equalsIgnoreCase(Intent.ACTION_BOOT_COMPLETED) ||
+                action != null && action.equalsIgnoreCase(Intent.ACTION_LOCKED_BOOT_COMPLETED)) {
+
 
             // Create WorkRequest to put it in WorkManager.enqueue(). Constraints may be defined here
             // to indicate when or how the work runs.
             OneTimeWorkRequest resetGeofence = new OneTimeWorkRequest.Builder(GeofenceResetWorker.class).build();
             WorkManager.getInstance(context).enqueue(resetGeofence);
         }
-
     }
 }

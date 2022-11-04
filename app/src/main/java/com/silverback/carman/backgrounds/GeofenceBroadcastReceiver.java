@@ -39,8 +39,8 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
         // Check if the receiver safely gets the intent which contains GeofencingEvent.
         GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
         if(geofencingEvent == null) {
-            String errMsg = context.getString(R.string.err_geofence_null);
-            Toast.makeText(context, errMsg, Toast.LENGTH_LONG).show();
+            //String errMsg = context.getString(R.string.err_geofence_null);
+            //Toast.makeText(context, errMsg, Toast.LENGTH_LONG).show();
             return;
         } else if(geofencingEvent.hasError()) {
             String errMsg = GeofenceStatusCodes.getStatusCodeString(geofencingEvent.getErrorCode());

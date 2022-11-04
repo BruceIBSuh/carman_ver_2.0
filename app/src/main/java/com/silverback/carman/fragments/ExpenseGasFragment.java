@@ -332,6 +332,13 @@ public class ExpenseGasFragment extends Fragment {
             FavoriteListFragment.newInstance(getString(R.string.exp_title_fav_gas), Constants.GAS)
                     .show(requireActivity().getSupportFragmentManager(), null);
 
+            // TEST CODING TO CHECK IF THE PLACEHOLDER IS POSITIONED IN THE RIGET WAY
+            mRoom.favoriteModel().queryFavProviders(Constants.GAS).observe(getViewLifecycleOwner(), favList -> {
+                for(FavProviderEntity fav : favList) {
+                    log.i("favorite gas provider: %s, %s", fav.stationName, fav.placeHolder);
+                }
+            });
+
         } else if(isFavoriteGas) {
             log.i("remove geofence in Gas manager");
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
@@ -363,13 +370,7 @@ public class ExpenseGasFragment extends Fragment {
                 FavProviderEntity entity = createGasFavoriteModel(placeholder);
                 mRoom.favoriteModel().insertProvider(entity);
 
-                // TEST CODING TO CHECK IF THE PLACEHOLDER IS POSITIONED IN THE RIGET WAY
-                mRoom.favoriteModel().queryFavProviders(Constants.GAS).observe(
-                        getViewLifecycleOwner(), favList -> {
-                            for(FavProviderEntity fav : favList) {
-                                log.i("favorite gas provider: %s, %s", fav.stationName, fav.placeHolder);
-                            }
-                        });
+
 
                 isFavoriteGas = true;
                 binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);

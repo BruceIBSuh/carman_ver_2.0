@@ -7,11 +7,12 @@ import androidx.recyclerview.widget.RecyclerView;
 public class ServiceProgressTask extends ThreadTask implements
         ServiceProgressRunnable.ServiceProgressCallback {
 
+
     private RecyclerView.ViewHolder viewHolder;
     private final int lapse;
     private final int max;
 
-    private Runnable svcProgressRunnable;
+    private final Runnable svcProgressRunnable;
 
     public ServiceProgressTask(RecyclerView.ViewHolder viewHolder, int lapse, int max) {
         this.viewHolder = viewHolder;
@@ -38,4 +39,6 @@ public class ServiceProgressTask extends ThreadTask implements
     public int getLapse() {
         return lapse;
     }
+
+
 }

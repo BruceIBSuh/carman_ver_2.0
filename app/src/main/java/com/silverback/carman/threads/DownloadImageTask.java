@@ -76,7 +76,7 @@ public class DownloadImageTask extends ThreadTask implements
                 break;
         }
 
-        outstate = ThreadManager.DOWNLOAD_IMAGE_FINISH;
+        //outstate = ThreadManager.DOWNLOAD_IMAGE_FINISH;
         sThreadManager.handleState(this, outstate);
 
     }

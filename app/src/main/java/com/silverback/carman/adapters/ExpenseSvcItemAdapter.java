@@ -75,14 +75,12 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     // Constructor
     public ExpenseSvcItemAdapter(Context context, JSONArray jsonArray, int option,
-                                 OnParentFragmentListener callback)
-    {
+                                 OnParentFragmentListener callback) {
         super();
         this.callback = callback;
         this.jsonArray = jsonArray;
         this.option = option;
 
-        // Fields
         unit = context.getResources().getString(R.string.unit_km);
         month = context.getResources().getString(R.string.unit_month);
         safeColor = ContextCompat.getColor(context, R.color.pbSafe);
@@ -96,7 +94,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         arrItemCost = new int[jsonArray.length()];
         arrItemMemo = new String[jsonArray.length()];
         sparseArray = new SparseArray<>();
-
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -104,10 +101,9 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         ViewHolder(ExpenseServiceItemBinding binding){
             super(binding.getRoot());
             this.binding = binding;
-
         }
 
-        public ProgressBar getProgBar() {
+        public ProgressBar getServiceProgressBar() {
             return binding.progbar;
         }
 
@@ -184,7 +180,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         }
 
         setPeriodByOption(holder, lastTime, lastMileage);
-
     }
 
     /*
@@ -216,6 +211,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
                     lastMileage = data.mileage;
                     lastTime = data.dateTime;
                     setServiceHistory(holder, lastTime, lastMileage);
+
                     setPeriodByOption(holder, lastTime, lastMileage);
                 }
             }
@@ -294,5 +290,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         holder.binding.progbar.setMax(maxValue);
         holder.binding.progbar.setProgress(lapse);
         svcProgressTask = ThreadManager2.setServiceProgress(holder, lapse, maxValue);
+
     }
 }

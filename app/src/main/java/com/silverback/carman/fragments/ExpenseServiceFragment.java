@@ -331,10 +331,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 registerDialogFragment = RegisterDialogFragment.newInstance(svcName, distCode);
                 registerDialogFragment.show(getChildFragmentManager(), null);
             } catch(JSONException e) { e.printStackTrace(); }
-
-
         }
-
     }
 
     // Register the service center with the favorite list and the geofence.
@@ -343,6 +340,16 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // Retrieve a service center from the favorite list, the value of which is sent via
         // fragmentSharedModel.getFavoriteName()
         if(TextUtils.isEmpty(binding.etServiceProvider.getText())) {
+            // TEST CODE
+            mRoom.favoriteModel().queryFavProviders(Constants.SVC).observe(getViewLifecycleOwner(), favList -> {
+               for(FavProviderEntity entity : favList) {
+                   log.i("Favroite List: %s, %s", entity.stationName, entity.placeHolder);
+               }
+            });
+
+
+
+
             FavoriteListFragment.newInstance(getString(R.string.exp_title_fav_svc), Constants.SVC)
                     .show(requireActivity().getSupportFragmentManager(), null);
 
@@ -353,7 +360,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             snackbar.setAction(R.string.confirm, view -> {
                 FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(svcName, svcId);
                 mRoom.favoriteModel().deleteProvider(entity);
-                binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
 
                 firestore.collection("svc_eval").document(svcId).get().addOnSuccessListener(doc -> {
                     if(doc.exists()) doc.getReference().update("favorite_num", FieldValue.increment(-1));
@@ -361,6 +367,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
                 if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
                 geofenceHelper.removeFavoriteGeofence(svcId);
+
                 binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
                 isSvcFavorite = false;
 
@@ -387,14 +394,16 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 } else {
                     // Insert the registered service center into Room
+                    svcEntity.placeHolder = placeholder;
                     mRoom.favoriteModel().insertProvider(svcEntity);
+
                     isSvcFavorite = true;
                     binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
 
                     String msg = getString(R.string.svc_msg_add_favorite);
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
 
-                    // Register with Geofence
+                    // Register with Geofence if Geofence has been granted(background location)
                     boolean isGeofence = mSettings.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, false);
                     if(isGeofence) {
                         if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());

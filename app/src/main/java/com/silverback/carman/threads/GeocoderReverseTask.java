@@ -53,11 +53,11 @@ public class GeocoderReverseTask extends ThreadTask implements GeocoderReverseRu
         int outstate = -1;
         switch(state) {
             case GeocoderReverseRunnable.GEOCODER_REVERSE_SUCCESS:
-                outstate = ThreadManager.GEOCODER_REVERSE_TASK_COMPLETED;
+                //outstate = ThreadManager.GEOCODER_REVERSE_TASK_COMPLETED;
                 break;
 
             case GeocoderReverseRunnable.GEOCODER_REVERSE_FAIL:
-                outstate = ThreadManager.GEOCODER_REVERSE_TASK_FAILED;
+                //outstate = ThreadManager.GEOCODER_REVERSE_TASK_FAILED;
                 break;
         }
 

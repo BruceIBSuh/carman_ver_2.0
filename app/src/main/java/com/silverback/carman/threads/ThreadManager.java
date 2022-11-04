@@ -1,27 +1,7 @@
 package com.silverback.carman.threads;
 
-import android.content.Context;
-import android.location.Location;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.Message;
-
-import androidx.annotation.NonNull;
-
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.viewmodels.ImageViewModel;
-import com.silverback.carman.viewmodels.LocationViewModel;
-import com.silverback.carman.viewmodels.OpinetViewModel;
-
-import java.util.Queue;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
-
 public class ThreadManager {
-
+    /*
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(ThreadManager.class);
 
@@ -80,12 +60,15 @@ public class ThreadManager {
     private static final int CORE_POOL_SIZE = 4;
     // Sets the maximum threadpool size to 4
     private static final int MAXIMUM_POOL_SIZE = 4;
+     */
     /*
      * NOTE: This is the number of total available cores. On current versions of
      * Android, with devices that use plug-and-play cores, this will return less
      * than the total number of cores. The total number of cores is not
      * available in current Android implementations.
      */
+
+    /*
     private static final int NUMBER_OF_CORES = Runtime.getRuntime().availableProcessors();
 
 
@@ -151,6 +134,8 @@ public class ThreadManager {
                 KEEP_ALIVE_TIME, KEEP_ALIVE_TIME_UNIT, mDecodeWorkQueue);
 
 
+
+     */
         /*
          * Instantiates a new anonymous Handler object and defines its
          * handleMessage() method. The Handler *must* run on the UI thread, because it moves photo
@@ -162,6 +147,8 @@ public class ThreadManager {
          * ViewModel may replace this with LiveData which send values from worker threads directly to
          * the main thread.
          */
+
+    /*
         mMainHandler = new Handler(Looper.getMainLooper()) {
             @Override
             public void handleMessage(@NonNull Message msg) {
@@ -203,11 +190,11 @@ public class ThreadManager {
                 //mDownloadThreadPool.execute(((StationGasTask) task).setFireStoreRunnalbe());
                 //msg.sendToTarget();
                 break;
-            /*
+
             case FIRESTORE_STATION_SET_COMPLETED:
                 //msg.sendToTarget();
                 break;
-            */
+
 
             default:
                 log.i("handle task: %s", task);
@@ -253,10 +240,10 @@ public class ThreadManager {
         sInstance.mDownloadThreadPool.execute(task.getOpinetDistCodeRunnable());
         return task;
     }
-
+    */
     // Retrieves Sigun list with a sido code given in SettingPreferenceActivity
     // Bugs: no guarantee to coincide the position with the code. For example, Daegu is positioned
-    // at 12, whereas the Sido code is 14.
+    // at 12, whereas the Sido code is 14
     /*
     public static DistSpinnerTask loadDistCodeSpinnerTask(
             Context context, OpinetViewModel model, int position) {
@@ -270,11 +257,10 @@ public class ThreadManager {
         return task;
     }
 
-     */
 
     // Downloads the average, Sido, and Sigun price from the opinet and saves them in the specified
     // file location.
-    /*
+
     public static GasPriceTask startGasPriceTask(
             Context context, OpinetViewModel model, String distCode, String stnId) {
 
@@ -291,14 +277,14 @@ public class ThreadManager {
         return gasPriceTask;
     }
 
-     */
+
 
     // Retrieve the price of a favorite gas station. The boolean isFirst indicates that when it is
     // set to true, the gas station is the first placeholder in the favorite list, the price of which
     // is shown in GeneralFragment of MainActivity. The firstholder gas pirce is saved as the internal
     // storage and by comparing the saved price and the current price, price difference will be
     // calculated. Otherwise, it just fetches the price of a favorite when selected out the list.
-    /*
+
     public static StationFavTask startFavoritePriceTask(
             Context context, @Nullable OpinetViewModel model, String stnId, boolean isFirst) {
 
@@ -311,9 +297,6 @@ public class ThreadManager {
         return favPriceTask;
     }
 
-     */
-
-    /*
     public static ExpenseTabPagerTask startExpenseTabPagerTask(
             Context context, FragmentManager fragmentManager, PagerAdapterViewModel model,
             String[] defaults, String jsonDistrict, String jsonSvcItem){
@@ -331,12 +314,8 @@ public class ThreadManager {
 
         return expenseTabPagerTask;
     }
-    */
 
-
-    /*
     public static LocationTask fetchLocationTask(Context context, LocationViewModel model){
-
         LocationTask locationTask = sInstance.mLocationTaskQueue.poll();
 
         if(locationTask == null) {
@@ -383,7 +362,7 @@ public class ThreadManager {
         return serviceCenterTask;
 
     }
-    */
+
     public static GeocoderReverseTask startReverseGeocoderTask(
             Context context, LocationViewModel model, Location location) {
 
@@ -419,7 +398,7 @@ public class ThreadManager {
     }
 
     // Upload the downsized user image to Firebase Storage
-    /*
+
     public static UploadBitmapTask startBitmapUploadTask(
             Context context, Uri uriImage, int position, ImageViewModel model) {
 
@@ -434,9 +413,9 @@ public class ThreadManager {
         return uploadBitmapTask;
     }
 
-     */
 
-    /*
+
+
     public static AttachedBitmapTask startAttachedBitmapTask(
             Context context, List<String> imgList, ImageViewModel viewModel) {
 
@@ -450,7 +429,7 @@ public class ThreadManager {
 
         return (AttachedBitmapTask)downBitmapTask;
     }
-    */
+
 
 
 
@@ -490,5 +469,5 @@ public class ThreadManager {
         }
     }
 
-
+    */
 }

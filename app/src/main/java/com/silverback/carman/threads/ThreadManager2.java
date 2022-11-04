@@ -114,9 +114,13 @@ public class ThreadManager2 {
         mMainHandler = new Handler(Looper.getMainLooper()) {
             @Override
             public void handleMessage(@NonNull Message msg) {
-                ThreadTask task = (ThreadTask) msg.obj;
+                //ThreadTask task = (ThreadTask) msg.obj;
                 //task.recycle();
                 //boolean b = mThreadTaskQueue.offer(task);
+                if(msg.obj instanceof ServiceProgressTask) {
+
+                }
+
             }
         };
     }
@@ -175,10 +179,15 @@ public class ThreadManager2 {
             case EV_ADDRS_FAIL:
                 break;
 
+
             case TASK_COMPLETE:
                 if(task instanceof StationEvTask) {
                     Message evMessage = mMainHandler.obtainMessage(state, task);
                     evMessage.sendToTarget();
+                } else if(task instanceof ServiceProgressTask) {
+                    log.i("service item progressbar");
+                    Message svcProgressMessage = mMainHandler.obtainMessage(state, task);
+                    svcProgressMessage.sendToTarget();
                 }
                 break;
             case TASK_FAIL:
@@ -352,6 +361,7 @@ public class ThreadManager2 {
         ServiceProgressTask svcProgbarTask = (ServiceProgressTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
         if(svcProgbarTask == null) svcProgbarTask = new ServiceProgressTask(holder, lapse, max);
         InnerClazz.sInstance.threadPoolExecutor.execute(svcProgbarTask.getSvcProgressRunnable());
+
         return svcProgbarTask;
 
     }

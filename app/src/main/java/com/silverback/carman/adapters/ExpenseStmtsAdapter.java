@@ -56,23 +56,24 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         binding.tvStmtsDate.setText(BaseActivity.formatMilliseconds(dateFormat, expList.get(position).dateTime));
         binding.tvStmtsMileage.setText(BaseActivity.getDecimalFormatInstance().format(expList.get(position).mileage));
         binding.tvStmtsExpense.setText(BaseActivity.getDecimalFormatInstance().format(expList.get(position).totalExpense));
-        binding.tvStmtsProvider.setText((expList.get(position).stnName != null)?expList.get(position).stnName : expList.get(position).serviceCenter);
-
+        binding.tvStmtsProvider.setText((expList.get(position).stnName != null)?
+                expList.get(position).stnName : expList.get(position).serviceCenter);
     }
 
     @Override
-    public void onBindViewHolder(
-            @NonNull RecyclerView.ViewHolder holder, int pos, @NonNull List<Object> payloads) {
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int pos,
+                                 @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
+        /*
         else {
-            /*
             binding.tvStmtsDate.setText(BaseActivity.formatMilliseconds(dateFormat, expList.get(pos).dateTime));
             binding.tvStmtsMileage.setText(BaseActivity.getDecimalFormatInstance().format(expList.get(pos).mileage));
             binding.tvStmtsExpense.setText(BaseActivity.getDecimalFormatInstance().format(expList.get(pos).totalExpense));
-            binding.tvStmtsProvider.setText((expList.get(pos).stnName != null)?expList.get(pos).stnName : expList.get(pos).serviceCenter);
-
-             */
+            binding.tvStmtsProvider.setText((expList.get(pos).stnName != null)?
+                    expList.get(pos).stnName : expList.get(pos).serviceCenter);
         }
+
+         */
     }
 
     @Override
@@ -82,6 +83,7 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     public void setStatsStmtList(List<ExpenseBaseDao.ExpenseStatements> expList) {
         this.expList = expList;
+        notifyItemRangeChanged(0, expList.size());
     }
 
 

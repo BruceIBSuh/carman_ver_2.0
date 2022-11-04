@@ -20,8 +20,10 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 class ServiceProgressRunnable implements Runnable {
     private static final LoggingHelper log = LoggingHelperFactory.create(ServiceProgressRunnable.class);
 
+    private Context context;
     private final ServiceProgressCallback callback;
-    private RecyclerView.ViewHolder viewHolder;
+    private final RecyclerView.ViewHolder viewHolder;
+    private ProgressBar progbar;
     private final int safeColor;
     private final int warningColor;
 
@@ -34,10 +36,12 @@ class ServiceProgressRunnable implements Runnable {
     public ServiceProgressRunnable(RecyclerView.ViewHolder viewHolder, ServiceProgressCallback callback) {
         this.callback = callback;
         this.viewHolder = viewHolder;
-        Context context = viewHolder.itemView.getContext();
+        this.context = viewHolder.itemView.getContext();
+        this.progbar = ((ExpenseSvcItemAdapter.ViewHolder)viewHolder).getServiceProgressBar();
         safeColor = ContextCompat.getColor(context, R.color.pbSafe);
         warningColor = ContextCompat.getColor(context, R.color.pbWarning);
     }
+
 
     @Override
     public void run() {
@@ -47,21 +51,21 @@ class ServiceProgressRunnable implements Runnable {
 
         final int max = callback.getMax();
         final int lapse = callback.getLapse();
-        setServiceProgressBar(lapse, max);
+
+        progbar.post(() -> setServiceProgressBar(lapse, max));
+
     }
 
     private void setServiceProgressBar(int lapse, int maxValue) {
         int progressColor = (lapse >= (maxValue * 0.8))? warningColor : safeColor;
-        final ProgressBar pb = ((ExpenseSvcItemAdapter.ViewHolder)viewHolder).getProgBar();
 
-        Drawable progressDrawable = ((LayerDrawable)pb.getProgressDrawable()).getDrawable(1);
+        Drawable progressDrawable = ((LayerDrawable)progbar.getProgressDrawable()).getDrawable(1);
         progressDrawable.setColorFilter(progressColor, PorterDuff.Mode.SRC_IN);
 
         // Animate the progress
-        ProgressBarAnimation pbAnim = new ProgressBarAnimation(pb, 0, lapse);
+        ProgressBarAnimation pbAnim = new ProgressBarAnimation(progbar, 0, lapse);
         pbAnim.setDuration(500);
-        pb.setMax(maxValue);
-        pb.startAnimation(pbAnim);
+        progbar.setMax(maxValue);
     }
 
 

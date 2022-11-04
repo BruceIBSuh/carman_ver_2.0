@@ -1,15 +1,13 @@
 package com.silverback.carman;
 
-import android.Manifest;
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
-import android.location.Location;
-import android.os.Build;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -17,30 +15,23 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.appbar.AppBarLayout;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
 import com.silverback.carman.databinding.ActivityExpenseBinding;
 import com.silverback.carman.fragments.ExpenseGasFragment;
+import com.silverback.carman.fragments.ExpenseGraphFragment;
 import com.silverback.carman.fragments.ExpenseServiceFragment;
 import com.silverback.carman.fragments.MemoPadFragment;
 import com.silverback.carman.fragments.NumberPadFragment;
-import com.silverback.carman.fragments.ExpenseGraphFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.ThreadManager2;
@@ -48,7 +39,6 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.DatePickerFragment;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
-import com.silverback.carman.viewmodels.StationViewModel;
 
 import java.util.Objects;
 
@@ -79,7 +69,7 @@ import java.util.Objects;
 
 public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffsetChangedListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
+    //private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
     public enum Category { GAS, SVC, STAT }
 
     private ActivityExpenseBinding binding;
@@ -89,12 +79,11 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     private MemoPadFragment memoPad;
     private ViewPager2 recentExpensePager;
     private MenuItem menuSave;
-    private LocationViewModel locationModel;
     private LocationTask locationTask;
     private StationGasTask stationGasTask;
-    private Location mPrevLocation;
 
     // Fields
+    private int geofenceCategory;
     private int currentPage;
 
     //private String userName;
@@ -122,19 +111,19 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         numPad = new NumberPadFragment();
         memoPad = new MemoPadFragment();
 
-        locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
+        LocationViewModel locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
         FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
 
         // Check if the activity gets started by clicking the notification.
         String action = getIntent().getAction();
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
-            int category = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
+            geofenceCategory = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
 
             // Set the viewpager page by the category passed from the geofence intent.
             // Must refer to the following animSlidTabLayout method
             // THIS CODE NOT WORKING AT ALL!!!!
-            binding.pagerTabFragment.post(() -> binding.pagerTabFragment.setCurrentItem(category));
+            //binding.pagerTabFragment.post(() -> binding.pagerTabFragment.setCurrentItem(category));
         } else locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
         // Upon saving and uploading the expense data, back to MainActivity w/ a total expense
@@ -328,20 +317,17 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         // In case the app gets inititated by Geofence notification, ServiceFragent must be set to
         // the current page only after the topframe viewpager has added. Otherwise, an error occurs
         // for the reason of no child view in the viewpager.
-        /*
         animSet.addListener(new AnimatorListenerAdapter(){
             public void onAnimationEnd(Animator animator) {
                 super.onAnimationEnd(animator);
-                if(isGeofencing && category == Constants.SVC)
-                    binding.pagerTabFragment.setCurrentItem(category);
+                if(isGeofencing && geofenceCategory == Constants.SVC)
+                    binding.pagerTabFragment.setCurrentItem(geofenceCategory);
 
                 // Fetch the current loaction and visiting gas station based on it only after this
                 // animation ends to lessen the main thread load.
-                fetchCurrentStation(ExpenseActivity.this);
+                //fetchCurrentStation(ExpenseActivity.this);
             }
         });
-
-         */
     }
 
     // Scale down or up the height of the viewpager container based on the content length in the
@@ -367,6 +353,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
     // Once a current location is fetched, get the current gas station based on it. This method
     // will be referenced in ExpenseServiceFragment in the ViewCreate lifecycle.
+    /*
     private void fetchCurrentStation(LifecycleOwner lifeCycleOwner) {
         locationModel.getLocation().observe(lifeCycleOwner, location -> {
             if(location == null) return;
@@ -379,6 +366,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             }
         });
     }
+
+     */
 
     // Implement change time button onClickListener
     public void setCustomTime(View view) {
