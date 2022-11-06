@@ -1,6 +1,7 @@
 package com.silverback.carman.fragments;
 
 
+import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -26,11 +27,10 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerDividerUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/**
- * A simple {@link Fragment} subclass.
- */
+
 public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItemSelectedListener{
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsFragment.class);
@@ -85,12 +85,11 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         super.onViewCreated(view, savedInstancestate);
         mRoom.expenseBaseModel().loadExpenseByCategory(Constants.GAS, Constants.SVC)
                 .observe(getViewLifecycleOwner(), data -> {
-                    log.i("expense statements: %s", data.size());
                     mAdapter = new ExpenseStmtsAdapter(data);
                     binding.recyclerStats.setAdapter(mAdapter);
                     binding.spinnerExpense.setSelection(0);
-                    mAdapter.notifyItemRangeChanged(0, data.size());
                 });
+
     }
 
     @Override
@@ -117,13 +116,8 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
     public void queryExpenseByCategory(int category1, int category2) {
         mRoom.expenseBaseModel().loadExpenseByCategory(category1, category2).observe(
                 getViewLifecycleOwner(), data -> {
-                    log.i("onItemSelected: %s", data.size());
-                    /*
-                    //mAdapter = new ExpenseStmtsAdapter(data);
-                    //binding.recyclerStats.setAdapter(mAdapter);
-                    //binding.spinnerExpense.setSelection(0);
-                    */
-                    mAdapter.setStatsStmtList(data);
+                    log.i("data: %s", data.size());
+                    mAdapter.notifyItemRangeChanged(0, data.size(), data);
                 });
     }
 

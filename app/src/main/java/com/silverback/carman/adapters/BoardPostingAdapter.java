@@ -62,7 +62,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     public BoardPostingAdapter(OnPostingAdapterCallback callback) {
         super();
         this.postingAdapterCallback = callback;
-        //snapshotList = snapshots;
         firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
         sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());

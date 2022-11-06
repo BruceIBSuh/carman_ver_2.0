@@ -63,7 +63,7 @@
         <entry key="app/src/main/res/layout/fragment_board_write_temp.xml" value="0.33" />
         <entry key="app/src/main/res/layout/fragment_expense_stmts.xml" value="0.25" />
         <entry key="app/src/main/res/layout/fragment_gas_manager.xml" value="0.25" />
-        <entry key="app/src/main/res/layout/fragment_pager_expense.xml" value="0.5" />
+        <entry key="app/src/main/res/layout/fragment_pager_expense.xml" value="0.25" />
         <entry key="app/src/main/res/layout/fragment_service_manager.xml" value="0.5" />
         <entry key="app/src/main/res/layout/fragment_setting_favorite.xml" value="0.4256410256410256" />
         <entry key="app/src/main/res/layout/incl_map_stninfo.xml" value="0.23385416666666667" />
