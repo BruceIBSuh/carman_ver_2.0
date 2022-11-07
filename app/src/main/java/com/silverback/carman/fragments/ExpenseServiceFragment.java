@@ -40,6 +40,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerDividerUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
+import com.silverback.carman.viewmodels.LocationViewModel;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -68,6 +69,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private RegisterDialogFragment registerDialogFragment;
 
     private FragmentSharedModel fragmentModel;
+    private LocationViewModel locationModel;
     private FavoriteGeofenceHelper geofenceHelper;
     private ExpenseSvcItemAdapter mAdapter;
     private DecimalFormat df;
@@ -114,10 +116,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         df = BaseActivity.getDecimalFormatInstance();
 
-
-
         // ViewModels
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+        locationModel = new ViewModelProvider(requireActivity()).get(LocationViewModel.class);
 
         // Attach the listener which implements the following callback methods when a location is added
         // to or removed from the favorite provider as well as geofence list.
@@ -194,7 +195,52 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        setViewModelObserver(fragmentModel);
+
+        locationModel.getLocation().observe(getViewLifecycleOwner(), currentLocation -> {
+            if(currentLocation != null) setCurrentStation(currentLocation);
+        });
+
+        // Share a value b/w fragments  w/ DatePickerDialogFragment
+        fragmentModel.getCustomDateAndTime().observe(getViewLifecycleOwner(), calendar -> {
+            this.calendar = calendar;
+            binding.tvServiceDate.setText(sdf.format(calendar.getTimeInMillis()));
+        });
+
+        // Share a value b/w  fragments w/ NumberPadFragment
+        fragmentModel.getNumpadValue().observe(getViewLifecycleOwner(), data -> {
+            final int viewId = data.keyAt(0);
+            final int value = data.valueAt(0);
+            if(viewId == R.id.tv_svc_mileage) binding.tvSvcMileage.setText(df.format(value));
+            else if(viewId == R.id.tv_item_cost) {
+                mAdapter.notifyItemChanged(itemPos, data);
+                serviceTotal += data.valueAt(0);
+                binding.tvSvcPayment.setText(df.format(serviceTotal));
+            }
+        });
+
+        // Share a value b/w fragments w/ MemoPadFragment
+        fragmentModel.getMemoPadValue().observe(getViewLifecycleOwner(), data -> {
+            mAdapter.notifyItemChanged(itemPos, data);
+        });
+
+        // show the serive fav list when clicking the fav button
+        fragmentModel.getFavoriteSvcEntity().observe(getViewLifecycleOwner(), entity -> {
+            svcName = entity.stationName;
+            svcId = entity.stationId;
+
+            binding.etServiceProvider.setText(svcName);
+            binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+            isSvcFavorite = true;
+        });
+
+        // Get FavProviderEntity data from RegisterDialogFragment
+        fragmentModel.getRegisteredSvcEntity().observe(getViewLifecycleOwner(), svcEntity -> {
+            this.svcEntity = svcEntity;
+            log.i("Registered service center: %s, %s", svcEntity.stationName, svcEntity.addrsNew);
+            svcEntity.category = Constants.SVC;
+            svcId = svcEntity.stationId;
+            log.i("service entity: %s, %s", svcEntity.stationName, svcEntity.stationId);
+        });
     }
 
 
@@ -229,6 +275,23 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.tvSvcPayment.setText(df.format(serviceTotal));
     }
 
+    private void setCurrentStation(Location currentLocation) {
+        mRoom.favoriteModel().queryFavProviders(Constants.SVC).observe(getViewLifecycleOwner(), favList-> {
+            for(FavProviderEntity entity : favList) {
+                Location favLocation = new Location("favLocation");
+                favLocation.setLatitude(entity.latitude);
+                favLocation.setLongitude(entity.longitude);
+                if(currentLocation.distanceTo(favLocation) < Constants.GEOFENCE_RADIUS) {
+                    this.svcEntity = entity;
+                    binding.etServiceProvider.setText(entity.stationName);
+                    binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+                    isSvcFavorite = true;
+                    break;
+                }
+            }
+        });
+    }
+
     // Show the lastest service and and animate the progress bar with it
     private void setLatestServiceData()  {
         for(int i = 0; i < jsonServiceArray.length(); i++) {
@@ -256,56 +319,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.btnResetDatetime.setVisibility(View.GONE);
     }
 
-    private void setViewModelObserver(ViewModel model) {
-        if(model instanceof FragmentSharedModel) {
-            // To notify ExpensePagerFragment of the current fragment to show its recent expenses
-            //fragmentModel.getCurrentFragment().setValue(Constants.SVC);
-
-            // Share a value b/w fragments  w/ DatePickerDialogFragment
-            fragmentModel.getCustomDateAndTime().observe(getViewLifecycleOwner(), calendar -> {
-                this.calendar = calendar;
-                binding.tvServiceDate.setText(sdf.format(calendar.getTimeInMillis()));
-            });
-
-            // Share a value b/w  fragments w/ NumberPadFragment
-            fragmentModel.getNumpadValue().observe(getViewLifecycleOwner(), data -> {
-                final int viewId = data.keyAt(0);
-                final int value = data.valueAt(0);
-                if(viewId == R.id.tv_svc_mileage) {
-                    binding.tvSvcMileage.setText(df.format(value));
-                }else if(viewId == R.id.tv_item_cost) {
-                    mAdapter.notifyItemChanged(itemPos, data);
-                    serviceTotal += data.valueAt(0);
-                    binding.tvSvcPayment.setText(df.format(serviceTotal));
-                }
-            });
-
-            // Share a value b/w fragments w/ MemoPadFragment
-            fragmentModel.getMemoPadValue().observe(getViewLifecycleOwner(), data -> {
-                mAdapter.notifyItemChanged(itemPos, data);
-            });
-
-            fragmentModel.getFavoriteSvcEntity().observe(getViewLifecycleOwner(), entity -> {
-                svcName = entity.stationName;
-                svcId = entity.stationId;
-
-                binding.etServiceProvider.setText(svcName);
-                binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
-                isSvcFavorite = true;
-            });
-
-            // Get FavProviderEntity data from RegisterDialogFragment
-            fragmentModel.getRegisteredSvcEntity().observe(getViewLifecycleOwner(), svcEntity -> {
-                svcEntity.category = Constants.SVC;
-                this.svcEntity = svcEntity;
-                svcId = svcEntity.stationId;
-                log.i("service entity: %s, %s", svcEntity.stationName, svcEntity.stationId);
-            });
-
-        }
-    }
-
-
     // Implement RadioGroup.setOnCheckedChangeListener to opt b/w mildage and date.
     private void switchServiceSpanType(RadioGroup group, int checkedId) {
         if(checkedId == R.id.radio_mileage) mAdapter.setServiceOption(0);
@@ -322,6 +335,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         if(isSvcFavorite || svcLocation != null) {
             Snackbar.make(binding.getRoot(), "Already Registered", Snackbar.LENGTH_SHORT).show();
+            log.i("svcEntity: %s", svcEntity.stationName, svcEntity.addrsNew);
 
         } else {
             String district = mSettings.getString(Constants.DISTRICT, null);
@@ -340,16 +354,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // Retrieve a service center from the favorite list, the value of which is sent via
         // fragmentSharedModel.getFavoriteName()
         if(TextUtils.isEmpty(binding.etServiceProvider.getText())) {
-            // TEST CODE
-            mRoom.favoriteModel().queryFavProviders(Constants.SVC).observe(getViewLifecycleOwner(), favList -> {
-               for(FavProviderEntity entity : favList) {
-                   log.i("Favroite List: %s, %s", entity.stationName, entity.placeHolder);
-               }
-            });
-
-
-
-
             FavoriteListFragment.newInstance(getString(R.string.exp_title_fav_svc), Constants.SVC)
                     .show(requireActivity().getSupportFragmentManager(), null);
 
@@ -380,7 +384,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 //InputMethodManager imm = (InputMethodManager)requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
                 //imm.hideSoftInputFromWindow(binding.etServiceProvider.getWindowToken(), 0);
                 binding.etServiceProvider.clearFocus();
-
                 String msg = getString(R.string.svc_msg_registration);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
 
@@ -426,7 +429,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
     }
 
-    public void saveServiceData(String userId) {
+    public void saveServiceData() {
         if(!doEmptyCheck()) return;
 
         ExpenseBaseEntity baseEntity = new ExpenseBaseEntity();

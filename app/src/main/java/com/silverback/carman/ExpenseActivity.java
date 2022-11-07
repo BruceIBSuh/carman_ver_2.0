@@ -30,6 +30,7 @@ import com.silverback.carman.databinding.ActivityExpenseBinding;
 import com.silverback.carman.fragments.ExpenseGasFragment;
 import com.silverback.carman.fragments.ExpenseGraphFragment;
 import com.silverback.carman.fragments.ExpenseServiceFragment;
+import com.silverback.carman.fragments.ExpenseStmtsFragment;
 import com.silverback.carman.fragments.MemoPadFragment;
 import com.silverback.carman.fragments.NumberPadFragment;
 import com.silverback.carman.threads.LocationTask;
@@ -74,6 +75,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
     private ActivityExpenseBinding binding;
     private ExpensePagerAdapter pagerAdapter;
+    private ExpenseRecentAdapter recentAdapter;
     private ExpenseGraphFragment expenseGraphFragment;
     private NumberPadFragment numPad;
     private MemoPadFragment memoPad;
@@ -103,6 +105,9 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         pageTitle = getString(R.string.exp_title_gas);
 
+        //pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
+        recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
+
         createTabLayout();
         createExpenseViewPager();
         binding.appbar.addOnOffsetChangedListener(this);
@@ -119,11 +124,11 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
             geofenceCategory = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
-
             // Set the viewpager page by the category passed from the geofence intent.
             // Must refer to the following animSlidTabLayout method
             // THIS CODE NOT WORKING AT ALL!!!!
             //binding.pagerTabFragment.post(() -> binding.pagerTabFragment.setCurrentItem(category));
+
         } else locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
         // Upon saving and uploading the expense data, back to MainActivity w/ a total expense
@@ -171,7 +176,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if(item.getItemId() == android.R.id.home) {
-            // DEBUG & REFACTOR REQURIED
             if(isGeofencing) {
                 Intent mainIntent = new Intent(this, IntroActivity.class);
                 mainIntent.putExtra("isGeofencing", true);
@@ -258,6 +262,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                         getSupportFragmentManager().beginTransaction()
                                 .replace(R.id.topframe_expense, expenseGraphFragment)
                                 .commit();
+
                         animSlideTopFrame(prevHeight, 190);
                         prevHeight = 190;
                         break;
@@ -267,7 +272,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             }
         };
     }
-
 
     private void createTabLayout() {
         pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
@@ -294,7 +298,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     // Add the viewpager in the framelayout.
     private void createExpenseViewPager() {
         recentExpensePager = new ViewPager2(this);
-        ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
+        //ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
         recentExpensePager.setAdapter(recentAdapter);
         recentExpensePager.setCurrentItem(0);
         new TabLayoutMediator(binding.topframePage, recentExpensePager, true, true,
@@ -348,6 +352,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         anim.addUpdateListener(valueAnimator -> {
             params.height = (int)valueAnimator.getAnimatedValue();
             binding.topframeExpense.setLayoutParams(params);
+
         });
     }
 
@@ -408,7 +413,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         if(fragment instanceof ExpenseGasFragment) {
             ((ExpenseGasFragment)fragment).saveGasData(userId);
         } else if(fragment instanceof ExpenseServiceFragment) {
-            ((ExpenseServiceFragment)fragment).saveServiceData(userId);
+            ((ExpenseServiceFragment)fragment).saveServiceData();
         }
     }
 }

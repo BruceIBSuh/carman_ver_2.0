@@ -16,7 +16,9 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
+import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseStmtsAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
@@ -69,13 +71,14 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         binding.spinnerExpense.setOnItemSelectedListener(this);
 
         // Create the recyclerview to show the expense list sorted by category
-        binding.recyclerStats.setLayoutManager(new LinearLayoutManager(
-                requireContext(), RecyclerView.VERTICAL, false));
+        binding.recyclerStats.setLayoutManager(new LinearLayoutManager(requireContext()));
+                //, RecyclerView.VERTICAL, false));
         binding.recyclerStats.setHasFixedSize(false);
         // RecyclerDividerUtil(float height, float padding, int color)
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerStats.addItemDecoration(divider);
+
 
         return binding.getRoot();
     }
@@ -88,8 +91,8 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
                     mAdapter = new ExpenseStmtsAdapter(data);
                     binding.recyclerStats.setAdapter(mAdapter);
                     binding.spinnerExpense.setSelection(0);
+                    //mAdapter.notifyItemRangeChanged(0, data.size());
                 });
-
     }
 
     @Override
@@ -117,7 +120,8 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         mRoom.expenseBaseModel().loadExpenseByCategory(category1, category2).observe(
                 getViewLifecycleOwner(), data -> {
                     log.i("data: %s", data.size());
-                    mAdapter.notifyItemRangeChanged(0, data.size(), data);
+                    mAdapter.setStatsStmtList(data);
+                    mAdapter.notifyItemRangeChanged(0, data.size());
                 });
     }
 

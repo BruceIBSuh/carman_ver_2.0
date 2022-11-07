@@ -24,17 +24,16 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsAdapter.class);
 
     // Objects
-    private List<ExpenseBaseDao.ExpenseStatements> expList;
-    private RecyclerExpenseStmtsBinding binding;
+    private List<ExpenseBaseDao.ExpenseStatements> statementList;
     private String dateFormat;
 
-    public ExpenseStmtsAdapter(List<ExpenseBaseDao.ExpenseStatements> expList){
+    public ExpenseStmtsAdapter(List<ExpenseBaseDao.ExpenseStatements> statementList){
         super();
-        this.expList = expList;
+        this.statementList = statementList;
 
     }
 
-    protected static class ViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder {
         RecyclerExpenseStmtsBinding binding;
         public ViewHolder(View view) {
             super(view);
@@ -67,16 +66,18 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        String date = BaseActivity.formatMilliseconds(dateFormat, expList.get(position).dateTime);
-        String mileage = BaseActivity.getDecimalFormatInstance().format(expList.get(position).mileage);
-        String total = BaseActivity.getDecimalFormatInstance().format(expList.get(position).totalExpense);
-        String name = (expList.get(position).stnName != null)?
-                expList.get(position).stnName : expList.get(position).serviceCenter;
+        String date = BaseActivity.formatMilliseconds(dateFormat, statementList.get(position).dateTime);
+        String mileage = BaseActivity.getDecimalFormatInstance().format(statementList.get(position).mileage);
+        String total = BaseActivity.getDecimalFormatInstance().format(statementList.get(position).totalExpense);
+        String name = (statementList.get(position).stnName != null)?
+                statementList.get(position).stnName : statementList.get(position).serviceCenter;
 
+        log.i("statments: %s, %s, %s, %s:", date, mileage, total, name);
         holder.getStmtsDateView().setText(date);
         holder.getMileageView().setText(mileage);
         holder.getStmtsExpenseView().setText(total);
         holder.getProviderView().setText(name);
+
     }
 
     @Override
@@ -84,23 +85,22 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
         if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
         else {
             log.i("partial binding");
-            holder.binding.tvStmtsDate.setText(BaseActivity.formatMilliseconds(dateFormat, expList.get(pos).dateTime));
-            holder.binding.tvStmtsMileage.setText(BaseActivity.getDecimalFormatInstance().format(expList.get(pos).mileage));
-            holder.binding.tvStmtsExpense.setText(BaseActivity.getDecimalFormatInstance().format(expList.get(pos).totalExpense));
-            holder.binding.tvStmtsProvider.setText((expList.get(pos).stnName != null)?
-                    expList.get(pos).stnName : expList.get(pos).serviceCenter);
+            holder.binding.tvStmtsDate.setText(BaseActivity.formatMilliseconds(dateFormat, statementList.get(pos).dateTime));
+            holder.binding.tvStmtsMileage.setText(BaseActivity.getDecimalFormatInstance().format(statementList.get(pos).mileage));
+            holder.binding.tvStmtsExpense.setText(BaseActivity.getDecimalFormatInstance().format(statementList.get(pos).totalExpense));
+            holder.binding.tvStmtsProvider.setText((statementList.get(pos).stnName != null)?
+                    statementList.get(pos).stnName : statementList.get(pos).serviceCenter);
         }
 
     }
 
     @Override
     public int getItemCount() {
-        return expList.size();
+        return statementList.size();
     }
 
     public void setStatsStmtList(List<ExpenseBaseDao.ExpenseStatements> expList) {
-        this.expList = expList;
-
+        this.statementList = expList;
     }
 
 

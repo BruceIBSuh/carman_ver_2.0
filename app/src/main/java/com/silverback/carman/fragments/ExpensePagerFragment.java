@@ -82,7 +82,7 @@ public class ExpensePagerFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        binding = FragmentPagerExpenseBinding.inflate(inflater);
+        binding = FragmentPagerExpenseBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
@@ -92,7 +92,6 @@ public class ExpensePagerFragment extends Fragment {
         // FragmentSharedModel observes if the fragment in the bottom viewpager changes b/w
         // ExpenseGasFragment and ExpenseServiceFragment.
         fragmentModel.getCurrentFragment().observe(getViewLifecycleOwner(), category -> {
-            log.i("category: %s", category);
             this.category = category;
             dispRecentExpensePager(category, page);
         });
@@ -121,6 +120,8 @@ public class ExpensePagerFragment extends Fragment {
                 lastInfo = (data.size() > page)?displayLastInfo(page):getString(R.string.toast_expense_no_data);
                 binding.tvLastInfo.setText(lastInfo);
             });
+        } else if(category == Constants.STAT) {
+            log.i("statments");
         }
     }
 
