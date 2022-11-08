@@ -33,6 +33,8 @@ import com.silverback.carman.fragments.ExpenseServiceFragment;
 import com.silverback.carman.fragments.ExpenseStmtsFragment;
 import com.silverback.carman.fragments.MemoPadFragment;
 import com.silverback.carman.fragments.NumberPadFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.ThreadManager2;
@@ -70,7 +72,7 @@ import java.util.Objects;
 
 public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffsetChangedListener {
 
-    //private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
     public enum Category { GAS, SVC, STAT }
 
     private ActivityExpenseBinding binding;
@@ -105,7 +107,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         pageTitle = getString(R.string.exp_title_gas);
 
-        //pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
+        pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
         recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
 
         createTabLayout();
@@ -274,7 +276,9 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     }
 
     private void createTabLayout() {
-        pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
+        //pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
+        log.i("enum Category: %s", Category.values().length);
+        binding.pagerTabFragment.setOffscreenPageLimit(1);
         binding.pagerTabFragment.setAdapter(pagerAdapter);
         binding.pagerTabFragment.registerOnPageChangeCallback(addPageChangeCallback());
 

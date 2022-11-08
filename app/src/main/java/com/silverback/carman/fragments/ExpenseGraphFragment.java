@@ -66,7 +66,6 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         //series = new BarGraphSeries<>(dataPoint);
         //monthlyTotalExpense = new int[12];
         currentYear = calendar.get(Calendar.YEAR);
-        log.i("current year: %s", currentYear);
         targetYear = currentYear;
     }
 

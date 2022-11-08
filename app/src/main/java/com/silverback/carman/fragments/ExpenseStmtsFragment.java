@@ -45,7 +45,6 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
     private CarmanDatabase mRoom;
     private ExpenseStmtsAdapter mAdapter;
     private FragmentSharedModel fragmentModel;
-    private List<ExpenseBaseDao.ExpenseStatements> expList;
 
     public ExpenseStmtsFragment() {
         // Required empty public constructor
@@ -72,26 +71,31 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
 
         // Create the recyclerview to show the expense list sorted by category
         binding.recyclerStats.setLayoutManager(new LinearLayoutManager(requireContext()));
-                //, RecyclerView.VERTICAL, false));
         binding.recyclerStats.setHasFixedSize(false);
-        // RecyclerDividerUtil(float height, float padding, int color)
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerStats.addItemDecoration(divider);
-
+        //mAdapter = new ExpenseStmtsAdapter();
 
         return binding.getRoot();
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+
+    }
+
+    @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstancestate) {
         super.onViewCreated(view, savedInstancestate);
+        log.i("ExpenseStmtsFragment onViewCreated");
         mRoom.expenseBaseModel().loadExpenseByCategory(Constants.GAS, Constants.SVC)
                 .observe(getViewLifecycleOwner(), data -> {
                     mAdapter = new ExpenseStmtsAdapter(data);
-                    binding.recyclerStats.setAdapter(mAdapter);
                     binding.spinnerExpense.setSelection(0);
-                    //mAdapter.notifyItemRangeChanged(0, data.size());
+                    mAdapter.submitList(data);
+                    binding.recyclerStats.setAdapter(mAdapter);
                 });
     }
 
@@ -116,12 +120,20 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         log.i("spinner nothing selected");
     }
 
+
     public void queryExpenseByCategory(int category1, int category2) {
         mRoom.expenseBaseModel().loadExpenseByCategory(category1, category2).observe(
                 getViewLifecycleOwner(), data -> {
-                    log.i("data: %s", data.size());
-                    mAdapter.setStatsStmtList(data);
+                    for(ExpenseBaseDao.ExpenseStatement stmt: data) {
+                        log.i("cateogry: %s, %s, %s", stmt.category, stmt.stnName, stmt.serviceCenter);
+                    }
+
+                    mAdapter = new ExpenseStmtsAdapter(data);
+                    binding.recyclerStats.setAdapter(mAdapter);
+                    //mAdapter.submitList(data);
+                    //binding.recyclerStats.setAdapter(mAdapter);
                     mAdapter.notifyItemRangeChanged(0, data.size());
+
                 });
     }
 

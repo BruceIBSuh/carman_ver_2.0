@@ -35,7 +35,7 @@ public class ExpensePagerFragment extends Fragment {
     private final static DecimalFormat df = BaseActivity.getDecimalFormatInstance();
     // Objects
     private FragmentPagerExpenseBinding binding;
-    private CarmanDatabase mDB;
+    private CarmanDatabase mRoom;
     private FragmentSharedModel fragmentModel;
     private List<GasManagerDao.RecentGasData> gasDataList;
     private List<ServiceManagerDao.RecentServiceData> serviceList;
@@ -75,7 +75,7 @@ public class ExpensePagerFragment extends Fragment {
         super.onCreate(savedInstanceState);
         if(getArguments() != null) page = getArguments().getInt("page");
         // Instantiate CarmanDatabase as a type of singleton instance
-        mDB = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
     }
 
@@ -109,19 +109,17 @@ public class ExpensePagerFragment extends Fragment {
         // Query the recent data as the type of LiveData using Room(query on worker thread)
         this.category = category;
         if(category == Constants.GAS) {
-            mDB.gasManagerModel().loadRecentGasData().observe(getViewLifecycleOwner(), data -> {
+            mRoom.gasManagerModel().loadRecentGasData().observe(getViewLifecycleOwner(), data -> {
                 gasDataList = data;
                 lastInfo = (data.size() > page)?displayLastInfo(page):getString(R.string.toast_expense_no_data);
                 binding.tvLastInfo.setText(lastInfo);
             });
         } else if(category == Constants.SVC) {
-            mDB.serviceManagerModel().loadRecentServiceData().observe(getViewLifecycleOwner(), data -> {
+            mRoom.serviceManagerModel().loadRecentServiceData().observe(getViewLifecycleOwner(), data -> {
                 serviceList = data;
                 lastInfo = (data.size() > page)?displayLastInfo(page):getString(R.string.toast_expense_no_data);
                 binding.tvLastInfo.setText(lastInfo);
             });
-        } else if(category == Constants.STAT) {
-            log.i("statments");
         }
     }
 

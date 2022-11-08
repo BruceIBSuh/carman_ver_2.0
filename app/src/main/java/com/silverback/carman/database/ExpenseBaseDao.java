@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
 import androidx.room.Query;
-import androidx.room.Update;
 
 import java.util.List;
 
@@ -19,11 +18,11 @@ public interface ExpenseBaseDao {
     // Retrieve the expense by category, which is used in ExpenseStmtsFragment. To fetch the gas expense,
     // the service category is to be -1 to exclude the service expense. The service expense can be
     // likewise fetched.
-    @Query("SELECT date_time, mileage, total_expense, stn_name, service_center FROM ExpenseBaseEntity " +
+    @Query("SELECT rowId, category, date_time, mileage, total_expense, stn_name, service_center FROM ExpenseBaseEntity " +
             "LEFT JOIN GasManagerEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowId " +
             "LEFT JOIN ServiceManagerEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowId " +
             "WHERE category = :category1 OR category = :category2 ORDER BY mileage DESC")
-    LiveData<List<ExpenseStatements>> loadExpenseByCategory(int category1, int category2);
+    LiveData<List<ExpenseStatement>> loadExpenseByCategory(int category1, int category2);
 
     @Query("SELECT date_time, total_expense FROM ExpenseBaseEntity WHERE date_time BETWEEN :start AND :end")
     LiveData<List<ExpenseByMonth>> loadTotalExpenseByMonth(long start, long end);
@@ -42,7 +41,13 @@ public interface ExpenseBaseDao {
     }
 
     // Subset of columns to return from loaddExpenseByCategory, which is used in ExpenseStmtsFragment
-    class ExpenseStatements {
+    class ExpenseStatement {
+        @ColumnInfo(name = "rowId")
+        public int _id;
+
+        @ColumnInfo(name = "category")
+        public int category;
+
         @ColumnInfo(name = "date_time")
         public long dateTime;
 

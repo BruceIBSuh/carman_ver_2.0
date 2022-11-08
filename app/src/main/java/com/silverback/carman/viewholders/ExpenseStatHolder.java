@@ -28,7 +28,7 @@ public class ExpenseStatHolder extends RecyclerView.ViewHolder {
     }
 
     // Bind the queried data to the viewholder in BindViewHolder of ExpenseStmtsAdapter
-    public void bindToExpenseStat(ExpenseBaseDao.ExpenseStatements entity) {
+    public void bindToExpenseStat(ExpenseBaseDao.ExpenseStatement entity) {
         tvDate.setText(BaseActivity.formatMilliseconds(dateFormat, entity.dateTime));
         tvMileage.setText(BaseActivity.getDecimalFormatInstance().format(entity.mileage));
         tvExpense.setText(BaseActivity.getDecimalFormatInstance().format(entity.totalExpense));

@@ -1,14 +1,16 @@
 package com.silverback.carman.adapters;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.AsyncListDiffer;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.common.collect.Lists;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.ExpenseBaseDao;
@@ -24,13 +26,22 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsAdapter.class);
 
     // Objects
-    private List<ExpenseBaseDao.ExpenseStatements> statementList;
+    //private final AsyncListDiffer<ExpenseBaseDao.ExpenseStatement> mDiffer;
+    private List<ExpenseBaseDao.ExpenseStatement> stmtList;
     private String dateFormat;
 
-    public ExpenseStmtsAdapter(List<ExpenseBaseDao.ExpenseStatements> statementList){
+    public ExpenseStmtsAdapter(){
         super();
-        this.statementList = statementList;
+        //mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
+    }
 
+    public ExpenseStmtsAdapter(List<ExpenseBaseDao.ExpenseStatement> stmtList) {
+        super();
+        this.stmtList = stmtList;
+    }
+
+    public void submitList(List<ExpenseBaseDao.ExpenseStatement> stmtList) {
+        //mDiffer.submitList(Lists.newArrayList(stmtList));
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -57,7 +68,6 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
         ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(view.getLayoutParams());
         params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_EXPENSE);
         view.setLayoutParams(params);
-
         dateFormat = parent.getResources().getString(R.string.date_format_8);
 
         return new ViewHolder(view);
@@ -66,11 +76,14 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        String date = BaseActivity.formatMilliseconds(dateFormat, statementList.get(position).dateTime);
-        String mileage = BaseActivity.getDecimalFormatInstance().format(statementList.get(position).mileage);
-        String total = BaseActivity.getDecimalFormatInstance().format(statementList.get(position).totalExpense);
-        String name = (statementList.get(position).stnName != null)?
-                statementList.get(position).stnName : statementList.get(position).serviceCenter;
+        //ExpenseBaseDao.ExpenseStatement stmt = mDiffer.getCurrentList().get(position);
+        ExpenseBaseDao.ExpenseStatement stmt = stmtList.get(position);
+
+
+        String date = BaseActivity.formatMilliseconds(dateFormat, stmt.dateTime);
+        String mileage = BaseActivity.getDecimalFormatInstance().format(stmt.mileage);
+        String total = BaseActivity.getDecimalFormatInstance().format(stmt.totalExpense);
+        String name = (stmt.stnName != null)? stmt.stnName : stmt.serviceCenter;
 
         log.i("statments: %s, %s, %s, %s:", date, mileage, total, name);
         holder.getStmtsDateView().setText(date);
@@ -84,24 +97,39 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     public void onBindViewHolder(@NonNull ViewHolder holder, int pos, @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
         else {
-            log.i("partial binding");
-            holder.binding.tvStmtsDate.setText(BaseActivity.formatMilliseconds(dateFormat, statementList.get(pos).dateTime));
-            holder.binding.tvStmtsMileage.setText(BaseActivity.getDecimalFormatInstance().format(statementList.get(pos).mileage));
-            holder.binding.tvStmtsExpense.setText(BaseActivity.getDecimalFormatInstance().format(statementList.get(pos).totalExpense));
-            holder.binding.tvStmtsProvider.setText((statementList.get(pos).stnName != null)?
-                    statementList.get(pos).stnName : statementList.get(pos).serviceCenter);
+            /*
+            ExpenseBaseDao.ExpenseStatement stmt = mDiffer.getCurrentList().get(pos);
+            holder.binding.tvStmtsDate.setText(BaseActivity.formatMilliseconds(dateFormat, stmt.dateTime));
+            holder.binding.tvStmtsMileage.setText(BaseActivity.getDecimalFormatInstance().format(stmt.mileage));
+            holder.binding.tvStmtsExpense.setText(BaseActivity.getDecimalFormatInstance().format(stmt.totalExpense));
+            holder.binding.tvStmtsProvider.setText((stmt.stnName != null)? stmt.stnName : stmt.serviceCenter);
+            */
+
         }
 
     }
 
     @Override
     public int getItemCount() {
-        return statementList.size();
+        return stmtList.size();
+       //return mDiffer.getCurrentList().size();
     }
 
-    public void setStatsStmtList(List<ExpenseBaseDao.ExpenseStatements> expList) {
-        this.statementList = expList;
-    }
+
+    private static final DiffUtil.ItemCallback<ExpenseBaseDao.ExpenseStatement> DIFF_CALLBACK_POST =
+            new DiffUtil.ItemCallback<ExpenseBaseDao.ExpenseStatement>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull ExpenseBaseDao.ExpenseStatement oldItem,
+                                               @NonNull ExpenseBaseDao.ExpenseStatement newItem) {
+                    return oldItem._id ==  newItem._id;
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull ExpenseBaseDao.ExpenseStatement oldItem,
+                                                  @NonNull ExpenseBaseDao.ExpenseStatement newItem) {
+                    return oldItem._id ==  newItem._id;
+                }
+            };
 
 
 }

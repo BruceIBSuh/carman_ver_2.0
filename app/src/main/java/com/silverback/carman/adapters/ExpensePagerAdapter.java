@@ -10,13 +10,16 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 import com.silverback.carman.fragments.ExpenseGasFragment;
 import com.silverback.carman.fragments.ExpenseServiceFragment;
 import com.silverback.carman.fragments.ExpenseStmtsFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.lang.ref.WeakReference;
 
 // Adapter for ViewPager2 placed below the top frame, which displays ExpenseGasFragment,
 // ExpenseServiceFragment, and ExpenseGraphFragment in order.
 public class ExpensePagerAdapter extends FragmentStateAdapter {
-    //private static final LoggingHelper log = LoggingHelperFactory.create(ExpensePagerAdapter.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(ExpensePagerAdapter.class);
+
     public ExpensePagerAdapter(FragmentManager fm, Lifecycle lifecycle) {
         super(fm, lifecycle);
     }
