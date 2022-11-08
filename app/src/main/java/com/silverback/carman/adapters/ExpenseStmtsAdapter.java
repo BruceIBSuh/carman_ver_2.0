@@ -26,22 +26,24 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsAdapter.class);
 
     // Objects
-    //private final AsyncListDiffer<ExpenseBaseDao.ExpenseStatement> mDiffer;
-    private List<ExpenseBaseDao.ExpenseStatement> stmtList;
+    private final AsyncListDiffer<ExpenseBaseDao.ExpenseStatement> mDiffer;
+    //private List<ExpenseBaseDao.ExpenseStatement> stmtList;
     private String dateFormat;
 
     public ExpenseStmtsAdapter(){
         super();
-        //mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
+        mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
     }
-
+    /*
     public ExpenseStmtsAdapter(List<ExpenseBaseDao.ExpenseStatement> stmtList) {
         super();
         this.stmtList = stmtList;
     }
 
+     */
+
     public void submitList(List<ExpenseBaseDao.ExpenseStatement> stmtList) {
-        //mDiffer.submitList(Lists.newArrayList(stmtList));
+        mDiffer.submitList(Lists.newArrayList(stmtList));
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -76,16 +78,14 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        //ExpenseBaseDao.ExpenseStatement stmt = mDiffer.getCurrentList().get(position);
-        ExpenseBaseDao.ExpenseStatement stmt = stmtList.get(position);
-
-
+        ExpenseBaseDao.ExpenseStatement stmt = mDiffer.getCurrentList().get(position);
+        //ExpenseBaseDao.ExpenseStatement stmt = stmtList.get(position);
         String date = BaseActivity.formatMilliseconds(dateFormat, stmt.dateTime);
         String mileage = BaseActivity.getDecimalFormatInstance().format(stmt.mileage);
         String total = BaseActivity.getDecimalFormatInstance().format(stmt.totalExpense);
         String name = (stmt.stnName != null)? stmt.stnName : stmt.serviceCenter;
 
-        log.i("statments: %s, %s, %s, %s:", date, mileage, total, name);
+        log.i("statments: %s:", name);
         holder.getStmtsDateView().setText(date);
         holder.getMileageView().setText(mileage);
         holder.getStmtsExpenseView().setText(total);
@@ -96,23 +96,12 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int pos, @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
-        else {
-            /*
-            ExpenseBaseDao.ExpenseStatement stmt = mDiffer.getCurrentList().get(pos);
-            holder.binding.tvStmtsDate.setText(BaseActivity.formatMilliseconds(dateFormat, stmt.dateTime));
-            holder.binding.tvStmtsMileage.setText(BaseActivity.getDecimalFormatInstance().format(stmt.mileage));
-            holder.binding.tvStmtsExpense.setText(BaseActivity.getDecimalFormatInstance().format(stmt.totalExpense));
-            holder.binding.tvStmtsProvider.setText((stmt.stnName != null)? stmt.stnName : stmt.serviceCenter);
-            */
-
-        }
-
     }
 
     @Override
     public int getItemCount() {
-        return stmtList.size();
-       //return mDiffer.getCurrentList().size();
+        //return stmtList.size();
+       return mDiffer.getCurrentList().size();
     }
 
 

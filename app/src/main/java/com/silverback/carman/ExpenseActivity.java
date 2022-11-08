@@ -140,7 +140,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
             finish();
         });
-
     }
 
     @Override
@@ -275,10 +274,13 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         };
     }
 
+    public ExpensePagerAdapter getPagerAdapter() {
+        return pagerAdapter;
+    }
+
     private void createTabLayout() {
         //pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
-        log.i("enum Category: %s", Category.values().length);
-        binding.pagerTabFragment.setOffscreenPageLimit(1);
+        //binding.pagerTabFragment.setOffscreenPageLimit(1);
         binding.pagerTabFragment.setAdapter(pagerAdapter);
         binding.pagerTabFragment.registerOnPageChangeCallback(addPageChangeCallback());
 

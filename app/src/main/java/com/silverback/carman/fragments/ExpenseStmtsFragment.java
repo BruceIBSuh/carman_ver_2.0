@@ -75,7 +75,15 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerStats.addItemDecoration(divider);
-        //mAdapter = new ExpenseStmtsAdapter();
+        mAdapter = new ExpenseStmtsAdapter();
+
+        mRoom.expenseBaseModel().loadExpenseByCategory(Constants.GAS, Constants.SVC)
+                .observe(getViewLifecycleOwner(), data -> {
+                    //mAdapter = new ExpenseStmtsAdapter(data);
+                    binding.spinnerExpense.setSelection(0);
+                    mAdapter.submitList(data);
+                    binding.recyclerStats.setAdapter(mAdapter);
+                });
 
         return binding.getRoot();
     }
@@ -90,13 +98,7 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
     public void onViewCreated(@NonNull View view, Bundle savedInstancestate) {
         super.onViewCreated(view, savedInstancestate);
         log.i("ExpenseStmtsFragment onViewCreated");
-        mRoom.expenseBaseModel().loadExpenseByCategory(Constants.GAS, Constants.SVC)
-                .observe(getViewLifecycleOwner(), data -> {
-                    mAdapter = new ExpenseStmtsAdapter(data);
-                    binding.spinnerExpense.setSelection(0);
-                    mAdapter.submitList(data);
-                    binding.recyclerStats.setAdapter(mAdapter);
-                });
+
     }
 
     @Override
@@ -114,6 +116,7 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         // if any change is made.
         //fragmentModel.getTotalExpenseByCategory().setValue(position);
         fragmentModel.getExpenseCategory().setValue(position);
+
     }
     @Override
     public void onNothingSelected(AdapterView<?> parent) {
@@ -127,12 +130,10 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
                     for(ExpenseBaseDao.ExpenseStatement stmt: data) {
                         log.i("cateogry: %s, %s, %s", stmt.category, stmt.stnName, stmt.serviceCenter);
                     }
-
-                    mAdapter = new ExpenseStmtsAdapter(data);
-                    binding.recyclerStats.setAdapter(mAdapter);
-                    //mAdapter.submitList(data);
                     //binding.recyclerStats.setAdapter(mAdapter);
-                    mAdapter.notifyItemRangeChanged(0, data.size());
+                    mAdapter.submitList(data);
+                    //binding.recyclerStats.setAdapter(mAdapter);
+                    ((ExpenseActivity)requireActivity()).getPagerAdapter().notifyItemChanged(2);
 
                 });
     }
