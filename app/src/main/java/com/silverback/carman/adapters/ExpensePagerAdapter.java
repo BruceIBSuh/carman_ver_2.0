@@ -7,6 +7,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.Lifecycle;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.adapter.FragmentViewHolder;
 
@@ -23,15 +24,15 @@ import java.lang.ref.WeakReference;
 public class ExpensePagerAdapter extends FragmentStateAdapter {
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpensePagerAdapter.class);
 
-    public ExpensePagerAdapter(FragmentManager fm, Lifecycle lifecycle) {
-        super(fm, lifecycle);
-    }
-
     private final Fragment[] fragments = new Fragment[]{
             new ExpenseGasFragment(),
             new ExpenseServiceFragment(),
             new ExpenseStmtsFragment()
     };
+
+    public ExpensePagerAdapter(FragmentManager fm, Lifecycle lifecycle) {
+        super(fm, lifecycle);
+    }
 
     @NonNull
     @Override
@@ -49,17 +50,15 @@ public class ExpensePagerAdapter extends FragmentStateAdapter {
         return fragments[position].hashCode();
     }
 
+    /*
     @Override
     public boolean containsItem(long itemId){
-        for (Fragment fragment : fragments) {
-            if (fragment.hashCode() == itemId) {
-                log.i("containsItem");
-                return true;
-            }
-        }
-
-        return false;
+        log.i("containsItem: %s", itemId != fragments[2].hashCode());
+        return itemId != fragments[2].hashCode();
     }
+
+     */
+
 
     public Fragment getCurrentFragment(int position) {
         return fragments[position];

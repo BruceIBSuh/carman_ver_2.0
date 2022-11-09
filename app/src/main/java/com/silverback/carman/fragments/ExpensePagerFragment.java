@@ -110,17 +110,13 @@ public class ExpensePagerFragment extends Fragment {
         if(category == Constants.GAS) {
             mRoom.gasManagerModel().loadRecentGasData().observe(getViewLifecycleOwner(), data -> {
                 gasDataList = data;
-                lastInfo = (data.size() > page)?
-                        displayLastInfo(page):
-                        getString(R.string.toast_expense_no_data);
+                lastInfo = (data.size() > page)? displayLastInfo(page): getString(R.string.toast_expense_no_data);
                 binding.tvLastInfo.setText(lastInfo);
             });
         } else if(category == Constants.SVC) {
             mRoom.serviceManagerModel().loadRecentServiceData().observe(getViewLifecycleOwner(), data -> {
                 serviceList = data;
-                lastInfo = (data.size() > page)?
-                        displayLastInfo(page):
-                        getString(R.string.toast_expense_no_data);
+                lastInfo = (data.size() > page)?displayLastInfo(page):getString(R.string.toast_expense_no_data);
                 binding.tvLastInfo.setText(lastInfo);
             });
         }

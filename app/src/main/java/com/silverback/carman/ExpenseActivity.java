@@ -301,7 +301,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         animSlideTabLayout();
     }
 
-    // Add the viewpager in the framelayout.
+    // Add the viewpager in the top framelayout.
     private void createExpenseViewPager() {
         recentExpensePager = new ViewPager2(this);
         //ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());

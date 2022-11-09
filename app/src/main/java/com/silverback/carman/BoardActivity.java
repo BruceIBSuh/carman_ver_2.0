@@ -128,7 +128,7 @@ public class BoardActivity extends BaseActivity implements
     public static final int PAGING_COMMENT = 3;
     public static final int PAGING_REPLY = 3;
 
-    public static final int NUM_PAGES = 4;
+    public static final int NUM_BOARD_PAGES = 4;
     public static final int RECENT = 0;
     public static final int POPULAR = 1;
     public static final int AUTOCLUB = 2;

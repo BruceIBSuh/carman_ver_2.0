@@ -1,7 +1,6 @@
 package com.silverback.carman.adapters;
 
-import static com.silverback.carman.BoardActivity.AUTOCLUB;
-import static com.silverback.carman.BoardActivity.NUM_PAGES;
+import static com.silverback.carman.BoardActivity.NUM_BOARD_PAGES;
 
 import android.util.SparseArray;
 
@@ -12,7 +11,6 @@ import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.adapter.FragmentViewHolder;
 
-import com.silverback.carman.BoardActivity;
 import com.silverback.carman.fragments.BoardPagerFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -58,8 +56,9 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
     }
 
     @Override
-    public void onBindViewHolder(
-            @NonNull FragmentViewHolder holder, int position, @NonNull List<Object> payloads) {
+    public void onBindViewHolder(@NonNull FragmentViewHolder holder, int position,
+                                 @NonNull List<Object> payloads) {
+
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
             log.i("board partial binidng");
@@ -85,7 +84,7 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
 
     @Override
     public int getItemCount() {
-        return NUM_PAGES;
+        return NUM_BOARD_PAGES;
     }
 
     @Override

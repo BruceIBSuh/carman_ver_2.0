@@ -1,5 +1,6 @@
 package com.silverback.carman.adapters;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,21 +27,28 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsAdapter.class);
 
     // Objects
+    private final Context context;
     private final AsyncListDiffer<ExpenseBaseDao.ExpenseStatement> mDiffer;
-    //private List<ExpenseBaseDao.ExpenseStatement> stmtList;
+
+    private List<ExpenseBaseDao.ExpenseStatement> stmtList;
     private String dateFormat;
 
-    public ExpenseStmtsAdapter(){
-        super();
-        mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
-    }
     /*
-    public ExpenseStmtsAdapter(List<ExpenseBaseDao.ExpenseStatement> stmtList) {
-        super();
+    public ExpenseStmtsAdapter(Context context, List<ExpenseBaseDao.ExpenseStatement> stmtList) {
+        this.context = context;
         this.stmtList = stmtList;
+        dateFormat = context.getResources().getString(R.string.date_format_8);
     }
 
      */
+
+    public ExpenseStmtsAdapter(Context context){
+        super();
+        this.context = context;
+        mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
+        dateFormat = context.getResources().getString(R.string.date_format_8);
+    }
+
 
     public void submitList(List<ExpenseBaseDao.ExpenseStatement> stmtList) {
         mDiffer.submitList(Lists.newArrayList(stmtList));
@@ -63,14 +71,13 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        LayoutInflater inflater = LayoutInflater.from(context);
+        //LayoutInflater inflater = (LayoutInflater)context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         View view = inflater.inflate(R.layout.recycler_expense_stmts, parent, false);
 
-        //binding = RecyclerExpenseStmtsBinding.inflate(inflater, parent, false);
         ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(view.getLayoutParams());
         params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_EXPENSE);
         view.setLayoutParams(params);
-        dateFormat = parent.getResources().getString(R.string.date_format_8);
 
         return new ViewHolder(view);
     }
@@ -85,7 +92,6 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
         String total = BaseActivity.getDecimalFormatInstance().format(stmt.totalExpense);
         String name = (stmt.stnName != null)? stmt.stnName : stmt.serviceCenter;
 
-        log.i("statments: %s:", name);
         holder.getStmtsDateView().setText(date);
         holder.getMileageView().setText(mileage);
         holder.getStmtsExpenseView().setText(total);
@@ -101,7 +107,7 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     @Override
     public int getItemCount() {
         //return stmtList.size();
-       return mDiffer.getCurrentList().size();
+        return mDiffer.getCurrentList().size();
     }
 
 
@@ -110,13 +116,14 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
                 @Override
                 public boolean areItemsTheSame(@NonNull ExpenseBaseDao.ExpenseStatement oldItem,
                                                @NonNull ExpenseBaseDao.ExpenseStatement newItem) {
+                    log.i("item compared: %s", oldItem._id ==  newItem._id);
                     return oldItem._id ==  newItem._id;
                 }
 
                 @Override
                 public boolean areContentsTheSame(@NonNull ExpenseBaseDao.ExpenseStatement oldItem,
                                                   @NonNull ExpenseBaseDao.ExpenseStatement newItem) {
-                    return oldItem._id ==  newItem._id;
+                    return oldItem.dateTime ==  newItem.dateTime;
                 }
             };
 

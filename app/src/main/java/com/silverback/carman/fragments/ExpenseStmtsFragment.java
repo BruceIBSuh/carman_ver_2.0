@@ -75,7 +75,8 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerStats.addItemDecoration(divider);
-        mAdapter = new ExpenseStmtsAdapter();
+        mAdapter = new ExpenseStmtsAdapter(requireContext());
+
 
         mRoom.expenseBaseModel().loadExpenseByCategory(Constants.GAS, Constants.SVC)
                 .observe(getViewLifecycleOwner(), data -> {
@@ -127,14 +128,9 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
     public void queryExpenseByCategory(int category1, int category2) {
         mRoom.expenseBaseModel().loadExpenseByCategory(category1, category2).observe(
                 getViewLifecycleOwner(), data -> {
-                    for(ExpenseBaseDao.ExpenseStatement stmt: data) {
-                        log.i("cateogry: %s, %s, %s", stmt.category, stmt.stnName, stmt.serviceCenter);
-                    }
-                    //binding.recyclerStats.setAdapter(mAdapter);
                     mAdapter.submitList(data);
-                    //binding.recyclerStats.setAdapter(mAdapter);
-                    ((ExpenseActivity)requireActivity()).getPagerAdapter().notifyItemChanged(2);
-
+                    //binding.recyclerStats.requestLayout();
+                    //binding.recyclerStats.invalidate();
                 });
     }
 
