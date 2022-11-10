@@ -32,10 +32,8 @@ import java.util.List;
 public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavoriteAdapter.ViewHolder>
         implements ItemTouchHelperCallback.RecyclerItemMoveListener {
 
-    // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavoriteAdapter.class);
 
-    // Objects
     private final List<FavProviderEntity> favoriteList;
     private final SparseArray<DocumentSnapshot> sparseSnapshotArray;
     private final OnFavoriteAdapterListener mListener;
@@ -78,9 +76,9 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
             if(!snapshot.exists()) return;
             EvaluateFavStation eval = snapshot.toObject(EvaluateFavStation.class);
             if(eval != null) {
-                long favNum = eval.getFavoriteNum();
-                long evalNum = eval.getEvalNum();
-                long evalSum = eval.getEvalSum();
+                long favNum = eval.favoriteNum;//getFavoriteNum();
+                long evalNum = eval.evalNum;//getEvalNum();
+                long evalSum = eval.evalSum;//getEvalSum();
 
                 binding.tvValueRegisterFavorite.setText(String.valueOf(favNum));
 
@@ -106,7 +104,6 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         final FavProviderEntity provider = favoriteList.get(position);
-        log.i("provider placeholder: %s", provider.placeHolder);
         // Bind the favorite name and address
         holder.bindToFavorite(provider);
 
@@ -184,7 +181,6 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
         // If an item is dragged up to the first place in the list, it is notified that a new favorite
         // is set up to the first placeholder, ready to display the price in MainActivity.
         if(to == 0) {
-            log.i("First set favorite: %s", favoriteList.get(to).stationId);
             mListener.setFirstPlaceholder(Constants.GAS, favoriteList.get(to).stationId);
         }
     }
@@ -211,13 +207,11 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
         snackbar.show();
     }
 
-    // Retrieve the first row gas station, invoked by SettingFavor which is set to the Favorite in SettingPreferenceFragment
-    // and its price information is to display in the main page,
     public List<FavProviderEntity> getFavoriteList() {
         return favoriteList;
     }
 
-    // Invoked from SettingFavGasFragment/SettingFavSvcFragment as a provider has retrieved
+    // Invoked from SettingFavListFragment/SettingFavSvcFragment as a provider has retrieved
     // any evaluation data from Firestore.
     public void addSparseSnapshotArray(int position, DocumentSnapshot snapshot) {
         sparseSnapshotArray.put(position, snapshot);
@@ -227,15 +221,16 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
     // a Java property gets in the JSON of the document.
     public static class EvaluateFavStation {
         @PropertyName("eval_num")
-        private long evalNum;
+        public long evalNum;
         @PropertyName("eval_sum")
-        private long evalSum;
+        public long evalSum;
         @PropertyName("favorite_num")
-        private long favoriteNum;
+        public long favoriteNum;
 
         public EvaluateFavStation() {
             // Leave empty constructor
         }
+
         /*
         public EvaluateFavStation(int evalNum, int evalSum, int favoriteNum) {
             this.evalNum = evalNum;
@@ -243,7 +238,7 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
             this.favoriteNum = favoriteNum;
         }
 
-         */
+
 
         @PropertyName("eval_num")
         public long getEvalNum() {
@@ -257,5 +252,7 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
         public long getFavoriteNum() {
             return favoriteNum;
         }
+
+         */
     }
 }

@@ -29,7 +29,7 @@ public class Constants {
     public static final long OPINET_UPDATE_INTERVAL = 1000 * 60 * 60;
 
     // Geofences
-    public static final String MIN_RADIUS = "200"; //current station locating radius
+    //public static final String MIN_RADIUS = "200"; //current station locating radius
     public static final int MAX_FAVORITE = 10;
     public static final int GEOFENCE_RADIUS = 200; //Geofence zoning radius
     public static final int GEOFENCE_LOITERING_TIME = 1000; //setLoiteringTime()for GEOFENCE_TRANSITION_DWELL

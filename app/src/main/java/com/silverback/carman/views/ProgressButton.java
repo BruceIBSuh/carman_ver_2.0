@@ -1,14 +1,17 @@
 package com.silverback.carman.views;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
+import androidx.preference.PreferenceManager;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.MainActivity;
@@ -23,6 +26,7 @@ public class ProgressButton extends LinearLayout {
 
     private enum MultiButton { GAS, SERVICE, EV, HYDRO }
 
+    private SharedPreferences mSettings;
     private ViewProgressButtonBinding binding;
     private Context context;
     private int pbColorRef;
@@ -47,6 +51,7 @@ public class ProgressButton extends LinearLayout {
         binding = ViewProgressButtonBinding.inflate(LayoutInflater.from(context), this, true);
         this.context = context;
         this.isProgress = false;
+        mSettings = PreferenceManager.getDefaultSharedPreferences(context);
 
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.ProgressButton);
         Drawable imgRef;
@@ -54,18 +59,38 @@ public class ProgressButton extends LinearLayout {
             pbColorRef = typedArray.getColor(R.styleable.ProgressButton_pbColor, 0);
             imgRef = typedArray.getDrawable(R.styleable.ProgressButton_imgRef);
             btnId = typedArray.getInt(R.styleable.ProgressButton_btnId, -1);
+            log.i("btnId: %s", btnId);
         } finally { typedArray.recycle();}
 
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.imgview.setBackground(imgRef);
-        binding.getRoot().setOnClickListener(view -> {
-        //binding.button.setOnClickListener(view -> {
-            //if(!isStatus) {
-            //temp code for excluding the svc station
-            if(btnId == MultiButton.SERVICE.ordinal()) return;
-            //if(!isStatus) setProgress();
-            ((MainActivity)context).locateStations(btnId);
-            //} else resetProgress();
+
+        // Check if the button is active first. Active button invokes the method defined in MainActivity.
+        // Otherwise, show the message.
+        binding.getRoot().setOnClickListener(button -> {
+            boolean isActive = true;
+            String msg = null;
+            MultiButton btn = MultiButton.values()[btnId];
+            switch(btn) {
+                // Temporarily, the service button is disabled.
+                case SERVICE:
+                    isActive = false;
+                    msg = context.getString(R.string.main_msg_btn_svc);
+                    break;
+                case EV:
+                    isActive = mSettings.getBoolean("carman_btn_ev", true);
+                    String evName = context.getString(R.string.main_btn_ev);
+                    msg = String.format(context.getString(R.string.main_msg_btn_disabled), evName);
+                    break;
+                case HYDRO:
+                    isActive = mSettings.getBoolean("carman_btn_hydro", true);
+                    String hydroName = context.getString(R.string.main_btn_hydro);
+                    msg = String.format(context.getString(R.string.main_msg_btn_disabled), hydroName);
+                    break;
+            }
+
+            if(isActive) ((MainActivity)context).locateStations(btnId);
+            else Toast.makeText(binding.getRoot().getContext(), msg, Toast.LENGTH_SHORT).show();
         });
 
     }

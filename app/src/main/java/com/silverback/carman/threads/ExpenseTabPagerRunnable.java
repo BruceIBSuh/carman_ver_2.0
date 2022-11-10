@@ -54,7 +54,7 @@ public class ExpenseTabPagerRunnable implements Runnable {
             //ExpTabPagerAdapter pagerAdapter = new ExpTabPagerAdapter(task.getFragmentManager(), context.get);
 
             // Set args to ExpenseGasFragment
-            task.getDefaults()[1] = Constants.MIN_RADIUS;
+            task.getDefaults()[1] = String.valueOf(Constants.GEOFENCE_RADIUS);
             Bundle gasArgs = new Bundle();
             gasArgs.putStringArray("defaultParams", task.getDefaults());
             gasArgs.putString("userId", userId);

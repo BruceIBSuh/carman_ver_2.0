@@ -33,7 +33,7 @@ import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
 import com.silverback.carman.fragments.SettingAutoFragment;
-import com.silverback.carman.fragments.SettingFavGasFragment;
+import com.silverback.carman.fragments.SettingFavListFragment;
 import com.silverback.carman.fragments.SettingFavSvcFragment;
 import com.silverback.carman.fragments.SettingPreferenceFragment;
 import com.silverback.carman.fragments.SettingSvcItemFragment;
@@ -84,6 +84,7 @@ public class SettingActivity extends BaseActivity implements
     public static final String PREF_FAVORITE = "carman_pref_favorite_provider";
     public static final String PREF_FAVORITE_GAS = "carman_pref_favorite_gas";
     public static final String PREF_FAVORITE_SVC = "carman_pref_favorite_svc";
+    public static final String PREF_SVC_ITEMS = "carman_pref_svc_chklist";
 
     //private static final int REQUEST_CODE_GALLERY = 10;
     //private static final int REQUEST_CODE_CAMERA = 11;
@@ -176,7 +177,6 @@ public class SettingActivity extends BaseActivity implements
         bundle.putString("userId", userId);
         bundle.putString("district", jsonDistArray.toString());
         settingFragment.setArguments(bundle);
-
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
 
         // Sync issue may occur.
@@ -234,13 +234,11 @@ public class SettingActivity extends BaseActivity implements
         if(gasPriceTask != null) gasPriceTask = null;
     }
 
-
-
-
     @Override
     public void onBackPressed() {
         log.i("onBackPressed in the parent activity");
     }
+
     /*
      * The return value should benefit when there are multiple fragments and they overrides the
      * OnOptionsItemSelected.
@@ -249,7 +247,6 @@ public class SettingActivity extends BaseActivity implements
      * value is false, it may check that the menu id is identical and trace down to the callback
      * overrided in other fragments until it should be consumed.
      */
-    //@SuppressWarnings("ConstantConditions")
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         // Check which fragment the parent activity contains, then if the fragment is SettingPreferenceFragment,
@@ -303,25 +300,35 @@ public class SettingActivity extends BaseActivity implements
      */
     @Override
     public boolean onPreferenceStartFragment(@NonNull PreferenceFragmentCompat caller, Preference pref) {
-        final Bundle args = pref.getExtras();
         final Fragment fragment = getSupportFragmentManager()
                 .getFragmentFactory()
                 .instantiate(getClassLoader(), Objects.requireNonNull(pref.getFragment()));
-        fragment.setArguments(args);
 
-        getSupportFragmentManager().setFragmentResultListener("autodata", this,
-                (requestKey, result) -> {});
-
-        // Chagne the toolbar title according to the fragment the parent activity contains. When
-        // returning to the SettingPreferenceFragment, the title
+        Bundle args = pref.getExtras();
         String title = null;
-        if(fragment instanceof SettingAutoFragment) title = getString(R.string.pref_auto_title);
-        else if(fragment instanceof SettingFavGasFragment) title = getString(R.string.pref_favorite_gas);
-        else if(fragment instanceof SettingFavSvcFragment) title = getString(R.string.pref_favorite_svc);
-        else if(fragment instanceof SettingSvcItemFragment) title = getString(R.string.pref_service_chklist);
+        switch(pref.getKey()) {
+            case PREF_FAVORITE_GAS:
+                args.putInt("category", Constants.GAS);
+                title = getString(R.string.pref_favorite_gas);
+                break;
+            case PREF_FAVORITE_SVC:
+                args.putInt("category", Constants.SVC);
+                title = getString(R.string.pref_favorite_svc);
+                break;
+            case PREF_AUTODATA:
+                log.i("SettingAutoFragment key: %s", pref.getKey());
+                title = getString(R.string.pref_auto_title);
+                break;
+            case PREF_SVC_ITEMS:
+                log.i("SettingSvcItemFragment key: %s", pref.getKey());
+                title = getString(R.string.pref_service_chklist);
+                break;
+        }
 
         Objects.requireNonNull(getSupportActionBar()).setTitle(title);
         getSupportActionBar().setDisplayShowHomeEnabled(true);
+
+        fragment.setArguments(args);
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.frame_setting, fragment)
                 .addToBackStack(null)
@@ -397,7 +404,7 @@ public class SettingActivity extends BaseActivity implements
     }
 
     // Permission policy.
-    // API 31(Android 12) and above: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
+    // API 31(Android 12)+: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
     // API 30(Android 11): ACCESS BACKGROUND LOCATION REQUIRED.
     // API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
     private void setLocationPermissionByVersion(List<FavProviderEntity> favList) {
