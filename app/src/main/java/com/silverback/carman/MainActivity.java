@@ -225,6 +225,8 @@ public class MainActivity extends BaseActivity implements
         progbtnList.add(binding.progbtnElec);
         progbtnList.add(binding.progbtnHydro);
 
+
+
         // Create the station list of gas, ev, hydro.
         gasStationList = new ArrayList<>();
         evFullList = new ArrayList<>();

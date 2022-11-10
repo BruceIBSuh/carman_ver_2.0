@@ -216,7 +216,8 @@ public class ExpenseGasFragment extends Fragment {
             if(isGeofenceIntent) return;
             if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
                 String[] defaultParams = ((BaseActivity)requireActivity()).getNearStationParams();
-                defaultParams[1] = Constants.MIN_RADIUS;
+                //defaultParams[1] = Constants.MIN_RADIUS;
+                defaultParams[1] = String.valueOf(Constants.GEOFENCE_RADIUS);
                 mPrevLocation = location;
 
                 // Fetch the station within the radius.

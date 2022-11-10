@@ -246,8 +246,6 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
         }
 
          */
-
-
         // Retrieve the favorite gas station and the service station which are both set the placeholder
         // to 0 as the designated provider.
         favorite = findPreference(PREF_FAVORITE);

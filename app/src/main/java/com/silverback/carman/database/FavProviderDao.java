@@ -77,7 +77,7 @@ public interface FavProviderDao {
     @Query("SELECT * FROM FavProviderEntity WHERE category = :category ORDER BY placeholder ASC")
     LiveData<List<FavProviderEntity>> queryFavoriteProviders(int category);
 
-    // Query the favorite provider set in the first placeholder of SettingFavGasFragment and
+    // Query the favorite provider set in the first placeholder of SettingFavListFragment and
     // SettingFavSvcFragment respectively.
     @Query("SELECT favorite_name, favorite_id, category FROM FavProviderEntity WHERE placeholder = 0")
     LiveData<List<FirstSetFavorite>> queryFirstSetFavorite();

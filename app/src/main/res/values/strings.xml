@@ -17,7 +17,7 @@
     <string name="toolbar_board">같이관리</string>
     <string name="toolbar_login">로그인</string>
 
-    <!--MainActivity$GeneralFragment-->
+
     <string name="general_subtitle_stations">주변 주유소</string>
     <string name="general_subtitle_region">관심 지역 / 주유소</string>
     <string name="general_subtitle_expense">최근 지출 내역</string>
@@ -97,12 +97,17 @@
     <string name="main_pricepager_no_favorite">등록된 주유소가 없습니댜</string>
     <string name="main_no_data">n/a</string>
 
+    <string name="main_msg_btn_disabled">%s 버튼이 꺼져있습니다. 설정페이지에서 켜주세요</string>
+    <string name="main_msg_btn_svc">준비중입니다</string>
+    <string name="main_btn_svc">서비스</string>
+    <string name="main_btn_ev">전기충전소</string>
+    <string name="main_btn_hydro">수소충전소</string>
 
     <string name="main_subtitle_collapsed">평균</string>
     <string name="main_footer_terms">이용약관</string>
     <string name="main_footer_policy">개인정보보호정책</string>
     <string name="main_footer_services">전체서비스</string>
-    <string name="main_footer_company">SILVERBACK TRUST</string>
+    <string name="main_footer_company">SILVERBACK TRUST</string>소
 
 
     <!--StationMapActivity-->
@@ -320,8 +325,9 @@
     <string name="pref_radius_1000">1000미터</string>
     <string name="pref_radius_2500">2500미터</string>
     <string name="pref_radius_5000">5000미터</string>
-    <string name="pref_ev_title">전기충전소 찾기버튼</string>
-    <string name="pref_hydro_title">수소충전소 찾기버튼</string>
+    <string name="pref_svc_title">서비스센터 찾기</string>
+    <string name="pref_ev_title">전기충전소 찾기</string>
+    <string name="pref_hydro_title">수소충전소 찾기</string>
     <string name="pref_btn_on">버튼 활성화</string>
     <string name="pref_btn_off">버튼 사용안함</string>
     <string name="pref_edit_image_gallery">갤러리</string>

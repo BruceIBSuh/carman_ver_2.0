@@ -11,6 +11,8 @@
         android:id="@+id/graphView"
         android:layout_width="match_parent"
         android:layout_height="150dp"
+        app:graphAxisColor="@color/graphAxisColor"
+        app:graphLabelColor="@color/graphLabelColor"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

@@ -38,7 +38,6 @@
             <enum name="ev" value="2" />
             <enum name="hydro" value="3" />
         </attr>
-
     </declare-styleable>
 
 

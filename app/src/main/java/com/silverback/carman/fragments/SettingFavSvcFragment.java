@@ -56,6 +56,7 @@ public class SettingFavSvcFragment extends Fragment implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setHasOptionsMenu(true);
+
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         firestore = FirebaseFirestore.getInstance();
         snapshotArray = new SparseArray<>();
@@ -67,9 +68,7 @@ public class SettingFavSvcFragment extends Fragment implements
                              Bundle savedInstanceState) {
 
         binding = SettingFragmentFavoriteBinding.inflate(LayoutInflater.from(getContext()), container, false);
-        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(
-                getContext(), LinearLayoutManager.VERTICAL, false
-        );
+        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false );
 
         binding.recyclerFavorite.setLayoutManager(layoutManager);
 
@@ -90,8 +89,8 @@ public class SettingFavSvcFragment extends Fragment implements
             itemTouchHelper.attachToRecyclerView(binding.recyclerFavorite);
             binding.recyclerFavorite.setAdapter(mAdapter);
 
-            // Retrieve the evaluation of favroite stations from Firestore, add it to the
-            // SparseArray, then make the partial binding of recyclerview items.
+            // Retrieve the evaluation of favroite stations from Firestore, put it to SparseArray,
+            // then make partial binding of recyclerview items.
             for(int i = 0; i < favList.size(); i++) {
                 final int pos = i;
                 final String stnId = favList.get(pos).stationId;
@@ -109,74 +108,28 @@ public class SettingFavSvcFragment extends Fragment implements
         });
 
         return binding.getRoot();
-        /*
-        // Inflate the layout for this fragment
-        View localView = inflater.inflate(R.layout.setting_fragment_favorite, container, false);
-        RecyclerView recyclerView = localView.findViewById(R.id.recycler_favorite);
-        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext());
-        recyclerView.setLayoutManager(layoutManager);
-
-        mDB.favoriteModel().queryFavProviders(Constants.SVC).observe(getViewLifecycleOwner(), favoriteList -> {
-            for(int i = 0; i < favoriteList.size(); i++) {
-                log.i("Favorite: %s, %s", favoriteList.get(i).stationName, favoriteList.get(i).addrsNew);
-            }
-
-            favoriteEntityList = favoriteList;
-            // Make the item drag by invoking ItemTouchHelperCallback
-            mAdapter = new SettingFavoriteAdapter(favoriteList, snapshotArray, this);
-            ItemTouchHelperCallback callback = new ItemTouchHelperCallback(getContext(), mAdapter);
-            ItemTouchHelper itemTouchHelper = new ItemTouchHelper(callback);
-            itemTouchHelper.attachToRecyclerView(recyclerView);
-
-            recyclerView.setAdapter(mAdapter);
-
-            for(int i = 0; i < favoriteList.size(); i++) {
-
-                final int pos = i;
-                final String stnId = favoriteList.get(pos).stationId;
-                log.i("Station ID: %s", stnId);
-
-                firestore.collection("svc_eval").document(stnId).get().addOnCompleteListener(task -> {
-                    if(task.isSuccessful()) {
-                        DocumentSnapshot snapshot = task.getResult();
-                        if(snapshot != null && snapshot.exists()) {
-                            mAdapter.addSparseSnapshotArray(pos, snapshot);
-                            mAdapter.notifyItemChanged(pos, snapshot);
-                        }
-
-                    }
-                });
-            }
-        });
-
-        return localView;
-
-         */
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem menuItem) {
         if(menuItem.getItemId() == android.R.id.home) {
-            // Update the placeholder in FavProviderEntity accroding to the position of
-            // edited fasvorte list.
-            List<FavProviderEntity> favoriteList = mAdapter.getFavoriteList();
-            int position = 0;
-            for(FavProviderEntity entity : favoriteList) {
-                entity.placeHolder = position;
-                position++;
+            // Update the placeholder of the favorite station list.
+            if(mAdapter != null) {
+                List<FavProviderEntity> favoriteList = mAdapter.getFavoriteList();
+                int position = 0;
+                for(FavProviderEntity entity : favoriteList) {
+                    entity.placeHolder = position;
+                    position++;
+                }
+
+                mRoom.favoriteModel().updatePlaceHolder(favoriteList);
             }
-            mRoom.favoriteModel().updatePlaceHolder(favoriteList);
+
         }
+
         return true;
     }
 
-    /*
-    @Override
-    public void setFirstPlaceholder(FavProviderEntity entity) {
-        log.i("Listener: Add Favorite - %s", entity.providerName);
-        mDB.favoriteModel().insertFavoriteProvider(entity);
-    }
-    */
 
     @Override
     public void setFirstPlaceholder(int category, String svcId) {

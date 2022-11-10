@@ -25,11 +25,9 @@ public class StatGraphView extends View {
     private static final LoggingHelper log = LoggingHelperFactory.create(StatGraphView.class);
 
     // Constants
-    private final String[] monthLabel = new String[] {
-            "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12" };
+    private final String[] monthLabel = new String[] {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12" };
 
-    private static DecimalFormat df = BaseActivity.getDecimalFormatInstance();
-
+    private static final DecimalFormat df = BaseActivity.getDecimalFormatInstance();
     private final Context context;
 
     private ArrayList<Float> percentList;
@@ -40,6 +38,9 @@ public class StatGraphView extends View {
     private Rect rect;
     private int topMargin;
     private int barWidth;
+
+    private int graphAxisColor;
+    private int graphLabelColor;
 
     private int mViewWidth;
     private int interval; // interval width with labels
@@ -78,15 +79,6 @@ public class StatGraphView extends View {
     };
 
     // Constructor
-    /*
-    public StatGraphView(Context context) {
-        super(context);
-        this.context = context;
-        init();
-    }
-
-     */
-
     public StatGraphView(Context context, AttributeSet attrs) {
         super(context, attrs);
         this.context = context;
@@ -96,15 +88,11 @@ public class StatGraphView extends View {
 
     // Get Attributes
     private void getAttributes(Context context, AttributeSet attrs) {
-        TypedArray typedArray =
-                context.getTheme().obtainStyledAttributes(attrs, R.styleable.StatGraphView, 0, 0);
+        TypedArray typedArray = context.getTheme().obtainStyledAttributes(attrs, R.styleable.StatGraphView, 0, 0);
         try {
-            int graphAxisColor = typedArray.getColor(R.styleable.StatGraphView_graphAxisColor, 0);
-            int graphLabelColor = typedArray.getColor(R.styleable.StatGraphView_graphLabelColor, 0);
-            log.i("typedarray: %s", graphAxisColor);
+            graphAxisColor = typedArray.getColor(R.styleable.StatGraphView_graphAxisColor, 0);
+            graphLabelColor = typedArray.getColor(R.styleable.StatGraphView_graphLabelColor, 0);
         } finally {
-            // init() cannot get started until the color attrs are obtained.
-            //if(graphAxisColor != 0 && graphLabelColor != 0) init();
             typedArray.recycle();
         }
 
@@ -129,19 +117,18 @@ public class StatGraphView extends View {
 
         // Foreground color of the graph
         fgPaint = new Paint();
+        //fgPaint.setColor(graphAxisColor);
         fgPaint.setColor(ContextCompat.getColor(context, R.color.graphBarColor));
 
         // Paint object for x-y axis of the graph
         axisPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        //axisPaint.setColor(graphAxisColor);
-        axisPaint.setColor(ContextCompat.getColor(context, R.color.graphAxisColor));
+        axisPaint.setColor(graphAxisColor);
         axisPaint.setStyle(Paint.Style.STROKE);
         axisPaint.setStrokeWidth(3);
 
         // Paint for drawing the monthly total expense on top of each graph bar
         expenseNumPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        //expenseNumPaint.setColor(graphLabelColor);
-        expenseNumPaint.setColor(ContextCompat.getColor(context, R.color.graphLabelColor));
+        expenseNumPaint.setColor(graphLabelColor);
         expenseNumPaint.setTextSize(textSize);
         expenseNumPaint.setTextAlign(Paint.Align.CENTER);
 
@@ -149,8 +136,7 @@ public class StatGraphView extends View {
         textPaint = new Paint();
         textPaint.setAntiAlias(true);
         textPaint.setTextSize(textSize);
-        //textPaint.setColor(graphLabelColor);
-        textPaint.setColor(ContextCompat.getColor(context, R.color.graphLabelColor));
+        textPaint.setColor(graphLabelColor);
         textPaint.setTextAlign(Paint.Align.CENTER);
 
         // Rectangle to draw the bar
@@ -248,11 +234,11 @@ public class StatGraphView extends View {
                 topMargin - 25, // topMargin currently set to 35
                 axisPaint);
 
-
         // Draw the graph bar
-        int index = 0;
+        //int index = 0;
         if(percentList != null && !percentList.isEmpty()) {
-            for(Float f : percentList) {
+            //for(Float f : percentList) {
+            for(int index = 0; index < percentList.size(); index++) {
                 rect.set(GRAPH_SIDE_MARGIN + (interval * index) + interval / 2 - barWidth / 2, // Left
                         topMargin + (int)((getHeight() - topMargin - bottomTextHeight - TEXT_TOP_MARGIN - axisStroke) * percentList.get(index)), // Top
                         GRAPH_SIDE_MARGIN + (interval * index) + interval / 2 + barWidth / 2, // Right
@@ -273,12 +259,12 @@ public class StatGraphView extends View {
         }
 
         // Draw the label text rigth under the x-axis
-        index = 0;
+        int month = 0;
         for(String s : monthLabel) {
-            canvas.drawText(s, GRAPH_SIDE_MARGIN + (interval * index) + (float)(interval / 2),
+            canvas.drawText(s, GRAPH_SIDE_MARGIN + (interval * month) + (float)(interval / 2),
                     getHeight() - bottomTextDescent,
                     textPaint);
-            index++;
+            month++;
         }
 
         // Draw the label unit of the x_axis and y_axis

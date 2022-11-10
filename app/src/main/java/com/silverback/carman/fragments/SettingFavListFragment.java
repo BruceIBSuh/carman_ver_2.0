@@ -42,10 +42,10 @@ import java.util.List;
  * onDeleteItem(), notify the adapter of which item moves up and down or is deleted. The adapter, in
  * turn, notifies this fragment of initiating StationFavTask to get the price data or
  */
-public class SettingFavGasFragment extends Fragment implements
+public class SettingFavListFragment extends Fragment implements
         SettingFavoriteAdapter.OnFavoriteAdapterListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavGasFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavListFragment.class);
 
     private SettingFragmentFavoriteBinding binding;
     private CarmanDatabase mRoom;
@@ -53,10 +53,11 @@ public class SettingFavGasFragment extends Fragment implements
     private FavoriteGeofenceHelper geofenceHelper;
     private SettingFavoriteAdapter mAdapter;
     private SparseArray<DocumentSnapshot> sparseSnapshotArray;
-    private StationFavTask favStationTaskk;
+    private StationFavTask favStationTask;
     private List<FavProviderEntity> favList;
+    private int category;
 
-    public SettingFavGasFragment() {
+    public SettingFavListFragment() {
         // Required empty public constructor
     }
 
@@ -65,9 +66,14 @@ public class SettingFavGasFragment extends Fragment implements
         super.onCreate(savedInstanceState);
         setHasOptionsMenu(true);
 
-        firestore = FirebaseFirestore.getInstance();
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
+        firestore = FirebaseFirestore.getInstance();
         sparseSnapshotArray = new SparseArray<>();
+
+        if(getArguments() != null) {
+            log.i("category: %s", getArguments().getInt("category"));
+            this.category = getArguments().getInt("category");
+        }
     }
 
     @Override
@@ -75,17 +81,20 @@ public class SettingFavGasFragment extends Fragment implements
                              Bundle savedInstanceState) {
 
         binding = SettingFragmentFavoriteBinding.inflate(LayoutInflater.from(getContext()), container, false);
-        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(
-                getContext(), LinearLayoutManager.VERTICAL, false);
+        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         binding.recyclerFavorite.setLayoutManager(layoutManager);
 
         // Query the favorite gas stations from FavProviderEntity
-        mRoom.favoriteModel().queryFavProviders(Constants.GAS).observe(getViewLifecycleOwner(), favList -> {
+        mRoom.favoriteModel().queryFavProviders(category).observe(getViewLifecycleOwner(), favList -> {
             this.favList = favList;
             int view = (favList.size() == 0)? 0 : 1;
             binding.viewswitcher.setDisplayedChild(view);
+
             if(view == 0) {
-                binding.tvEmptyFav.setText(getString(R.string.setting_fav_gas));
+                String emptyMsg = (category == Constants.GAS) ?
+                        getString(R.string.setting_fav_gas) :
+                        getString(R.string.setting_fav_svc);
+                binding.tvEmptyFav.setText(emptyMsg);
                 return;
             }
 
@@ -97,11 +106,12 @@ public class SettingFavGasFragment extends Fragment implements
 
             // Retrieve the evaluation of favroite stations from Firestore, put it to the SparseArray,
             // then make the partial binding of the recyclerview
+            final String colName = (category == Constants.GAS) ? "gas_eval" : "svc_eval";
             for(int i = 0; i < favList.size(); i++) {
                 final int pos = i;
                 final String stnId = favList.get(pos).stationId;
 
-                firestore.collection("gas_eval").document(stnId).get().addOnCompleteListener(task -> {
+                firestore.collection(colName).document(stnId).get().addOnCompleteListener(task -> {
                     if(task.isSuccessful()) {
                         DocumentSnapshot snapshot = task.getResult();
                         if(snapshot != null && snapshot.exists()) {
@@ -120,7 +130,7 @@ public class SettingFavGasFragment extends Fragment implements
     @Override
     public void onPause() {
         super.onPause();
-        if(favStationTaskk != null) favStationTaskk = null;
+        if(favStationTask != null) favStationTask = null;
     }
 
 
@@ -133,12 +143,15 @@ public class SettingFavGasFragment extends Fragment implements
         if(menuItem.getItemId() == android.R.id.home) {
             // Update the placeholder in FavProviderEntity accroding to the position of
             // the edited fasvorte list.
-            int position = 0;
-            for(FavProviderEntity entity : favList) {
-                entity.placeHolder = position;
-                position++;
+            if(mAdapter != null) {
+                int position = 0;
+                for(FavProviderEntity entity : favList) {
+                    entity.placeHolder = position;
+                    position++;
+                }
+
+                mRoom.favoriteModel().updatePlaceHolder(favList);
             }
-            mRoom.favoriteModel().updatePlaceHolder(favList);
         }
 
         return true;
