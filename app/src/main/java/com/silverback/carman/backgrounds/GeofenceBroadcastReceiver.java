@@ -36,6 +36,7 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        log.i("onReceive");
         // Check if the receiver safely gets the intent which contains GeofencingEvent.
         GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
         if(geofencingEvent == null) {

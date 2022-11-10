@@ -39,6 +39,7 @@ import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
+import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
@@ -66,6 +67,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.io.File;
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -80,20 +83,19 @@ import java.util.Objects;
  * PreferenceManager.OnDisplayDialogPreferenceListener to pop up the dialog fragment, passing params
  * to the singleton constructor.
  */
-public class SettingPreferenceFragment extends SettingBaseFragment {
+public class SettingPrefFragment extends SettingBaseFragment {
     // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingPreferenceFragment.class);
-
-    //private static final String DIALOG_USERNAME_TAG = "carman_pref_nickname";
-    //private static final String DIALOG_DISTRICT_TAG ="carman_pref_district";
-    //private static final String DIALOG_USERIMG_TAG = "carman_pref_userpic";
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
 
     // Objects
     private PermissionCheckUtil permUtil;
+    private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
     private FirebaseStorage storage;
     private DocumentReference userRef;
     private SharedPreferences mSettings;
+    private DecimalFormat df;
+
     private Preference namePref;
     private UserImagePreference userImagePref;
     //private Preference userImagePref;
@@ -133,30 +135,32 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
      */
     @NonNull
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState){
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             ViewGroup parent, Bundle savedInstanceState){
         this.parentView = parent;
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil = new PermissionCheckUtil(permLauncher, permLauncher2);
         } else permUtil = new PermissionCheckUtil(permLauncher, null);
+
         return super.onCreateView(inflater, parent, savedInstanceState);
     }
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        // Set Preference hierarchy defined as XML and placed in res/xml directory.
+
         setPreferencesFromResource(R.xml.preferences, rootKey);
+        mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
         // Get arguments from the parent activity.
         String jsonString = requireArguments().getString("district");
         try {jsonDistrict = new JSONArray(jsonString);}
         catch(JSONException e) {e.printStackTrace();}
         userId = requireArguments().getString("userId");
-
-        CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(getContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         firestore = FirebaseFirestore.getInstance();
         storage = FirebaseStorage.getInstance();
         userRef = firestore.collection("users").document(userId);
-        mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
 
         // Set the user name.
         namePref = findPreference(PREF_USERNAME);
@@ -164,7 +168,7 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
         namePref.setSummary(userName);
         namePref.setOnPreferenceClickListener(view -> {
             String name = Objects.requireNonNull(namePref.getSummary()).toString();
-            userId = requireArguments().getString("userId");
+            //userId = requireArguments().getString("userId");
             DialogFragment dialogFragment = new SettingNameFragment(namePref, name, userId);
             dialogFragment.show(getChildFragmentManager(), "nameFragment");
             return true;//true if the click was handled
@@ -189,8 +193,13 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
 
         // Preference for selecting a fuel out of gas, diesel, lpg and premium, which should be
         // improved with more energy source such as eletricity and hydrogene provided.
+        /*
         ListPreference fuelList = findPreference(Constants.FUEL);
-        if(fuelList != null) fuelList.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+        if(fuelList != null) {
+            fuelList.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+        }
+         */
+
         // Custom SummaryProvider overriding provideSummary() with Lambda expression.
         // Otherwise, just set app:useSimpleSummaryProvider="true" in xml for EditTextPreference
         // and ListPreference.
@@ -200,9 +209,11 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
                 editText.setOnClickListener(v -> editText.setText(""));
                 editText.setInputType(InputType.TYPE_CLASS_NUMBER);
             });
+
             etMileage.setSummaryProvider(pref -> {
                 String summary = ((EditTextPreference)pref).getText();
-                return String.format("%s%3s", summary, "km");
+                assert summary != null;
+                return String.format("%s%4s", df.format(Integer.parseInt(summary)), "km");
             });
         }
 
@@ -213,9 +224,11 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
                 editText.setOnClickListener(v -> editText.setText(""));
                 editText.setInputType(InputType.TYPE_CLASS_NUMBER);
             });
+
             etAverage.setSummaryProvider(preference -> {
                 String summary = ((EditTextPreference)preference).getText();
-                return String.format("%s%3s", summary, "km");
+                assert summary != null;
+                return String.format("%s%4s", df.format(Integer.parseInt(summary)), "km");
             });
         }
 
@@ -237,15 +250,14 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
             });
         }
 
-
         // Set the searching radius within which near stations should be located.
         /*
         ListPreference searchingRadius = findPreference(Constants.SEARCHING_RADIUS);
         if(searchingRadius != null) {
             searchingRadius.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
         }
+        */
 
-         */
         // Retrieve the favorite gas station and the service station which are both set the placeholder
         // to 0 as the designated provider.
         favorite = findPreference(PREF_FAVORITE);
@@ -276,7 +288,6 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
             log.i("service period: %s", svcPeriod.getSummary());
             //svcPeriod.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
         }
-
          */
 
         // Preference for whether the geofence notification is permiited to receive or not.
@@ -284,10 +295,10 @@ public class SettingPreferenceFragment extends SettingBaseFragment {
         SwitchPreferenceCompat switchGeoPref = findPreference(Constants.NOTIFICATION_GEOFENCE);
         Objects.requireNonNull(switchGeoPref).setOnPreferenceChangeListener((pref, newValue) -> {
             log.i("swtich value: %s", (boolean)newValue);
-            return true;
+            return (boolean)newValue;
         });
+        */
 
-         */
         // Show the user image in the icon holder and set the event handler for creating a new user
         // image
         userImagePref = findPreference(PREF_USER_IMAGE);

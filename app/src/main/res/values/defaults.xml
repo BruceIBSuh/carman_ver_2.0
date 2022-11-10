@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="default_mileage">5000</string>
-    <string name="default_odometer">5000</string>
-    <string name="default_search_radius">1000</string>
+    <string name="default_mileage">5,000</string>
+    <string name="default_odometer">5,000</string>
+    <string name="default_search_radius">1,000</string>
     <bool name="default_switch_geofence">false</bool>
     <bool name="default_btn_svc">true</bool>
     <bool name="default_btn_ev">true</bool>
