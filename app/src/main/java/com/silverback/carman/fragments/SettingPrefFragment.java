@@ -8,9 +8,10 @@ import static com.silverback.carman.SettingActivity.PREF_DISTRICT;
 import static com.silverback.carman.SettingActivity.PREF_FAVORITE;
 import static com.silverback.carman.SettingActivity.PREF_FAVORITE_GAS;
 import static com.silverback.carman.SettingActivity.PREF_FAVORITE_SVC;
+import static com.silverback.carman.SettingActivity.PREF_MILEAGE_YEAR;
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
-import static com.silverback.carman.SettingActivity.PREF_USER_IMAGE;
 import static com.silverback.carman.SettingActivity.PREF_USERNAME;
+import static com.silverback.carman.SettingActivity.PREF_USER_IMAGE;
 import static com.silverback.carman.SettingActivity.REQUEST_CODE_CROP;
 
 import android.Manifest;
@@ -36,10 +37,8 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.EditTextPreference;
-import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
-import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
@@ -58,6 +57,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.NumberTextWatcher;
 import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.views.AutoDataPreference;
@@ -87,14 +87,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
 
+    private enum ImageMedia { NO_IMAGE, GALLERY, CAMERA }
+
     // Objects
     private PermissionCheckUtil permUtil;
-    private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
     private FirebaseStorage storage;
     private DocumentReference userRef;
     private SharedPreferences mSettings;
-    private DecimalFormat df;
 
     private Preference namePref;
     private UserImagePreference userImagePref;
@@ -138,10 +138,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup parent, Bundle savedInstanceState){
         this.parentView = parent;
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil = new PermissionCheckUtil(permLauncher, permLauncher2);
-        } else permUtil = new PermissionCheckUtil(permLauncher, null);
-
         return super.onCreateView(inflater, parent, savedInstanceState);
     }
 
@@ -149,27 +145,30 @@ public class SettingPrefFragment extends SettingBaseFragment {
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
 
         setPreferencesFromResource(R.xml.preferences, rootKey);
-        mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
-        // Get arguments from the parent activity.
-        String jsonString = requireArguments().getString("district");
-        try {jsonDistrict = new JSONArray(jsonString);}
-        catch(JSONException e) {e.printStackTrace();}
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permUtil = new PermissionCheckUtil(permLauncher, permLauncher2);
+        } else permUtil = new PermissionCheckUtil(permLauncher, null);
+
+        CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         userId = requireArguments().getString("userId");
-        mRoom = CarmanDatabase.getDatabaseInstance(getContext());
+
+        mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         firestore = FirebaseFirestore.getInstance();
         storage = FirebaseStorage.getInstance();
         userRef = firestore.collection("users").document(userId);
-        df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
+
+
+        String jsonString = requireArguments().getString("district");
+        try {jsonDistrict = new JSONArray(jsonString);}
+        catch(JSONException e) {e.printStackTrace();}
 
         // Set the user name.
         namePref = findPreference(PREF_USERNAME);
         String userName = mSettings.getString(PREF_USERNAME, getString(R.string.pref_entry_void));
         namePref.setSummary(userName);
         namePref.setOnPreferenceClickListener(view -> {
-            String name = Objects.requireNonNull(namePref.getSummary()).toString();
-            //userId = requireArguments().getString("userId");
-            DialogFragment dialogFragment = new SettingNameFragment(namePref, name, userId);
+            DialogFragment dialogFragment = new SettingNameFragment(namePref, userName, userId);
             dialogFragment.show(getChildFragmentManager(), "nameFragment");
             return true;//true if the click was handled
         });
@@ -200,35 +199,35 @@ public class SettingPrefFragment extends SettingBaseFragment {
         }
          */
 
-        // Custom SummaryProvider overriding provideSummary() with Lambda expression.
-        // Otherwise, just set app:useSimpleSummaryProvider="true" in xml for EditTextPreference
-        // and ListPreference.
+        // Add TextWatcher to the popup EditText to have the input number decimal-formatted with
+        // the custom SummaryProvider attached to make the string have the number and unit format.
         EditTextPreference etMileage = findPreference(PREF_ODOMETER);
         if(etMileage != null) {
             etMileage.setOnBindEditTextListener(editText -> {
-                editText.setOnClickListener(v -> editText.setText(""));
                 editText.setInputType(InputType.TYPE_CLASS_NUMBER);
+                editText.setSelection(editText.length());
+                editText.setOnClickListener(v -> editText.setText(""));
+                editText.addTextChangedListener(new NumberTextWatcher(editText));
             });
 
             etMileage.setSummaryProvider(pref -> {
                 String summary = ((EditTextPreference)pref).getText();
-                assert summary != null;
-                return String.format("%s%4s", df.format(Integer.parseInt(summary)), "km");
+                return String.format("%s%4s", summary, "km");
             });
         }
 
-        // Average miles per year
-        EditTextPreference etAverage = findPreference(Constants.AVERAGE);
+        EditTextPreference etAverage = findPreference(PREF_MILEAGE_YEAR);
         if(etAverage != null) {
             etAverage.setOnBindEditTextListener(editText -> {
-                editText.setOnClickListener(v -> editText.setText(""));
                 editText.setInputType(InputType.TYPE_CLASS_NUMBER);
+                editText.setSelection(editText.length());
+                editText.setOnClickListener(v -> editText.setText(""));
+                editText.addTextChangedListener(new NumberTextWatcher(editText));
             });
 
             etAverage.setSummaryProvider(preference -> {
                 String summary = ((EditTextPreference)preference).getText();
-                assert summary != null;
-                return String.format("%s%4s", df.format(Integer.parseInt(summary)), "km");
+                return String.format("%s%4s", summary, "km");
             });
         }
 
@@ -417,20 +416,22 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     }
 
-    public void selectImageMedia(int media) {
+    public void selectImageMedia(int opt) {
+        ImageMedia media = ImageMedia.values()[opt];
         switch(media) {
-            case 0: //no image
+            case NO_IMAGE:
                 uploadUserImage(null);
                 break;
-            case 1://gallery
+
+            case GALLERY:
                 mGetContent.launch("image/*");
                 break;
-            case 2://camera: permission check, the method of which is defined in BaseActivity
+
+            case CAMERA: // Perm check required.
                 final String perm = Manifest.permission.CAMERA;
                 final String rationale = "permission required to use Camera";
                 final Context context = parentView.getContext();
 
-                //((BaseActivity)context).checkRuntimePermission(parentView, perm, rationale, () -> {
                 permUtil.checkPerm(parentView, perm, rationale, () -> {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US);
                     File tmpFile = new File(parentView.getContext().getCacheDir(), sdf.format(new Date( )) + ".jpg" );
@@ -439,7 +440,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 });
                 break;
         }
-
     }
 
     // ActivityResult callback to pass the uri of an attached image, then get the image orientation

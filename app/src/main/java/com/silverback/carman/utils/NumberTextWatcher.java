@@ -7,6 +7,9 @@ import android.widget.EditText;
 import com.silverback.carman.BaseActivity;
 
 import java.text.DecimalFormat;
+import java.text.NumberFormat;
+import java.text.ParseException;
+import java.util.Locale;
 
 public class NumberTextWatcher implements TextWatcher {
 
@@ -15,42 +18,42 @@ public class NumberTextWatcher implements TextWatcher {
 
 
     // Objects
-    private static DecimalFormat df;
-    private EditText editText;
+    private final DecimalFormat df;
+    private final EditText editText;
 
+    /*
     static {
         df = BaseActivity.getDecimalFormatInstance();
     }
 
-    // Constructor
+     */
+
     public NumberTextWatcher(EditText editText) {
         this.editText = editText;
+        df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
+        //df.applyPattern("#,###");
+        df.setDecimalSeparatorAlwaysShown(false);
     }
-
 
     @Override
     public void afterTextChanged(Editable editable) { // Editable edit = EditText.getText();
-
         editText.removeTextChangedListener(this);
 
+        int firstLength, lastLength;
+        String text = editable.toString();
+
         try {
-
-            String text = editable.toString();
-
-            int firstLength, lastLength;
             firstLength = text.length();
-
             if(text.contains(",")) text = text.replaceAll(",", "");
 
             Number n = df.parse(text);
-            int cursor = editText.getSelectionStart();
+            int cursorPosition = editText.getSelectionStart();
 
             editText.setText(df.format(n));
 
             // Move the cursor at the end of number awaiting number input.
-
             lastLength = editText.getText().length();
-            int selection = (cursor + (lastLength - firstLength));
+            int selection = (cursorPosition + (lastLength - firstLength));
             //Log.d(TAG, "position: " + cursor + ", " + firstLength + ", " + lastLength + ", " + selection);
 
             if (selection > 0 && selection <= editText.getText().length()) {
@@ -59,26 +62,15 @@ public class NumberTextWatcher implements TextWatcher {
                 // place cursor at the end when the separator exists.
                 editText.setSelection(editText.getText().length());
             }
+        } catch (NumberFormatException | ParseException e) { e.printStackTrace(); }
 
-        } catch (NumberFormatException e) {
-            //Log.e(TAG, "NumberFormatException: " + e.getMessage());
-        } catch (Exception e) {
-            //Log.d(TAG, "Exception: " + e.getMessage());
-        }
 
         editText.addTextChangedListener(this);
     }
 
     @Override
-    public void beforeTextChanged(CharSequence charSequence, int start, int count, int after) {
-
-    }
+    public void beforeTextChanged(CharSequence charSequence, int start, int count, int after) {}
 
     @Override
-    public void onTextChanged(CharSequence s, int i, int i1, int i2) {
-        /*
-        boolean isFractional = s.toString().contains(
-                String.valueOf(df.getDecimalFormatSymbols().getDecimalSeparator()));
-        */
-    }
+    public void onTextChanged(CharSequence s, int i, int i1, int i2) {}
 }

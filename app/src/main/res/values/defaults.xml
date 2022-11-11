@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="default_fuel_code">B027</string>
     <string name="default_mileage">5,000</string>
     <string name="default_odometer">5,000</string>
     <string name="default_search_radius">1,000</string>

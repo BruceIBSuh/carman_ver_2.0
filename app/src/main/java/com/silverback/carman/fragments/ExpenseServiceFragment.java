@@ -157,9 +157,12 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         binding.recyclerServiceItems.addItemDecoration(divider);
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
-        final int initMileage = Integer.parseInt(getString(R.string.default_mileage)); //Refactoring required.
-        final long installTime = mSettings.getLong("install_time", 0);
-        mAdapter.setInitValues(initMileage, installTime);
+
+        //int initMileage = Integer.parseInt(getString(R.string.default_mileage)); //Refactoring required.
+        //int initMileage = mSettings.getString(PREF_ODOMETER, "0");
+        //long installTime = mSettings.getLong("install_time", 0);
+        //mAdapter.setInitValues(initMileage, installTime);
+
         setLatestServiceData();
         binding.recyclerServiceItems.setAdapter(mAdapter);
 
@@ -299,11 +302,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 int pos = i;
                 String name = jsonServiceArray.optJSONObject(pos).getString("name");
                 mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
-                    if (data != null) {
-                        // Update made in the adapter
-                        mAdapter.setLatestService(pos, data);
-                        //mAdapter.notifyItemChanged(pos, data);
-                    }
+                    if (data != null) mAdapter.setLatestService(pos, data);
                 });
             } catch(JSONException e) { e. printStackTrace(); }
         }

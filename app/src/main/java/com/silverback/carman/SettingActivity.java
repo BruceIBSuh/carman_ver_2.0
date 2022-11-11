@@ -71,6 +71,7 @@ public class SettingActivity extends BaseActivity implements
     public static final String PREF_AUTOYEAR = "carman_pref_autoyear";
     public static final String PREF_ENGINETYPE = "carman_pref_enginetype";
     public static final String PREF_ODOMETER = "carman_pref_odometer";
+    public static final String PREF_MILEAGE_YEAR = "carman_pref_avg_mileage";
     public static final String PREF_DISTRICT ="carman_pref_district";
     public static final String PREF_FUELTYPE = "carman_pref_ls_fuel";
     public static final String PREF_SEARCH_RADIUS = "carman_pref_searching_radius";

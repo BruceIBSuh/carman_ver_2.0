@@ -21,20 +21,20 @@
             app:key="carman_pref_ls_fuel"
             app:entries="@array/spinner_fuel_name"
             app:entryValues="@array/spinner_fuel_code"
-            app:defaultValue="B027"
+            app:defaultValue="@string/default_fuel_code"
             app:useSimpleSummaryProvider="true"/>
 
         <EditTextPreference
             app:key="carman_pref_odometer"
             app:title="누적 주행거리(Odometer)"
             app:defaultValue="@string/default_odometer"
-            app:useSimpleSummaryProvider="true"/>
+            app:useSimpleSummaryProvider="false"/>
 
         <EditTextPreference
             app:key="carman_pref_avg_mileage"
             app:title="연간 평균 주행거리(Mileage)"
             app:defaultValue="@string/default_mileage"
-            app:useSimpleSummaryProvider="true"/>
+            app:useSimpleSummaryProvider="false"/>
 
     </PreferenceCategory>
 
@@ -56,13 +56,6 @@
             app:entryValues="@array/list_station_radius_value"
             app:defaultValue="@string/default_search_radius"
             app:useSimpleSummaryProvider="true"/>
-
-        <!--
-        <SwitchPreferenceCompat
-            app:key="carman_pref_location_update"
-            app:title="@string/pref_title_autoupdate"
-            app:summary="@string/pref_summary_autoupdate" />
-        -->
     </PreferenceCategory>
 
     <PreferenceCategory

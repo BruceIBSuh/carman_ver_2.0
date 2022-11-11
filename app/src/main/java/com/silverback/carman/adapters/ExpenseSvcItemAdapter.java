@@ -43,13 +43,12 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseSvcItemAdapter.class);
 
     private final OnParentFragmentListener callback;
-    private CarmanDatabase mRoom;
+    private ServiceProgressTask svcProgressTask;
     private final JSONArray jsonArray;
     private final DecimalFormat df;
     private final SimpleDateFormat sdf;
 
     private final SparseArray<ServiceManagerDao.LatestServiceData> sparseArray;
-    private ServiceProgressTask svcProgressTask;
     public boolean[] arrCheckedState;
     public int[] arrItemCost;
     public String[] arrItemMemo;
@@ -57,12 +56,13 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private final String unit;
     private final String month;
     private final int curMileage;
-    private final int safeColor;
-    private final int warningColor;
+    //private final int safeColor;
+    //private final int warningColor;
     private int option;
     private long currentTime;
-    private long initTime, lastTime;
-    private int initMileage, lastMileage;
+    //private final long initTime;
+    private long lastTime;
+    private int lastMileage;
 
     // Listener to communicate b/w the parent fragment and the recyclerview adapter to get the values
     // from the service item recyclerview.
@@ -83,9 +83,10 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
         unit = context.getResources().getString(R.string.unit_km);
         month = context.getResources().getString(R.string.unit_month);
-        safeColor = ContextCompat.getColor(context, R.color.pbSafe);
-        warningColor = ContextCompat.getColor(context, R.color.pbWarning);
+        //safeColor = ContextCompat.getColor(context, R.color.pbSafe);
+        //warningColor = ContextCompat.getColor(context, R.color.pbWarning);
         curMileage = callback.getCurrentMileage();
+        //initTime = callback.getInitTime();
 
         sdf = new SimpleDateFormat(context.getResources().getString(R.string.date_format_2), Locale.KOREAN);
         df = BaseActivity.getDecimalFormatInstance();
@@ -175,7 +176,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             setServiceHistory(holder, lastTime, lastMileage);
         } else {
             lastMileage = 0;
-            lastTime = initTime;
+            lastTime = callback.getInitTime();
             holder.binding.tvLastService.setText("");
         }
 
@@ -225,6 +226,11 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         return jsonArray.length();
     }
 
+    @Override
+    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+       if(svcProgressTask != null) svcProgressTask = null;
+    }
+
     private void calcLayoutMargin(ViewHolder holder) {
         int height = holder.binding.layoutShowData.getMeasuredHeight();
         ViewGroup.MarginLayoutParams params =
@@ -232,10 +238,13 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         params.topMargin = height;
     }
 
+    /*
     public void setInitValues(int initMileage, long installTime) {
         this.initMileage = initMileage;
         this.initTime = installTime;
     }
+
+     */
 
     public void setServiceOption(int option) {
         this.option = option;
@@ -247,7 +256,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         sparseArray.put(position, data);
         notifyItemChanged(position, data);
     }
-
 
     private void setServiceHistory(ViewHolder holder, final long dateTime, final int miles) {
         String date = sdf.format(dateTime);
