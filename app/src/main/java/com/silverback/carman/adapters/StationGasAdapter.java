@@ -55,7 +55,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
         this.stationList = stationList;
     }
 
-    protected static class ViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder {
         private final MainRecyclerGasBinding binding;
         public ViewHolder(View itemView) {
             super(itemView);

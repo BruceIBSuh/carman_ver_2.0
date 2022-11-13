@@ -357,7 +357,9 @@ public class ThreadManager2 {
         return updatePostTask;
     }
 
-    public static ServiceProgressTask setServiceProgress(RecyclerView.ViewHolder holder, int lapse, int max) {
+    //public static ServiceProgressTask setServiceProgress(RecyclerView.ViewHolder holder, int lapse, int max) {
+    public static ServiceProgressTask setServiceProgress(final RecyclerView.ViewHolder holder,
+                                                         final int lapse, final int max) {
         ServiceProgressTask svcProgbarTask = (ServiceProgressTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
         if(svcProgbarTask == null) svcProgbarTask = new ServiceProgressTask(holder, lapse, max);
         InnerClazz.sInstance.threadPoolExecutor.execute(svcProgbarTask.getSvcProgressRunnable());

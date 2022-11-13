@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,7 +16,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -32,6 +32,7 @@ import com.silverback.carman.backgrounds.FavoriteGeofenceHelper;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
 import com.silverback.carman.database.FavProviderEntity;
+import com.silverback.carman.database.ServiceManagerDao;
 import com.silverback.carman.database.ServiceManagerEntity;
 import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.FragmentServiceManagerBinding;
@@ -145,7 +146,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.radioMileage.setChecked(option == 0);
         binding.radioMonth.setChecked(option == 1);
 
-        // Set the service item recyclerview
+        // Get the service items which is saved in the settings as JSONArray type.
         String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
         try {jsonServiceArray = new JSONArray(jsonServiceItems);}
         catch (JSONException e) { e.printStackTrace();}
@@ -157,14 +158,13 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         binding.recyclerServiceItems.addItemDecoration(divider);
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
+        getLatestServiceData();
+        binding.recyclerServiceItems.setAdapter(mAdapter);
 
         //int initMileage = Integer.parseInt(getString(R.string.default_mileage)); //Refactoring required.
         //int initMileage = mSettings.getString(PREF_ODOMETER, "0");
         //long installTime = mSettings.getLong("install_time", 0);
         //mAdapter.setInitValues(initMileage, installTime);
-
-        setLatestServiceData();
-        binding.recyclerServiceItems.setAdapter(mAdapter);
 
         // Event handler
         binding.btnRegisterService.setOnClickListener(v -> registerFavService());
@@ -296,15 +296,18 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     }
 
     // Show the lastest service and and animate the progress bar with it
-    private void setLatestServiceData()  {
+    private void getLatestServiceData()  {
+        String name = null;
         for(int i = 0; i < jsonServiceArray.length(); i++) {
-            try {
-                int pos = i;
-                String name = jsonServiceArray.optJSONObject(pos).getString("name");
-                mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
-                    if (data != null) mAdapter.setLatestService(pos, data);
-                });
-            } catch(JSONException e) { e. printStackTrace(); }
+            final int position = i;
+            try { name = jsonServiceArray.optJSONObject(i).getString("name");}
+            catch(JSONException e) { e.printStackTrace(); }
+            mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
+                //if (data != null) {
+                    log.i("Data item position: %s", position);
+                    mAdapter.setLatestService(position, data);
+                //}
+            });
         }
     }
 
@@ -442,7 +445,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         baseEntity.totalExpense = serviceTotal;
 
         serviceEntity.serviceCenter = binding.etServiceProvider.getText().toString();
-        serviceEntity.serviceAddrs = svcEntity.addrsNew;
+        // BUG HERE
+        //if(svcEntity.addrsNew != null) serviceEntity.serviceAddrs = svcEntity.addrsNew;
 
         for(int i = 0; i < mAdapter.arrCheckedState.length; i++) {
             if(mAdapter.arrCheckedState[i]) {

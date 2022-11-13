@@ -1,5 +1,6 @@
 package com.silverback.carman.threads;
 
+import android.content.Context;
 import android.widget.ProgressBar;
 
 import androidx.recyclerview.widget.RecyclerView;
@@ -7,22 +8,18 @@ import androidx.recyclerview.widget.RecyclerView;
 public class ServiceProgressTask extends ThreadTask implements
         ServiceProgressRunnable.ServiceProgressCallback {
 
-
-    private RecyclerView.ViewHolder viewHolder;
     private final int lapse;
     private final int max;
+    private final Runnable runnable;
 
-    private final Runnable svcProgressRunnable;
-
-    public ServiceProgressTask(RecyclerView.ViewHolder viewHolder, int lapse, int max) {
-        this.viewHolder = viewHolder;
+    public ServiceProgressTask(RecyclerView.ViewHolder holder, int lapse, int max) {
         this.max = max;
         this.lapse = lapse;
-        svcProgressRunnable = new ServiceProgressRunnable(viewHolder, this);
+        runnable = new ServiceProgressRunnable(holder, this);
     }
 
-    Runnable getSvcProgressRunnable() {
-        return svcProgressRunnable;
+    public Runnable getSvcProgressRunnable() {
+        return runnable;
     }
 
     @Override
@@ -39,6 +36,4 @@ public class ServiceProgressTask extends ThreadTask implements
     public int getLapse() {
         return lapse;
     }
-
-
 }

@@ -20,10 +20,8 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 class ServiceProgressRunnable implements Runnable {
     private static final LoggingHelper log = LoggingHelperFactory.create(ServiceProgressRunnable.class);
 
-    private Context context;
     private final ServiceProgressCallback callback;
     private final RecyclerView.ViewHolder viewHolder;
-    private ProgressBar progbar;
     private final int safeColor;
     private final int warningColor;
 
@@ -33,13 +31,11 @@ class ServiceProgressRunnable implements Runnable {
       int getLapse();
     }
 
-    public ServiceProgressRunnable(RecyclerView.ViewHolder viewHolder, ServiceProgressCallback callback) {
+    public ServiceProgressRunnable(RecyclerView.ViewHolder holder, ServiceProgressCallback callback) {
         this.callback = callback;
-        this.viewHolder = viewHolder;
-        this.context = viewHolder.itemView.getContext();
-        this.progbar = ((ExpenseSvcItemAdapter.ViewHolder)viewHolder).getServiceProgressBar();
-        safeColor = ContextCompat.getColor(context, R.color.pbSafe);
-        warningColor = ContextCompat.getColor(context, R.color.pbWarning);
+        this.viewHolder = holder;
+        safeColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.pbSafe);
+        warningColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.pbWarning);
     }
 
 
@@ -47,47 +43,55 @@ class ServiceProgressRunnable implements Runnable {
     public void run() {
         callback.setServiceProgressThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
-        log.i("service progressbar thread:%s", Thread.currentThread());
 
-        final int max = callback.getMax();
-        final int lapse = callback.getLapse();
+        try {
+            if(Thread.interrupted()) throw new InterruptedException();
+            final int max = callback.getMax();
+            final int lapse = callback.getLapse();
+            final ProgressBar progbar = ((ExpenseSvcItemAdapter.ViewHolder)viewHolder).getServiceProgressBar();
 
-        progbar.post(() -> setServiceProgressBar(lapse, max));
-
+            progbar.post(() -> {
+                //progbar.setMax(max);
+                //progbar.setProgress(lapse);
+                setServiceProgressBar(progbar, lapse, max);
+            });
+        } catch(InterruptedException e) { e.printStackTrace(); }
     }
 
-    private void setServiceProgressBar(int lapse, int maxValue) {
-        int progressColor = (lapse >= (maxValue * 0.8))? warningColor : safeColor;
-
+    private void setServiceProgressBar(ProgressBar progbar, int lapse, int maxValue) {
+        log.i("setServiceProgressBar");
+        int progColor = (lapse > maxValue * 0.5)? warningColor : safeColor;
         Drawable progressDrawable = ((LayerDrawable)progbar.getProgressDrawable()).getDrawable(1);
-        progressDrawable.setColorFilter(progressColor, PorterDuff.Mode.SRC_IN);
+        progressDrawable.setColorFilter(progColor, PorterDuff.Mode.SRC_IN);
 
         // Animate the progress
         ProgressBarAnimation pbAnim = new ProgressBarAnimation(progbar, 0, lapse);
         pbAnim.setDuration(500);
         progbar.setMax(maxValue);
+        progbar.startAnimation(pbAnim);
+        //progbar.setProgress(lapse);
     }
 
 
     // ProgressBar Animation class referenced from StackOverflow
     private static class ProgressBarAnimation extends Animation {
-        private final ProgressBar progressBar;
+        private final ProgressBar progbar;
         private final float from;
         private final float to;
 
         //ProgressBarAnimation(ProgressBar progressBar, float from, float to) {
         ProgressBarAnimation(ProgressBar progressBar, float from, float to) {
             super();
+            this.progbar = progressBar;
             this.from = from;
             this.to = to;
-            this.progressBar = progressBar;
         }
 
         @Override
         protected void applyTransformation(float interpolatedTime, Transformation t) {
             super.applyTransformation(interpolatedTime, t);
             float value = from + (to - from) * interpolatedTime;
-            progressBar.setProgress((int)value);
+            progbar.setProgress((int)value);
         }
     }
 }

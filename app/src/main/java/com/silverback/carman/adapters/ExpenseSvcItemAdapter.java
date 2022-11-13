@@ -2,7 +2,11 @@ package com.silverback.carman.adapters;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.PorterDuff;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.style.StyleSpan;
@@ -12,6 +16,8 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.Animation;
+import android.view.animation.Transformation;
 import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
@@ -42,8 +48,13 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseSvcItemAdapter.class);
 
+    private enum ServicePeriod { MILEAGE, MONTH }
+
+
     private final OnParentFragmentListener callback;
-    private ServiceProgressTask svcProgressTask;
+    private CarmanDatabase mRoom;
+    private ServicePeriod servicePeriod;
+    private ServiceProgressTask progressTask;
     private final JSONArray jsonArray;
     private final DecimalFormat df;
     private final SimpleDateFormat sdf;
@@ -56,8 +67,8 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private final String unit;
     private final String month;
     private final int curMileage;
-    //private final int safeColor;
-    //private final int warningColor;
+    private final int safeColor;
+    private final int warningColor;
     private int option;
     private long currentTime;
     //private final long initTime;
@@ -80,11 +91,13 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         this.callback = callback;
         this.jsonArray = jsonArray;
         this.option = option;
+        this.servicePeriod = ServicePeriod.values()[option];
+        mRoom = CarmanDatabase.getDatabaseInstance(context);
 
         unit = context.getResources().getString(R.string.unit_km);
         month = context.getResources().getString(R.string.unit_month);
-        //safeColor = ContextCompat.getColor(context, R.color.pbSafe);
-        //warningColor = ContextCompat.getColor(context, R.color.pbWarning);
+        safeColor = ContextCompat.getColor(context, R.color.pbSafe);
+        warningColor = ContextCompat.getColor(context, R.color.pbWarning);
         curMileage = callback.getCurrentMileage();
         //initTime = callback.getInitTime();
 
@@ -107,27 +120,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         public ProgressBar getServiceProgressBar() {
             return binding.progbar;
         }
-
-        void animSlideUpAndDown(View target, int startValue, int endValue) {
-            // Convert dp to int
-            int convEndValue = (int) TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP, endValue, target.getResources().getDisplayMetrics());
-            int convStartValue = (int)TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP, startValue, target.getResources().getDisplayMetrics());
-
-            ViewGroup.LayoutParams params = binding.layoutInputData.getLayoutParams();
-            ValueAnimator animSlide = ValueAnimator.ofInt(convStartValue, convEndValue);
-            animSlide.addUpdateListener(valueAnimator -> {
-                //target.getLayoutParams().height = (Integer)valueAnimator.getAnimatedValue();
-                // target.requestLayout();
-                params.height = (Integer)valueAnimator.getAnimatedValue();
-                binding.layoutInputData.setLayoutParams(params);
-            });
-
-            animSlide.setDuration(500);
-            animSlide.start();
-        }
-
     }
 
     @NonNull
@@ -136,7 +128,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         ExpenseServiceItemBinding binding = ExpenseServiceItemBinding.inflate(inflater, parent, false);
 
-        // Take the divider consideration into calculating the height.
+        // Must take the divider consideration into calculating the height.
         ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(binding.getRoot().getLayoutParams());
         params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_EXPENSE);
         binding.getRoot().setLayoutParams(params);
@@ -146,35 +138,40 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.binding.tvItemName.setText(jsonArray.optJSONObject(position).optString("name"));
+        final String name = jsonArray.optJSONObject(position).optString("name");
+        holder.binding.tvItemName.setText(name);
         holder.binding.chkbox.setChecked(arrCheckedState[position]);
-        holder.binding.chkbox.setOnCheckedChangeListener((buttion, isChecked) -> {
+
+        holder.binding.chkbox.setOnCheckedChangeListener((chkbox, isChecked) -> {
             final int pos = holder.getBindingAdapterPosition();
             arrCheckedState[pos] = isChecked;
             if(isChecked) {
                 callback.setItemPosition(pos);
+                animSlideUpAndDown(holder.binding.layoutInputData, 0, 80);
                 calcLayoutMargin(holder);
-                holder.animSlideUpAndDown(holder.binding.layoutInputData, 0, 80);
 
             } else {
                 callback.subtractCost(arrItemCost[pos]);
-                holder.animSlideUpAndDown(holder.binding.layoutInputData, 80, 0);
                 holder.binding.tvItemCost.setText("0");
                 holder.binding.tvItemMemo.setText("");
+                animSlideUpAndDown(holder.binding.layoutInputData, 80, 0);
             }
         });
 
-        // Retain the values of service cost and memo when rebound.
+        // Retain the service cost and memo when rebound.
         if (arrCheckedState[position]) {
             holder.binding.tvItemCost.setText(df.format(arrItemCost[position]));
             holder.binding.tvItemMemo.setText(arrItemMemo[position]);
         }
 
-        if(sparseArray.indexOfKey(position) >= 0) {
+        // Retain the last service history with the mileage and time when rebound
+        if(sparseArray.valueAt(position) != null) {
+            log.i("service history exists");
             lastMileage = sparseArray.get(position).mileage;
             lastTime = sparseArray.get(position).dateTime;
             setServiceHistory(holder, lastTime, lastMileage);
         } else {
+            log.i("no data");
             lastMileage = 0;
             lastTime = callback.getInitTime();
             holder.binding.tvLastService.setText("");
@@ -212,7 +209,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
                     lastMileage = data.mileage;
                     lastTime = data.dateTime;
                     setServiceHistory(holder, lastTime, lastMileage);
-
                     setPeriodByOption(holder, lastTime, lastMileage);
                 }
             }
@@ -228,7 +224,27 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     @Override
     public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
-       if(svcProgressTask != null) svcProgressTask = null;
+       //if(serviceProgressTask != null) serviceProgressTask = null;
+    }
+
+    // When an service item is checked, slide down the price and memo input to be ready to input.
+    private void animSlideUpAndDown(View target, int startValue, int endValue) {
+        // Convert dp to int
+        int convEndValue = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, endValue, target.getResources().getDisplayMetrics());
+        int convStartValue = (int)TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, startValue, target.getResources().getDisplayMetrics());
+
+        ViewGroup.LayoutParams params = target.getLayoutParams();
+        ValueAnimator animSlide = ValueAnimator.ofInt(convStartValue, convEndValue);
+
+        animSlide.addUpdateListener(valueAnimator -> {
+            params.height = (Integer)valueAnimator.getAnimatedValue();
+            target.setLayoutParams(params);
+        });
+
+        animSlide.setDuration(500);
+        animSlide.start();
     }
 
     private void calcLayoutMargin(ViewHolder holder) {
@@ -243,19 +259,22 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         this.initMileage = initMileage;
         this.initTime = installTime;
     }
-
      */
 
     public void setServiceOption(int option) {
         this.option = option;
+        this.servicePeriod = ServicePeriod.values()[option];
+
         if(option == 1) currentTime = System.currentTimeMillis();
         notifyItemRangeChanged(0, jsonArray.length());
     }
+
 
     public void setLatestService(int position, ServiceManagerDao.LatestServiceData data) {
         sparseArray.put(position, data);
         notifyItemChanged(position, data);
     }
+
 
     private void setServiceHistory(ViewHolder holder, final long dateTime, final int miles) {
         String date = sdf.format(dateTime);
@@ -263,13 +282,20 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         ssb.append(date).append(" ").append(mileage).append("km");
         int flag = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE;
-        if(option == 0) ssb.setSpan(new StyleSpan(Typeface.BOLD), date.length(), ssb.length(), flag);
-        else if(option == 1) ssb.setSpan(new StyleSpan(Typeface.BOLD), 0, date.length(), flag);
+        switch(servicePeriod) {
+            case MILEAGE:
+                ssb.setSpan(new StyleSpan(Typeface.BOLD), date.length(), ssb.length(), flag);
+                break;
+            case MONTH:
+                ssb.setSpan(new StyleSpan(Typeface.BOLD), 0, date.length(), flag);
+                break;
+        }
 
         holder.binding.tvLastService.setText(ssb);
     }
 
-    private void setPeriodByOption(ViewHolder holder, final long lastTime, final int lastMileage) {
+
+    private void setPeriodByOption(ViewHolder holder, long lastTime, int lastMileage) {
         JSONObject jsonObject = jsonArray.optJSONObject(holder.getBindingAdapterPosition());
         final int defaultMileage = jsonObject.optInt("mileage");
         final int defaultMonth = jsonObject.optInt("month");
@@ -282,22 +308,63 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         String monthUnit = jsonObject.optInt("month") + month;
         ssb.append(mileageUnit).append(" / ").append(monthUnit);
 
-        if (option == 0) { // Mileage
-            ssb.setSpan(new StyleSpan(Typeface.BOLD), 0, mileageUnit.length(), flag);
-            maxValue = defaultMileage;
-            lapse = Math.min((curMileage - lastMileage), maxValue);
+        switch(servicePeriod) {
+            case MILEAGE:
+                ssb.setSpan(new StyleSpan(Typeface.BOLD), 0, mileageUnit.length(), flag);
+                maxValue = defaultMileage;
+                lapse = Math.min((curMileage - lastMileage), maxValue);
+                break;
 
-        } else if (option == 1) { // Month
-            ssb.setSpan(new StyleSpan(Typeface.BOLD), mileageUnit.length() + 3, ssb.length(), flag);
-            maxValue = defaultMonth * 30;;
-            int days = (int)((currentTime - lastTime) / (1000 * 60 * 60 * 24));
-            lapse = Math.min(days, maxValue);
+            case MONTH:
+                ssb.setSpan(new StyleSpan(Typeface.BOLD), mileageUnit.length() + 3, ssb.length(), flag);
+                maxValue = defaultMonth * 30;
+                int days = (int) ((currentTime - lastTime) / (1000 * 60 * 60 * 24));
+                lapse = Math.min(days, maxValue);
+                break;
         }
 
+        // Put the service history in each item if any data exists.
         holder.binding.tvDefaultPeriod.setText(ssb);
-        holder.binding.progbar.setMax(maxValue);
-        holder.binding.progbar.setProgress(lapse);
-        svcProgressTask = ThreadManager2.setServiceProgress(holder, lapse, maxValue);
+        //holder.binding.progbar.setMax(maxValue);
+        //holder.binding.progbar.setProgress(lapse);
+        //setServiceProgressBar(holder, lapse, maxValue);
+        progressTask = ThreadManager2.setServiceProgress(holder, lapse, maxValue);
 
+    }
+
+    private void setServiceProgressBar(final ViewHolder holder, int lapse, int maxValue) {
+        log.i("holder position: %s", holder.getBindingAdapterPosition());
+        int progColor = (lapse > maxValue * 0.5)? warningColor : safeColor;
+        Drawable progressDrawable = ((LayerDrawable)holder.binding.progbar.getProgressDrawable()).getDrawable(1);
+        progressDrawable.setColorFilter(progColor, PorterDuff.Mode.SRC_IN);
+
+        // Animate the progress
+        ProgressBarAnimation pbAnim = new ProgressBarAnimation(holder, 0, lapse);
+        pbAnim.setDuration(500);
+        holder.binding.progbar.setMax(maxValue);
+        //holder.binding.progbar.setProgress(lapse);
+        holder.binding.progbar.startAnimation(pbAnim);
+    }
+
+    // ProgressBar Animation class referenced from StackOverflow
+    private static class ProgressBarAnimation extends Animation {
+        private final ProgressBar progbar;
+        private final float from;
+        private final float to;
+
+        //ProgressBarAnimation(ProgressBar progressBar, float from, float to) {
+        ProgressBarAnimation(ViewHolder holder, float from, float to) {
+            super();
+            this.progbar = holder.binding.progbar;
+            this.from = from;
+            this.to = to;
+        }
+
+        @Override
+        protected void applyTransformation(float interpolatedTime, Transformation t) {
+            super.applyTransformation(interpolatedTime, t);
+            float value = from + (to - from) * interpolatedTime;
+            progbar.setProgress((int)value);
+        }
     }
 }

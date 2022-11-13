@@ -38,13 +38,15 @@ public class MainExpensePagerFragment extends Fragment {
     private static final LoggingHelper log = LoggingHelperFactory.create(MainExpensePagerFragment.class);
 
     private static final int NumOfPrevMonths = 3;
-    private RecentMonthlyExpense monthlyExpense;
+    private enum ExpensePage { TotalExpense, ConfigExpense }
 
+    private MainContentPagerTotalBinding totalBinding;
+    private MainContentPagerConfigBinding expConfigBinding;
+    private RecentMonthlyExpense monthlyExpense;
+    private ExpensePage expensePage;
     private Calendar calendar;
     private DecimalFormat df;
     private CarmanDatabase mRoom;
-    private MainContentPagerTotalBinding totalBinding;
-    private MainContentPagerConfigBinding expConfigBinding;
     private int position;
 
     private MainExpensePagerFragment() {
@@ -64,6 +66,7 @@ public class MainExpensePagerFragment extends Fragment {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) position = getArguments().getInt("position");
 
+        expensePage = ExpensePage.values()[position];
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         calendar = Calendar.getInstance(Locale.getDefault());
         //SimpleDateFormat sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
@@ -76,13 +79,13 @@ public class MainExpensePagerFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-
-        switch(position){
-            case 0:
+        //ExpensePage page = ExpensePage.values()[position];
+        switch(expensePage){
+            case TotalExpense:
                 totalBinding = MainContentPagerTotalBinding.inflate(inflater, container, false);
                 return totalBinding.getRoot();
 
-            case 1:
+            case ConfigExpense:
                 expConfigBinding = MainContentPagerConfigBinding.inflate(inflater, container, false);
                 return expConfigBinding.getRoot();
         }
@@ -96,20 +99,21 @@ public class MainExpensePagerFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         // Must instantiate the object here to have getViewLifecycleOwner();
         monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
-        switch(position) {
-            case 0:
+        //ExpensePage page = ExpensePage.values()[position];
+        switch(expensePage) {
+            case TotalExpense:
                 String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
                 totalBinding.tvSubtitleMonth.setText(month);
                 monthlyExpense.queryThisMonthExpense();
                 break;
-            case 1:
+            case ConfigExpense:
                 monthlyExpense.setMonthlyExpenseConfig();
                 break;
         }
     }
 
 
-    // Animate the number of expense in this month.
+    // Animate the number of expense for this month.
     private void animateExpenseCount(int targetExpense) {
         ValueAnimator animator = ValueAnimator.ofInt(0, targetExpense);
         animator.setDuration(1000);
@@ -135,11 +139,11 @@ public class MainExpensePagerFragment extends Fragment {
 
     public void updateExpense(int position) {
         log.i("update expense:");
-        switch(position) {
-            case 0:
+        switch(expensePage) {
+            case TotalExpense:
                 monthlyExpense.queryThisMonthExpense();
                 break;
-            case 1:
+            case ConfigExpense:
                 monthlyExpense.setMonthlyExpenseConfig();
                 break;
         }
@@ -214,12 +218,13 @@ public class MainExpensePagerFragment extends Fragment {
                 final int index = i;
                 long start = setPreviousMonth(true);
                 long end = setPreviousMonth(false);
-                queryMonthlyExpense(start, end).observe(this.lifeCycleOwner, data -> calcPrevExpense(index, data));
+                queryMonthlyExpense(start, end).observe(this.lifeCycleOwner,
+                        data -> calcPrevExpense(index, data));
             }
         }
 
-        // Calculate each total expense of last 2 months, putting them in the array and animate
-        // the graph.
+        // Calculate  the total expense of last 2 months consecutively, putting them in the array
+        // and animate the graph.
         void calcPrevExpense(final int index, List<ExpenseBaseDao.ExpenseByMonth> data) {
             count++;
             for(ExpenseBaseDao.ExpenseByMonth expense : data) {
