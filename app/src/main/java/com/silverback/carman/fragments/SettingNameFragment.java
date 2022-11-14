@@ -45,15 +45,16 @@ public class SettingNameFragment extends DialogFragment {
     private DialogSettingNameBinding binding;
     private FragmentSharedModel fragmentModel;
     private final Preference preference;
-    private final String currentName;
+    //private final String currentName;
     private String userName;
-    private String userId;
+    private final String userId;
 
 
     public SettingNameFragment(Preference preference, String userName, String userId) {
         this.preference = preference;
-        this.currentName = userName;
+        this.userName = userName;
         this.userId = userId;
+        log.i("userName: %s", userName);
     }
 
     @Override
@@ -79,11 +80,9 @@ public class SettingNameFragment extends DialogFragment {
         alertDialog.show();
         alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
 
-        binding.etUserName.setText(currentName);
-        binding.etUserName.setOnFocusChangeListener((v, hasFocus) -> {
-            if(hasFocus) binding.etUserName.setText("");
-            else binding.etUserName.setHint(R.string.pref_hint_username);
-        });
+        if(TextUtils.isEmpty(userName)) binding.etUserName.setHint(R.string.pref_hint_username);
+        else binding.etUserName.setText(userName);
+        binding.etUserName.setOnClickListener(view -> binding.etUserName.setText(""));
 
         // Regular expression required to check if a user name should be valid.
         binding.etUserName.addTextChangedListener(new TextWatcher() {
@@ -100,8 +99,8 @@ public class SettingNameFragment extends DialogFragment {
         // Check if the same username exists. Keep it in mind that this query is case sensitive and
         // the user name policy should be researched.
         binding.btnVerify.setOnClickListener(v -> {
-            userName = binding.etUserName.getText().toString().trim();
-            if(TextUtils.isEmpty(userName) || userName.matches(currentName)) {
+            String userName = binding.etUserName.getText().toString().trim();
+            if(TextUtils.isEmpty(userName) || userName.matches(userName)) {
                 String msg = getString(R.string.pref_hint_username);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;

@@ -224,7 +224,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     @Override
     public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
-       //if(serviceProgressTask != null) serviceProgressTask = null;
+       if(progressTask != null) progressTask = null;
     }
 
     // When an service item is checked, slide down the price and memo input to be ready to input.
@@ -295,7 +295,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     }
 
 
-    private void setPeriodByOption(ViewHolder holder, long lastTime, int lastMileage) {
+    private void setPeriodByOption(final ViewHolder holder, long lastTime, int lastMileage) {
         JSONObject jsonObject = jsonArray.optJSONObject(holder.getBindingAdapterPosition());
         final int defaultMileage = jsonObject.optInt("mileage");
         final int defaultMonth = jsonObject.optInt("month");

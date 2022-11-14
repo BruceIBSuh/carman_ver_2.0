@@ -76,6 +76,7 @@ public class FavoriteListFragment extends DialogFragment {
             binding.lvFavorite.setAdapter(mAdapter);
             binding.lvFavorite.setOnItemClickListener((adapterView, v, pos, id) -> {
                 FavProviderEntity entity = (FavProviderEntity)mAdapter.getItem(pos);
+                Bundle result = new Bundle();
                 switch(category) {
                     case Constants.GAS:
                         fragmentModel.getFavoriteGasEntity().setValue(entity);

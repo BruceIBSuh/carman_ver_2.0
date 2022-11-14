@@ -210,7 +210,7 @@ public class RegisterDialogFragment extends DialogFragment implements
     private void setRegisterProgressBar() {
         progressBar = new ProgressBar(getContext(), null, android.R.attr.progressBarStyleSmall);
         progressBar.setIndeterminate(true);
-        ConstraintLayout.LayoutParams  params = new ConstraintLayout.LayoutParams(100, 100);
+        ConstraintLayout.LayoutParams  params = new ConstraintLayout.LayoutParams(50, 50);
         params.topToTop = binding.getRoot().getId();
         params.bottomToBottom = binding.getRoot().getId();
         params.leftToLeft = binding.getRoot().getId();
@@ -263,7 +263,6 @@ public class RegisterDialogFragment extends DialogFragment implements
         // its TextViews which replace the Spinners. Using StringBuffer, insertAutoMaker the space between
         // the remaining address names.
         locationModel.getAddress().observe(this, address -> {
-            log.i("Address: %s", address);
             binding.rootviewRegister.removeView(progressBar);
             mAddress = address;
             final String[] arrAddrs = TextUtils.split(address, "\\s+");
@@ -287,7 +286,6 @@ public class RegisterDialogFragment extends DialogFragment implements
     private void setGeocoderLocation() {
         setRegisterProgressBar();
         if(isLocationFetched && mLocation != null && mAddress != null) {
-            log.i("Current Location process: %s, %s", mLocation, mAddress);
             registerService();
         } else {
             mAddress = binding.spinnerSido.getSelectedItem() + " "
@@ -436,8 +434,8 @@ public class RegisterDialogFragment extends DialogFragment implements
 
     // Check if you set the user name. Otherwise, move to SettingActivity using ActivityResultLauncher.
     private void createUserName() {
-        Snackbar snackbar = Snackbar.make(
-                binding.getRoot(), getString(R.string.board_msg_username), Snackbar.LENGTH_LONG);
+        final String msg = getString(R.string.board_msg_username);
+        Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG);
         snackbar.setAction(R.string.board_msg_action_setting, v -> {
             Intent intent = new Intent(requireActivity(), SettingActivity.class);
             intent.putExtra("caller", Constants.REQUEST_EXPENSE_SETTING_USERNAME);

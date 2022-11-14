@@ -490,7 +490,7 @@ public class SettingActivity extends BaseActivity implements
     // by ActivityResultLauncher.
     private void markupPreference(PreferenceFragmentCompat fragment, int caller) {
         switch(caller) {
-            case Constants.REQUEST_BOARD_SETTING_USERNAME:
+            case Constants.REQUEST_BOARD_SETTING_USERNAME: case Constants.REQUEST_EXPENSE_SETTING_USERNAME:
                 Preference namePref = fragment.findPreference(Constants.USER_NAME);
                 Objects.requireNonNull(namePref).setIcon(R.drawable.setting_arrow_indicator);
                 break;
@@ -504,8 +504,6 @@ public class SettingActivity extends BaseActivity implements
                 Preference radiusPref = fragment.findPreference(PREF_SEARCH_RADIUS);
                 Objects.requireNonNull(radiusPref).setIcon(R.drawable.setting_arrow_indicator);
                 break;
-
-
         }
     }
 

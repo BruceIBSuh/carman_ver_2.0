@@ -69,9 +69,9 @@ public class SettingSvcItemFragment extends Fragment implements
         dlgFragment = new SettingSvcItemDlgFragment();
 
         String json = mSettings.getString(Constants.SERVICE_ITEMS, null);
-        String avgMileage = mSettings.getString(Constants.AVERAGE, "10000");
+        String mileage = mSettings.getString(Constants.AVERAGE, "10,000");
         //int average = Integer.parseInt(Objects.requireNonNull(mSettings.getString(Constants.AVERAGE, "10000")));
-        int average = Integer.parseInt(Objects.requireNonNull(avgMileage));
+        int average = Integer.parseInt(Objects.requireNonNull(mileage).replace(",", ""));
         try {
             jsonSvcItemArray = new JSONArray(json);
             mAdapter = new SettingSvcItemAdapter(jsonSvcItemArray, average, this);
