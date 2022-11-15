@@ -166,12 +166,12 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
         // Retain the last service history with the mileage and time when rebound
         if(sparseArray.valueAt(position) != null) {
-            log.i("service history exists");
+            log.i("service history exists: %s", position);
             lastMileage = sparseArray.get(position).mileage;
             lastTime = sparseArray.get(position).dateTime;
             setServiceHistory(holder, lastTime, lastMileage);
         } else {
-            log.i("no data");
+            log.i("no data: %s", position);
             lastMileage = 0;
             lastTime = callback.getInitTime();
             holder.binding.tvLastService.setText("");
@@ -208,6 +208,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
                     ServiceManagerDao.LatestServiceData data = (ServiceManagerDao.LatestServiceData)payload;
                     lastMileage = data.mileage;
                     lastTime = data.dateTime;
+                    log.i("holder position: %s", position);
                     setServiceHistory(holder, lastTime, lastMileage);
                     setPeriodByOption(holder, lastTime, lastMileage);
                 }
@@ -325,15 +326,14 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
         // Put the service history in each item if any data exists.
         holder.binding.tvDefaultPeriod.setText(ssb);
-        //holder.binding.progbar.setMax(maxValue);
-        //holder.binding.progbar.setProgress(lapse);
-        //setServiceProgressBar(holder, lapse, maxValue);
-        progressTask = ThreadManager2.setServiceProgress(holder, lapse, maxValue);
+        holder.binding.progbar.setMax(maxValue);
+        holder.binding.progbar.setProgress(lapse);
+        setServiceProgressBar(holder, lapse, maxValue);
+        //progressTask = ThreadManager2.setServiceProgress(holder, lapse, maxValue);
 
     }
 
     private void setServiceProgressBar(final ViewHolder holder, int lapse, int maxValue) {
-        log.i("holder position: %s", holder.getBindingAdapterPosition());
         int progColor = (lapse > maxValue * 0.5)? warningColor : safeColor;
         Drawable progressDrawable = ((LayerDrawable)holder.binding.progbar.getProgressDrawable()).getDrawable(1);
         progressDrawable.setColorFilter(progColor, PorterDuff.Mode.SRC_IN);
@@ -355,13 +355,14 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         //ProgressBarAnimation(ProgressBar progressBar, float from, float to) {
         ProgressBarAnimation(ViewHolder holder, float from, float to) {
             super();
-            this.progbar = holder.binding.progbar;
+            log.i("progressbar anim: %s", holder.getBindingAdapterPosition());
+            this.progbar = holder.getServiceProgressBar();
             this.from = from;
             this.to = to;
         }
 
         @Override
-        protected void applyTransformation(float interpolatedTime, Transformation t) {
+        protected synchronized void applyTransformation(float interpolatedTime, Transformation t) {
             super.applyTransformation(interpolatedTime, t);
             float value = from + (to - from) * interpolatedTime;
             progbar.setProgress((int)value);

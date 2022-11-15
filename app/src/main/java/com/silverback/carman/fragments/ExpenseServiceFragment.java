@@ -277,9 +277,16 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             final int position = i;
             try { name = jsonServiceArray.optJSONObject(i).getString("name");}
             catch(JSONException e) { e.printStackTrace(); }
-            mRoom.serviceManagerModel().loadServiceData(name).observe(
-                    getViewLifecycleOwner(), data -> mAdapter.setLatestService(position, data)
-            );
+            mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
+                mAdapter.setLatestService(position, data);
+                /*
+                if(data != null) {
+                    log.i("data item name : %s, %s", position, data.itemName);
+                    mAdapter.setLatestService(position, data);
+                    mAdapter.notifyItemChanged(position, data);
+                }
+                 */
+            });
         }
     }
 

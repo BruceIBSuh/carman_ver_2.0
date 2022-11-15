@@ -95,8 +95,6 @@ public abstract class ServiceManagerDao {
 
         @ColumnInfo(name = "service_center")
         public String serviceCenter;
-
-
         /*
         @ColumnInfo(name = "item_price")
         public String itemPrice;
