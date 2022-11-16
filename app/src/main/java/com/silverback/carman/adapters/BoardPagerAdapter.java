@@ -61,9 +61,7 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
 
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
-            log.i("board partial binidng");
             for(Object payload : payloads) {
-                log.i("payload: %s", payload);
                 if(payload instanceof ArrayList<?>) {
                     ArrayList<?> tempList = (ArrayList<?>)payload;//(ArrayList<?>)payloads.get(0);
                     ArrayList<String> autofilter = new ArrayList<>();

@@ -21,7 +21,7 @@ public interface ExpenseBaseDao {
     @Query("SELECT rowId, category, date_time, mileage, total_expense, stn_name, service_center FROM ExpenseBaseEntity " +
             "LEFT JOIN GasManagerEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowId " +
             "LEFT JOIN ServiceManagerEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowId " +
-            "WHERE category = :category1 OR category = :category2 ORDER BY mileage DESC")
+            "WHERE category = :category1 OR category = :category2 ORDER BY date_time DESC")
     LiveData<List<ExpenseStatement>> loadExpenseByCategory(int category1, int category2);
 
     @Query("SELECT date_time, total_expense FROM ExpenseBaseEntity WHERE date_time BETWEEN :start AND :end")

@@ -50,9 +50,8 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     private enum ServicePeriod { MILEAGE, MONTH }
 
-
     private final OnParentFragmentListener callback;
-    private CarmanDatabase mRoom;
+    //private CarmanDatabase mRoom;
     private ServicePeriod servicePeriod;
     private ServiceProgressTask progressTask;
     private final JSONArray jsonArray;
@@ -90,9 +89,9 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         super();
         this.callback = callback;
         this.jsonArray = jsonArray;
-        this.option = option;
+        //this.option = option;
         this.servicePeriod = ServicePeriod.values()[option];
-        mRoom = CarmanDatabase.getDatabaseInstance(context);
+        //mRoom = CarmanDatabase.getDatabaseInstance(context);
 
         unit = context.getResources().getString(R.string.unit_km);
         month = context.getResources().getString(R.string.unit_month);
@@ -164,7 +163,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             holder.binding.tvItemMemo.setText(arrItemMemo[position]);
         }
 
-        // Retain the last service history with the mileage and time when rebound
+        // Retain the last service history with the mileage and time when the service item is rebound
         if(sparseArray.valueAt(position) != null) {
             log.i("service history exists: %s", position);
             lastMileage = sparseArray.get(position).mileage;
@@ -180,15 +179,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         setPeriodByOption(holder, lastTime, lastMileage);
     }
 
-    /*
-     * Partial Bind: onBindViewHolder(holder, pos, payloads) vs Full bind: onBindViewHolder(holder, pos)
-     * The payloads parameter is a merge list from notifyItemChanged(int, Object) or
-     * notifyItemRangeChanged(int, int, Object).
-     * If the payloads list is not empty, the ViewHolder is currently bound to old data and
-     * Adapter may run an efficient partial update using the payload info. If the payload is empty,
-     * Adapter must run a full bind. Adapter should not assume that the payload passed in notify methods
-     * will be received by onBindViewHolder()
-     */
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads){
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
@@ -208,7 +198,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
                     ServiceManagerDao.LatestServiceData data = (ServiceManagerDao.LatestServiceData)payload;
                     lastMileage = data.mileage;
                     lastTime = data.dateTime;
-                    log.i("holder position: %s", position);
                     setServiceHistory(holder, lastTime, lastMileage);
                     setPeriodByOption(holder, lastTime, lastMileage);
                 }
@@ -250,27 +239,20 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     private void calcLayoutMargin(ViewHolder holder) {
         int height = holder.binding.layoutShowData.getMeasuredHeight();
-        ViewGroup.MarginLayoutParams params =
-                (ViewGroup.MarginLayoutParams)holder.binding.layoutInputData.getLayoutParams();
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) holder.binding.layoutInputData.getLayoutParams();
         params.topMargin = height;
     }
 
-    /*
-    public void setInitValues(int initMileage, long installTime) {
-        this.initMileage = initMileage;
-        this.initTime = installTime;
-    }
-     */
-
     public void setServiceOption(int option) {
-        this.option = option;
+        //this.option = option;
         this.servicePeriod = ServicePeriod.values()[option];
 
         if(option == 1) currentTime = System.currentTimeMillis();
         notifyItemRangeChanged(0, jsonArray.length());
     }
 
-
+    // Retrieve the service history from the room in the parent fragment and set it to the adapter,
+    // then invoke the partial binding to update the recyclerview.
     public void setLatestService(int position, ServiceManagerDao.LatestServiceData data) {
         sparseArray.put(position, data);
         notifyItemChanged(position, data);
@@ -333,6 +315,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     }
 
+
     private void setServiceProgressBar(final ViewHolder holder, int lapse, int maxValue) {
         int progColor = (lapse > maxValue * 0.5)? warningColor : safeColor;
         Drawable progressDrawable = ((LayerDrawable)holder.binding.progbar.getProgressDrawable()).getDrawable(1);
@@ -340,7 +323,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
         // Animate the progress
         ProgressBarAnimation pbAnim = new ProgressBarAnimation(holder, 0, lapse);
-        pbAnim.setDuration(500);
+        pbAnim.setDuration(1000);
         holder.binding.progbar.setMax(maxValue);
         //holder.binding.progbar.setProgress(lapse);
         holder.binding.progbar.startAnimation(pbAnim);
@@ -368,4 +351,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             progbar.setProgress((int)value);
         }
     }
+
+
 }

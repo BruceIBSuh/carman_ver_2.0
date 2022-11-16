@@ -280,7 +280,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
     private void createTabLayout() {
         //pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
-        //binding.pagerTabFragment.setOffscreenPageLimit(1);
+        binding.pagerTabFragment.setOffscreenPageLimit(2);
         binding.pagerTabFragment.setAdapter(pagerAdapter);
         binding.pagerTabFragment.registerOnPageChangeCallback(addPageChangeCallback());
 

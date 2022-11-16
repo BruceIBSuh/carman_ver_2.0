@@ -258,6 +258,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         return 0;
     }
 
+    // Implement the method of ExpenseSvcItemAdapter.OnParentFragmentListener to get the initial
+    // time to have the service history unless a specific service time is provided.
     @Override
     public long getInitTime() {
         return mSettings.getLong("install_time", System.currentTimeMillis());
@@ -454,16 +456,15 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // using @Transaction in ServiceManagerDao.
         int rowId = mRoom.serviceManagerModel().insertAll(baseEntity, serviceEntity, itemEntityList);
         if(rowId > 0) {
-            mSettings.edit().putString(PREF_ODOMETER, binding.tvSvcMileage.getText().toString()).apply();
+            // Update the odometer mileage as long as a new mileage is larger than the previous one
+            // to prevent the mileage update when inputting the past data w/ the past mileage
+            String odometer = Objects.requireNonNull(mSettings.getString(PREF_ODOMETER, null)).replace(",", "");
+            if(baseEntity.mileage > Integer.parseInt(odometer)) {
+                mSettings.edit().putString(PREF_ODOMETER, binding.tvSvcMileage.getText().toString()).apply();
+            }
+
             fragmentModel.getTotalExpenseByCategory().setValue(serviceTotal);
         }
-    }
-
-    // Service rating should be uploaded to Firestore, which is to programmed soon.
-    // At the moment, the service station should be filled in  in the dialog fragment and the data
-    // should be uploaded to Firestore in the dialog, which has to be refactored.
-    private void uploadSvcDataToFirestore(String userId, int total) {
-        log.i("upload service data to Firestore: %s", total);
     }
 
     private boolean doEmptyCheck() {

@@ -122,10 +122,10 @@ public class BoardPagerFragment extends Fragment implements
         }
 
         //progbar = ((BoardActivity)requireActivity()).getLoadingProgressBar();
-        imgutil = new ApplyImageResourceUtil(getContext());
-
         // Instantiate objects.
         firestore = FirebaseFirestore.getInstance();
+        imgutil = new ApplyImageResourceUtil(getContext());
+        fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         //postingList = new ArrayList<>();
         multiTypeItemList = new ArrayList<>();
         //postingAdapter = new BoardPostingAdapter(postingList, this);
@@ -170,7 +170,7 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+
 
         fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef -> {
             postRef.get().addOnSuccessListener(doc -> {

@@ -592,13 +592,17 @@ public class BoardActivity extends BaseActivity implements
      * @throws JSONException may occur while converting JSONString to JSONArray
      */
     public void createAutofilter(String json, ViewGroup v) {
+        log.i("json: %s", json);
+        /*
         if(TextUtils.isEmpty(json)) {
             setNoAutoFilterText();
             binding.imgbtnLock.setVisibility(View.GONE);
             return;
         }
 
-        try { jsonAutoArray = new JSONArray(json); }
+         */
+
+        try { jsonAutoArray = new JSONArray(json);}
         catch (JSONException | NullPointerException e) { e.printStackTrace(); }
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -616,8 +620,11 @@ public class BoardActivity extends BaseActivity implements
             chkboxList.add(i, cb);
             //if(jsonAutoArray.optString(i).equals("null")) {
             if(jsonAutoArray.isNull(i)) {
-                log.i("autodata item:%s", jsonAutoArray.optString(i));
                 switch(i) {
+                    case 0:
+                        setNoAutoFilterText();
+                        binding.imgbtnLock.setVisibility(View.GONE);
+                        return;
                     case 1: cb.setText(R.string.pref_auto_model);break;
                     case 2: cb.setText(R.string.pref_engine_type);break;
                     case 3: cb.setText(R.string.board_filter_year);break;

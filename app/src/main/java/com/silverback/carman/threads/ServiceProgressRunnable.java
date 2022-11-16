@@ -51,16 +51,14 @@ class ServiceProgressRunnable implements Runnable {
             final ProgressBar progbar = ((ExpenseSvcItemAdapter.ViewHolder)viewHolder).getServiceProgressBar();
 
             progbar.post(() -> {
-                //progbar.setMax(max);
-                //progbar.setProgress(lapse);
-                setServiceProgressBar(progbar, lapse, max);
+                synchronized (this) {setServiceProgressBar(progbar, lapse, max);}
             });
         } catch(InterruptedException e) { e.printStackTrace(); }
     }
 
     private void setServiceProgressBar(ProgressBar progbar, int lapse, int maxValue) {
         log.i("setServiceProgressBar");
-        int progColor = (lapse > maxValue * 0.5)? warningColor : safeColor;
+        final int progColor = (lapse > maxValue * 0.5)? warningColor : safeColor;
         Drawable progressDrawable = ((LayerDrawable)progbar.getProgressDrawable()).getDrawable(1);
         progressDrawable.setColorFilter(progColor, PorterDuff.Mode.SRC_IN);
 
@@ -68,8 +66,8 @@ class ServiceProgressRunnable implements Runnable {
         ProgressBarAnimation pbAnim = new ProgressBarAnimation(progbar, 0, lapse);
         pbAnim.setDuration(500);
         progbar.setMax(maxValue);
+        progbar.setProgress(lapse);
         progbar.startAnimation(pbAnim);
-        //progbar.setProgress(lapse);
     }
 
 
