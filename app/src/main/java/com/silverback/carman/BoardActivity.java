@@ -120,9 +120,11 @@ public class BoardActivity extends BaseActivity implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardActivity.class);
 
+    private enum BoardPage { RECENT, POPULAR, AUTOCLUB, NOTI }
+
     public static final int CONTENT_VIEW_TYPE = 0;
     public static final int AD_VIEW_TYPE = 1;
-    public static final int AD_POSITION = 2;
+    //public static final int AD_POSITION = 2;
 
     public static final int PAGINATION = 20;
     public static final int PAGING_COMMENT = 3;
@@ -138,7 +140,6 @@ public class BoardActivity extends BaseActivity implements
     public static final int CAMERA = 2;
 
     private FirebaseFirestore mDB;
-
     private PermissionCheckUtil permUtil;
 
     private BoardActivityBinding binding;
@@ -170,27 +171,24 @@ public class BoardActivity extends BaseActivity implements
     // Getting Uri from Camera
     private final ActivityResultLauncher<Uri> mTakePicture = registerForActivityResult(
             new ActivityResultContracts.TakePicture(), this::getCameraImage);
-
+    // Location permission
     private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
-
+    /*
     @RequiresApi(api= Build.VERSION_CODES.S)
     private final ActivityResultLauncher<String[]> permLaucher2 = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
-
+    */
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = BoardActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        log.i("user id; %s", userId);
         setSupportActionBar(binding.boardToolbar);
         assert getSupportActionBar() != null;
 
         actionBar = getSupportActionBar();
-        //Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.board_general_title));
         actionBar.setTitle(getString(R.string.board_general_title));
-        //getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         actionBar.setDisplayHomeAsUpEnabled(true);
 
         mDB = FirebaseFirestore.getInstance();
@@ -209,20 +207,19 @@ public class BoardActivity extends BaseActivity implements
         pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), userId, cbAutoFilter);
         // Set the default DEFAULT_OFFSCREEN_PAGES = 0 for this class to prevent preloading.
         //binding.boardPager.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
-        binding.boardPager.setOffscreenPageLimit(3);
+        //binding.boardPager.setOffscreenPageLimit(3);
         binding.boardPager.setAdapter(pagerAdapter);
         binding.boardPager.setVisibility(View.GONE);//show progressbar unitl the query completes.
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
 
 
         int page = getIntent().getIntExtra("category", 0);
+        log.i("page: %s", page);
         if(page == NOTIFICATION) {
             BoardPagerFragment fragment = BoardPagerFragment.newInstance(page, userId, null);
             pagerAdapter.notifyItemChanged(page, fragment);
             pagerCallback.onPageSelected(page);
         }
-
-
         /*
         binding.getRoot().getViewTreeObserver().addOnGlobalLayoutListener(
                 new ViewTreeObserver.OnGlobalLayoutListener() {
@@ -242,8 +239,6 @@ public class BoardActivity extends BaseActivity implements
 
          */
 
-
-
         // TabLayoutMediator which interconnects TabLayout and ViewPager2
         List<String> titles = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
         new TabLayoutMediator(binding.tabBoard, binding.boardPager, (tab, position) ->
@@ -257,7 +252,6 @@ public class BoardActivity extends BaseActivity implements
         // Add the listeners to the viewpager and AppbarLayout
         //binding.appBar.addOnOffsetChangedListener((appbar, offset) -> {});
         animTabLayout();
-
         permUtil = new PermissionCheckUtil(permLaucher, null);
 
     }
@@ -321,7 +315,6 @@ public class BoardActivity extends BaseActivity implements
     private final ViewPager2.OnPageChangeCallback pagerCallback = new ViewPager2.OnPageChangeCallback() {
         @Override
         public void onPageSelected(int position) {
-            log.i("onPageSelected: %s", position);
             super.onPageSelected(position);
             binding.fabBoardWrite.setVisibility(View.VISIBLE);
             //if(emblem != null) emblem.setVisible(false);
@@ -454,7 +447,6 @@ public class BoardActivity extends BaseActivity implements
         List<Drawable> tabIconList = null;
 
         tabTitleList = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
-
         /*
         if(context instanceof ExpenseActivity) {
             tabTitleList = Arrays.asList(getResources().getStringArray(R.array.tab_carman_title));
@@ -467,7 +459,6 @@ public class BoardActivity extends BaseActivity implements
         } else if(context instanceof BoardActivity) {
             tabTitleList = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
         }
-
          */
 
         for(int i = 0; i < tabLayout.getTabCount(); i++) {
@@ -479,9 +470,24 @@ public class BoardActivity extends BaseActivity implements
     // Slide down the tab as the activity is created.
     public void animTabLayout() {
         //float y = (state)? getActionbarHeight() : 0;
-        ObjectAnimator animTab = ObjectAnimator.ofFloat(binding.tabBoard, "y", getActionbarHeight());
-        animTab.setDuration(500);
-        animTab.start();
+        final float tabHeight = getActionbarHeight();
+        ObjectAnimator animTab = ObjectAnimator.ofFloat(binding.tabBoard, "y", tabHeight);
+        animTab.setDuration(1000);
+
+        animTab.addListener(new Animator.AnimatorListener() {
+            @Override
+            public void onAnimationStart(Animator animator) {}
+            @Override
+            public void onAnimationEnd(Animator animator) {
+                binding.boardPager.setVisibility(View.VISIBLE);
+                if(boardPage != RECENT) binding.boardPager.setCurrentItem(boardPage, false);
+            }
+            @Override
+            public void onAnimationCancel(Animator animator) {}
+            @Override
+            public void onAnimationRepeat(Animator animator) {}
+        });
+        /*
         // Upon completion of sliding down the tab, set the visibility of the viewpager and the
         // progressbar. If the activity gets started by clicking the buttons in the content title,
         // move to the page indicated by the cateogry, which is sent by Intent extra.
@@ -493,6 +499,8 @@ public class BoardActivity extends BaseActivity implements
                 if(boardPage != 0) binding.boardPager.setCurrentItem(boardPage, false);
             }
         });
+        */
+        animTab.start();
     }
 
     // When calling BoardWriteFragment, the tab layout is gone and the fragment comes in and vice versa.
@@ -592,15 +600,12 @@ public class BoardActivity extends BaseActivity implements
      * @throws JSONException may occur while converting JSONString to JSONArray
      */
     public void createAutofilter(String json, ViewGroup v) {
-        log.i("json: %s", json);
-        /*
         if(TextUtils.isEmpty(json)) {
+            log.i("auto filter null");
             setNoAutoFilterText();
             binding.imgbtnLock.setVisibility(View.GONE);
             return;
         }
-
-         */
 
         try { jsonAutoArray = new JSONArray(json);}
         catch (JSONException | NullPointerException e) { e.printStackTrace(); }
@@ -608,10 +613,12 @@ public class BoardActivity extends BaseActivity implements
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         params.setMarginEnd(10);
+
         isLocked = mSettings.getBoolean(Constants.AUTOCLUB_LOCK, false);
         switchFilterLock(isLocked);
 
         jsonAutoArray.remove(2);//Exclude the auto type.
+
         for(int i = 0; i < jsonAutoArray.length(); i++) {
             CheckBox cb = new CheckBox(v.getContext());
             cb.setTag(i);
@@ -669,6 +676,7 @@ public class BoardActivity extends BaseActivity implements
     private void switchFilterLock(boolean isLocked) {
         int res = (isLocked)? R.drawable.ic_autofilter_lock : R.drawable.ic_autofilter_unlock;
         binding.imgbtnLock.setImageResource(res);
+        if(binding.imgbtnLock.getVisibility() == View.GONE) binding.imgbtnLock.setVisibility(View.VISIBLE);
     }
 
     // Referenced either in BoardWriteFragmnet or in BoardEditFragment and notified of which media
@@ -696,13 +704,8 @@ public class BoardActivity extends BaseActivity implements
         }
     }
 
-    private void requestPermCallback(boolean result) {
-
-    }
-
-    private void requestPermCallback(Map<String, Boolean> result) {
-
-    }
+    private void requestPermCallback(boolean result) {}
+    private void requestPermCallback(Map<String, Boolean> result) {}
 
     // ActivityResultCallback for ActivityResultContracts.GetContent()
     public void getAttachedImageUri(Uri uri) {
@@ -729,9 +732,7 @@ public class BoardActivity extends BaseActivity implements
                 break;
 
             case Constants.REQUEST_BOARD_SETTING_AUTOCLUB:
-                log.i("oil code : %s", result.getData().getStringExtra("autodata"));
                 if(TextUtils.isEmpty(result.getData().getStringExtra("autodata"))) return;
-
                 jsonAutoFilter = result.getData().getStringExtra("autodata");
                 binding.autofilter.removeView(tvMessage);
                 // Create the autofilter checkboxes and set inital values to the checkboxes

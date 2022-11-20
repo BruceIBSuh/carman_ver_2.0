@@ -1,11 +1,13 @@
 package com.silverback.carman;
 
+import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -17,6 +19,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -46,8 +49,8 @@ import com.silverback.carman.viewmodels.LocationViewModel;
 import java.util.Objects;
 
 /*
- * This activity is largely compolsed of two viewpagers. The viewpager which is synced w/ the tab
- * is resided in the bottom, containing such ExpenseGasFragment, ExpenseServiceFragment, and
+ * This activity is largely composed of two viewpagers. The viewpager which is synced w/ the tab
+ * is resided in the bottom, containing ExpenseGasFragment, ExpenseServiceFragment, and
  * ExpenseStmtsFragment. The other one is put in the top to hold ExpensePagerFragment which, as a
  * single fragment with multiple pages, shows the recent 5 expense statements of the first
  * 2 tab-synced fragments and a single page of ExpenseGraphFragment of the last tab-synced one, which
@@ -85,6 +88,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     private MenuItem menuSave;
     private LocationTask locationTask;
     private StationGasTask stationGasTask;
+    private LocationViewModel locationModel;
 
     // Fields
     private int geofenceCategory;
@@ -107,9 +111,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         pageTitle = getString(R.string.exp_title_gas);
 
-        pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
-        recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
-
+        //pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
+        //recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
         createTabLayout();
         createExpenseViewPager();
         binding.appbar.addOnOffsetChangedListener(this);
@@ -118,7 +121,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         numPad = new NumberPadFragment();
         memoPad = new MemoPadFragment();
 
-        LocationViewModel locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
+        locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
         FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
 
         // Check if the activity gets started by clicking the notification.
@@ -126,12 +129,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
             geofenceCategory = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
-            // Set the viewpager page by the category passed from the geofence intent.
-            // Must refer to the following animSlidTabLayout method
-            // THIS CODE NOT WORKING AT ALL!!!!
-            //binding.pagerTabFragment.post(() -> binding.pagerTabFragment.setCurrentItem(category));
-
-        } else locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+        } //else locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
 
         // Upon saving and uploading the expense data, back to MainActivity w/ a total expense
         fragmentModel.getTotalExpenseByCategory().observe(this, totalExpense -> {
@@ -217,7 +215,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     // ViewPager was interface which is required to implement onPageSelected, onPageScrollStateChanged,
     // and onPageScrolled.
     private ViewPager2.OnPageChangeCallback addPageChangeCallback() {
-        return  new ViewPager2.OnPageChangeCallback() {
+        return new ViewPager2.OnPageChangeCallback() {
             /*
             int state;// 0 -> idle, 1 -> dragging 2 -> settling
             @Override
@@ -229,6 +227,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             @Override
             public void onPageSelected(int position) {
                 super.onPageSelected(position);
+                log.i("onPageSelected: %s", position);
                 currentPage = position;
                 if(binding.topframeExpense.getChildCount() > 0){
                     binding.topframeExpense.removeAllViews();
@@ -274,13 +273,10 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         };
     }
 
-    public ExpensePagerAdapter getPagerAdapter() {
-        return pagerAdapter;
-    }
-
     private void createTabLayout() {
-        //pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
-        binding.pagerTabFragment.setOffscreenPageLimit(2);
+        pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
+        binding.pagerTabFragment.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
+        //binding.pagerTabFragment.setOffscreenPageLimit(1);
         binding.pagerTabFragment.setAdapter(pagerAdapter);
         binding.pagerTabFragment.registerOnPageChangeCallback(addPageChangeCallback());
 
@@ -304,9 +300,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     // Add the viewpager in the top framelayout.
     private void createExpenseViewPager() {
         recentExpensePager = new ViewPager2(this);
-        //ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
+        recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
         recentExpensePager.setAdapter(recentAdapter);
-        recentExpensePager.setCurrentItem(0);
         new TabLayoutMediator(binding.topframePage, recentExpensePager, true, true,
                 (tab, pos) -> {}).attach();
     }
@@ -322,22 +317,30 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         animTab.setDuration(1000);
         animFrame.setDuration(1000);
         animSet.play(animTab).before(animFrame);
-        animSet.start();
-
         // In case the app gets inititated by Geofence notification, ServiceFragent must be set to
         // the current page only after the topframe viewpager has added. Otherwise, an error occurs
         // for the reason of no child view in the viewpager.
         animSet.addListener(new AnimatorListenerAdapter(){
             public void onAnimationEnd(Animator animator) {
                 super.onAnimationEnd(animator);
-                if(isGeofencing && geofenceCategory == Constants.SVC)
+                log.i("AnimatorListenerAdapter");
+                if(isGeofencing && geofenceCategory == Constants.SVC) {
                     binding.pagerTabFragment.setCurrentItem(geofenceCategory);
+                }
+
+                // Check if the location permission is granted first then fetch the current location.
+                final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
+                int permGranted = ContextCompat.checkSelfPermission(ExpenseActivity.this, perm);
+                if(permGranted == PackageManager.PERMISSION_GRANTED) {
+                    locationTask = ThreadManager2.fetchLocationTask(ExpenseActivity.this, locationModel);
+                }
 
                 // Fetch the current loaction and visiting gas station based on it only after this
                 // animation ends to lessen the main thread load.
                 //fetchCurrentStation(ExpenseActivity.this);
             }
         });
+        animSet.start();
     }
 
     // Scale down or up the height of the viewpager container based on the content length in the

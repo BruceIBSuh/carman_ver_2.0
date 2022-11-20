@@ -100,7 +100,9 @@ public class SettingNameFragment extends DialogFragment {
         // the user name policy should be researched.
         binding.btnVerify.setOnClickListener(v -> {
             String userName = binding.etUserName.getText().toString().trim();
-            if(TextUtils.isEmpty(userName) || userName.matches(userName)) {
+            log.i("new user name: %s", userName);
+            if(TextUtils.isEmpty(userName)) {// || userName.matches(userName)) {
+                log.i("no valid name or empty");
                 String msg = getString(R.string.pref_hint_username);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
@@ -119,8 +121,9 @@ public class SettingNameFragment extends DialogFragment {
                     alertDialog.getButton(BUTTON_POSITIVE).setEnabled(true);
                     String msg = getString(R.string.pref_username_msg_available);
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-                }})
-            .addOnFailureListener(aVoid -> log.i("query failed"));
+                }});
+
+            //.addOnFailureListener(aVoid -> log.i("query failed"));
         });
 
         return alertDialog;

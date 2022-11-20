@@ -114,6 +114,7 @@ public class QueryPostPaginationUtil {
         colRef.whereEqualTo("isAutoClub", true).orderBy(field, Query.Direction.DESCENDING)
                 .limit(PAGINATION).get()
                 .addOnSuccessListener(querySnapshot -> {
+                    log.i("field change: %s", field);
                     this.querySnapshot = querySnapshot;
                     mCallback.getFirstQueryResult(querySnapshot);
                     //if(!querySnapshot.getMetadata().hasPendingWrites()) {}

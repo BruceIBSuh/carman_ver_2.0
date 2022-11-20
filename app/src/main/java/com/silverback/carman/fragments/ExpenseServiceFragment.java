@@ -158,7 +158,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.recyclerServiceItems.addItemDecoration(divider);
         // Create the recyclerview adapter w/ the initial data set.
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
-        getLatestServiceData();
+        // TUNING REQUIRED
+        //getLatestServiceData();
         binding.recyclerServiceItems.setAdapter(mAdapter);
 
         // Event handler
@@ -172,7 +173,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     @Override
     public void onResume() {
         super.onResume();
-        // Update the time to the current time.
+        // Reset the time to the current time if a custom time has been set in ExpenseGasFragment
         binding.tvServiceDate.setText(sdf.format(System.currentTimeMillis()));
 
         // To sync the fragment w/ the viewpager in the top frame. MUST be declared here, not in

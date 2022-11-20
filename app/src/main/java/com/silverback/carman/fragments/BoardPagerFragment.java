@@ -91,7 +91,7 @@ public class BoardPagerFragment extends Fragment implements
     private String userId;
     private int currentPage;
     private boolean isViewOrder;
-    private boolean isScrollable; // to block recyclerview from scrolling while loading posts.
+    private boolean isScrollable;//to block recyclerview from scrolling while loading posts.
     private int adPosition;
     private int postingNumber;
 
@@ -142,25 +142,26 @@ public class BoardPagerFragment extends Fragment implements
     }
 
     @Override
-    public View onCreateView(
-            @NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
         binding = BoardFragmentPagerBinding.inflate(inflater);
+
         progbar = binding.progbarBoardLoading;
         progbar.getIndeterminateDrawable().setColorFilter(
                 ContextCompat.getColor(requireContext(), android.R.color.holo_blue_light),
                 android.graphics.PorterDuff.Mode.SRC_IN);
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
-        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_BOARD,
-                0, ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
+        final int dividerColor = ContextCompat.getColor(requireContext(), R.color.recyclerDivider);
+        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_BOARD, 0, dividerColor);
+
         binding.recyclerBoardPostings.setHasFixedSize(false);
         binding.recyclerBoardPostings.setLayoutManager(layout);
         binding.recyclerBoardPostings.addItemDecoration(divider);
         binding.recyclerBoardPostings.setItemAnimator(new DefaultItemAnimator());
-        //SimpleItemAnimator itemAnimator = (SimpleItemAnimator)binding.recyclerBoardPostings.getItemAnimator();
-        //if(itemAnimator != null) itemAnimator.setSupportsChangeAnimations(false);
         binding.recyclerBoardPostings.setAdapter(postingAdapter);
         binding.recyclerBoardPostings.addOnScrollListener(scrollListener);
+
         fabWrite = ((BoardActivity)Objects.requireNonNull(requireActivity())).getFAB();
 
         return binding.getRoot();
@@ -171,7 +172,6 @@ public class BoardPagerFragment extends Fragment implements
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-
         fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef -> {
             postRef.get().addOnSuccessListener(doc -> {
                 if(doc.exists()) {
@@ -181,7 +181,6 @@ public class BoardPagerFragment extends Fragment implements
                     //multiTypeItemList.add(0, newPosting);
                     //postingAdapter.submitPostList(multiTypeItemList);
                     //postingAdapter.notifyItemRangeChanged(0, multiTypeItemList.size(), "postIndex");
-
                     queryPagingUtil.setPostQuery(colRef, currentPage);
                 }
             });
@@ -245,15 +244,18 @@ public class BoardPagerFragment extends Fragment implements
                 menu.getItem(0).setVisible(true);
                 actionView.setVisibility(View.VISIBLE);
                 setAutoMakerEmblem(pbEmblem, imgEmblem);
-                actionView.setOnClickListener(view -> onOptionsItemSelected(menu.getItem(0)));
+                actionView.setOnClickListener(view -> {
+                    rotateAutoEmblem(menu.getItem(0)).start();
+                    //resetAutoFilter(autofilter);
+                });
             }
         } else menu.getItem(0).setVisible(false);
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
+        log.i("onOptionsItemSelected");
         if(item.getItemId() == R.id.action_automaker_emblem) {
-            rotateAutoEmblem(item).start();
             return true;
         } return super.onOptionsItemSelected(item);
     }
@@ -388,30 +390,49 @@ public class BoardPagerFragment extends Fragment implements
         if(!menu.getItem(0).isVisible()) requireActivity().invalidateOptionsMenu();
         this.autofilter = autofilter;
         isScrollable = false;
+
         String field = (isViewOrder) ? "cnt_view" : "timestamp";
         queryPagingUtil.setAutofilterQuery(field);
     }
 
     private ObjectAnimator rotateAutoEmblem(MenuItem item) {
         isViewOrder = !isViewOrder;
-        String label = (isViewOrder)? getString(R.string.board_autoclub_sort_view)
-                : getString(R.string.board_autoclub_sort_time);
+        String label = (isViewOrder)?
+                getString(R.string.board_autoclub_sort_view) :
+                getString(R.string.board_autoclub_sort_time);
         TextView tvSorting = item.getActionView().findViewById(R.id.tv_sorting_order);
         tvSorting.setText(label);
 
         ObjectAnimator rotation = ObjectAnimator.ofFloat(item.getActionView(), "rotationY", 0.0f, 360f);
         rotation.setDuration(500);
         rotation.setInterpolator(new AccelerateDecelerateInterpolator());
+
+        rotation.addListener(new Animator.AnimatorListener() {
+            @Override
+            public void onAnimationStart(Animator animator) {}
+            @Override
+            public void onAnimationEnd(Animator animator) {
+                resetAutoFilter(autofilter);
+                rotation.cancel();
+            }
+            @Override
+            public void onAnimationCancel(Animator animator) {}
+            @Override
+            public void onAnimationRepeat(Animator animator) {}
+        });
+        /*
         // Use AnimatorListenerAdapter to take callback methods seletively.
-        // Seems not work with Android API 24(Android6.0
+        // Seems not working with Android API 24(Android6.0
         rotation.addListener(new AnimatorListenerAdapter(){
             @Override
             public void onAnimationEnd(Animator animation, boolean isReverse) {
                 //currentPage = AUTOCLUB;
+                log.i("rotation ends");
                 resetAutoFilter(autofilter);
                 rotation.cancel();
             }
         });
+         */
 
         return rotation;
     }

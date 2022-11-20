@@ -2,7 +2,6 @@ package com.silverback.carman.adapters;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -26,13 +25,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ServiceManagerDao;
 import com.silverback.carman.databinding.ExpenseServiceItemBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.ServiceProgressTask;
-import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.Constants;
 
 import org.json.JSONArray;
@@ -40,6 +37,7 @@ import org.json.JSONObject;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -51,7 +49,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private enum ServicePeriod { MILEAGE, MONTH }
 
     private final OnParentFragmentListener callback;
-    //private CarmanDatabase mRoom;
     private ServicePeriod servicePeriod;
     private ServiceProgressTask progressTask;
     private final JSONArray jsonArray;
@@ -59,6 +56,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private final SimpleDateFormat sdf;
 
     private final SparseArray<ServiceManagerDao.LatestServiceData> sparseArray;
+    //private final List<ServiceManagerDao.LatestServiceData> serviceDataList;
     public boolean[] arrCheckedState;
     public int[] arrItemCost;
     public String[] arrItemMemo;
@@ -68,9 +66,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private final int curMileage;
     private final int safeColor;
     private final int warningColor;
-    private int option;
     private long currentTime;
-    //private final long initTime;
     private long lastTime;
     private int lastMileage;
 
@@ -89,9 +85,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         super();
         this.callback = callback;
         this.jsonArray = jsonArray;
-        //this.option = option;
         this.servicePeriod = ServicePeriod.values()[option];
-        //mRoom = CarmanDatabase.getDatabaseInstance(context);
 
         unit = context.getResources().getString(R.string.unit_km);
         month = context.getResources().getString(R.string.unit_month);
@@ -100,13 +94,14 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         curMileage = callback.getCurrentMileage();
         //initTime = callback.getInitTime();
 
+        //serviceDataList = new ArrayList<>();
+        sparseArray = new SparseArray<>();
         sdf = new SimpleDateFormat(context.getResources().getString(R.string.date_format_2), Locale.KOREAN);
         df = BaseActivity.getDecimalFormatInstance();
 
         arrCheckedState = new boolean[jsonArray.length()];
         arrItemCost = new int[jsonArray.length()];
         arrItemMemo = new String[jsonArray.length()];
-        sparseArray = new SparseArray<>();
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -164,13 +159,12 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         }
 
         // Retain the last service history with the mileage and time when the service item is rebound
-        if(sparseArray.valueAt(position) != null) {
-            log.i("service history exists: %s", position);
+        //if(sparseArray.get(position) != null) {
+        if(sparseArray.indexOfKey(position) > 0) {
             lastMileage = sparseArray.get(position).mileage;
             lastTime = sparseArray.get(position).dateTime;
             setServiceHistory(holder, lastTime, lastMileage);
         } else {
-            log.i("no data: %s", position);
             lastMileage = 0;
             lastTime = callback.getInitTime();
             holder.binding.tvLastService.setText("");
@@ -254,7 +248,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     // Retrieve the service history from the room in the parent fragment and set it to the adapter,
     // then invoke the partial binding to update the recyclerview.
     public void setLatestService(int position, ServiceManagerDao.LatestServiceData data) {
-        sparseArray.put(position, data);
+        if(data != null) sparseArray.put(position, data);
         notifyItemChanged(position, data);
     }
 

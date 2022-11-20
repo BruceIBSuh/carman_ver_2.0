@@ -173,7 +173,6 @@ public class MainActivity extends BaseActivity implements
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
 
-
         // Set initial values to fields
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
@@ -224,8 +223,6 @@ public class MainActivity extends BaseActivity implements
         progbtnList.add(binding.progbtnSvc);
         progbtnList.add(binding.progbtnElec);
         progbtnList.add(binding.progbtnHydro);
-
-
 
         // Create the station list of gas, ev, hydro.
         gasStationList = new ArrayList<>();
@@ -495,7 +492,7 @@ public class MainActivity extends BaseActivity implements
             return;
         } else prevBtnId = btnId;
 
-        // Permission Check and, if granted, call the method for fetching the current location
+        // Permission check and, if granted, call the method for fetching the current location
         final String rationale = getString(R.string.perm_fine_location);
         final String[] perms = {
                 Manifest.permission.ACCESS_FINE_LOCATION,
@@ -516,7 +513,6 @@ public class MainActivity extends BaseActivity implements
     private void setPermissionLocaiton(int buttonId) {
         progbtnList.get(buttonId).setProgress();
         locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
-
         locationObserver = location -> {
             //if(mLastLocation == null) mLastLocation = location;
             switch(buttonId) {
