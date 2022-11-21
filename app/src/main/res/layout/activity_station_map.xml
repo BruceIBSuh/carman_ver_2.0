@@ -20,7 +20,7 @@
             app:titleEnabled="false"
             app:toolbarId="@id/tb_map"
             app:contentScrim="@android:color/transparent"
-            app:layout_scrollFlags="scroll|snap|exitUntilCollapsed" >
+            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap" >
             <FrameLayout
                 android:id="@+id/frame_map"
                 android:layout_width="match_parent"
@@ -50,8 +50,8 @@
             android:layout_height="wrap_content"
             app:layout_insetEdge="bottom"
             app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
-        <!--app:behavior_overlapTop="100dp"-->
 
+        <!--app:behavior_overlapTop="100dp"-->
         <!-- Display Ev Station -->
         <include
             layout="@layout/map_ev_info"

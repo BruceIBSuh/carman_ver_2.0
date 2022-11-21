@@ -1,7 +1,6 @@
 package com.silverback.carman.fragments;
 
 
-import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,23 +13,16 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
-import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseStmtsAdapter;
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.databinding.FragmentExpenseStmtsBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.RecyclerDividerUtil;
+import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
-
-import java.util.ArrayList;
-import java.util.List;
 
 
 public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItemSelectedListener{
@@ -72,7 +64,7 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         // Create the recyclerview to show the expense list sorted by category
         binding.recyclerStats.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recyclerStats.setHasFixedSize(false);
-        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_EXPENSE, 0,
+        RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerStats.addItemDecoration(divider);
         mAdapter = new ExpenseStmtsAdapter(requireContext());

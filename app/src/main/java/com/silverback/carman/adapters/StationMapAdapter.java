@@ -26,7 +26,6 @@ import com.silverback.carman.databinding.MapGasCommentBinding;
 import com.silverback.carman.databinding.MapGasInfoBinding;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -35,7 +34,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
 
     // Logging
     //private static final LoggingHelper log = LoggingHelperFactory.create(StationMapAdapter.class);
-    private enum ItemType { STATION_INFO, COMMENT, AD }
+    private enum ItemType {HEADER_STN_INFO, COMMENT, AD }
 
     //private final DocumentReference docRef;
     private Context context;
@@ -100,7 +99,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         ItemType itemType = ItemType.values()[viewType];
 
         switch(itemType) {
-            case STATION_INFO:
+            case HEADER_STN_INFO:
                 View headerView = inflater.inflate(R.layout.map_gas_info, parent, false);
                 return new HeaderViewHolder(headerView);
             case AD:
@@ -121,7 +120,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(position);
 
         switch(type) {
-            case STATION_INFO:
+            case HEADER_STN_INFO:
                 HeaderViewHolder header = (HeaderViewHolder)holder;
                 header.getStationNameView().setText(item.getStationInfo().stnName);
                 header.getStationAddrsView().setText(item.getStationInfo().addrsNew);
@@ -142,12 +141,16 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                 break;
 
             case COMMENT:
-            default:
+            //default:
                 CommentViewHolder comment = (CommentViewHolder)holder;
                 DocumentSnapshot doc = item.getDocument();
                 comment.getUserNameView().setText(doc.getString("name"));
                 comment.getTimeView().setText(sdf.format(Objects.requireNonNull(doc.getDate("timestamp"))));
-                comment.getCommentView().setText(doc.getString("comments"));
+
+                if(!TextUtils.isEmpty(doc.getString("comments"))) {
+                    comment.getCommentView().setText(doc.getString("comments"));
+                } else comment.getCommentView().setVisibility(View.GONE);
+
                 Long rating = doc.getLong("rating");
                 if(rating != null) comment.getCommentRatingView().setRating((float)rating);
 
@@ -181,7 +184,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     @Override
     public long getItemId(int position) {
         StationMapActivity.MultiTypeCommentItem multiItem = mDiffer.getCurrentList().get(position);
-        return (long)multiItem.getViewId();
+        return multiItem.getViewId();
     }
 
     private void setPostUserProfile(String userId, TextView textView, ImageView imageView) {
@@ -209,7 +212,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                 public boolean areContentsTheSame(@NonNull StationMapActivity.MultiTypeCommentItem oldItem,
                                                   @NonNull StationMapActivity.MultiTypeCommentItem newItem) {
 
-                    if(oldItem.getViewType() == ItemType.STATION_INFO.ordinal()) return true;//?
+                    if(oldItem.getViewType() == ItemType.HEADER_STN_INFO.ordinal()) return true;//?
                     else if(oldItem.getViewType() == newItem.getViewType()) {
                         if(oldItem.getViewType() == ItemType.COMMENT.ordinal()) {
                             return oldItem.getDocument().equals(newItem.getDocument());

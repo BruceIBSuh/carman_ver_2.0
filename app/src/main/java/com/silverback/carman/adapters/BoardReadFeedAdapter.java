@@ -35,7 +35,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
-import com.silverback.carman.utils.RecyclerDividerUtil;
+import com.silverback.carman.utils.RecyclerItemDecoUtil;
 
 import java.util.List;
 import java.util.regex.Matcher;
@@ -125,7 +125,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             case COMMENT_LIST:
                 commentBinding = BoardReadCommentBinding.inflate(inflater, parent,false);
                 LinearLayoutManager layout = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
-                RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_BOARD,
+                RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_BOARD,
                         0, ContextCompat.getColor(context, R.color.recyclerDivider));
                 commentBinding.recyclerComments.setHasFixedSize(false); //due to banner plugin
                 commentBinding.recyclerComments.setLayoutManager(layout);

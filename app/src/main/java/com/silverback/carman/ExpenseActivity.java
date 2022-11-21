@@ -80,7 +80,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
     private ActivityExpenseBinding binding;
     private ExpensePagerAdapter pagerAdapter;
-    private ExpenseRecentAdapter recentAdapter;
     private ExpenseGraphFragment expenseGraphFragment;
     private NumberPadFragment numPad;
     private MemoPadFragment memoPad;
@@ -227,7 +226,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             @Override
             public void onPageSelected(int position) {
                 super.onPageSelected(position);
-                log.i("onPageSelected: %s", position);
                 currentPage = position;
                 if(binding.topframeExpense.getChildCount() > 0){
                     binding.topframeExpense.removeAllViews();
@@ -300,7 +298,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     // Add the viewpager in the top framelayout.
     private void createExpenseViewPager() {
         recentExpensePager = new ViewPager2(this);
-        recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
+        ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(
+                getSupportFragmentManager(), getLifecycle());
         recentExpensePager.setAdapter(recentAdapter);
         new TabLayoutMediator(binding.topframePage, recentExpensePager, true, true,
                 (tab, pos) -> {}).attach();
@@ -317,13 +316,13 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         animTab.setDuration(1000);
         animFrame.setDuration(1000);
         animSet.play(animTab).before(animFrame);
+
         // In case the app gets inititated by Geofence notification, ServiceFragent must be set to
         // the current page only after the topframe viewpager has added. Otherwise, an error occurs
         // for the reason of no child view in the viewpager.
         animSet.addListener(new AnimatorListenerAdapter(){
             public void onAnimationEnd(Animator animator) {
                 super.onAnimationEnd(animator);
-                log.i("AnimatorListenerAdapter");
                 if(isGeofencing && geofenceCategory == Constants.SVC) {
                     binding.pagerTabFragment.setCurrentItem(geofenceCategory);
                 }

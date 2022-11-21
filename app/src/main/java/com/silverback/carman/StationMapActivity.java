@@ -6,7 +6,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
-import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -40,20 +39,33 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PermissionCheckUtil;
-import com.silverback.carman.utils.RecyclerDividerUtil;
+import com.silverback.carman.utils.RecyclerItemDecoUtil;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-public class StationMapActivity extends BaseActivity implements OnMapReadyCallback {
+public class StationMapActivity extends BaseActivity implements
+        OnMapReadyCallback, RecyclerItemDecoUtil.SectionCallback,
+        AppBarLayout.OnOffsetChangedListener {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
-    public enum STATION { GAS, SVC, EV, HYDRO }
+    @Override
+    public boolean isSection(int position) {
+        return position == 0;
+    }
+
+    @Override
+    public CharSequence getSectionHeader(int position) {
+        return null;
+    }
+
+    public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }
+    public enum State { EXPANDED, COLLAPSED, IDLE }
 
     // Objects
     private PermissionCheckUtil permUtil;
@@ -64,6 +76,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     private MapFragment mapFragment;
     private StationMapAdapter commentAdapter;
     private AppBarLayout.LayoutParams params;
+    private RecyclerItemDecoUtil itemDeco;
     private int mapScale;
     private double lng, lat;
     private List<MultiTypeCommentItem> multiTypeCommentItemList;
@@ -104,8 +117,8 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityStationMapBinding.inflate(getLayoutInflater());
-        View rootView = binding.getRoot();
-        setContentView(rootView);
+        //View rootView = binding.getRoot();
+        setContentView(binding.getRoot());
         // Intent data from MainActivity
         //stnId = getIntent().getStringExtra("gasStationId");
         // Set ToolBar as ActionBar and attach Home Button and title on it.
@@ -123,20 +136,24 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         // Recyclerview for displaying the station info as Header, ADs and station comments.
         LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
         final int divColor = getColor(R.color.recyclerDivider);
-        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_MAP, 0, divColor);
-        binding.recyclerComments.addItemDecoration(divider);
-        binding.recyclerComments.setHasFixedSize(false);
         binding.recyclerComments.setLayoutManager(layout);
+
+        binding.appBar.addOnOffsetChangedListener(this);
+        //RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, divColor);
+        itemDeco = new RecyclerItemDecoUtil(binding.recyclerComments, Constants.DIV_HEIGHT_MAP, divColor, this);
+        //binding.recyclerComments.addItemDecoration(divider);
+        binding.recyclerComments.addItemDecoration(itemDeco);
+        binding.recyclerComments.setHasFixedSize(false);
         binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
-        //binding.recyclerComments.setItemViewCacheSize(20);
-        //binding.recyclerComments.setDrawingCacheEnabled(true);
+        binding.recyclerComments.setItemViewCacheSize(20);
+        binding.recyclerComments.setDrawingCacheEnabled(true);
 
 
         // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
         // When using MapView instead, the activity lifecycle should be considered.
         if(getIntent() != null) {
             int category = getIntent().getIntExtra("station", 0);
-            STATION stn = STATION.values()[category];
+            Station stn = Station.values()[category];
             switch(stn) {
                 case GAS:
                     actionBar.setTitle(getString(R.string.map_title_gas));
@@ -196,6 +213,21 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         return super.onOptionsItemSelected(item);
     }
 
+    @Override
+    public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
+        State mCurrentState = State.IDLE;
+
+        if(verticalOffset == 0) {
+
+        } else if(Math.abs(verticalOffset) >= binding.appBar.getTotalScrollRange()) {
+            log.i("vertical offset: %s", verticalOffset);
+            //binding.appBar.removeOnOffsetChangedListener(this);
+        } else {
+
+        }
+
+    }
+
     @UiThread
     @Override
     public void onMapReady(@NonNull NaverMap naverMap) {
@@ -250,8 +282,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     }
 
     private void showGasStationInfo(StationGasRunnable.Item item) {
-        binding.viewFlipperMap.setDisplayedChild(0);
-
+        binding.viewFlipperMap.setDisplayedChild(Station.GAS.ordinal());
         final String stnId = item.stnId;
         this.lng = item.x;
         this.lat = item.y;
@@ -275,9 +306,9 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
                 }
 
                 // Add the AD in the designated slot of MultiTypeCommentItem.
-                int adpos = Math.round((float)multiTypeCommentItemList.size() / 2);
+                int adPosition = Math.round((float)multiTypeCommentItemList.size() / 2);
                 final int adItemType = ItemType.AD.ordinal();
-                multiTypeCommentItemList.add(adpos, new MultiTypeCommentItem(adItemType));
+                //multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
 
                 commentAdapter = new StationMapAdapter();
                 commentAdapter.submitPostList(multiTypeCommentItemList);
@@ -287,7 +318,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     }
 
     private void showEvStationInfo(Bundle extras) {
-        binding.viewFlipperMap.setDisplayedChild(1);
+        binding.viewFlipperMap.setDisplayedChild(Station.EV.ordinal());
         // Disable the collapsingtoolbar scrolling
         params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
         binding.collapsingToolbar.setLayoutParams(params);
@@ -314,7 +345,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     }
 
     private void showHydroStationInfo(Bundle extras) {
-        binding.viewFlipperMap.setDisplayedChild(2);
+        binding.viewFlipperMap.setDisplayedChild(Station.HYDRO.ordinal());
 
         // Disable the collapsingtoolbar scrolling
         params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
@@ -327,7 +358,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         binding.inclHydro.tvHydroBizhour.setText(extras.getString("bizhour"));
     }
 
-    // Translate into the katec coordinates which Naver map requires.
+    // Translate GeoPoint into the katec coordinates which Naver map requires.
     private void convMapCoord(double x, double y) {
         GeoPoint in_pt = new GeoPoint(x, y);
         GeoPoint tm_pt = GeoTrans.convert(GeoTrans.GEO, GeoTrans.TM, in_pt);
@@ -335,4 +366,6 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         this.lng = katec_pt.getX();
         this.lat = katec_pt.getY();
     }
+
+
 }

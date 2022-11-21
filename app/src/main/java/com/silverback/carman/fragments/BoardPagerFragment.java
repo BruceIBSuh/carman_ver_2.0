@@ -6,7 +6,6 @@ import static com.silverback.carman.BoardActivity.AUTOCLUB;
 import static com.silverback.carman.BoardActivity.PAGINATION;
 
 import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
 import android.net.Uri;
 import android.os.Bundle;
@@ -51,7 +50,7 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.MultiTypePostingItem;
 import com.silverback.carman.utils.QueryPostPaginationUtil;
-import com.silverback.carman.utils.RecyclerDividerUtil;
+import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import java.io.BufferedReader;
@@ -153,7 +152,7 @@ public class BoardPagerFragment extends Fragment implements
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         final int dividerColor = ContextCompat.getColor(requireContext(), R.color.recyclerDivider);
-        RecyclerDividerUtil divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_BOARD, 0, dividerColor);
+        RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_BOARD, 0, dividerColor);
 
         binding.recyclerBoardPostings.setHasFixedSize(false);
         binding.recyclerBoardPostings.setLayoutManager(layout);

@@ -7,7 +7,7 @@
     <color name="primaryColor">#778899</color>
     <color name="secondaryColor">#B0C4DE</color>
 
-    <!-- RecyclerDividerUtil-->
+    <!-- RecyclerItemDecoUtil-->
     <!--<color name="recyclerDivider">#F9F9F9</color>-->
     <color name="recyclerDivider">#F3F3F3</color>
     <color name="recyclerColorDivider">#99CCFF</color>

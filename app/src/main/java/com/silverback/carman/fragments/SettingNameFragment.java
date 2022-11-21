@@ -80,8 +80,13 @@ public class SettingNameFragment extends DialogFragment {
         alertDialog.show();
         alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
 
-        if(TextUtils.isEmpty(userName)) binding.etUserName.setHint(R.string.pref_hint_username);
-        else binding.etUserName.setText(userName);
+        if(TextUtils.isEmpty(userName)) {
+            binding.etUserName.setHint(R.string.pref_hint_username);
+        } else {
+            binding.etUserName.setText(userName);
+            binding.etUserName.setSelection(userName.length());
+        }
+
         binding.etUserName.setOnClickListener(view -> binding.etUserName.setText(""));
 
         // Regular expression required to check if a user name should be valid.
@@ -100,7 +105,6 @@ public class SettingNameFragment extends DialogFragment {
         // the user name policy should be researched.
         binding.btnVerify.setOnClickListener(v -> {
             String userName = binding.etUserName.getText().toString().trim();
-            log.i("new user name: %s", userName);
             if(TextUtils.isEmpty(userName)) {// || userName.matches(userName)) {
                 log.i("no valid name or empty");
                 String msg = getString(R.string.pref_hint_username);
@@ -119,6 +123,7 @@ public class SettingNameFragment extends DialogFragment {
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 } else {
                     alertDialog.getButton(BUTTON_POSITIVE).setEnabled(true);
+                    this.userName = userName;
                     String msg = getString(R.string.pref_username_msg_available);
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 }});

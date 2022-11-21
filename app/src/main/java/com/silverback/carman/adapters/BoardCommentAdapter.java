@@ -38,7 +38,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PopupDropdownUtil;
-import com.silverback.carman.utils.RecyclerDividerUtil;
+import com.silverback.carman.utils.RecyclerItemDecoUtil;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -58,7 +58,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     private final AsyncListDiffer<DocumentSnapshot> mDiffer;
     private final List<DocumentSnapshot> commentList;
     //private final PopupDropdownUtil popupDropdownUtil;
-    private final RecyclerDividerUtil divider;
+    private final RecyclerItemDecoUtil divider;
     private final SimpleDateFormat sdf;
     private final InputMethodManager imm;
 
@@ -88,7 +88,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         mDB = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_COMMENT);
         //popupDropdownUtil = PopupDropdownUtil.getInstance();
-        divider = new RecyclerDividerUtil(Constants.DIV_HEIGHT_BOARD,
+        divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_BOARD,
                 0, ContextCompat.getColor(context, R.color.recyclerDivider));
 
         sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());

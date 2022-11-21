@@ -337,6 +337,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         FragmentSharedModel fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
 
         fragmentModel.getUserName().observe(getViewLifecycleOwner(), userName -> {
+            log.i("change user name: %s", userName);
             mSettings.edit().putString(PREF_USERNAME, userName).apply();
             namePref.setSummary(userName);
         });
