@@ -46,22 +46,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-public class StationMapActivity extends BaseActivity implements
-        OnMapReadyCallback, RecyclerItemDecoUtil.SectionCallback,
-        AppBarLayout.OnOffsetChangedListener {
+public class StationMapActivity extends BaseActivity implements OnMapReadyCallback {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
-
-    @Override
-    public boolean isSection(int position) {
-        return position == 0;
-    }
-
-    @Override
-    public CharSequence getSectionHeader(int position) {
-        return null;
-    }
 
     public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }
@@ -138,9 +126,8 @@ public class StationMapActivity extends BaseActivity implements
         final int divColor = getColor(R.color.recyclerDivider);
         binding.recyclerComments.setLayoutManager(layout);
 
-        binding.appBar.addOnOffsetChangedListener(this);
         //RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, divColor);
-        itemDeco = new RecyclerItemDecoUtil(binding.recyclerComments, Constants.DIV_HEIGHT_MAP, divColor, this);
+        itemDeco = new RecyclerItemDecoUtil(binding.recyclerComments, Constants.DIV_HEIGHT_MAP, divColor);
         //binding.recyclerComments.addItemDecoration(divider);
         binding.recyclerComments.addItemDecoration(itemDeco);
         binding.recyclerComments.setHasFixedSize(false);
@@ -213,20 +200,6 @@ public class StationMapActivity extends BaseActivity implements
         return super.onOptionsItemSelected(item);
     }
 
-    @Override
-    public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
-        State mCurrentState = State.IDLE;
-
-        if(verticalOffset == 0) {
-
-        } else if(Math.abs(verticalOffset) >= binding.appBar.getTotalScrollRange()) {
-            log.i("vertical offset: %s", verticalOffset);
-            //binding.appBar.removeOnOffsetChangedListener(this);
-        } else {
-
-        }
-
-    }
 
     @UiThread
     @Override
@@ -246,7 +219,6 @@ public class StationMapActivity extends BaseActivity implements
     private void requestPermCallback(boolean result) {
         log.i("callback result: %s", result);
     }
-
     private void requestPermCallback(Map<String, Boolean> result) {
         log.i("callback result: %s", result);
     }
