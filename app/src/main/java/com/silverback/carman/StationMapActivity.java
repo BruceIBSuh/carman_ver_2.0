@@ -16,6 +16,7 @@ import androidx.annotation.UiThread;
 import androidx.appcompat.app.ActionBar;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -47,16 +48,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-public class StationMapActivity extends BaseActivity implements OnMapReadyCallback {
+public class StationMapActivity extends BaseActivity implements
+        OnMapReadyCallback, RecyclerItemDecoUtil.RecyclerStickyHeaderListener {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
+
+
+
 
     public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }
     public enum State { EXPANDED, COLLAPSED, IDLE }
 
     // Objects
+    private State mCurrentState = State.IDLE;
     private PermissionCheckUtil permUtil;
     private ActivityStationMapBinding binding;
     private FirebaseFirestore firestore;
@@ -65,10 +71,11 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     private MapFragment mapFragment;
     private StationMapAdapter commentAdapter;
     private AppBarLayout.LayoutParams params;
-    private RecyclerItemDecoUtil itemDeco;
+    private List<MultiTypeCommentItem> multiTypeCommentItemList;
+    private RecyclerItemDecoUtil recyclerItemDeco;
     private int mapScale;
     private double lng, lat;
-    private List<MultiTypeCommentItem> multiTypeCommentItemList;
+    private boolean isCollapsed;
 
     public static class MultiTypeCommentItem {
         private StationGasRunnable.Item stnInfo;
@@ -121,20 +128,25 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
         firestore = FirebaseFirestore.getInstance();
         fusedLocationSource = new FusedLocationSource(this, 100);//Naver api for getting the current position
         multiTypeCommentItemList = new ArrayList<>();
+        commentAdapter = new StationMapAdapter();
+        binding.recyclerComments.setAdapter(commentAdapter);
+
 
         // Recyclerview for displaying the station info as Header, ADs and station comments.
         LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
-        int divColor = getColor(R.color.recyclerDivider);
+        final int divColor = getColor(R.color.recyclerDivider);
         binding.recyclerComments.setLayoutManager(layout);
-        RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, divColor);
-        //itemDeco = new RecyclerItemDecoUtil(binding.recyclerComments, Constants.DIV_HEIGHT_MAP, divColor);
-        binding.recyclerComments.addItemDecoration(divider);
-        binding.recyclerComments.addItemDecoration(itemDeco);
+
+        recyclerItemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, divColor, this);
+
+
+        binding.recyclerComments.addItemDecoration(recyclerItemDeco);
         binding.recyclerComments.setHasFixedSize(false);
         binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
-        binding.recyclerComments.setItemViewCacheSize(20);
-        binding.recyclerComments.setDrawingCacheEnabled(true);
-        //binding.recyclerComments.setAdapter(commentAdapter);
+
+        //binding.recyclerComments.setItemViewCacheSize(20);
+        //binding.recyclerComments.setDrawingCacheEnabled(true);
+
 
 
         // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
@@ -202,6 +214,7 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
     }
 
 
+
     @UiThread
     @Override
     public void onMapReady(@NonNull NaverMap naverMap) {
@@ -215,6 +228,16 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
             naverMap.setLocationTrackingMode(LocationTrackingMode.Follow);
             if(lng != -1 || lat != -1)  displayMap(lng, lat);
         });
+    }
+
+    @Override
+    public boolean isHeader(int position) {
+        return commentAdapter.isHeader(position);
+    }
+
+    @Override
+    public View getHeaderLayoutView(RecyclerView recyclerView, int position) {
+        return commentAdapter.getHeaderView(recyclerView, position);
     }
 
     private void requestPermCallback(boolean result) {
@@ -271,7 +294,6 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
                 final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
                 multiTypeCommentItemList.add(new MultiTypeCommentItem(item, stnInfoItemType));
 
-
                 // Add the comment list to MultiTypeCommentItem
                 final int commentItemType = ItemType.COMMENT.ordinal();
                 for(DocumentSnapshot document : querySnapshot.getResult()) {
@@ -285,9 +307,8 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
                 multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
                 */
 
-                commentAdapter = new StationMapAdapter();
+                //commentAdapter = new StationMapAdapter();
                 if(multiTypeCommentItemList.size() > 0) {
-                    binding.recyclerComments.setAdapter(commentAdapter);
                     commentAdapter.submitPostList(multiTypeCommentItemList);
                 }
             }

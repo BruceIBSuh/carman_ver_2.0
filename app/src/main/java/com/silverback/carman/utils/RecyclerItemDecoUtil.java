@@ -1,6 +1,7 @@
 package com.silverback.carman.utils;
 
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.view.LayoutInflater;
@@ -11,14 +12,17 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.R;
+import com.silverback.carman.databinding.MapGasInfoBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
 
     public static LoggingHelper log = LoggingHelperFactory.create(RecyclerItemDecoUtil.class);
-    private int mStickyHeaderHeight;
+
+    private RecyclerStickyHeaderListener mListener;
     private int height = 0;
     private int padding = 0;
     private final Paint paint;
@@ -27,23 +31,21 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
     private boolean isCollapsed;
     //private SectionCallback callback;
 
-    /*
+
     public interface RecyclerStickyHeaderListener {
-        int getHeaderPositionForItem(int itemPosition);
-        int getHeaderLayout(int headerPosition);
-        void bindHeaderData(View header, int headerPosition);
-        boolean isHeader(int itemPosition);
+        boolean isHeader(int position);
+        View getHeaderLayoutView(RecyclerView recyclerView, int position);
     }
-
-    public RecyclerItemDecoUtil(@NonNull RecyclerStickyHeaderListener listener) {
-        mListener = listener;
-        paint = new Paint();
-    }
-
-     */
 
     public RecyclerItemDecoUtil(int height, int padding, int color) {
         this.height= height;
+        this.padding= padding;
+        paint = new Paint();
+        paint.setColor(color);
+    }
+
+    public RecyclerItemDecoUtil(int height, int padding, int color, RecyclerStickyHeaderListener listener) {
+        this.mListener = listener;this.height= height;
         this.padding= padding;
         paint = new Paint();
         paint.setColor(color);
@@ -65,7 +67,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
     @Override
     public void getItemOffsets(@NonNull Rect outrect, @NonNull View view,
                                @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-
         super.getItemOffsets(outrect, view, parent, state);
         outrect.bottom = height;
     }
@@ -80,31 +81,18 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
     public void onDrawOver(@NonNull Canvas c, @NonNull RecyclerView parent,
                            @NonNull RecyclerView.State state) {
         super.onDrawOver(c, parent, state);
-        // Null Check
-        /*
+
+
         if(mListener != null) {
             View topChild = parent.getChildAt(0);
-            if(topChild == null) return;
-
             int topChildPos = parent.getChildAdapterPosition(topChild);
             if(topChildPos == RecyclerView.NO_POSITION) return;
 
-            int headerPos = mListener.getHeaderPositionForItem(topChildPos);
-            View currentHeader = getHeaderViewForItem(headerPos, parent);
-
-            fixLayoutSize(parent, currentHeader);
-            int contactPoint = currentHeader.getBottom();
-            View childInContact = getChildInContact(parent, contactPoint, headerPos);
-
-            if (childInContact != null && mListener.isHeader(parent.getChildAdapterPosition(childInContact))) {
-                moveHeader(c, currentHeader, childInContact);
-                return;
-            }
-
-            drawHeader(c, currentHeader);
+            //if(mListener.isHeader(topChildPos)) {
+                View headerView = mListener.getHeaderLayoutView(parent, topChildPos);
+                fixLayoutSize(parent, headerView, topChild.getMeasuredHeight());
+            //}
         }
-
-         */
 
         // Draw the recycler divider
         float left = parent.getPaddingLeft() + padding;
@@ -121,13 +109,37 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         }
     }
 
+
     /*
     private View getHeaderViewForItem(int headerPos, RecyclerView parent) {
         int layoutResId = mListener.getHeaderLayout(headerPos);
-        View header = LayoutInflater.from(parent.getContext()).inflate(layoutResId, parent, false);
-        mListener.bindHeaderData(header, headerPos);
-        return header;
+        View view = LayoutInflater.from(parent.getContext()).inflate(layoutResId, parent, false);
+        mListener.bindHeaderData(view, headerPos);
+        return view;
     }
+
+    private void drawHeader(Canvas c, View header) {
+        c.save();
+        c.translate(0,  0);
+        header.draw(c);
+        c.restore();
+    }
+
+
+
+    private void drawHeader(Canvas canvas, View childView, View headerView) {
+        canvas.save();
+        //if(isCollapsed) {
+            log.i("canvas traslate for collapsing");
+            canvas.translate(0, Math.max(0, childView.getTop() - headerView.getHeight()));
+        //} else {
+            //canvas.translate(0, childView.getTop() - headerView.getHeight());
+        //}
+
+        headerView.draw(canvas);
+        canvas.restore();
+    }
+
 
     private void moveHeader(Canvas c, View currentHeader, View nextHeader) {
         c.save();
@@ -170,26 +182,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         return childInContact;
     }
 
-    private void drawHeader(Canvas c, View header) {
-        c.save();
-        c.translate(0,  0);
-        header.draw(c);
-        c.restore();
-    }
-
-    private void drawHeader(Canvas canvas, View childView, View headerView) {
-        canvas.save();
-        if(isCollapsed) {
-            log.i("canvas traslate for collapsing");
-            canvas.translate(500, Math.max(0, childView.getTop() - headerView.getHeight()));
-        } else {
-            //canvas.translate(0, childView.getTop() - headerView.getHeight());
-        }
-
-        headerView.draw(canvas);
-        canvas.restore();
-    }
-
     private View inflateHeaderView(RecyclerView recyclerView) {
         final LayoutInflater inflater = LayoutInflater.from(recyclerView.getContext());
         return inflater.inflate(R.layout.map_gas_info, recyclerView, false);
@@ -197,16 +189,17 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
 
      */
 
-    private void fixLayoutSize(View view, View parent) {
+    private void fixLayoutSize(View parent, View headerView, int height) {
         int widthSpec = View.MeasureSpec.makeMeasureSpec(parent.getWidth(), View.MeasureSpec.EXACTLY);
-        int heightSpec = View.MeasureSpec.makeMeasureSpec(parent.getHeight(), View.MeasureSpec.UNSPECIFIED);
-        int childWidth = ViewGroup.getChildMeasureSpec (
-                widthSpec, parent.getPaddingLeft() + parent.getPaddingRight(), view.getLayoutParams().width);
-        int childHeight = ViewGroup.getChildMeasureSpec (
-                heightSpec, parent.getPaddingTop() + parent.getPaddingBottom(), view.getLayoutParams().height);
+        int heightSpec = View.MeasureSpec.makeMeasureSpec(parent.getHeight(), View.MeasureSpec.EXACTLY);
+        int childWidth = ViewGroup.getChildMeasureSpec (widthSpec,
+                parent.getPaddingLeft() + parent.getPaddingRight(), headerView.getLayoutParams().width);
+        int childHeight = ViewGroup.getChildMeasureSpec (heightSpec,
+                parent.getPaddingTop() + parent.getPaddingBottom(), height);
 
-        view.measure(childWidth, childHeight);
-        view.layout(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight());
+        headerView.measure(childWidth, childHeight);
+        log.i("view measure: %s, %s", childWidth, childHeight);
+        headerView.layout(0, 0, headerView.getMeasuredWidth(), headerView.getMeasuredHeight());
     }
 
 

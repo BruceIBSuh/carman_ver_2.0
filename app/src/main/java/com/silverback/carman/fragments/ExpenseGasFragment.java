@@ -372,8 +372,6 @@ public class ExpenseGasFragment extends Fragment {
                 FavProviderEntity entity = createGasFavoriteModel(placeholder);
                 mRoom.favoriteModel().insertProvider(entity);
 
-
-
                 isFavoriteGas = true;
                 binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
                 String msg = getString(R.string.gas_snackbar_favorite_added);
@@ -439,6 +437,7 @@ public class ExpenseGasFragment extends Fragment {
         baseEntity.category = Constants.GAS;
         gasEntity.stnName = binding.tvStationName.getText().toString();
         gasEntity.stnId = stnId;
+        log.i("station id: %s", stnId);
 
         baseEntity.mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replaceAll(",", ""));
         gasEntity.gasPayment = Integer.parseInt(binding.tvGasPayment.getText().toString().replaceAll(",", ""));
@@ -452,6 +451,7 @@ public class ExpenseGasFragment extends Fragment {
         // Insert the data to the db.
         long rowId = mRoom.gasManagerModel().insertBoth(baseEntity, gasEntity);
         if(rowId > 0) {
+            log.i("save in the room");
             mSettings.edit().putString(PREF_ODOMETER, binding.tvGasMileage.getText().toString()).apply();
             fragmentModel.getTotalExpenseByCategory().setValue(baseEntity.totalExpense);
             uploadComment(userId);
@@ -476,7 +476,7 @@ public class ExpenseGasFragment extends Fragment {
         }
 
         // Add rating or comments to the Firestore, if any.
-        if(isComment) {
+        if(!isComment) {
             Map<String, Object> commentData = new HashMap<>();
             commentData.put("timestamp", FieldValue.serverTimestamp());
             commentData.put("userId", userId);

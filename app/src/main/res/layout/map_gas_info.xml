@@ -7,8 +7,9 @@
     android:layout_height="wrap_content"
     android:layout_margin="2dp"
     android:padding="8dp"
-    android:background="@drawable/bg_colored_border"
+    android:background="@color/colorPrimary"
     app:layout_behavior="@string/appbar_scrolling_view_behavior" >
+    <!--android:background="@drawable/bg_colored_border"-->
     <TextView
         android:id="@+id/tv_stn_name"
         android:layout_width="wrap_content"

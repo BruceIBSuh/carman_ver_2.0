@@ -34,7 +34,6 @@ import java.util.Locale;
 import java.util.Objects;
 
 public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-    // implements RecyclerItemDecoUtil.RecyclerStickyHeaderListener {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapAdapter.class);
     public enum ItemType {HEADER_STN_INFO, COMMENT, AD }
@@ -119,10 +118,10 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         int viewType = mDiffer.getCurrentList().get(position).getViewType();
-        ItemType type = ItemType.values()[viewType];
+        ItemType itemType = ItemType.values()[viewType];
         StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(position);
 
-        switch(type) {
+        switch(itemType) {
             case HEADER_STN_INFO:
                 HeaderViewHolder header = (HeaderViewHolder)holder;
                 header.getStationNameView().setText(item.getStationInfo().stnName);
@@ -189,41 +188,6 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         return multiItem.getViewId();
     }
 
-    // The following methods Implement RecyclerItemDecoUtil.RecyclerStickyHeaderListener.
-    /*
-    @Override
-    public int getHeaderPositionForItem(int itemPosition) {
-        int headerPos = 0;
-        do {
-            if(this.isHeader(itemPosition)) {
-                headerPos = itemPosition;
-                break;
-            }
-            itemPosition -= 1;
-
-        } while(itemPosition >= 0);
-
-        return headerPos;
-    }
-
-    @Override
-    public int getHeaderLayout(int headerPosition) {
-        return R.layout.map_gas_info;
-    }
-
-    @Override
-    public void bindHeaderData(View header, int headerPosition) {
-
-    }
-
-    @Override
-    public boolean isHeader(int itemPosition) {
-        final int viewType = getItemViewType(itemPosition);
-        return viewType == StationMapActivity.ItemType.STATION_INFO.ordinal();
-    }
-
-     */
-
     private void setPostUserProfile(String userId, TextView textView, ImageView imageView) {
         firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
             List<?> names = (List<?>)user.get("user_names");
@@ -266,4 +230,16 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                     return super.getChangePayload(oldItem, newItem);
                 }
             };
+
+    public boolean isHeader(int position) {
+        int viewType = mDiffer.getCurrentList().get(position).getViewType();
+        return viewType == ItemType.HEADER_STN_INFO.ordinal();
+    }
+
+    public View getHeaderView(RecyclerView recyclerView, int position) {
+        StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(position);
+        MapGasInfoBinding binding = MapGasInfoBinding.inflate(LayoutInflater.from(context), recyclerView, false);
+        //binding.tvStnAddrs.setText(item.getStationInfo().addrsNew);
+        return binding.getRoot();
+    }
 }
