@@ -6,6 +6,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
+import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -123,17 +124,17 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
 
         // Recyclerview for displaying the station info as Header, ADs and station comments.
         LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
-        final int divColor = getColor(R.color.recyclerDivider);
+        int divColor = getColor(R.color.recyclerDivider);
         binding.recyclerComments.setLayoutManager(layout);
-
-        //RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, divColor);
-        itemDeco = new RecyclerItemDecoUtil(binding.recyclerComments, Constants.DIV_HEIGHT_MAP, divColor);
-        //binding.recyclerComments.addItemDecoration(divider);
+        RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, divColor);
+        //itemDeco = new RecyclerItemDecoUtil(binding.recyclerComments, Constants.DIV_HEIGHT_MAP, divColor);
+        binding.recyclerComments.addItemDecoration(divider);
         binding.recyclerComments.addItemDecoration(itemDeco);
         binding.recyclerComments.setHasFixedSize(false);
         binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerComments.setItemViewCacheSize(20);
         binding.recyclerComments.setDrawingCacheEnabled(true);
+        //binding.recyclerComments.setAdapter(commentAdapter);
 
 
         // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
@@ -278,13 +279,17 @@ public class StationMapActivity extends BaseActivity implements OnMapReadyCallba
                 }
 
                 // Add the AD in the designated slot of MultiTypeCommentItem.
+                /*
                 int adPosition = Math.round((float)multiTypeCommentItemList.size() / 2);
                 final int adItemType = ItemType.AD.ordinal();
-                //multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
+                multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
+                */
 
                 commentAdapter = new StationMapAdapter();
-                commentAdapter.submitPostList(multiTypeCommentItemList);
-                binding.recyclerComments.setAdapter(commentAdapter);
+                if(multiTypeCommentItemList.size() > 0) {
+                    binding.recyclerComments.setAdapter(commentAdapter);
+                    commentAdapter.submitPostList(multiTypeCommentItemList);
+                }
             }
         });
     }
