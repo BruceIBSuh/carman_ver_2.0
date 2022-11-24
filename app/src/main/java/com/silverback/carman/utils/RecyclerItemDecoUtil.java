@@ -44,8 +44,10 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         paint.setColor(color);
     }
 
-    public RecyclerItemDecoUtil(int height, int padding, int color, RecyclerStickyHeaderListener listener) {
-        this.mListener = listener;this.height= height;
+    public RecyclerItemDecoUtil(int height, int padding, int color,
+                                @NonNull RecyclerStickyHeaderListener listener) {
+        this.mListener = listener;
+        this.height= height;
         this.padding= padding;
         paint = new Paint();
         paint.setColor(color);
@@ -82,18 +84,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
                            @NonNull RecyclerView.State state) {
         super.onDrawOver(c, parent, state);
 
-
-        if(mListener != null) {
-            View topChild = parent.getChildAt(0);
-            int topChildPos = parent.getChildAdapterPosition(topChild);
-            if(topChildPos == RecyclerView.NO_POSITION) return;
-
-            //if(mListener.isHeader(topChildPos)) {
-                View headerView = mListener.getHeaderLayoutView(parent, topChildPos);
-                fixLayoutSize(parent, headerView, topChild.getMeasuredHeight());
-            //}
-        }
-
         // Draw the recycler divider
         float left = parent.getPaddingLeft() + padding;
         float right = parent.getWidth() - parent.getPaddingEnd() - padding;
@@ -107,54 +97,55 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
 
             c.drawRect(left, top, right, bottom, paint);
         }
+
+        if(mListener != null) {
+            View topChild = parent.getChildAt(0);
+            int topChildPos = parent.getChildAdapterPosition(topChild);
+            if(topChildPos == RecyclerView.NO_POSITION) return;
+            log.i("topChildPos: %s, %s", topChildPos, topChild.getMeasuredHeight());
+            View currentHeader = mListener.getHeaderLayoutView(parent, topChildPos);
+            fixLayoutSize(parent, currentHeader, 264);
+
+            int contactPoint = currentHeader.getBottom();
+            View childInContact = getChildInContact(parent, contactPoint);
+            int childAdapterPos = parent.getChildAdapterPosition(childInContact);
+            if(childAdapterPos == RecyclerView.NO_POSITION) return;
+
+            if (mListener.isHeader(parent.getChildAdapterPosition(childInContact))) {
+                log.i("isHeader");
+                return;
+            }
+
+            drawHeader(c, currentHeader);
+
+        }
+
+
     }
 
+    private void fixLayoutSize(View parent, View headerView, int height) {
+        int widthSpec = View.MeasureSpec.makeMeasureSpec(parent.getWidth(), View.MeasureSpec.EXACTLY);
+        int heightSpec = View.MeasureSpec.makeMeasureSpec(parent.getHeight(), View.MeasureSpec.EXACTLY);
+        int childWidth = ViewGroup.getChildMeasureSpec (widthSpec,
+                parent.getPaddingLeft() + parent.getPaddingRight(), headerView.getLayoutParams().width);
+        int childHeight = ViewGroup.getChildMeasureSpec (heightSpec,
+                parent.getPaddingTop() + parent.getPaddingBottom(), height);
 
-    /*
-    private View getHeaderViewForItem(int headerPos, RecyclerView parent) {
-        int layoutResId = mListener.getHeaderLayout(headerPos);
-        View view = LayoutInflater.from(parent.getContext()).inflate(layoutResId, parent, false);
-        mListener.bindHeaderData(view, headerPos);
-        return view;
+        headerView.measure(childWidth, childHeight);
+        headerView.layout(0, 0, headerView.getMeasuredWidth(), headerView.getMeasuredHeight());
     }
 
-    private void drawHeader(Canvas c, View header) {
-        c.save();
-        c.translate(0,  0);
-        header.draw(c);
-        c.restore();
-    }
-
-
-
-    private void drawHeader(Canvas canvas, View childView, View headerView) {
-        canvas.save();
-        //if(isCollapsed) {
-            log.i("canvas traslate for collapsing");
-            canvas.translate(0, Math.max(0, childView.getTop() - headerView.getHeight()));
-        //} else {
-            //canvas.translate(0, childView.getTop() - headerView.getHeight());
-        //}
-
-        headerView.draw(canvas);
-        canvas.restore();
-    }
-
-
-    private void moveHeader(Canvas c, View currentHeader, View nextHeader) {
-        c.save();
-        c.translate(0, nextHeader.getTop() - currentHeader.getHeight());
-        currentHeader.draw(c);
-        c.restore();
-    }
-
-
-    private View getChildInContact(RecyclerView parent, int contactPoint, int currentHeaderPos) {
+    private View getChildInContact(RecyclerView parent, int contactPoint) {
         View childInContact = null;
         for (int i = 0; i < parent.getChildCount(); i++) {
-            int heightTolerance = 0;
             View child = parent.getChildAt(i);
-
+            if(child.getBottom() > contactPoint) {
+                if(child.getTop() < contactPoint) {
+                    childInContact = child;
+                    break;
+                }
+            }
+            /*
             //measure height tolerance with child if child is another header
             if (currentHeaderPos != i) {
                 boolean isChildHeader = mListener.isHeader(parent.getChildAdapterPosition(child));
@@ -178,28 +169,24 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
                     break;
                 }
             }
+
+             */
         }
         return childInContact;
     }
 
-    private View inflateHeaderView(RecyclerView recyclerView) {
-        final LayoutInflater inflater = LayoutInflater.from(recyclerView.getContext());
-        return inflater.inflate(R.layout.map_gas_info, recyclerView, false);
+    private void drawHeader(Canvas c, View header) {
+        c.save();
+        c.translate(0, 0);
+        header.draw(c);
+        c.restore();
     }
 
-     */
-
-    private void fixLayoutSize(View parent, View headerView, int height) {
-        int widthSpec = View.MeasureSpec.makeMeasureSpec(parent.getWidth(), View.MeasureSpec.EXACTLY);
-        int heightSpec = View.MeasureSpec.makeMeasureSpec(parent.getHeight(), View.MeasureSpec.EXACTLY);
-        int childWidth = ViewGroup.getChildMeasureSpec (widthSpec,
-                parent.getPaddingLeft() + parent.getPaddingRight(), headerView.getLayoutParams().width);
-        int childHeight = ViewGroup.getChildMeasureSpec (heightSpec,
-                parent.getPaddingTop() + parent.getPaddingBottom(), height);
-
-        headerView.measure(childWidth, childHeight);
-        log.i("view measure: %s, %s", childWidth, childHeight);
-        headerView.layout(0, 0, headerView.getMeasuredWidth(), headerView.getMeasuredHeight());
+    private void moveHeader(Canvas c, View currentHeader, View nextHeader) {
+        c.save();
+        c.translate(0, nextHeader.getTop() - currentHeader.getHeight());
+        currentHeader.draw(c);
+        c.restore();
     }
 
 

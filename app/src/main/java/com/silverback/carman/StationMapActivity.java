@@ -54,15 +54,11 @@ public class StationMapActivity extends BaseActivity implements
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
-
-
-
     public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }
     public enum State { EXPANDED, COLLAPSED, IDLE }
 
     // Objects
-    private State mCurrentState = State.IDLE;
     private PermissionCheckUtil permUtil;
     private ActivityStationMapBinding binding;
     private FirebaseFirestore firestore;
@@ -131,15 +127,12 @@ public class StationMapActivity extends BaseActivity implements
         commentAdapter = new StationMapAdapter();
         binding.recyclerComments.setAdapter(commentAdapter);
 
-
         // Recyclerview for displaying the station info as Header, ADs and station comments.
         LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
         final int divColor = getColor(R.color.recyclerDivider);
         binding.recyclerComments.setLayoutManager(layout);
 
         recyclerItemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, divColor, this);
-
-
         binding.recyclerComments.addItemDecoration(recyclerItemDeco);
         binding.recyclerComments.setHasFixedSize(false);
         binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
@@ -230,6 +223,7 @@ public class StationMapActivity extends BaseActivity implements
         });
     }
 
+    // Implement RecyclerItemDecoUtil.RecyclerStickyHeaderListener
     @Override
     public boolean isHeader(int position) {
         return commentAdapter.isHeader(position);

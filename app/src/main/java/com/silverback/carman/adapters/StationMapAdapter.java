@@ -237,9 +237,10 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     }
 
     public View getHeaderView(RecyclerView recyclerView, int position) {
-        StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(position);
+        log.i("getHeaderView in the adapter: %s", position);
+        final StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(0);
         MapGasInfoBinding binding = MapGasInfoBinding.inflate(LayoutInflater.from(context), recyclerView, false);
-        //binding.tvStnAddrs.setText(item.getStationInfo().addrsNew);
+        binding.tvStnAddrs.setText(item.getStationInfo().addrsNew);
         return binding.getRoot();
     }
 }
