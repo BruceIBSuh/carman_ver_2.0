@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewTreeObserver;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -49,10 +50,13 @@ import java.util.Map;
 import java.util.Objects;
 
 public class StationMapActivity extends BaseActivity implements
-        OnMapReadyCallback, RecyclerItemDecoUtil.RecyclerStickyHeaderListener {
+        OnMapReadyCallback,
+        RecyclerItemDecoUtil.RecyclerStickyHeaderListener,
+        AppBarLayout.OnOffsetChangedListener {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
+
 
     public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }
@@ -69,6 +73,7 @@ public class StationMapActivity extends BaseActivity implements
     private AppBarLayout.LayoutParams params;
     private List<MultiTypeCommentItem> multiTypeCommentItemList;
     private RecyclerItemDecoUtil recyclerItemDeco;
+    private State mCurrentState;
     private int mapScale;
     private double lng, lat;
     private boolean isCollapsed;
@@ -119,6 +124,8 @@ public class StationMapActivity extends BaseActivity implements
         assert actionBar != null;
         actionBar.setDisplayHomeAsUpEnabled(true);
         params = (AppBarLayout.LayoutParams)binding.collapsingToolbar.getLayoutParams();
+        mCurrentState = State.IDLE;
+        binding.appBar.addOnOffsetChangedListener(this);
 
         // Instantiate Objects
         firestore = FirebaseFirestore.getInstance();
@@ -136,10 +143,8 @@ public class StationMapActivity extends BaseActivity implements
         binding.recyclerComments.addItemDecoration(recyclerItemDeco);
         binding.recyclerComments.setHasFixedSize(false);
         binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
-
         //binding.recyclerComments.setItemViewCacheSize(20);
         //binding.recyclerComments.setDrawingCacheEnabled(true);
-
 
 
         // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
@@ -176,7 +181,6 @@ public class StationMapActivity extends BaseActivity implements
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil = new PermissionCheckUtil(permLauncher, permLaucher2);
         } else permUtil = new PermissionCheckUtil(permLauncher, null);
-
     }
 
     @Override
@@ -204,6 +208,42 @@ public class StationMapActivity extends BaseActivity implements
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
+
+        if (verticalOffset == 0) {
+            /*
+            if (mCurrentState != State.EXPANDED) {
+                //onStateChanged(appBarLayout, State.EXPANDED);
+            }
+
+             */
+            mCurrentState = State.EXPANDED;
+        } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
+            if (mCurrentState != State.COLLAPSED) {
+                log.i("collapsed");
+                //onStateChanged(appBarLayout, State.COLLAPSED);
+                // Better to remove the ad item from the recyclerview items to improve performance.
+                /*
+                int adPosition = Math.round((float)multiTypeCommentItemList.size() / 2);
+                final int adItemType = ItemType.AD.ordinal();
+                multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
+                commentAdapter.submitPostList(multiTypeCommentItemList);
+
+                 */
+            }
+            mCurrentState = State.COLLAPSED;
+        } else {
+            /*
+            if (mCurrentState != State.IDLE) {
+                //onStateChanged(appBarLayout, State.IDLE);
+            }
+
+             */
+            mCurrentState = State.IDLE;
+        }
     }
 
 
@@ -277,6 +317,10 @@ public class StationMapActivity extends BaseActivity implements
         this.lng = item.x;
         this.lat = item.y;
 
+        // Add the station info to MultiTypeCommentItem w/ the view type.
+        final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
+        multiTypeCommentItemList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
+
         // Query comments with the station id, which should be paginated.
         Query queryComment = firestore.collection("gas_eval")
                 .document(stnId).collection("comments")
@@ -284,10 +328,6 @@ public class StationMapActivity extends BaseActivity implements
 
         queryComment.get().addOnCompleteListener(querySnapshot -> {
             if(querySnapshot.isSuccessful()) {
-                // Add the station info to MultiTypeCommentItem w/ the view type.
-                final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
-                multiTypeCommentItemList.add(new MultiTypeCommentItem(item, stnInfoItemType));
-
                 // Add the comment list to MultiTypeCommentItem
                 final int commentItemType = ItemType.COMMENT.ordinal();
                 for(DocumentSnapshot document : querySnapshot.getResult()) {
@@ -301,10 +341,7 @@ public class StationMapActivity extends BaseActivity implements
                 multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
                 */
 
-                //commentAdapter = new StationMapAdapter();
-                if(multiTypeCommentItemList.size() > 0) {
-                    commentAdapter.submitPostList(multiTypeCommentItemList);
-                }
+                commentAdapter.submitPostList(multiTypeCommentItemList);
             }
         });
     }

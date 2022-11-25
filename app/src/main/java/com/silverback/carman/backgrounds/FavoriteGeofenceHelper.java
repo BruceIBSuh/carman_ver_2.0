@@ -89,7 +89,7 @@ public class FavoriteGeofenceHelper {
                 .setRequestId(entity.stationId)
                 .setCircularRegion(geoPoint.getY(), geoPoint.getX(), Constants.GEOFENCE_RADIUS)
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)// | Geofence.GEOFENCE_TRANSITION_EXIT)//bitwise OR only
+                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER|Geofence.GEOFENCE_TRANSITION_EXIT)//bitwise OR only
                 .setLoiteringDelay(Constants.GEOFENCE_LOITERING_TIME)
                 .setNotificationResponsiveness(Constants.GEOFENCE_RESPONSE_TIME)
                 .build()

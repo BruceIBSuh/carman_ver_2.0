@@ -11,7 +11,7 @@
         android:id="@+id/appBar"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginBottom="100dp"
+        android:layout_marginBottom="90dp"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar">
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/collapsingToolbar"
@@ -70,15 +70,6 @@
             app:layout_insetEdge="bottom" />
 
     </ViewFlipper>
-
-    <TextView
-        android:id="@+id/dummy"
-        android:visibility="invisible"
-        android:layout_width="match_parent"
-        android:layout_height="100dp"
-        android:layout_marginTop="?attr/actionBarSize"
-        android:background="@color/bgAvgPrice"
-        android:text="Hello World" />
 
     <!--
     <com.google.android.material.floatingactionbutton.FloatingActionButton

@@ -134,6 +134,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                 header.getCarWashView().setText(context.getString(wash));
                 header.getCvsView().setText(context.getString(cvs));
                 header.getServiceView().setText(context.getString(svc));
+
                 break;
 
             case AD:
@@ -237,10 +238,20 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     }
 
     public View getHeaderView(RecyclerView recyclerView, int position) {
-        log.i("getHeaderView in the adapter: %s", position);
-        final StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(0);
         MapGasInfoBinding binding = MapGasInfoBinding.inflate(LayoutInflater.from(context), recyclerView, false);
+        StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(0);
+
+        binding.tvStnName.setText(item.getStationInfo().stnName);
         binding.tvStnAddrs.setText(item.getStationInfo().addrsNew);
+
+        int wash = (item.getStationInfo().isCarWash)?R.string.map_value_ok:R.string.map_value_not_ok;
+        int svc = (item.getStationInfo().isService)?R.string.map_value_ok:R.string.map_value_not_ok;
+        int cvs = (item.getStationInfo().isCVS)?R.string.map_value_yes:R.string.map_value_no;
+
+        binding.tvWash.setText(context.getString(wash));
+        binding.tvCvs.setText(context.getString(cvs));
+        binding.tvService.setText(context.getString(svc));
+
         return binding.getRoot();
     }
 }

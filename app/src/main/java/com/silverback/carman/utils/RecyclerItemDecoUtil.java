@@ -23,14 +23,9 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
     public static LoggingHelper log = LoggingHelperFactory.create(RecyclerItemDecoUtil.class);
 
     private RecyclerStickyHeaderListener mListener;
-    private int height = 0;
-    private int padding = 0;
+    private final int height;
+    private final int padding;
     private final Paint paint;
-    private boolean isSticky;
-    private View headerView;
-    private boolean isCollapsed;
-    //private SectionCallback callback;
-
 
     public interface RecyclerStickyHeaderListener {
         boolean isHeader(int position);
@@ -53,18 +48,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         paint.setColor(color);
     }
 
-    /*
-    public RecyclerItemDecoUtil(RecyclerView recyclerView, int height, int color) {
-        this.height = height;
-        paint = new Paint();
-        paint.setColor(color);
-
-        headerView = inflateHeaderView(recyclerView);
-        fixLayoutSize(headerView, recyclerView);
-    }
-
-     */
-
     // Unless this is overrided, the divider partially hides recycler items.
     @Override
     public void getItemOffsets(@NonNull Rect outrect, @NonNull View view,
@@ -84,7 +67,7 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
                            @NonNull RecyclerView.State state) {
         super.onDrawOver(c, parent, state);
 
-        // Draw the recycler divider
+        // Draw the recycler divider between items.
         float left = parent.getPaddingLeft() + padding;
         float right = parent.getWidth() - parent.getPaddingEnd() - padding;
         RecyclerView.LayoutParams params;
@@ -98,38 +81,39 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
             c.drawRect(left, top, right, bottom, paint);
         }
 
+        // Set the first item as the sticky holder.
         if(mListener != null) {
             View topChild = parent.getChildAt(0);
             int topChildPos = parent.getChildAdapterPosition(topChild);
             if(topChildPos == RecyclerView.NO_POSITION) return;
-            log.i("topChildPos: %s, %s", topChildPos, topChild.getMeasuredHeight());
-            View currentHeader = mListener.getHeaderLayoutView(parent, topChildPos);
-            fixLayoutSize(parent, currentHeader, 264);
 
+            View currentHeader = mListener.getHeaderLayoutView(parent, topChildPos);
+            fixLayoutSize(parent, currentHeader);
             int contactPoint = currentHeader.getBottom();
+
             View childInContact = getChildInContact(parent, contactPoint);
             int childAdapterPos = parent.getChildAdapterPosition(childInContact);
             if(childAdapterPos == RecyclerView.NO_POSITION) return;
 
             if (mListener.isHeader(parent.getChildAdapterPosition(childInContact))) {
-                log.i("isHeader");
+                //moveHeader(c, currentHeader, childInContact);
+                log.i("childInContact header: %s", childAdapterPos);
                 return;
             }
 
             drawHeader(c, currentHeader);
-
         }
 
 
     }
 
-    private void fixLayoutSize(View parent, View headerView, int height) {
+    private void fixLayoutSize(View parent, View headerView) {
         int widthSpec = View.MeasureSpec.makeMeasureSpec(parent.getWidth(), View.MeasureSpec.EXACTLY);
-        int heightSpec = View.MeasureSpec.makeMeasureSpec(parent.getHeight(), View.MeasureSpec.EXACTLY);
+        int heightSpec = View.MeasureSpec.makeMeasureSpec(parent.getHeight(), View.MeasureSpec.UNSPECIFIED);
         int childWidth = ViewGroup.getChildMeasureSpec (widthSpec,
                 parent.getPaddingLeft() + parent.getPaddingRight(), headerView.getLayoutParams().width);
         int childHeight = ViewGroup.getChildMeasureSpec (heightSpec,
-                parent.getPaddingTop() + parent.getPaddingBottom(), height);
+                parent.getPaddingTop() + parent.getPaddingBottom(), headerView.getLayoutParams().height);
 
         headerView.measure(childWidth, childHeight);
         headerView.layout(0, 0, headerView.getMeasuredWidth(), headerView.getMeasuredHeight());
@@ -169,7 +153,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
                     break;
                 }
             }
-
              */
         }
         return childInContact;
