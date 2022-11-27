@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewTreeObserver;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -71,8 +70,7 @@ public class StationMapActivity extends BaseActivity implements
     private MapFragment mapFragment;
     private StationMapAdapter commentAdapter;
     private AppBarLayout.LayoutParams params;
-    private List<MultiTypeCommentItem> multiTypeCommentItemList;
-    private RecyclerItemDecoUtil recyclerItemDeco;
+    private List<MultiTypeCommentItem> multiTypeCommentList;
     private State mCurrentState;
     private int mapScale;
     private double lng, lat;
@@ -124,28 +122,29 @@ public class StationMapActivity extends BaseActivity implements
         assert actionBar != null;
         actionBar.setDisplayHomeAsUpEnabled(true);
         params = (AppBarLayout.LayoutParams)binding.collapsingToolbar.getLayoutParams();
-        mCurrentState = State.IDLE;
+
         binding.appBar.addOnOffsetChangedListener(this);
+        mCurrentState = State.IDLE;
 
         // Instantiate Objects
         firestore = FirebaseFirestore.getInstance();
         fusedLocationSource = new FusedLocationSource(this, 100);//Naver api for getting the current position
-        multiTypeCommentItemList = new ArrayList<>();
+        multiTypeCommentList = new ArrayList<>();
+
         commentAdapter = new StationMapAdapter();
         binding.recyclerComments.setAdapter(commentAdapter);
-
         // Recyclerview for displaying the station info as Header, ADs and station comments.
         LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
         final int divColor = getColor(R.color.recyclerDivider);
         binding.recyclerComments.setLayoutManager(layout);
 
-        recyclerItemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, divColor, this);
+        RecyclerItemDecoUtil recyclerItemDeco = new RecyclerItemDecoUtil(
+                Constants.DIV_HEIGHT_MAP, 0, divColor, this);
         binding.recyclerComments.addItemDecoration(recyclerItemDeco);
         binding.recyclerComments.setHasFixedSize(false);
         binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
-        //binding.recyclerComments.setItemViewCacheSize(20);
-        //binding.recyclerComments.setDrawingCacheEnabled(true);
-
+        binding.recyclerComments.setItemViewCacheSize(20);
+        binding.recyclerComments.setDrawingCacheEnabled(true);
 
         // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
         // When using MapView instead, the activity lifecycle should be considered.
@@ -157,21 +156,21 @@ public class StationMapActivity extends BaseActivity implements
                     actionBar.setTitle(getString(R.string.map_title_gas));
                     StationGasRunnable.Item gasItem = getIntent().getParcelableExtra("gasInfo");
                     if(gasItem != null) showGasStationInfo(gasItem);
-                    mapScale = 13;
+                    mapScale = Constants.MAP_GAS_SCALE;
 
                     break;
                 case EV:
                     actionBar.setTitle(getString(R.string.map_title_ev));
                     Bundle evBundle = getIntent().getExtras();
                     if(evBundle != null) showEvStationInfo(evBundle);
-                    mapScale = 14;
+                    mapScale = Constants.MAP_EV_SCALE;
                     break;
 
                 case HYDRO:
                     actionBar.setTitle(getString(R.string.map_title_hydro));
                     Bundle hydroBundle = getIntent().getExtras();
                     if(hydroBundle != null) showHydroStationInfo(hydroBundle);
-                    mapScale = 10;
+                    mapScale = Constants.MAP_HYDRO_SCALE;
                     break;
             }
 
@@ -186,12 +185,6 @@ public class StationMapActivity extends BaseActivity implements
     @Override
     public void onResume() {
         super.onResume();
-        //String title = mSettings.getString(Constants.USER_NAME, null);
-        //if(title != null) getSupportActionBar().setTitle(title);
-
-        // When returning from the navigation, the navigation instance should be killed and garbage
-        // collected.
-        //if(naviHelper != null) naviHelper = null;
     }
 
     @Override
@@ -231,7 +224,6 @@ public class StationMapActivity extends BaseActivity implements
                 final int adItemType = ItemType.AD.ordinal();
                 multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
                 commentAdapter.submitPostList(multiTypeCommentItemList);
-
                  */
             }
             mCurrentState = State.COLLAPSED;
@@ -313,17 +305,17 @@ public class StationMapActivity extends BaseActivity implements
 
     private void showGasStationInfo(StationGasRunnable.Item item) {
         binding.viewFlipperMap.setDisplayedChild(Station.GAS.ordinal());
-        final String stnId = item.stnId;
+        String stnId = item.stnId;
         this.lng = item.x;
         this.lat = item.y;
-
+        log.i("show gas station info: %s", item.stnId);
         // Add the station info to MultiTypeCommentItem w/ the view type.
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
-        multiTypeCommentItemList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
+        multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
 
         // Query comments with the station id, which should be paginated.
         Query queryComment = firestore.collection("gas_eval")
-                .document(stnId).collection("comments")
+                .document(item.stnId).collection("comments")
                 .orderBy("timestamp", Query.Direction.DESCENDING);
 
         queryComment.get().addOnCompleteListener(querySnapshot -> {
@@ -331,17 +323,15 @@ public class StationMapActivity extends BaseActivity implements
                 // Add the comment list to MultiTypeCommentItem
                 final int commentItemType = ItemType.COMMENT.ordinal();
                 for(DocumentSnapshot document : querySnapshot.getResult()) {
-                    multiTypeCommentItemList.add(new MultiTypeCommentItem(document, commentItemType));
+                    multiTypeCommentList.add(new MultiTypeCommentItem(document, commentItemType));
                 }
-
                 // Add the AD in the designated slot of MultiTypeCommentItem.
-                /*
-                int adPosition = Math.round((float)multiTypeCommentItemList.size() / 2);
+                /* Temporarily suspended
+                int adPosition = Math.round((float)multiTypeCommentList.size() / 2);
                 final int adItemType = ItemType.AD.ordinal();
-                multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
+                multiTypeCommentList.add(adPosition, new MultiTypeCommentItem(adItemType));
                 */
-
-                commentAdapter.submitPostList(multiTypeCommentItemList);
+                commentAdapter.submitPostList(multiTypeCommentList);
             }
         });
     }

@@ -22,7 +22,6 @@ public class Constants {
     public static final int BOARD = 3;
     public static final int WASH = 10;
     public static final int MISC = 11;
-
     public static final int GALLERY = 1;
     public static final int CAMERA = 2;
 
@@ -61,6 +60,11 @@ public class Constants {
     public static final int DIV_HEIGHT_BOARD = 8;
     public static final int DIV_HEIGHT_MAP = 16;
     public static final int DIVIDER_HEIGHT_STN = 8;
+
+    // Map scale in StationMapActivity
+    public static final int MAP_GAS_SCALE = 13;
+    public static final int MAP_EV_SCALE = 14;
+    public static final int MAP_HYDRO_SCALE = 10;
 
     // Board
     //public static final int PAGINATION = 10;
