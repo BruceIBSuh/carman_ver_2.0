@@ -127,8 +127,8 @@ dependencies {
     // Naver Map api
     //implementation 'com.naver.maps:map-sdk:3.15.0'
     //implementation 'com.android.support:appcompat-v7:27.0.0'
-    // This api is supposed to use appcompat-v7. If the app uses a different version, exclude it
-    implementation('com.naver.maps:map-sdk:3.15.0') {
+    // This api is supposed to use appcompat-v7. If the app uses a different version, exclude i
+    implementation('com.naver.maps:map-sdk:3.16.0') {
         exclude group: 'com.android.support'
     }
 

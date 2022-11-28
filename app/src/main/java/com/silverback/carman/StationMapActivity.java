@@ -151,7 +151,6 @@ public class StationMapActivity extends BaseActivity implements
         binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerComments.setItemViewCacheSize(20);
         binding.recyclerComments.setDrawingCacheEnabled(true);
-
         binding.recyclerComments.addOnScrollListener(scrollListener);
 
         // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
@@ -214,7 +213,6 @@ public class StationMapActivity extends BaseActivity implements
 
     @Override
     public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
-
         if (verticalOffset == 0) {
             /*
             if (mCurrentState != State.EXPANDED) {
@@ -246,9 +244,6 @@ public class StationMapActivity extends BaseActivity implements
         }
     }
 
-
-
-    @UiThread
     @Override
     public void onMapReady(@NonNull NaverMap naverMap) {
         this.naverMap = naverMap;
