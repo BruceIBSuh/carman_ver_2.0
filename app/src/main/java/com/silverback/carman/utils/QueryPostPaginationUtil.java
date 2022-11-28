@@ -125,6 +125,7 @@ public class QueryPostPaginationUtil {
     // to make an next query, which will be repeated until query comes to the last page.
     public void setNextPostQuery() {
         DocumentSnapshot lastVisible = querySnapshot.getDocuments().get(querySnapshot.size() - 1);
+        /*
         switch(category) {
             case RECENT: case POPULAR:
                 query = colRef.whereEqualTo("isGeneral", true).orderBy(field, Query.Direction.DESCENDING);
@@ -136,6 +137,8 @@ public class QueryPostPaginationUtil {
                 query = firestore.collection("admin_post").orderBy(field, Query.Direction.DESCENDING);
                 break;
         }
+
+         */
 
         query.startAfter(lastVisible).limit(PAGINATION).get().addOnSuccessListener(nextshots -> {
             this.querySnapshot = nextshots;

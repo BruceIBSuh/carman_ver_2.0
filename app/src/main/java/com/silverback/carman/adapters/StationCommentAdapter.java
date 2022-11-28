@@ -26,16 +26,15 @@ import com.silverback.carman.databinding.MapGasCommentBinding;
 import com.silverback.carman.databinding.MapGasInfoBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.utils.RecyclerItemDecoUtil;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationMapAdapter.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationCommentAdapter.class);
     public enum ItemType {HEADER_STN_INFO, COMMENT, AD }
 
     //private final DocumentReference docRef;
@@ -44,7 +43,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     private final AsyncListDiffer<StationMapActivity.MultiTypeCommentItem> mDiffer;
     private final SimpleDateFormat sdf;
 
-    public StationMapAdapter() {//}, List<StationMapActivity.MultiTypeCommentItem> multiTypeCommentList) {
+    public StationCommentAdapter() {//}, List<StationMapActivity.MultiTypeCommentItem> multiTypeCommentList) {
         firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_COMMENT);
         sdf = new SimpleDateFormat("yy.MM.dd HH:mm", Locale.getDefault());
@@ -238,8 +237,9 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     }
 
     public View getHeaderView(RecyclerView recyclerView, int position) {
+        if(position != 0) position = 0;
         MapGasInfoBinding binding = MapGasInfoBinding.inflate(LayoutInflater.from(context), recyclerView, false);
-        StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(0);
+        StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(position);
 
         binding.tvStnName.setText(item.getStationInfo().stnName);
         binding.tvStnAddrs.setText(item.getStationInfo().addrsNew);

@@ -1,6 +1,9 @@
 package com.silverback.carman;
 
 
+import static com.silverback.carman.BoardActivity.AUTOCLUB;
+import static com.silverback.carman.BoardActivity.PAGINATION;
+
 import android.Manifest;
 import android.os.Build;
 import android.os.Bundle;
@@ -22,6 +25,7 @@ import com.google.android.material.appbar.AppBarLayout;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QuerySnapshot;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.geometry.Tm128;
 import com.naver.maps.map.CameraUpdate;
@@ -32,7 +36,7 @@ import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.OnMapReadyCallback;
 import com.naver.maps.map.overlay.Marker;
 import com.naver.maps.map.util.FusedLocationSource;
-import com.silverback.carman.adapters.StationMapAdapter;
+import com.silverback.carman.adapters.StationCommentAdapter;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
@@ -60,6 +64,7 @@ public class StationMapActivity extends BaseActivity implements
     public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }
     public enum State { EXPANDED, COLLAPSED, IDLE }
+    private static final int PAGINATION = 10;
 
     // Objects
     private PermissionCheckUtil permUtil;
@@ -68,13 +73,14 @@ public class StationMapActivity extends BaseActivity implements
     private FusedLocationSource fusedLocationSource;
     private NaverMap naverMap;
     private MapFragment mapFragment;
-    private StationMapAdapter commentAdapter;
+    private StationCommentAdapter commentAdapter;
     private AppBarLayout.LayoutParams params;
     private List<MultiTypeCommentItem> multiTypeCommentList;
+    private Query queryComment;
+    private QuerySnapshot queryCommentShot;
     private State mCurrentState;
     private int mapScale;
     private double lng, lat;
-    private boolean isCollapsed;
 
     public static class MultiTypeCommentItem {
         private StationGasRunnable.Item stnInfo;
@@ -131,7 +137,7 @@ public class StationMapActivity extends BaseActivity implements
         fusedLocationSource = new FusedLocationSource(this, 100);//Naver api for getting the current position
         multiTypeCommentList = new ArrayList<>();
 
-        commentAdapter = new StationMapAdapter();
+        commentAdapter = new StationCommentAdapter();
         binding.recyclerComments.setAdapter(commentAdapter);
         // Recyclerview for displaying the station info as Header, ADs and station comments.
         LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
@@ -145,6 +151,8 @@ public class StationMapActivity extends BaseActivity implements
         binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerComments.setItemViewCacheSize(20);
         binding.recyclerComments.setDrawingCacheEnabled(true);
+
+        binding.recyclerComments.addOnScrollListener(scrollListener);
 
         // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
         // When using MapView instead, the activity lifecycle should be considered.
@@ -191,6 +199,7 @@ public class StationMapActivity extends BaseActivity implements
     public void onPause() {
         super.onPause();
         getSupportFragmentManager().beginTransaction().remove(mapFragment);
+        binding.recyclerComments.removeOnScrollListener(scrollListener);
         naverMap = null;
     }
 
@@ -211,7 +220,6 @@ public class StationMapActivity extends BaseActivity implements
             if (mCurrentState != State.EXPANDED) {
                 //onStateChanged(appBarLayout, State.EXPANDED);
             }
-
              */
             mCurrentState = State.EXPANDED;
         } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
@@ -305,36 +313,64 @@ public class StationMapActivity extends BaseActivity implements
 
     private void showGasStationInfo(StationGasRunnable.Item item) {
         binding.viewFlipperMap.setDisplayedChild(Station.GAS.ordinal());
-        String stnId = item.stnId;
+        final String stnId = item.stnId;
         this.lng = item.x;
         this.lat = item.y;
-        log.i("show gas station info: %s", item.stnId);
         // Add the station info to MultiTypeCommentItem w/ the view type.
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
 
         // Query comments with the station id, which should be paginated.
-        Query queryComment = firestore.collection("gas_eval")
-                .document(item.stnId).collection("comments")
+        queryComment = firestore.collection("gas_eval").document(stnId).collection("comments")
                 .orderBy("timestamp", Query.Direction.DESCENDING);
 
-        queryComment.get().addOnCompleteListener(querySnapshot -> {
-            if(querySnapshot.isSuccessful()) {
-                // Add the comment list to MultiTypeCommentItem
-                final int commentItemType = ItemType.COMMENT.ordinal();
-                for(DocumentSnapshot document : querySnapshot.getResult()) {
-                    multiTypeCommentList.add(new MultiTypeCommentItem(document, commentItemType));
-                }
-                // Add the AD in the designated slot of MultiTypeCommentItem.
+        queryComment.limit(PAGINATION).get().addOnSuccessListener(querySnapshot -> {
+            this.queryCommentShot = querySnapshot;
+            final int commentItemType = ItemType.COMMENT.ordinal();
+            for(DocumentSnapshot document : querySnapshot) {
+                multiTypeCommentList.add(new MultiTypeCommentItem(document, commentItemType));
+            }
+            // Add the AD in the designated slot of MultiTypeCommentItem.
                 /* Temporarily suspended
                 int adPosition = Math.round((float)multiTypeCommentList.size() / 2);
                 final int adItemType = ItemType.AD.ordinal();
                 multiTypeCommentList.add(adPosition, new MultiTypeCommentItem(adItemType));
                 */
-                commentAdapter.submitPostList(multiTypeCommentList);
-            }
-        });
+            commentAdapter.submitPostList(multiTypeCommentList);
+        }).addOnFailureListener(e -> log.e("query comment failed: %s", e));
     }
+
+    private final RecyclerView.OnScrollListener scrollListener = new RecyclerView.OnScrollListener(){
+        @Override
+        public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+            super.onScrolled(recyclerView, dx, dy);
+            LinearLayoutManager layout = (LinearLayoutManager)recyclerView.getLayoutManager();
+            if (layout != null) {
+                int firstVisibleProductPosition = layout.findFirstVisibleItemPosition();
+                int visiblePostCount = layout.getChildCount();
+                int totalPostCount = layout.getItemCount();
+                if(firstVisibleProductPosition + visiblePostCount == totalPostCount) {
+                    setNextQuery();
+                }
+            }
+        }
+    };
+
+    private void setNextQuery() {
+        DocumentSnapshot lastVisible = queryCommentShot.getDocuments().get(queryCommentShot.size() - 1);
+        queryComment.startAfter(lastVisible).limit(PAGINATION).get()
+                .addOnSuccessListener(nextShot -> {
+                    if(nextShot.size() > 0) {
+                        final int itemType = ItemType.COMMENT.ordinal();
+                        for(DocumentSnapshot document : nextShot) {
+                            multiTypeCommentList.add(new MultiTypeCommentItem(document, itemType));
+                        }
+                        commentAdapter.submitPostList(multiTypeCommentList);
+                    }
+                }).addOnFailureListener(e -> log.e("next query failed: %s", e));
+    }
+
+
 
     private void showEvStationInfo(Bundle extras) {
         binding.viewFlipperMap.setDisplayedChild(Station.EV.ordinal());
@@ -385,6 +421,8 @@ public class StationMapActivity extends BaseActivity implements
         this.lng = katec_pt.getX();
         this.lat = katec_pt.getY();
     }
+
+
 
 
 }
