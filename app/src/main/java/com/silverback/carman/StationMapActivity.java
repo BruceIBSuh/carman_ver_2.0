@@ -1,9 +1,6 @@
 package com.silverback.carman;
 
 
-import static com.silverback.carman.BoardActivity.AUTOCLUB;
-import static com.silverback.carman.BoardActivity.PAGINATION;
-
 import android.Manifest;
 import android.os.Build;
 import android.os.Bundle;
@@ -15,8 +12,9 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
-import androidx.annotation.UiThread;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -29,11 +27,13 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.geometry.Tm128;
 import com.naver.maps.map.CameraUpdate;
+import com.naver.maps.map.LocationSource;
 import com.naver.maps.map.LocationTrackingMode;
 import com.naver.maps.map.MapFragment;
 import com.naver.maps.map.NaverMap;
 import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.OnMapReadyCallback;
+import com.naver.maps.map.overlay.LocationOverlay;
 import com.naver.maps.map.overlay.Marker;
 import com.naver.maps.map.util.FusedLocationSource;
 import com.silverback.carman.adapters.StationCommentAdapter;
@@ -52,13 +52,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-public class StationMapActivity extends BaseActivity implements
+public class StationMapActivity extends AppCompatActivity implements
         OnMapReadyCallback,
         RecyclerItemDecoUtil.RecyclerStickyHeaderListener,
         AppBarLayout.OnOffsetChangedListener {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
+    private static final int LOCATION_PERM_REQUEST_CODE = 1000;
 
 
     public enum Station { GAS, SVC, EV, HYDRO }
@@ -66,11 +67,16 @@ public class StationMapActivity extends BaseActivity implements
     public enum State { EXPANDED, COLLAPSED, IDLE }
     private static final int PAGINATION = 10;
 
+    private final static String[] perms = {
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION
+    };
+
     // Objects
     private PermissionCheckUtil permUtil;
     private ActivityStationMapBinding binding;
     private FirebaseFirestore firestore;
-    private FusedLocationSource fusedLocationSource;
+    private FusedLocationSource locationSource;
     private NaverMap naverMap;
     private MapFragment mapFragment;
     private StationCommentAdapter commentAdapter;
@@ -134,7 +140,6 @@ public class StationMapActivity extends BaseActivity implements
 
         // Instantiate Objects
         firestore = FirebaseFirestore.getInstance();
-        fusedLocationSource = new FusedLocationSource(this, 100);//Naver api for getting the current position
         multiTypeCommentList = new ArrayList<>();
 
         commentAdapter = new StationCommentAdapter();
@@ -153,7 +158,8 @@ public class StationMapActivity extends BaseActivity implements
         binding.recyclerComments.setDrawingCacheEnabled(true);
         binding.recyclerComments.addOnScrollListener(scrollListener);
 
-        // Call Naver map to MapFragment. Select alternatively either MapFragment or MapView.
+        locationSource = new FusedLocationSource(this, LOCATION_PERM_REQUEST_CODE);
+        // Call NaverMap to MapFragment. Select alternatively either MapFragment or MapView.
         // When using MapView instead, the activity lifecycle should be considered.
         if(getIntent() != null) {
             int category = getIntent().getIntExtra("station", 0);
@@ -184,9 +190,11 @@ public class StationMapActivity extends BaseActivity implements
             createNaverMap();
         }
 
+
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil = new PermissionCheckUtil(permLauncher, permLaucher2);
         } else permUtil = new PermissionCheckUtil(permLauncher, null);
+
     }
 
     @Override
@@ -245,17 +253,46 @@ public class StationMapActivity extends BaseActivity implements
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                           @NonNull String[] permissions,  @NonNull int[] grantResults) {
+        if (locationSource.onRequestPermissionsResult(
+                requestCode, permissions, grantResults)) {
+            if (!locationSource.isActivated()) { // 권한 거부됨
+                naverMap.setLocationTrackingMode(LocationTrackingMode.None);
+            }
+            return;
+        }
+        super.onRequestPermissionsResult(
+                requestCode, permissions, grantResults);
+    }
+
+
+    @Override
     public void onMapReady(@NonNull NaverMap naverMap) {
         this.naverMap = naverMap;
+        naverMap.getLocationOverlay().setVisible(true);
         naverMap.setLayerGroupEnabled(NaverMap.LAYER_GROUP_TRAFFIC, false);
-        naverMap.setLocationSource(fusedLocationSource);
 
+
+        String rationale = "Detect the current location";
+        permUtil.checkPerm(binding.getRoot(), perms[0], rationale, () -> {
+            displayMap(lng, lat);
+            naverMap.setLocationSource(locationSource);
+            //naverMap.setLocationTrackingMode(LocationTrackingMode.Face);
+        });
+
+
+        /*
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         final String rationale = "permission required to access location";
+
         permUtil.checkPerm(binding.getRoot(), perm, rationale, () -> {
-            naverMap.setLocationTrackingMode(LocationTrackingMode.Follow);
-            if(lng != -1 || lat != -1)  displayMap(lng, lat);
+            naverMap.setLocationSource(new FusedLocationSource(this, LOCATION_PERM_REQUEST_CODE));
+            //naverMap.setLocationTrackingMode(LocationTrackingMode.Face);
+            if(lng != -1 && lat != -1) displayMap(lng, lat);
         });
+
+         */
     }
 
     // Implement RecyclerItemDecoUtil.RecyclerStickyHeaderListener
@@ -269,13 +306,7 @@ public class StationMapActivity extends BaseActivity implements
         return commentAdapter.getHeaderView(recyclerView, position);
     }
 
-    private void requestPermCallback(boolean result) {
-        log.i("callback result: %s", result);
-    }
-    private void requestPermCallback(Map<String, Boolean> result) {
-        log.i("callback result: %s", result);
-    }
-
+    // Create MapFragment and set the map option. When implementing getMapAsync(), invoke onMapReady.
     private void createNaverMap() {
         mapFragment = (MapFragment)getSupportFragmentManager().findFragmentById(R.id.frame_map);
         if(mapFragment == null) {
@@ -306,11 +337,19 @@ public class StationMapActivity extends BaseActivity implements
         marker.setMap(naverMap);
     }
 
+    private void requestPermCallback(boolean result) {
+        log.i("callback result: %s", result);
+    }
+    private void requestPermCallback(Map<String, Boolean> result) {
+        log.i("callback result: %s", result);
+    }
+
     private void showGasStationInfo(StationGasRunnable.Item item) {
         binding.viewFlipperMap.setDisplayedChild(Station.GAS.ordinal());
         final String stnId = item.stnId;
         this.lng = item.x;
         this.lat = item.y;
+        log.i("Station Location:%s, %s", lng, lat);
         // Add the station info to MultiTypeCommentItem w/ the view type.
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
