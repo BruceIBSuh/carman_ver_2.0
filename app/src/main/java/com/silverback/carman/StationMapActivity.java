@@ -113,13 +113,14 @@ public class StationMapActivity extends AppCompatActivity implements
         public int getViewId() { return this.hashCode(); }
     }
 
+    /*
     private final ActivityResultLauncher<String> permLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
     @RequiresApi(api= Build.VERSION_CODES.S)
     private final ActivityResultLauncher<String[]> permLaucher2 = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
-
+    */
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -190,11 +191,11 @@ public class StationMapActivity extends AppCompatActivity implements
             createNaverMap();
         }
 
-
+        /*
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil = new PermissionCheckUtil(permLauncher, permLaucher2);
         } else permUtil = new PermissionCheckUtil(permLauncher, null);
-
+        */
     }
 
     @Override
@@ -253,8 +254,8 @@ public class StationMapActivity extends AppCompatActivity implements
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode,
-                                           @NonNull String[] permissions,  @NonNull int[] grantResults) {
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
         if (locationSource.onRequestPermissionsResult(
                 requestCode, permissions, grantResults)) {
             if (!locationSource.isActivated()) { // 권한 거부됨
@@ -272,14 +273,27 @@ public class StationMapActivity extends AppCompatActivity implements
         this.naverMap = naverMap;
         naverMap.getLocationOverlay().setVisible(true);
         naverMap.setLayerGroupEnabled(NaverMap.LAYER_GROUP_TRAFFIC, false);
+        /*
+        java.lang.IncompatibleClassChangeError: The method 'com.google.android.gms.tasks.Task
+        com.google.android.gms.location.FusedLocationProviderClient.requestLocationUpdates(
+        com.google.android.gms.location.LocationRequest, com.google.android.gms.location.LocationCallback,
+        android.os.Looper)' was expected to be of type virtual but instead was found to be of type
+        interface (declaration of 'com.naver.maps.map.util.FusedLocationSource$b$1'
+        appears in /data/app/com.silverback.carman-1/base.apk:classes16.dex)
+        at com.naver.maps.map.util.FusedLocationSource$b$1.onConnected(SourceFile:125)
+        */
+        naverMap.setLocationSource(locationSource);
+        naverMap.setLocationTrackingMode(LocationTrackingMode.Face);
+        displayMap(lng, lat);
 
-
+        /*
         String rationale = "Detect the current location";
         permUtil.checkPerm(binding.getRoot(), perms[0], rationale, () -> {
             displayMap(lng, lat);
             naverMap.setLocationSource(locationSource);
-            //naverMap.setLocationTrackingMode(LocationTrackingMode.Face);
+            naverMap.setLocationTrackingMode(LocationTrackingMode.Face);
         });
+         */
 
 
         /*
@@ -337,12 +351,14 @@ public class StationMapActivity extends AppCompatActivity implements
         marker.setMap(naverMap);
     }
 
+    /*
     private void requestPermCallback(boolean result) {
         log.i("callback result: %s", result);
     }
     private void requestPermCallback(Map<String, Boolean> result) {
         log.i("callback result: %s", result);
     }
+     */
 
     private void showGasStationInfo(StationGasRunnable.Item item) {
         binding.viewFlipperMap.setDisplayedChild(Station.GAS.ordinal());

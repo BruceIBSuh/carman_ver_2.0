@@ -1,22 +1,17 @@
 package com.silverback.carman.threads;
 
-import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.IntentSender;
-import android.content.pm.PackageManager;
 import android.location.Location;
-import android.os.Looper;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
-import androidx.core.app.ActivityCompat;
 
 import com.google.android.gms.common.api.ResolvableApiException;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
-import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsResponse;
 import com.google.android.gms.location.LocationSettingsStates;
@@ -29,7 +24,6 @@ import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.CarmanLocationHelper;
-import com.silverback.carman.utils.Constants;
 
 public class LocationRunnable implements Runnable,
         OnFailureListener, OnSuccessListener<LocationSettingsResponse> {
@@ -82,7 +76,9 @@ public class LocationRunnable implements Runnable,
                     .createLocationSetting(context, locationRequest)
                     .addOnSuccessListener(this)
                     .addOnFailureListener(this);
-        } catch(InterruptedException e) { e.printStackTrace(); log.e("InterruptedException occurred"); }
+        } catch(InterruptedException e) {
+            log.e("InterruptedException occurred: %s", e);
+        }
 
         // Request location updates which should be handled by the Setting option.
         /*
@@ -110,10 +106,9 @@ public class LocationRunnable implements Runnable,
     public void onSuccess(LocationSettingsResponse locationSettingsResponse) {
         LocationSettingsStates locationStates = locationSettingsResponse.getLocationSettingsStates();
         if(locationStates != null && !locationStates.isGpsUsable()) {
-            log.i("GPS is not working");
             task.notifyLocationException(context.getString(R.string.location_notify_gps));
+
         } else if(locationStates != null && !locationStates.isNetworkLocationUsable()) {
-            log.i("Network location is not working");
             task.notifyLocationException(context.getString(R.string.location_notify_network));
 
         } else {
@@ -121,9 +116,9 @@ public class LocationRunnable implements Runnable,
                 /*
                 mFusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
                     log.i("last location:%s", location);
-                    //mLastLocation = location;
-                    //task.setCurrentLocation(mLastLocation);
-                    //task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                    mLastLocation = location;
+                    task.setCurrentLocation(mLastLocation);
+                    task.handleLocationTask(LOCATION_TASK_COMPLETE);
                });
 
                  */
@@ -131,7 +126,6 @@ public class LocationRunnable implements Runnable,
                 final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
                 final CancellationToken token = new CancellationTokenSource().getToken();
                 mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
-                    log.i("current location: %s", location);
                     if(location != null) {
                         task.setCurrentLocation(location);
                         task.handleLocationTask(LOCATION_TASK_COMPLETE);
@@ -142,7 +136,6 @@ public class LocationRunnable implements Runnable,
                 });
 
             } catch (SecurityException e) {
-                log.e("Location_SecurityException: %s", e.getMessage());
                 task.notifyLocationException(context.getString(R.string.location_exception_security));
                 task.handleLocationTask(LOCATION_TASK_FAIL);
             }
