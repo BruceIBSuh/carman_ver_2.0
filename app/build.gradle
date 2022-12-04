@@ -60,7 +60,10 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.0'
     testImplementation 'androidx.room:room-testing:2.4.3' //room test database
 
+    // The latest gms location version has conflicts w/ NaverMap. Thus, FusedLocationSource and
+    // TrackingMode of NaverMap should not be used. Instead the custom Tracking mode be applied.
     implementation 'com.google.android.gms:play-services-location:21.0.1'
+    //implementation 'com.google.android.gms:play-services-location:16.0.0'
     //implementation 'com.google.android.gms:play-services-maps:18.1.0'
 
     // Room
