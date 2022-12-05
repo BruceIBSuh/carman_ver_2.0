@@ -5,11 +5,8 @@
     android:id="@+id/relative_station"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="2dp"
-    android:padding="8dp"
-    android:background="@drawable/bg_colored_border"
-    app:layout_behavior="@string/appbar_scrolling_view_behavior">
-
+    android:background="@android:color/white" >
+    <!--app:layout_behavior="@string/appbar_scrolling_view_behavior">-->
     <TextView
         android:id="@+id/tv_ev_name"
         android:layout_width="wrap_content"

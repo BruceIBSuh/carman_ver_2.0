@@ -408,16 +408,16 @@ public class BoardPagerFragment extends Fragment implements
 
         rotation.addListener(new Animator.AnimatorListener() {
             @Override
-            public void onAnimationStart(Animator animator) {}
+            public void onAnimationStart(@NonNull Animator animator) {}
             @Override
-            public void onAnimationEnd(Animator animator) {
+            public void onAnimationEnd(@NonNull Animator animator) {
                 resetAutoFilter(autofilter);
                 rotation.cancel();
             }
             @Override
-            public void onAnimationCancel(Animator animator) {}
+            public void onAnimationCancel(@NonNull Animator animator) {}
             @Override
-            public void onAnimationRepeat(Animator animator) {}
+            public void onAnimationRepeat(@NonNull Animator animator) {}
         });
         /*
         // Use AnimatorListenerAdapter to take callback methods seletively.

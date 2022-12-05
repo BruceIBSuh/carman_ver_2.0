@@ -1,6 +1,7 @@
 package com.silverback.carman;
 
 
+import android.graphics.Color;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -24,16 +25,20 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.geometry.Tm128;
 import com.naver.maps.map.CameraUpdate;
+import com.naver.maps.map.LocationSource;
+import com.naver.maps.map.LocationTrackingMode;
 import com.naver.maps.map.MapFragment;
 import com.naver.maps.map.NaverMap;
 import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.OnMapReadyCallback;
 import com.naver.maps.map.overlay.LocationOverlay;
 import com.naver.maps.map.overlay.Marker;
+import com.naver.maps.map.util.FusedLocationSource;
 import com.silverback.carman.adapters.StationCommentAdapter;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
+import com.silverback.carman.databinding.MapEvInfoBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationGasRunnable;
@@ -51,20 +56,22 @@ import java.util.Objects;
 public class StationMapActivity extends AppCompatActivity implements
         OnMapReadyCallback,
         RecyclerItemDecoUtil.RecyclerStickyHeaderListener,
-        AppBarLayout.OnOffsetChangedListener, LocationListener {
+        AppBarLayout.OnOffsetChangedListener,
+        LocationSource, LocationListener {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
+
+
 
     public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }
     public enum State { EXPANDED, COLLAPSED, IDLE }
     private static final int PAGINATION = 10;
 
-    private PermissionCheckUtil permUtil;
     private ActivityStationMapBinding binding;
     private LocationManager locationManager;
     private FirebaseFirestore firestore;
-    //private FusedLocationSource locationSource;
+    private LocationSource.OnLocationChangedListener locationListener;
     private NaverMap naverMap;
     private MapFragment mapFragment;
     private StationCommentAdapter commentAdapter;
@@ -114,10 +121,9 @@ public class StationMapActivity extends AppCompatActivity implements
         ActionBar actionBar = getSupportActionBar();
         assert actionBar != null;
         actionBar.setDisplayHomeAsUpEnabled(true);
-        params = (AppBarLayout.LayoutParams)binding.collapsingToolbar.getLayoutParams();
-
         binding.appBar.addOnOffsetChangedListener(this);
         mCurrentState = State.IDLE;
+        params = (AppBarLayout.LayoutParams)binding.collapsingToolbar.getLayoutParams();
 
         firestore = FirebaseFirestore.getInstance();
         locationManager = (LocationManager)getSystemService(LOCATION_SERVICE);
@@ -130,8 +136,7 @@ public class StationMapActivity extends AppCompatActivity implements
         final int divColor = getColor(R.color.recyclerDivider);
         binding.recyclerComments.setLayoutManager(layout);
 
-        RecyclerItemDecoUtil recyclerItemDeco = new RecyclerItemDecoUtil(
-                Constants.DIV_HEIGHT_MAP, 0, divColor, this);
+        RecyclerItemDecoUtil recyclerItemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, divColor, this);
         binding.recyclerComments.addItemDecoration(recyclerItemDeco);
         binding.recyclerComments.setHasFixedSize(false);
         binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
@@ -144,10 +149,16 @@ public class StationMapActivity extends AppCompatActivity implements
         if(getIntent() != null) {
             int category = getIntent().getIntExtra("station", 0);
             Station stn = Station.values()[category];
+
+            binding.recyclerComments.setVisibility(View.GONE);
+            binding.inclEv.getRoot().setVisibility(View.GONE);
+            binding.inclHydro.getRoot().setVisibility(View.GONE);
+
             switch(stn) {
                 case GAS:
                     actionBar.setTitle(getString(R.string.map_title_gas));
                     StationGasRunnable.Item gasItem = getIntent().getParcelableExtra("gasInfo");
+                    binding.recyclerComments.setVisibility(View.VISIBLE);
                     if(gasItem != null) showGasStationInfo(gasItem);
                     mapScale = Constants.MAP_GAS_SCALE;
 
@@ -157,6 +168,7 @@ public class StationMapActivity extends AppCompatActivity implements
                     actionBar.setTitle(getString(R.string.map_title_ev));
                     Bundle evBundle = getIntent().getExtras();
                     if(evBundle != null) showEvStationInfo(evBundle);
+                    binding.inclEv.getRoot().setVisibility(View.VISIBLE);
                     mapScale = Constants.MAP_EV_SCALE;
                     break;
 
@@ -164,6 +176,7 @@ public class StationMapActivity extends AppCompatActivity implements
                     actionBar.setTitle(getString(R.string.map_title_hydro));
                     Bundle hydroBundle = getIntent().getExtras();
                     if(hydroBundle != null) showHydroStationInfo(hydroBundle);
+                    binding.inclHydro.getRoot().setVisibility(View.VISIBLE);
                     mapScale = Constants.MAP_HYDRO_SCALE;
                     break;
             }
@@ -206,7 +219,6 @@ public class StationMapActivity extends AppCompatActivity implements
     }
 
 
-
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if(item.getItemId() == android.R.id.home) {
@@ -220,11 +232,7 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
         if (verticalOffset == 0) {
-            /*
-            if (mCurrentState != State.EXPANDED) {
-                //onStateChanged(appBarLayout, State.EXPANDED);
-            }
-             */
+            if (mCurrentState != State.EXPANDED) onStateChanged(appBarLayout, State.EXPANDED);
             mCurrentState = State.EXPANDED;
         } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
             if (mCurrentState != State.COLLAPSED) {
@@ -239,56 +247,16 @@ public class StationMapActivity extends AppCompatActivity implements
             }
             mCurrentState = State.COLLAPSED;
         } else {
-            /*
-            if (mCurrentState != State.IDLE) {
-                //onStateChanged(appBarLayout, State.IDLE);
-            }
-             */
+            if (mCurrentState != State.IDLE) onStateChanged(appBarLayout, State.IDLE);
             mCurrentState = State.IDLE;
         }
-    }
-
-    @Override
-    public void onMapReady(@NonNull NaverMap naverMap) {
-        this.naverMap = naverMap;
-        naverMap.setLayerGroupEnabled(NaverMap.LAYER_GROUP_TRAFFIC, false);
-        //displayMap(lng, lat);
-
-        // Coords from Opinet which is of TM128 type, with which the marker will be positioned.
-        Tm128 tm128 = new Tm128(lng, lat);
-        LatLng coords = tm128.toLatLng();
-
-        CameraUpdate cameraUpdate = CameraUpdate.scrollAndZoomTo(coords, mapScale);
-        naverMap.moveCamera(cameraUpdate);
-
-        Marker marker = new Marker();
-        marker.setPosition(coords);
-        marker.setWidth(60);
-        marker.setHeight(90);
-        marker.setMap(naverMap);
-
-        // Viersion dismatch issue w/ LocationSource and LocationTrackingMode.
-        //naverMap.setLocationSource(locationSource);
-        //naverMap.setLocationTrackingMode(LocationTrackingMode.Face);
 
     }
 
-    @Override
-    public void onLocationChanged(@NonNull Location location) {
-        if (naverMap == null) {
-            return;
-        }
+    public void onStateChanged(AppBarLayout appBarLayout, State state) {}
 
-        LatLng coord = new LatLng(location);
-        LocationOverlay locationOverlay = naverMap.getLocationOverlay();
-        locationOverlay.setVisible(true);
-        locationOverlay.setPosition(coord);
-        locationOverlay.setBearing(location.getBearing());
-
-        naverMap.moveCamera(CameraUpdate.scrollTo(coord));
-    }
-
-    // Implement RecyclerItemDecoUtil.RecyclerStickyHeaderListener
+    // Implement RecyclerItemDecoUtil.RecyclerStickyHeaderListener to display the header view
+    // of the station comment recyclerview when collapsed.
     @Override
     public boolean isHeader(int position) {
         return commentAdapter.isHeader(position);
@@ -297,6 +265,52 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public View getHeaderLayoutView(RecyclerView recyclerView, int position) {
         return commentAdapter.getHeaderView(recyclerView, position);
+    }
+
+    // Instantiate the Naver map with the CUSTOM LocationSource to prevent the version conflict
+    // between Google play services: location and Naver Map api.
+    @Override
+    public void onMapReady(@NonNull NaverMap naverMap) {
+        this.naverMap = naverMap;
+        naverMap.setLayerGroupEnabled(NaverMap.LAYER_GROUP_TRAFFIC, false);
+
+        // Viersion dismatch issue w/ LocationSource and LocationTrackingMode. A custom LocationSource
+        // is required to dissolve the issue.
+        naverMap.setLocationSource(this);
+        naverMap.setLocationTrackingMode(LocationTrackingMode.Face);
+        displayMap(lng, lat);
+
+    }
+
+    @Override
+    public void activate(@NonNull OnLocationChangedListener onLocationChangedListener) {
+        if(locationManager == null) return;
+        this.locationListener = onLocationChangedListener;
+
+        try { locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, this); }
+        catch(SecurityException e) { log.e("location permission: %s", e.getLocalizedMessage()); };
+    }
+
+    @Override
+    public void deactivate() {
+        if(locationManager == null) return;
+
+        this.locationListener = null;
+        locationManager.removeUpdates(this);
+    }
+
+    @Override
+    public void onLocationChanged(@NonNull Location location) {
+        if (naverMap == null) return;
+        locationListener.onLocationChanged(location);
+
+        LatLng coord = new LatLng(location);
+        LocationOverlay locationOverlay = naverMap.getLocationOverlay();
+        locationOverlay.setVisible(true);
+        locationOverlay.setPosition(coord);
+        locationOverlay.setBearing(location.getBearing());
+
+        naverMap.moveCamera(CameraUpdate.scrollTo(coord));
     }
 
     // Create MapFragment and set the map option. When implementing getMapAsync(), invoke onMapReady.
@@ -317,7 +331,6 @@ public class StationMapActivity extends AppCompatActivity implements
         mapFragment.getMapAsync(this);
     }
 
-    /*
     private void displayMap(double x, double y) throws NullPointerException {
         Tm128 tm128 = new Tm128(x, y);
         LatLng coords = tm128.toLatLng();
@@ -332,55 +345,12 @@ public class StationMapActivity extends AppCompatActivity implements
         marker.setMap(naverMap);
     }
 
-     */
-
-    /*
-    private void requestPermCallback(boolean result) {
-        log.i("callback result: %s", result);
-    }
-    private void requestPermCallback(Map<String, Boolean> result) {
-        log.i("callback result: %s", result);
-    }
-     */
-
-
-
-    private final RecyclerView.OnScrollListener scrollListener = new RecyclerView.OnScrollListener(){
-        @Override
-        public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-            super.onScrolled(recyclerView, dx, dy);
-            LinearLayoutManager layout = (LinearLayoutManager)recyclerView.getLayoutManager();
-            if (layout != null) {
-                int firstVisibleProductPosition = layout.findFirstVisibleItemPosition();
-                int visiblePostCount = layout.getChildCount();
-                int totalPostCount = layout.getItemCount();
-                if(firstVisibleProductPosition + visiblePostCount == totalPostCount) {
-                    setNextQuery();
-                }
-            }
-        }
-    };
-
-    private void setNextQuery() {
-        DocumentSnapshot lastVisible = queryCommentShot.getDocuments().get(queryCommentShot.size() - 1);
-        queryComment.startAfter(lastVisible).limit(PAGINATION).get()
-                .addOnSuccessListener(nextShot -> {
-                    if(nextShot.size() > 0) {
-                        final int itemType = ItemType.COMMENT.ordinal();
-                        for(DocumentSnapshot document : nextShot) {
-                            multiTypeCommentList.add(new MultiTypeCommentItem(document, itemType));
-                        }
-                        commentAdapter.submitPostList(multiTypeCommentList);
-                    }
-                }).addOnFailureListener(e -> log.e("next query failed: %s", e));
-    }
 
     private void showGasStationInfo(StationGasRunnable.Item item) {
-        binding.viewFlipperMap.setDisplayedChild(Station.GAS.ordinal());
         final String stnId = item.stnId;
         this.lng = item.x;
         this.lat = item.y;
-        log.i("Station Location:%s, %s", lng, lat);
+
         // Add the station info to MultiTypeCommentItem w/ the view type.
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
@@ -388,14 +358,17 @@ public class StationMapActivity extends AppCompatActivity implements
         // Query comments with the station id, which should be paginated.
         queryComment = firestore.collection("gas_eval").document(stnId).collection("comments")
                 .orderBy("timestamp", Query.Direction.DESCENDING);
-
         queryComment.limit(PAGINATION).get().addOnSuccessListener(querySnapshot -> {
             this.queryCommentShot = querySnapshot;
+            if(queryCommentShot.size() == 0) {
+                commentAdapter.submitPostList(multiTypeCommentList);
+                return;
+            }
+
             final int commentItemType = ItemType.COMMENT.ordinal();
             for(DocumentSnapshot document : querySnapshot) {
                 multiTypeCommentList.add(new MultiTypeCommentItem(document, commentItemType));
             }
-
             // Add the AD in the designated slot of MultiTypeCommentItem.
                 /* Temporarily suspended
                 int adPosition = Math.round((float)multiTypeCommentList.size() / 2);
@@ -407,7 +380,6 @@ public class StationMapActivity extends AppCompatActivity implements
     }
 
     private void showEvStationInfo(Bundle extras) {
-        binding.viewFlipperMap.setDisplayedChild(Station.EV.ordinal());
         // Disable the collapsingtoolbar scrolling
         params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
         binding.collapsingToolbar.setLayoutParams(params);
@@ -420,11 +392,13 @@ public class StationMapActivity extends AppCompatActivity implements
         binding.inclEv.tvEvBiz.setText(extras.getString("company"));
 
         String access = (extras.getBoolean("limitYn"))?
-                extras.getString("limitDetail"): getString(R.string.map_value_no);
+                extras.getString("limitDetail"):
+                getString(R.string.map_value_no);
         binding.inclEv.tvAccessLimit.setText(access);
 
         String parking = (extras.getBoolean("parkingFree"))?
-                getString(R.string.map_value_yes) : getString(R.string.map_value_no);
+                getString(R.string.map_value_yes):
+                getString(R.string.map_value_no);
         binding.inclEv.tvParking.setText(parking);
 
         String charger = extras.getString("location");
@@ -434,8 +408,6 @@ public class StationMapActivity extends AppCompatActivity implements
     }
 
     private void showHydroStationInfo(Bundle extras) {
-        binding.viewFlipperMap.setDisplayedChild(Station.HYDRO.ordinal());
-
         // Disable the collapsingtoolbar scrolling
         params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
         binding.collapsingToolbar.setLayoutParams(params);
@@ -456,14 +428,36 @@ public class StationMapActivity extends AppCompatActivity implements
         this.lat = katec_pt.getY();
     }
 
-    /*
-    private boolean hasPermission() {
-        return PermissionChecker.checkSelfPermission(this, PERMISSIONS[0])
-                == PermissionChecker.PERMISSION_GRANTED
-                && PermissionChecker.checkSelfPermission(this, PERMISSIONS[1])
-                == PermissionChecker.PERMISSION_GRANTED;
-    }
+    private final RecyclerView.OnScrollListener scrollListener = new RecyclerView.OnScrollListener(){
+        @Override
+        public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+            super.onScrolled(recyclerView, dx, dy);
+            LinearLayoutManager layout = (LinearLayoutManager)recyclerView.getLayoutManager();
+            if (layout != null) {
+                int firstVisibleProductPosition = layout.findFirstVisibleItemPosition();
+                int visiblePostCount = layout.getChildCount();
+                int totalPostCount = layout.getItemCount();
+                log.i("CURRENT STATE: %s", mCurrentState);
+                if(mCurrentState != State.EXPANDED && firstVisibleProductPosition + visiblePostCount == totalPostCount) {
+                    log.i("next query invoked");
+                    setNextQuery();
+                }
+            }
+        }
+    };
 
-     */
+    private void setNextQuery() {
+        DocumentSnapshot lastVisible = queryCommentShot.getDocuments().get(queryCommentShot.size() - 1);
+        queryComment.startAfter(lastVisible).limit(PAGINATION).get()
+                .addOnSuccessListener(nextShot -> {
+                    if(nextShot.size() > 0) {
+                        final int itemType = ItemType.COMMENT.ordinal();
+                        for(DocumentSnapshot document : nextShot) {
+                            multiTypeCommentList.add(new MultiTypeCommentItem(document, itemType));
+                        }
+                        commentAdapter.submitPostList(multiTypeCommentList);
+                    }
+                }).addOnFailureListener(e -> log.e("next query failed: %s", e));
+    }
 
 }

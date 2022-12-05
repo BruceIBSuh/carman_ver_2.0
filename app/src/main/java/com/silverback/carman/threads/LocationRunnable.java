@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.IntentSender;
 import android.location.Location;
+import android.os.Looper;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
@@ -12,6 +13,7 @@ import com.google.android.gms.common.api.ResolvableApiException;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsResponse;
 import com.google.android.gms.location.LocationSettingsStates;
@@ -97,8 +99,11 @@ public class LocationRunnable implements Runnable,
                 //mFusedLocationClient.removeLocationUpdates(locationCallback);
             }
         };
+
         mFusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper());
+
          */
+
     }
 
     // Check if the Location setting is successful using CarmanLocationHelper
@@ -120,12 +125,12 @@ public class LocationRunnable implements Runnable,
                     task.setCurrentLocation(mLastLocation);
                     task.handleLocationTask(LOCATION_TASK_COMPLETE);
                });
-
                  */
 
                 final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
                 final CancellationToken token = new CancellationTokenSource().getToken();
                 mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
+                    log.i("CURRENT LOCATION: %s", location);
                     if(location != null) {
                         task.setCurrentLocation(location);
                         task.handleLocationTask(LOCATION_TASK_COMPLETE);
