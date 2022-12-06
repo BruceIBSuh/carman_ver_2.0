@@ -1,7 +1,6 @@
 package com.silverback.carman;
 
 
-import android.graphics.Color;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -33,17 +32,14 @@ import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.OnMapReadyCallback;
 import com.naver.maps.map.overlay.LocationOverlay;
 import com.naver.maps.map.overlay.Marker;
-import com.naver.maps.map.util.FusedLocationSource;
 import com.silverback.carman.adapters.StationCommentAdapter;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
-import com.silverback.carman.databinding.MapEvInfoBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 
 import java.util.ArrayList;
@@ -98,10 +94,6 @@ public class StationMapActivity extends AppCompatActivity implements
             this.viewType = viewType;
         }
 
-        public MultiTypeCommentItem(int viewType) {
-            this.viewType = viewType;
-        }
-
         public StationGasRunnable.Item getStationInfo() { return this.stnInfo; }
         public DocumentSnapshot getDocument() { return this.snapshot; }
         public int getViewType() { return this.viewType; }
@@ -112,10 +104,8 @@ public class StationMapActivity extends AppCompatActivity implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityStationMapBinding.inflate(getLayoutInflater());
-        //View rootView = binding.getRoot();
         setContentView(binding.getRoot());
-        // Intent data from MainActivity
-        //stnId = getIntent().getStringExtra("gasStationId");
+
         // Set ToolBar as ActionBar and attach Home Button and title on it.
         setSupportActionBar(binding.tbMap);
         ActionBar actionBar = getSupportActionBar();
@@ -164,7 +154,6 @@ public class StationMapActivity extends AppCompatActivity implements
 
                     break;
                 case EV:
-                    log.i("EV Station");
                     actionBar.setTitle(getString(R.string.map_title_ev));
                     Bundle evBundle = getIntent().getExtras();
                     if(evBundle != null) showEvStationInfo(evBundle);
@@ -218,7 +207,6 @@ public class StationMapActivity extends AppCompatActivity implements
         if (locationManager != null) locationManager.removeUpdates(this);
     }
 
-
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if(item.getItemId() == android.R.id.home) {
@@ -236,7 +224,7 @@ public class StationMapActivity extends AppCompatActivity implements
             mCurrentState = State.EXPANDED;
         } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
             if (mCurrentState != State.COLLAPSED) {
-                //onStateChanged(appBarLayout, State.COLLAPSED);
+                onStateChanged(appBarLayout, State.COLLAPSED);
                 // Better to remove the ad item from the recyclerview items to improve performance.
                 /*
                 int adPosition = Math.round((float)multiTypeCommentItemList.size() / 2);
@@ -288,7 +276,7 @@ public class StationMapActivity extends AppCompatActivity implements
         this.locationListener = onLocationChangedListener;
 
         try { locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, this); }
-        catch(SecurityException e) { log.e("location permission: %s", e.getLocalizedMessage()); };
+        catch(SecurityException e) { log.e("location permission: %s", e.getLocalizedMessage());}
     }
 
     @Override
@@ -351,7 +339,7 @@ public class StationMapActivity extends AppCompatActivity implements
         this.lng = item.x;
         this.lat = item.y;
 
-        // Add the station info to MultiTypeCommentItem w/ the view type.
+        // Add the recyclerview header that shows the station info to MultiTypeCommentItem
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
 
@@ -360,22 +348,19 @@ public class StationMapActivity extends AppCompatActivity implements
                 .orderBy("timestamp", Query.Direction.DESCENDING);
         queryComment.limit(PAGINATION).get().addOnSuccessListener(querySnapshot -> {
             this.queryCommentShot = querySnapshot;
-            if(queryCommentShot.size() == 0) {
-                commentAdapter.submitPostList(multiTypeCommentList);
-                return;
-            }
-
             final int commentItemType = ItemType.COMMENT.ordinal();
             for(DocumentSnapshot document : querySnapshot) {
+                log.i("commet list");
                 multiTypeCommentList.add(new MultiTypeCommentItem(document, commentItemType));
             }
             // Add the AD in the designated slot of MultiTypeCommentItem.
-                /* Temporarily suspended
-                int adPosition = Math.round((float)multiTypeCommentList.size() / 2);
-                final int adItemType = ItemType.AD.ordinal();
-                multiTypeCommentList.add(adPosition, new MultiTypeCommentItem(adItemType));
-                */
+            /* Temporarily suspended
+            int adPosition = Math.round((float)multiTypeCommentList.size() / 2);
+            final int adItemType = ItemType.AD.ordinal();
+            multiTypeCommentList.add(adPosition, new MultiTypeCommentItem(adItemType));
+            */
             commentAdapter.submitPostList(multiTypeCommentList);
+
         }).addOnFailureListener(e -> log.e("query comment failed: %s", e));
     }
 
@@ -434,12 +419,10 @@ public class StationMapActivity extends AppCompatActivity implements
             super.onScrolled(recyclerView, dx, dy);
             LinearLayoutManager layout = (LinearLayoutManager)recyclerView.getLayoutManager();
             if (layout != null) {
-                int firstVisibleProductPosition = layout.findFirstVisibleItemPosition();
+                int firstVisiblePos = layout.findFirstVisibleItemPosition();
                 int visiblePostCount = layout.getChildCount();
                 int totalPostCount = layout.getItemCount();
-                log.i("CURRENT STATE: %s", mCurrentState);
-                if(mCurrentState != State.EXPANDED && firstVisibleProductPosition + visiblePostCount == totalPostCount) {
-                    log.i("next query invoked");
+                if(mCurrentState != State.EXPANDED && firstVisiblePos + visiblePostCount == totalPostCount) {
                     setNextQuery();
                 }
             }

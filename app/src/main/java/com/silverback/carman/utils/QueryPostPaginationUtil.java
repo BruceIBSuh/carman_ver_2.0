@@ -109,12 +109,12 @@ public class QueryPostPaginationUtil {
     }
 
     public void setAutofilterQuery(String field) {
+        log.i("autofilter query");
         this.querySnapshot = null;
         this.field = field;
         colRef.whereEqualTo("isAutoClub", true).orderBy(field, Query.Direction.DESCENDING)
                 .limit(PAGINATION).get()
                 .addOnSuccessListener(querySnapshot -> {
-                    log.i("field change: %s", field);
                     this.querySnapshot = querySnapshot;
                     mCallback.getFirstQueryResult(querySnapshot);
                     //if(!querySnapshot.getMetadata().hasPendingWrites()) {}
@@ -124,6 +124,7 @@ public class QueryPostPaginationUtil {
     // The recyclerview scorll listener notifies that the view scrolls down to the last item and needs
     // to make an next query, which will be repeated until query comes to the last page.
     public void setNextPostQuery() {
+        log.i("next query");
         DocumentSnapshot lastVisible = querySnapshot.getDocuments().get(querySnapshot.size() - 1);
         /*
         switch(category) {
@@ -144,6 +145,7 @@ public class QueryPostPaginationUtil {
             this.querySnapshot = nextshots;
             if(nextshots.size() >= PAGINATION) mCallback.getNextQueryResult(nextshots);
             else mCallback.getLastQueryResult(nextshots);
+
         }).addOnFailureListener(mCallback::getQueryErrorResult);
     }
 

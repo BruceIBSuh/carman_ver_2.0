@@ -125,11 +125,8 @@ public class BoardPagerFragment extends Fragment implements
         firestore = FirebaseFirestore.getInstance();
         imgutil = new ApplyImageResourceUtil(getContext());
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
-        //postingList = new ArrayList<>();
         multiTypeItemList = new ArrayList<>();
-        //postingAdapter = new BoardPostingAdapter(postingList, this);
         postingAdapter = new BoardPostingAdapter(this);
-        //postingAdapter.setHasStableIds(true);
         postingNumber = 0;
 
         queryPagingUtil = new QueryPostPaginationUtil(firestore, this);
@@ -152,7 +149,7 @@ public class BoardPagerFragment extends Fragment implements
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         final int dividerColor = ContextCompat.getColor(requireContext(), R.color.recyclerDivider);
-        RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_BOARD, 0, dividerColor);
+        RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
 
         binding.recyclerBoardPostings.setHasFixedSize(false);
         binding.recyclerBoardPostings.setLayoutManager(layout);
@@ -175,7 +172,6 @@ public class BoardPagerFragment extends Fragment implements
             postRef.get().addOnSuccessListener(doc -> {
                 if(doc.exists()) {
                     //DocumentSnapshot snapshot = task.getResult();
-                    log.i("new posting: %s", doc.getString("post_title"));
                     //MultiTypePostingItem newPosting = new MultiTypePostingItem(doc, CONTENT_VIEW_TYPE, 1);
                     //multiTypeItemList.add(0, newPosting);
                     //postingAdapter.submitPostList(multiTypeItemList);
@@ -245,7 +241,6 @@ public class BoardPagerFragment extends Fragment implements
                 setAutoMakerEmblem(pbEmblem, imgEmblem);
                 actionView.setOnClickListener(view -> {
                     rotateAutoEmblem(menu.getItem(0)).start();
-                    //resetAutoFilter(autofilter);
                 });
             }
         } else menu.getItem(0).setVisible(false);
@@ -287,6 +282,7 @@ public class BoardPagerFragment extends Fragment implements
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
         postingNumber = 0;
         multiTypeItemList.clear();
+
         if(querySnapshot.size() == 0) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
@@ -299,6 +295,7 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void getNextQueryResult(QuerySnapshot nextShots) {
+        log.i("next query result: %s", nextShots.size());
         addPostByCategory(nextShots, false);
         isScrollable = true;
     }
@@ -313,18 +310,20 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void getQueryErrorResult(Exception e) {
         progbar.setVisibility(View.GONE);
-        e.printStackTrace();
         Toast.makeText(getActivity(), e.getMessage(), Toast.LENGTH_SHORT).show();
         isScrollable = false;
         binding.recyclerBoardPostings.removeOnScrollListener(scrollListener);
     }
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
+        log.i("autofilter query result: %s" , querySnapshot.size());
         for(DocumentSnapshot doc : querySnapshot) {
             if(currentPage == AUTOCLUB) {
                 if(autofilter == null || autofilter.size() == 0) break;
+
                 CustomPostingObject toObject = doc.toObject(CustomPostingObject.class);
                 if(toObject == null) return;
+
                 ArrayList<String> filters = new ArrayList<>(toObject.getAutofilter());
                 if(filters.containsAll(autofilter)) {
                     postingNumber++;
@@ -382,10 +381,11 @@ public class BoardPagerFragment extends Fragment implements
         log.i("Posting Item size in the callback: %s", multiTypeItemList.size());
         postingAdapter.notifyItemRangeChanged(0, multiTypeItemList.size(), "postingNumber");
     }
-
      */
+
     // Invoked from BoardPagerAdapter when the autofilter changes.
     public void resetAutoFilter(ArrayList<String> autofilter) {
+        log.i("reset autofilter");
         if(!menu.getItem(0).isVisible()) requireActivity().invalidateOptionsMenu();
         this.autofilter = autofilter;
         isScrollable = false;
@@ -396,9 +396,7 @@ public class BoardPagerFragment extends Fragment implements
 
     private ObjectAnimator rotateAutoEmblem(MenuItem item) {
         isViewOrder = !isViewOrder;
-        String label = (isViewOrder)?
-                getString(R.string.board_autoclub_sort_view) :
-                getString(R.string.board_autoclub_sort_time);
+        String label = (isViewOrder)? getString(R.string.board_autoclub_sort_view) : getString(R.string.board_autoclub_sort_time);
         TextView tvSorting = item.getActionView().findViewById(R.id.tv_sorting_order);
         tvSorting.setText(label);
 
@@ -411,7 +409,10 @@ public class BoardPagerFragment extends Fragment implements
             public void onAnimationStart(@NonNull Animator animator) {}
             @Override
             public void onAnimationEnd(@NonNull Animator animator) {
-                resetAutoFilter(autofilter);
+                log.i("animation end");
+                //resetAutoFilter(autofilter);
+                queryPagingUtil.setAutoClubOrder(isViewOrder);
+                queryPagingUtil.setPostQuery(colRef, currentPage);
                 rotation.cancel();
             }
             @Override

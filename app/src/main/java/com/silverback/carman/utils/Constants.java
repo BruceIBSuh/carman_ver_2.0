@@ -57,7 +57,7 @@ public class Constants {
     // RecyclerView.ItemDecorator: divider
     public static final int DIV_HEIGHT_MAIN = 16;
     public static final int DIV_HEIGHT_EXPENSE = 16;
-    public static final int DIV_HEIGHT_BOARD = 8;
+    public static final int DIV_HEIGHT_POST = 8;
     public static final int DIV_HEIGHT_MAP = 16;
     public static final int DIVIDER_HEIGHT_STN = 8;
 

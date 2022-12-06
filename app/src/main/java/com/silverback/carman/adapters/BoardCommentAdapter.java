@@ -88,7 +88,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         mDB = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_COMMENT);
         //popupDropdownUtil = PopupDropdownUtil.getInstance();
-        divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_BOARD,
+        divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST,
                 0, ContextCompat.getColor(context, R.color.recyclerDivider));
 
         sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());

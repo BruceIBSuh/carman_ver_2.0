@@ -124,7 +124,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             case CONTENT_VIEW_TYPE:
                 View postview = LayoutInflater.from(context).inflate(R.layout.board_itemview_post, parent, false);
                 ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(postview.getLayoutParams());
-                params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_BOARD);
+                params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
                 postview.setLayoutParams(params);
 
                 return new PostViewHolder(postview);
