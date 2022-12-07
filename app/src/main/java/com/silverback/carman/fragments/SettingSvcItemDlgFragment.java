@@ -36,7 +36,7 @@ import org.json.JSONObject;
  */
 public class SettingSvcItemDlgFragment extends DialogFragment {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingSvcItemDlgFragment.class);
+    //private static final LoggingHelper log = LoggingHelperFactory.create(SettingSvcItemDlgFragment.class);
 
     // Objects
     private DialogSettingServiceBinding binding;
@@ -58,20 +58,15 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         binding = DialogSettingServiceBinding.inflate(requireActivity().getLayoutInflater());
-        String avg = mSettings.getString(Constants.AVERAGE, "5000");
-
         binding.etMileage.setOnFocusChangeListener((v, hasFocus) -> {
             if(!TextUtils.isEmpty(binding.etMileage.getText()) && !hasFocus) {
-                String mileage = binding.etMileage.getText().toString();
-                assert avg != null;
+                String mileage = binding.etMileage.getText().toString().replace(",", "");
+                String avgMileage = mSettings.getString(Constants.AVERAGE, "5000").replace(",", "");
 
-                //int average = 5000; // Temp code
-                String avgMileage = mSettings.getString(Constants.AVERAGE, "5000");
-                assert avgMileage != null;
                 int average = Integer.parseInt(avgMileage);
                 int period = Integer.parseInt(mileage);
                 int month = (period / average) * 12;
-                binding.etMonth.setText(String.valueOf(month))  ;
+                binding.etMonth.setText(String.valueOf(month));
             }
         });
 
@@ -83,7 +78,7 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
             result.putString("name", binding.etItemName.getText().toString());
             result.putInt("mileage", Integer.parseInt(binding.etMileage.getText().toString()));
             result.putInt("month", Integer.parseInt(binding.etMonth.getText().toString()));
-            getParentFragmentManager().setFragmentResult("item", result);
+            getParentFragmentManager().setFragmentResult("serviceItem", result);
 
         }).setNegativeButton(cancel, (dialog, which) -> dismiss());
 

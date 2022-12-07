@@ -262,7 +262,7 @@ public class ExpenseGasFragment extends Fragment {
             stnFavTask = ThreadManager2.startFavTask(stnId, stnListModel);
             stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), data -> {
                 String fuelCode = mSettings.getString(Constants.FUEL, "B027");
-                assert fuelCode != null;
+                //assert fuelCode != null;
 
                 List<StationFavRunnable.OilPrice> priceList = data.oilPriceList;
                 for(StationFavRunnable.OilPrice price : priceList) {
@@ -297,10 +297,12 @@ public class ExpenseGasFragment extends Fragment {
         if(stnListTask != null) stnListTask = null;
     }
 
+    /*
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         return true;
     }
+     */
 
     private void setCurrentStation(StationGasRunnable.Item info) {
         if(info != null) {

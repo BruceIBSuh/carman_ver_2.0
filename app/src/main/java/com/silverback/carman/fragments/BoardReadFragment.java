@@ -191,7 +191,7 @@ public class BoardReadFragment extends DialogFragment implements
         tabTitle = getResources().getStringArray(R.array.board_tab_title)[tabPage];
         autoTitle = ((BoardActivity)requireActivity()).getAutoClubTitle();
 
-        setHasOptionsMenu(true);
+        //setHasOptionsMenu(true);
         // If the user is the owner of a post, display the edit menu in the toolbar, which should
         // use MenuInflater and create menu dynimically. It seems onCreateOptionsMenu does not work
         // in DialogFragment

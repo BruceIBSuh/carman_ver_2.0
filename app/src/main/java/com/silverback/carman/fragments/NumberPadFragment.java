@@ -62,7 +62,6 @@ public class NumberPadFragment extends DialogFragment implements View.OnClickLis
         if(getArguments() != null) {
             viewId = getArguments().getInt("viewId");
             initValue = getArguments().getString("initValue");
-            log.i("args: %s, %s", viewId, initValue);
         }
 
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -71,14 +70,15 @@ public class NumberPadFragment extends DialogFragment implements View.OnClickLis
         isPlus = true;
     }
 
-    @SuppressWarnings("ConstantConditions")
+    //@SuppressWarnings("ConstantConditions")
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
 
         //View localView = View.inflate(getContext(), R.layout.dialog_number_pad, null);
-        LayoutInflater inflater = LayoutInflater.from(getContext());
-        binding = DialogNumberPadBinding.inflate(inflater);
+        //LayoutInflater inflater = getLayoutInflater();
+        binding = DialogNumberPadBinding.inflate(getLayoutInflater());
+        binding.tvNumpadDefault.setText(initValue);
 
         // Attach event listeners.
         //numberPadBinding.tvNumpadDefault.setOnClickListener(click -> numberPadBinding.tvNumpadDefault.setText(initValue));
@@ -110,13 +110,13 @@ public class NumberPadFragment extends DialogFragment implements View.OnClickLis
         }
 
         binding.tvNumpadTitle.setText(itemLabel);
-        binding.tvNumpadDefault.setText(initValue);
+
 
         // Set texts and values of the buttons on the pad in InputBtnPadView.
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setView(binding.getRoot())
                 .setPositiveButton("confirm", (dialog, which) ->
-                    fragmentModel.setNumPadValue(viewId, selectedValue))
+                        fragmentModel.setNumPadValue(viewId, selectedValue))
                 .setNegativeButton("cancel", (dialog, which) -> {});
 
         return builder.create();
@@ -124,14 +124,18 @@ public class NumberPadFragment extends DialogFragment implements View.OnClickLis
     }
 
     @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
+    @Override
     public void onClick(View v) {
         int number = 0;
         try {
-            selectedValue = Objects.requireNonNull(
-                    df.parse(binding.tvNumpadDefault.getText().toString())).intValue();
-        } catch (ParseException e) {
-            log.e("ParseException: %s", e.getMessage());
-        }
+            selectedValue = Objects.requireNonNull(df.parse(binding.tvNumpadDefault.getText().toString())).intValue();
+            log.i("selected value: %s", selectedValue);
+        } catch (ParseException e) { log.e("ParseException: %s", e.getMessage());}
 
         if(v.getId() == R.id.btn_numpad_sign) {
             isPlus = !isPlus;

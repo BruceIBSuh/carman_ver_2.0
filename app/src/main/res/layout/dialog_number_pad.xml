@@ -34,7 +34,6 @@
         android:layout_width="wrap_content"
         android:layout_height="30dp"
         android:layout_marginEnd="5dp"
-        android:background="@drawable/bg_colored_border"
         android:gravity="center_vertical|end"
         android:minWidth="80dp"
         android:paddingStart="5dp"

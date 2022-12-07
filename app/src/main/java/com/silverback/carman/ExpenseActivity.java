@@ -394,6 +394,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         // return true if the fragment is currently added to its activity, preventing the click event
         // from repeating.
         if(numPad.isAdded()) return;
+
         Bundle args = new Bundle();
         String value = ((TextView)view).getText().toString();
         args.putInt("viewId", view.getId());

@@ -14,7 +14,10 @@ import android.view.WindowManager;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -61,7 +64,6 @@ public class SettingSvcItemFragment extends Fragment implements
         super.onCreate(savedInstanceState);
 
         // Indicate the fragment has the option menu, invoking onCreateOptionsMenu()
-        setHasOptionsMenu(true);
         requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
@@ -112,31 +114,34 @@ public class SettingSvcItemFragment extends Fragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-    }
 
-    // Create the Toolbar option menu when the fragment is instantiated.
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        inflater.inflate(R.menu.menu_options_setting, menu);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
+        MenuHost menuHost = requireActivity();
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                menuInflater.inflate(R.menu.menu_options_setting, menu);
+            }
 
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if(item.getItemId() == android.R.id.home) {
-            mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonSvcItemArray.toString()).apply();
-            return true;
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                if (menuItem.getItemId() == android.R.id.home) {
+                    mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonSvcItemArray.toString()).apply();
+                    return true;
 
-        } else if(item.getItemId() == R.id.menu_add_service_item) {
-            dlgFragment.show(getChildFragmentManager(), null);
-            // FragmentResult API to communicate b/w fragment and child fragment.
-            getChildFragmentManager().setFragmentResultListener("item", this, (requestKey, result) -> {
-                if(requestKey.matches("item")) addNewItem(result);
-            });
-            return true;
-        }
+                } else if (menuItem.getItemId() == R.id.menu_add_service_item) {
+                    dlgFragment.show(getChildFragmentManager(), null);
 
-        return false;
+                    // FragmentResult API to communicate b/w fragment and child fragment.
+                    getChildFragmentManager().setFragmentResultListener("serviceItem",
+                            getViewLifecycleOwner(), (requestKey, result) -> {
+                                if (requestKey.matches("serviceItem")) addNewItem(result);
+                            });
+
+                    return true;
+                }
+                return false;
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
     }
 
     @Override

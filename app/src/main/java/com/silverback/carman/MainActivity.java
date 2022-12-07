@@ -6,6 +6,7 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
 import android.Manifest;
 import android.animation.ObjectAnimator;
+import android.app.Dialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -32,15 +33,22 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.storage.FileDownloadTask;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationEvAdapter;
@@ -71,9 +79,13 @@ import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
 import com.silverback.carman.views.ProgressButton;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -454,6 +466,43 @@ public class MainActivity extends BaseActivity implements
         Intent boardIntent = new Intent(this, BoardActivity.class);
         boardIntent.putExtra("category", category);
         startActivity(boardIntent);
+    }
+
+    @Override
+    public void onClickFooterItem(View view) {
+        StorageReference storageRef = FirebaseStorage.getInstance().getReference();
+        StorageReference childRef = storageRef.child("admin_docs/TermsAndConditions");
+        try {
+            File tempFile = File.createTempFile("terms", "txt");
+            StringBuffer sb = new StringBuffer();
+            childRef.getFile(tempFile).addOnSuccessListener(new OnSuccessListener<FileDownloadTask.TaskSnapshot>() {
+                @Override
+                public void onSuccess(FileDownloadTask.TaskSnapshot taskSnapshot) {
+                    log.i("Download text file done: %s", taskSnapshot);
+                    try(InputStream is = new FileInputStream(tempFile.getPath());
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+
+                        String line = "";
+                        while((line = reader.readLine()) != null) {
+                            log.i("read text file: %s", line);
+                            sb.append(line + "\n");
+                        }
+
+                        FooterDialogFragment dialogFragment = new FooterDialogFragment();
+                        dialogFragment.setMessage(sb.toString());
+                        dialogFragment.show(getSupportFragmentManager(), "footerDialogFragment");
+
+                    } catch(IOException e) { e.printStackTrace();}
+
+                }
+            }).addOnFailureListener(new OnFailureListener() {
+                @Override
+                public void onFailure(@NonNull Exception e) {
+                    log.e("Download text file failed");
+                }
+            });
+
+        } catch(IOException e) { e.printStackTrace(); }
     }
 
     // Reset the default fuel code by chaning the fuel spinner
@@ -896,6 +945,25 @@ public class MainActivity extends BaseActivity implements
         if(!TextUtils.isEmpty(searchRadius)) {
             defaultParams[1] = searchRadius;
         }
+    }
+
+    public static class FooterDialogFragment extends DialogFragment {
+        static String TAG = "FooterDocument";
+        String message;
+
+        @NonNull
+        @Override
+        public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+            return new AlertDialog.Builder(requireContext())
+                    .setMessage(message)
+                    //.setPositiveButton("OK", (dialog, which) -> {} )
+                    .create();
+        }
+
+        public void setMessage(String message) {
+            this.message = message;
+        }
+
     }
 
 

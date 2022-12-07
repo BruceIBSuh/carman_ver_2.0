@@ -103,7 +103,7 @@ public class BoardWriteFragment extends DialogFragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);//required to show the option menu in the fragment.
+        //setHasOptionsMenu(true);//required to show the option menu in the fragment.
         if(getArguments() != null) {
             userId = getArguments().getString("userId");
             userName = getArguments().getString("userName");

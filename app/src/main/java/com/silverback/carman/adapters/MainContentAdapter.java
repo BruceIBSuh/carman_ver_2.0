@@ -1,6 +1,8 @@
 package com.silverback.carman.adapters;
 
+import android.app.Dialog;
 import android.content.Context;
+import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.LayoutInflater;
@@ -9,6 +11,9 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -46,24 +51,26 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
 
     // Objects
     private Context context;
-    private final MainContentAdapterListener mListener;
+    private final MainContentAdapterListener mCallback;
     private final FirebaseFirestore firestore;
     private MainContentNotificationBinding notiBinding;
     private MainContentExpenseBinding expBinding;
     private MainContentAdsBinding adsBinding;
     private MainContentCarlifeBinding carlifeBinding;
+    private MainContentFooterBinding footerBinding;
     private final MainExpensePagerAdapter mainExpPagerAdapter;
 
 
     // Interface to notify the parent activity of any event
     public interface MainContentAdapterListener {
         void onClickPostingIcon(int category);
+        void onClickFooterItem(View view);
     }
 
     // Constructor
-    public MainContentAdapter(FragmentActivity fa, MainContentAdapterListener listener) {
+    public MainContentAdapter(FragmentActivity fa, MainContentAdapterListener callback) {
         super();
-        this.mListener = listener;
+        this.mCallback = callback;
         firestore = FirebaseFirestore.getInstance();
         mainExpPagerAdapter = new MainExpensePagerAdapter(fa.getSupportFragmentManager(), fa.getLifecycle());
     }
@@ -89,7 +96,7 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
             case NOTIFICATION:
                 notiBinding = MainContentNotificationBinding.inflate(inflater, parent, false);
                 notiBinding.imgbtnNotification.setOnClickListener(view ->
-                    mListener.onClickPostingIcon(3)
+                    mCallback.onClickPostingIcon(3)
                 );
                 return new ViewHolder(notiBinding.getRoot());
 
@@ -100,7 +107,7 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
             case CARLIFE:
                 carlifeBinding = MainContentCarlifeBinding.inflate(inflater, parent, false);
                 carlifeBinding.imgbtnCarlife.setOnClickListener(view ->
-                    mListener.onClickPostingIcon(0)
+                    mCallback.onClickPostingIcon(0)
                 );
                 return new ViewHolder(carlifeBinding.getRoot());
 
@@ -116,7 +123,7 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
                 return new ViewHolder(adsBinding.getRoot());
 
             case COMPANY_INFO:
-                MainContentFooterBinding footerBinding = MainContentFooterBinding.inflate(inflater, parent, false);
+                footerBinding = MainContentFooterBinding.inflate(inflater, parent, false);
                 return new ViewHolder(footerBinding.getRoot());
 
             default: return new ViewHolder(notiBinding.getRoot());
@@ -189,6 +196,31 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
 
                  */
                 break;
+
+            case COMPANY_INFO:
+                footerBinding.tvTerms.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                      log.i("Terms and Conditions clicked");
+                      mCallback.onClickFooterItem(view);
+
+                    }
+                });
+
+                footerBinding.tvPrivacy.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        log.i("Privacy Policy clicked");
+                    }
+                });
+
+                footerBinding.tvGuide.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+
+                    }
+                });
+                break;
         }
     }
 
@@ -228,4 +260,8 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
 
          */
     }
+
+
+
+
 }

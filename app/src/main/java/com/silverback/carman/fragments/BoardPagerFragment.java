@@ -24,7 +24,10 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -36,7 +39,6 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.silverback.carman.BoardActivity;
@@ -64,13 +66,13 @@ import java.util.Map;
 import java.util.Objects;
 
 public class BoardPagerFragment extends Fragment implements
-        QueryPostPaginationUtil.OnQueryPaginationCallback,
+        QueryPostPaginationUtil.OnQueryPaginationCallback, //MenuProvider,
         BoardPostingAdapter.OnPostingAdapterCallback {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
 
     private FirebaseFirestore firestore;
-    private ListenerRegistration regListener;
+    //private ListenerRegistration regListener;
     private CollectionReference colRef;
     private QueryPostPaginationUtil queryPagingUtil;
     private BoardPostingAdapter postingAdapter;
@@ -80,18 +82,15 @@ public class BoardPagerFragment extends Fragment implements
     private BoardFragmentPagerBinding binding;
     private ProgressBar progbar;
     private FloatingActionButton fabWrite;
-    private Menu menu;
 
-    private MultiTypePostingItem multiItem;
     private List<MultiTypePostingItem> multiTypeItemList;
-    //private List<DocumentSnapshot> postingList;
     private ArrayList<String> autofilter;
     private String automaker;
     private String userId;
     private int currentPage;
     private boolean isViewOrder;
     private boolean isScrollable;//to block recyclerview from scrolling while loading posts.
-    private int adPosition;
+    //private int adPosition;
     private int postingNumber;
 
     // Constructor
@@ -112,7 +111,6 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
         if(getArguments() != null) {
             userId = getArguments().getString("userId");
             currentPage = getArguments().getInt("currentPage");
@@ -120,8 +118,6 @@ public class BoardPagerFragment extends Fragment implements
             if(autofilter != null && autofilter.size() > 0) automaker = autofilter.get(0);
         }
 
-        //progbar = ((BoardActivity)requireActivity()).getLoadingProgressBar();
-        // Instantiate objects.
         firestore = FirebaseFirestore.getInstance();
         imgutil = new ApplyImageResourceUtil(getContext());
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -168,18 +164,51 @@ public class BoardPagerFragment extends Fragment implements
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef -> {
-            postRef.get().addOnSuccessListener(doc -> {
-                if(doc.exists()) {
-                    //DocumentSnapshot snapshot = task.getResult();
-                    //MultiTypePostingItem newPosting = new MultiTypePostingItem(doc, CONTENT_VIEW_TYPE, 1);
-                    //multiTypeItemList.add(0, newPosting);
-                    //postingAdapter.submitPostList(multiTypeItemList);
-                    //postingAdapter.notifyItemRangeChanged(0, multiTypeItemList.size(), "postIndex");
-                    queryPagingUtil.setPostQuery(colRef, currentPage);
+        MenuHost menuHost = requireActivity();
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                menuInflater.inflate(R.menu.options_board, menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                return menuItem.getItemId() == R.id.action_automaker_emblem;
+            }
+            
+            @Override
+            public void onPrepareMenu(@NonNull Menu menu) {
+                if(currentPage == AUTOCLUB) {
+                    log.i("autoclub page menu");
+                    View actionView = menu.getItem(0).getActionView();
+                    ImageView imgEmblem = Objects.requireNonNull(actionView).findViewById(R.id.img_action_emblem);
+                    ProgressBar pbEmblem = actionView.findViewById(R.id.pb_emblem);
+
+                    if(TextUtils.isEmpty(automaker)) {
+                        menu.getItem(0).setVisible(false);
+                        actionView.setVisibility(View.GONE);
+                    } else {
+                        menu.getItem(0).setVisible(true);
+                        actionView.setVisibility(View.VISIBLE);
+                        setAutoMakerEmblem(pbEmblem, imgEmblem);
+                        actionView.setOnClickListener(view -> rotateAutoEmblem(menu.getItem(0)).start());
+                    }
                 }
-            });
-        });
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+
+        fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef ->
+                postRef.get().addOnSuccessListener(doc -> {
+                    if(doc.exists()) {
+                        //DocumentSnapshot snapshot = task.getResult();
+                        //MultiTypePostingItem newPosting = new MultiTypePostingItem(doc, CONTENT_VIEW_TYPE, 1);
+                        //multiTypeItemList.add(0, newPosting);
+                        //postingAdapter.submitPostList(multiTypeItemList);
+                        //postingAdapter.notifyItemRangeChanged(0, multiTypeItemList.size(), "postIndex");
+                        queryPagingUtil.setPostQuery(colRef, currentPage);
+                    }
+                })
+        );
 
         //fragmentModel.getRemovedPosting().observe(getViewLifecycleOwner(), position -> {
         fragmentModel.getNotifyPostChanged().observe(getViewLifecycleOwner(), isRemoved -> {
@@ -192,7 +221,7 @@ public class BoardPagerFragment extends Fragment implements
         });
 
         fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray -> {
-            final int position = sparseArray.keyAt(0);
+            //final int position = sparseArray.keyAt(0);
             final DocumentReference docRef = (DocumentReference)sparseArray.valueAt(0);
             docRef.get().addOnSuccessListener(doc -> {
                 //postingList.set(position, doc);
@@ -213,45 +242,6 @@ public class BoardPagerFragment extends Fragment implements
         //if(regListener != null) regListener.remove();
         binding.recyclerBoardPostings.removeOnScrollListener(scrollListener);
         super.onDestroyView();
-    }
-
-    // Create the toolbar menu of the autoclub page in the fragment, not in the activity, which
-    // should be customized to have an imageview and textview underneath instead of setting icon
-    // by setting actionLayout(app:actionLayout in xml).
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        this.menu = menu;
-        menu.getItem(0).setVisible(false);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
-
-    @Override
-    public void onPrepareOptionsMenu(@NonNull Menu menu) {
-        if(currentPage == AUTOCLUB) {
-            View actionView = menu.getItem(0).getActionView();
-            ImageView imgEmblem = actionView.findViewById(R.id.img_action_emblem);
-            ProgressBar pbEmblem = actionView.findViewById(R.id.pb_emblem);
-
-            if(TextUtils.isEmpty(automaker)) {
-                menu.getItem(0).setVisible(false);
-                actionView.setVisibility(View.GONE);
-            } else {
-                menu.getItem(0).setVisible(true);
-                actionView.setVisibility(View.VISIBLE);
-                setAutoMakerEmblem(pbEmblem, imgEmblem);
-                actionView.setOnClickListener(view -> {
-                    rotateAutoEmblem(menu.getItem(0)).start();
-                });
-            }
-        } else menu.getItem(0).setVisible(false);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        log.i("onOptionsItemSelected");
-        if(item.getItemId() == R.id.action_automaker_emblem) {
-            return true;
-        } return super.onOptionsItemSelected(item);
     }
 
     @Override
@@ -316,7 +306,6 @@ public class BoardPagerFragment extends Fragment implements
     }
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
-        log.i("autofilter query result: %s" , querySnapshot.size());
         for(DocumentSnapshot doc : querySnapshot) {
             if(currentPage == AUTOCLUB) {
                 if(autofilter == null || autofilter.size() == 0) break;
@@ -386,18 +375,21 @@ public class BoardPagerFragment extends Fragment implements
     // Invoked from BoardPagerAdapter when the autofilter changes.
     public void resetAutoFilter(ArrayList<String> autofilter) {
         log.i("reset autofilter");
-        if(!menu.getItem(0).isVisible()) requireActivity().invalidateOptionsMenu();
+        //if(!menu.getItem(0).isVisible()) requireActivity().invalidateOptionsMenu();
+        //requireActivity().invalidateMenu();
         this.autofilter = autofilter;
         isScrollable = false;
 
         String field = (isViewOrder) ? "cnt_view" : "timestamp";
         queryPagingUtil.setAutofilterQuery(field);
+
     }
 
     private ObjectAnimator rotateAutoEmblem(MenuItem item) {
         isViewOrder = !isViewOrder;
-        String label = (isViewOrder)? getString(R.string.board_autoclub_sort_view) : getString(R.string.board_autoclub_sort_time);
-        TextView tvSorting = item.getActionView().findViewById(R.id.tv_sorting_order);
+        String label = (isViewOrder)?getString(R.string.board_autoclub_sort_view):getString(R.string.board_autoclub_sort_time);
+
+        TextView tvSorting = Objects.requireNonNull(item.getActionView()).findViewById(R.id.tv_sorting_order);
         tvSorting.setText(label);
 
         ObjectAnimator rotation = ObjectAnimator.ofFloat(item.getActionView(), "rotationY", 0.0f, 360f);
@@ -495,12 +487,11 @@ public class BoardPagerFragment extends Fragment implements
                     data.put("timestamp", FieldValue.serverTimestamp());
                     data.put("viewer_ip", "192.0.0.255"); // code for getting the viewer id required.
                     docref.collection("viewers").document(viewerId).set(data, SetOptions.merge())
-                            .addOnSuccessListener(aVoid -> {
-                                docref.get().addOnSuccessListener(doc ->
-                                    postingAdapter.notifyItemChanged(pos, doc.getLong("cnt_view"))
-                                );
-                            }).addOnFailureListener(Throwable::printStackTrace);
+                            .addOnSuccessListener(aVoid -> docref.get().addOnSuccessListener(doc ->
+                                postingAdapter.notifyItemChanged(pos, doc.getLong("cnt_view"))
+                            )).addOnFailureListener(Throwable::printStackTrace);
                 }
+
                 return null;
             });
         } catch(IOException e) { e.printStackTrace();}
@@ -529,6 +520,8 @@ public class BoardPagerFragment extends Fragment implements
         int adpos = Math.round((float)multiTypeItemList.size() / 2);
         multiTypeItemList.add(adpos, new MultiTypePostingItem(AD_VIEW_TYPE));
     }
+
+
 }
 
 
