@@ -48,7 +48,7 @@
         <entry key="app/src/main/res/layout/dialog_alert_general.xml" value="0.24427083333333333" />
         <entry key="app/src/main/res/layout/dialog_favorite_list.xml" value="0.24427083333333333" />
         <entry key="app/src/main/res/layout/dialog_image_chooser.xml" value="0.24427083333333333" />
-        <entry key="app/src/main/res/layout/dialog_number_pad.xml" value="0.2677083333333333" />
+        <entry key="app/src/main/res/layout/dialog_number_pad.xml" value="0.5" />
         <entry key="app/src/main/res/layout/dialog_progbar_general.xml" value="0.29074074074074074" />
         <entry key="app/src/main/res/layout/dialog_register_provider.xml" value="0.33" />
         <entry key="app/src/main/res/layout/dialog_service_memo.xml" value="0.24427083333333333" />

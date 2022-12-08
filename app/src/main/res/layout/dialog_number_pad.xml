@@ -34,16 +34,16 @@
         android:layout_width="wrap_content"
         android:layout_height="30dp"
         android:layout_marginEnd="5dp"
+        android:background="@drawable/bg_colored_border"
         android:gravity="center_vertical|end"
         android:minWidth="80dp"
         android:paddingStart="5dp"
         android:paddingEnd="5dp"
-        android:textColor="#FFFFFF"
+        android:textColor="@android:color/black"
         android:textSize="@dimen/extraLargeText"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_numpad_title"
+        app:layout_constraintBottom_toBottomOf="@+id/titleView"
         app:layout_constraintEnd_toStartOf="@+id/tv_numpad_unit"
-        app:layout_constraintTop_toTopOf="@+id/tv_numpad_title"
-        app:layout_constraintVertical_bias="1.0" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/tv_numpad_unit"

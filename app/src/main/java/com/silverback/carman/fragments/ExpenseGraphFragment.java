@@ -148,7 +148,6 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
 
         mDB.expenseBaseModel().loadMonthlyExpense(gas, service, start, end).observe(
                 getViewLifecycleOwner(), data -> {
-                    log.i("monthly data: %s", data);
                     binding.graphView.setGraphData(calcMonthlyExpense(data));
                 });
     }

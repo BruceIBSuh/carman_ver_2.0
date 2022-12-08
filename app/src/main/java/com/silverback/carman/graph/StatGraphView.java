@@ -25,7 +25,9 @@ public class StatGraphView extends View {
     private static final LoggingHelper log = LoggingHelperFactory.create(StatGraphView.class);
 
     // Constants
-    private final String[] monthLabel = new String[] {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12" };
+    private final String[] monthLabel = new String[] {
+            "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"
+    };
 
     private static final DecimalFormat df = BaseActivity.getDecimalFormatInstance();
     private final Context context;
@@ -155,7 +157,10 @@ public class StatGraphView extends View {
         // for setting the relative height of each bars based on the max value which is set to the hightest.
         // Official idiomatic formula.
         int maxExpense = arrData[0];
-        for(int i = 1; i < arrData.length; i++) if(arrData[i] > maxExpense) maxExpense = arrData[i];
+        for(int i = 1; i < arrData.length; i++) {
+            if(arrData[i] > maxExpense) maxExpense = arrData[i];
+        }
+        log.i("max expense: %s", maxExpense);
         setDataList(arrData, maxExpense);
 
         // Set the graph labels on the bottom of x-axis.
