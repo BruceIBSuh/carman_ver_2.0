@@ -76,7 +76,9 @@ import java.util.Objects;
 public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffsetChangedListener {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
+
     public enum Category { GAS, SVC, STAT }
+    public enum ExpenseEnum { TotalExpense, GasExpense, SvcExpense }
 
     private ActivityExpenseBinding binding;
     private ExpensePagerAdapter pagerAdapter;

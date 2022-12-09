@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
@@ -82,14 +83,13 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         //graph.getViewport().setMaxX(12);
         //series.setDrawValuesOnTop(true);
 
-        // UI's
         binding.tvYear.setText(String.valueOf(calendar.get(Calendar.YEAR)));
 
         // ImageButton
         binding.btnArrowLeft.setOnClickListener(this);
         binding.btnArrowRight.setOnClickListener(this);
 
-        loadTotalExpense(currentYear, Constants.GAS, Constants.SVC);
+        //loadTotalExpense(currentYear, Constants.GAS, Constants.SVC);
 
         // Creates an instance of AsyncTaskk with this year given as params for doInBackground.
         //new StatGraphViewTask(mDB, graph, calendar).execute(calendar.get(Calendar.YEAR));
@@ -103,16 +103,16 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         // Get the selected item position of the spinner defined in ExpenseStmtsFragment for querying
         // the expense by category
         fragmentSharedModel.getExpenseCategory().observe(getViewLifecycleOwner(), category -> {
-            switch(category) {
-                case 0: // all
+            switch(ExpenseActivity.ExpenseEnum.values()[category]) {
+                case TotalExpense: // all
                     gasCategory = Constants.GAS;
                     svcCategory = Constants.SVC;
                     break;
-                case 1: // gas
+                case GasExpense: // gas
                     gasCategory = Constants.GAS;
                     svcCategory = -1;
                     break;
-                case 2: // service
+                case SvcExpense: // service
                     gasCategory = -1;
                     svcCategory = Constants.SVC;
                     break;
@@ -172,6 +172,7 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
                 default: break;
             }
         }
+
         return monthlyTotal;
     }
 }

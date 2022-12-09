@@ -25,7 +25,7 @@ public class StatGraphView extends View {
     private static final LoggingHelper log = LoggingHelperFactory.create(StatGraphView.class);
 
     // Constants
-    private final String[] monthLabel = new String[] {
+    private static final String[] monthLabel = new String[] {
             "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"
     };
 
@@ -59,6 +59,7 @@ public class StatGraphView extends View {
         @Override
         public void run() {
             boolean needNewFrame = false;
+            log.i("targetPercentList.size: %s", targetPercentList.size());
             for(int i = 0; i < targetPercentList.size(); i++) {
                 if (percentList.get(i) < targetPercentList.get(i)) {
                     percentList.set(i, percentList.get(i) + 0.02f);
@@ -90,12 +91,12 @@ public class StatGraphView extends View {
 
     // Get Attributes
     private void getAttributes(Context context, AttributeSet attrs) {
-        TypedArray typedArray = context.getTheme().obtainStyledAttributes(attrs, R.styleable.StatGraphView, 0, 0);
+        TypedArray ta = context.getTheme().obtainStyledAttributes(attrs, R.styleable.StatGraphView, 0, 0);
         try {
-            graphAxisColor = typedArray.getColor(R.styleable.StatGraphView_graphAxisColor, 0);
-            graphLabelColor = typedArray.getColor(R.styleable.StatGraphView_graphLabelColor, 0);
+            graphAxisColor = ta.getColor(R.styleable.StatGraphView_graphAxisColor, 0);
+            graphLabelColor = ta.getColor(R.styleable.StatGraphView_graphLabelColor, 0);
         } finally {
-            typedArray.recycle();
+            ta.recycle();
         }
 
     }
@@ -118,11 +119,11 @@ public class StatGraphView extends View {
         */
 
         // Foreground color of the graph
-        fgPaint = new Paint();
+        fgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         //fgPaint.setColor(graphAxisColor);
         fgPaint.setColor(ContextCompat.getColor(context, R.color.graphBarColor));
 
-        // Paint object for x-y axis of the graph
+        // Paint object for x-y axis
         axisPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         axisPaint.setColor(graphAxisColor);
         axisPaint.setStyle(Paint.Style.STROKE);
@@ -134,7 +135,7 @@ public class StatGraphView extends View {
         expenseNumPaint.setTextSize(textSize);
         expenseNumPaint.setTextAlign(Paint.Align.CENTER);
 
-        // Paint to draw the labels of month below the x_axis of the graph.
+        // Paint for drawing the month labels below the x_axis of the graph.
         textPaint = new Paint();
         textPaint.setAntiAlias(true);
         textPaint.setTextSize(textSize);
@@ -145,24 +146,23 @@ public class StatGraphView extends View {
         rect = new Rect();
         percentList = new ArrayList<>();
 
-        // value to be added when calculating the bottom position value of graph bars and the interval
+        // value to be added when calculating the bottom position of the graph bars and the interval
         axisStroke = (int)axisPaint.getStrokeWidth();
     }
 
 
     // Set the graph data and the label text, which is invoked from onPostExecute() of BarGraphTask
     // in StatisticsActivity.
-    public void setGraphData(int[] arrData){
+    public void setGraphData(int[] monthlyTotal){
         // Get the max valaue out of the monthly total expense in a year, then pass it to setDataList()
         // for setting the relative height of each bars based on the max value which is set to the hightest.
         // Official idiomatic formula.
-        int maxExpense = arrData[0];
-        for(int i = 1; i < arrData.length; i++) {
-            if(arrData[i] > maxExpense) maxExpense = arrData[i];
+        int maxExpense = monthlyTotal[0];
+        for(int i = 1; i < monthlyTotal.length; i++) {
+            if(monthlyTotal[i] > maxExpense) maxExpense = monthlyTotal[i];
         }
-        log.i("max expense: %s", maxExpense);
-        setDataList(arrData, maxExpense);
 
+        setDataList(monthlyTotal, maxExpense);
         // Set the graph labels on the bottom of x-axis.
         setBottomTextList();
     }
@@ -205,11 +205,13 @@ public class StatGraphView extends View {
 
         // Make the ArrayList size equal to be sure percetList.size() == targetPerentList.size()
         if(percentList.isEmpty() || percentList.size() < targetPercentList.size()) {
+            log.i("percent list empty or dismatch");
             int temp = targetPercentList.size() - percentList.size();
             for(int i = 0; i < temp; i++) {
                 percentList.add(1f);
             }
         } else if(percentList.size() > targetPercentList.size()) {
+            log.i("set percent list");
             int temp = percentList.size() - targetPercentList.size();
             for(int i = 0; i < temp; i++) {
                 percentList.remove(percentList.size() - 1);
@@ -240,14 +242,13 @@ public class StatGraphView extends View {
                 axisPaint);
 
         // Draw the graph bar
-        //int index = 0;
         if(percentList != null && !percentList.isEmpty()) {
-            //for(Float f : percentList) {
             for(int index = 0; index < percentList.size(); index++) {
-                rect.set(GRAPH_SIDE_MARGIN + (interval * index) + interval / 2 - barWidth / 2, // Left
-                        topMargin + (int)((getHeight() - topMargin - bottomTextHeight - TEXT_TOP_MARGIN - axisStroke) * percentList.get(index)), // Top
-                        GRAPH_SIDE_MARGIN + (interval * index) + interval / 2 + barWidth / 2, // Right
-                        getHeight() - bottomTextHeight - TEXT_TOP_MARGIN - axisStroke); // Bottom
+
+                rect.set(GRAPH_SIDE_MARGIN + (interval * index) + interval / 2 - barWidth / 2, //Left
+                        topMargin + (int)((getHeight() - topMargin - bottomTextHeight - TEXT_TOP_MARGIN - axisStroke) * percentList.get(index)),//Top
+                        GRAPH_SIDE_MARGIN + (interval * index) + interval / 2 + barWidth / 2, //Right
+                        getHeight() - bottomTextHeight - TEXT_TOP_MARGIN - axisStroke); //Bottom
 
                 canvas.drawRect(rect, fgPaint);
 
@@ -258,8 +259,6 @@ public class StatGraphView extends View {
                             topMargin + (int)((getHeight() - topMargin - bottomTextHeight - TEXT_TOP_MARGIN) * percentList.get(index)) - 5,
                             expenseNumPaint);
                 }
-
-                index++;
             }
         }
 

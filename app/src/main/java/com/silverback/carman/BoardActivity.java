@@ -220,24 +220,7 @@ public class BoardActivity extends BaseActivity implements
             pagerAdapter.notifyItemChanged(page, fragment);
             pagerCallback.onPageSelected(page);
         }
-        /*
-        binding.getRoot().getViewTreeObserver().addOnGlobalLayoutListener(
-                new ViewTreeObserver.OnGlobalLayoutListener() {
-                    @Override
-                    public void onGlobalLayout() {
-                        if(getIntent() != null) {
-                            binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                            int page = getIntent().getIntExtra("category", 0);
-                            //binding.boardPager.setOffscreenPageLimit(page);
-                            BoardPagerFragment fragment = BoardPagerFragment.newInstance(page, userId, null);
-                            pagerAdapter.notifyItemChanged(page, fragment);
-                            pagerCallback.onPageSelected(page);
-                            //binding.boardPager.setCurrentItem(page);
-                        }
-                    }
-        });
 
-         */
 
         // TabLayoutMediator which interconnects TabLayout and ViewPager2
         List<String> titles = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
@@ -695,6 +678,7 @@ public class BoardActivity extends BaseActivity implements
                 permUtil.checkPerm(binding.getRoot(), perm, rationale, () -> {
                     File tmpFile = new File(getCacheDir(), new SimpleDateFormat(
                             "yyyyMMdd_HHmmss", Locale.US ).format(new Date( )) + ".jpg" );
+                    log.i("carmera tmpFile: %s", tmpFile);
                     photoUri = FileProvider.getUriForFile(this, Constants.FILE_IMAGES, tmpFile);
                     mTakePicture.launch(photoUri);
                 });

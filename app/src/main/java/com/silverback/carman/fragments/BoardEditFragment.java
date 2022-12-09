@@ -111,7 +111,7 @@ public class BoardEditFragment extends DialogFragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
+        //setHasOptionsMenu(true);
         if(getArguments() != null) {
             documentId = getArguments().getString("documentId");
             position = getArguments().getInt("position");
@@ -413,6 +413,7 @@ public class BoardEditFragment extends DialogFragment implements
 
     // The attach button event handler to call the imge media chooser.
     private void selectImageMedia() {
+        log.i("selectImageMedia");
         //if(imgAdapter == null) imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
         ((InputMethodManager)(requireActivity().getSystemService(INPUT_METHOD_SERVICE)))
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
@@ -425,6 +426,14 @@ public class BoardEditFragment extends DialogFragment implements
         // Pop up the dialog to select which media to use bewteen the camera and gallery, the viewmodel
         // of which passes the value to getImageChooser().
         DialogFragment dialog = new ImageChooserFragment();
+        getChildFragmentManager().setFragmentResultListener("selectMedia", dialog, (req, res) -> {
+            if(req.matches("selectMedia") && res.getInt("mediaType") > 0) {
+                log.i("fragmentResultListener: %s", res.getInt("mediaType"));
+                final int type = res.getInt("mediaType");
+                ((BoardActivity)requireActivity()).chooseImageMedia(type, binding.getRoot());
+            }
+        });
+
         dialog.show(getChildFragmentManager(), "ImageMediaChooser");
 
         /*
