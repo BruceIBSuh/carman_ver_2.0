@@ -1,7 +1,6 @@
 package com.silverback.carman.fragments;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
-import static com.silverback.carman.BoardActivity.AUTOCLUB;
 
 import android.animation.ObjectAnimator;
 import android.app.Dialog;
@@ -57,7 +56,8 @@ import java.util.List;
 import java.util.Map;
 
 public class BoardWriteFragment extends DialogFragment implements
-        BoardImageSpanHandler.OnImageSpanListener, CompoundButton.OnCheckedChangeListener,
+        BoardImageSpanHandler.OnImageSpanListener,
+        CompoundButton.OnCheckedChangeListener,
         BoardImageAdapter.OnBoardAttachImageListener {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardWriteFragment.class);
@@ -76,12 +76,10 @@ public class BoardWriteFragment extends DialogFragment implements
     private List<String> cbAutoFilter;
     private JSONArray jsonAutoArray;
     private Uri imageUri;
-    private String userId;
-    private String userName;
-    private String autofilter;
-    private int marginPlus;
-    private int page;
+    private String userId, userName, autofilter;
+    private int marginPlus, page;
     private boolean isGeneral;
+    private final int autoPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
 
     public BoardWriteFragment() {
         //empty constructor which might be referenced by FragmentFactory
@@ -108,7 +106,7 @@ public class BoardWriteFragment extends DialogFragment implements
             userId = getArguments().getString("userId");
             userName = getArguments().getString("userName");
             page = getArguments().getInt("page");
-            if(page == AUTOCLUB) autofilter = getArguments().getString("autofilter");
+            if(page == autoPage) autofilter = getArguments().getString("autofilter");
         }
 
         firestore = FirebaseFirestore.getInstance();
@@ -123,23 +121,27 @@ public class BoardWriteFragment extends DialogFragment implements
     }
 
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             ViewGroup container, Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
+
         binding = BoardFragmentWriteBinding.inflate(inflater);
         binding.toolbarBoardWrite.setTitle(getString(R.string.board_write_toolbar_title));
         binding.toolbarBoardWrite.setNavigationOnClickListener(view -> dismiss());
         binding.tvWriteGuide.setText(getString(R.string.board_posting_guide));
+
+        // Create the Options Menu to upload a post
         createPostWriteMenu();
 
         // RecyclerView to display attached thumbnail images on the bottom
         LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
         linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
         binding.recyclerImages.setLayoutManager(linearLayout);
-        //recyclerImageView.setHasFixedSize(true);
+        //binding.recyclerImages.setHasFixedSize(true);
+        binding.recyclerImages.setAdapter(imageAdapter);
 
         spanHandler = new BoardImageSpanHandler(binding.etPostContent, this);
         binding.btnImage.setOnClickListener(view -> {
-            binding.recyclerImages.setAdapter(imageAdapter);
             selectImageMedia();
         });
 
@@ -159,7 +161,7 @@ public class BoardWriteFragment extends DialogFragment implements
         super.onResume();
         // The autoclub page needs extra space which is occupied by the autofilter, the height of
         // which should be measured after the
-        if(page == AUTOCLUB) {
+        if(page == autoPage) {
             setWriteAutofilter(autofilter);
             binding.scrollAutofilter.setVisibility(View.VISIBLE);
             ViewTreeObserver vto = binding.scrollAutofilter.getViewTreeObserver();
@@ -178,6 +180,23 @@ public class BoardWriteFragment extends DialogFragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        /*
+        MenuHost menuHost = requireActivity();
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                menuInflater.inflate(R.menu.options_board_write, menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                if (menuItem.getItemId() == R.id.action_upload_post) {
+                    uploadImageToStorage();
+                }
+                return true;
+            }
+        });
+        */
         /*
         fragmentModel.getImageChooser().observe(getViewLifecycleOwner(), chooser -> {
             log.i("getImageChooser in BoardWriteFragment");
@@ -331,7 +350,6 @@ public class BoardWriteFragment extends DialogFragment implements
         DialogFragment dialog = new ImageChooserFragment();
         getChildFragmentManager().setFragmentResultListener("selectMedia", dialog, (req, res) -> {
             if(req.matches("selectMedia") && res.getInt("mediaType") > 0) {
-                log.i("fragmentResultListener: %s", res.getInt("mediaType"));
                 final int type = res.getInt("mediaType");
                 ((BoardActivity)requireActivity()).chooseImageMedia(type, binding.getRoot());
             }
@@ -389,7 +407,7 @@ public class BoardWriteFragment extends DialogFragment implements
         post.put("cnt_comment", 0);
         post.put("cnt_compathy", 0);
         post.put("cnt_view", 0);
-        post.put("isAutoClub", page == AUTOCLUB);
+        post.put("isAutoClub", page == autoPage);
         post.put("post_content", binding.etPostContent.getText().toString());
         // If the post has any images attached.
         if(sparseUriArray.size() > 0) {
@@ -400,7 +418,7 @@ public class BoardWriteFragment extends DialogFragment implements
             post.put("post_images",  images);
         }
 
-        if(page == AUTOCLUB) {
+        if(page == autoPage) {
             List<String> filterList = new ArrayList<>(cbAutoFilter);
             post.put("auto_filter", filterList);
             post.put("isGeneral", isGeneral);

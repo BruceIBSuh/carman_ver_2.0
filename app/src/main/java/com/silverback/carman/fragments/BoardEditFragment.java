@@ -17,6 +17,9 @@ import android.text.style.ImageSpan;
 import android.util.SparseArray;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -27,6 +30,8 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -69,7 +74,8 @@ import java.util.regex.Pattern;
 
 
 public class BoardEditFragment extends DialogFragment implements
-        BoardImageSpanHandler.OnImageSpanListener, CompoundButton.OnCheckedChangeListener,
+        BoardImageSpanHandler.OnImageSpanListener,
+        CompoundButton.OnCheckedChangeListener,
         BoardImageAdapter.OnBoardAttachImageListener {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardEditFragment.class);
@@ -96,7 +102,6 @@ public class BoardEditFragment extends DialogFragment implements
     private ArrayList<Uri> uriEditList;
     private JSONArray jsonAutoArray;
 
-    // Fields
     private String documentId;
     private String title, content;
     private boolean isGeneral, isAutoclub;
@@ -130,9 +135,7 @@ public class BoardEditFragment extends DialogFragment implements
         imgModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
 
         sharedModel.getImageChooser().setValue(-1);
-
         //imgUtil = new ApplyImageResourceUtil(getContext());
-
         sparseSpanArray = new SparseArray<>();
         //sparseImageArray = new SparseArray<>();
         uriEditList = new ArrayList<>();
@@ -162,14 +165,13 @@ public class BoardEditFragment extends DialogFragment implements
         binding.btnAttachImage.setOnClickListener(button -> selectImageMedia());
 
         // Horizontal recycleview for displaying attached images
-        //if(uriStringList != null && uriStringList.size() > 0) {
+        if(uriStringList != null && uriStringList.size() > 0) {
             LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
             linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
             imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
             binding.editRecyclerImages.setLayoutManager(linearLayout);
-            //imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
             binding.editRecyclerImages.setAdapter(imgAdapter);
-        //}
+        }
 
         SpannableStringBuilder ssb = new SpannableStringBuilder(content);
         binding.etEditContent.setText(ssb);
@@ -211,9 +213,9 @@ public class BoardEditFragment extends DialogFragment implements
             if(doc != null && doc.exists()) {
                 final CustomPostingObject toObject = doc.toObject(CustomPostingObject.class);
                 assert toObject != null;
-                isAutoclub = toObject.isAutoclub();
+                isAutoclub = toObject.isAutoclub;//isAutoclub();
                 if(isAutoclub) {
-                    isGeneral = toObject.isGeneral();
+                    isGeneral = toObject.isGeneral;//isGeneral();
                     binding.scrollAutofilter.setVisibility(View.VISIBLE);
                     String json = mSettings.getString(PREF_AUTODATA, null);
                     setEditCheckbox(json, toObject.getAutofilter());
@@ -253,6 +255,23 @@ public class BoardEditFragment extends DialogFragment implements
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // OptionsMenu in the fragment
+        ((MenuHost)requireActivity()).addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                menuInflater.inflate(R.menu.options_board_write, menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                if (menuItem.getItemId() == R.id.action_upload_post) {
+                    binding.pbContainer.setVisibility(View.VISIBLE);
+                    updateImageToStorage();//uploadPostUpdate();
+                }
+
+                return true;
+            }
+        });
 
         // Notified of which media(camera or gallery) to select in ImageChooserFragment, according
         // to which startActivityForResult() is invoked by the parent activity and the oil will be
@@ -413,7 +432,6 @@ public class BoardEditFragment extends DialogFragment implements
 
     // The attach button event handler to call the imge media chooser.
     private void selectImageMedia() {
-        log.i("selectImageMedia");
         //if(imgAdapter == null) imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
         ((InputMethodManager)(requireActivity().getSystemService(INPUT_METHOD_SERVICE)))
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
@@ -428,7 +446,6 @@ public class BoardEditFragment extends DialogFragment implements
         DialogFragment dialog = new ImageChooserFragment();
         getChildFragmentManager().setFragmentResultListener("selectMedia", dialog, (req, res) -> {
             if(req.matches("selectMedia") && res.getInt("mediaType") > 0) {
-                log.i("fragmentResultListener: %s", res.getInt("mediaType"));
                 final int type = res.getInt("mediaType");
                 ((BoardActivity)requireActivity()).chooseImageMedia(type, binding.getRoot());
             }

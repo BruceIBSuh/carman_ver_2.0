@@ -57,8 +57,6 @@ public class StationMapActivity extends AppCompatActivity implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
-
-
     public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }
     public enum State { EXPANDED, COLLAPSED, IDLE }

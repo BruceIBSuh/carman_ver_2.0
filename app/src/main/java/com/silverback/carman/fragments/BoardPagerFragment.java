@@ -2,7 +2,6 @@ package com.silverback.carman.fragments;
 
 
 import static com.silverback.carman.BoardActivity.AD_VIEW_TYPE;
-import static com.silverback.carman.BoardActivity.AUTOCLUB;
 import static com.silverback.carman.BoardActivity.PAGINATION;
 
 import android.animation.Animator;
@@ -92,6 +91,7 @@ public class BoardPagerFragment extends Fragment implements
     private boolean isScrollable;//to block recyclerview from scrolling while loading posts.
     //private int adPosition;
     private int postingNumber;
+    private final int autoClubPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
 
     // Constructor
     private BoardPagerFragment() {
@@ -127,7 +127,8 @@ public class BoardPagerFragment extends Fragment implements
 
         queryPagingUtil = new QueryPostPaginationUtil(firestore, this);
         colRef = firestore.collection("user_post");
-        if(currentPage == AUTOCLUB) queryPagingUtil.setAutoClubOrder(isViewOrder);
+        if(currentPage == autoClubPage) queryPagingUtil.setAutoClubOrder(isViewOrder);
+
         //regListener = queryPagingUtil.setPostQuery(colRef, currentPage);
         queryPagingUtil.setPostQuery(colRef, currentPage);
         isScrollable = false;
@@ -178,8 +179,7 @@ public class BoardPagerFragment extends Fragment implements
             
             @Override
             public void onPrepareMenu(@NonNull Menu menu) {
-                if(currentPage == AUTOCLUB) {
-                    log.i("autoclub page menu");
+                if(currentPage == autoClubPage) {
                     View actionView = menu.getItem(0).getActionView();
                     ImageView imgEmblem = Objects.requireNonNull(actionView).findViewById(R.id.img_action_emblem);
                     ProgressBar pbEmblem = actionView.findViewById(R.id.pb_emblem);
@@ -193,6 +193,8 @@ public class BoardPagerFragment extends Fragment implements
                         setAutoMakerEmblem(pbEmblem, imgEmblem);
                         actionView.setOnClickListener(view -> rotateAutoEmblem(menu.getItem(0)).start());
                     }
+                } else {
+                    if(menu.getItem(0).isVisible()) menu.getItem(1).setVisible(false);
                 }
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
@@ -251,6 +253,7 @@ public class BoardPagerFragment extends Fragment implements
 
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
         assert toObject != null;
+
         bundle.putParcelable("postingObj", toObject);
         bundle.putInt("tabPage", currentPage);
         bundle.putInt("position", position);
@@ -307,7 +310,7 @@ public class BoardPagerFragment extends Fragment implements
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
         for(DocumentSnapshot doc : querySnapshot) {
-            if(currentPage == AUTOCLUB) {
+            if(currentPage == autoClubPage) {
                 if(autofilter == null || autofilter.size() == 0) break;
 
                 CustomPostingObject toObject = doc.toObject(CustomPostingObject.class);
@@ -326,7 +329,7 @@ public class BoardPagerFragment extends Fragment implements
 
         }
 
-        if(currentPage == AUTOCLUB) {
+        if(currentPage == autoClubPage) {
             if (!isLast && multiTypeItemList.size() < PAGINATION) {
                 queryPagingUtil.setNextPostQuery();
                 isScrollable = false;
@@ -453,7 +456,7 @@ public class BoardPagerFragment extends Fragment implements
                 int totalPostCount = layout.getItemCount();
                 if (isScrollable && (firstVisibleProductPosition + visiblePostCount == totalPostCount)) {
                     isScrollable = false;
-                    if(currentPage != AUTOCLUB && totalPostCount >= PAGINATION) {
+                    if(currentPage != autoClubPage && totalPostCount >= PAGINATION) {
                         queryPagingUtil.setNextPostQuery();
                     }
                 }

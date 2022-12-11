@@ -16,17 +16,14 @@
 package com.silverback.carman;
 
 import static com.silverback.carman.SettingActivity.PREF_AUTODATA;
-
 import android.Manifest;
 import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -52,7 +49,6 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
@@ -96,21 +92,24 @@ import java.util.Objects;
  * BoardPagerAdapter which extends FragmentStateAdapter.
  *
  * The fragment to write a post(BoardWriteFragment) comes in when clicking the fab, replacing the
- * viewpager the activity contains. The fragment to edit a post(BoardEditFragment) replaces the
- * viewpager in the same way when clicking the edit button.  The edit button turns visible in the
- * toolbar as long as the fragment to read a post(BoardReadFragment) pops up and the post is
- * owned by the user.
+ * viewpager defined in the activity. The fragment to edit a post(BoardEditFragment) replaces the
+ * viewpager in the same way when clicking the edit button.  The edit button menu turns visible
+ * in the toolbar as long as the fragment for reading a post(BoardReadFragment) pops up and the
+ * post is owned by the user.
  *
- * Communications b/w the fragments are mostly made with the livedata defined in FramentSharedModel.
- * Some cases use interfaces, though.
+ * Communications b/w the fragments are mostly made with ViewModel(FramentSharedModel), some cases
+ * use interfaces, though.
  *
- * OnAutoFilterCheckBoxListener passes any change of the checkbox values to BoardPagerFragment for
- * dynamically querying posts based on it.  OnEditModeListener defined in BoardReadFragment
- * notifies that the user chooses the edit button to open BoardEditFragment.
+ * As far as the autoclub page is concenred, OnAutoFilterCheckBoxListener passes any change of the
+ * checkbox values to BoardPagerFragment for making dynamic query of posts based on it.
+ *
+ * OnEditModeListener defined in BoardReadFragment notifies that the user chooses the edit button
+ * to open BoardEditFragment.
  *
  * The toolbar menu should be basically handled in the parent activity but may be controlled by
  * each fragment. Thus, the return boolean value in OnOptionsItemSelected() depends on whether the
- * menu proceed(false) or consume(true).
+ * menu proceed(false) or consume(true). MenuHost and MenuProvider should be applied instead of
+ * using setHasOptionsMenu(true)
  */
 
 public class BoardActivity extends BaseActivity implements
@@ -120,26 +119,21 @@ public class BoardActivity extends BaseActivity implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardActivity.class);
 
-    private enum BoardPage { RECENT, POPULAR, AUTOCLUB, NOTI }
+    public enum PostingBoard { RECENT, POPULAR, AUTOCLUB, NOTI }
 
     public static final int CONTENT_VIEW_TYPE = 0;
     public static final int AD_VIEW_TYPE = 1;
     //public static final int AD_POSITION = 2;
 
+    public static final int NUM_BOARD_PAGES = 4;
     public static final int PAGINATION = 20;
     public static final int PAGING_COMMENT = 3;
     public static final int PAGING_REPLY = 3;
 
-    public static final int NUM_BOARD_PAGES = 4;
-    public static final int RECENT = 0;
-    public static final int POPULAR = 1;
-    public static final int AUTOCLUB = 2;
-    public static final int NOTIFICATION = 3;
-
     public static final int GALLERY = 1;
     public static final int CAMERA = 2;
 
-    private FirebaseFirestore mDB;
+    private FirebaseFirestore firestore;
     private PermissionCheckUtil permUtil;
 
     private BoardActivityBinding binding;
@@ -155,11 +149,8 @@ public class BoardActivity extends BaseActivity implements
     //private boolean isGeneral; //check if a post should be uploaded to the general or just auto.
     private String jsonAutoFilter; //auto data saved in SharedPreferences as JSON String.
     private SpannableStringBuilder clubTitle;
-    //private int tabHeight;
-    //private int tabPage;
-    //private boolean isAutoFilter, isTabHeight, isLocked;
     private boolean isLocked;
-    private int boardPage;
+    private int postingPage;
     private Uri photoUri;
 
     // Getting preference values from SettingActivity
@@ -191,12 +182,15 @@ public class BoardActivity extends BaseActivity implements
         actionBar.setTitle(getString(R.string.board_general_title));
         actionBar.setDisplayHomeAsUpEnabled(true);
 
-        mDB = FirebaseFirestore.getInstance();
+
+        firestore = FirebaseFirestore.getInstance();
         // chkboxList is created by whether the autodata is set. cbAutoFilter is created
         // by whether each checkbox item is checked.
         chkboxList = new ArrayList<>();
         cbAutoFilter = new ArrayList<>();
-        boardPage = RECENT;
+        //postingPage = RECENT;
+        postingPage = PostingBoard.RECENT.ordinal();
+
 
         // Create the autofilter checkbox if the user's auto data is set. If null, it catches the
         // exception that calls setNoAutofilterText().
@@ -212,15 +206,12 @@ public class BoardActivity extends BaseActivity implements
         binding.boardPager.setVisibility(View.GONE);//show progressbar unitl the query completes.
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
 
-
         int page = getIntent().getIntExtra("category", 0);
-        log.i("page: %s", page);
-        if(page == NOTIFICATION) {
+        if(page == PostingBoard.NOTI.ordinal()) {
             BoardPagerFragment fragment = BoardPagerFragment.newInstance(page, userId, null);
             pagerAdapter.notifyItemChanged(page, fragment);
             pagerCallback.onPageSelected(page);
         }
-
 
         // TabLayoutMediator which interconnects TabLayout and ViewPager2
         List<String> titles = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
@@ -235,6 +226,8 @@ public class BoardActivity extends BaseActivity implements
         // Add the listeners to the viewpager and AppbarLayout
         //binding.appBar.addOnOffsetChangedListener((appbar, offset) -> {});
         animTabLayout();
+
+        // Permission to use camera.
         permUtil = new PermissionCheckUtil(permLaucher, null);
 
     }
@@ -248,13 +241,11 @@ public class BoardActivity extends BaseActivity implements
 
     @Override
     public void onPause() {
-        //binding.boardPager.unregisterOnPageChangeCallback(pagerCallback);
         super.onPause();
     }
 
     @Override
     public void onStop() {
-        //activityResultLauncher.unregister();
         super.onStop();
         binding.boardPager.unregisterOnPageChangeCallback(pagerCallback);
     }
@@ -268,20 +259,18 @@ public class BoardActivity extends BaseActivity implements
      * items are able to be set in the child.
      */
 
-    // If your Activity's onOptionsItemSelected method returs true, the call is consumed in activity
-    // and Fragment's onOptionsItemSelected is not called. So, return false in your Activity
+    // If your Activity's onOptionsItemSelected method returns true, the call is consumed in the
+    // activity and fragment's onOptionsItemSelected is not called. So, return false in your Activity
     // onOptionsItemSelected method or parent class implementation via super.onOptionsItemSelected
     // call (default implementation returns false).
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.options_board, menu);
-        //emblem = menu.getItem(0);
         return super.onCreateOptionsMenu(menu);
     }
 
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
-        //emblem = menu.getItem(0);
         return super.onPrepareOptionsMenu(menu);
     }
 
@@ -301,18 +290,19 @@ public class BoardActivity extends BaseActivity implements
             super.onPageSelected(position);
             binding.fabBoardWrite.setVisibility(View.VISIBLE);
             //if(emblem != null) emblem.setVisible(false);
-            boardPage = position;
+            postingPage = position;
 
-            switch(position) {
-                case RECENT | POPULAR:
+            switch(PostingBoard.values()[position]) {
+                case RECENT:
+                case POPULAR:
                     //menuItem.setVisible(false);
                     //if(emblem != null) emblem.setVisible(false);
                     animAutoFilter(false);
                     final String general = getString(R.string.board_general_title);
                     actionBar.setTitle(general);
                     //Objects.requireNonNull(getSupportActionBar()).setTitle(general);
-
                     break;
+
                 case AUTOCLUB:
                     animAutoFilter(true);
                     if(cbAutoFilter.size() > 0) {
@@ -328,7 +318,7 @@ public class BoardActivity extends BaseActivity implements
 
                     break;
 
-                case NOTIFICATION:
+                case NOTI:
                     //menuItem.setVisible(false);
                     //if(emblem != null) emblem.setVisible(false);
                     animAutoFilter(false);
@@ -351,8 +341,8 @@ public class BoardActivity extends BaseActivity implements
     public void onClick(View view) {
         String userName = mSettings.getString(Constants.USER_NAME, null);
         if(TextUtils.isEmpty(userName)) {
-            Snackbar snackbar = Snackbar.make(
-                    binding.getRoot(), getString(R.string.board_msg_username), Snackbar.LENGTH_LONG);
+            final String msg = getString(R.string.board_msg_username);
+            Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG);
             snackbar.setAction(R.string.board_msg_action_setting, v -> {
                 Intent intent = new Intent(this, SettingActivity.class);
                 intent.putExtra("caller", Constants.REQUEST_BOARD_SETTING_USERNAME);
@@ -360,27 +350,28 @@ public class BoardActivity extends BaseActivity implements
             }).show();
             return;
         }
+
         // TabHeight must be measured here b/c it will be increased to the full size or decreased
         // down to 0 each time the button clicks.
         //tabHeight = binding.tabBoard.getMeasuredHeight();
 
         // With the user name set, call the dialogfragmt for writing a post.
-        if(boardPage != AUTOCLUB) binding.boardPager.setCurrentItem(RECENT);
+        if(postingPage != PostingBoard.AUTOCLUB.ordinal()) {
+            binding.boardPager.setCurrentItem(PostingBoard.RECENT.ordinal());
+        }
+
         writePostFragment = new BoardWriteFragment();
-        log.i("userId in BoardActivity: %s", userId);
         Bundle args = new Bundle();
         args.putString("userId", userId); // userId defined in BaseActivity
         args.putString("userName", userName);
-        args.putInt("page", boardPage);
-        if(boardPage == AUTOCLUB) args.putString("autofilter", jsonAutoFilter);
-
+        args.putInt("page", postingPage);
+        if(postingPage == PostingBoard.AUTOCLUB.ordinal()) args.putString("autofilter", jsonAutoFilter);
         writePostFragment.setArguments(args);
+
         getSupportFragmentManager().beginTransaction()
                 .replace(android.R.id.content, writePostFragment)
                 .addToBackStack(null)
                 .commit();
-
-
     }
 
     // Inplement CheckBox.OnCheckedChangedListener to notify that a checkbox chagnes its value.
@@ -422,7 +413,7 @@ public class BoardActivity extends BaseActivity implements
         // fragment but also the tab titles. Thus, recreate the title here.
         //addTabIconAndTitle(this, binding.tabBoard);
         //if(!menu.getItem(1).isVisible()) menu.getItem(1).setVisible(true);
-        pagerAdapter.notifyItemChanged(AUTOCLUB, cbAutoFilter);
+        pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
     }
 
     protected void addTabIconAndTitle(Context context, TabLayout tabLayout) {
@@ -459,16 +450,18 @@ public class BoardActivity extends BaseActivity implements
 
         animTab.addListener(new Animator.AnimatorListener() {
             @Override
-            public void onAnimationStart(Animator animator) {}
+            public void onAnimationStart(@NonNull Animator animator) {}
             @Override
-            public void onAnimationEnd(Animator animator) {
+            public void onAnimationEnd(@NonNull Animator animator) {
                 binding.boardPager.setVisibility(View.VISIBLE);
-                if(boardPage != RECENT) binding.boardPager.setCurrentItem(boardPage, false);
+                if(postingPage != PostingBoard.RECENT.ordinal()) {
+                    binding.boardPager.setCurrentItem(postingPage, false);
+                }
             }
             @Override
-            public void onAnimationCancel(Animator animator) {}
+            public void onAnimationCancel(@NonNull Animator animator) {}
             @Override
-            public void onAnimationRepeat(Animator animator) {}
+            public void onAnimationRepeat(@NonNull Animator animator) {}
         });
         /*
         // Upon completion of sliding down the tab, set the visibility of the viewpager and the
@@ -671,6 +664,7 @@ public class BoardActivity extends BaseActivity implements
             case GALLERY:
                 mGetContent.launch("image/*");
                 break;
+
             case CAMERA:
                 String rationale = "permission required to use camera";
                 //checkRuntimePermission(rootView, Manifest.permission.CAMERA, rationale, () -> {
@@ -678,7 +672,6 @@ public class BoardActivity extends BaseActivity implements
                 permUtil.checkPerm(binding.getRoot(), perm, rationale, () -> {
                     File tmpFile = new File(getCacheDir(), new SimpleDateFormat(
                             "yyyyMMdd_HHmmss", Locale.US ).format(new Date( )) + ".jpg" );
-                    log.i("carmera tmpFile: %s", tmpFile);
                     photoUri = FileProvider.getUriForFile(this, Constants.FILE_IMAGES, tmpFile);
                     mTakePicture.launch(photoUri);
                 });
@@ -693,6 +686,7 @@ public class BoardActivity extends BaseActivity implements
 
     // ActivityResultCallback for ActivityResultContracts.GetContent()
     public void getAttachedImageUri(Uri uri) {
+        log.i("attached image: %s", uri);
         Fragment fragment = getSupportFragmentManager().findFragmentById(android.R.id.content);
         if(fragment instanceof BoardWriteFragment) writePostFragment.addImageThumbnail(uri);
         else if(fragment instanceof BoardEditFragment) ((BoardEditFragment)fragment).addImageThumbnail(uri);
@@ -700,7 +694,15 @@ public class BoardActivity extends BaseActivity implements
 
     // ActivityResultCalback for ActivityResultContract.TakePicture();
     private void getCameraImage(boolean isTaken) {
-        if(isTaken) writePostFragment.addImageThumbnail(photoUri);
+        log.i("isTaken: %s", isTaken);
+        if(!isTaken) return;
+
+        Fragment fragment = getSupportFragmentManager().findFragmentById(android.R.id.content);
+        if(fragment instanceof BoardWriteFragment) {
+            writePostFragment.addImageThumbnail(photoUri);
+        } else if(fragment instanceof BoardEditFragment) {
+            ((BoardEditFragment) fragment).addImageThumbnail(photoUri);
+        }
     }
 
     // ActivityResultCallback for ActivityResultContracts.StartActivityForResult()
@@ -724,8 +726,8 @@ public class BoardActivity extends BaseActivity implements
 
                 // Update the pagerAdapter
                 //pagerAdapter.setAutoFilterValues(cbAutoFilter);
-                pagerAdapter.notifyItemChanged(AUTOCLUB, cbAutoFilter);
-                binding.boardPager.setCurrentItem(AUTOCLUB, true);
+                pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
+                binding.boardPager.setCurrentItem(PostingBoard.AUTOCLUB.ordinal(), true);
 
                 clubTitle = createAutoClubTitle();
                 //if(getSupportActionBar() != null) getSupportActionBar().setTitle(clubTitle);
@@ -747,7 +749,7 @@ public class BoardActivity extends BaseActivity implements
             return;
         }
 
-        mDB.collection("users").document(userId).get().addOnSuccessListener(user -> {
+        firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
             // Set the user name
             if(user.get("user_names") != null) {
                 List<?> names = (List<?>)user.get("user_names");

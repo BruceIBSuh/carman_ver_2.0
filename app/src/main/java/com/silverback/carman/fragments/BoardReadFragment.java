@@ -16,8 +16,6 @@
 package com.silverback.carman.fragments;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
-import static com.silverback.carman.BoardActivity.AUTOCLUB;
-import static com.silverback.carman.BoardActivity.NOTIFICATION;
 import static com.silverback.carman.BoardActivity.PAGING_COMMENT;
 
 import android.app.Dialog;
@@ -38,6 +36,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
@@ -45,7 +44,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -58,7 +56,6 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
@@ -73,13 +70,17 @@ import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.QueryPostPaginationUtil;
-import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class BoardReadFragment extends DialogFragment implements
@@ -102,7 +103,7 @@ public class BoardReadFragment extends DialogFragment implements
     private static final int STATE_IDLE = 2;
 
     private CustomPostingObject obj;
-    private ListenerRegistration regListener;
+    //private ListenerRegistration regListener;
     private QueryPostPaginationUtil queryPaginationUtil;
     private SharedPreferences mSettings;
     private BoardReadFeedAdapter boardReadFeedAdapter;
@@ -112,8 +113,7 @@ public class BoardReadFragment extends DialogFragment implements
     private ImageViewModel imgViewModel;
     private FragmentSharedModel sharedModel;
     private BoardCommentAdapter commentAdapter;
-    private String documentId;
-    private String viewerId;
+    private String documentId, viewerId, postOwnerId;
     private ArrayList<String> uriStringList, autofilter;
     private List<DocumentSnapshot> commentShotList;
     private InputMethodManager imm;
@@ -143,15 +143,18 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Arguments from BoardPagerFragment when clicking a post.
         if(getArguments() != null) {
             obj = getArguments().getParcelable("postingObj");
             assert obj != null;
+
             tabPage = getArguments().getInt("tabPage");
             position = getArguments().getInt("position");
             viewerId = getArguments().getString("viewerId");
             documentId = getArguments().getString("documentId");
-            cntComment = obj.getCntComment();
-            cntCompathy = obj.getCntCompahty();
+            postOwnerId = obj.userId;
+            cntComment = obj.cntComment;
+            cntCompathy = obj.cntCompathy;
 
             if(obj.getPostImages() != null) uriStringList = new ArrayList<>(obj.getPostImages());
             if(obj.getAutofilter() != null) autofilter = new ArrayList<>(obj.getAutofilter());
@@ -159,21 +162,19 @@ public class BoardReadFragment extends DialogFragment implements
 
         // Objects
         Context context = requireContext();
-        FirebaseFirestore mDB = FirebaseFirestore.getInstance();
+        FirebaseFirestore firestore = FirebaseFirestore.getInstance();
         mSettings = PreferenceManager.getDefaultSharedPreferences(context);
         imgUtil = new ApplyImageResourceUtil(context);
         imm = (InputMethodManager) context.getSystemService(INPUT_METHOD_SERVICE);
 
-        queryPaginationUtil = new QueryPostPaginationUtil(mDB, this);
+        queryPaginationUtil = new QueryPostPaginationUtil(firestore, this);
         commentShotList = new ArrayList<>();
         commentAdapter = new BoardCommentAdapter(getContext(), commentShotList, viewerId, this);
 
         boardReadFeedAdapter = new BoardReadFeedAdapter(obj, commentAdapter, this);
-        String target = (tabPage == NOTIFICATION)?"admin_post" : "user_post";
-        postRef = mDB.collection(target).document(documentId);
+        String target = (tabPage == BoardActivity.PostingBoard.NOTI.ordinal())? "admin_post" : "user_post";
+        postRef = firestore.collection(target).document(documentId);
         queryPaginationUtil.setCommentQuery(postRef, "timestamp");
-
-        log.i("posting index: %s", position);
 
     }
 
@@ -182,7 +183,7 @@ public class BoardReadFragment extends DialogFragment implements
                              Bundle savedInstanceState) {
 
         binding = BoardFragmentReadBinding.inflate(inflater, container, false);
-        headerBinding = BoardReadHeaderBinding.inflate(inflater, container, false);
+        //headerBinding = BoardReadHeaderBinding.inflate(inflater, container, false);
         // Set the stand-alone toolabr which works in the same way that the action bar does in most
         // cases, but you do not set the toolbar to act as the action bar. In standalone mode, you
         // need to manually populate the toolbar with content and actions as follows. Also, the
@@ -191,36 +192,35 @@ public class BoardReadFragment extends DialogFragment implements
         tabTitle = getResources().getStringArray(R.array.board_tab_title)[tabPage];
         autoTitle = ((BoardActivity)requireActivity()).getAutoClubTitle();
 
-        //setHasOptionsMenu(true);
         // If the user is the owner of a post, display the edit menu in the toolbar, which should
-        // use MenuInflater and create menu dynimically. It seems onCreateOptionsMenu does not work
-        // in DialogFragment
-        if(obj.getUserId() != null && obj.getUserId().equals(viewerId)) {
-            //createEditOptionsMenu();
+        // use MenuInflater and create menu dynimically.
+        // It seems that neither onCreateOptionsMenu nor MenuProvider does work in DialogFragment
+        //setHasOptionsMenu(true);
+        if(obj.userId != null && obj.userId.equals(viewerId)) {
             binding.toolbarBoardRead.inflateMenu(R.menu.options_board_read);
             binding.toolbarBoardRead.setOnMenuItemClickListener(this);
         }
 
         // Attach the user image in the header, if any, using Glide. Otherwise, the blank image
         // is set.
-        ((BoardActivity)requireActivity()).setUserProfile(obj.getUserId(), binding.tvUsername, binding.imgUserpic);
-        binding.tvPostTitle.setText(obj.getPostTitle());
-        binding.tvPostingDate.setText(requireArguments().getString("timestamp"));
+        ((BoardActivity)requireActivity()).setUserProfile(obj.userId, binding.tvUsername, binding.imgUserpic);
+        binding.tvPostTitle.setText(obj.postTitle);
+        String postDate = new SimpleDateFormat("yy.MM.dd.HH:mm", Locale.KOREA).format(obj.timestamp);
+        binding.tvPostingDate.setText(postDate);
         binding.tvCntComment.setText(String.valueOf(cntComment));
         binding.tvCntCompathy.setText(String.valueOf(cntCompathy));
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
-        RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST,
-                0, ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
+        //RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
+        //binding.recyclerRead.addItemDecoration(divider);
         binding.recyclerRead.setHasFixedSize(false);
         binding.recyclerRead.setLayoutManager(layout);
-        //binding.recyclerRead.addItemDecoration(divider);
         binding.recyclerRead.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerRead.setAdapter(boardReadFeedAdapter);
 
         // Retreive the auto data from the server and set it to the view
         // UPADTE THE FIRESTORE FIELD NAMES REQUIRED !!
-        //showUserAutoClub(binding.tvAutoinfo);
+        showPostOwnerAutoClub(binding.tvAutoinfo);
 
         // Event handler for buttons
         binding.imgbtnComment.setOnClickListener(this);
@@ -287,8 +287,8 @@ public class BoardReadFragment extends DialogFragment implements
             BoardEditFragment editFragment = new BoardEditFragment();
             Bundle editBundle = new Bundle();
             editBundle.putString("documentId", documentId);
-            editBundle.putString("postTitle", obj.getPostTitle());
-            editBundle.putString("postContent", obj.getPostContent());
+            editBundle.putString("postTitle", obj.postTitle);
+            editBundle.putString("postContent", obj.postContent);
             editBundle.putInt("position", position);
             if (uriStringList != null && uriStringList.size() > 0) {
                 editBundle.putStringArrayList("uriImgList", uriStringList);
@@ -491,7 +491,7 @@ public class BoardReadFragment extends DialogFragment implements
     // Set the toolbar Icon and title as the appbarlayout is scrolling, which is notified by
     // AppBarStateChangeListener.
     private void setToolbarTitleIcon(int state) {
-        SpannableString spannable = new SpannableString(obj.getPostTitle());
+        SpannableString spannable = new SpannableString(obj.postTitle);
         int size = Math.abs(appbarOffset) / 6;
         spannable.setSpan(new AbsoluteSizeSpan(size), 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         binding.toolbarBoardRead.setTitle(spannable);
@@ -500,14 +500,16 @@ public class BoardReadFragment extends DialogFragment implements
                 //String userPic = (TextUtils.isEmpty(obj.getUserPic()))? Constants.imgPath + "ic_user_blank_gray" : obj.getUserPic();
                 binding.toolbarBoardRead.setNavigationIcon(null);
                 binding.toolbarBoardRead.setTitle(spannable);
-                binding.toolbarBoardRead.setSubtitle(obj.getUserName());
+                binding.toolbarBoardRead.setSubtitle(obj.userName);
                 imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
                 binding.toolbarBoardRead.setOnClickListener(view -> dismiss());
                 break;
 
             case STATE_EXPANDED:
                 binding.toolbarBoardRead.setNavigationIcon(R.drawable.ic_action_navigation);
-                if(tabPage == AUTOCLUB) binding.toolbarBoardRead.setTitle(autoTitle);
+                if(tabPage == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
+                    binding.toolbarBoardRead.setTitle(autoTitle);
+                }
                 else binding.toolbarBoardRead.setTitle(tabTitle);
                 binding.toolbarBoardRead.setSubtitle("");
                 binding.toolbarBoardRead.setLogo(null);
@@ -575,33 +577,31 @@ public class BoardReadFragment extends DialogFragment implements
         });
     }
 
-    // Display the auto club if the user has set the automaker, automodel, enginetype, and autoyear.
-    /*
-    private void showUserAutoClub(final TextView autoInfo) {
-        mDB.collection("users").document(postOwnerId).get().addOnCompleteListener(task -> {
-            if(task.isSuccessful()) {
-                DocumentSnapshot document = task.getResult();
-                if(document != null && document.exists()) {
-                    String jsonAutoInfo = document.getString("user_club");
-                    try {
-                        JSONArray json = new JSONArray(jsonAutoInfo);
-                        if(json.length() == 0) return;
+    // Show the user's autoclub as long as the user has set it.
+    private void showPostOwnerAutoClub(final TextView autoclub) {
+        FirebaseFirestore.getInstance().collection("users").document(postOwnerId).get()
+                .addOnSuccessListener(snapshot -> {
+                    if(snapshot.exists()) {
+                        String jsonAutoClub = snapshot.getString("auto_data");
+                        log.i("autoclub: %s", jsonAutoClub);
+                        if(jsonAutoClub == null) return;
+                        try {
+                            JSONArray json = new JSONArray((jsonAutoClub));
+                            if(json.length() == 0) return;
 
-                        StringBuilder sb = new StringBuilder();
-                        for(int i = 0; i < json.length(); i++) {
-                            if(json.optString(i) != null && !json.optString(i).equalsIgnoreCase("null")) {
-                                sb.append(json.optString(i)).append(" ");
+                            StringBuilder sb = new StringBuilder();
+                            for(int i = 0; i < json.length(); i++) {
+                                if(!json.optString(i).equalsIgnoreCase("null")) {
+                                    sb.append(json.optString(i)).append(" ");
+                                }
                             }
-                        }
-                        autoInfo.setText(sb.toString());
-                    } catch(JSONException | NullPointerException e) {
-                        e.printStackTrace();
+
+                            autoclub.setText(sb.toString());
+                        } catch(JSONException e) { e.printStackTrace(); }
                     }
-                }
-            }
-        });
+                }).addOnFailureListener(e -> log.e("query post owner failed: %s", e.getMessage()));
     }
-    */
+
 
     private boolean checkUserName() {
         String userName = mSettings.getString(Constants.USER_NAME, null);

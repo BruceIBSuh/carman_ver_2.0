@@ -1,28 +1,19 @@
 package com.silverback.carman.utils;
 
-import static com.silverback.carman.BoardActivity.AUTOCLUB;
-import static com.silverback.carman.BoardActivity.NOTIFICATION;
 import static com.silverback.carman.BoardActivity.PAGINATION;
 import static com.silverback.carman.BoardActivity.PAGING_COMMENT;
 import static com.silverback.carman.BoardActivity.PAGING_REPLY;
-import static com.silverback.carman.BoardActivity.POPULAR;
-import static com.silverback.carman.BoardActivity.RECENT;
 
 import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.DocumentChange;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.ListenerRegistration;
-import com.google.firebase.firestore.MetadataChanges;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.Source;
+import com.silverback.carman.BoardActivity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class QueryPostPaginationUtil {
 
@@ -37,7 +28,7 @@ public class QueryPostPaginationUtil {
     private QuerySnapshot querySnapshot;
 
     // Fields
-    private int category;
+    //private int category;
     private boolean isViewOrder;
     private String field;
 
@@ -66,10 +57,10 @@ public class QueryPostPaginationUtil {
     public void setPostQuery(CollectionReference colRef, int category) {
     //public ListenerRegistration setPostQuery(CollectionReference colRef, int category) {
         this.querySnapshot = null;
-        this.category = category;
+        //this.category = category;
         this.colRef = colRef;
-
-        switch(category){
+        //BoardActivity.PostingBoard postingBoard = BoardActivity.PostingBoard.values()[category];
+        switch(BoardActivity.PostingBoard.values()[category]){
             case RECENT:
                 this.field = "timestamp";
                 query = colRef.whereEqualTo("isGeneral", true).orderBy(field, Query.Direction.DESCENDING);
@@ -82,7 +73,7 @@ public class QueryPostPaginationUtil {
                 this.field = (isViewOrder)? "cnt_view" : "timestamp";
                 query = colRef.whereEqualTo("isAutoClub", true).orderBy(field, Query.Direction.DESCENDING);
                 break;
-            case NOTIFICATION:
+            case NOTI:
                 this.field = "timestamp";
                 query = firestore.collection("admin_post").orderBy(field, Query.Direction.DESCENDING);
                 break;
@@ -188,6 +179,4 @@ public class QueryPostPaginationUtil {
             else mCallback.getLastQueryResult(querySnapshot);
         }).addOnFailureListener(mCallback::getQueryErrorResult);
     }
-
-
 }

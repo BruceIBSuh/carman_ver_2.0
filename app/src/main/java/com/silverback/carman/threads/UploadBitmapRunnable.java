@@ -15,10 +15,8 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Objects;
 
 /*
  * FIREBASE STORAGE SECURITY RULE OF UPLOADING IMAGE SIZE
@@ -70,9 +68,7 @@ public class UploadBitmapRunnable implements Runnable {
 
         final Uri uri = callback.getAttachedImageUri();
         final int position = callback.getImagePosition();
-        log.i("image position in UploadBitmapTask: %s", position);
         int orientation;
-
         //File imgFile = new File(Objects.requireNonNull(uri).getPath());
         //log.i("ImageFile check: %s, %s", imgFile.exists(), imgFile);
         // Set BitmapFactory.Options
@@ -81,6 +77,7 @@ public class UploadBitmapRunnable implements Runnable {
             options.inJustDecodeBounds = true; // just out_fields are set w/o returning bitmap
             BitmapFactory.decodeStream(is, null, options);
             orientation = imageUtil.getImageOrientation(uri);
+            log.i("camera image orientation: %s", orientation);
             options.inSampleSize = imageUtil.calculateInSampleSize(options, orientation);
 
             // Recall InputStream once again b/c it is auto closeable. Otherwise, it returns null.

@@ -152,7 +152,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 break;
             case COMMENT_HEADER:
                 final CommentHeaderViewHolder headerHolder = (CommentHeaderViewHolder)holder;
-                headerHolder.getCommentCountView().setText(String.valueOf(postingObj.getCntComment()));
+                headerHolder.getCommentCountView().setText(String.valueOf(postingObj.cntComment));
                 break;
             case COMMENT_LIST:
                 final CommentListViewHolder commentHolder = (CommentListViewHolder)holder;
@@ -217,7 +217,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         // When an image is attached as the post writes, the line separator is supposed to put in at
         // before and after the image. That's why the regex contains the line separator in order to
         // get the right end position
-        final String content = obj.getPostContent();
+        final String content = obj.postContent;
         final String REGEX_MARKUP = "\\[image_\\d]";
         final Matcher m = Pattern.compile(REGEX_MARKUP).matcher(content);
         final ConstraintLayout parent = postBinding.constraintPosting;

@@ -38,13 +38,12 @@ import java.io.IOException;
 
 /**
  * This class is to manage image resources which are mostly picked from the gallery or taken by the
- * camera and enables Glide to apply images, no matter the type of images are bitmap or drawable,
+ * camera and enables Glide to apply images, no matter what type of images are bitmap or drawable,
  * to icons(drawable) and views(bitmap)
  *
  * Glide Cache Handling: skipMemoryCache(boolean), diskCacheStrategy(enum)
  */
 public class ApplyImageResourceUtil {
-
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(ApplyImageResourceUtil.class);
 
@@ -73,17 +72,19 @@ public class ApplyImageResourceUtil {
     // Use ExifInterface to get meta-data on image taken by camera and Metrix to rotate
     // it vertically if necessary.
     public int getImageOrientation(Uri uri) {
-        Cursor cursor = mContext.getContentResolver().query(uri,
-                new String[] { MediaStore.Images.ImageColumns.ORIENTATION },
-                null, null, null);
-
+        //This class will be removed in a future release.
+        //final String[] projection = { MediaStore.Images.ImageColumns.ORIENTATION };
+        final String[] projection = { MediaStore.Images.Media.ORIENTATION };
+        Cursor cursor = mContext.getContentResolver().query(uri, projection, null, null, null);
         int orientation;
-        if(cursor != null && cursor.getCount() >= 1) {
-            cursor.moveToFirst();
-            orientation = cursor.getInt(0);
+        if(cursor != null && cursor.moveToFirst()) { //cursor.getCount() >= 1) {
+            //cursor.moveToFirst();
+            log.i("cursor count: %s", cursor.getCount());
+            int index = cursor.getColumnIndex(MediaStore.Images.Media.ORIENTATION);
+            orientation = (index >= 0)? cursor.getInt(index) : 0;
             cursor.close();
 
-        } else orientation = -1;
+        } else orientation = 0;
 
         return orientation;
     }
