@@ -444,8 +444,8 @@ public class BoardEditFragment extends DialogFragment implements
         // Pop up the dialog to select which media to use bewteen the camera and gallery, the viewmodel
         // of which passes the value to getImageChooser().
         DialogFragment dialog = new ImageChooserFragment();
-        getChildFragmentManager().setFragmentResultListener("selectMedia", dialog, (req, res) -> {
-            if(req.matches("selectMedia") && res.getInt("mediaType") > 0) {
+        getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
+            if(req.matches("requestMedia")) {
                 final int type = res.getInt("mediaType");
                 ((BoardActivity)requireActivity()).chooseImageMedia(type, binding.getRoot());
             }
@@ -482,7 +482,7 @@ public class BoardEditFragment extends DialogFragment implements
         ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
         if(!doEmptyCheck()) return;
-        binding.tvPbMessage.setText("Image being compressed and uploading...");
+        binding.tvPbMessage.setText(getString(R.string.board_image_compress));
 
         //get removed images
         List<String> tempList = new ArrayList<>();
@@ -509,7 +509,7 @@ public class BoardEditFragment extends DialogFragment implements
 
     private void updatePost() {
         if (documentId == null || TextUtils.isEmpty(documentId)) return;
-        binding.tvPbMessage.setText("Post is uploading...");
+        binding.tvPbMessage.setText(getString(R.string.board_post_update));
         //final DocumentReference docref = firestore.collection("board_general").document(docId);
         //final DocumentReference docref = mDB.collection("user_post").document(documentId);
         Map<String, Object> editedPost = new HashMap<>();

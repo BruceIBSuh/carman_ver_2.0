@@ -102,6 +102,7 @@ public class BoardReadFragment extends DialogFragment implements
     private static final int STATE_EXPANDED = 1;
     private static final int STATE_IDLE = 2;
 
+    private FirebaseFirestore firestore;
     private CustomPostingObject obj;
     //private ListenerRegistration regListener;
     private QueryPostPaginationUtil queryPaginationUtil;
@@ -155,6 +156,7 @@ public class BoardReadFragment extends DialogFragment implements
             postOwnerId = obj.userId;
             cntComment = obj.cntComment;
             cntCompathy = obj.cntCompathy;
+            log.i("posting owner id: %s", postOwnerId);
 
             if(obj.getPostImages() != null) uriStringList = new ArrayList<>(obj.getPostImages());
             if(obj.getAutofilter() != null) autofilter = new ArrayList<>(obj.getAutofilter());
@@ -162,7 +164,7 @@ public class BoardReadFragment extends DialogFragment implements
 
         // Objects
         Context context = requireContext();
-        FirebaseFirestore firestore = FirebaseFirestore.getInstance();
+        firestore = FirebaseFirestore.getInstance();
         mSettings = PreferenceManager.getDefaultSharedPreferences(context);
         imgUtil = new ApplyImageResourceUtil(context);
         imm = (InputMethodManager) context.getSystemService(INPUT_METHOD_SERVICE);
@@ -578,28 +580,30 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     // Show the user's autoclub as long as the user has set it.
-    private void showPostOwnerAutoClub(final TextView autoclub) {
-        FirebaseFirestore.getInstance().collection("users").document(postOwnerId).get()
-                .addOnSuccessListener(snapshot -> {
-                    if(snapshot.exists()) {
-                        String jsonAutoClub = snapshot.getString("auto_data");
-                        log.i("autoclub: %s", jsonAutoClub);
-                        if(jsonAutoClub == null) return;
-                        try {
-                            JSONArray json = new JSONArray((jsonAutoClub));
-                            if(json.length() == 0) return;
+    private void showPostOwnerAutoClub(TextView autoclub) {
+        // Exclude the admin post.
+        if(TextUtils.isEmpty(postOwnerId)) return;
 
-                            StringBuilder sb = new StringBuilder();
-                            for(int i = 0; i < json.length(); i++) {
-                                if(!json.optString(i).equalsIgnoreCase("null")) {
-                                    sb.append(json.optString(i)).append(" ");
-                                }
-                            }
+        firestore.collection("users").document(postOwnerId).get().addOnSuccessListener(snapshot -> {
+            if(snapshot.exists()) {
+                String jsonAutoClub = snapshot.getString("auto_data");
+                log.i("autoclub: %s", jsonAutoClub);
+                if(jsonAutoClub == null) return;
+                try {
+                    JSONArray json = new JSONArray((jsonAutoClub));
+                    if(json.length() == 0) return;
 
-                            autoclub.setText(sb.toString());
-                        } catch(JSONException e) { e.printStackTrace(); }
+                    StringBuilder sb = new StringBuilder();
+                    for(int i = 0; i < json.length(); i++) {
+                        if(!json.optString(i).equalsIgnoreCase("null")) {
+                            sb.append(json.optString(i)).append(" ");
+                        }
                     }
-                }).addOnFailureListener(e -> log.e("query post owner failed: %s", e.getMessage()));
+
+                    autoclub.setText(sb.toString());
+                } catch(JSONException e) { e.printStackTrace(); }
+            }
+        }).addOnFailureListener(e -> log.e("query post owner failed: %s", e.getMessage()));
     }
 
 

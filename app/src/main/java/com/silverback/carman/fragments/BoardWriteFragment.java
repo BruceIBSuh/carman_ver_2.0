@@ -348,8 +348,8 @@ public class BoardWriteFragment extends DialogFragment implements
         // Pop up the dialog to select which media to use bewteen the camera and gallery, the viewmodel
         // of which passes the value to getImageChooser().
         DialogFragment dialog = new ImageChooserFragment();
-        getChildFragmentManager().setFragmentResultListener("selectMedia", dialog, (req, res) -> {
-            if(req.matches("selectMedia") && res.getInt("mediaType") > 0) {
+        getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
+            if(req.matches("requestMedia")) {
                 final int type = res.getInt("mediaType");
                 ((BoardActivity)requireActivity()).chooseImageMedia(type, binding.getRoot());
             }

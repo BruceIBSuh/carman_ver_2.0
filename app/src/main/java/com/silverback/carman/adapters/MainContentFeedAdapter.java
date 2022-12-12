@@ -1,8 +1,6 @@
 package com.silverback.carman.adapters;
 
-import android.app.Dialog;
 import android.content.Context;
-import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.LayoutInflater;
@@ -11,9 +9,6 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -34,9 +29,9 @@ import com.silverback.carman.utils.Constants;
 
 import java.util.List;
 
-public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.ViewHolder> {
+public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeedAdapter.ViewHolder> {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentAdapter.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
 
     // Main content components which is displayed in RecyclerView based on Enum, which makes add or
     // remove a component enabled in MainActivity.
@@ -68,7 +63,7 @@ public class MainContentAdapter extends RecyclerView.Adapter<MainContentAdapter.
     }
 
     // Constructor
-    public MainContentAdapter(FragmentActivity fa, MainContentAdapterListener callback) {
+    public MainContentFeedAdapter(FragmentActivity fa, MainContentAdapterListener callback) {
         super();
         this.mCallback = callback;
         firestore = FirebaseFirestore.getInstance();

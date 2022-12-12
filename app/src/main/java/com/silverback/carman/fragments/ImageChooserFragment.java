@@ -1,9 +1,6 @@
 package com.silverback.carman.fragments;
 
 import static android.content.Context.MEDIA_COMMUNICATION_SERVICE;
-import static com.silverback.carman.BoardActivity.CAMERA;
-import static com.silverback.carman.BoardActivity.GALLERY;
-
 import android.app.Dialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -29,9 +26,9 @@ import com.silverback.carman.viewmodels.FragmentSharedModel;
 public class ImageChooserFragment extends DialogFragment {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ImageChooserFragment.class);
-    private final int NO_IMAGE = 0;
-    private final int MEDIA_GALLERY = 1;
-    private final int MEDIA_CAMERA = 2;
+    private final int MEDIA_GALLERY = 0;
+    private final int MEDIA_CAMERA = 1;
+    private final int NO_IMAGE = 2;
 
     //private FragmentSharedModel fragmentModel;
     public ImageChooserFragment() {
@@ -57,21 +54,23 @@ public class ImageChooserFragment extends DialogFragment {
         Bundle result = new Bundle();
         binding.tvGallery.setOnClickListener(view -> {
             //fragmentModel.getImageChooser().setValue(MEDIA_GALLERY);
+            log.i("Media Gallery");
             result.putInt("mediaType", MEDIA_GALLERY);
-            getParentFragmentManager().setFragmentResult("selectMedia", result);
+            getParentFragmentManager().setFragmentResult("requestMedia", result);
             dismiss();
         });
+
         binding.tvCamera.setOnClickListener(view -> {
             //fragmentModel.getImageChooser().setValue(MEDIA_CAMERA);
             result.putInt("mediaType", MEDIA_CAMERA);
-            getParentFragmentManager().setFragmentResult("selectMedia", result);
+            getParentFragmentManager().setFragmentResult("requestMedia", result);
             dismiss();
         });
 
         binding.tvNoImg.setOnClickListener(view -> {
             //fragmentModel.getImageChooser().setValue(-1);
             result.putInt("mediaType", NO_IMAGE);
-            getParentFragmentManager().setFragmentResult("selectMedia", result);
+            getParentFragmentManager().setFragmentResult("requestMedia", result);
             dismiss();
         });
 

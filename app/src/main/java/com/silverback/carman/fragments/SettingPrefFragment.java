@@ -87,7 +87,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
 
-    private enum ImageMedia { NO_IMAGE, GALLERY, CAMERA }
+    private enum ImageMedia { GALLERY, CAMERA, NO_IMAGE }
 
     // Objects
     private PermissionCheckUtil permUtil;
@@ -315,13 +315,13 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 return false;
             }
 
-            DialogFragment dialogFragment = new ImageChooserFragment();
-            FragmentManager fragmentManager = getChildFragmentManager();
-            fragmentManager.setFragmentResultListener("selectMedia", dialogFragment, (req, res) -> {
-                if(req.matches("selectMedia")) selectImageMedia(res.getInt("mediaType"));
+            DialogFragment fragment = new ImageChooserFragment();
+            //FragmentManager fragmentManager = getChildFragmentManager();
+            getChildFragmentManager().setFragmentResultListener("requestMedia", fragment, (req, res) -> {
+                if(req.matches("requestMedia")) selectImageMedia(res.getInt("mediaType"));
             });
 
-            dialogFragment.show(fragmentManager, "imageMediaChooser");
+            fragment.show(getChildFragmentManager(), "imageMediaChooser");
             return true;
         });
     }
@@ -420,10 +420,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
     public void selectImageMedia(int opt) {
         ImageMedia media = ImageMedia.values()[opt];
         switch(media) {
-            case NO_IMAGE:
-                uploadUserImage(null);
-                break;
-
             case GALLERY:
                 mGetContent.launch("image/*");
                 break;
@@ -439,6 +435,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     photoUri = FileProvider.getUriForFile(context, Constants.FILE_IMAGES, tmpFile);
                     mTakePicture.launch(photoUri);
                 });
+                break;
+
+            case NO_IMAGE:
+                uploadUserImage(null);
                 break;
         }
     }

@@ -49,7 +49,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.storage.FileDownloadTask;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
-import com.silverback.carman.adapters.MainContentAdapter;
+import com.silverback.carman.adapters.MainContentFeedAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationEvAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
@@ -82,7 +82,6 @@ import com.silverback.carman.views.ProgressButton;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -97,7 +96,7 @@ public class MainActivity extends BaseActivity implements
         StationEvAdapter.OnEvItemClickListener,
         StationHydroAdapter.OnHydroItemClickListener,
         FinishAppDialogFragment.NoticeDialogListener,
-        MainContentAdapter.MainContentAdapterListener,
+        MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener {
 
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
@@ -119,7 +118,7 @@ public class MainActivity extends BaseActivity implements
     private StationEvTask stnEvTask;
     private StationHydroTask stnHydroTask;
 
-    private MainContentAdapter mainContentAdapter;
+    private MainContentFeedAdapter mainContentFeedAdapter;
     private StationGasAdapter gasListAdapter;
     private StationEvAdapter evListAdapter;
     private StationHydroAdapter hydroAdapter;
@@ -190,11 +189,11 @@ public class MainActivity extends BaseActivity implements
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
 
         // MainContent RecyclerView adapter to display main content feeds
-        mainContentAdapter = new MainContentAdapter(MainActivity.this, this);
+        mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
         final int divColor = getColor(R.color.recyclerDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
         RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIVIDER_HEIGHT_STN, 0, divColor);
-        binding.recyclerContents.setAdapter(mainContentAdapter);
+        binding.recyclerContents.setAdapter(mainContentFeedAdapter);
         binding.recyclerContents.addItemDecoration(divider);
 
         // AdapterView(Spinner) to select a gas type.
@@ -459,7 +458,7 @@ public class MainActivity extends BaseActivity implements
     }
 
 
-    // Implement MainContentAdapter.MainContentAdapterListener for clicking the buttons defined in
+    // Implement MainContentFeedAdapter.MainContentAdapterListener for clicking the buttons defined in
     // the notification and the postings feed.
     @Override
     public void onClickPostingIcon(int category) {
@@ -495,12 +494,7 @@ public class MainActivity extends BaseActivity implements
                     } catch(IOException e) { e.printStackTrace();}
 
                 }
-            }).addOnFailureListener(new OnFailureListener() {
-                @Override
-                public void onFailure(@NonNull Exception e) {
-                    log.e("Download text file failed");
-                }
-            });
+            }).addOnFailureListener(e -> log.e("Download text file failed"));
 
         } catch(IOException e) { e.printStackTrace(); }
     }
@@ -890,8 +884,8 @@ public class MainActivity extends BaseActivity implements
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL: // ExpenseActivity oil
                 int total = resultIntent.getIntExtra("expense", 0);
-                int content = MainContentAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-                mainContentAdapter.notifyItemChanged(content, total);
+                int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
+                mainContentFeedAdapter.notifyItemChanged(content, total);
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
