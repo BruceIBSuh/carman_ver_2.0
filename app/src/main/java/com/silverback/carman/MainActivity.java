@@ -43,7 +43,6 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
-import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.storage.FileDownloadTask;
@@ -543,10 +542,10 @@ public class MainActivity extends BaseActivity implements
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkkPerm(binding.getRoot(), perms, rationale, () ->
+            permUtil.checkRuntimePerm(binding.getRoot(), perms, rationale, () ->
                     setPermissionLocaiton(btnId));
         } else {
-            permUtil.checkPerm(binding.getRoot(), perms[0], rationale, () ->
+            permUtil.checkRuntimePerm(binding.getRoot(), perms[0], rationale, () ->
                     setPermissionLocaiton(btnId));
         }
     }

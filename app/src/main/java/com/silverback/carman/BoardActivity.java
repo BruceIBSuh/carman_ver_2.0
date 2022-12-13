@@ -72,6 +72,7 @@ import com.silverback.carman.fragments.BoardWriteFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.PermissionCheckUtil;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -161,6 +162,9 @@ public class BoardActivity extends BaseActivity implements
     // Getting Uri from Camera
     private final ActivityResultLauncher<Uri> mTakePicture = registerForActivityResult(
             new ActivityResultContracts.TakePicture(), this::getCameraImage);
+
+    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -364,6 +368,8 @@ public class BoardActivity extends BaseActivity implements
         // Query the autoclub posts relying on the checkbox values.
         pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
     }
+
+
 
     protected void addTabIconAndTitle(TabLayout tabLayout) {
         List<String> tabTitleList = null;
@@ -582,40 +588,41 @@ public class BoardActivity extends BaseActivity implements
                 break;
 
             case CAMERA:
+                PermissionCheckUtil permUtil = new PermissionCheckUtil(permLaucher, null);
                 String rationale = "permission required to use camera";
-                String perm = Manifest.permission.CAMERA;
-                if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
-                    File tmpFile = new File(getCacheDir(), new SimpleDateFormat(
-                            "yyyyMMdd_HHmmss", Locale.US ).format(new Date( )) + ".jpg" );
+                String permission = Manifest.permission.CAMERA;
+                permUtil.checkRuntimePerm(binding.getRoot(), permission, rationale, () -> {
+                    String fileName = new SimpleDateFormat("yyMMdd_HHmmss", Locale.US).format(new Date());
+                    File tmpFile = new File(getCacheDir(), fileName + ".jpg");//new SimpleDateFormat(
                     photoUri = FileProvider.getUriForFile(this, Constants.FILE_IMAGES, tmpFile);
                     mTakePicture.launch(photoUri);
-                } else if(ActivityCompat.shouldShowRequestPermissionRationale(this, perm)) {
-                    Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
-                            .setAction("OK", v -> mTakePicture.launch(photoUri)).show();
-                } else mTakePicture.launch(photoUri);
-
-                break;
-
-            case NO_IMAGE:
-                log.i("no image");
+                });
                 break;
 
             default: break;
         }
     }
 
+    public void requestPermCallback(boolean isGranted) {
+        log.i("Camera Permission : %s", isGranted);
+        if(!isGranted) {
+            log.i("camera perm required. Move to the permission setting page");
+        }
+    }
+
     // ActivityResultCallback for ActivityResultContracts.GetContent()
     public void getAttachedImageUri(Uri uri) {
         Fragment fragment = getSupportFragmentManager().findFragmentById(android.R.id.content);
-        if(fragment instanceof BoardWriteFragment) writePostFragment.addImageThumbnail(uri);
-        else if(fragment instanceof BoardEditFragment) ((BoardEditFragment)fragment).addImageThumbnail(uri);
+        if(fragment instanceof BoardWriteFragment) {
+            writePostFragment.addImageThumbnail(uri);
+        } else if(fragment instanceof BoardEditFragment) {
+            ((BoardEditFragment)fragment).addImageThumbnail(uri);
+        }
     }
 
     // ActivityResultCalback for ActivityResultContract.TakePicture();
     private void getCameraImage(boolean isTaken) {
-        log.i("isTaken: %s", isTaken);
         if(!isTaken) return;
-
         Fragment fragment = getSupportFragmentManager().findFragmentById(android.R.id.content);
         if(fragment instanceof BoardWriteFragment) {
             writePostFragment.addImageThumbnail(photoUri);

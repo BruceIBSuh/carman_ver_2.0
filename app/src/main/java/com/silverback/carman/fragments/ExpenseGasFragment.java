@@ -11,7 +11,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -19,7 +18,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -622,19 +620,20 @@ public class ExpenseGasFragment extends Fragment {
         } else permUtil = new PermissionCheckUtil(permLaucher, null);
 
         final String rationale = getString(R.string.perm_fine_location);
-        final String[] perms = {
+        final String[] permissions = {
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkkPerm(binding.getRoot(), perms, rationale, () -> {
+            permUtil.checkRuntimePerm(binding.getRoot(), permissions, rationale, () -> {
                 locationTask = ThreadManager2.fetchLocationTask(requireActivity(), locationModel);
                 binding.pbSearchStation.setVisibility(View.VISIBLE);
                 binding.imgbtnGasSearch.setVisibility(View.GONE);
             });
+
         } else {
-            permUtil.checkPerm(binding.getRoot(), perms[0], rationale, () -> {
+            permUtil.checkRuntimePerm(binding.getRoot(), permissions[0], rationale, () -> {
                 locationTask = ThreadManager2.fetchLocationTask(requireActivity(), locationModel);
                 binding.pbSearchStation.setVisibility(View.VISIBLE);
                 binding.imgbtnGasSearch.setVisibility(View.GONE);

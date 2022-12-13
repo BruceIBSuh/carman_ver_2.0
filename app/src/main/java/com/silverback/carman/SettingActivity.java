@@ -412,27 +412,27 @@ public class SettingActivity extends BaseActivity implements
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkkPerm(binding.getRoot(), perms, rationale, () -> {
+            permUtil.checkRuntimePerm(binding.getRoot(), perms, rationale, () -> {
                 switchCompat.setChecked(true);
                 final String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                 final String backRationale = getString(R.string.perm_background_location);
-                permUtil.checkPerm(binding.getRoot(), perm, backRationale, () -> {
+                permUtil.checkRuntimePerm(binding.getRoot(), perm, backRationale, () -> {
                     for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
                 });
             });
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            permUtil.checkPerm(binding.getRoot(), perms[0], rationale, () -> {
+            permUtil.checkRuntimePerm(binding.getRoot(), perms[0], rationale, () -> {
                 switchCompat.setChecked(true);
                 String backPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                 String backRationale = getString(R.string.perm_background_location);
-                permUtil.checkPerm(binding.getRoot(), backPerm, backRationale, () -> {
+                permUtil.checkRuntimePerm(binding.getRoot(), backPerm, backRationale, () -> {
                     for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
                 });
             });
 
         } else {
-            permUtil.checkPerm(binding.getRoot(), perms[0], rationale, () -> {
+            permUtil.checkRuntimePerm(binding.getRoot(), perms[0], rationale, () -> {
                 switchCompat.setChecked(true);
                 for (FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             });

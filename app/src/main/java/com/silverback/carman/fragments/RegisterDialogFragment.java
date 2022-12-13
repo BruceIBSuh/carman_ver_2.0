@@ -421,9 +421,9 @@ public class RegisterDialogFragment extends DialogFragment implements
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkkPerm(binding.getRoot(), perms, rationale, this::setReverseGeocoderAddrs);
+            permUtil.checkRuntimePerm(binding.getRoot(), perms, rationale, this::setReverseGeocoderAddrs);
         } else {
-            permUtil.checkPerm(binding.getRoot(), perms[0], rationale, this::setReverseGeocoderAddrs);
+            permUtil.checkRuntimePerm(binding.getRoot(), perms[0], rationale, this::setReverseGeocoderAddrs);
         }
     }
 

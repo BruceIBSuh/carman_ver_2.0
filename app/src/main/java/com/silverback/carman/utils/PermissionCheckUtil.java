@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.view.View;
 
@@ -41,11 +42,14 @@ public class PermissionCheckUtil extends AppCompatActivity {
 
     private ActivityResultLauncher<String[]> multiLauncher;
     private ActivityResultLauncher<String> singleLauncher;
+    private ActivityResultLauncher<Uri> cameraLauncher;
+    private Uri photoUri;
 
     public interface PermissionCallback {
         void performAction();
     }
 
+    // Location Permission constructor
     public PermissionCheckUtil(@Nullable ActivityResultLauncher<String> singleLauncher,
                                @Nullable ActivityResultLauncher<String[]> multiLauncher) {
 
@@ -53,8 +57,9 @@ public class PermissionCheckUtil extends AppCompatActivity {
         if(multiLauncher != null) this.multiLauncher = multiLauncher;
     }
 
-    public void checkPerm(View rootView, String perm, String rationale,
-                          PermissionCallback callback){
+
+    public void checkRuntimePerm(View rootView, String perm, String rationale,
+                                 PermissionCallback callback){
         Context context = rootView.getContext();
         if(ContextCompat.checkSelfPermission(context, perm) == PackageManager.PERMISSION_GRANTED) {
             callback.performAction();
@@ -65,8 +70,8 @@ public class PermissionCheckUtil extends AppCompatActivity {
     }
 
     @RequiresApi(api=Build.VERSION_CODES.S)
-    public void checkkPerm(View rootView, String[] perms, String rationale,
-                           PermissionCallback callback) {
+    public void checkRuntimePerm(View rootView, String[] perms, String rationale,
+                                 PermissionCallback callback) {
         final Context context = rootView.getContext();
         List<String> permList = new ArrayList<>();
 
@@ -83,7 +88,6 @@ public class PermissionCheckUtil extends AppCompatActivity {
                             .setAction("OK", v -> multiLauncher.launch(perms))
                             .show();
                 } else {
-                    log.i("move to the setting page");
                     multiLauncher.launch(perms);
                 }
 
@@ -91,5 +95,4 @@ public class PermissionCheckUtil extends AppCompatActivity {
             }
         }
     }
-
 }
