@@ -19,7 +19,9 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
+import androidx.camera.core.impl.utils.Exif;
 import androidx.core.content.FileProvider;
+import androidx.exifinterface.media.ExifInterface;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
@@ -35,6 +37,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
 /**
  * This class is to manage image resources which are mostly picked from the gallery or taken by the
@@ -71,22 +74,37 @@ public class ApplyImageResourceUtil {
     // Rotate Bitmap as appropriate when taken by camera.
     // Use ExifInterface to get meta-data on image taken by camera and Metrix to rotate
     // it vertically if necessary.
+    // This class will be removed in a future release.
     public int getImageOrientation(Uri uri) {
-        //This class will be removed in a future release.
         //final String[] projection = { MediaStore.Images.ImageColumns.ORIENTATION };
+        int orientation;
+        try (InputStream is = mContext.getContentResolver().openInputStream(uri)) {
+            if(is == null) return -1;
+            ExifInterface exifInterface = new ExifInterface(is);
+            orientation = exifInterface.getRotationDegrees();
+        } catch(IOException e) {
+            orientation = -1;
+            e.printStackTrace();
+        }
+
+        log.i("orientation: %s", orientation);
+        return orientation;
+
+        /*
         final String[] projection = { MediaStore.Images.Media.ORIENTATION };
         Cursor cursor = mContext.getContentResolver().query(uri, projection, null, null, null);
         int orientation;
-        if(cursor != null && cursor.moveToFirst()) { //cursor.getCount() >= 1) {
-            //cursor.moveToFirst();
-            log.i("cursor count: %s", cursor.getCount());
+        if(cursor != null && cursor.getCount() >= 1) {
+            cursor.moveToFirst();
             int index = cursor.getColumnIndex(MediaStore.Images.Media.ORIENTATION);
             orientation = (index >= 0)? cursor.getInt(index) : 0;
+            log.i("cursor count and orientation: %s, %s", cursor.getCount(), index, orientation);
             cursor.close();
-
         } else orientation = 0;
 
         return orientation;
+
+         */
     }
 
 
@@ -348,13 +366,11 @@ public class ApplyImageResourceUtil {
 
     /*
     public void applyGlideForCroppedImage(Uri uri, byte[] byteArray, ImageView view) {
-
         if(uri != null) {
             bitmapTypeReq = Glide.with(mContext).load(uri).asBitmap();
         } else if(byteArray.length > 0) {
             bitmapTypeReq = Glide.with(mContext).load(byteArray).asBitmap();
         }
-
 
         bitmapTypeReq.into(new BitmapImageViewTarget(view){
             @Override
@@ -369,7 +385,6 @@ public class ApplyImageResourceUtil {
 
     // Make the cropped image be circular.
     public RoundedBitmapDrawable drawRoundedBitmap(Uri uri) throws IOException {
-
         Bitmap srcBitmap;
         if(android.os.Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
             // This method was deprecated in API level 29.
@@ -388,7 +403,6 @@ public class ApplyImageResourceUtil {
 
     // Resize the image by calculating BitmapFactory.Options.inSampleSize.
     public Bitmap resizeBitmap(Context context, Uri uri, int reqWidth, int reqHeight) {
-
         try (InputStream is = context.getApplicationContext().getContentResolver().openInputStream(uri)){
             log.i("InputStream: %s", is);
             BitmapFactory.Options options = new BitmapFactory.Options();
@@ -445,17 +459,15 @@ public class ApplyImageResourceUtil {
             CameraCharacteristics characteristics = cameraManager.getCameraCharacteristics(id);
             int orientation = characteristics.get(CameraCharacteristics.LENS_FACING);
 
-
             if(orientation == CameraCharacteristics.LENS_FACING_FRONT) {
                 cameraId = id;
                 oil = (orientation + degrees) % 360;
                 oil = (360 - oil) % 360; // compensate the mirror;
-
                 break;
+
             } else {
                 cameraId = id;
                 oil = (orientation - degrees + 360) % 360;
-
                 break;
             }
         }
@@ -469,22 +481,13 @@ public class ApplyImageResourceUtil {
         try(Cursor cursor = mContext.getContentResolver().query(uri, projection, null, null, null)){
             int column_index = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
             cursor.moveToFirst();
-            log.i("decoded uri: %s", cursor.getString(column_index));
             ExifInterface exif = new ExifInterface(cursor.getString(column_index));
             int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
-            log.i("orientation: %s", orientation);
-
-        } catch(IOException e) {
-            e.printStackTrace();
-        }
+        } catch(IOException e) { e.printStackTrace(); }
         //int rotation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
         //log.i("Current Rotation: %s", rotation);
         return -1;
-
     }
-
-
-
 
     // Convert Bitmap to Base64 which translates bitmaps to String format or vice versa.
     public String encodeBitmapToBase64(Bitmap bitmap) {

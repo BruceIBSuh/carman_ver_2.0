@@ -4,8 +4,16 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
+import android.graphics.Rect;
+import android.media.Image;
 import android.net.Uri;
 import android.os.Process;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.camera.core.ImageInfo;
+import androidx.camera.core.ImageProxy;
+import androidx.camera.core.impl.utils.Exif;
 
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
@@ -69,6 +77,7 @@ public class UploadBitmapRunnable implements Runnable {
         final Uri uri = callback.getAttachedImageUri();
         final int position = callback.getImagePosition();
         int orientation;
+        log.i("image info: %s, %s", uri, position);
         //File imgFile = new File(Objects.requireNonNull(uri).getPath());
         //log.i("ImageFile check: %s, %s", imgFile.exists(), imgFile);
         // Set BitmapFactory.Options
@@ -76,8 +85,10 @@ public class UploadBitmapRunnable implements Runnable {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inJustDecodeBounds = true; // just out_fields are set w/o returning bitmap
             BitmapFactory.decodeStream(is, null, options);
+
             orientation = imageUtil.getImageOrientation(uri);
             log.i("camera image orientation: %s", orientation);
+
             options.inSampleSize = imageUtil.calculateInSampleSize(options, orientation);
 
             // Recall InputStream once again b/c it is auto closeable. Otherwise, it returns null.

@@ -49,7 +49,6 @@ public class UpdatePostRunnable implements Runnable {
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
         callback.setUploadPostThread(Thread.currentThread());
-        log.i("current thread:%s", Thread.currentThread());
 
         // Delete removed images from Storage
         List<String> removedImages = callback.getRemovedImages();
