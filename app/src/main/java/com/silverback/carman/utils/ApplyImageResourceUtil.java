@@ -108,7 +108,6 @@ public class ApplyImageResourceUtil {
     }
 
 
-    //@SuppressWarnings("ResultOfMethodCallIgnored")
     public Uri rotateBitmapUri(Uri uri, int orientation) {
         Bitmap rotatedBitmap;
         Matrix matrix = new Matrix();

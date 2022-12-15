@@ -56,7 +56,6 @@ public class ExpensePagerAdapter extends FragmentStateAdapter {
         log.i("containsItem: %s", itemId != fragments[2].hashCode());
         return itemId != fragments[2].hashCode();
     }
-
      */
 
 

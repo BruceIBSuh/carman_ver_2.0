@@ -155,8 +155,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.recyclerServiceItems.addItemDecoration(divider);
         // Create the recyclerview adapter w/ the initial data set.
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
+
         // TUNING REQUIRED
-        //getLatestServiceData();
+        getLatestServiceData();
         binding.recyclerServiceItems.setAdapter(mAdapter);
 
         // Event handler

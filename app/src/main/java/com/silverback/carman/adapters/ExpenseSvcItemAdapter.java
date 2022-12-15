@@ -3,12 +3,11 @@ package com.silverback.carman.adapters;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.PorterDuff;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
-import android.text.style.StyleSpan;
+import android.text.style.ForegroundColorSpan;
 import android.util.SparseArray;
 import android.util.SparseIntArray;
 import android.util.TypedValue;
@@ -37,7 +36,6 @@ import org.json.JSONObject;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -48,8 +46,9 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     private enum ServicePeriod { MILEAGE, MONTH }
 
+    private Context context;
     private final OnParentFragmentListener callback;
-    private ServicePeriod servicePeriod;
+    private ServicePeriod period;
     private ServiceProgressTask progressTask;
     private final JSONArray jsonArray;
     private final DecimalFormat df;
@@ -66,9 +65,11 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private final int curMileage;
     private final int safeColor;
     private final int warningColor;
+    private final int spanColor;
     private long currentTime;
     private long lastTime;
     private int lastMileage;
+    private int option;
 
     // Listener to communicate b/w the parent fragment and the recyclerview adapter to get the values
     // from the service item recyclerview.
@@ -83,12 +84,16 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     public ExpenseSvcItemAdapter(Context context, JSONArray jsonArray, int option,
                                  OnParentFragmentListener callback) {
         super();
+
         this.callback = callback;
+        this.context = context;
         this.jsonArray = jsonArray;
-        this.servicePeriod = ServicePeriod.values()[option];
+        this.option = option;
+        this.period = ServicePeriod.values()[option];
 
         unit = context.getResources().getString(R.string.unit_km);
         month = context.getResources().getString(R.string.unit_month);
+        spanColor = ContextCompat.getColor(context, android.R.color.holo_red_light);
         safeColor = ContextCompat.getColor(context, R.color.pbSafe);
         warningColor = ContextCompat.getColor(context, R.color.pbWarning);
         curMileage = callback.getCurrentMileage();
@@ -238,10 +243,10 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     }
 
     public void setServiceOption(int option) {
-        //this.option = option;
-        this.servicePeriod = ServicePeriod.values()[option];
+        this.option = option;
+        this.period = ServicePeriod.values()[option];
 
-        if(option == 1) currentTime = System.currentTimeMillis();
+        if(period == ServicePeriod.MONTH) currentTime = System.currentTimeMillis();
         notifyItemRangeChanged(0, jsonArray.length());
     }
 
@@ -259,12 +264,15 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         ssb.append(date).append(" ").append(mileage).append("km");
         int flag = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE;
-        switch(servicePeriod) {
+
+        switch(period) {
             case MILEAGE:
-                ssb.setSpan(new StyleSpan(Typeface.BOLD), date.length(), ssb.length(), flag);
+                ssb.setSpan(new ForegroundColorSpan(spanColor), date.length(), ssb.length(), flag);
+                //ssb.setSpan(new StyleSpan(Typeface.BOLD), date.length(), ssb.length(), flag);
                 break;
             case MONTH:
-                ssb.setSpan(new StyleSpan(Typeface.BOLD), 0, date.length(), flag);
+                ssb.setSpan(new ForegroundColorSpan(spanColor), 0, date.length(), flag);
+                //ssb.setSpan(new StyleSpan(Typeface.BOLD), 0, date.length(), flag);
                 break;
         }
 
@@ -285,15 +293,17 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         String monthUnit = jsonObject.optInt("month") + month;
         ssb.append(mileageUnit).append(" / ").append(monthUnit);
 
-        switch(servicePeriod) {
+        switch(period) {
             case MILEAGE:
-                ssb.setSpan(new StyleSpan(Typeface.BOLD), 0, mileageUnit.length(), flag);
+                //ssb.setSpan(new StyleSpan(Typeface.BOLD), 0, mileageUnit.length(), flag);
+                ssb.setSpan(new ForegroundColorSpan(spanColor), 0, mileageUnit.length(), flag);
                 maxValue = defaultMileage;
                 lapse = Math.min((curMileage - lastMileage), maxValue);
                 break;
 
             case MONTH:
-                ssb.setSpan(new StyleSpan(Typeface.BOLD), mileageUnit.length() + 3, ssb.length(), flag);
+                //ssb.setSpan(new StyleSpan(Typeface.BOLD), mileageUnit.length() + 3, ssb.length(), flag);
+                ssb.setSpan(new ForegroundColorSpan(spanColor), mileageUnit.length() + 3, ssb.length(), flag);
                 maxValue = defaultMonth * 30;
                 int days = (int) ((currentTime - lastTime) / (1000 * 60 * 60 * 24));
                 lapse = Math.min(days, maxValue);
@@ -305,8 +315,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         holder.binding.progbar.setMax(maxValue);
         holder.binding.progbar.setProgress(lapse);
         setServiceProgressBar(holder, lapse, maxValue);
-        //progressTask = ThreadManager2.setServiceProgress(holder, lapse, maxValue);
-
     }
 
 

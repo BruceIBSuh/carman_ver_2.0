@@ -444,14 +444,13 @@ public class SettingPrefFragment extends SettingBaseFragment {
     // using the util class.
     private void getAttachedImageUriCallback(Uri uri) {
         if(uri == null) return;
-        ApplyImageResourceUtil cropHelper = new ApplyImageResourceUtil(parentView.getContext());
-        int orientation = cropHelper.getImageOrientation(uri);
-        if(orientation != 0) uri = cropHelper.rotateBitmapUri(uri, orientation);
+        ApplyImageResourceUtil imgUtil = new ApplyImageResourceUtil(parentView.getContext());
+        int orientation = imgUtil.getImageOrientation(uri);
+        if(orientation != 0) uri = imgUtil.rotateBitmapUri(uri, orientation);
 
         Intent intent = new Intent(parentView.getContext(), CropImageActivity.class);
         intent.setData(uri);
         intent.putExtra("requestCrop", REQUEST_CODE_CROP);
-        //startActivityForResult(galleryIntent, REQUEST_CODE_CROP);
         cropImageResultLauncher.launch(intent);
     }
 
