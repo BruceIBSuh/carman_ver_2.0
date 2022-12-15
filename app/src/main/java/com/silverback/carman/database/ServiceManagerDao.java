@@ -28,9 +28,9 @@ public abstract class ServiceManagerDao {
     public abstract LiveData<List<RecentServiceData>> loadRecentServiceData();
 
     // Query the last service history for each item with item name as keyword in ServicedItemEntity
-    @Query("SELECT item_name, service_center, date_time, mileage FROM ServicedItemEntity " +
+    @Query("SELECT item_name, date_time, mileage FROM ServicedItemEntity " +
             "INNER JOIN ServiceManagerEntity ON ServiceManagerEntity.service_id = ServicedItemEntity.svc_id " +
-            "INNER JOIN ExpenseBaseEntity ON  ExpenseBaseEntity.rowId = ServiceManagerEntity.base_id " +
+            "INNER JOIN ExpenseBaseEntity ON ExpenseBaseEntity.rowId = ServiceManagerEntity.base_id " +
             "WHERE item_name = :itemName ORDER BY date_time DESC LIMIT 1")
     //@SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
     public abstract LiveData<LatestServiceData> loadServiceData(String itemName);
@@ -84,8 +84,10 @@ public abstract class ServiceManagerDao {
     }
 
     public static class LatestServiceData {
+        /*
         @ColumnInfo(name = "item_name")
         public String itemName;
+        */
 
         @ColumnInfo(name = "date_time")
         public long dateTime;
@@ -93,9 +95,10 @@ public abstract class ServiceManagerDao {
         @ColumnInfo(name = "mileage")
         public int mileage;
 
+        /*
         @ColumnInfo(name = "service_center")
         public String serviceCenter;
-        /*
+
         @ColumnInfo(name = "item_price")
         public String itemPrice;
 

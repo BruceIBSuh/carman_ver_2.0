@@ -519,7 +519,9 @@ public class BoardPagerFragment extends Fragment implements
         });
     }
 
+    // Have the ad post set in the post list.
     private void addAdvertisePost() {
+        log.i("multiTypeItemList: %s", multiTypeItemList.size());
         int adpos = Math.round((float)multiTypeItemList.size() / 2);
         multiTypeItemList.add(adpos, new MultiTypePostingItem(AD_VIEW_TYPE));
     }

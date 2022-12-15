@@ -55,9 +55,9 @@ public class Constants {
     public static final int MAX_IMAGE_SIZE = 1024 * 100;
 
     // RecyclerView.ItemDecorator: divider
-    public static final int DIV_HEIGHT_MAIN = 16;
-    public static final int DIV_HEIGHT_EXPENSE = 16;
-    public static final int DIV_HEIGHT_POST = 8;
+    public static final int DIV_HEIGHT_MAIN = 8;
+    public static final int DIV_HEIGHT_EXPENSE = 3;
+    public static final int DIV_HEIGHT_POST = 3;
     public static final int DIV_HEIGHT_MAP = 16;
     public static final int DIVIDER_HEIGHT_STN = 8;
 
