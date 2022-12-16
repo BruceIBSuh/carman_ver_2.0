@@ -24,6 +24,7 @@ import com.google.android.gms.ads.AdRequest;
 import com.google.common.collect.Lists;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 
@@ -51,6 +52,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private final OnPostingAdapterCallback postingAdapterCallback;
     private final AsyncListDiffer<MultiTypePostingItem> mDiffer;
     private final SimpleDateFormat sdf;
+    private BoardActivity.PostViewType postViewType;
 
     public interface OnPostingAdapterCallback {
         void onPostItemClicked(DocumentSnapshot snapshot, int position);

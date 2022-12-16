@@ -30,9 +30,9 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsFragment.class);
 
-    //private static final int TotalExpense = 0;
-    //private static final int GasExpense = 1;
-    //private static final int SvcExpense = 2;
+    private static final int TotalExpense = 0;
+    private static final int GasExpense = 1;
+    private static final int SvcExpense = 2;
 
     // Objects
     private CarmanDatabase mRoom;
@@ -71,7 +71,11 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         spinnerAdapter.setDropDownViewResource(R.layout.spinner_stat_dropdown);
         binding.spinnerExpense.setAdapter(spinnerAdapter);
         binding.spinnerExpense.setOnItemSelectedListener(this);
-        binding.spinnerExpense.setSelection(ExpenseActivity.ExpenseEnum.TotalExpense.ordinal());
+        binding.spinnerExpense.setSelection(TotalExpense);
+
+        // Initial invoke: REFACTOR required!!!
+        queryExpenseByCategory(Constants.GAS, Constants.SVC);
+        fragmentModel.getExpenseCategory().setValue(TotalExpense);
 
         return binding.getRoot();
     }
@@ -88,12 +92,11 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        switch(ExpenseActivity.ExpenseEnum.values()[position]) {
+        switch(position) {
             case TotalExpense: queryExpenseByCategory(Constants.GAS, Constants.SVC); break;
             case GasExpense: queryExpenseByCategory(Constants.GAS, -1); break;
             case SvcExpense: queryExpenseByCategory(-1,  Constants.SVC); break;
         }
-
 
         // A spinner-selected category should be shared with StatGraphFragmeht to redraw the graph
         // if any change is made.

@@ -123,6 +123,7 @@ public class BoardActivity extends BaseActivity implements
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardActivity.class);
 
     public enum PostingBoard { RECENT, POPULAR, AUTOCLUB, NOTI }
+    public enum PostViewType { POST, AD, NOTI }
     public enum Media { GALLEARY, CAMERA, NO_IMAGE }
 
     public static final int CONTENT_VIEW_TYPE = 0;

@@ -281,6 +281,7 @@ public class BoardPagerFragment extends Fragment implements
             binding.tvEmptyView.setVisibility(View.VISIBLE);
             progbar.setVisibility(View.GONE);
             return;
+
         } else addPostByCategory(querySnapshot, false);
 
         isScrollable = true;
@@ -288,7 +289,6 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void getNextQueryResult(QuerySnapshot nextShots) {
-        log.i("next query result: %s", nextShots.size());
         addPostByCategory(nextShots, false);
         isScrollable = true;
     }
@@ -319,15 +319,23 @@ public class BoardPagerFragment extends Fragment implements
                 ArrayList<String> filters = new ArrayList<>(toObject.getAutofilter());
                 if(filters.containsAll(autofilter)) {
                     postingNumber++;
+                    // Insert the ad slot except for the first slot in the autoclub page
+                    if(postingNumber > 0 && (postingNumber % 5) == 0) {
+                        multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
+                    }
                     multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNumber));
                 }
 
             } else {
                 postingNumber++;
+                if(postingNumber > 0 && (postingNumber % 5) == 0) {
+                    multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
+                }
                 multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNumber));
             }
 
         }
+
 
         if(currentPage == autoClubPage) {
             if (!isLast && multiTypeItemList.size() < PAGINATION) {
@@ -336,20 +344,12 @@ public class BoardPagerFragment extends Fragment implements
                 return;
             } else {
                 progbar.setVisibility(View.GONE);
-                //postingAdapter.submitPostList(postingList);
-                //postingAdapter.updatePostList(postingList);
-                //int adpos = Math.round((float)multiTypeItemList.size() / 2);
-                //multiTypeItemList.add(adpos, new MultiTypePostingItem(1));
                 addAdvertisePost();
                 postingAdapter.submitPostList(multiTypeItemList);
             }
 
         } else {
             progbar.setVisibility(View.GONE);
-            //postingAdapter.submitPostList(postingList);
-            //postingAdapter.updatePostList(postingList);
-            //int adpos = Math.round((float)multiTypeItemList.size() / 2);
-            //multiTypeItemList.add(adpos, new MultiTypePostingItem(1));
             addAdvertisePost();
             postingAdapter.submitPostList(multiTypeItemList);
         }
@@ -523,7 +523,7 @@ public class BoardPagerFragment extends Fragment implements
     private void addAdvertisePost() {
         log.i("multiTypeItemList: %s", multiTypeItemList.size());
         int adpos = Math.round((float)multiTypeItemList.size() / 2);
-        multiTypeItemList.add(adpos, new MultiTypePostingItem(AD_VIEW_TYPE));
+        //multiTypeItemList.add(adpos, new MultiTypePostingItem(AD_VIEW_TYPE));
     }
 
 
