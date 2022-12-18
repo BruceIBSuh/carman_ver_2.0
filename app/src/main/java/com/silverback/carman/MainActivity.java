@@ -43,9 +43,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.firebase.storage.FileDownloadTask;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
@@ -55,7 +53,6 @@ import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
-import com.silverback.carman.fragments.FinishAppDialogFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -70,6 +67,7 @@ import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.FullSizeDialogFragment;
 import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.ImageViewModel;
@@ -94,15 +92,17 @@ public class MainActivity extends BaseActivity implements
         StationGasAdapter.OnGasItemClickCallback,
         StationEvAdapter.OnEvItemClickListener,
         StationHydroAdapter.OnHydroItemClickListener,
-        FinishAppDialogFragment.NoticeDialogListener,
+        //FinishAppDialogFragment.NoticeDialogListener,
         MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener {
 
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
+    public enum FooterItem { TERMS, POLICY, MENUTREE }
 
+    private FullSizeDialogFragment footerDialog;
+    private StorageReference storageRef;
     private PermissionCheckUtil permUtil;
-
     private ActivityMainBinding binding;
     private ActionBar actionBar;
 
@@ -153,8 +153,6 @@ public class MainActivity extends BaseActivity implements
     private final ActivityResultLauncher<String[]> permLauncher2 = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
-
-
     // EV station recyclerview multi-type items(collapsed and expanded mode)
     public static class MultiTypeEvItem {
         StationEvRunnable.Item item;
@@ -175,6 +173,7 @@ public class MainActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
         setSupportActionBar(binding.toolbar);
@@ -294,15 +293,19 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        // Resource Id will be non final by default as of Android Gradle Plugin 8.0 and up.
-        // Avoid using them in switch-case statement.
+        // Resource Id will be non final by default as of Android Gradle Plugin 8.0 and up, thus
+        // avoid using them in switch-case statement.
         if(item.getItemId() == R.id.action_garage) {
+            // The reason ActivityResultLauncher is used is that any expense put in ExepsneActivity
+            // should update the monthly expense feed in MainActivity.
             Intent expenseIntent = new Intent(this, ExpenseActivity.class);
             expenseIntent.putExtra("userId", userId);
             expenseIntent.putExtra("caller", Constants.REQUEST_MAIN_EXPENSE_TOTAL);
             activityResultLauncher.launch(expenseIntent);
 
         } else if(item.getItemId() == R.id.action_board) {
+            // The reason ActivityResultLauncher is used is that any post uploaded in BoardActivity
+            // should be updated in the Noti and AutoLife feed in MainActivity.
             Intent boardIntent = new Intent(this, BoardActivity.class);
             boardIntent.putExtra("caller", Constants.REQUEST_MAIN_BOARD_GENERAL);
             activityResultLauncher.launch(boardIntent);
@@ -311,11 +314,11 @@ public class MainActivity extends BaseActivity implements
             log.i("login process required");
 
         } else if(item.getItemId() == R.id.action_setting) {
+            // Any change in SettingActivity should be updated in MainActivity.
             Intent settingIntent = new Intent(this, SettingActivity.class);
             settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
             activityResultLauncher.launch(settingIntent);
         }
-
         return true;
     }
 
@@ -323,21 +326,21 @@ public class MainActivity extends BaseActivity implements
     // interact with the price viewpager, gas station recyclerview and info bar all at once.
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
-        // Update the average price and the district price viewpager.
+        // Update the average price and the district price in the viewpager when the gas type changes
         gasCode = (defaultParams[0].matches(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
         binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
         mainPricePagerAdapter.setFuelCode(gasCode);
         mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
 
         // With the near-station recyclerview in the foreground, update the price info with a new gas
-        // selected.
+        // type selected.
+
         // Refactor required: any station with a selected gas type does not exist, indicate it in the view.
         //if(binding.viewFlipper.getDisplayedChild() != 0) {
         if(binding.recyclerContents.getVisibility() != View.VISIBLE) {
             defaultParams[0] = gasCode;
             stnGasTask = ThreadManager2.startGasStationTask(stationModel, mLastLocation, defaultParams);
         }
-
         // Update the multi-info bar with a new oil code.
         createGasInfoBar();
     }
@@ -347,10 +350,27 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onBackPressed() {
+        log.i("Back pressed");
         FinishAppDialogFragment endDialog = new FinishAppDialogFragment();
-        endDialog.show(getSupportFragmentManager(), "endDialog");
+        //endDialog.show(getSupportFragmentManager(), "endDialog");
+        getSupportFragmentManager().setFragmentResultListener("reqFinish", endDialog, (req, res) -> {
+            if(req.matches("reqFinish") && res.getInt("bundle") == 0) {
+                File cacheDir = getCacheDir();
+                if(cacheDir.exists() && checkPriceUpdate()) {
+                    for(File file : Objects.requireNonNull(cacheDir.listFiles())) {
+                        if(file.delete()) log.i("file deleted: %s", file.getPath());
+                    }
+                }
+
+                if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
+                finishAffinity();
+            }
+        });
+
+        getSupportFragmentManager().beginTransaction().add(endDialog, "finishApp").commit();
     }
 
+    /*
     // Implement FinishAppDialogFragment.NoticeDialogListener callback, in which the cached files
     // should be deleted and kill the room instance before finishing the app.
     @Override
@@ -368,7 +388,7 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onDialogNegativeClick(DialogFragment dialog) {}
-
+    */
 
 
     // Implement RecyclerViewAdapter.OnRecyclerItemClickListener to indicate the current station
@@ -456,7 +476,6 @@ public class MainActivity extends BaseActivity implements
         startActivity(hydroIntent);
     }
 
-
     // Implement MainContentFeedAdapter.MainContentAdapterListener for clicking the buttons defined in
     // the notification and the postings feed.
     @Override
@@ -467,35 +486,48 @@ public class MainActivity extends BaseActivity implements
     }
 
     @Override
-    public void onClickFooterItem(View view) {
-        StorageReference storageRef = FirebaseStorage.getInstance().getReference();
-        StorageReference childRef = storageRef.child("admin_docs/TermsAndConditions");
-        try {
-            File tempFile = File.createTempFile("terms", "txt");
-            StringBuffer sb = new StringBuffer();
-            childRef.getFile(tempFile).addOnSuccessListener(new OnSuccessListener<FileDownloadTask.TaskSnapshot>() {
-                @Override
-                public void onSuccess(FileDownloadTask.TaskSnapshot taskSnapshot) {
-                    log.i("Download text file done: %s", taskSnapshot);
-                    try(InputStream is = new FileInputStream(tempFile.getPath());
-                        BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+    public void onClickFooterItem(int item) {
+        if(footerDialog == null) footerDialog = new FullSizeDialogFragment();
+        if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
 
-                        String line = "";
-                        while((line = reader.readLine()) != null) {
-                            log.i("read text file: %s", line);
-                            sb.append(line + "\n");
-                        }
+        StorageReference childRef;
+        File tempFile;
+        StringBuffer sb = new StringBuffer();
+        FooterItem footerItem = FooterItem.values()[item];
 
-                        FooterDialogFragment dialogFragment = new FooterDialogFragment();
-                        dialogFragment.setMessage(sb.toString());
-                        dialogFragment.show(getSupportFragmentManager(), "footerDialogFragment");
+        switch(footerItem) {
+            case TERMS:
+                childRef = storageRef.child("admin_docs/TermsAndConditions");
+                try {
+                    tempFile = File.createTempFile("temrs", "txt");
+                    childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
+                        try(InputStream is = new FileInputStream(tempFile.getPath());
+                            BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+                            String line = "";
+                            while((line = br.readLine()) != null) {
+                                sb.append(line).append("\n");
+                            }
 
-                    } catch(IOException e) { e.printStackTrace();}
+                            String title = "TERMS AND CONDITIONS";
+                            String content = sb.toString();
+                            footerDialog.setTitleContent(title, content);
+                            footerDialog.show(getSupportFragmentManager(), "footer");
 
-                }
-            }).addOnFailureListener(e -> log.e("Download text file failed"));
+                        } catch(IOException e) { e.printStackTrace(); }
+                    });
+                } catch(IOException e) { e.printStackTrace(); }
+                break;
 
-        } catch(IOException e) { e.printStackTrace(); }
+            case POLICY:
+                childRef = storageRef.child("admin_docs/PrivacyPolicy");
+                log.i("privacy policy");
+                break;
+
+            case MENUTREE:
+                log.i("Menu Tree");
+                break;
+        }
+
     }
 
     // Reset the default fuel code by chaning the fuel spinner
@@ -952,13 +984,30 @@ public class MainActivity extends BaseActivity implements
                     //.setPositiveButton("OK", (dialog, which) -> {} )
                     .create();
         }
-
         public void setMessage(String message) {
             this.message = message;
         }
-
     }
 
+    // DialogFragment for finishing the app which is invoked in onBackPressed().
+    public static class FinishAppDialogFragment extends DialogFragment {
+        @NonNull
+        @Override
+        public Dialog onCreateDialog(Bundle savedInstanceState) {
+            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+            Bundle result = new Bundle();
+            builder.setMessage(R.string.msg_finish_app)
+                    .setPositiveButton(R.string.dialog_btn_confirm, (dialog, id) -> {
+                        result.putInt("bundle", 0);
+                        getParentFragmentManager().setFragmentResult("reqFinish", result);
+                    })
+                    .setNegativeButton(R.string.dialog_btn_cancel, (dialog, id) -> {
+                        result.putInt("bundle", 1);
+                        getParentFragmentManager().setFragmentResult("reqFinish", result);
+                    });
 
+            return builder.create();
+        }
+    }
 }
 

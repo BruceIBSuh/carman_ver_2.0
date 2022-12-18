@@ -204,6 +204,7 @@ public class BoardActivity extends BaseActivity implements
 
 
         int page = getIntent().getIntExtra("category", 0);
+        log.i("posting page: %s", page);
         if(page == PostingBoard.NOTI.ordinal()) {
             BoardPagerFragment fragment = BoardPagerFragment.newInstance(page, userId, null);
             pagerAdapter.notifyItemChanged(page, fragment);

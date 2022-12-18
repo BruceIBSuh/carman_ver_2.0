@@ -17,6 +17,7 @@ import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
+import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainContentAdsBinding;
 import com.silverback.carman.databinding.MainContentCarlifeBinding;
@@ -59,7 +60,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
     // Interface to notify the parent activity of any event
     public interface MainContentAdapterListener {
         void onClickPostingIcon(int category);
-        void onClickFooterItem(View view);
+        void onClickFooterItem(int item);
     }
 
     // Constructor
@@ -193,27 +194,16 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
                 break;
 
             case COMPANY_INFO:
-                footerBinding.tvTerms.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-                      log.i("Terms and Conditions clicked");
-                      mCallback.onClickFooterItem(view);
-
-                    }
+                footerBinding.tvTerms.setOnClickListener(view -> {
+                    mCallback.onClickFooterItem(MainActivity.FooterItem.TERMS.ordinal());
                 });
 
-                footerBinding.tvPrivacy.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-                        log.i("Privacy Policy clicked");
-                    }
+                footerBinding.tvPrivacy.setOnClickListener(view -> {
+                    mCallback.onClickFooterItem(MainActivity.FooterItem.POLICY.ordinal());
                 });
 
-                footerBinding.tvGuide.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-
-                    }
+                footerBinding.tvGuide.setOnClickListener(view -> {
+                    mCallback.onClickFooterItem(MainActivity.FooterItem.MENUTREE.ordinal());
                 });
                 break;
         }

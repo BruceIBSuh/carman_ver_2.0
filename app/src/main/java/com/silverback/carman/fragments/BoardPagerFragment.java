@@ -525,8 +525,6 @@ public class BoardPagerFragment extends Fragment implements
         int adpos = Math.round((float)multiTypeItemList.size() / 2);
         //multiTypeItemList.add(adpos, new MultiTypePostingItem(AD_VIEW_TYPE));
     }
-
-
 }
 
 

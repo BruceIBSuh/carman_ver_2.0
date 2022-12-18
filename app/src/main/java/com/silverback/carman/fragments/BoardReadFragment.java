@@ -196,7 +196,8 @@ public class BoardReadFragment extends DialogFragment implements
 
         // If the user is the owner of a post, display the edit menu in the toolbar, which should
         // use MenuInflater and create menu dynimically.
-        // It seems that neither onCreateOptionsMenu nor MenuProvider does work in DialogFragment
+        // It seems that neither onCreateOptionsMenu nor MenuProvider does work in DialogFragment.
+        // Instead of them, use infalteMenu() and OnMenuItemClickListener
         //setHasOptionsMenu(true);
         if(obj.userId != null && obj.userId.equals(viewerId)) {
             binding.toolbarBoardRead.inflateMenu(R.menu.options_board_read);
@@ -245,6 +246,7 @@ public class BoardReadFragment extends DialogFragment implements
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
+        //Dialog dialog = new Dialog(requireContext(), android.R.style.Theme_Black_NoTitleBar_Fullscreen);
         Dialog dialog = super.onCreateDialog(savedInstanceState);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         return dialog;
