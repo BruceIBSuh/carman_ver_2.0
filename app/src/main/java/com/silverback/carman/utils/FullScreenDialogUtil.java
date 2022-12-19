@@ -1,38 +1,55 @@
 package com.silverback.carman.utils;
 
 import android.app.Dialog;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
-import com.silverback.carman.R;
-import com.silverback.carman.databinding.DialogFullSizeBinding;
+import com.silverback.carman.databinding.DialogFullScreenBinding;
 
-public class FullSizeDialogFragment extends DialogFragment {
+public class FullScreenDialogUtil extends DialogFragment {
 
+    public static final int DIALOG_CLOSE = 0;
+    private static FullScreenDialogUtil dialogUtil;
     private String title;
     private String content;
 
-    public FullSizeDialogFragment() {}
+    public static FullScreenDialogUtil newInstance(String title, String content) {
+        if(dialogUtil == null) dialogUtil = new FullScreenDialogUtil();
+
+        Bundle args = new Bundle();
+        args.putString("title", title);
+        args.putString("content", content);
+        dialogUtil.setArguments(args);
+
+        return dialogUtil;
+    }
+
+    public FullScreenDialogUtil() {}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        this.title = requireArguments().getString("title");
+        this.content = requireArguments().getString("content");
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        DialogFullSizeBinding binding = DialogFullSizeBinding.inflate(inflater, container, false);
+        DialogFullScreenBinding binding = DialogFullScreenBinding.inflate(inflater, container, false);
         binding.tvTitle.setText(title);
         binding.tvContent.setText(content);
+        binding.imgbtnCloseDialog.setOnClickListener(v -> {
+            Bundle result = new Bundle();
+            result.putInt("resultKey", 0);
+            getParentFragmentManager().setFragmentResult("reqDialog", result);
+            this.dismiss();
+        });
         return binding.getRoot();
     }
 
@@ -44,6 +61,7 @@ public class FullSizeDialogFragment extends DialogFragment {
         Dialog dialog = super.onCreateDialog(savedInstanceState);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         return dialog;
+
          */
     }
 

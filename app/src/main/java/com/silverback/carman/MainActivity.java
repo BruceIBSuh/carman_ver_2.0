@@ -33,7 +33,6 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
@@ -53,6 +52,7 @@ import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
+import com.silverback.carman.fragments.FinishAppDialogFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -67,7 +67,7 @@ import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager2;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FullSizeDialogFragment;
+import com.silverback.carman.utils.FullScreenDialogUtil;
 import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.ImageViewModel;
@@ -100,7 +100,7 @@ public class MainActivity extends BaseActivity implements
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
     public enum FooterItem { TERMS, POLICY, MENUTREE }
 
-    private FullSizeDialogFragment footerDialog;
+    private FullScreenDialogUtil footerDialog;
     private StorageReference storageRef;
     private PermissionCheckUtil permUtil;
     private ActivityMainBinding binding;
@@ -245,6 +245,7 @@ public class MainActivity extends BaseActivity implements
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
         }
+
         // Show the main content feeds first out of the three flips(content feeds, stations, empty)
         //binding.viewFlipper.setDisplayedChild(0);
 
@@ -370,26 +371,6 @@ public class MainActivity extends BaseActivity implements
         getSupportFragmentManager().beginTransaction().add(endDialog, "finishApp").commit();
     }
 
-    /*
-    // Implement FinishAppDialogFragment.NoticeDialogListener callback, in which the cached files
-    // should be deleted and kill the room instance before finishing the app.
-    @Override
-    public void onDialogPositiveClick(DialogFragment dialog) {
-        File cacheDir = getCacheDir();
-        if(cacheDir.exists() && checkPriceUpdate()) {
-            for(File file : Objects.requireNonNull(cacheDir.listFiles())) {
-                if(file.delete()) log.i("file deleted: %s", file.getPath());
-            }
-        }
-
-        if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
-        finishAffinity();
-    }
-
-    @Override
-    public void onDialogNegativeClick(DialogFragment dialog) {}
-    */
-
 
     // Implement RecyclerViewAdapter.OnRecyclerItemClickListener to indicate the current station
     // in MapActivity
@@ -485,11 +466,11 @@ public class MainActivity extends BaseActivity implements
         startActivity(boardIntent);
     }
 
+
     @Override
     public void onClickFooterItem(int item) {
-        if(footerDialog == null) footerDialog = new FullSizeDialogFragment();
+        //if(footerDialog == null) footerDialog = new FullScreenDialogUtil();
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
-
         StorageReference childRef;
         File tempFile;
         StringBuffer sb = new StringBuffer();
@@ -503,15 +484,14 @@ public class MainActivity extends BaseActivity implements
                     childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
                         try(InputStream is = new FileInputStream(tempFile.getPath());
                             BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
-                            String line = "";
+                            String line;
                             while((line = br.readLine()) != null) {
                                 sb.append(line).append("\n");
                             }
 
                             String title = "TERMS AND CONDITIONS";
                             String content = sb.toString();
-                            footerDialog.setTitleContent(title, content);
-                            footerDialog.show(getSupportFragmentManager(), "footer");
+                            showFullScreenDialog(title, content);
 
                         } catch(IOException e) { e.printStackTrace(); }
                     });
@@ -519,7 +499,7 @@ public class MainActivity extends BaseActivity implements
                 break;
 
             case POLICY:
-                childRef = storageRef.child("admin_docs/PrivacyPolicy");
+                //childRef = storageRef.child("admin_docs/PrivacyPolicy");
                 log.i("privacy policy");
                 break;
 
@@ -530,7 +510,22 @@ public class MainActivity extends BaseActivity implements
 
     }
 
-    // Reset the default fuel code by chaning the fuel spinner
+    // Pop up the custom full-size dialog w/ title and content. When closing the dialog, the fragment
+    // listener makes the recyclerview scroll up to the top and expand the appbar.
+    private void showFullScreenDialog(String title, String content) {
+        footerDialog = FullScreenDialogUtil.newInstance(title, content);
+        getSupportFragmentManager().setFragmentResultListener("reqDialog", this, (req, res) -> {
+           if(res.getInt("resultKey") == 0) {
+               binding.recyclerContents.smoothScrollToPosition(0);
+               binding.appbar.setExpanded(true, true);
+               footerDialog = null;
+           }
+        });
+
+        getSupportFragmentManager().beginTransaction().add(footerDialog, "footer").commit();
+    }
+
+    // Reset the default fuel code by changing the fuel spinner
     private void setGasSpinnerSelection(String gasCode) {
         for(int i = 0; i < arrGasCode.length; i++) {
             if(arrGasCode[i].matches(gasCode)) {
@@ -972,6 +967,7 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
+    /*
     public static class FooterDialogFragment extends DialogFragment {
         static String TAG = "FooterDocument";
         String message;
@@ -989,7 +985,10 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
+     */
+
     // DialogFragment for finishing the app which is invoked in onBackPressed().
+    /*
     public static class FinishAppDialogFragment extends DialogFragment {
         @NonNull
         @Override
@@ -1009,5 +1008,7 @@ public class MainActivity extends BaseActivity implements
             return builder.create();
         }
     }
+
+     */
 }
 

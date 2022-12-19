@@ -42,7 +42,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
         VIEWPAGER_EXPENSE,
         CARLIFE,
         BANNER_AD_2,
-        COMPANY_INFO
+        FOOTER
     }
 
     // Objects
@@ -118,7 +118,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
                 adsBinding.imgviewAd.setVisibility(View.GONE);
                 return new ViewHolder(adsBinding.getRoot());
 
-            case COMPANY_INFO:
+            case FOOTER:
                 footerBinding = MainContentFooterBinding.inflate(inflater, parent, false);
                 return new ViewHolder(footerBinding.getRoot());
 
@@ -193,7 +193,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
                  */
                 break;
 
-            case COMPANY_INFO:
+            case FOOTER:
                 footerBinding.tvTerms.setOnClickListener(view -> {
                     mCallback.onClickFooterItem(MainActivity.FooterItem.TERMS.ordinal());
                 });

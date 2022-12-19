@@ -9,12 +9,15 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 
 import com.silverback.carman.R;
+import com.silverback.carman.databinding.FragmentFinishappDialogBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 
 /**
@@ -23,6 +26,7 @@ import androidx.fragment.app.DialogFragment;
 public class FinishAppDialogFragment extends DialogFragment {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(FinishAppDialogFragment.class);
+    private FragmentFinishappDialogBinding binding;
 
     // Object
     //private NoticeDialogListener mListener;
@@ -37,12 +41,29 @@ public class FinishAppDialogFragment extends DialogFragment {
     }
 
      */
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+    }
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        binding = FragmentFinishappDialogBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
 
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         Bundle result = new Bundle();
+
+        ImageView imgView = new ImageView(this.getContext());
+        imgView.setImageResource(R.drawable.ad_ioniq5);
+        builder.setView(imgView);
+
         builder.setMessage(R.string.msg_finish_app)
                 .setPositiveButton(R.string.dialog_btn_confirm, new DialogInterface.OnClickListener(){
                     public void onClick(DialogInterface dialog, int id){

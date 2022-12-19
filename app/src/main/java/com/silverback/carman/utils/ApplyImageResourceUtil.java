@@ -1,7 +1,6 @@
 package com.silverback.carman.utils;
 
 import android.content.Context;
-import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
@@ -19,7 +18,6 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
-import androidx.camera.core.impl.utils.Exif;
 import androidx.core.content.FileProvider;
 import androidx.exifinterface.media.ExifInterface;
 
