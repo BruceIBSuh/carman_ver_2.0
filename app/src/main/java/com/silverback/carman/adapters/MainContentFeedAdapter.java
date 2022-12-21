@@ -160,7 +160,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
                 break;
 
             case BANNER_AD_2:
-                log.i("banner 2");
                 AdView adView = new AdView(context);
                 adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
                 adsBinding.getRoot().addView(adView);

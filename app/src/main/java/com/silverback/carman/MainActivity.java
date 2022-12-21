@@ -6,7 +6,6 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
 import android.Manifest;
 import android.animation.ObjectAnimator;
-import android.app.Dialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -14,7 +13,6 @@ import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Parcelable;
 import android.provider.Settings;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -35,9 +33,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
@@ -92,7 +88,6 @@ public class MainActivity extends BaseActivity implements
         StationGasAdapter.OnGasItemClickCallback,
         StationEvAdapter.OnEvItemClickListener,
         StationHydroAdapter.OnHydroItemClickListener,
-        //FinishAppDialogFragment.NoticeDialogListener,
         MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener {
 
@@ -103,6 +98,7 @@ public class MainActivity extends BaseActivity implements
     private FullScreenDialogUtil footerDialog;
     private StorageReference storageRef;
     private PermissionCheckUtil permUtil;
+
     private ActivityMainBinding binding;
     private ActionBar actionBar;
 
@@ -132,10 +128,10 @@ public class MainActivity extends BaseActivity implements
     private List<StationEvRunnable.Item> evFullList;
     private List<MultiTypeEvItem> evSimpleList;
     private List<StationHydroRunnable.HydroStationObj> hydroList;
-    private String[] arrGasCode, /*arrSidoCode,*/ defaultParams;
+    private String[] arrGasCode, defaultParams;
     private String gasCode;
 
-    private boolean bStnOrder = false; // false: distance true:price
+    private boolean bStnOrder = false; //false: distance true:price
     private int infoBoard = 0;
     private int prevBtnId = -1;
     private int prevEvPos = -1;
@@ -351,24 +347,23 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onBackPressed() {
-        log.i("Back pressed");
-        FinishAppDialogFragment endDialog = new FinishAppDialogFragment();
-        //endDialog.show(getSupportFragmentManager(), "endDialog");
-        getSupportFragmentManager().setFragmentResultListener("reqFinish", endDialog, (req, res) -> {
-            if(req.matches("reqFinish") && res.getInt("bundle") == 0) {
+        FinishAppDialogFragment finishDialog = new FinishAppDialogFragment();
+        getSupportFragmentManager().setFragmentResultListener("reqFinish", finishDialog, (req, res) -> {
+            if(req.matches("reqFinish") && res.getInt("resultKey") == 0) {
                 File cacheDir = getCacheDir();
                 if(cacheDir.exists() && checkPriceUpdate()) {
                     for(File file : Objects.requireNonNull(cacheDir.listFiles())) {
                         if(file.delete()) log.i("file deleted: %s", file.getPath());
                     }
                 }
-
-                if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
+                if(CarmanDatabase.getDatabaseInstance(this) != null) {
+                    CarmanDatabase.destroyInstance();
+                }
                 finishAffinity();
             }
         });
 
-        getSupportFragmentManager().beginTransaction().add(endDialog, "finishApp").commit();
+        getSupportFragmentManager().beginTransaction().add(finishDialog, "finishApp").commit();
     }
 
 
@@ -378,7 +373,7 @@ public class MainActivity extends BaseActivity implements
     public void onGasItemClicked(int pos) {
         Intent gasIntent = new Intent(this, StationMapActivity.class);
         gasIntent.putExtra("station", 0);
-        gasIntent.putExtra("gasInfo", (Parcelable)gasStationList.get(pos));
+        gasIntent.putExtra("gasInfo", gasStationList.get(pos));
         startActivity(gasIntent);
     }
 

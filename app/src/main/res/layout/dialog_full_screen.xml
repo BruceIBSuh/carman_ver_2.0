@@ -8,7 +8,7 @@
     android:background="#FFFFFF">
 
     <RelativeLayout
-        android:id="@+id/frameLayout"
+        android:id="@+id/relativeLayout"
         android:layout_width="0dp"
         android:layout_height="48dp"
         android:background="@color/bgToolbar"
@@ -16,31 +16,29 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
-
         <TextView
             android:id="@+id/tv_title"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
+            android:layout_marginEnd="16dp"
+            android:gravity="center_vertical"
             android:layout_alignParentStart="true"
             android:layout_alignParentTop="true"
-            android:layout_marginEnd="16dp"
             android:layout_toStartOf="@id/imgbtn_close_dialog"
             android:padding="8dp"
             android:textColor="@android:color/white"
             android:textSize="@dimen/extraLargeText"
             android:textStyle="bold" />
-
         <ImageButton
             android:id="@+id/imgbtn_close_dialog"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_alignParentTop="true"
-            android:layout_alignParentEnd="true"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
             android:layout_marginEnd="8dp"
             android:background="@drawable/close_dialog"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentEnd="true"
             android:contentDescription="@null"
             tools:ignore="ImageContrastCheck" />
-
     </RelativeLayout>
 
     <ScrollView
@@ -49,14 +47,14 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/frameLayout">
-
+        app:layout_constraintTop_toBottomOf="@+id/relativeLayout">
         <TextView
             android:id="@+id/tv_content"
             android:padding="16dp"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/smallText"
+            android:textColor="@android:color/darker_gray"/>
     </ScrollView>
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>
