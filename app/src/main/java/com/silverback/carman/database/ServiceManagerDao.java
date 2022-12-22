@@ -28,7 +28,7 @@ public abstract class ServiceManagerDao {
     public abstract LiveData<List<RecentServiceData>> loadRecentServiceData();
 
     // Query the last service history for each item with item name as keyword in ServicedItemEntity
-    @Query("SELECT item_name, date_time, mileage FROM ServicedItemEntity " +
+    @Query("SELECT /*item_name,*/ date_time, mileage FROM ServicedItemEntity " +
             "INNER JOIN ServiceManagerEntity ON ServiceManagerEntity.service_id = ServicedItemEntity.svc_id " +
             "INNER JOIN ExpenseBaseEntity ON ExpenseBaseEntity.rowId = ServiceManagerEntity.base_id " +
             "WHERE item_name = :itemName ORDER BY date_time DESC LIMIT 1")

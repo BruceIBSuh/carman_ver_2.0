@@ -5,13 +5,17 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.WindowManager;
+import android.view.WindowMetrics;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import com.google.android.gms.ads.AdRequest;
@@ -33,24 +37,40 @@ import androidx.fragment.app.DialogFragment;
 public class FinishAppDialogFragment extends DialogFragment implements View.OnClickListener{
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(FinishAppDialogFragment.class);
+    private static final String AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111";
 
     private Context context;
     private FragmentFinishappDialogBinding binding;
-    private AdView advertiseView;
+    private FrameLayout adContainer;
+    private AdView adView;
+    private boolean initialLayoutComplete = false;
+
+    private AdSize adSize;
 
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         this.context = requireContext();
-        advertiseView = new AdView(context);
-        advertiseView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
+
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentFinishappDialogBinding.inflate(inflater, container, false);
+
+        adContainer = binding.frameAd;
+        adView = new AdView(context);
+        adContainer.addView(adView);
+
+        adContainer.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            if(!initialLayoutComplete) {
+                initialLayoutComplete = true;
+                loadBanner();
+            }
+        });
+
         binding.btnExit.setOnClickListener(this);
         binding.btnCancel.setOnClickListener(this);
         return binding.getRoot();
@@ -59,7 +79,7 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        binding.frameAd.addView(advertiseView);
+        //binding.frameAd.addView(advertiseView);
 
         WindowManager wm = (WindowManager)requireContext().getSystemService(Context.WINDOW_SERVICE);
         Display display = wm.getDefaultDisplay();
@@ -69,11 +89,11 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
         float density = outMetrics.density;
 
         int adWidth = (int) (pxWidth / density);
-        AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context,adWidth);
+        //AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context,adWidth);
 
         AdRequest adRequest = new AdRequest.Builder().build();
-        advertiseView.setAdSize(adSize);
-        advertiseView.loadAd(adRequest);
+        //advertiseView.setAdSize(adSize);
+        //advertiseView.loadAd(adRequest);
     }
 
 
@@ -86,6 +106,33 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
         }
 
         this.dismiss();
+    }
+
+    private void loadBanner() {
+        adView.setAdUnitId(AD_UNIT_ID);
+        AdSize adSize = getAdSize();
+        adView.setAdSize(adSize);
+
+        AdRequest adRequest = new AdRequest.Builder().build();
+        adView.loadAd(adRequest);
+    }
+
+    private AdSize getAdSize() {
+        DisplayMetrics displayMetrics = new DisplayMetrics();
+        WindowManager windowManager = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
+        windowManager.getDefaultDisplay().getMetrics(displayMetrics);
+
+        float adWidthPixels = adContainer.getWidth();
+
+        // If the ad hasn't been laid out, default to the full screen width.
+        if (adWidthPixels == 0f) {
+            adWidthPixels = displayMetrics.widthPixels;
+        }
+
+        float density = getResources().getDisplayMetrics().density;
+        int adWidth = (int) (adWidthPixels / density);
+
+        return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, adWidth);
     }
 
     /*
