@@ -48,11 +48,11 @@ public class DistrictDownloadTask extends ThreadTask
         int outstate = -1;
         switch(state) {
             case DistrictDownloadRunnable.TASK_COMPLETE:
-                outstate = ThreadManager2.DISTCODE_COMPLETED;
+                outstate = ThreadManager.DISTCODE_COMPLETED;
                 break;
 
             case DistrictDownloadRunnable.TASK_FAIL:
-                outstate = ThreadManager2.DISTCODE_FAILED;
+                outstate = ThreadManager.DISTCODE_FAILED;
                 break;
         }
 

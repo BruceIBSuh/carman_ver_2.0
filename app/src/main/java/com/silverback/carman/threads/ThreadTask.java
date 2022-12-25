@@ -1,7 +1,5 @@
 package com.silverback.carman.threads;
 
-import androidx.lifecycle.ViewModel;
-
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -13,13 +11,13 @@ public class ThreadTask {
     static final int TASK_FAIL = -1;
 
     // Objects
-    protected ThreadManager2 sThreadManager;
+    protected ThreadManager sThreadManager;
     private Thread mCurrentThread;
     Thread mThreadThis;
 
     // Constructor
     public ThreadTask(){
-        sThreadManager = ThreadManager2.getInstance();
+        sThreadManager = ThreadManager.getInstance();
     }
 
     void recycle() {

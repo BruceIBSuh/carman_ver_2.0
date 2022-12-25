@@ -10,16 +10,32 @@ import android.location.Location;
 import android.os.Build;
 import android.os.Process;
 
+import androidx.annotation.NonNull;
+
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.tickaroo.tikxml.TikXml;
+import com.tickaroo.tikxml.retrofit.TikXmlConverterFactory;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+import retrofit2.Retrofit;
+import retrofit2.http.GET;
+import retrofit2.http.Headers;
+import retrofit2.http.Query;
+
 public class StationAddrsRunnable implements Runnable {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationAddrsRunnable.class);
+
+    private static final String endPoint = "https://naveropenapi.apigw.ntruss.com/map-reversegeocode/v2/gc";
+    private final String clientId = "ortunjkmiq";
+    private final String clientSecret = "R1FUEHHY2awXcKhjREaRvq9q4UrLWfmFWkOACYkL";
 
     private final Geocoder geoCoder;
     private final StationAddrsCallback callback;
@@ -36,7 +52,6 @@ public class StationAddrsRunnable implements Runnable {
     public StationAddrsRunnable(Context context, StationAddrsCallback callback) {
         this.callback = callback;
         geoCoder = new Geocoder(context, Locale.ENGLISH);
-
     }
 
     @Override
@@ -45,7 +60,27 @@ public class StationAddrsRunnable implements Runnable {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
         Location location = callback.getEvStationLocation();
+        String coords = location.getLatitude() + "," + location.getLongitude();
+        Call<ReverseGeocoderModel> call = RetrofitClient.getInstance()
+                .getRetrofitApi()
+                .getReverseAddrsInfo(coords, "json");
+
+        call.enqueue(new Callback<ReverseGeocoderModel>() {
+            @Override
+            public void onResponse(@NonNull Call<ReverseGeocoderModel> call,
+                                   @NonNull Response<ReverseGeocoderModel> response) {
+                log.i("naver reverse geocoding");
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ReverseGeocoderModel> call, Throwable t) {
+
+            }
+        });
+
+
         EvSidoCode code = getAddressfromLocation(location.getLatitude(), location.getLongitude());
+        log.i("sido code: %s", code);
         if(code != null) {
             callback.setEnumEvSidoCode(code);
             callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
@@ -56,10 +91,11 @@ public class StationAddrsRunnable implements Runnable {
     // address done.
     private EvSidoCode getAddressfromLocation(double lat, double lng) {
         try {
-            List<Address> addressList = geoCoder.getFromLocation(lat, lng, 2);// last param: max results
+            List<Address> addressList = geoCoder.getFromLocation(lat, lng, 2);//last param: max results
             for(Address addrs : addressList) {
                 if(addrs.getAdminArea() != null) {
                     String sido = addrs.getAdminArea().replaceAll("[\\s\\-]", "");
+                    //String sigun = addrs.getFeatureName().replaceAll("[\\s\\-]", "");
                     return EvSidoCode.valueOf(sido);
                 }
             }
@@ -88,4 +124,52 @@ public class StationAddrsRunnable implements Runnable {
         public int getEvNumber() { return number; }
 
     }
+
+    private interface RetrofitApi {
+        @GET("https://naveropenapi.apigw.ntruss.com/map-reversegeocode/v2/gc")
+        @Headers({
+                "X-NCP-APIGW-API-KEY-ID:ortunjkmiq",
+                "X-NCP-APIGW-API-KEY:R1FUEHHY2awXcKhjREaRvq9q4UrLWfmFWkOACYkL"
+                })
+
+        Call<ReverseGeocoderModel> getReverseAddrsInfo (
+                @Query(value="coords", encoded=true) String coords,
+                @Query(value="output", encoded=true) String output
+        );
+    }
+
+    private static class RetrofitClient {
+        private final RetrofitApi retrofitApi;
+        private RetrofitClient() {
+            Retrofit retrofit = new Retrofit.Builder()
+                    .baseUrl(endPoint)
+                    //.client(okHttpClient)
+                    //.addConverterFactory(GsonConverterFactory.create())
+                    //.addCallAdapterFactory(RxJava2CallAdapterFactory.create())
+                    .addConverterFactory(TikXmlConverterFactory.create(
+                            new TikXml.Builder().exceptionOnUnreadXml(false).build()))
+                    .build();
+
+            retrofitApi = retrofit.create(RetrofitApi.class);
+        }
+
+        // Bill-Pugh Singleton instance
+        private static class LazyHolder {
+            private static final RetrofitClient sInstance = new RetrofitClient();
+        }
+        public static RetrofitClient getInstance() {
+            return RetrofitClient.LazyHolder.sInstance;
+        }
+
+        public RetrofitApi getRetrofitApi() {
+            return retrofitApi;
+        }
+    }
+
+
+    public static class ReverseGeocoderModel {
+
+    }
+
+
 }

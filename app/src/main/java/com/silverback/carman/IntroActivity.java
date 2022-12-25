@@ -18,7 +18,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadTask;
 import com.silverback.carman.threads.GasPriceTask;
-import com.silverback.carman.threads.ThreadManager2;
+import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.OpinetViewModel;
 
@@ -119,7 +119,7 @@ public class IntroActivity extends BaseActivity  {
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
                 // them in the internal storage. It may be replaced by downloading it from the server
                 // every time the app starts for decreasing the app size
-                distCodeTask = ThreadManager2.saveDistrictCodeTask(this, opinetModel);
+                distCodeTask = ThreadManager.saveDistrictCodeTask(this, opinetModel);
                 opinetModel.distCodeComplete().observe(this, isComplete -> {
                     try {
                         if (isComplete) {
@@ -141,7 +141,7 @@ public class IntroActivity extends BaseActivity  {
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
-            gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, distCode);
+            gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
 
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();

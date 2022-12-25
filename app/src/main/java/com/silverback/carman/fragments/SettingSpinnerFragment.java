@@ -20,7 +20,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadRunnable;
 import com.silverback.carman.threads.DistSpinnerTask;
-import com.silverback.carman.threads.ThreadManager2;
+import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.OpinetViewModel;
 
@@ -110,7 +110,7 @@ public class SettingSpinnerFragment extends DialogFragment implements
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
         if(adapterView == binding.spinnerSido) {
             // Retrieve a new Sigun code list with the Sido given by by the Sido spinner.
-            spinnerTask = ThreadManager2.loadDistSpinnerTask(getContext(), opinetModel, pos);
+            spinnerTask = ThreadManager.loadDistSpinnerTask(getContext(), opinetModel, pos);
             // The Sigun spinner is set to the first position if the Sido spinner changes.
             if(mSidoItemPos != pos) mSigunItemPos = 0;
             tmpSidoPos = pos;

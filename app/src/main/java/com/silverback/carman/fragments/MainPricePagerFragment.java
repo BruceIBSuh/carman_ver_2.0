@@ -18,7 +18,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationFavTask;
-import com.silverback.carman.threads.ThreadManager2;
+import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.StationViewModel;
 
@@ -99,7 +99,7 @@ public class MainPricePagerFragment extends Fragment {
                         int tradeDt = Integer.parseInt(oilPrice.getTradeDate());
                         if(today > tradeDt) {
                             log.i("update required: %s, %s", today, tradeDt);
-                            favTask = ThreadManager2.startFavTask(firstFav.providerId, stnModel);
+                            favTask = ThreadManager.startFavTask(firstFav.providerId, stnModel);
                             break;
                         }
                     }

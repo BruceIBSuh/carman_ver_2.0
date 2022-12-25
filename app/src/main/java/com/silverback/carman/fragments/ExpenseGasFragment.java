@@ -51,7 +51,7 @@ import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationFavTask;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
-import com.silverback.carman.threads.ThreadManager2;
+import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.backgrounds.FavoriteGeofenceHelper;
 import com.silverback.carman.utils.NumberTextWatcher;
@@ -220,7 +220,7 @@ public class ExpenseGasFragment extends Fragment {
                 mPrevLocation = location;
 
                 // Fetch the station within the radius.
-                stnListTask = ThreadManager2.startGasStationTask(stnListModel, location, defaultParams);
+                stnListTask = ThreadManager.startGasStationTask(stnListModel, location, defaultParams);
                 stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), info -> this.stnInfo = info);
                 stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
                     this.favInfo = info;
@@ -257,7 +257,7 @@ public class ExpenseGasFragment extends Fragment {
             stnId = entity.stationId;
             isFavoriteGas = true;
 
-            stnFavTask = ThreadManager2.startFavTask(stnId, stnListModel);
+            stnFavTask = ThreadManager.startFavTask(stnId, stnListModel);
             stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), data -> {
                 String fuelCode = mSettings.getString(Constants.FUEL, "B027");
                 //assert fuelCode != null;
@@ -570,7 +570,7 @@ public class ExpenseGasFragment extends Fragment {
                 binding.btnGasDatetime.setVisibility(View.GONE);
 
                 // Task to fetch the gas price of a station with the station ID.
-                //favPriceTask = ThreadManager2.startFavTask(stnId, stnListModel);
+                //favPriceTask = ThreadManager.startFavTask(stnId, stnListModel);
                 break;
             case Constants.SVC:
                 binding.pbSearchStation.setVisibility(View.GONE);
@@ -627,14 +627,14 @@ public class ExpenseGasFragment extends Fragment {
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil.checkRuntimePerm(binding.getRoot(), permissions, rationale, () -> {
-                locationTask = ThreadManager2.fetchLocationTask(requireActivity(), locationModel);
+                locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
                 binding.pbSearchStation.setVisibility(View.VISIBLE);
                 binding.imgbtnGasSearch.setVisibility(View.GONE);
             });
 
         } else {
             permUtil.checkRuntimePerm(binding.getRoot(), permissions[0], rationale, () -> {
-                locationTask = ThreadManager2.fetchLocationTask(requireActivity(), locationModel);
+                locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
                 binding.pbSearchStation.setVisibility(View.VISIBLE);
                 binding.imgbtnGasSearch.setVisibility(View.GONE);
             });

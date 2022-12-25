@@ -60,7 +60,7 @@ import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.StationHydroRunnable;
 import com.silverback.carman.threads.StationHydroTask;
-import com.silverback.carman.threads.ThreadManager2;
+import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.FullScreenDialogUtil;
@@ -94,6 +94,11 @@ public class MainActivity extends BaseActivity implements
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
     public enum FooterItem { TERMS, POLICY, MENUTREE }
+
+    final String[] perms = {
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+    };
 
     private FullScreenDialogUtil footerDialog;
     private StorageReference storageRef;
@@ -239,7 +244,7 @@ public class MainActivity extends BaseActivity implements
         // If the location is granted, start
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
-            locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+            locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
 
         // Show the main content feeds first out of the three flips(content feeds, stations, empty)
@@ -336,7 +341,7 @@ public class MainActivity extends BaseActivity implements
         //if(binding.viewFlipper.getDisplayedChild() != 0) {
         if(binding.recyclerContents.getVisibility() != View.VISIBLE) {
             defaultParams[0] = gasCode;
-            stnGasTask = ThreadManager2.startGasStationTask(stationModel, mLastLocation, defaultParams);
+            stnGasTask = ThreadManager.startGasStationTask(stationModel, mLastLocation, defaultParams);
         }
         // Update the multi-info bar with a new oil code.
         createGasInfoBar();
@@ -356,9 +361,11 @@ public class MainActivity extends BaseActivity implements
                         if(file.delete()) log.i("file deleted: %s", file.getPath());
                     }
                 }
+
                 if(CarmanDatabase.getDatabaseInstance(this) != null) {
                     CarmanDatabase.destroyInstance();
                 }
+
                 finishAffinity();
             }
         });
@@ -398,6 +405,23 @@ public class MainActivity extends BaseActivity implements
         startActivity(evIntent);
     }
 
+    @Override
+    public void onHydroItemClicked(int position) {
+        Intent hydroIntent = new Intent(this, StationMapActivity.class);
+        hydroIntent.putExtra("station", 3);
+
+        Bundle hydroBundle = new Bundle();
+        StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
+        hydroBundle.putString("name", String.format("%s (%s)", hydro.name, hydro.phone));
+        hydroBundle.putString("addrs", hydro.addrs);
+        hydroBundle.putDouble("lat", hydro.lat);
+        hydroBundle.putDouble("lng", hydro.lng);
+        hydroBundle.putString("bizhour", hydro.bizhour);
+
+        hydroIntent.putExtras(hydroBundle);
+        startActivity(hydroIntent);
+    }
+
     // Implement StationEvAdapter.OnEvItemClickListener for expanding all chargers in the station.
     // Any sub items already expanded should be clcosed at first, then expand new sub items.
     // SubItems has a different view type
@@ -435,22 +459,7 @@ public class MainActivity extends BaseActivity implements
         prevEvCount = count;
     }
 
-    @Override
-    public void onHydroItemClicked(int position) {
-        Intent hydroIntent = new Intent(this, StationMapActivity.class);
-        hydroIntent.putExtra("station", 3);
 
-        Bundle hydroBundle = new Bundle();
-        StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
-        hydroBundle.putString("name", String.format("%s (%s)", hydro.name, hydro.phone));
-        hydroBundle.putString("addrs", hydro.addrs);
-        hydroBundle.putDouble("lat", hydro.lat);
-        hydroBundle.putDouble("lng", hydro.lng);
-        hydroBundle.putString("bizhour", hydro.bizhour);
-
-        hydroIntent.putExtras(hydroBundle);
-        startActivity(hydroIntent);
-    }
 
     // Implement MainContentFeedAdapter.MainContentAdapterListener for clicking the buttons defined in
     // the notification and the postings feed.
@@ -554,15 +563,17 @@ public class MainActivity extends BaseActivity implements
             infoBoard = 0;
             prevBtnId = -1;
             return;
+
         } else prevBtnId = btnId;
 
         // Permission check and, if granted, call the method for fetching the current location
         final String rationale = getString(R.string.perm_fine_location);
+        /*
         final String[] perms = {
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
         };
-
+         */
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil.checkRuntimePerm(binding.getRoot(), perms, rationale, () ->
                     setPermissionLocaiton(btnId));
@@ -576,7 +587,7 @@ public class MainActivity extends BaseActivity implements
     // the clicked button id.
     private void setPermissionLocaiton(int buttonId) {
         progbtnList.get(buttonId).setProgress();
-        locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+        locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         locationObserver = location -> {
             //if(mLastLocation == null) mLastLocation = location;
             switch(buttonId) {
@@ -619,7 +630,7 @@ public class MainActivity extends BaseActivity implements
         defaultParams[0] = gasCode;
 
         if(stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
-            stnGasTask = ThreadManager2.startGasStationTask(stationModel, location, defaultParams);
+            stnGasTask = ThreadManager.startGasStationTask(stationModel, location, defaultParams);
             mLastLocation = location;
         }
 
@@ -658,8 +669,7 @@ public class MainActivity extends BaseActivity implements
 
         evListAdapter = new StationEvAdapter(this);
         if(stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
-            log.i("ev task get started");
-            stnEvTask = ThreadManager2.startEVStationTask(this, stationModel, location);
+            stnEvTask = ThreadManager.startEVStationTask(this, stationModel, location);
             mLastLocation = location;
         }
 
@@ -704,13 +714,6 @@ public class MainActivity extends BaseActivity implements
                 binding.recyclerStations.setAdapter(evListAdapter);
                 evListAdapter.submitEvList(evSimpleList);
             }
-            /*
-            else {
-                log.i("no ev list fetched");
-                binding.viewFlipper.setDisplayedChild(2);
-            }
-
-             */
 
             tempList.clear();
 
@@ -724,8 +727,6 @@ public class MainActivity extends BaseActivity implements
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
             progbtnList.get(2).stopProgress();
-            //.prevBtnId = -1;
-            //progbtnList.get(2).resetProgress();
         });
     }
 
@@ -735,7 +736,7 @@ public class MainActivity extends BaseActivity implements
             binding.fab.setVisibility(View.GONE);
 
         if(stnHydroTask == null || mLastLocation.distanceTo(location) > 100) {
-            stnHydroTask = ThreadManager2.startHydroStationTask(this, stationModel, location);
+            stnHydroTask = ThreadManager.startHydroStationTask(this, stationModel, location);
             mLastLocation = location;
         }
 
@@ -935,7 +936,7 @@ public class MainActivity extends BaseActivity implements
         // Update the user name
         if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);
         if(!TextUtils.isEmpty(district)) {
-            gasPriceTask = ThreadManager2.startGasPriceTask(this, opinetModel, district);
+            gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, district);
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
                     if(!TextUtils.isEmpty(oilCode)) {
@@ -961,49 +962,5 @@ public class MainActivity extends BaseActivity implements
             defaultParams[1] = searchRadius;
         }
     }
-
-    /*
-    public static class FooterDialogFragment extends DialogFragment {
-        static String TAG = "FooterDocument";
-        String message;
-
-        @NonNull
-        @Override
-        public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-            return new AlertDialog.Builder(requireContext())
-                    .setMessage(message)
-                    //.setPositiveButton("OK", (dialog, which) -> {} )
-                    .create();
-        }
-        public void setMessage(String message) {
-            this.message = message;
-        }
-    }
-
-     */
-
-    // DialogFragment for finishing the app which is invoked in onBackPressed().
-    /*
-    public static class FinishAppDialogFragment extends DialogFragment {
-        @NonNull
-        @Override
-        public Dialog onCreateDialog(Bundle savedInstanceState) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-            Bundle result = new Bundle();
-            builder.setMessage(R.string.msg_finish_app)
-                    .setPositiveButton(R.string.dialog_btn_confirm, (dialog, id) -> {
-                        result.putInt("bundle", 0);
-                        getParentFragmentManager().setFragmentResult("reqFinish", result);
-                    })
-                    .setNegativeButton(R.string.dialog_btn_cancel, (dialog, id) -> {
-                        result.putInt("bundle", 1);
-                        getParentFragmentManager().setFragmentResult("reqFinish", result);
-                    });
-
-            return builder.create();
-        }
-    }
-
-     */
 }
 

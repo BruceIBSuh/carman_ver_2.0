@@ -52,7 +52,7 @@ import com.silverback.carman.adapters.BoardImageAdapter;
 import com.silverback.carman.databinding.BoardFragmentEditBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.ThreadManager2;
+import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.BoardImageSpanHandler;
@@ -500,7 +500,7 @@ public class BoardEditFragment extends DialogFragment implements
             if(Objects.equals(uriEditList.get(i).getScheme(), "content")) {
                 numImgAdded++;
                 final Uri imgUri = uriEditList.get(i);
-                bitmapTask = ThreadManager2.uploadBitmapTask(getContext(), imgUri, i, imgModel);
+                bitmapTask = ThreadManager.uploadBitmapTask(getContext(), imgUri, i, imgModel);
             }
         }
 

@@ -39,7 +39,7 @@ import com.silverback.carman.adapters.BoardImageAdapter;
 import com.silverback.carman.databinding.BoardFragmentWriteBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.ThreadManager2;
+import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.BoardImageSpanHandler;
@@ -394,7 +394,7 @@ public class BoardWriteFragment extends DialogFragment implements
 
         for(int i = 0; i < uriImageList.size(); i++) {
             final Uri uri = uriImageList.get(i);
-            bitmapTask = ThreadManager2.uploadBitmapTask(getContext(), uri, i, imgViewModel);
+            bitmapTask = ThreadManager.uploadBitmapTask(getContext(), uri, i, imgViewModel);
         }
     }
 
@@ -445,7 +445,7 @@ public class BoardWriteFragment extends DialogFragment implements
 
         // When uploading completes, the oil is sent to BoardPagerFragment and the  notifes
         // BoardPagerFragment of a new posting. At the same time, the fragment dismisses.
-        //postTask = ThreadManager2.uploadPostTask(getContext(), post, fragmentModel);
+        //postTask = ThreadManager.uploadPostTask(getContext(), post, fragmentModel);
         //dismiss();
     }
 

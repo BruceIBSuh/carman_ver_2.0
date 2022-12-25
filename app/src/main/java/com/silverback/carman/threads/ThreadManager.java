@@ -1,169 +1,136 @@
 package com.silverback.carman.threads;
 
+import android.content.Context;
+import android.location.Location;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Message;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.viewmodels.ImageViewModel;
+import com.silverback.carman.viewmodels.LocationViewModel;
+import com.silverback.carman.viewmodels.OpinetViewModel;
+import com.silverback.carman.viewmodels.StationViewModel;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
 public class ThreadManager {
-    /*
-    // Logging
+
     private static final LoggingHelper log = LoggingHelperFactory.create(ThreadManager.class);
 
+
     // Constants
-    static final int DOWNLOAD_PRICE_COMPLETED = 100;
-    static final int DOWNLOAD_PRICE_FAILED = -100;
+    public final int TASK_COMPLETE = 1;
+    public final int TASK_FAIL = -1;
 
-    static final int DOWNLOAD_NEAR_STATIONS_COMPLETED = 101;
-    static final int DOWNLOAD_CURRENT_STATION_COMPLETED = 102;
-    //static final int DOWNLOAD_STATION_INFO_COMPLETED = 103;
+    public final int DOWNLOAD_NEAR_STATIONS = 100;
+    public final int DOWNLOAD_CURRENT_STATION = 101;
+    public final int FIRESTORE_STATION_GET_COMPLETED = 103;
+    public final int FIRESTORE_STATION_SET_COMPLETED = 104;
 
-    static final int LOAD_SPINNER_DIST_CODE_COMPLETE = 102;
-    static final int LOAD_SPINNER_DIST_CODE_FAILED = -102;
+    public final int EV_ADDRS_SUCCESS = 103;
+    public final int EV_ADDRS_FAIL = -103;
 
-    static final int DOWNLOAD_DISTCODE_COMPLETED = 103;
-    static final int DOWNLOAD_DISTCODE_FAILED = -103;
+    static final int FETCH_LOCATION_COMPLETED = 102;
+    //static final int DOWNLOAD_NEAR_STATIONS = 101;
+    //static final int DOWNLOAD_CURRENT_STATION = 102;
+    //static final int FIRESTORE_STATION_GET_COMPLETED = 103;
+    //static final int FIRESTORE_STATION_SET_COMPLETED = 104;
+    static final int DISTCODE_COMPLETED = 105;
+    static final int UPLOAD_BITMAP_COMPLETED = 106;
+    static final int UPLOAD_BITMAP_FAILED = -106;
 
-    static final int DOWNLOAD_IMAGE_FINISH = 201;
-
-    static final int UPLOAD_BITMAP_COMPLETED = 1000;
-    //static final int UPLOAD_BITMA_COMPLETED = 1001;
-
-    //static final int SERVICE_ITEM_LIST_COMPLETED = 109;
-    static final int FETCH_LOCATION_COMPLETED = 110;
-    static final int FETCH_LOCATION_FAILED = -110;
-    //static final int FETCH_ADDRESS_COMPLETED = 111;
-    //static final int DOWNLOAD_DISTCODE_COMPLTETED = 112;
-    //static final int LOAD_SPINNER_DIST_CODE_COMPLETE = 113;
-    //static final int LOAD_SPINNER_DIST_CODE_FAILED = -113;
-    static final int FIRESTORE_STATION_GET_COMPLETED = 202;
-    static final int FIRESTORE_STATION_SET_COMPLETED = 203;
-
-
-    //static final int RECYCLER_ADAPTER_SERVICE_COMPLETED = 140;
-    //static final int RECYCLER_ADAPTER_SERVICE_FAILED = -141;
-
-    static final int GEOCODER_REVERSE_TASK_COMPLETED = 150;
-    static final int GEOCODER_REVERSE_TASK_FAILED = -150;
-
-    //static final int DOWNLOAD_PRICE_FAILED = -100;
-    static final int DOWNLOAD_NEAR_STATIONS_FAILED = -2;
-    static final int DOWNLOAD_CURRENT_STATION_FAILED = -4;
-    //static final int POPULATE_STATION_LIST_FAILED = -3;
-    //static final int DOWNLOAD_STATION_INFO_FAILED = -5;
-    //static final int FETCH_ADDRESS_FAILED = -6;
-    //static final int DOWNLOAD_DISTCODE_FAILED = -7;
-
-    //static final int SERVICE_ITEM_LIST_FAILED = -9;
+    static final int FETCH_LOCATION_FAILED = -100;
+    static final int DOWNLOAD_STATION_FAILED = -101;
+    static final int DISTCODE_FAILED = -102;
 
     // Determine the threadpool parameters.
-    // Sets the amount of time an idle thread will wait for a task before terminating
-    private static final int KEEP_ALIVE_TIME = 1;
-    // Sets the Time Unit to seconds
-    private static final TimeUnit KEEP_ALIVE_TIME_UNIT;
-    // Sets the initial threadpool size to 4
     private static final int CORE_POOL_SIZE = 4;
-    // Sets the maximum threadpool size to 4
-    private static final int MAXIMUM_POOL_SIZE = 4;
-     */
-    /*
-     * NOTE: This is the number of total available cores. On current versions of
-     * Android, with devices that use plug-and-play cores, this will return less
-     * than the total number of cores. The total number of cores is not
-     * available in current Android implementations.
-     */
+    private static final int MAXIMUM_POOL_SIZE = 8;
+    private static final int KEEP_ALIVE_TIME = 1;
+    private static final TimeUnit KEEP_ALIVE_TIME_UNIT = TimeUnit.SECONDS;// Sets the Time Unit to seconds
 
-    /*
-    private static final int NUMBER_OF_CORES = Runtime.getRuntime().availableProcessors();
+    // Objects
+    //private static final InnerInstanceClazz sInstance; //Singleton instance of the class
+    private final BlockingQueue<Runnable> mWorkerThreadQueue;
+    private final BlockingQueue<ThreadTask> mThreadTaskQueue;
 
+    private final BlockingQueue<GeocoderReverseTask> mGeocoderReverseTaskQueue;
+    private final BlockingQueue<GasPriceTask> mGasPriceTaskQueue;
+    private final BlockingQueue<StationFavTask> mStationFavTaskQueue;
+    private final BlockingQueue<DistSpinnerTask> mDistSpinnerTaskQueue;
+    private final BlockingQueue<UploadBitmapTask> mUploadBitmapTaskQueue;
+    
 
-    // A queue of Runnables
-    //private final BlockingQueue<Runnable> mOpinetDownloadWorkQueue, mLoadPriceWorkQueue;
-    private final BlockingQueue<Runnable> mDownloadWorkQueue;
-    private final BlockingQueue<Runnable> mDecodeWorkQueue;
+    private final BlockingQueue<UpdatePostTask> mUploadPostTaskQueue2;
 
-    // A queue of tasks. Tasks are handed to a ThreadPool.
-    //private final Queue<ThreadTask> mThreadTaskWorkQueue;
-    private final Queue<ThreadTask> mTaskWorkQueue;
-    private final Queue<DistrictDownloadTask> mDistrictCodeTaskQueue;
-    private final Queue<GasPriceTask> mGasPriceTaskQueue;
-    private final Queue<DistSpinnerTask> mDistSpinnerTaskQueue;
-    private final Queue<StationFavTask> mStationFavTaskQueue;
-    private final Queue<ExpenseTabPagerTask> mExpenseTabPagerTaskQueue;
-    private final Queue<StationGasTask> mStationGasTaskQueue;
-    private final Queue<LocationTask> mLocationTaskQueue;
-    private final Queue<UploadBitmapTask> mUploadBitmapTaskQueue;
-    private final Queue<DownloadImageTask> mDownloadImageTaskQueue;
-
-    // A managed pool of background download threads
-    private final ThreadPoolExecutor mDownloadThreadPool;
-    private final ThreadPoolExecutor mDecodeThreadPool;
-
-    // An object that manages Messages in a Thread
+    private final ThreadPoolExecutor threadPoolExecutor;
     private final Handler mMainHandler;
 
-    // ThreadManager instance as a singleton
-    private static final ThreadManager sInstance;
+    private ThreadTask threadTask;
+    private DistrictDownloadTask distCodeTask;
+    private GeocoderTask geocoderTask;
+    private GeocoderReverseTask geocoderReverseTask;
+    private DistSpinnerTask distSpinnerTak;
+    private GasPriceTask gasPriceTask;
+    private LocationTask locationTask;
+    private StationGasTask stnListTask;
+    private UploadBitmapTask uploadBitmapTask;
 
-    // A static block that sets class fields
-    static {
-        KEEP_ALIVE_TIME_UNIT = TimeUnit.SECONDS; //The time unit for "keep alive" is in seconds
-        sInstance = new ThreadManager();//Creates a single static instance of ThreadManager
-    }
-
-    // Private constructor for Singleton instance of ThreadManager
+    // Constructor private
     private ThreadManager() {
-        // Runnable work queues which are used as param in ThreadPoolExecutor.execute()
-        mDownloadWorkQueue = new LinkedBlockingQueue<>();
-        mDecodeWorkQueue = new LinkedBlockingQueue<>();
+        //super();
+        mWorkerThreadQueue = new LinkedBlockingQueue<>();
+        mThreadTaskQueue = new LinkedBlockingQueue<>();
 
-        // Queues of tasks, which extends ThreadPool.
-        mTaskWorkQueue = new LinkedBlockingQueue<>();
-        //mFirestoreResQueue = new LinkedBlockingQueue<>();
-        mDistrictCodeTaskQueue = new LinkedBlockingQueue<>();
-        mDistSpinnerTaskQueue = new LinkedBlockingQueue<>();
+        mGeocoderReverseTaskQueue = new LinkedBlockingQueue<>();
         mGasPriceTaskQueue = new LinkedBlockingQueue<>();
-        mExpenseTabPagerTaskQueue = new LinkedBlockingQueue<>();
         mStationFavTaskQueue = new LinkedBlockingQueue<>();
-        mStationGasTaskQueue = new LinkedBlockingQueue<>();
-        mLocationTaskQueue = new LinkedBlockingQueue<>();
         mUploadBitmapTaskQueue = new LinkedBlockingQueue<>();
-        mDownloadImageTaskQueue = new LinkedBlockingQueue<>();
+        mDistSpinnerTaskQueue = new LinkedBlockingQueue<>();
 
-        // Instantiates ThreadPoolExecutor
-        mDownloadThreadPool = new ThreadPoolExecutor(CORE_POOL_SIZE, MAXIMUM_POOL_SIZE,
-                KEEP_ALIVE_TIME, KEEP_ALIVE_TIME_UNIT, mDownloadWorkQueue);
+        mUploadPostTaskQueue2 = new LinkedBlockingQueue<>();
 
+        threadPoolExecutor = new ThreadPoolExecutor(
+                CORE_POOL_SIZE,
+                MAXIMUM_POOL_SIZE,
+                KEEP_ALIVE_TIME,
+                KEEP_ALIVE_TIME_UNIT,
+                mWorkerThreadQueue
+        );
 
-        mDecodeThreadPool = new ThreadPoolExecutor(NUMBER_OF_CORES, NUMBER_OF_CORES,
-                KEEP_ALIVE_TIME, KEEP_ALIVE_TIME_UNIT, mDecodeWorkQueue);
-
-
-
-     */
-        /*
-         * Instantiates a new anonymous Handler object and defines its
-         * handleMessage() method. The Handler *must* run on the UI thread, because it moves photo
-         * Bitmaps from the PhotoTask object to the View object.
-         * To force the Handler to run on the UI thread, it's defined as part of the PhotoManager
-         * constructor. The constructor is invoked when the class is first referenced, and that
-         * happens when the View invokes startDownload. Since the View runs on the UI Thread, so
-         * does the constructor and the Handler.
-         * ViewModel may replace this with LiveData which send values from worker threads directly to
-         * the main thread.
-         */
-
-    /*
         mMainHandler = new Handler(Looper.getMainLooper()) {
             @Override
             public void handleMessage(@NonNull Message msg) {
-                ThreadTask task = (ThreadTask)msg.obj;
-                recycleTask(task);
-            }
+                //ThreadTask task = (ThreadTask) msg.obj;
+                //task.recycle();
+                //boolean b = mThreadTaskQueue.offer(task);
+                if(msg.obj instanceof ServiceProgressTask) {
 
+                }
+
+            }
         };
     }
-
-    // Get Singleton ThreadManager instance
-    static ThreadManager getInstance() {
-        return sInstance;
+    // Singleton Initialization: LazyHolder type.
+    private static class InnerClazz {
+        private static final ThreadManager sInstance = new ThreadManager();
     }
 
+    public static ThreadManager getInstance() {
+        return InnerClazz.sInstance;
+    }
 
     // Handles state messages for a particular task object
     void handleState(ThreadTask task, int state) {
@@ -173,56 +140,82 @@ public class ThreadManager {
             // and FirestoreSetRunnable to get the station data b/c the Opinet provides related data
             // in different URLs. This process will continue until Firetore will complete to hold up
             // the data in a unified form.
-
+            //
             // StationGasRunnable downloads near stations or the current station from the Opinet,
             // the id(s) of which is used to check if the station(s) has been already saved in
             // Firestore. Otherwise, add the station(s) to Firestore w/ the carwash field left null.
             // Continuously, FireStoreSetRunnable downloads the additional data of the station(s)
             // from the Opinet and update other fields including the carwash field in Firestore.
-            case DOWNLOAD_NEAR_STATIONS_COMPLETED:
-                //mDownloadThreadPool.execute(((StationGasTask)task).getFireStoreRunnable());
-                //msg.sendToTarget();
+            case DOWNLOAD_CURRENT_STATION:
+                log.i("favoriteRunnable");
+                InnerClazz.sInstance.threadPoolExecutor.execute(
+                        ((StationGasTask)task).getFavoriteRunnable());
+                break;
+            case DOWNLOAD_NEAR_STATIONS:
+                List<StationGasRunnable.Item> stationList = ((StationGasTask)task).getStationList();
+                for(int i = 0; i < stationList.size(); i++) {
+                    InnerClazz.sInstance.threadPoolExecutor.execute(
+                            ((StationGasTask)task).getStnInfoRunnable(i));
+                }
                 break;
 
-            // In case FireStore has no record as to a station,
-            case FIRESTORE_STATION_GET_COMPLETED:
-                // Save basic information of stations in FireStore
-                //mDownloadThreadPool.execute(((StationGasTask) task).setFireStoreRunnalbe());
-                //msg.sendToTarget();
+            case EV_ADDRS_SUCCESS:
+                StationAddrsRunnable.EvSidoCode evEnum = ((StationEvTask)task).getEvEnumSidoCode();
+                int lastPage = (int)Math.ceil((double)evEnum.getEvNumber() / 10000);
+                int code = evEnum.getCode();
+                log.i("ev threading: %s, %s", code, lastPage);
+
+                ((StationEvTask)task).setEvStationParams(code, lastPage);
+                for(int queryPage = 1; queryPage <= lastPage; queryPage++) {
+                    InnerClazz.sInstance.threadPoolExecutor.execute(
+                            ((StationEvTask)task).getEvStnListRunnable(queryPage/*,lastPage, code*/)
+                    );
+                }
+
+
                 break;
 
-            case FIRESTORE_STATION_SET_COMPLETED:
-                //msg.sendToTarget();
+            case EV_ADDRS_FAIL:
                 break;
 
 
-            default:
-                log.i("handle task: %s", task);
-                msg.sendToTarget();
+            case TASK_COMPLETE:
+                if(task instanceof StationEvTask) {
+                    Message evMessage = mMainHandler.obtainMessage(state, task);
+                    evMessage.sendToTarget();
+                } else if(task instanceof ServiceProgressTask) {
+                    log.i("service item progressbar");
+                    Message svcProgressMessage = mMainHandler.obtainMessage(state, task);
+                    svcProgressMessage.sendToTarget();
+                }
                 break;
+            case TASK_FAIL:
+                if(task instanceof StationEvTask) msg.sendToTarget();
+                break;
+
+            default: msg.sendToTarget();
         }
     }
 
 
     @SuppressWarnings("all")
-    public static synchronized void cancelAllThreads() {
-
-        ThreadTask[] taskDownloadArray = new ThreadTask[sInstance.mDownloadWorkQueue.size()];
-        ThreadTask[] taskDecodeArray = new ThreadTask[sInstance.mDecodeWorkQueue.size()];
+    public synchronized void cancelAllThreads() {
+        ThreadTask[] taskDownloadArray = new ThreadTask[InnerClazz.sInstance.mWorkerThreadQueue.size()];
+        //ThreadTask[] taskDecodeArray = new ThreadTask[sInstance.mDecodeWorkQueue.size()];
 
         // Populates the array with the task objects in the queue
-        sInstance.mDownloadWorkQueue.toArray(taskDownloadArray);
-        sInstance.mDecodeWorkQueue.toArray(taskDecodeArray);
+        InnerClazz.sInstance.mWorkerThreadQueue.toArray(taskDownloadArray);
+        //sInstance.mDecodeWorkQueue.toArray(taskDecodeArray);
 
         // Stores the array length in order to iterate over the array
         int taskDownloadArrayLen = taskDownloadArray.length;
-        int taskDecodeArrayLen = taskDecodeArray.length;
+        //int taskDecodeArrayLen = taskDecodeArray.length;
 
         //synchronized (sInstance) {
         // Iterates over the array of tasks
         for (int taskArrayIndex = 0; taskArrayIndex < taskDownloadArrayLen; taskArrayIndex++) {
             // Gets the task's current thread
-            Thread thread = taskDownloadArray[taskArrayIndex].mThreadThis;
+            Thread thread = taskDownloadArray[taskArrayIndex].getCurrentThread();
             // if the Thread exists, post an interrupt to it
             if (null != thread) {
                 thread.interrupt();
@@ -230,244 +223,153 @@ public class ThreadManager {
         }
     }
 
+
+
     // Download the district code from Opinet, which is fulfilled only once when the app runs first
     // time.
     public static DistrictDownloadTask saveDistrictCodeTask(Context context, OpinetViewModel model) {
-
-        DistrictDownloadTask task = sInstance.mDistrictCodeTaskQueue.poll();
-        if(task == null) task = new DistrictDownloadTask(context, model);
-
-        sInstance.mDownloadThreadPool.execute(task.getOpinetDistCodeRunnable());
-        return task;
-    }
-    */
-    // Retrieves Sigun list with a sido code given in SettingPreferenceActivity
-    // Bugs: no guarantee to coincide the position with the code. For example, Daegu is positioned
-    // at 12, whereas the Sido code is 14
-    /*
-    public static DistSpinnerTask loadDistCodeSpinnerTask(
-            Context context, OpinetViewModel model, int position) {
-
-        DistSpinnerTask task = sInstance.mDistSpinnerTaskQueue.poll();
-        if(task == null) task = new DistSpinnerTask(context);
-
-        task.initSpinnerDistCodeTask(model, position);
-        sInstance.mDecodeThreadPool.execute(task.getDistCodeSpinnerRunnable());
-
-        return task;
+        DistrictDownloadTask districtTask = (DistrictDownloadTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(districtTask == null) districtTask = new DistrictDownloadTask(context, model);
+        InnerClazz.sInstance.threadPoolExecutor.execute(districtTask.getOpinetDistCodeRunnable());
+        return districtTask;
     }
 
+    public GeocoderTask startGeocoderTask(Context context, LocationViewModel model, String addrs) {
+        //GeocoderTask geocoderTask = (GeocoderTask)sInstance.mTaskWorkQueue.poll();
+        //if(geocoderTask == null)
+            geocoderTask = new GeocoderTask(context);
+        geocoderTask.initGeocoderTask(model, addrs);
+        InnerClazz.sInstance.threadPoolExecutor.execute(geocoderTask.getGeocoderRunnable());
+        return geocoderTask;
+    }
+
+    public static GeocoderReverseTask startReverseGeocoderTask (
+            Context context, LocationViewModel model, Location location) {
+
+        GeocoderReverseTask geocoderReverseTask = InnerClazz.sInstance.mGeocoderReverseTaskQueue.poll();
+        if(geocoderReverseTask == null) geocoderReverseTask = new GeocoderReverseTask(context);
+        geocoderReverseTask.initGeocoderReverseTask(model, location);
+        InnerClazz.sInstance.threadPoolExecutor.execute(geocoderReverseTask.getGeocoderRunnable());
+        return geocoderReverseTask;
+    }
+
+    public static DistSpinnerTask loadDistSpinnerTask(Context context, OpinetViewModel model, int code) {
+        DistSpinnerTask dispSpinnerTask = (DistSpinnerTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(dispSpinnerTask == null) dispSpinnerTask = new DistSpinnerTask(context);
+        dispSpinnerTask.initSpinnerDistCodeTask(model, code);
+        InnerClazz.sInstance.threadPoolExecutor.execute(dispSpinnerTask.getDistCodeSpinnerRunnable());
+
+        return dispSpinnerTask;
+    }
 
     // Downloads the average, Sido, and Sigun price from the opinet and saves them in the specified
     // file location.
-
-    public static GasPriceTask startGasPriceTask(
-            Context context, OpinetViewModel model, String distCode, String stnId) {
-
-        GasPriceTask gasPriceTask = sInstance.mGasPriceTaskQueue.poll();
-
+    public static GasPriceTask startGasPriceTask(Context context, OpinetViewModel model, String distCode) {
+        GasPriceTask gasPriceTask = (GasPriceTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
         if(gasPriceTask == null) gasPriceTask = new GasPriceTask(context);
-        gasPriceTask.initPriceTask(model, distCode, stnId);
+        gasPriceTask.initPriceTask(model, distCode);
 
-        sInstance.mDownloadThreadPool.execute(gasPriceTask.getAvgPriceRunnable());
-        sInstance.mDownloadThreadPool.execute(gasPriceTask.getSidoPriceRunnable());
-        sInstance.mDownloadThreadPool.execute(gasPriceTask.getSigunPriceRunnable());
-        sInstance.mDownloadThreadPool.execute(gasPriceTask.getStationPriceRunnable());
+        InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getAvgPriceRunnable());
+        InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getSidoPriceRunnable());
+        InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getSigunPriceRunnable());
 
         return gasPriceTask;
     }
 
+    public static StationFavTask startFavTask(@Nullable String stnId, @Nullable StationViewModel model) {
 
+        StationFavTask favStationTask = (StationFavTask) InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(favStationTask == null) favStationTask = new StationFavTask();
+        favStationTask.initTask(stnId, model);
 
-    // Retrieve the price of a favorite gas station. The boolean isFirst indicates that when it is
-    // set to true, the gas station is the first placeholder in the favorite list, the price of which
-    // is shown in GeneralFragment of MainActivity. The firstholder gas pirce is saved as the internal
-    // storage and by comparing the saved price and the current price, price difference will be
-    // calculated. Otherwise, it just fetches the price of a favorite when selected out the list.
-
-    public static StationFavTask startFavoritePriceTask(
-            Context context, @Nullable OpinetViewModel model, String stnId, boolean isFirst) {
-
-        StationFavTask favPriceTask = sInstance.mStationFavTaskQueue.poll();
-        if(favPriceTask == null) favPriceTask = new StationFavTask(context);
-
-        favPriceTask.initTask(model, stnId, isFirst);
-        sInstance.mDownloadThreadPool.execute(favPriceTask.getPriceRunnableStation());
-
-        return favPriceTask;
+        InnerClazz.sInstance.threadPoolExecutor.execute(favStationTask.getPriceRunnableStation());
+        return favStationTask;
     }
 
-    public static ExpenseTabPagerTask startExpenseTabPagerTask(
-            Context context, FragmentManager fragmentManager, PagerAdapterViewModel model,
-            String[] defaults, String jsonDistrict, String jsonSvcItem){
-
-        ExpenseTabPagerTask expenseTabPagerTask = sInstance.mExpenseTabPagerTaskQueue.poll();
-
-        if(expenseTabPagerTask == null) {
-            expenseTabPagerTask = new ExpenseTabPagerTask();
-        }
-
-        expenseTabPagerTask.initPagerTask(fragmentManager, model, defaults, jsonDistrict, jsonSvcItem);
-
-        sInstance.mDecodeThreadPool.execute(expenseTabPagerTask.getTabPagerRunnable());
-        sInstance.mDecodeThreadPool.execute(expenseTabPagerTask.getServiceItemsRunnable());
-
-        return expenseTabPagerTask;
-    }
 
     public static LocationTask fetchLocationTask(Context context, LocationViewModel model){
-        LocationTask locationTask = sInstance.mLocationTaskQueue.poll();
-
-        if(locationTask == null) {
-            locationTask = new LocationTask(context);
-        }
-
+        LocationTask locationTask = (LocationTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(locationTask == null) locationTask = new LocationTask(context);
         locationTask.initLocationTask(model);
-        sInstance.mDecodeThreadPool.execute(locationTask.getLocationRunnable());
 
+        InnerClazz.sInstance.threadPoolExecutor.execute(locationTask.getLocationRunnable());
         return locationTask;
-
     }
 
 
     // Download stations around the current location from Opinet given the current location fetched
     // by LocationTask and defaut params transferred from OpinetStationListFragment
-    public static StationGasTask startStationListTask(
-            StationViewModel model, Location location, String[] params) {
+    public static StationGasTask startGasStationTask(StationViewModel model, Location location, String[] params) {
 
-        StationGasTask stationListTask = sInstance.mStationGasTaskQueue.poll();
+        StationGasTask stationGasTask = (StationGasTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(stationGasTask == null) stationGasTask = new StationGasTask();
 
-        if(stationListTask == null) {
-            stationListTask = new StationGasTask();
-        }
+        stationGasTask.initStationTask(model, location, params);
+        InnerClazz.sInstance.threadPoolExecutor.execute(stationGasTask.getStnListRunnable());
 
-        stationListTask.initStationTask(model, location, params);
-        sInstance.mDownloadThreadPool.execute(stationListTask.getStationListRunnable());
-
-        return stationListTask;
+        return stationGasTask;
     }
 
+    // First, get the address for the location, then fetch the station.
+    public static StationEvTask startEVStationTask(Context context, StationViewModel model, Location location) {
+        StationEvTask stationEvTask = (StationEvTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(stationEvTask == null) stationEvTask = new StationEvTask(context, model, location);
 
-    // Locate a service center within a specific area with the current location and a geofence
-    // matched.
-    public static ServiceCenterTask startServiceCenterTask(
-            Context context, ServiceCenterViewModel model, Location location) {
-
-        ServiceCenterTask serviceCenterTask = (ServiceCenterTask)sInstance.mTaskWorkQueue.poll();
-        if(serviceCenterTask == null) serviceCenterTask = new ServiceCenterTask(context);
-
-        serviceCenterTask.initServiceTask(model, location);
-        sInstance.mDownloadThreadPool.execute(serviceCenterTask.getServiceCenterRunnable());
-
-        return serviceCenterTask;
-
+        InnerClazz.sInstance.threadPoolExecutor.execute(stationEvTask.getStationAddrsRunnable());
+        return stationEvTask;
     }
 
-    public static GeocoderReverseTask startReverseGeocoderTask(
-            Context context, LocationViewModel model, Location location) {
+    public static StationHydroTask startHydroStationTask(
+            Context context, StationViewModel model, Location location) {
 
-        GeocoderReverseTask geocoderReverseTask = (GeocoderReverseTask)sInstance.mTaskWorkQueue.poll();
-        if(geocoderReverseTask == null) geocoderReverseTask = new GeocoderReverseTask(context);
+        StationHydroTask hydroStationsTask = (StationHydroTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(hydroStationsTask == null) hydroStationsTask = new StationHydroTask(context, model, location);
 
-        geocoderReverseTask.initGeocoderReverseTask(model, location);
-        sInstance.mDecodeThreadPool.execute(geocoderReverseTask.getGeocoderRunnable());
-        return geocoderReverseTask;
+        InnerClazz.sInstance.threadPoolExecutor.execute(hydroStationsTask.getHydroListRunnable());
+        return hydroStationsTask;
     }
 
-    public static GeocoderTask startGeocoderTask(
-            Context context, LocationViewModel model, String addrs) {
+    public static UploadBitmapTask uploadBitmapTask(
+            Context context, final Uri uriImage, final int position, ImageViewModel model) {
 
-        GeocoderTask geocoderTask = (GeocoderTask)sInstance.mTaskWorkQueue.poll();
-        if(geocoderTask == null) geocoderTask = new GeocoderTask(context);
-
-        geocoderTask.initGeocoderTask(model, addrs);
-        sInstance.mDownloadThreadPool.execute(geocoderTask.getGeocoderRunnable());
-
-        return geocoderTask;
-
-    }
-
-    public static DownloadImageTask downloadBitmapTask(Context context, String url, ImageViewModel model) {
-
-        DownloadImageTask imageTask = sInstance.mDownloadImageTaskQueue.poll();
-        if(imageTask == null) imageTask = new DownloadImageTask(context, model);
-        imageTask.initTask(url);
-        sInstance.mDownloadThreadPool.execute(imageTask.getDownloadImageRunnable());
-
-        return imageTask;
-    }
-
-    // Upload the downsized user image to Firebase Storage
-
-    public static UploadBitmapTask startBitmapUploadTask(
-            Context context, Uri uriImage, int position, ImageViewModel model) {
-
-        UploadBitmapTask uploadBitmapTask = sInstance.mUploadBitmapTaskQueue.poll();
-
+        UploadBitmapTask uploadBitmapTask = InnerClazz.sInstance.mUploadBitmapTaskQueue.poll();
         if(uploadBitmapTask == null) uploadBitmapTask = new UploadBitmapTask(context);
-        else log.i("recycler task");
 
-        //uploadBitmapTask.initBitmapTask(uriImage, position, model);
-        sInstance.mDownloadThreadPool.execute(uploadBitmapTask.getBitmapUploadRunnable());
+        uploadBitmapTask.initBitmapTask(uriImage, position, model);
+        InnerClazz.sInstance.threadPoolExecutor.execute(uploadBitmapTask.getBitmapUploadRunnable());
 
         return uploadBitmapTask;
     }
 
 
 
+    public static UpdatePostTask updatePostTask(
+            Context context, Map<String, Object> post, List<String> removedImages, List<Uri> newImages) {
+        UpdatePostTask updatePostTask = InnerClazz.sInstance.mUploadPostTaskQueue2.poll();
 
-    public static AttachedBitmapTask startAttachedBitmapTask(
-            Context context, List<String> imgList, ImageViewModel viewModel) {
+        if(updatePostTask == null) updatePostTask = new UpdatePostTask(context);
+        updatePostTask.initTask(post, removedImages, newImages);
+        InnerClazz.sInstance.threadPoolExecutor.execute(updatePostTask.getUploadPostRunnable2());
 
-        ThreadTask downBitmapTask = sInstance.mTaskWorkQueue.poll();
-        if(downBitmapTask == null) downBitmapTask = new AttachedBitmapTask(context, viewModel);
-
-        for(int i = 0; i < imgList.size(); i++) {
-            ((AttachedBitmapTask) downBitmapTask).initTask(imgList.get(i), i);
-            sInstance.mDownloadThreadPool.execute(((AttachedBitmapTask) downBitmapTask).getAttachedBitmapRunnable());
-        }
-
-        return (AttachedBitmapTask)downBitmapTask;
+        return updatePostTask;
     }
 
+    public static ServiceProgressTask setServiceProgress(final RecyclerView.ViewHolder holder,
+                                                         final int lapse, final int max) {
+        ServiceProgressTask svcProgbarTask = (ServiceProgressTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(svcProgbarTask == null) svcProgbarTask = new ServiceProgressTask(holder, lapse, max);
+        InnerClazz.sInstance.threadPoolExecutor.execute(svcProgbarTask.getSvcProgressRunnable());
+
+        return svcProgbarTask;
+
+    }
 
 
 
     private void recycleTask(ThreadTask task) {
-        if(task instanceof LocationTask) {
-            ((LocationTask)task).recycle();
-            mLocationTaskQueue.offer((LocationTask)task);
+        boolean b = mThreadTaskQueue.offer(task);
 
-        } else if(task instanceof StationGasTask) {
-            // Offer() should be invoked when FirestoreSetRunnable completes.
-            mStationGasTaskQueue.offer((StationGasTask)task);
-
-        } else if(task instanceof GasPriceTask) {
-            log.i("GasPriceTask done");
-            ((GasPriceTask) task).recycle();
-            mGasPriceTaskQueue.offer((GasPriceTask) task);
-
-        } else if(task instanceof StationFavTask) {
-            ((StationFavTask)task).recycle();
-            mStationFavTaskQueue.offer((StationFavTask)task);
-
-        } else if(task instanceof GeocoderReverseTask) {
-            ((GeocoderReverseTask) task).recycle();
-            mTaskWorkQueue.offer(task);
-
-        } else if(task instanceof UploadBitmapTask) {
-            log.i("Recycle UploadBitmapTask");
-            ((UploadBitmapTask)task).recycle();
-            mUploadBitmapTaskQueue.offer((UploadBitmapTask)task);
-
-        } else if(task instanceof DownloadImageTask) {
-            mTaskWorkQueue.offer(task);
-
-        } else if(task instanceof DistSpinnerTask) {
-            ((DistSpinnerTask)task).recycle();
-            mDistSpinnerTaskQueue.offer((DistSpinnerTask)task);
-        }
     }
 
-    */
+
 }

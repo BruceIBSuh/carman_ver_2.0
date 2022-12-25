@@ -41,18 +41,15 @@ public class StationEvRunnable implements Runnable {
     private static final String endPoint = "http://apis.data.go.kr/B552584/EvCharger/";
     private static final String encodingKey = "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
 
-    private FirebaseFirestore mDB;
-    //private final Geocoder geocoder;
+    //private FirebaseFirestore mDB;
     private final ElecStationCallback callback;
     private final int queryPage;
-    //private int lastPage;
 
 
     // Interface
     public interface ElecStationCallback {
         void setEvStationTaskThread(Thread thread);
         Location getEvStationLocation();
-        //int getQueryLastPage();
         int getSidoCode();
         void setEvStationList(List<Item> evList);
         void handleTaskState(int state);
@@ -62,7 +59,7 @@ public class StationEvRunnable implements Runnable {
     public StationEvRunnable(int queryPage, ElecStationCallback callback) {
         this.callback = callback;
         this.queryPage = queryPage;
-        mDB = FirebaseFirestore.getInstance();
+        //mDB = FirebaseFirestore.getInstance();
     }
 
     @Override
@@ -84,6 +81,8 @@ public class StationEvRunnable implements Runnable {
             int sido = callback.getSidoCode();
             final String sidoCode = String.valueOf(sido);
 
+            log.i("sido code: %s", sidoCode);
+
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
                     .getEvStationInfo(encodingKey, queryPage,/*page,*/  9999, 5, sidoCode);
@@ -92,14 +91,11 @@ public class StationEvRunnable implements Runnable {
                 @Override
                 public void onResponse(@NonNull Call<EvStationModel> call,
                                        @NonNull Response<EvStationModel> response) {
-
-
                     final EvStationModel model = response.body();
                     if(model == null) {
                         callback.notifyEvStationError(new Exception("response failed"));
                         return;
                     }
-
                     //assert model != null;
                     //final Header header = model.header;
                     //int totalCount = header.totalCount;
@@ -146,7 +142,9 @@ public class StationEvRunnable implements Runnable {
                 @Query(value="pageNo", encoded=true) int page,
                 @Query(value="numOfRows", encoded=true) int rows,
                 @Query(value="period", encoded=true) int period,
+                //@Query(value="zscode", encoded=true) String sidoCode
                 @Query(value="zcode", encoded=true) String sidoCode
+
         );
     }
 

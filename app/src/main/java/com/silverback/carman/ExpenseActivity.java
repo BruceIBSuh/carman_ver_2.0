@@ -33,14 +33,13 @@ import com.silverback.carman.databinding.ActivityExpenseBinding;
 import com.silverback.carman.fragments.ExpenseGasFragment;
 import com.silverback.carman.fragments.ExpenseGraphFragment;
 import com.silverback.carman.fragments.ExpenseServiceFragment;
-import com.silverback.carman.fragments.ExpenseStmtsFragment;
 import com.silverback.carman.fragments.MemoPadFragment;
 import com.silverback.carman.fragments.NumberPadFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationGasTask;
-import com.silverback.carman.threads.ThreadManager2;
+import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.DatePickerFragment;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -130,7 +129,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
             geofenceCategory = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
-        } //else locationTask = ThreadManager2.fetchLocationTask(this, locationModel);
+        } //else locationTask = ThreadManager.fetchLocationTask(this, locationModel);
 
         // Upon saving and uploading the expense data, back to MainActivity w/ a total expense
         fragmentModel.getTotalExpenseByCategory().observe(this, totalExpense -> {
@@ -333,7 +332,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
                 int permGranted = ContextCompat.checkSelfPermission(ExpenseActivity.this, perm);
                 if(permGranted == PackageManager.PERMISSION_GRANTED) {
-                    locationTask = ThreadManager2.fetchLocationTask(ExpenseActivity.this, locationModel);
+                    locationTask = ThreadManager.fetchLocationTask(ExpenseActivity.this, locationModel);
                 }
 
                 // Fetch the current loaction and visiting gas station based on it only after this
@@ -377,7 +376,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 String[] defaults = getNearStationParams();
                 defaults[1] = Constants.MIN_RADIUS;
                 StationViewModel stnListModel = new ViewModelProvider(this).get(StationViewModel.class);
-                stationGasTask = ThreadManager2.startGasStationTask(stnListModel, location, defaults);
+                stationGasTask = ThreadManager.startGasStationTask(stnListModel, location, defaults);
             }
         });
     }

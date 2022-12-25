@@ -46,7 +46,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistSpinnerTask;
 import com.silverback.carman.threads.GeocoderReverseTask;
 import com.silverback.carman.threads.GeocoderTask;
-import com.silverback.carman.threads.ThreadManager2;
+import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.ThreadTask;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PermissionCheckUtil;
@@ -198,7 +198,7 @@ public class RegisterDialogFragment extends DialogFragment implements
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
         if(parent == binding.spinnerSido) {
-            spinnerTask = ThreadManager2.loadDistSpinnerTask(getContext(), opinetModel, pos);
+            spinnerTask = ThreadManager.loadDistSpinnerTask(getContext(), opinetModel, pos);
             if(pos != mSidoItemPos) mSigunItemPos = 0;
         } else tmpSigunPos = pos;
     }
@@ -252,11 +252,11 @@ public class RegisterDialogFragment extends DialogFragment implements
     // the current geo-location (latitude and longitude)
     private void setReverseGeocoderAddrs() {
         setRegisterProgressBar();
-        locationTask = ThreadManager2.fetchLocationTask(getContext(), locationModel);
+        locationTask = ThreadManager.fetchLocationTask(getContext(), locationModel);
         locationModel.getLocation().observe(this, location -> {
             isLocationFetched = true;
             mLocation = location;
-            geoReverseTask = ThreadManager2.startReverseGeocoderTask(getContext(), locationModel, location);
+            geoReverseTask = ThreadManager.startReverseGeocoderTask(getContext(), locationModel, location);
         });
 
         // Fetch the current address and split it for inputting sido and sigun name respectively into
@@ -293,7 +293,7 @@ public class RegisterDialogFragment extends DialogFragment implements
                     + binding.etAddrsDetail.getText();
             // Initiate Geocoder to fetch Location based upon a given address name, the reuslt
             // of which is to be sent to getGeocoderLocation of LocationViewModel as a LiveData.
-            geocoderTask = ThreadManager2.getInstance().startGeocoderTask(getContext(), locationModel, mAddress);
+            geocoderTask = ThreadManager.getInstance().startGeocoderTask(getContext(), locationModel, mAddress);
 
             // Fetch the Location based on a given address name by using Geocoder, then pass the value
             // to ExpenseServiceFragment and close the dialog.

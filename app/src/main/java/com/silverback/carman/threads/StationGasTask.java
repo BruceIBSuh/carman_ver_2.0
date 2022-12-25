@@ -159,12 +159,12 @@ public class StationGasTask extends ThreadTask implements
 
             case DOWNLOAD_NEAR_STATIONS_FAIL:
                 //viewModel.getNearStationList().postValue(mStationList);
-                //outState = ThreadManager2.DOWNLOAD_STATION_FAILED;
+                //outState = ThreadManager.DOWNLOAD_STATION_FAILED;
                 //break;
 
             case DOWNLOAD_CURRENT_STATION_FAIL:
                 //viewModel.getCurrentStation().postValue(null);
-                outState = ThreadManager2.DOWNLOAD_STATION_FAILED;
+                outState = ThreadManager.DOWNLOAD_STATION_FAILED;
                 break;
 
             default: break;
