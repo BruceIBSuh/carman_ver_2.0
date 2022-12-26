@@ -81,8 +81,6 @@ public class StationEvRunnable implements Runnable {
             int sido = callback.getSidoCode();
             final String sidoCode = String.valueOf(sido);
 
-            log.i("sido code: %s", sidoCode);
-
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
                     .getEvStationInfo(encodingKey, queryPage,/*page,*/  9999, 5, sidoCode);
