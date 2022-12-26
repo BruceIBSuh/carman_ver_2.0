@@ -140,15 +140,15 @@ public class StationEvRunnable implements Runnable {
                 @Query(value="pageNo", encoded=true) int page,
                 @Query(value="numOfRows", encoded=true) int rows,
                 @Query(value="period", encoded=true) int period,
-                //@Query(value="zscode", encoded=true) String sidoCode
-                @Query(value="zcode", encoded=true) String sidoCode
+                @Query(value="zscode", encoded=true) String sidoCode
+                //@Query(value="zcode", encoded=true) String sidoCode
 
         );
     }
 
     private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(5000, TimeUnit.MILLISECONDS)
+            .readTimeout(5000, TimeUnit.MILLISECONDS)
             .build();
 
     private static class RetrofitClient {

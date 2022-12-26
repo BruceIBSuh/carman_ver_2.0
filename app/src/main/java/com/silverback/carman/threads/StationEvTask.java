@@ -30,6 +30,7 @@ public class StationEvTask extends ThreadTask implements
     private final Context context;
     private final StationViewModel viewModel;
     private StationAddrsRunnable.EvSidoCode evEnumSidoCode;
+    private StationAddrsRunnable.EvSigunCode evEnumSigunCode;
 
 
     private final List<StationEvRunnable.Item> evStationList;
@@ -74,9 +75,16 @@ public class StationEvTask extends ThreadTask implements
         super.setCurrentThread(thread);
     }
 
+    /*
     @Override
     public void setEnumEvSidoCode(StationAddrsRunnable.EvSidoCode evSidoCode) {
         this.evEnumSidoCode = evSidoCode;
+    }
+
+     */
+    @Override
+    public void setEnumEvSigunCode(StationAddrsRunnable.EvSigunCode evSigunCode) {
+        this.evEnumSigunCode = evSigunCode;
     }
 
     @Override
@@ -135,5 +143,9 @@ public class StationEvTask extends ThreadTask implements
 
     StationAddrsRunnable.EvSidoCode getEvEnumSidoCode() {
         return evEnumSidoCode;
+    }
+
+    StationAddrsRunnable.EvSigunCode getEvEnumSigunCode() {
+        return evEnumSigunCode;
     }
 }

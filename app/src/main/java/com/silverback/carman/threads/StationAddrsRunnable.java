@@ -1,22 +1,22 @@
 package com.silverback.carman.threads;
 
-import static com.silverback.carman.threads.StationEvTask.EV_ADDRS_TASK_FAIL;
 import static com.silverback.carman.threads.StationEvTask.EV_ADDRS_TASK_SUCCESS;
 
 import android.content.Context;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
-import android.os.Build;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
+import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.tickaroo.tikxml.TikXml;
+import com.tickaroo.tikxml.annotation.Element;
 import com.tickaroo.tikxml.retrofit.TikXmlConverterFactory;
 
 import java.io.BufferedReader;
@@ -34,6 +34,7 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
 import retrofit2.http.Headers;
+import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 public class StationAddrsRunnable implements Runnable {
@@ -51,7 +52,8 @@ public class StationAddrsRunnable implements Runnable {
     public interface StationAddrsCallback {
         Location getEvStationLocation();
         void setStationAddrsThread(Thread thread);
-        void setEnumEvSidoCode(EvSidoCode evSidoCode);
+        //void setEnumEvSidoCode(EvSidoCode evSidoCode);
+        void setEnumEvSigunCode(EvSigunCode evSigunCode);
         void handleTaskState(int state);
     }
 
@@ -67,15 +69,10 @@ public class StationAddrsRunnable implements Runnable {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
         Location location = callback.getEvStationLocation();
-
-        requestReverseGeocode(location);
-
-
         String coord = location.getLongitude() + "," + location.getLatitude();
-        log.i("coord: %s", coord);
         Call<NaverReverseGeocoderModel> call = RetrofitClient.getInstance()
                 .getRetrofitApi()
-                .getReverseAddrsInfo("coordsToaddr" , coord, "json");
+                .getReverseAddrsData(/*"coordsToaddr",*/ coord, "json");
 
         call.enqueue(new Callback<NaverReverseGeocoderModel>() {
             @Override
@@ -83,7 +80,15 @@ public class StationAddrsRunnable implements Runnable {
                                    @NonNull Response<NaverReverseGeocoderModel> response) {
 
                 NaverReverseGeocoderModel model = response.body();
-                log.i("NaverReverseGeocoderModel: %s", model.toString());
+                assert model != null;
+
+                List<Addrs> addressList = model.addrsList;
+                log.i("address: %s, %s", addressList.get(0).area.area_1.name, addressList.get(0).area.area_2.name);
+                EvSigunCode code = EvSigunCode.valueOf(addressList.get(0).area.area_2.name);
+                int sigunCode = code.getCode();
+                log.i("ev sigun code: %s", sigunCode);
+                callback.setEnumEvSigunCode(code);
+                callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
             }
 
             @Override
@@ -92,13 +97,14 @@ public class StationAddrsRunnable implements Runnable {
             }
         });
 
-
+        /*
         EvSidoCode code = getAddressfromLocation(location.getLatitude(), location.getLongitude());
-        log.i("sido code: %s", code);
         if(code != null) {
             callback.setEnumEvSidoCode(code);
             callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
         } //else callback.handleTaskState(EV_ADDRS_TASK_FAIL);
+
+         */
     }
 
     public interface RetrofitApi {
@@ -108,9 +114,9 @@ public class StationAddrsRunnable implements Runnable {
                 "X-NCP-APIGW-API-KEY:R1FUEHHY2awXcKhjREaRvq9q4UrLWfmFWkOACYkL"
         })
 
-        Call<NaverReverseGeocoderModel> getReverseAddrsInfo (
-                @Query(value="request") String request,
-                @Query(value="coords") String coords,
+        Call<NaverReverseGeocoderModel> getReverseAddrsData(
+                //@Query(value="request") String request,
+                @Query(value="coords") String coord,
                 @Query(value="output") String output
         );
     }
@@ -144,8 +150,33 @@ public class StationAddrsRunnable implements Runnable {
 
 
     public static class NaverReverseGeocoderModel {
-
+        @SerializedName("results")
+        public List<Addrs> addrsList;
     }
+
+    public static class Addrs {
+        @SerializedName("name")
+        public String name;
+        @SerializedName("region")
+        public Area area;
+    }
+
+    public static class Area {
+        @SerializedName("area1")
+        public AreaInfo area_1;
+        @SerializedName("area2")
+        public AreaInfo area_2;
+        @SerializedName("area3")
+        public AreaInfo area_3;
+        @SerializedName("area4")
+        public AreaInfo area_4;
+    }
+
+    public static class AreaInfo {
+        @SerializedName("name")
+        public String name;
+    }
+
 
     // Refactor required as of Android13(Tiramisu), which has added the listener for getting the
     // address done.
@@ -185,42 +216,224 @@ public class StationAddrsRunnable implements Runnable {
 
     }
 
-    public void requestReverseGeocode(Location location) {
-        try {
-            BufferedReader bufferedReader;
-            StringBuilder sb = new StringBuilder();
-            String coord = location.getLongitude() + "," + location.getLatitude();
-            String query = "https://naveropenapi.apigw.ntruss.com/map-reversegeocode/v2/gc?" +
-                    "request=coordsToaddr&coords=" + coord + "&sourcecrs=epsg:4326&output=json" +
-                    "orders=roadaddr&output=xml";
-            URL url = new URL(query);
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            if(conn != null) {
-                conn.setConnectTimeout(5000);
-                conn.setReadTimeout(5000);
-                conn.setRequestMethod("GET");
-                conn.setRequestProperty("X-NCP-APIGW-API-KEY-ID", "ortunjkmiq");
-                conn.setRequestProperty("X-NCP-APIGW-API-KEY", "R1FUEHHY2awXcKhjREaRvq9q4UrLWfmFWkOACYkL");
-                conn.setDoInput(true);
+    public enum EvSigunCode {
+        종로구(11110), 중구(11140),  용산구(11170), 성동구(11200),광진구(11215),동대문구(11230), 중랑구(11260),
+        성북구(11290), 강북구(11305), 도봉구(11320), 노원구(11350), 은평구(11380), 서대문구(11410), 마포구(11440),
+        양천구(11470), 강서구(11500), 구로구(11530), 금천구(11545), 영등포구(11560), 동작구(11590), 관악구(11620),
+        서초구(11650), 강남구(11680), 송파구(11710), 강동구(11740);// 중구(26110);
 
-                int responseCode = conn.getResponseCode();
-                if(responseCode == 200) {
-                    bufferedReader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-                } else {
-                    bufferedReader = new BufferedReader(new InputStreamReader(conn.getErrorStream()));
-                }
-
-                String line;
-                while ((line = bufferedReader.readLine()) != null) {
-                    sb.append(line).append("\n");
-                }
-
-                Gson gson = new Gson();
-                Address address = gson.fromJson(String.valueOf(sb), Address.class);
-                log.i("Address: %s", address.toString());
-            }
-        } catch(Exception e) { e.printStackTrace(); };
+        private int sigunCode;
+        EvSigunCode(int sigunCode) {
+            this.sigunCode = sigunCode;
+        }
+        public int getCode() { return sigunCode; }
+        /*
+        서구26140
+        동구26170
+        영도구26200
+        부산진구26230
+        동래구26260
+        남구26290
+        북구26320
+        해운대구26350
+        사하구26380
+        금정구26410
+        강서구26440
+        연제구26470
+        수영구26500
+        사상구26530
+        기장군26710
+        중구27110
+        동구27140
+        서구27170
+        남구27200
+        북구27230
+        수성구27260
+        달서구27290
+        달성군27710
+        중구28110
+        동구28140
+        미추홀구28177
+        연수구28185
+        남동구28200
+        부평구28237
+        계양구28245
+        서구28260
+        강화군28710
+        옹진군28720
+        동구29110
+        서구29140
+        남구29155
+        북구29170
+        광산구29200
+        동구30110
+        중구30140
+        서구30170
+        유성구30200
+        대덕구30230
+        중구31110
+        남구31140
+        동구31170
+        북구31200
+        울주군31710
+        세종특별자치시36110
+        수원시41110
+        성남시41130
+        의정부시41150
+        안양시41170
+        부천시41190
+        광명시41210
+        평택시41220
+        동두천시41250
+        안산시41270
+        고양시41280
+        과천시41290
+        구리시41310
+        남양주시41360
+        오산시41370
+        시흥시41390
+        군포시41410
+        의왕시41430
+        하남시41450
+        용인시41460
+        파주시41480
+        이천시41500
+        안성시41550
+        김포시41570
+        화성시41590
+        광주시41610
+        양주시41630
+        포천시41650
+        여주시41670
+        연천군41800
+        가평군41820
+        양평군41830
+        춘천시42110
+        원주시42130
+        강릉시42150
+        동해시42170
+        태백시42190
+        속초시42210
+        삼척시42230
+        홍천군42720
+        횡성군42730
+        영월군42750
+        평창군42760
+        정선군42770
+        철원군42780
+        화천군42790
+        양구군42800
+        인제군42810
+        고성군42820
+        양양군42830
+        청주시43110
+        충주시43130
+        제천시43150
+        보은군43720
+        옥천군43730
+        영동군43740
+        증평군43745
+        진천군43750
+        괴산군43760
+        음성군43770
+        단양군43800
+        천안시44130
+        공주시44150
+        보령시44180
+        아산시44200
+        서산시44210
+        논산시44230
+        계룡시44250
+        당진시44270
+        금산군44710
+        부여군44760
+        서천군44770
+        청양군44790
+        홍성군44800
+        예산군44810
+        태안군44825
+        전주시45110
+        군산시45130
+        익산시45140
+        정읍시45180
+        남원시45190
+        김제시45210
+        완주군45710
+        진안군45720
+        무주군45730
+        장수군45740
+        임실군45750
+        순창군45770
+        고창군45790
+        부안군45800
+        목포시46110
+        여수시46130
+        순천시46150
+        나주시46170
+        광양시46230
+        담양군46710
+        곡성군46720
+        구례군46730
+        고흥군46770
+        보성군46780
+        화순군46790
+        장흥군46800
+        강진군46810
+        해남군46820
+        영암군46830
+        무안군46840
+        함평군46860
+        영광군46870
+        장성군46880
+        완도군46890
+        진도군46900
+        신안군46910
+        포항시47110
+        경주시47130
+        김천시47150
+        안동시47170
+        구미시47190
+        영주시47210
+        영천시47230
+        상주시47250
+        문경시47280
+        경산시47290
+        군위군47720
+        의성군47730
+        청송군47750
+        영양군47760
+        영덕군47770
+        청도군47820
+        고령군47830
+        성주군47840
+        칠곡군47850
+        예천군47900
+        봉화군47920
+        울진군47930
+        울릉군47940
+        창원시48120
+        진주시48170
+        통영시48220
+        사천시48240
+        김해시48250
+        밀양시48270
+        거제시48310
+        양산시48330
+        의령군48720
+        함안군48730
+        창녕군48740
+        고성군48820
+        남해군48840
+        하동군48850
+        산청군48860
+        함양군48870
+        거창군48880
+        합천군48890
+        제주시50110
+        서귀포시50130
+        */
     }
+
 
 
 

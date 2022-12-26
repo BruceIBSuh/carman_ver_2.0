@@ -160,10 +160,11 @@ public class ThreadManager {
                 break;
 
             case EV_ADDRS_SUCCESS:
-                StationAddrsRunnable.EvSidoCode evEnum = ((StationEvTask)task).getEvEnumSidoCode();
-                int lastPage = (int)Math.ceil((double)evEnum.getEvNumber() / 10000);
+                //StationAddrsRunnable.EvSidoCode evEnum = ((StationEvTask)task).getEvEnumSidoCode();
+                StationAddrsRunnable.EvSigunCode evEnum = ((StationEvTask)task).getEvEnumSigunCode();
+                //int lastPage = (int)Math.ceil((double)evEnum.getEvNumber() / 10000);
+                int lastPage = 5;
                 int code = evEnum.getCode();
-                log.i("ev threading: %s, %s", code, lastPage);
 
                 ((StationEvTask)task).setEvStationParams(code, lastPage);
                 for(int queryPage = 1; queryPage <= lastPage; queryPage++) {
