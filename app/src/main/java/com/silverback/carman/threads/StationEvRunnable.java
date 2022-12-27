@@ -379,20 +379,13 @@ public class StationEvRunnable implements Runnable {
 
     private static String convChargerStatus(String code) {
         switch (code) {
-            case "1":
-                return "통신이상";
-            case "2":
-                return "충전대기";
-            case "3":
-                return "충전중";
-            case "4":
-                return "운영중지";
-            case "5":
-                return "점검중";
-            case "9":
-                return "상태미확인";
-            default:
-                return "N/A";
+            case "1": return "통신이상";
+            case "2": return "충전대기";
+            case "3": return "충전중";
+            case "4": return "운영중지";
+            case "5": return "점검중";
+            case "9": return "상태미확인";
+            default: return "N/A";
         }
     }
 }
