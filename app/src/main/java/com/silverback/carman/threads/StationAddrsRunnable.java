@@ -10,22 +10,21 @@ import android.os.Process;
 
 import androidx.annotation.NonNull;
 
-import com.google.gson.Gson;
-import com.google.gson.annotations.Expose;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.QuerySnapshot;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.tickaroo.tikxml.TikXml;
-import com.tickaroo.tikxml.annotation.Element;
 import com.tickaroo.tikxml.retrofit.TikXmlConverterFactory;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -34,7 +33,6 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
 import retrofit2.http.Headers;
-import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 public class StationAddrsRunnable implements Runnable {
@@ -47,6 +45,8 @@ public class StationAddrsRunnable implements Runnable {
 
     private final Geocoder geoCoder;
     private final StationAddrsCallback callback;
+    private FirebaseFirestore firestore;
+    private com.google.firebase.firestore.Query query;
 
 
     public interface StationAddrsCallback {
@@ -61,6 +61,7 @@ public class StationAddrsRunnable implements Runnable {
     public StationAddrsRunnable(Context context, StationAddrsCallback callback) {
         this.callback = callback;
         geoCoder = new Geocoder(context, Locale.ENGLISH);
+        firestore = FirebaseFirestore.getInstance();
     }
 
     @Override
@@ -69,6 +70,9 @@ public class StationAddrsRunnable implements Runnable {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
         Location location = callback.getEvStationLocation();
+
+
+
         String coord = location.getLongitude() + "," + location.getLatitude();
         Call<NaverReverseGeocoderModel> call = RetrofitClient.getInstance()
                 .getRetrofitApi()
@@ -83,8 +87,23 @@ public class StationAddrsRunnable implements Runnable {
                 assert model != null;
 
                 List<Addrs> addressList = model.addrsList;
-                log.i("address: %s, %s", addressList.get(0).area.area_1.name, addressList.get(0).area.area_2.name);
-                EvSigunCode code = EvSigunCode.valueOf(addressList.get(0).area.area_2.name);
+                Area area = addressList.get(0).area;
+                final String sido = area.area_1.name;
+                final String sigun = area.area_2.name;
+                log.i("naver reverse geocoding address: %s, %s", sido, sigun);
+
+                firestore.collection("ev_addrs").document().collection("sigun")
+                        .whereEqualTo("sigun_name", sigun).get()
+                        .addOnSuccessListener(queryDocumentSnapshots -> {
+                            for(QueryDocumentSnapshot snapshot : queryDocumentSnapshots) {
+                                int code = Objects.requireNonNull(snapshot.getLong("sigun_code")).intValue();
+                                log.i("firestore code: %s", code);
+
+
+                            }
+                        });
+
+                EvSigunCode code = EvSigunCode.valueOf(area.area_2.name);
                 int sigunCode = code.getCode();
                 log.i("ev sigun code: %s", sigunCode);
                 callback.setEnumEvSigunCode(code);
@@ -97,14 +116,14 @@ public class StationAddrsRunnable implements Runnable {
             }
         });
 
-        /*
+
         EvSidoCode code = getAddressfromLocation(location.getLatitude(), location.getLongitude());
         if(code != null) {
-            callback.setEnumEvSidoCode(code);
-            callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
+            //callback.setEnumEvSidoCode(code);
+            //callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
         } //else callback.handleTaskState(EV_ADDRS_TASK_FAIL);
 
-         */
+
     }
 
     public interface RetrofitApi {
@@ -161,15 +180,12 @@ public class StationAddrsRunnable implements Runnable {
         public Area area;
     }
 
+    // area0:korea area1:sido area2:sigun area3:dong area4:no defined
     public static class Area {
         @SerializedName("area1")
         public AreaInfo area_1;
         @SerializedName("area2")
         public AreaInfo area_2;
-        @SerializedName("area3")
-        public AreaInfo area_3;
-        @SerializedName("area4")
-        public AreaInfo area_4;
     }
 
     public static class AreaInfo {
@@ -186,6 +202,7 @@ public class StationAddrsRunnable implements Runnable {
             for(Address addrs : addressList) {
                 if(addrs.getAdminArea() != null) {
                     String sido = addrs.getAdminArea().replaceAll("[\\s\\-]", "");
+                    log.i("sido from google: %s", sido);
                     //String sigun = addrs.getFeatureName().replaceAll("[\\s\\-]", "");
                     return EvSidoCode.valueOf(sido);
                 }
@@ -221,6 +238,7 @@ public class StationAddrsRunnable implements Runnable {
         성북구(11290), 강북구(11305), 도봉구(11320), 노원구(11350), 은평구(11380), 서대문구(11410), 마포구(11440),
         양천구(11470), 강서구(11500), 구로구(11530), 금천구(11545), 영등포구(11560), 동작구(11590), 관악구(11620),
         서초구(11650), 강남구(11680), 송파구(11710), 강동구(11740),
+
         부산시중구(26110), 서구(26140), 동구(26170), 영도구(26200), 부산진구(26230), 동래구(26260), 남구(26290),
         북구(26320), 해운대구(26350), 사하구(26380), 금정구(26410), 부산_강서구(26440), 연제구(26470), 수영구(26500),
         사상구(26530), 기장군(26710);
