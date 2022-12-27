@@ -161,17 +161,16 @@ public class ThreadManager {
 
             case EV_ADDRS_SUCCESS:
                 //StationAddrsRunnable.EvSidoCode evEnum = ((StationEvTask)task).getEvEnumSidoCode();
-                StationAddrsRunnable.EvSigunCode evEnum = ((StationEvTask)task).getEvEnumSigunCode();
+                //StationAddrsRunnable.EvSigunCode evEnum = ((StationEvTask)task).getEvEnumSigunCode();
                 //int lastPage = (int)Math.ceil((double)evEnum.getEvNumber() / 10000);
                 int lastPage = 5;
-                int code = evEnum.getCode();
-
-                ((StationEvTask)task).setEvStationParams(code, lastPage);
-                for(int queryPage = 1; queryPage <= lastPage; queryPage++) {
+                //((StationEvTask)task).setEvStationParams(lastPage);
+                //for(int queryPage = 1; queryPage <= lastPage; queryPage++) {
+                    //log.i("ev query page: %s", queryPage);
                     InnerClazz.sInstance.threadPoolExecutor.execute(
-                            ((StationEvTask)task).getEvStnListRunnable(queryPage/*,lastPage, code*/)
+                            ((StationEvTask)task).getEvStnListRunnable()
                     );
-                }
+                //}
 
 
                 break;
@@ -278,7 +277,6 @@ public class ThreadManager {
     }
 
     public static StationFavTask startFavTask(@Nullable String stnId, @Nullable StationViewModel model) {
-
         StationFavTask favStationTask = (StationFavTask) InnerClazz.sInstance.mThreadTaskQueue.poll();
         if(favStationTask == null) favStationTask = new StationFavTask();
         favStationTask.initTask(stnId, model);
@@ -300,8 +298,8 @@ public class ThreadManager {
 
     // Download stations around the current location from Opinet given the current location fetched
     // by LocationTask and defaut params transferred from OpinetStationListFragment
-    public static StationGasTask startGasStationTask(StationViewModel model, Location location, String[] params) {
-
+    public static StationGasTask startGasStationTask(
+            StationViewModel model, Location location, String[] params) {
         StationGasTask stationGasTask = (StationGasTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
         if(stationGasTask == null) stationGasTask = new StationGasTask();
 
@@ -312,9 +310,9 @@ public class ThreadManager {
     }
 
     // First, get the address for the location, then fetch the station.
-    public static StationEvTask startEVStationTask(Context context, StationViewModel model, Location location) {
+    public static StationEvTask startEVStationTask(StationViewModel model, Location location) {
         StationEvTask stationEvTask = (StationEvTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
-        if(stationEvTask == null) stationEvTask = new StationEvTask(context, model, location);
+        if(stationEvTask == null) stationEvTask = new StationEvTask(model, location);
 
         InnerClazz.sInstance.threadPoolExecutor.execute(stationEvTask.getStationAddrsRunnable());
         return stationEvTask;

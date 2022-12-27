@@ -5,15 +5,10 @@ import static com.silverback.carman.threads.StationEvTask.EV_TASK_SUCCESS;
 
 //import android.location.Geocoder;
 import android.location.Location;
-import android.os.Parcel;
-import android.os.Parcelable;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
 
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.silverback.carman.coords.GeoPoint;
-import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.tickaroo.tikxml.TikXml;
@@ -43,22 +38,21 @@ public class StationEvRunnable implements Runnable {
 
     //private FirebaseFirestore mDB;
     private final ElecStationCallback callback;
-    private final int queryPage;
-
+    private int page;
 
     // Interface
     public interface ElecStationCallback {
         void setEvStationTaskThread(Thread thread);
-        Location getEvStationLocation();
-        int getSidoCode();
         void setEvStationList(List<Item> evList);
+        Location getEvStationLocation();
+        String getSigunCode();
         void handleTaskState(int state);
         void notifyEvStationError(Exception e);
     }
 
-    public StationEvRunnable(int queryPage, ElecStationCallback callback) {
+    public StationEvRunnable(ElecStationCallback callback) {
         this.callback = callback;
-        this.queryPage = queryPage;
+        //this.page = page;
         //mDB = FirebaseFirestore.getInstance();
     }
 
@@ -78,13 +72,12 @@ public class StationEvRunnable implements Runnable {
         // querying scope.
         try {
             if(Thread.interrupted()) throw new InterruptedException();
-            int sido = callback.getSidoCode();
-            final String sidoCode = String.valueOf(sido);
+            String sigunCode = callback.getSigunCode();
 
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
-                    .getEvStationInfo(encodingKey, queryPage,/*page,*/  9999, 5, sidoCode);
-                    //.getEvStationInfo(encodingKey, queryPage, 9999, 5);
+                    .getEvStationInfo(encodingKey, 1,  5000, 5, sigunCode);
+
             call.enqueue(new Callback<EvStationModel>() {
                 @Override
                 public void onResponse(@NonNull Call<EvStationModel> call,
@@ -92,6 +85,7 @@ public class StationEvRunnable implements Runnable {
                     final EvStationModel model = response.body();
                     if(model == null) {
                         callback.notifyEvStationError(new Exception("response failed"));
+                        Thread.currentThread().interrupt();
                         return;
                     }
                     //assert model != null;
@@ -102,6 +96,7 @@ public class StationEvRunnable implements Runnable {
 
                     // Exclude an item if it is out of the distance or include an item within the distance
                     List<Item> itemList = model.itemList;
+                    log.i("full item list: %s", itemList.size());
                     float[] results = new float[3];
                     if(itemList != null && itemList.size() > 0) {
                         for (int i = itemList.size() - 1; i >= 0; i--) {
@@ -111,13 +106,21 @@ public class StationEvRunnable implements Runnable {
                             );
 
                             int distance = (int) results[0];
-                            if (distance > 1000) itemList.remove(i);
+                            if (distance > 2000) itemList.remove(i);
                             else itemList.get(i).setDistance(distance);
                         }
                     }
 
-                    callback.setEvStationList(itemList);
-                    callback.handleTaskState(EV_TASK_SUCCESS);
+                    if(itemList != null && itemList.size() == 0) {
+                        String msg = "No station exists within the radius";
+                        callback.notifyEvStationError(new Exception(msg));
+                        Thread.currentThread().interrupt();
+                    } else {
+                        log.i("item list within the radius: %s", itemList.size());
+                        callback.setEvStationList(itemList);
+                        callback.handleTaskState(EV_TASK_SUCCESS);
+                    }
+
                 }
 
                 @Override
@@ -128,7 +131,6 @@ public class StationEvRunnable implements Runnable {
                 }
             });
 
-            //}
         } catch (InterruptedException e) { e.printStackTrace(); }
     }
 
@@ -139,8 +141,8 @@ public class StationEvRunnable implements Runnable {
                 @Query(value="serviceKey", encoded=true) String serviceKey,
                 @Query(value="pageNo", encoded=true) int page,
                 @Query(value="numOfRows", encoded=true) int rows,
-                @Query(value="period", encoded=true) int period,
-                @Query(value="zscode", encoded=true) String sidoCode
+                @Query(value="period", encoded=true) int period, //charger state refresh rate
+                @Query(value="zscode", encoded=true) String sigunCode
                 //@Query(value="zcode", encoded=true) String sidoCode
 
         );
@@ -167,13 +169,10 @@ public class StationEvRunnable implements Runnable {
         }
 
         // Bill-Pugh Singleton instance
-        private static class LazyHolder {
-            private static final RetrofitClient sInstance = new RetrofitClient();
-        }
+        private static class LazyHolder { static final RetrofitClient sInstance = new RetrofitClient();}
         public static RetrofitClient getIntance() {
             return RetrofitClient.LazyHolder.sInstance;
         }
-
         public RetrofitApi getRetrofitApi() {
             return retrofitApi;
         }

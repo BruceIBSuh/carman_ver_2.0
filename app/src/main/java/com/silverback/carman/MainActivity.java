@@ -669,12 +669,12 @@ public class MainActivity extends BaseActivity implements
 
         evListAdapter = new StationEvAdapter(this);
         if(stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
-            stnEvTask = ThreadManager.startEVStationTask(this, stationModel, location);
+            stnEvTask = ThreadManager.startEVStationTask(stationModel, location);
             mLastLocation = location;
         }
 
         stationModel.getEvStationList().observe(this, evList -> {
-            log.i("new ev lsit fetched:%s", evList.size());
+            log.i("ev list: %s", evList.size());
             evFullList.clear();
             evSimpleList.clear();
 
@@ -682,7 +682,7 @@ public class MainActivity extends BaseActivity implements
             evFullList.addAll(evList);
             List<StationEvRunnable.Item> tempList = new ArrayList<>(evList);
 
-            if(evList.size() > 0) {
+            //if(evList.size() > 0) {
                 for(int m = 0; m < tempList.size(); m++) {
                     String name = tempList.get(m).statNm.replaceAll(regexEvName, "");
                     int cntSame = 1;
@@ -713,7 +713,7 @@ public class MainActivity extends BaseActivity implements
                 binding.recyclerStations.setHasFixedSize(true);
                 binding.recyclerStations.setAdapter(evListAdapter);
                 evListAdapter.submitEvList(evSimpleList);
-            }
+            //}
 
             tempList.clear();
 

@@ -4,6 +4,8 @@ import android.content.Context;
 import android.location.Location;
 import android.os.Build;
 
+import androidx.annotation.NonNull;
+
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.StationViewModel;
@@ -27,43 +29,29 @@ public class StationEvTask extends ThreadTask implements
 
     private final Runnable mStationAddrsRunnable;
     private final Location location;
-    private final Context context;
     private final StationViewModel viewModel;
-    private StationAddrsRunnable.EvSidoCode evEnumSidoCode;
-    private StationAddrsRunnable.EvSigunCode evEnumSigunCode;
-
+    private String sigunCode;
 
     private final List<StationEvRunnable.Item> evStationList;
-    private int page = 1;
     private int lastPage, sidoCode;
+    private int currentPage = 1;
 
-    public StationEvTask(Context context, StationViewModel viewModel, Location location){
-        this.context = context;
+    public StationEvTask(StationViewModel viewModel, Location location){
         this.location = location;
         this.viewModel = viewModel;
 
-        mStationAddrsRunnable = new StationAddrsRunnable(context, this);
+        mStationAddrsRunnable = new StationAddrsRunnable(this);
         evStationList = new ArrayList<>();
-    }
-
-    public void setEvStationParams(int sidoCode, int lastPage) {
-        this.lastPage = lastPage;
-        this.sidoCode = sidoCode;
-
     }
 
     public Runnable getStationAddrsRunnable() {
         return mStationAddrsRunnable;
     }
-    public Runnable getEvStnListRunnable(int queryPage) {
-        return new StationEvRunnable(queryPage, this);
-    }
-
+    public Runnable getEvStnListRunnable() {return new StationEvRunnable(this);}
 
     public void recycle(){
         log.i("recycle StationEvTask");
     }
-
 
     @Override
     public void setStationAddrsThread(Thread thread) {
@@ -75,21 +63,14 @@ public class StationEvTask extends ThreadTask implements
         super.setCurrentThread(thread);
     }
 
-    /*
     @Override
-    public void setEnumEvSidoCode(StationAddrsRunnable.EvSidoCode evSidoCode) {
-        this.evEnumSidoCode = evSidoCode;
-    }
-
-     */
-    @Override
-    public void setEnumEvSigunCode(StationAddrsRunnable.EvSigunCode evSigunCode) {
-        this.evEnumSigunCode = evSigunCode;
+    public void setSigunCode(String sigunCode) {
+        this.sigunCode = sigunCode;
     }
 
     @Override
-    public int getSidoCode() {
-        return sidoCode;
+    public String getSigunCode() {
+        return this.sigunCode;
     }
 
     @Override
@@ -98,26 +79,23 @@ public class StationEvTask extends ThreadTask implements
     }
 
     @Override
-    public void setEvStationList(List<StationEvRunnable.Item> evList) {
-        if(evList != null && evList.size() > 0) evStationList.addAll(evList);
-        if(page == lastPage){
-            // Sort the ev stations in the distance-descending order
-            log.i("page: %s, %s", page, evStationList.size());
+    public void setEvStationList(@NonNull List<StationEvRunnable.Item> evList) {
+        //if(evList != null && evList.size() > 0) evStationList.addAll(evList);
+        //if(currentPage == 5) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
-                Collections.sort(evStationList, Comparator.comparingInt(t -> (int) t.getDistance()));
-            else Collections.sort(evStationList, (t1, t2) ->
+                Collections.sort(evList, Comparator.comparingInt(t -> (int) t.getDistance()));
+            else Collections.sort(evList, (t1, t2) ->
                     Integer.compare((int) t1.getDistance(), (int) t2.getDistance()));
 
-            viewModel.getEvStationList().postValue(evStationList);
-            return;
-        }
-        page++;
+            viewModel.getEvStationList().postValue(evList);
+        //}
+        //currentPage++;
     }
 
     @Override
     public void notifyEvStationError(Exception e) {
         viewModel.getEvExceptionMessage().postValue(String.valueOf(e.getLocalizedMessage()));
-        page++;
+        //currentPage++;
     }
 
     @Override
@@ -128,24 +106,14 @@ public class StationEvTask extends ThreadTask implements
                 outstate = sThreadManager.EV_ADDRS_SUCCESS;
                 break;
             case EV_TASK_SUCCESS:
-                //outstate = sThreadManager.TASK_COMPLETE;
+                outstate = sThreadManager.TASK_COMPLETE;
                 break;
             case EV_TASK_FAIL:
-                //outstate = sThreadManager.TASK_FAIL;
+                outstate = sThreadManager.TASK_FAIL;
                 break;
-
             default:break;
         }
 
         sThreadManager.handleState(this, outstate);
-    }
-
-
-    StationAddrsRunnable.EvSidoCode getEvEnumSidoCode() {
-        return evEnumSidoCode;
-    }
-
-    StationAddrsRunnable.EvSigunCode getEvEnumSigunCode() {
-        return evEnumSigunCode;
     }
 }

@@ -224,6 +224,8 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                         info.statUpdDt.substring(8, 10), context.getString(R.string.unit_hour),
                         info.statUpdDt.substring(10, 12), context.getString(R.string.unit_min));
             case CHARGER_OCCUPIED:
+                log.i("info.nowTsdt: %s", info.nowTsdt);
+                /*
                 int chgrHour = Integer.parseInt(info.nowTsdt.substring(8, 10));
                 int chgrMin = Integer.parseInt(info.nowTsdt.substring(10, 12));
 
@@ -244,6 +246,9 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                         chgrMin, context.getString(R.string.unit_min),
                         hourDiff, context.getString(R.string.unit_hours),
                         minDiff, context.getString(R.string.unit_min));
+
+                 */
+                return "Hello World";
             case CHARGER_UNKNOWN: return context.getString(R.string.main_chgr_state_nosignal);
             default: return null;
         }
