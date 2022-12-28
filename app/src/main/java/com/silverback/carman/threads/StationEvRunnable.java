@@ -3,12 +3,14 @@ package com.silverback.carman.threads;
 import static com.silverback.carman.threads.StationEvTask.EV_TASK_FAIL;
 import static com.silverback.carman.threads.StationEvTask.EV_TASK_SUCCESS;
 
+import android.content.Context;
 import android.location.Location;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
 
 import com.google.gson.annotations.SerializedName;
+import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -34,6 +36,7 @@ public class StationEvRunnable implements Runnable {
     private static final String serviceKey = "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
 
     //private FirebaseFirestore mDB;
+    private Context context;
     private final ElecStationCallback callback;
     private int page;
 
@@ -47,7 +50,8 @@ public class StationEvRunnable implements Runnable {
         void notifyEvStationError(Exception e);
     }
 
-    public StationEvRunnable(ElecStationCallback callback) {
+    public StationEvRunnable(Context context, ElecStationCallback callback) {
+        this.context = context;
         this.callback = callback;
         //this.page = page;
         //mDB = FirebaseFirestore.getInstance();
@@ -65,10 +69,9 @@ public class StationEvRunnable implements Runnable {
             if(Thread.interrupted()) throw new InterruptedException();
             String sigunCode = callback.getSigunCode();
 
-
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
-                    .reqeustEvStation(serviceKey, 1, Constants.EV_RESULT_NUM, 5, sigunCode, "JSON");
+                    .reqeustEvStation(serviceKey, 1, 3000/*Constants.EV_RESULT_NUM*/, 5, sigunCode, "JSON");
 
             call.enqueue(new Callback<EvStationModel>() {
                 @Override
@@ -81,15 +84,9 @@ public class StationEvRunnable implements Runnable {
                         return;
                     }
 
-                    //assert model != null;
-                    //final Header header = model.header;
-                    //int totalCount = header.totalCount;
-                    //log.i("header total count: %s", totalCount);
-                    //List<Item> itemList = model.body.items.itemList;
-
-                    // Exclude an item if it is out of the distance or include an item within the distance
+                    // Exclude items which is out of the radius.
                     List<Item> itemList = model.items.itemList;
-                    log.i("full item list: %s", itemList.size());
+                    log.i("ras items: %s", itemList.size());
                     float[] results = new float[3];
                     if(itemList.size() > 0) {
                         for (int i = itemList.size() - 1; i >= 0; i--) {
@@ -99,7 +96,7 @@ public class StationEvRunnable implements Runnable {
                             );
 
                             int distance = (int) results[0];
-                            if (distance > Constants.EV_SEARCH_RADIUS) itemList.remove(i);
+                            if (distance > 1000/*Constants.EV_SEARCH_RADIUS*/) itemList.remove(i);
                             else itemList.get(i).setDistance(distance);
                         }
 
@@ -107,7 +104,7 @@ public class StationEvRunnable implements Runnable {
                         callback.setEvStationList(itemList);
                         callback.handleTaskState(EV_TASK_SUCCESS);
                     } else {
-                        String msg = "No station exists within the radius";
+                        String msg = context.getString(R.string.main_no_ev);
                         callback.notifyEvStationError(new Exception(msg));
                         Thread.currentThread().interrupt();
                     }
@@ -423,18 +420,6 @@ public class StationEvRunnable implements Runnable {
             case "06" : return "DC차데모+AC3상+DC콤보";
             case "07" : return "AC3상";
             default : return "N/A";
-        }
-    }
-
-    private static String convChargerStatus(String code) {
-        switch (code) {
-            case "1": return "통신이상";
-            case "2": return "충전대기";
-            case "3": return "충전중";
-            case "4": return "운영중지";
-            case "5": return "점검중";
-            case "9": return "상태미확인";
-            default: return "N/A";
         }
     }
 }

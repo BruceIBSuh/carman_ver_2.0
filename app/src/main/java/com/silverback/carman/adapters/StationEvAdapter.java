@@ -127,14 +127,12 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                     holder.getOpenChgrCountView().setText(cntChargerOpen);
                 } else holder.getOpenChgrCountView().setText("");
 
-                // Set the EV station name
+                // Reset the ev station name w/
                 String stnName = info.statNm.replaceAll(MainActivity.regexEvName, "");
                 holder.getEvStationName().setText(stnName);
 
                 holder.getDistanceView().setText(df.format(info.getDistance()));
                 holder.getChgrTypeView().setText(info.getChgrType());
-
-
                 // Set the number of chargers in an EV station and the multi-charger image overlapped.
                 // Click event handler is set to expand chargers in an Ev station.
                 holder.getCntChgrView().setText(String.valueOf(info.getCntCharger()));
@@ -229,6 +227,12 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                         info.statUpdDt.substring(10, 12), context.getString(R.string.unit_min));
 
             case CHARGER_OCCUPIED:
+                if(TextUtils.isEmpty(info.nowTsdt)) {
+                    String label = context.getString(R.string.main_chgr_label_start);
+                    String nodata = context.getString(R.string.main_chgr_no_data);
+                    return String.format("%s%5s", label, nodata);
+                }
+
                 int chgrHour = Integer.parseInt(info.nowTsdt.substring(8, 10));
                 int chgrMin = Integer.parseInt(info.nowTsdt.substring(10, 12));
                 log.i("charger occupied time: %s, %s", chgrHour, chgrMin);
@@ -250,8 +254,6 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                         chgrMin, context.getString(R.string.unit_min),
                         hourDiff, context.getString(R.string.unit_hours),
                         minDiff, context.getString(R.string.unit_min));
-
-
 
             default: return null;
         }
@@ -306,7 +308,4 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
             return null;
         }
     }
-
-
-
 }

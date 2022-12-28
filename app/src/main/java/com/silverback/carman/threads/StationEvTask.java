@@ -27,6 +27,7 @@ public class StationEvTask extends ThreadTask implements
     static final int EV_ADDRS_TASK_SUCCESS = 2;
     static final int EV_ADDRS_TASK_FAIL = -2;
 
+    private Context context;
     private final Runnable mStationAddrsRunnable;
     private final Location location;
     private final StationViewModel viewModel;
@@ -36,9 +37,10 @@ public class StationEvTask extends ThreadTask implements
     private int lastPage, sidoCode;
     private int currentPage = 1;
 
-    public StationEvTask(StationViewModel viewModel, Location location){
+    public StationEvTask(Context context, StationViewModel viewModel, Location location){
         this.location = location;
         this.viewModel = viewModel;
+        this.context = context;
 
         mStationAddrsRunnable = new StationAddrsRunnable(this);
         evStationList = new ArrayList<>();
@@ -47,7 +49,7 @@ public class StationEvTask extends ThreadTask implements
     public Runnable getStationAddrsRunnable() {
         return mStationAddrsRunnable;
     }
-    public Runnable getEvStnListRunnable() {return new StationEvRunnable(this);}
+    public Runnable getEvStnListRunnable() {return new StationEvRunnable(context, this);}
 
     public void recycle(){
         log.i("recycle StationEvTask");

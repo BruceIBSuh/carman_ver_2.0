@@ -370,11 +370,9 @@ public class StationMapActivity extends AppCompatActivity implements
 
         // Translate into the katec coordinates which Naver map requires.
         convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
-
         binding.inclEv.tvEvName.setText(extras.getString("name"));
         binding.inclEv.tvEvAddrs.setText(extras.getString("addrs"));
         binding.inclEv.tvEvBiz.setText(extras.getString("company"));
-        log.i("ev company name: %s", extras.getString("company"));
 
         String access = (extras.getBoolean("limitYn"))?
                 extras.getString("limitDetail"):
@@ -386,10 +384,10 @@ public class StationMapActivity extends AppCompatActivity implements
                 getString(R.string.map_value_no);
         binding.inclEv.tvParking.setText(parking);
 
-        String charger = extras.getString("location");
-        if(TextUtils.isEmpty(charger) || Objects.requireNonNull(charger).matches("null"))
-            binding.inclEv.tvChgrLocation.setText(getString(R.string.map_ev_void));
-        else binding.inclEv.tvChgrLocation.setText(charger);
+
+        //if(TextUtils.isEmpty(charger) || Objects.requireNonNull(charger).matches("null"))
+        if(extras.getString("site") == null) binding.inclEv.tvChgrLocation.setText(getString(R.string.map_ev_void));
+        else binding.inclEv.tvChgrLocation.setText(extras.getString("site"));
     }
 
     private void showHydroStationInfo(Bundle extras) {

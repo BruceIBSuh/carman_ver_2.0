@@ -6,6 +6,7 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
 import android.Manifest;
 import android.animation.ObjectAnimator;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -93,6 +94,7 @@ public class MainActivity extends BaseActivity implements
 
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
+    private enum Station { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
 
     final String[] perms = {
@@ -100,6 +102,7 @@ public class MainActivity extends BaseActivity implements
             Manifest.permission.ACCESS_COARSE_LOCATION
     };
 
+    private Context context;
     private FullScreenDialogUtil footerDialog;
     private StorageReference storageRef;
     private PermissionCheckUtil permUtil;
@@ -379,7 +382,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onGasItemClicked(int pos) {
         Intent gasIntent = new Intent(this, StationMapActivity.class);
-        gasIntent.putExtra("station", 0);
+        gasIntent.putExtra("station", Station.GAS.ordinal());
         gasIntent.putExtra("gasInfo", gasStationList.get(pos));
         startActivity(gasIntent);
     }
@@ -387,7 +390,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onEvItemClicked(int position) {
         Intent evIntent = new Intent(this, StationMapActivity.class);
-        evIntent.putExtra("station", 2);
+        evIntent.putExtra("station", Station.EV.ordinal());
 
         Bundle evExtra = new Bundle();
         StationEvRunnable.Item evItem = evSimpleList.get(position).getItem();
@@ -399,7 +402,9 @@ public class MainActivity extends BaseActivity implements
         evExtra.putBoolean("limitYn", evItem.limitYn);
         evExtra.putString("limitDetail", evItem.limitDetail);
         evExtra.putBoolean("parkingFree", evItem.parkingFree);
-        evExtra.putString("location", evItem.location);
+        evExtra.putString("site", evItem.location);
+
+        log.i("charger location: %s", evItem.location);
 
         evIntent.putExtras(evExtra);
         startActivity(evIntent);
@@ -408,7 +413,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onHydroItemClicked(int position) {
         Intent hydroIntent = new Intent(this, StationMapActivity.class);
-        hydroIntent.putExtra("station", 3);
+        hydroIntent.putExtra("station", Station.HYDRO.ordinal());
 
         Bundle hydroBundle = new Bundle();
         StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
@@ -669,7 +674,7 @@ public class MainActivity extends BaseActivity implements
 
         evListAdapter = new StationEvAdapter(this);
         if(stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
-            stnEvTask = ThreadManager.startEVStationTask(stationModel, location);
+            stnEvTask = ThreadManager.startEVStationTask(this, stationModel, location);
             mLastLocation = location;
         }
 

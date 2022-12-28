@@ -28,7 +28,6 @@ import retrofit2.http.Headers;
 import retrofit2.http.Query;
 
 public class StationAddrsRunnable implements Runnable {
-
     private static final LoggingHelper log = LoggingHelperFactory.create(StationAddrsRunnable.class);
     private static final String endPoint = "https://naveropenapi.apigw.ntruss.com";
     private final StationAddrsCallback callback;
@@ -53,30 +52,29 @@ public class StationAddrsRunnable implements Runnable {
 
         Location location = callback.getEvStationLocation();
         String coord = location.getLongitude() + "," + location.getLatitude();
-        Call<NaverReverseGeocoderModel> call = RetrofitClient.getInstance()
+        Call<NaverGeoModel> call = RetrofitClient.getInstance()
                 .getRetrofitApi()
                 .getReverseAddrsData(coord, "json");
 
-        call.enqueue(new Callback<NaverReverseGeocoderModel>() {
+        call.enqueue(new Callback<NaverGeoModel>() {
             @Override
-            public void onResponse(@NonNull Call<NaverReverseGeocoderModel> call,
-                                   @NonNull Response<NaverReverseGeocoderModel> response) {
+            public void onResponse(@NonNull Call<NaverGeoModel> call,
+                                   @NonNull Response<NaverGeoModel> response) {
 
-                NaverReverseGeocoderModel model = response.body();
+                NaverGeoModel model = response.body();
                 assert model != null;
 
                 List<Addrs> addressList = model.addrsList;
                 Area area = addressList.get(0).area;
                 final String sido = area.area_1.name;
                 final String sigun = area.area_2.name;
+                //final String addrs = area.area_3.name;
                 querySigunCode(sido, sigun);
             }
 
             @Override
-            public void onFailure(@NonNull Call<NaverReverseGeocoderModel> call,
-                                  @NonNull Throwable t) {
-                log.e("response failed: %s", t);
-            }
+            public void onFailure(@NonNull Call<NaverGeoModel> call, @NonNull Throwable t)
+            {t.printStackTrace();}
         });
     }
 
@@ -87,7 +85,7 @@ public class StationAddrsRunnable implements Runnable {
                 "X-NCP-APIGW-API-KEY:R1FUEHHY2awXcKhjREaRvq9q4UrLWfmFWkOACYkL"
         })
 
-        Call<NaverReverseGeocoderModel> getReverseAddrsData(
+        Call<NaverGeoModel> getReverseAddrsData(
                 @Query(value="coords") String coord,
                 @Query(value="output") String output
         );
@@ -117,7 +115,7 @@ public class StationAddrsRunnable implements Runnable {
         public RetrofitApi getRetrofitApi() { return retrofitApi; }
     }
 
-    public static class NaverReverseGeocoderModel {
+    public static class NaverGeoModel {
         @SerializedName("results")
         public List<Addrs> addrsList;
     }
@@ -135,6 +133,8 @@ public class StationAddrsRunnable implements Runnable {
         public AreaInfo area_1;
         @SerializedName("area2")
         public AreaInfo area_2;
+        //@SerializedName("area3")
+        //public AreaInfo area_3;
     }
 
     public static class AreaInfo {

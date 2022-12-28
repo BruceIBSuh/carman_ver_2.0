@@ -310,9 +310,11 @@ public class ThreadManager {
     }
 
     // First, get the address for the location, then fetch the station.
-    public static StationEvTask startEVStationTask(StationViewModel model, Location location) {
+    public static StationEvTask startEVStationTask(Context context, StationViewModel model,
+                                                   Location location)
+    {
         StationEvTask stationEvTask = (StationEvTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
-        if(stationEvTask == null) stationEvTask = new StationEvTask(model, location);
+        if(stationEvTask == null) stationEvTask = new StationEvTask(context, model, location);
 
         InnerClazz.sInstance.threadPoolExecutor.execute(stationEvTask.getStationAddrsRunnable());
         return stationEvTask;
