@@ -161,15 +161,12 @@ public class StationGasRunnable implements Runnable{
 
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
-        // Bill-Pugh Singleton instance
-        private static class LazyHolder {
-            private static final RetrofitClient sInstance = new RetrofitClient();
-        }
 
+        // Bill-Pugh Singleton instance
+        private static class LazyHolder { static final RetrofitClient sInstance = new RetrofitClient();}
         public static RetrofitClient getIntance() {
             return RetrofitClient.LazyHolder.sInstance;
         }
-
         public RetrofitApi getRetrofitApi() {
             return retrofitApi;
         }

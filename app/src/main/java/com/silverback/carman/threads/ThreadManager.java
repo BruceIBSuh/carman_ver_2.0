@@ -163,9 +163,9 @@ public class ThreadManager {
                 //StationAddrsRunnable.EvSidoCode evEnum = ((StationEvTask)task).getEvEnumSidoCode();
                 //StationAddrsRunnable.EvSigunCode evEnum = ((StationEvTask)task).getEvEnumSigunCode();
                 //int lastPage = (int)Math.ceil((double)evEnum.getEvNumber() / 10000);
-                int lastPage = 5;
-                //((StationEvTask)task).setEvStationParams(lastPage);
-                //for(int queryPage = 1; queryPage <= lastPage; queryPage++) {
+                //int lastPage = 3;
+                //((StationEvTask)task).setLastPage(lastPage);
+                //for(int currentPage = 1; currentPage <= lastPage; currentPage++) {
                     //log.i("ev query page: %s", queryPage);
                     InnerClazz.sInstance.threadPoolExecutor.execute(
                             ((StationEvTask)task).getEvStnListRunnable()

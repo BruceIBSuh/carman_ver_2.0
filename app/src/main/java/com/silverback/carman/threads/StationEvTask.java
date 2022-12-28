@@ -80,8 +80,8 @@ public class StationEvTask extends ThreadTask implements
 
     @Override
     public void setEvStationList(@NonNull List<StationEvRunnable.Item> evList) {
-        //if(evList != null && evList.size() > 0) evStationList.addAll(evList);
-        //if(currentPage == 5) {
+        //if(evList.size() > 0) evStationList.addAll(evList);
+        //if(currentPage == 3) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
                 Collections.sort(evList, Comparator.comparingInt(t -> (int) t.getDistance()));
             else Collections.sort(evList, (t1, t2) ->

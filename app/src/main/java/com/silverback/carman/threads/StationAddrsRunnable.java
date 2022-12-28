@@ -108,7 +108,6 @@ public class StationAddrsRunnable implements Runnable {
                     //.addCallAdapterFactory(RxJava2CallAdapterFactory.create())
                     //.addConverterFactory(TikXmlConverterFactory.create(new TikXml.Builder().exceptionOnUnreadXml(false).build()))
                     .build();
-
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
 

@@ -134,6 +134,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 holder.getDistanceView().setText(df.format(info.getDistance()));
                 holder.getChgrTypeView().setText(info.getChgrType());
 
+
                 // Set the number of chargers in an EV station and the multi-charger image overlapped.
                 // Click event handler is set to expand chargers in an Ev station.
                 holder.getCntChgrView().setText(String.valueOf(info.getCntCharger()));
@@ -205,6 +206,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         int resource;
         ChargerState chgrState = ChargerState.getByState(state);
         assert chgrState != null;
+
         switch(chgrState) {
             case CHARGER_READY: resource = android.R.drawable.presence_online; break;
             case CHARGER_OCCUPIED: resource = android.R.drawable.presence_away; break;
@@ -219,15 +221,17 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
             case MAL_COMMUNICATION: return context.getString(R.string.main_chgr_state_disconntected);
             case CHARGER_CHECK: return context.getString(R.string.main_chgr_state_inspect);
             case CHARGER_CLOSED: return context.getString(R.string.main_chgr_state_shutdown);
+            case CHARGER_UNKNOWN: return context.getString(R.string.main_chgr_state_nosignal);
+
             case CHARGER_READY:
                 return String.format("%s%3s%s%3s%s", context.getString(R.string.main_chgr_label_update),
                         info.statUpdDt.substring(8, 10), context.getString(R.string.unit_hour),
                         info.statUpdDt.substring(10, 12), context.getString(R.string.unit_min));
+
             case CHARGER_OCCUPIED:
-                log.i("info.nowTsdt: %s", info.nowTsdt);
-                /*
                 int chgrHour = Integer.parseInt(info.nowTsdt.substring(8, 10));
                 int chgrMin = Integer.parseInt(info.nowTsdt.substring(10, 12));
+                log.i("charger occupied time: %s, %s", chgrHour, chgrMin);
 
                 String currentTime = BaseActivity.formatMilliseconds("HH:mm", System.currentTimeMillis());
                 int curHour = Integer.parseInt(currentTime.substring(0, 2));
@@ -247,9 +251,8 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                         hourDiff, context.getString(R.string.unit_hours),
                         minDiff, context.getString(R.string.unit_min));
 
-                 */
-                return "Hello World";
-            case CHARGER_UNKNOWN: return context.getString(R.string.main_chgr_state_nosignal);
+
+
             default: return null;
         }
     }
@@ -285,12 +288,8 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
 
 
     public enum ChargerState {
-        MAL_COMMUNICATION(1),
-        CHARGER_READY(2),
-        CHARGER_OCCUPIED(3),
-        CHARGER_CLOSED(4),
-        CHARGER_CHECK(5),
-        CHARGER_UNKNOWN(9);
+        MAL_COMMUNICATION(1), CHARGER_READY(2), CHARGER_OCCUPIED(3), CHARGER_CLOSED(4),
+        CHARGER_CHECK(5), CHARGER_UNKNOWN(9);
 
         int state;
         ChargerState(int state) {

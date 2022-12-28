@@ -3,20 +3,17 @@ package com.silverback.carman.threads;
 import static com.silverback.carman.threads.StationEvTask.EV_TASK_FAIL;
 import static com.silverback.carman.threads.StationEvTask.EV_TASK_SUCCESS;
 
-//import android.location.Geocoder;
 import android.location.Location;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
 
+import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.tickaroo.tikxml.TikXml;
-import com.tickaroo.tikxml.annotation.Element;
-import com.tickaroo.tikxml.annotation.Path;
-import com.tickaroo.tikxml.annotation.PropertyElement;
-import com.tickaroo.tikxml.annotation.Xml;
-import com.tickaroo.tikxml.retrofit.TikXmlConverterFactory;
+import com.silverback.carman.utils.Constants;
+//import com.tickaroo.tikxml.TikXml;
+//import com.tickaroo.tikxml.retrofit.TikXmlConverterFactory;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -26,15 +23,15 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
-import retrofit2.http.Headers;
 import retrofit2.http.Query;
 
 public class StationEvRunnable implements Runnable {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationEvRunnable.class);
     private static final String endPoint = "http://apis.data.go.kr/B552584/EvCharger/";
-    private static final String encodingKey = "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
+    private static final String serviceKey = "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
 
     //private FirebaseFirestore mDB;
     private final ElecStationCallback callback;
@@ -60,23 +57,18 @@ public class StationEvRunnable implements Runnable {
     public void run() {
         callback.setEvStationTaskThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+
         Location location = callback.getEvStationLocation();
-        /*
-        GeoPoint in_pt = new GeoPoint(location.getLongitude(), location.getLatitude());
-        GeoPoint tm_pt = GeoTrans.convert(GeoTrans.GEO, GeoTrans.TM, in_pt);
-        GeoPoint katec_pt = GeoTrans.convert(GeoTrans.TM, GeoTrans.KATEC, tm_pt);
-        float x = (float) katec_pt.getX();
-        float y = (float) katec_pt.getY();
-        */
         // Get the sido code based on the current location using reverse Geocoding to narrow the
         // querying scope.
         try {
             if(Thread.interrupted()) throw new InterruptedException();
             String sigunCode = callback.getSigunCode();
 
+
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
-                    .getEvStationInfo(encodingKey, 1,  5000, 5, sigunCode);
+                    .reqeustEvStation(serviceKey, 1, Constants.EV_RESULT_NUM, 5, sigunCode, "JSON");
 
             call.enqueue(new Callback<EvStationModel>() {
                 @Override
@@ -88,6 +80,7 @@ public class StationEvRunnable implements Runnable {
                         Thread.currentThread().interrupt();
                         return;
                     }
+
                     //assert model != null;
                     //final Header header = model.header;
                     //int totalCount = header.totalCount;
@@ -95,10 +88,10 @@ public class StationEvRunnable implements Runnable {
                     //List<Item> itemList = model.body.items.itemList;
 
                     // Exclude an item if it is out of the distance or include an item within the distance
-                    List<Item> itemList = model.itemList;
+                    List<Item> itemList = model.items.itemList;
                     log.i("full item list: %s", itemList.size());
                     float[] results = new float[3];
-                    if(itemList != null && itemList.size() > 0) {
+                    if(itemList.size() > 0) {
                         for (int i = itemList.size() - 1; i >= 0; i--) {
                             Location.distanceBetween (
                                     location.getLatitude(), location.getLongitude(),
@@ -106,21 +99,18 @@ public class StationEvRunnable implements Runnable {
                             );
 
                             int distance = (int) results[0];
-                            if (distance > 2000) itemList.remove(i);
+                            if (distance > Constants.EV_SEARCH_RADIUS) itemList.remove(i);
                             else itemList.get(i).setDistance(distance);
                         }
-                    }
 
-                    if(itemList != null && itemList.size() == 0) {
-                        String msg = "No station exists within the radius";
-                        callback.notifyEvStationError(new Exception(msg));
-                        Thread.currentThread().interrupt();
-                    } else {
                         log.i("item list within the radius: %s", itemList.size());
                         callback.setEvStationList(itemList);
                         callback.handleTaskState(EV_TASK_SUCCESS);
+                    } else {
+                        String msg = "No station exists within the radius";
+                        callback.notifyEvStationError(new Exception(msg));
+                        Thread.currentThread().interrupt();
                     }
-
                 }
 
                 @Override
@@ -136,14 +126,15 @@ public class StationEvRunnable implements Runnable {
 
     private interface RetrofitApi {
         @GET("getChargerInfo")
-        @Headers({"Accept:application/xml"})
-        Call<EvStationModel> getEvStationInfo (
+        //@Headers({"Accept:application/json"})
+        Call<EvStationModel> reqeustEvStation(
                 @Query(value="serviceKey", encoded=true) String serviceKey,
                 @Query(value="pageNo", encoded=true) int page,
                 @Query(value="numOfRows", encoded=true) int rows,
                 @Query(value="period", encoded=true) int period, //charger state refresh rate
-                @Query(value="zscode", encoded=true) String sigunCode
+                @Query(value="zscode", encoded=true) String sigunCode,
                 //@Query(value="zcode", encoded=true) String sidoCode
+                @Query(value="dataType") String dataType
 
         );
     }
@@ -159,32 +150,89 @@ public class StationEvRunnable implements Runnable {
             Retrofit retrofit = new Retrofit.Builder()
                     .baseUrl(endPoint)
                     .client(okHttpClient)
-                    //.addConverterFactory(GsonConverterFactory.create())
+                    .addConverterFactory(GsonConverterFactory.create())
                     //.addCallAdapterFactory(RxJava2CallAdapterFactory.create())
-                    .addConverterFactory(TikXmlConverterFactory.create(
-                            new TikXml.Builder().exceptionOnUnreadXml(false).build()))
+                    //.addConverterFactory(TikXmlConverterFactory.create(new TikXml.Builder().exceptionOnUnreadXml(false).build()))
                     .build();
 
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
 
-        // Bill-Pugh Singleton instance
+        // Bill-Pugh thread-safe Singleton instance
         private static class LazyHolder { static final RetrofitClient sInstance = new RetrofitClient();}
-        public static RetrofitClient getIntance() {
-            return RetrofitClient.LazyHolder.sInstance;
-        }
-        public RetrofitApi getRetrofitApi() {
-            return retrofitApi;
-        }
+        public static RetrofitClient getIntance() {return RetrofitClient.LazyHolder.sInstance;}
+        public RetrofitApi getRetrofitApi() { return retrofitApi;}
+    }
+
+    public static class EvStationModel {
+        @SerializedName("items")
+        public Items items;
+    }
+
+    public static class Items {
+        @SerializedName("item")
+        public List<Item> itemList;
+    }
+
+    public static class Item {
+        @SerializedName("statNm") public String statNm;
+        @SerializedName("statId") public String statId;
+        @SerializedName("chgerId") public String chgerId;
+        @SerializedName("chgerType") public String chgerType;
+        @SerializedName("addr") public String addr;
+        @SerializedName("location") public String location;
+        @SerializedName("lat") public double lat;
+        @SerializedName("lng") public double lng;
+        @SerializedName("useTime") public String useTime;
+        @SerializedName("busiId") public String busiId;
+        @SerializedName("bnm") public String bnm;
+        @SerializedName("busiNm") public String busiNm;
+        @SerializedName("busiCall") public String busiCall;
+        @SerializedName("stat") public int stat;
+        @SerializedName("statUpdDt") public String statUpdDt;
+        @SerializedName("lastTsdt") public String lastTsdt;
+        @SerializedName("lastTedt") public String lastTedt;
+        @SerializedName("nowTsdt") public String nowTsdt;
+        @SerializedName("powerType") public String powerType;
+        @SerializedName("output") public String output;
+        @SerializedName("method") public String method;
+        @SerializedName("zcode") public String zcode;
+        @SerializedName("parkingFree") public boolean parkingFree;
+        @SerializedName("note") public String note;
+        @SerializedName("limitYn") public boolean limitYn;
+        @SerializedName("limitDetail") public String limitDetail;
+        @SerializedName("delYn") public boolean delYn;
+        @SerializedName("delDetail") public String delDetail;
+
+        public String getChgrType() {return convChargerType(chgerType);}
+
+        private int distance;
+        public int getDistance() { return distance; }
+        public void setDistance(int distance) { this.distance = distance; }
+
+        private int cntCharger;
+        public void setCntCharger(int cnt) { this.cntCharger = cnt;}
+        public int getCntCharger() { return cntCharger; }
+
+        private int cntCharging;
+        public int getCntCharging() { return cntCharging; }
+        public void setCntCharging(int cntCharging) { this.cntCharging = cntCharging;}
+
+        private int cntOpen;
+        public int getCntOpen() {return cntOpen;}
+        public void setCntOpen(int cntOpen) {this.cntOpen = cntOpen;}
     }
 
 
+    // REFERENCE: XML DATA TYPE.
+    /*
     @Xml(name="response")
     public static class EvStationModel {
         @Path("body/items")
         @Element
         List<Item> itemList;
     }
+     */
 
     /*
     @Xml(name="response")
@@ -208,6 +256,8 @@ public class StationEvRunnable implements Runnable {
         Items items;
     }
     */
+
+    /*
     @Xml
     public static class Items {
         @Element(name="item")
@@ -262,7 +312,7 @@ public class StationEvRunnable implements Runnable {
         private int cntOpen;
         public int getCntOpen() {return cntOpen;}
         public void setCntOpen(int cntOpen) {this.cntOpen = cntOpen;}
-
+        */
         /*
         protected Item(Parcel in) {
             statId = in.readString();
@@ -313,7 +363,7 @@ public class StationEvRunnable implements Runnable {
         }
 
          */
-    }
+    //}
 
     // Refactor required as of Android13(Tiramisu), which has added the listener for getting the
     // address done.

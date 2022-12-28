@@ -362,6 +362,7 @@ public class StationMapActivity extends AppCompatActivity implements
         }).addOnFailureListener(e -> log.e("query comment failed: %s", e));
     }
 
+    // Display the Ev station info instead of the comment recclerview.
     private void showEvStationInfo(Bundle extras) {
         // Disable the collapsingtoolbar scrolling
         params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
@@ -373,6 +374,7 @@ public class StationMapActivity extends AppCompatActivity implements
         binding.inclEv.tvEvName.setText(extras.getString("name"));
         binding.inclEv.tvEvAddrs.setText(extras.getString("addrs"));
         binding.inclEv.tvEvBiz.setText(extras.getString("company"));
+        log.i("ev company name: %s", extras.getString("company"));
 
         String access = (extras.getBoolean("limitYn"))?
                 extras.getString("limitDetail"):
