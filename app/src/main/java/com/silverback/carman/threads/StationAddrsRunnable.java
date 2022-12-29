@@ -42,7 +42,7 @@ public class StationAddrsRunnable implements Runnable {
 
     public StationAddrsRunnable(StationAddrsCallback callback) {
         this.callback = callback;
-        colRef = FirebaseFirestore.getInstance().collection("ev_addrs");
+        colRef = FirebaseFirestore.getInstance().collection("admin_addrs");
     }
 
     @Override
@@ -148,7 +148,7 @@ public class StationAddrsRunnable implements Runnable {
                 doc.getReference().collection("sigun").whereEqualTo("sigun_name", sigun).get()
                         .addOnSuccessListener(sigunShots -> {
                             for(QueryDocumentSnapshot snapshot : sigunShots) {
-                                String sigunCode = snapshot.getString("sigun_code");
+                                String sigunCode = snapshot.getString("sigun_ev_code");
                                 callback.setSigunCode(sigunCode);
                                 callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
                                 break;

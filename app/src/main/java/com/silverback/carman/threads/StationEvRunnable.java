@@ -86,7 +86,7 @@ public class StationEvRunnable implements Runnable {
 
                     // Exclude items which is out of the radius.
                     List<Item> itemList = model.items.itemList;
-                    log.i("ras items: %s", itemList.size());
+                    log.i("raw items: %s", itemList.size());
                     float[] results = new float[3];
                     if(itemList.size() > 0) {
                         for (int i = itemList.size() - 1; i >= 0; i--) {

@@ -370,9 +370,14 @@ public class StationMapActivity extends AppCompatActivity implements
 
         // Translate into the katec coordinates which Naver map requires.
         convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
+
         binding.inclEv.tvEvName.setText(extras.getString("name"));
         binding.inclEv.tvEvAddrs.setText(extras.getString("addrs"));
-        binding.inclEv.tvEvBiz.setText(extras.getString("company"));
+
+        String phone = extras.getString("phone");
+        String bizCall = (TextUtils.isEmpty(phone)||Objects.requireNonNull(phone).matches("null")) ?
+                getString(R.string.map_ev_no_contact) : extras.getString("phone");
+        binding.inclEv.tvEvBiz.setText(String.format("%s (%s)", extras.getString("company"), bizCall));
 
         String access = (extras.getBoolean("limitYn"))?
                 extras.getString("limitDetail"):
@@ -384,10 +389,16 @@ public class StationMapActivity extends AppCompatActivity implements
                 getString(R.string.map_value_no);
         binding.inclEv.tvParking.setText(parking);
 
+        String useTime = extras.getString("useTime");
+        if(TextUtils.isEmpty(useTime) || Objects.requireNonNull(useTime).matches("null")) {
+            binding.inclEv.tvUsetime.setText(getString(R.string.map_ev_void));
+        } else binding.inclEv.tvUsetime.setText(useTime);
 
-        //if(TextUtils.isEmpty(charger) || Objects.requireNonNull(charger).matches("null"))
-        if(extras.getString("site") == null) binding.inclEv.tvChgrLocation.setText(getString(R.string.map_ev_void));
-        else binding.inclEv.tvChgrLocation.setText(extras.getString("site"));
+        String chgrSite = extras.getString("location");
+        if(TextUtils.isEmpty(chgrSite) || Objects.requireNonNull(chgrSite).matches("null")) {
+        //if(TextUtils.isEmpty(chgrSite) || extras.getString("site") == null) {
+            binding.inclEv.tvChgrLocation.setText(getString(R.string.map_ev_void));
+        } else binding.inclEv.tvChgrLocation.setText(chgrSite);
     }
 
     private void showHydroStationInfo(Bundle extras) {

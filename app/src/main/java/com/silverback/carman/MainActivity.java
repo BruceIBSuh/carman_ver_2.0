@@ -398,13 +398,13 @@ public class MainActivity extends BaseActivity implements
         evExtra.putDouble("lng", evItem.lng);
         evExtra.putString("name", evItem.statNm);
         evExtra.putString("addrs", evItem.addr);
-        evExtra.putString("company", String.format("%s(%s)", evItem.busiNm, evItem.busiCall));
+        evExtra.putString("company", evItem.busiNm);
+        evExtra.putString("phone", evItem.busiCall);
         evExtra.putBoolean("limitYn", evItem.limitYn);
         evExtra.putString("limitDetail", evItem.limitDetail);
         evExtra.putBoolean("parkingFree", evItem.parkingFree);
-        evExtra.putString("site", evItem.location);
-
-        log.i("charger location: %s", evItem.location);
+        evExtra.putString("useTime", evItem.useTime);
+        evExtra.putString("location", evItem.location);
 
         evIntent.putExtras(evExtra);
         startActivity(evIntent);
