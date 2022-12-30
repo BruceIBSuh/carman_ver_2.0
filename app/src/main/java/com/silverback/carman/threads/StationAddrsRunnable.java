@@ -37,6 +37,7 @@ public class StationAddrsRunnable implements Runnable {
         Location getEvStationLocation();
         void setStationAddrsThread(Thread thread);
         void setSigunCode(String sigunCode);
+        void setEvRequest(EvStationRequest evRequest);
         void handleTaskState(int state);
     }
 
@@ -146,15 +147,35 @@ public class StationAddrsRunnable implements Runnable {
         colRef.whereEqualTo("sido_name", sido).get().addOnSuccessListener(docs -> {
             for(QueryDocumentSnapshot doc : docs) {
                 doc.getReference().collection("sigun").whereEqualTo("sigun_name", sigun).get()
-                        .addOnSuccessListener(sigunShots -> {
-                            for(QueryDocumentSnapshot snapshot : sigunShots) {
-                                String sigunCode = snapshot.getString("sigun_ev_code");
-                                callback.setSigunCode(sigunCode);
+                        .addOnSuccessListener(evShots -> {
+                            for(QueryDocumentSnapshot snapshot : evShots) {
+                                EvStationRequest evRequest = snapshot.toObject(EvStationRequest.class);
+                                //String sigunCode = snapshot.getString("sigun_ev_code");
+                                //callback.setSigunCode(sigunCode);
+                                callback.setEvRequest(evRequest);
                                 callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
                                 break;
                             }
                         }).addOnFailureListener(Throwable::printStackTrace);
             }
         }).addOnFailureListener(Throwable::printStackTrace);
+    }
+
+    public static class EvStationRequest {
+        private String sigunCode;
+        private int srchRadius;
+        private int maxNum;
+
+        public EvStationRequest() {}
+
+        public EvStationRequest(String sigunCode, int srchRadius, int maxNum){
+            this.sigunCode = sigunCode;
+            this.srchRadius = srchRadius;
+            this.maxNum = maxNum;
+        }
+
+        public String getSigunCode() { return sigunCode; }
+        public int getSrchRadius() { return srchRadius;}
+        public int getMaxNum() { return maxNum; }
     }
 }

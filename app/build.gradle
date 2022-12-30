@@ -92,12 +92,12 @@ dependencies {
 
     // Firebase Android Bom(Bill of Materials) enables you to manage all your Firebase library
     // versions by specifying the BoM's version only.
-    implementation platform('com.google.firebase:firebase-bom:28.2.0')
+    implementation platform('com.google.firebase:firebase-bom:31.1.1')
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-firestore'
     implementation 'com.google.firebase:firebase-storage'
     //guava is required to avoid conflicts b/w Firebase and guava. not sure.
-    implementation 'com.google.guava:guava:27.0.1-android'
+    implementation 'com.google.guava:guava:31.1-jre'
 
     // CameraX core library using the camera2 implementation
     /*
@@ -120,11 +120,11 @@ dependencies {
     implementation "com.squareup.retrofit2:adapter-rxjava2:2.9.0"
     implementation "com.squareup.retrofit2:converter-gson:2.9.0"
     //implementation "com.squreup.okhttp3:okhttp:3.6.0"
-    implementation 'com.tickaroo.tikxml:annotation:0.8.13'
-    implementation 'com.tickaroo.tikxml:core:0.8.13'
-    implementation 'com.tickaroo.tikxml:retrofit-converter:0.8.13'
-    annotationProcessor 'com.tickaroo.tikxml:processor:0.8.13'
-    annotationProcessor 'com.tickaroo.tikxml:auto-value-tikxml:0.8.13'
+    //implementation 'com.tickaroo.tikxml:annotation:0.8.13'
+    //implementation 'com.tickaroo.tikxml:core:0.8.15'
+    //implementation 'com.tickaroo.tikxml:retrofit-converter:0.8.15'
+    //annotationProcessor 'com.tickaroo.tikxml:processor:0.8.15'
+    //annotationProcessor 'com.tickaroo.tikxml:auto-value-tikxml:0.8.15'
 
 
 
@@ -137,10 +137,10 @@ dependencies {
     }
 
     //Glide
-    implementation 'com.github.bumptech.glide:glide:4.12.0' //Glide
+    implementation 'com.github.bumptech.glide:glide:4.14.2' //Glide
 
     // Admob
-    implementation "com.google.android.gms:play-services-ads:21.3.0"
+    implementation 'com.google.android.gms:play-services-ads:21.4.0'
 }
 
 

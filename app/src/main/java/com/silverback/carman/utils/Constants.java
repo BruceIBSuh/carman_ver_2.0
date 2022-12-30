@@ -34,11 +34,6 @@ public class Constants {
     public static final int GEOFENCE_LOITERING_TIME = 1500; //setLoiteringTime()for GEOFENCE_TRANSITION_DWELL
     public static final int GEOFENCE_RESPONSE_TIME = 1500;
 
-
-    // EV station Geocoding
-    public static final int EV_RESULT_NUM = 1500;
-    public static final int EV_SEARCH_RADIUS = 1000;
-
     // Location Request Settings
     public static final int INTERVAL = 1000 * 30; //Location update interval set by the app
     public static final int FASTEST_INTERVAL = 1000 * 30; //Fastest location update interval set by any app.

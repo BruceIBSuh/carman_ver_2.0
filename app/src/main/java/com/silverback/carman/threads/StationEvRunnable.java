@@ -13,7 +13,6 @@ import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.utils.Constants;
 //import com.tickaroo.tikxml.TikXml;
 //import com.tickaroo.tikxml.retrofit.TikXmlConverterFactory;
 
@@ -46,6 +45,9 @@ public class StationEvRunnable implements Runnable {
         void setEvStationList(List<Item> evList);
         Location getEvStationLocation();
         String getSigunCode();
+
+        StationAddrsRunnable.EvStationRequest getEvStationRequest();
+
         void handleTaskState(int state);
         void notifyEvStationError(Exception e);
     }
@@ -67,11 +69,17 @@ public class StationEvRunnable implements Runnable {
         // querying scope.
         try {
             if(Thread.interrupted()) throw new InterruptedException();
-            String sigunCode = callback.getSigunCode();
+            //String sigunCode = callback.getSigunCode();
+            StationAddrsRunnable.EvStationRequest evRequest = callback.getEvStationRequest();
+            String sigunCode = evRequest.getSigunCode();
+            int maxNum = (evRequest.getMaxNum() > 0)? evRequest.getMaxNum() : 2000;
+            int radius = (evRequest.getSrchRadius() > 0)?evRequest.getSrchRadius() : 1000;
+
+            log.i("evRequest values: %s, %s, %s", sigunCode, maxNum, radius);
 
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
-                    .reqeustEvStation(serviceKey, 1, 3000/*Constants.EV_RESULT_NUM*/, 5, sigunCode, "JSON");
+                    .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON");
 
             call.enqueue(new Callback<EvStationModel>() {
                 @Override
@@ -85,8 +93,9 @@ public class StationEvRunnable implements Runnable {
                     }
 
                     // Exclude items which is out of the radius.
+
                     List<Item> itemList = model.items.itemList;
-                    log.i("raw items: %s", itemList.size());
+                    log.i("raw items: %s, %s", sigunCode, itemList.size());
                     float[] results = new float[3];
                     if(itemList.size() > 0) {
                         for (int i = itemList.size() - 1; i >= 0; i--) {
@@ -96,7 +105,7 @@ public class StationEvRunnable implements Runnable {
                             );
 
                             int distance = (int) results[0];
-                            if (distance > 1000/*Constants.EV_SEARCH_RADIUS*/) itemList.remove(i);
+                            if (distance > radius) itemList.remove(i);
                             else itemList.get(i).setDistance(distance);
                         }
 
@@ -127,9 +136,9 @@ public class StationEvRunnable implements Runnable {
         Call<EvStationModel> reqeustEvStation(
                 @Query(value="serviceKey", encoded=true) String serviceKey,
                 @Query(value="pageNo", encoded=true) int page,
+                @Query(value="zscode", encoded=true) String sigunCode,
                 @Query(value="numOfRows", encoded=true) int rows,
                 @Query(value="period", encoded=true) int period, //charger state refresh rate
-                @Query(value="zscode", encoded=true) String sigunCode,
                 //@Query(value="zcode", encoded=true) String sidoCode
                 @Query(value="dataType") String dataType
 

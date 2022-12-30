@@ -31,6 +31,7 @@ public class StationEvTask extends ThreadTask implements
     private final Runnable mStationAddrsRunnable;
     private final Location location;
     private final StationViewModel viewModel;
+    private StationAddrsRunnable.EvStationRequest evRequest;
     private String sigunCode;
 
     private final List<StationEvRunnable.Item> evStationList;
@@ -71,8 +72,18 @@ public class StationEvTask extends ThreadTask implements
     }
 
     @Override
+    public void setEvRequest(StationAddrsRunnable.EvStationRequest evRequest) {
+        this.evRequest = evRequest;
+    }
+
+    @Override
     public String getSigunCode() {
         return this.sigunCode;
+    }
+
+    @Override
+    public StationAddrsRunnable.EvStationRequest getEvStationRequest() {
+        return this.evRequest;
     }
 
     @Override
