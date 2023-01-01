@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.PropertyName;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.logs.LoggingHelper;
@@ -36,7 +37,7 @@ public class StationAddrsRunnable implements Runnable {
     public interface StationAddrsCallback {
         Location getEvStationLocation();
         void setStationAddrsThread(Thread thread);
-        void setSigunCode(String sigunCode);
+        //void setSigunCode(String sigunCode);
         void setEvRequest(EvStationRequest evRequest);
         void handleTaskState(int state);
     }
@@ -162,20 +163,20 @@ public class StationAddrsRunnable implements Runnable {
     }
 
     public static class EvStationRequest {
-        private String sigunCode;
-        private int srchRadius;
-        private int maxNum;
+        @PropertyName("sigun_name")
+        public String sigunName;
+        @PropertyName("sigun_ev_code")
+        public String sigunCode;
+        @PropertyName("max_number")
+        public int maxNumber;
+        @PropertyName("srch_radius")
+        public int searchRadius;
 
         public EvStationRequest() {}
 
-        public EvStationRequest(String sigunCode, int srchRadius, int maxNum){
-            this.sigunCode = sigunCode;
-            this.srchRadius = srchRadius;
-            this.maxNum = maxNum;
-        }
-
+        public String getSigunName() { return sigunName; }
         public String getSigunCode() { return sigunCode; }
-        public int getSrchRadius() { return srchRadius;}
-        public int getMaxNum() { return maxNum; }
+        public int getMaxNumber() { return maxNumber; }
+        public int getSearchRadius() { return searchRadius; }
     }
 }

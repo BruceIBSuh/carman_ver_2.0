@@ -71,6 +71,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         }
         TextView getDistanceView() { return binding.tvDistance;}
         TextView getCntChgrView() { return binding.tvCntChgr; }
+        TextView getStationTypeView() { return binding.tvStationType; }
         //TextView getLimitDetailView() { return binding.tvLimitDetail; }
         TextView getChgrTypeView() { return binding.tvChgrType;}
         //TextView getChgrBizInfo() { return binding.tvBizInfo; }
@@ -131,8 +132,12 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 String stnName = info.statNm.replaceAll(MainActivity.regexEvName, "");
                 holder.getEvStationName().setText(stnName);
 
+                String stnType = String.format("%s, %s: %s", info.busiNm, info.getStnType(), info.getStnTypeDetail());
+                holder.getStationTypeView().setText(stnType);
+
                 holder.getDistanceView().setText(df.format(info.getDistance()));
                 holder.getChgrTypeView().setText(info.getChgrType());
+
                 // Set the number of chargers in an EV station and the multi-charger image overlapped.
                 // Click event handler is set to expand chargers in an Ev station.
                 holder.getCntChgrView().setText(String.valueOf(info.getCntCharger()));

@@ -66,20 +66,26 @@ public class StationEvTask extends ThreadTask implements
         super.setCurrentThread(thread);
     }
 
+    /*
     @Override
     public void setSigunCode(String sigunCode) {
         this.sigunCode = sigunCode;
     }
+
+     */
 
     @Override
     public void setEvRequest(StationAddrsRunnable.EvStationRequest evRequest) {
         this.evRequest = evRequest;
     }
 
+    /*
     @Override
     public String getSigunCode() {
         return this.sigunCode;
     }
+
+     */
 
     @Override
     public StationAddrsRunnable.EvStationRequest getEvStationRequest() {
