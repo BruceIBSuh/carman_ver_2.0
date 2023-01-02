@@ -33,13 +33,13 @@ public class StationEvRunnable implements Runnable {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationEvRunnable.class);
     private static final String endPoint = "http://apis.data.go.kr/B552584/EvCharger/";
-    private static final String serviceKey = "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
+    private static final String serviceKey = "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25" +
+            "VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
 
     //private FirebaseFirestore mDB;
-    private Context context;
+    private final Context context;
     private final ElecStationCallback callback;
     private List<Item> itemList;
-    private int page;
 
     // Interface
     public interface ElecStationCallback {
@@ -190,33 +190,34 @@ public class StationEvRunnable implements Runnable {
         @SerializedName("lat") public double lat;
         @SerializedName("lng") public double lng;
         @SerializedName("useTime") public String useTime;
-        @SerializedName("busiId") public String busiId;
-        @SerializedName("bnm") public String bnm;
+        //@SerializedName("busiId") public String busiId;
+        //@SerializedName("bnm") public String bnm;
         @SerializedName("busiNm") public String busiNm;
         @SerializedName("busiCall") public String busiCall;
         @SerializedName("stat") public int stat;
         @SerializedName("statUpdDt") public String statUpdDt;
-        @SerializedName("lastTsdt") public String lastTsdt;
-        @SerializedName("lastTedt") public String lastTedt;
+        //@SerializedName("lastTsdt") public String lastTsdt;
+        //@SerializedName("lastTedt") public String lastTedt;
         @SerializedName("nowTsdt") public String nowTsdt;
-        @SerializedName("powerType") public String powerType;
+        //@SerializedName("powerType") public String powerType;
         @SerializedName("output") public String output;
         @SerializedName("method") public String method;
-        @SerializedName("zcode") public String zcode;
+        //@SerializedName("zcode") public String zcode;
         @SerializedName("parkingFree") public boolean parkingFree;
         @SerializedName("note") public String note;
         @SerializedName("limitYn") public boolean limitYn;
         @SerializedName("limitDetail") public String limitDetail;
-        @SerializedName("delYn") public boolean delYn;
-        @SerializedName("delDetail") public String delDetail;
+        //@SerializedName("delYn") public boolean delYn;
+        //@SerializedName("delDetail") public String delDetail;
 
-        @SerializedName("kind") public String kind;
-        @SerializedName("kindDetail") public String kindDetail;
+        //@SerializedName("kind") public String kind;
+        //@SerializedName("kindDetail") public String kindDetail;
 
         public String getChgrType() {return convChargerType(chgerType);}
-
+        /*
         public String getStnType() { return convStationType(kind); }
         public String getStnTypeDetail() { return convStationTypeDetail(kindDetail); }
+        */
 
         private int distance;
         public int getDistance() { return distance; }
@@ -438,6 +439,7 @@ public class StationEvRunnable implements Runnable {
         }
     }
 
+    /*
     private static String convStationType(String code) {
         switch(code) {
             case "A0" : return "공공시설";
@@ -491,4 +493,6 @@ public class StationEvRunnable implements Runnable {
 
         return "정보없음" ;
     }
+
+     */
 }

@@ -132,8 +132,10 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 String stnName = info.statNm.replaceAll(MainActivity.regexEvName, "");
                 holder.getEvStationName().setText(stnName);
 
-                String stnType = String.format("%s, %s: %s", info.busiNm, info.getStnType(), info.getStnTypeDetail());
-                holder.getStationTypeView().setText(stnType);
+                // TEMP CODE: station type which should be refactored.
+                holder.getStationTypeView().setVisibility(View.GONE);
+                //String stnType = String.format("%s, %s: %s", info.busiNm, info.getStnType(), info.getStnTypeDetail());
+                //holder.getStationTypeView().setText(stnType);
 
                 holder.getDistanceView().setText(df.format(info.getDistance()));
                 holder.getChgrTypeView().setText(info.getChgrType());
