@@ -91,6 +91,7 @@ public class MainPricePagerFragment extends Fragment {
                         return;
                     }
 
+                    /*
                     this.firstFav = firstFav;
                     oilPriceList = firstFav.convJsonToList(firstFav.oilPrices);
                     int today = Integer.parseInt(sdf.format(System.currentTimeMillis()));
@@ -103,6 +104,8 @@ public class MainPricePagerFragment extends Fragment {
                             break;
                         }
                     }
+
+                     */
                 });
 
                 return stnBinding.getRoot();
