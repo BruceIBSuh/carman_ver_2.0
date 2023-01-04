@@ -7,10 +7,13 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.initialization.InitializationStatus;
+import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
@@ -53,9 +56,6 @@ public class IntroActivity extends BaseActivity  {
         binding = ActivityIntroBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Initialize AdMob.
-        MobileAds.initialize(this);
-
         // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
@@ -66,9 +66,12 @@ public class IntroActivity extends BaseActivity  {
         // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
             binding.pbIntro.setVisibility(View.VISIBLE);
-            //if(mAuth.getCurrentUser() == null) firstInitProcess();
-            if(TextUtils.isEmpty(userId)) firstInitProcess();
-            else regularInitProcess();
+            MobileAds.initialize(this, initializationStatus -> {
+                //if(mAuth.getCurrentUser() == null) firstInitProcess();
+                if(TextUtils.isEmpty(userId)) firstInitProcess();
+                else regularInitProcess();
+            });
+
         });
 
         // The activity is invoked by ExpenseActivity when it is initiated by Geofence notification.

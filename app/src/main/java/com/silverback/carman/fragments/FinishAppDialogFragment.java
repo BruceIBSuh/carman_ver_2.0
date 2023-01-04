@@ -4,6 +4,7 @@ package com.silverback.carman.fragments;
 import android.content.Context;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
+import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,6 +17,7 @@ import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.MobileAds;
+import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.FragmentFinishappDialogBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -38,7 +40,8 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         this.context = requireContext();
-        MobileAds.initialize(context);
+        //MobileAds.initialize(context);
+        adView = new AdView(context);
 
     }
 
@@ -46,8 +49,8 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentFinishappDialogBinding.inflate(inflater, container, false);
-        //adContainer = binding.frameAd;
-        adView = new AdView(context);
+
+        if(adView.getParent() != null) ((ViewGroup)adView.getParent()).removeView(adView);
         binding.frameAd.addView(adView);
 
         binding.frameAd.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
@@ -65,23 +68,7 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        //binding.frameAd.addView(advertiseView);
-
-        /*
-        WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
-        Display display = wm.getDefaultDisplay();
-        DisplayMetrics outMetrics = new DisplayMetrics();
-        display.getMetrics(outMetrics);
-        float pxWidth = outMetrics.widthPixels;
-        float density = outMetrics.density;
-
-        int adWidth = (int) (pxWidth / density);
-        //AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context,adWidth);
-
-        AdRequest adRequest = new AdRequest.Builder().build();
-        //advertiseView.setAdSize(adSize);
-        //advertiseView.loadAd(adRequest);
-         */
+        //binding.frameAd.addView(adView);
     }
 
 
@@ -106,6 +93,21 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
     }
 
     private AdSize getAdSize() {
+
+        WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
+        Display display = wm.getDefaultDisplay();
+        DisplayMetrics outMetrics = new DisplayMetrics();
+        display.getMetrics(outMetrics);
+        float pxWidth = outMetrics.widthPixels;
+        float density = outMetrics.density;
+        int adWidth = (int) (pxWidth / density);
+
+        //AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context,adWidth);
+        //AdRequest adRequest = new AdRequest.Builder().build();
+        //advertiseView.setAdSize(adSize);
+        //advertiseView.loadAd(adRequest);
+
+        /* Alternative code
         DisplayMetrics displayMetrics = new DisplayMetrics();
         WindowManager windowManager = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
         windowManager.getDefaultDisplay().getMetrics(displayMetrics);
@@ -120,5 +122,9 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
         int adWidth = (int) (adWidthPixels / density);
 
         return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, adWidth);
+         */
+
+        return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, adWidth);
+
     }
 }
