@@ -14,9 +14,9 @@ android {
     }
 
     buildTypes {
-
+        /*
         debug {
-            minifyEnabled true;
+            minifyEnabled false
             proguardFile getDefaultProguardFile('proguard-android-optimize.txt')
             proguardFile 'proguard-rules.pro'
             proguardFile 'proguard-debug.pro'
@@ -28,6 +28,8 @@ android {
             proguardFile getDefaultProguardFile('proguard-android-optimize.txt')
             proguardFile 'proguard-rules.pro'
         }
+
+         */
     }
 
     //Repositories have been changed from JCenter to google since AS3.0 and up.
