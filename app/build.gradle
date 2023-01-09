@@ -14,22 +14,20 @@ android {
     }
 
     buildTypes {
-        /*
         debug {
-            minifyEnabled false
+            minifyEnabled true
             proguardFile getDefaultProguardFile('proguard-android-optimize.txt')
             proguardFile 'proguard-rules.pro'
             proguardFile 'proguard-debug.pro'
         }
 
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             //proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             proguardFile getDefaultProguardFile('proguard-android-optimize.txt')
             proguardFile 'proguard-rules.pro'
         }
-
-         */
     }
 
     //Repositories have been changed from JCenter to google since AS3.0 and up.
@@ -67,8 +65,8 @@ dependencies {
     //implementation files('libs/poi-5.2.2.jar')
     //implementation files('libs/poi-ooxml-5.2.2.jar')
     testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test:runner:1.5.1'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.0'
+    androidTestImplementation 'androidx.test:runner:1.5.2'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
     testImplementation 'androidx.room:room-testing:2.4.3' //room test database
 
     // The latest gms location version has conflicts w/ NaverMap. Thus, FusedLocationSource and
@@ -107,8 +105,10 @@ dependencies {
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-firestore'
     implementation 'com.google.firebase:firebase-storage'
+
     //guava is required to avoid conflicts b/w Firebase and guava. not sure.
-    implementation 'com.google.guava:guava:31.1-jre'
+    // Cause firestore internal errors w/ Android 23. Not sure why.
+    //implementation 'com.google.guava:guava:31.1-jre'
 
     // CameraX core library using the camera2 implementation
     /*

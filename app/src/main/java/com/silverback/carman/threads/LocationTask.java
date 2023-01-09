@@ -11,12 +11,8 @@ import java.lang.ref.WeakReference;
 
 public class LocationTask extends ThreadTask implements LocationRunnable.LocationMethods {
 
-    // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(LocationTask.class);
-
-    // Objects
     private LocationViewModel viewModel;
-    //private Location mLocation;
     private final Runnable mLocationRunnable;
 
     // Constructor
@@ -27,7 +23,6 @@ public class LocationTask extends ThreadTask implements LocationRunnable.Locatio
 
     void initLocationTask(LocationViewModel viewModel) {
         this.viewModel = viewModel;
-        //weakModelReference = new WeakReference<>(viewModel);
     }
 
     Runnable getLocationRunnable() {
@@ -43,8 +38,6 @@ public class LocationTask extends ThreadTask implements LocationRunnable.Locatio
 
     @Override
     public void setCurrentLocation(Location location) {
-        //mLocation = location;
-        log.i("current location in the task: %s", location);
         viewModel.getLocation().postValue(location);
     }
 
@@ -55,7 +48,7 @@ public class LocationTask extends ThreadTask implements LocationRunnable.Locatio
 
     @Override
     public void handleLocationTask(int state) {
-        int outstate = -1;
+        int outstate = 0;
         switch(state){
             case LocationRunnable.LOCATION_TASK_COMPLETE:
                 outstate = sThreadManager.TASK_COMPLETE;
@@ -64,6 +57,7 @@ public class LocationTask extends ThreadTask implements LocationRunnable.Locatio
                 outstate = sThreadManager.TASK_FAIL;
                 break;
         }
+
         sThreadManager.handleState(this, outstate);
     }
 

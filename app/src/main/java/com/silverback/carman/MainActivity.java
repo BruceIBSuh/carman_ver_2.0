@@ -103,7 +103,6 @@ public class MainActivity extends BaseActivity implements
             Manifest.permission.ACCESS_COARSE_LOCATION
     };
 
-    private Context context;
     private FullScreenDialogUtil footerDialog;
     private StorageReference storageRef;
     private PermissionCheckUtil permUtil;
@@ -561,7 +560,7 @@ public class MainActivity extends BaseActivity implements
     // view of ProgressButton class.
     public void locateStations(int btnId) {
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
-        if(prevBtnId == btnId) {
+        if(prevBtnId == btnId) { //click the same button second time.
             binding.fab.setVisibility(View.GONE);
             binding.viewFlipper.setDisplayedChild(0);
             binding.appbar.setExpanded(true, true);
@@ -574,18 +573,12 @@ public class MainActivity extends BaseActivity implements
 
         // Permission check and, if granted, call the method for fetching the current location
         final String rationale = getString(R.string.perm_fine_location);
-        /*
-        final String[] perms = {
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-        };
-         */
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkRuntimePerm(binding.getRoot(), perms, rationale, () ->
-                    setPermissionLocaiton(btnId));
+            permUtil.checkRuntimePerm(binding.getRoot(), perms, rationale,
+                    () -> setPermissionLocaiton(btnId));
         } else {
-            permUtil.checkRuntimePerm(binding.getRoot(), perms[0], rationale, () ->
-                    setPermissionLocaiton(btnId));
+            permUtil.checkRuntimePerm(binding.getRoot(), perms[0], rationale,
+                    () -> setPermissionLocaiton(btnId));
         }
     }
 
@@ -631,7 +624,6 @@ public class MainActivity extends BaseActivity implements
 
     private void locateGasStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
-
         gasListAdapter = new StationGasAdapter(this);
         defaultParams[0] = gasCode;
 

@@ -59,7 +59,6 @@ public class StatGraphView extends View {
         @Override
         public void run() {
             boolean needNewFrame = false;
-            log.i("targetPercentList.size: %s", targetPercentList.size());
             for(int i = 0; i < targetPercentList.size(); i++) {
                 if (percentList.get(i) < targetPercentList.get(i)) {
                     percentList.set(i, percentList.get(i) + 0.02f);

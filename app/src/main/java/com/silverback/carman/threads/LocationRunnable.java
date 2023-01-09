@@ -42,8 +42,8 @@ public class LocationRunnable implements Runnable,
     private final Context context;
     private final LocationMethods task;
     private FusedLocationProviderClient mFusedLocationClient;
-    private Location mLastLocation, mCurrentLocation;
-    private LocationCallback locationCallback;
+    //private Location mLastLocation, mCurrentLocation;
+    //private LocationCallback locationCallback;
 
     private int index;
 
@@ -112,15 +112,16 @@ public class LocationRunnable implements Runnable,
         LocationSettingsStates locationStates = locationSettingsResponse.getLocationSettingsStates();
         if(locationStates != null && !locationStates.isGpsUsable()) {
             task.notifyLocationException(context.getString(R.string.location_notify_gps));
+            Thread.currentThread().interrupt();
 
         } else if(locationStates != null && !locationStates.isNetworkLocationUsable()) {
             task.notifyLocationException(context.getString(R.string.location_notify_network));
+            Thread.currentThread().interrupt();
 
         } else {
             try {
-                /*
+                /* Last Location fetched
                 mFusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
-                    log.i("last location:%s", location);
                     mLastLocation = location;
                     task.setCurrentLocation(mLastLocation);
                     task.handleLocationTask(LOCATION_TASK_COMPLETE);
@@ -130,12 +131,12 @@ public class LocationRunnable implements Runnable,
                 final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
                 final CancellationToken token = new CancellationTokenSource().getToken();
                 mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
-                    log.i("CURRENT LOCATION: %s", location);
                     if(location != null) {
                         task.setCurrentLocation(location);
                         task.handleLocationTask(LOCATION_TASK_COMPLETE);
                     } else {
-                        task.notifyLocationException("Failed to fetch location");
+                        task.notifyLocationException(context.getString(R.string.location_null));
+                        Thread.currentThread().interrupt();
                         task.handleLocationTask(LOCATION_TASK_FAIL);
                     }
                 });
