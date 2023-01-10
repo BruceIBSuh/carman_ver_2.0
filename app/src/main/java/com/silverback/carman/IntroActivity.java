@@ -2,18 +2,13 @@ package com.silverback.carman;
 
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.ads.initialization.InitializationStatus;
-import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
@@ -151,13 +146,14 @@ public class IntroActivity extends BaseActivity  {
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
                 startActivity(new Intent(this, MainActivity.class));
-                binding.pbIntro.setVisibility(View.GONE);
+                //binding.pbIntro.setVisibility(View.GONE);
                 finish();
+
             });
 
         } else {
             startActivity(new Intent(this, MainActivity.class));
-            binding.pbIntro.setVisibility(View.GONE);
+            //binding.pbIntro.setVisibility(View.GONE);
             finish();
         }
     }

@@ -115,9 +115,7 @@
         android:layout_alignBaseline="@id/label_location"
         android:layout_marginStart="8dp"
         android:textSize="@dimen/smallText" />
-
-
-
+    <!--
     <ImageView
         android:id="@+id/img_station"
         android:layout_width="80dp"
@@ -126,5 +124,6 @@
         android:layout_alignParentEnd="true"
         android:contentDescription="@null"
         app:srcCompat="@drawable/test_station" />
+    -->
 
 </RelativeLayout>

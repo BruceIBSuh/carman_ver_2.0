@@ -166,6 +166,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
 
                 ChargerState chgrState = ChargerState.getByState(info.stat);
                 assert chgrState != null;
+
                 String detail = setChargingState(info, chgrState);
                 expandedHolder.getChgrTime().setText(detail);
 

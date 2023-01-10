@@ -1,12 +1,10 @@
 package com.silverback.carman;
 
-import static com.silverback.carman.SettingActivity.PREF_USER_IMAGE;
 import static com.silverback.carman.adapters.StationEvAdapter.VIEW_COLLAPSED;
 import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
 import android.Manifest;
 import android.animation.ObjectAnimator;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -182,6 +180,7 @@ public class MainActivity extends BaseActivity implements
         // methods.
         setSupportActionBar(binding.toolbar);
         assert getSupportActionBar() != null;
+
         actionBar = getSupportActionBar();
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
@@ -190,7 +189,7 @@ public class MainActivity extends BaseActivity implements
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
 
-        // MainContent RecyclerView adapter to display main content feeds
+        // MainContent recyclerView adapter to display main content feeds
         mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
         final int divColor = getColor(R.color.recyclerDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
@@ -205,9 +204,8 @@ public class MainActivity extends BaseActivity implements
         binding.mainTopFrame.spinnerGas.setAdapter(spinnerAdapter);
         setGasSpinnerSelection(defaultParams[0]);
 
-        // Create MainPricePagerAdapter which displays the graphs for the last 3 month total expense
-        // and the expense configuration of this month. More pages should be added to analyze the
-        // user expense.
+        // Create MainPricePagerAdapter which displays the sido and sigun gas price on the first
+        // page and the favorite station price on the second page.
         binding.mainTopFrame.viewpagerPrice.setOffscreenPageLimit(1);
         binding.mainTopFrame.viewpagerPrice.setPageTransformer((page, pos) -> page.setTranslationX(pos * -20));
         mainPricePagerAdapter = new MainPricePagerAdapter(this);
@@ -269,7 +267,7 @@ public class MainActivity extends BaseActivity implements
         String title = mSettings.getString(Constants.USER_NAME, "Carman");
         actionBar.setTitle(title);
 
-        String userImg = mSettings.getString(PREF_USER_IMAGE, null);
+        String userImg = mSettings.getString(Constants.USER_IMAGE, null);
         String imgUri = (TextUtils.isEmpty(userImg))? Constants.imgPath + "ic_user_blank_gray": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
@@ -324,6 +322,7 @@ public class MainActivity extends BaseActivity implements
             settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
             activityResultLauncher.launch(settingIntent);
         }
+
         return true;
     }
 
@@ -396,6 +395,8 @@ public class MainActivity extends BaseActivity implements
         StationEvRunnable.Item evItem = evSimpleList.get(position).getItem();
         evExtra.putDouble("lat", evItem.lat);
         evExtra.putDouble("lng", evItem.lng);
+
+        log.i("ev name: %s", evItem.statNm);
         evExtra.putString("name", evItem.statNm);
         evExtra.putString("addrs", evItem.addr);
         evExtra.putString("company", evItem.busiNm);
@@ -432,6 +433,7 @@ public class MainActivity extends BaseActivity implements
     // SubItems has a different view type
     @Override
     public void onEvExpandIconClicked(String name, int position, int count) {
+        log.i("expanded ev icon: %s, %s, %s, %s", name, position, count, prevEvPos);
         // Collapse an already expanded station item and reset the position if it follows the old
         // position
         if(prevEvPos != -1) {
@@ -451,8 +453,8 @@ public class MainActivity extends BaseActivity implements
         int index = 1;
         for(int i = 0; i < evFullList.size(); i++) {
             String name2 = evFullList.get(i).statNm.replaceAll(regexEvName, "");
+            log.i("name2: %s, %s", evFullList.get(i).statNm, name2);
             if(name.matches(name2)) {
-                log.i("output: %s", evFullList.get(i).output);
                 evSimpleList.add(position + index, new MultiTypeEvItem(evFullList.get(i), VIEW_EXPANDED));
                 if(index <= count) index++;
                 else break;
@@ -560,7 +562,7 @@ public class MainActivity extends BaseActivity implements
     // view of ProgressButton class.
     public void locateStations(int btnId) {
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
-        if(prevBtnId == btnId) { //click the same button second time.
+        if(prevBtnId == btnId) {
             binding.fab.setVisibility(View.GONE);
             binding.viewFlipper.setDisplayedChild(0);
             binding.appbar.setExpanded(true, true);
@@ -568,7 +570,6 @@ public class MainActivity extends BaseActivity implements
             infoBoard = 0;
             prevBtnId = -1;
             return;
-
         } else prevBtnId = btnId;
 
         // Permission check and, if granted, call the method for fetching the current location
@@ -586,9 +587,8 @@ public class MainActivity extends BaseActivity implements
     // the clicked button id.
     private void setPermissionLocaiton(int buttonId) {
         progbtnList.get(buttonId).setProgress();
-        locationTask = ThreadManager.fetchLocationTask(this, locationModel);
+        if(locationTask == null) locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         locationObserver = location -> {
-            //if(mLastLocation == null) mLastLocation = location;
             switch(buttonId) {
                 case 0: locateGasStations(location);break;
                 case 1: locateSvcStations(location); break;
@@ -606,7 +606,9 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
-    private void requestPermCallback(boolean result) {}
+    private void requestPermCallback(boolean result) {
+       log.i("location result: %s", result);
+    }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
@@ -633,7 +635,7 @@ public class MainActivity extends BaseActivity implements
         }
 
         stationModel.getNearStationList().observe(this, stnList -> {
-            progbtnList.get(0).stopProgress();
+            progbtnList.get(Station.GAS.ordinal()).stopProgress();
 
             if (stnList != null && stnList.size() > 0) {
                 binding.viewFlipper.setDisplayedChild(1);
@@ -663,7 +665,7 @@ public class MainActivity extends BaseActivity implements
 
     private void locateEvStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
-        binding.fab.setVisibility(View.GONE);
+        //binding.fab.setVisibility(View.GONE);
 
         evListAdapter = new StationEvAdapter(this);
         if(stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
@@ -672,59 +674,57 @@ public class MainActivity extends BaseActivity implements
         }
 
         stationModel.getEvStationList().observe(this, evList -> {
-            log.i("ev list: %s", evList.size());
             evFullList.clear();
             evSimpleList.clear();
 
             binding.viewFlipper.setDisplayedChild(1);
+            binding.fab.setVisibility(View.VISIBLE);
             evFullList.addAll(evList);
             List<StationEvRunnable.Item> tempList = new ArrayList<>(evList);
 
-            //if(evList.size() > 0) {
-                for(int m = 0; m < tempList.size(); m++) {
-                    String name = tempList.get(m).statNm.replaceAll(regexEvName, "");
-                    int cntSame = 1;
-                    int cntOpen = 0;
-                    int cntCharging = 0;
+            for(int m = 0; m < tempList.size(); m++) {
+                String name = tempList.get(m).statNm.replaceAll(regexEvName, "");
+                int cntSame = 1;
+                int cntEmpty = 0;
+                int cntCharging = 0;
 
-                    if(tempList.get(m).stat == 2) cntOpen++;
-                    else if(tempList.get(m).stat == 3) cntCharging++;
+                if(tempList.get(m).stat == 2) cntEmpty++;
+                else if(tempList.get(m).stat == 3) cntCharging++;
 
-                    for(int n = tempList.size() - 1; n > m; n-- ) {
-                        String name2 = tempList.get(n).statNm.replaceAll(regexEvName, "");
-                        if(name.matches(name2)) {
-                            cntSame++;
+                for(int n = tempList.size() - 1; n > m; n-- ) {
+                    String name2 = tempList.get(n).statNm.replaceAll(regexEvName, "");
+                    if(name.matches(name2)) {
+                        cntSame++;
 
-                            if(tempList.get(n).stat == 2) cntOpen++;
-                            else if(tempList.get(n).stat == 3) cntCharging++;
+                        if(tempList.get(n).stat == 2) cntEmpty++;
+                        else if(tempList.get(n).stat == 3) cntCharging++;
 
-                            tempList.remove(n);
-                        }
+                        tempList.remove(n);
                     }
-
-                    tempList.get(m).setCntCharger(cntSame);
-                    tempList.get(m).setCntOpen(cntOpen);
-                    tempList.get(m).setCntCharging(cntCharging);
-                    evSimpleList.add(new MultiTypeEvItem(tempList.get(m), VIEW_COLLAPSED));
                 }
 
-                binding.recyclerStations.setHasFixedSize(true);
-                binding.recyclerStations.setAdapter(evListAdapter);
-                evListAdapter.submitEvList(evSimpleList);
-            //}
+                tempList.get(m).setCntCharger(cntSame);
+                tempList.get(m).setCntOpen(cntEmpty);
+                tempList.get(m).setCntCharging(cntCharging);
+                evSimpleList.add(new MultiTypeEvItem(tempList.get(m), VIEW_COLLAPSED));
+            }
+
+            binding.recyclerStations.setHasFixedSize(true);
+            binding.recyclerStations.setAdapter(evListAdapter);
+            evListAdapter.submitEvList(evSimpleList);
 
             tempList.clear();
 
             infoBoard = 1;
             binding.appbar.setExpanded(true, true);
-            progbtnList.get(2).stopProgress();
+            progbtnList.get(Station.EV.ordinal()).stopProgress();
         });
 
         stationModel.getEvExceptionMessage().observe(this, err -> {
             stnEvTask = null;
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
-            progbtnList.get(2).stopProgress();
+            progbtnList.get(Station.EV.ordinal()).resetProgress();
         });
     }
 
@@ -748,16 +748,16 @@ public class MainActivity extends BaseActivity implements
 
             infoBoard = 0;
             binding.appbar.setExpanded(true, true);
-            progbtnList.get(3).stopProgress();
+            progbtnList.get(Station.HYDRO.ordinal()).stopProgress();
         });
 
         stationModel.getHydroExceptionMessage().observe(this, err -> {
             log.e("exception in Hydro");
-            //binding.tvEmptyview.setText(err);
-            //binding.viewFlipper.setDisplayedChild(2);
-
+            stnHydroTask = null;
+            binding.tvEmptyview.setText(err);
+            binding.viewFlipper.setDisplayedChild(2);
             prevBtnId = -1;
-            progbtnList.get(3).resetProgress();
+            progbtnList.get(Station.HYDRO.ordinal()).resetProgress();
         });
     }
 
