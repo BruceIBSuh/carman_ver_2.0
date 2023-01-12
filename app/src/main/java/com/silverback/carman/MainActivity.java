@@ -396,7 +396,6 @@ public class MainActivity extends BaseActivity implements
         evExtra.putDouble("lat", evItem.lat);
         evExtra.putDouble("lng", evItem.lng);
 
-        log.i("ev name: %s", evItem.statNm);
         evExtra.putString("name", evItem.statNm);
         evExtra.putString("addrs", evItem.addr);
         evExtra.putString("company", evItem.busiNm);
