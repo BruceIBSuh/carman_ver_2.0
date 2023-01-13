@@ -33,6 +33,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
@@ -48,6 +49,7 @@ import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.fragments.FinishAppDialogFragment;
+import com.silverback.carman.fragments.MileageDialogFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -62,7 +64,7 @@ import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FullScreenDialogUtil;
+import com.silverback.carman.utils.FullSizeDialogUtil;
 import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.ImageViewModel;
@@ -101,7 +103,7 @@ public class MainActivity extends BaseActivity implements
             Manifest.permission.ACCESS_COARSE_LOCATION
     };
 
-    private FullScreenDialogUtil footerDialog;
+    private FullSizeDialogUtil footerDialog;
     private StorageReference storageRef;
     private PermissionCheckUtil permUtil;
 
@@ -185,6 +187,8 @@ public class MainActivity extends BaseActivity implements
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
 
+        log.i("First Init: %s", getIntent().getBooleanExtra("isFirstInit", false));
+
         // Set initial values to fields
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
@@ -257,7 +261,6 @@ public class MainActivity extends BaseActivity implements
             permUtil = new PermissionCheckUtil(permLaucher, permLauncher2);
         } else permUtil = new PermissionCheckUtil(permLaucher, null);
 
-
     }
 
     @Override
@@ -271,6 +274,17 @@ public class MainActivity extends BaseActivity implements
         String imgUri = (TextUtils.isEmpty(userImg))? Constants.imgPath + "ic_user_blank_gray": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
+
+        // Popup the dialog to get the initial mileage value to input and show the permission guild
+        // if the app is initiated the first time.
+        if(getIntent() != null && !getIntent().getBooleanExtra("isFirstInit", false)) {
+            MileageDialogFragment mileageFragment = new MileageDialogFragment();
+            getSupportFragmentManager().setFragmentResultListener("mileage", this, (req, res) -> {
+                log.i("mileage done:", res.getBoolean("bundleKey"));
+            });
+
+            mileageFragment.show(getSupportFragmentManager(), "Mileage");
+        }
     }
 
     @Override
@@ -452,7 +466,6 @@ public class MainActivity extends BaseActivity implements
         int index = 1;
         for(int i = 0; i < evFullList.size(); i++) {
             String name2 = evFullList.get(i).statNm.replaceAll(regexEvName, "");
-            log.i("name2: %s, %s", evFullList.get(i).statNm, name2);
             if(name.matches(name2)) {
                 evSimpleList.add(position + index, new MultiTypeEvItem(evFullList.get(i), VIEW_EXPANDED));
                 if(index <= count) index++;
@@ -479,7 +492,7 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onClickFooterItem(int item) {
-        //if(footerDialog == null) footerDialog = new FullScreenDialogUtil();
+        //if(footerDialog == null) footerDialog = new FullSizeDialogUtil();
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
         StorageReference childRef;
         File tempFile;
@@ -523,7 +536,7 @@ public class MainActivity extends BaseActivity implements
     // Pop up the custom full-size dialog w/ title and content. When closing the dialog, the fragment
     // listener makes the recyclerview scroll up to the top and expand the appbar.
     private void showFullScreenDialog(String title, String content) {
-        footerDialog = FullScreenDialogUtil.newInstance(title, content);
+        footerDialog = FullSizeDialogUtil.newInstance(title, content);
         getSupportFragmentManager().setFragmentResultListener("reqDialog", this, (req, res) -> {
            if(res.getInt("resultKey") == 0) {
                binding.recyclerContents.smoothScrollToPosition(0);
@@ -588,11 +601,12 @@ public class MainActivity extends BaseActivity implements
         progbtnList.get(buttonId).setProgress();
         if(locationTask == null) locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         locationObserver = location -> {
-            switch(buttonId) {
-                case 0: locateGasStations(location);break;
-                case 1: locateSvcStations(location); break;
-                case 2: locateEvStations(location); break;
-                case 3: locateHydroStations(location); break;
+            final Station station = Station.values()[buttonId];
+            switch(station) {
+                case GAS: locateGasStations(location);break;
+                case SERVICE: locateSvcStations(location); break;
+                case EV: locateEvStations(location); break;
+                case HYDRO: locateHydroStations(location); break;
             }
         };
 
@@ -660,11 +674,19 @@ public class MainActivity extends BaseActivity implements
         stationModel.getStationInfoArray().observe(this, sparseInfoArray ->
             gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray)
         );
+
+        stationModel.getGasExceptionMessage().observe(this, err -> {
+            stnGasTask = null;
+            binding.tvEmptyview.setText(err);
+            binding.viewFlipper.setDisplayedChild(2);
+            prevBtnId = -1;
+            progbtnList.get(Station.GAS.ordinal()).resetProgress();
+        });
     }
 
     private void locateEvStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
-        //binding.fab.setVisibility(View.GONE);
+        binding.fab.setVisibility(View.GONE);
 
         evListAdapter = new StationEvAdapter(this);
         if(stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE) {
@@ -723,6 +745,7 @@ public class MainActivity extends BaseActivity implements
             stnEvTask = null;
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
+            prevBtnId = -1;
             progbtnList.get(Station.EV.ordinal()).resetProgress();
         });
     }
@@ -751,7 +774,6 @@ public class MainActivity extends BaseActivity implements
         });
 
         stationModel.getHydroExceptionMessage().observe(this, err -> {
-            log.e("exception in Hydro");
             stnHydroTask = null;
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);

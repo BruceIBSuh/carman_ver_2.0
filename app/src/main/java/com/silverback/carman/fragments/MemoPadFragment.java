@@ -46,27 +46,26 @@ public class MemoPadFragment extends DialogFragment {
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
     }
 
-    @SuppressWarnings("ConstantConditions")
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle bundle) {
         //View localView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_service_memo, null);
         View localView = View.inflate(getContext(), R.layout.dialog_service_memo, null);
 
-        // Prevent the Dialog from closing by clicking outside of the dialog
+        // Prevent this dialog from closing by clicking outside of the dialog
         setCancelable(false);
 
         // Set the dialog style: no title
         //if(getDialog().getWindow() != null) getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
-        final String itemName = getArguments().getString("itemLabel");
-        final int viewId = getArguments().getInt("viewId");
+        final String itemName = requireArguments().getString("itemLabel");
+        final int viewId = requireArguments().getInt("viewId");
 
         TextView tvItemName = localView.findViewById(R.id.tv_memo_title);
         EditText etMemo = localView.findViewById(R.id.et_item_memo);
         etMemo.requestFocus();
         tvItemName.setText(itemName);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setView(localView)
                 .setPositiveButton(R.string.dialog_btn_confirm, (dialog, which) -> {
                     String memo = etMemo.getText().toString();

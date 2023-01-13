@@ -11,15 +11,15 @@ import androidx.fragment.app.DialogFragment;
 
 import com.silverback.carman.databinding.DialogFullScreenBinding;
 
-public class FullScreenDialogUtil extends DialogFragment {
+public class FullSizeDialogUtil extends DialogFragment {
 
     public static final int DIALOG_CLOSE = 0;
-    private static FullScreenDialogUtil dialogUtil;
+    private static FullSizeDialogUtil dialogUtil;
     private String title;
     private String content;
 
-    public static FullScreenDialogUtil newInstance(String title, String content) {
-        if(dialogUtil == null) dialogUtil = new FullScreenDialogUtil();
+    public static FullSizeDialogUtil newInstance(String title, String content) {
+        if(dialogUtil == null) dialogUtil = new FullSizeDialogUtil();
 
         Bundle args = new Bundle();
         args.putString("title", title);
@@ -29,7 +29,7 @@ public class FullScreenDialogUtil extends DialogFragment {
         return dialogUtil;
     }
 
-    public FullScreenDialogUtil() {}
+    public FullSizeDialogUtil() {}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -66,7 +66,6 @@ public class FullScreenDialogUtil extends DialogFragment {
         Dialog dialog = super.onCreateDialog(savedInstanceState);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         return dialog;
-
          */
     }
 

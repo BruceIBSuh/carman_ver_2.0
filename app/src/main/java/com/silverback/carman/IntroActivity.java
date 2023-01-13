@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.lifecycle.ViewModelProvider;
 
@@ -14,6 +15,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.databinding.ActivityIntroBinding;
+import com.silverback.carman.fragments.MileageDialogFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadTask;
@@ -44,6 +46,7 @@ public class IntroActivity extends BaseActivity  {
     private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
     private String[] defaultDistrict;
+    private boolean isFirstInit;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -62,7 +65,6 @@ public class IntroActivity extends BaseActivity  {
         binding.btnStart.setOnClickListener(view -> {
             binding.pbIntro.setVisibility(View.VISIBLE);
             MobileAds.initialize(this, initializationStatus -> {
-                //if(mAuth.getCurrentUser() == null) firstInitProcess();
                 if(TextUtils.isEmpty(userId)) firstInitProcess();
                 else regularInitProcess();
             });
@@ -90,9 +92,10 @@ public class IntroActivity extends BaseActivity  {
     private void firstInitProcess() {
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
-                FirebaseUser user = mAuth.getCurrentUser();
-                if(user == null || mAuth.getUid() == null) return;
+                FirebaseUser firebaseUser = mAuth.getCurrentUser();
+                if(firebaseUser == null || mAuth.getUid() == null) return;
 
+                isFirstInit = true;
                 final String userId = mAuth.getUid();
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());
@@ -110,8 +113,8 @@ public class IntroActivity extends BaseActivity  {
                         getResources().getStringArray(R.array.default_district)));
                 mSettings.edit().putString(Constants.DISTRICT, jsonDistArray.toString()).apply();
 
-                // Retrive the default service items as JSONArray defined in BaseActvitiy and save
-                // them in SharedPreferences. It may be also replaced by downloading from the server
+                // Retrive the default service items as JSONArray and save them in SharedPreferences.
+                // It may be also replaced by downloading from the server
                 JSONArray jsonServiceItemArray = setDefaultServiceItems();
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
                 mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
@@ -128,7 +131,8 @@ public class IntroActivity extends BaseActivity  {
                         } else throw new FileNotFoundException();
                     } catch(FileNotFoundException e) { e.printStackTrace();}
                 });
-            } else log.e("Anonymous signin failed");
+
+            } else Toast.makeText(this, R.string.login_failed, Toast.LENGTH_SHORT).show();
         });
 
     }
@@ -145,7 +149,10 @@ public class IntroActivity extends BaseActivity  {
 
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
-                startActivity(new Intent(this, MainActivity.class));
+
+                Intent mainIntent = new Intent(this, MainActivity.class);
+                mainIntent.putExtra("isFirstInit", isFirstInit);
+                startActivity(mainIntent);
                 //binding.pbIntro.setVisibility(View.GONE);
                 finish();
 
@@ -158,7 +165,9 @@ public class IntroActivity extends BaseActivity  {
         }
     }
 
-    public JSONArray setDefaultServiceItems() {
+
+
+    private JSONArray setDefaultServiceItems() {
         JSONArray jsonArray = new JSONArray();
         try {
             jsonArray.put(0, createJsonSvcItemObject("엔진오일 및 오일필터", 5000, 6));
@@ -174,7 +183,6 @@ public class IntroActivity extends BaseActivity  {
             jsonArray.put(10, createJsonSvcItemObject("배터리 교체", 70000, 84));
             jsonArray.put(11, createJsonSvcItemObject("트랜스미션오일 교체", 50000, 60));
             jsonArray.put(12, createJsonSvcItemObject("타이밍벨트", 70000, 84));
-
         } catch(JSONException e) { e.printStackTrace();}
 
         return jsonArray;
@@ -187,6 +195,10 @@ public class IntroActivity extends BaseActivity  {
         jsonObject.put("month", month);
 
         return jsonObject;
+    }
+
+    private static class PopupPermissionGuide {
+
     }
 
 }

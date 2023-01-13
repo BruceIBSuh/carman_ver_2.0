@@ -179,7 +179,6 @@ public class StationGasRunnable implements Runnable{
         @SerializedName("RESULT")
         @Expose
         public Result result;
-
     }
 
     public static class Result {
