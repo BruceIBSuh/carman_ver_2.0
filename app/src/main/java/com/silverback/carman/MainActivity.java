@@ -25,6 +25,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -33,7 +34,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
@@ -48,8 +48,9 @@ import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
-import com.silverback.carman.fragments.FinishAppDialogFragment;
-import com.silverback.carman.fragments.MileageDialogFragment;
+import com.silverback.carman.dialogfragment.FinishAppDialogFragment;
+import com.silverback.carman.dialogfragment.NotiPermDialogFragment;
+import com.silverback.carman.dialogfragment.PermGuideDialogFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -64,7 +65,7 @@ import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.FullSizeDialogUtil;
+import com.silverback.carman.dialogfragment.FullSizeDialogUtil;
 import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.ImageViewModel;
@@ -261,6 +262,20 @@ public class MainActivity extends BaseActivity implements
             permUtil = new PermissionCheckUtil(permLaucher, permLauncher2);
         } else permUtil = new PermissionCheckUtil(permLaucher, null);
 
+        // Popup the notification and the permission guilde dialog if the app is launched first time.
+        if(!getIntent().getBooleanExtra("isFirstInit", false)) {
+            NotiPermDialogFragment notiDialog = new NotiPermDialogFragment();
+            getSupportFragmentManager().setFragmentResultListener("notiPerm", this, (req, res) -> {
+                /*
+                PermGuideDialogFragment permGuide = new PermGuideDialogFragment(this);
+                permGuide.show(getSupportFragmentManager(), permGuide.getTag());
+                 */
+                showFullScreenDialog("Hello", "World");
+            });
+
+            notiDialog.show(getSupportFragmentManager(), notiDialog.getTag());
+        }
+
     }
 
     @Override
@@ -275,16 +290,7 @@ public class MainActivity extends BaseActivity implements
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
 
-        // Popup the dialog to get the initial mileage value to input and show the permission guild
-        // if the app is initiated the first time.
-        if(getIntent() != null && !getIntent().getBooleanExtra("isFirstInit", false)) {
-            MileageDialogFragment mileageFragment = new MileageDialogFragment();
-            getSupportFragmentManager().setFragmentResultListener("mileage", this, (req, res) -> {
-                log.i("mileage done:", res.getBoolean("bundleKey"));
-            });
 
-            mileageFragment.show(getSupportFragmentManager(), "Mileage");
-        }
     }
 
     @Override
@@ -378,15 +384,13 @@ public class MainActivity extends BaseActivity implements
                     }
                 }
 
-                if(CarmanDatabase.getDatabaseInstance(this) != null) {
-                    CarmanDatabase.destroyInstance();
-                }
-
+                if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
                 finishAffinity();
             }
         });
 
-        getSupportFragmentManager().beginTransaction().add(finishDialog, "finishApp").commit();
+        finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
+        //getSupportFragmentManager().beginTransaction().add(finishDialog, "finishApp").commit();
     }
 
 
@@ -512,9 +516,14 @@ public class MainActivity extends BaseActivity implements
                                 sb.append(line).append("\n");
                             }
 
-                            String title = "TERMS AND CONDITIONS";
+                            String title = getString(R.string.main_footer_terms);
                             String content = sb.toString();
                             showFullScreenDialog(title, content);
+
+                            if(!tempFile.delete()) {
+                                String msg = getString(R.string.main_footer_delete_tempFile);
+                                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                            }
 
                         } catch(IOException e) { e.printStackTrace(); }
                     });
@@ -536,7 +545,7 @@ public class MainActivity extends BaseActivity implements
     // Pop up the custom full-size dialog w/ title and content. When closing the dialog, the fragment
     // listener makes the recyclerview scroll up to the top and expand the appbar.
     private void showFullScreenDialog(String title, String content) {
-        footerDialog = FullSizeDialogUtil.newInstance(title, content);
+        footerDialog = FullSizeDialogUtil.getInstance(title, content);
         getSupportFragmentManager().setFragmentResultListener("reqDialog", this, (req, res) -> {
            if(res.getInt("resultKey") == 0) {
                binding.recyclerContents.smoothScrollToPosition(0);

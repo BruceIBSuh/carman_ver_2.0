@@ -1,4 +1,4 @@
-package com.silverback.carman.utils;
+package com.silverback.carman.dialogfragment;
 
 import android.app.Dialog;
 import android.os.Bundle;
@@ -12,13 +12,12 @@ import androidx.fragment.app.DialogFragment;
 import com.silverback.carman.databinding.DialogFullScreenBinding;
 
 public class FullSizeDialogUtil extends DialogFragment {
-
-    public static final int DIALOG_CLOSE = 0;
+    //public static final int DIALOG_CLOSE = 0;
     private static FullSizeDialogUtil dialogUtil;
     private String title;
     private String content;
 
-    public static FullSizeDialogUtil newInstance(String title, String content) {
+    public static FullSizeDialogUtil getInstance(String title, String content) {
         if(dialogUtil == null) dialogUtil = new FullSizeDialogUtil();
 
         Bundle args = new Bundle();
@@ -44,12 +43,14 @@ public class FullSizeDialogUtil extends DialogFragment {
         DialogFullScreenBinding binding = DialogFullScreenBinding.inflate(inflater, container, false);
         binding.tvTitle.setText(title);
         binding.tvContent.setText(content);
+
         binding.imgbtnCloseDialog.setOnClickListener(v -> {
             Bundle result = new Bundle();
             result.putInt("resultKey", 0);
             getParentFragmentManager().setFragmentResult("reqDialog", result);
             this.dismiss();
         });
+
         return binding.getRoot();
     }
 

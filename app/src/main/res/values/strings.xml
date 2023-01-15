@@ -108,6 +108,10 @@
     <string name="main_footer_policy">개인정보보호정책</string>
     <string name="main_footer_services">전체서비스</string>
     <string name="main_footer_company">SILVERBACK TRUST</string>
+    <string name="main_footer_delete_tempFile">임시파일 삭제 실패</string>
+    <string name="main_bottom_dialog">카르맨에서 알림을 보내는데 동의하시겠습니까?</string>
+    <string name="main_bottom_msg">설정 > 알림 > 앱알림 > 카르맨에서 변경할 수 있습니다/</string>
+    <string name="main_permguide_title">카르맨 권한 설정 안내</string>
 
 
     <!--StationMapActivity-->
@@ -467,6 +471,8 @@
     <string name="confirm">확인</string>
     <string name="btn_dialog_confirm">확인</string>
     <string name="btn_dialog_cancel">취소</string>
+    <string name="btn_dialog_consent">동의</string>
+    <string name="btn_dialog_dissent">거절</string>
 
     <!-- Permission Rationale Message -->
     <string name="perm_msg_camera">카메라 기능을 사용할 수 없습니다. 권한 설정을 확인해 주세요</string>

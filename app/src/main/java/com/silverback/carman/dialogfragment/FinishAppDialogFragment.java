@@ -1,4 +1,4 @@
-package com.silverback.carman.fragments;
+package com.silverback.carman.dialogfragment;
 
 
 import android.content.Context;
@@ -16,8 +16,6 @@ import androidx.fragment.app.DialogFragment;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.MobileAds;
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.FragmentFinishappDialogBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -93,7 +91,6 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
     }
 
     private AdSize getAdSize() {
-
         WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
         Display display = wm.getDefaultDisplay();
         DisplayMetrics outMetrics = new DisplayMetrics();
@@ -125,6 +122,5 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
          */
 
         return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, adWidth);
-
     }
 }
