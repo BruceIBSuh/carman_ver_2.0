@@ -48,9 +48,8 @@ import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
-import com.silverback.carman.dialogfragment.FinishAppDialogFragment;
-import com.silverback.carman.dialogfragment.NotiPermDialogFragment;
-import com.silverback.carman.dialogfragment.PermGuideDialogFragment;
+import com.silverback.carman.dialogfragments.FinishAppDialogFragment;
+import com.silverback.carman.dialogfragments.NotiPermDialogFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -65,7 +64,7 @@ import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.dialogfragment.FullSizeDialogUtil;
+import com.silverback.carman.dialogfragments.FullSizeDialogUtil;
 import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.ImageViewModel;
@@ -263,14 +262,24 @@ public class MainActivity extends BaseActivity implements
         } else permUtil = new PermissionCheckUtil(permLaucher, null);
 
         // Popup the notification and the permission guilde dialog if the app is launched first time.
-        if(!getIntent().getBooleanExtra("isFirstInit", false)) {
+        if(getIntent().getBooleanExtra("isFirstInit", false)) {
             NotiPermDialogFragment notiDialog = new NotiPermDialogFragment();
-            getSupportFragmentManager().setFragmentResultListener("notiPerm", this, (req, res) -> {
+            getSupportFragmentManager().setFragmentResultListener("notification", this, (req, res) -> {
+                /*
+                if(!res.getBoolean("result")) return;
+                if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+
+                } else {
+
+                }
+
+                 */
                 /*
                 PermGuideDialogFragment permGuide = new PermGuideDialogFragment(this);
                 permGuide.show(getSupportFragmentManager(), permGuide.getTag());
                  */
                 showFullScreenDialog("Hello", "World");
+
             });
 
             notiDialog.show(getSupportFragmentManager(), notiDialog.getTag());

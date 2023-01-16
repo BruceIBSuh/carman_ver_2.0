@@ -63,9 +63,9 @@
 
     <string-array name="list_station_radius_value">
         <item>500</item>
-        <item>1000</item>
-        <item>2500</item>
-        <item>5000</item>
+        <item>1,000</item>
+        <item>2,500</item>
+        <item>5,000</item>
     </string-array>
 
     <string-array name="spinner_expense_period" >

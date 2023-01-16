@@ -15,11 +15,13 @@
         android:layout_marginTop="65dp"
         android:contentDescription="@null"
         android:scaleType="fitCenter"
+        app:srcCompat="@drawable/bg_main_maintitle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/bg_main_maintitle"
         tools:ignore="ImageContrastCheck" />
+
+    <!--app:srcCompat="@drawable/bg_main_maintitle"-->
 
     <ProgressBar
         android:id="@+id/pb_intro"

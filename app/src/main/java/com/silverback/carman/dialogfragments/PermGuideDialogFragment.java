@@ -1,4 +1,4 @@
-package com.silverback.carman.dialogfragment;
+package com.silverback.carman.dialogfragments;
 
 import android.app.Dialog;
 import android.content.Context;
@@ -9,7 +9,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
-import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogMainPermguideBinding;
 
 

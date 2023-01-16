@@ -4,10 +4,6 @@ package com.silverback.carman.fragments;
 import static com.silverback.carman.SettingActivity.PREF_AUTODATA;
 import static com.silverback.carman.SettingActivity.PREF_AUTOMAKER;
 import static com.silverback.carman.SettingActivity.PREF_AUTOMODEL;
-import static com.silverback.carman.SettingActivity.PREF_DISTRICT;
-import static com.silverback.carman.SettingActivity.PREF_FAVORITE;
-import static com.silverback.carman.SettingActivity.PREF_FAVORITE_GAS;
-import static com.silverback.carman.SettingActivity.PREF_FAVORITE_SVC;
 import static com.silverback.carman.SettingActivity.PREF_MILEAGE_YEAR;
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 import static com.silverback.carman.SettingActivity.PREF_USERNAME;
@@ -38,6 +34,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
+import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
@@ -231,7 +228,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Custom preference to display the custom PreferenceDialogFragmentCompat which has dual
         // spinners to pick the district of Sido and Sigun based upon the given Sido. The default
         // district name and code is saved as JSONString.
-        spinnerPref = findPreference(PREF_DISTRICT);
+        spinnerPref = findPreference(Constants.DISTRICT);
         sigunCode = jsonDistrict.optString(2);
         if(spinnerPref != null && jsonDistrict != null) {
             spinnerPref.setSummaryProvider((Preference.SummaryProvider<Preference>) preference -> {
@@ -246,17 +243,17 @@ public class SettingPrefFragment extends SettingBaseFragment {
             });
         }
 
-        // Set the searching radius within which near stations should be located.
+        // Set the searching radius within which neghiborhood stations should be located.
         /*
         ListPreference searchingRadius = findPreference(Constants.SEARCHING_RADIUS);
         if(searchingRadius != null) {
             searchingRadius.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
         }
-        */
+         */
 
         // Retrieve the favorite gas station and the service station which are both set the placeholder
         // to 0 as the designated provider.
-        favorite = findPreference(PREF_FAVORITE);
+        favorite = findPreference(Constants.FAVORITE);
         mRoom.favoriteModel().queryFirstFav().observe(this, data -> {
             String favoriteStn = getString(R.string.pref_no_favorite);
             String favoriteSvc = getString(R.string.pref_no_favorite);
@@ -272,9 +269,9 @@ public class SettingPrefFragment extends SettingBaseFragment {
             favorite.setSummaryProvider(preference -> summary);
         });
 
-        Preference gasStation = findPreference(PREF_FAVORITE_GAS);
+        Preference gasStation = findPreference(Constants.FAVORITE_GAS);
         Objects.requireNonNull(gasStation).setSummaryProvider(preference -> getString(R.string.pref_summary_gas));
-        Preference svcCenter = findPreference(PREF_FAVORITE_SVC);
+        Preference svcCenter = findPreference(Constants.FAVORITE_SVC);
         Objects.requireNonNull(svcCenter).setSummaryProvider(preference -> getString(R.string.pref_summary_svc));
 
         // Set the standard of period between month and mileage.
@@ -287,13 +284,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
          */
 
         // Preference for whether the geofence notification is permiited to receive or not.
-        /*
         SwitchPreferenceCompat switchGeoPref = findPreference(Constants.NOTIFICATION_GEOFENCE);
         Objects.requireNonNull(switchGeoPref).setOnPreferenceChangeListener((pref, newValue) -> {
             log.i("swtich value: %s", (boolean)newValue);
             return (boolean)newValue;
         });
-        */
+
 
         // Show the user image in the icon holder and set the event handler for creating a new user
         // image
@@ -363,7 +359,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
             sigunCode = dist.get(2);
             spinnerPref.setSummaryProvider(pref -> String.format("%s %s", dist.get(0), dist.get(1)));
             JSONArray jsonArray = new JSONArray(dist);
-            mSettings.edit().putString(PREF_DISTRICT, jsonArray.toString()).apply();
+            mSettings.edit().putString(Constants.DISTRICT, jsonArray.toString()).apply();
         });
     }
 

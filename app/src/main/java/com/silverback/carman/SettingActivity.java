@@ -72,7 +72,7 @@ public class SettingActivity extends BaseActivity implements
     public static final String PREF_ENGINETYPE = "carman_pref_enginetype";
     public static final String PREF_ODOMETER = "carman_pref_odometer";
     public static final String PREF_MILEAGE_YEAR = "carman_pref_avg_mileage";
-    public static final String PREF_DISTRICT ="carman_pref_district";
+    //public static final String PREF_DISTRICT ="carman_pref_district";
     public static final String PREF_FUELTYPE = "carman_pref_ls_fuel";
     public static final String PREF_SEARCH_RADIUS = "carman_pref_searching_radius";
     public static final String PREF_GEOFENCE_NOTI = "carman_pref_geofence_notification";
@@ -360,7 +360,7 @@ public class SettingActivity extends BaseActivity implements
                 resultIntent.putExtra("gasCode", gasCode);
                 break;
 
-            case PREF_DISTRICT:
+            case Constants.DISTRICT:
                 try {
                     log.i("district changed");
                     String jsonDist = sharedPreferences.getString(key, null);

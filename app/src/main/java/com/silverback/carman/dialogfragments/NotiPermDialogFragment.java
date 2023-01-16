@@ -1,4 +1,4 @@
-package com.silverback.carman.dialogfragment;
+package com.silverback.carman.dialogfragments;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -16,6 +16,7 @@ import com.silverback.carman.databinding.DialogBottomNotipermBinding;
 public class NotiPermDialogFragment extends BottomSheetDialogFragment {
     private StorageReference storageRef;
     public NotiPermDialogFragment() {}
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -27,14 +28,14 @@ public class NotiPermDialogFragment extends BottomSheetDialogFragment {
         Bundle result = new Bundle();
 
         binding.btnConsent.setOnClickListener(view -> {
-            result.putInt("result", 0);
-            getParentFragmentManager().setFragmentResult("notiPerm", result);
+            result.putBoolean("result", true);
+            getParentFragmentManager().setFragmentResult("notification", result);
             dismiss();
         });
 
         binding.btnDissent.setOnClickListener(view -> {
-            result.putInt("result", 0);
-            getParentFragmentManager().setFragmentResult("notiPerm", result);
+            result.putBoolean("result", false);
+            getParentFragmentManager().setFragmentResult("notification", result);
             dismiss();
         });
 
