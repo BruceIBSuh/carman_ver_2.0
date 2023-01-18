@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!--<item android:drawable="@drawable/bg_start_on" />-->
-    <item android:drawable="@drawable/bg_imgbtn_start" />
+    <item android:drawable="@drawable/ignition_on" />
+    <item android:drawable="@drawable/ignition_btn" />
     <item>
         <rotate
-            android:drawable="@drawable/bg_progress_rotate"
+            android:drawable="@drawable/ignition_frame"
             android:pivotX="50%"
             android:pivotY="50%" />
     </item>

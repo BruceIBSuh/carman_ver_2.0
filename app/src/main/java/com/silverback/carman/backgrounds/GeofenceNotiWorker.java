@@ -275,8 +275,8 @@ public class GeofenceNotiWorker extends Worker {
             NotificationChannel channel = new NotificationChannel(Constants.CHANNEL_ID, name, importance);
             channel.setDescription(description);
 
-            NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
-            if (notificationManager != null) notificationManager.createNotificationChannel(channel);
+            //NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
+            if (notiManager != null) notiManager.createNotificationChannel(channel);
             return channel;
         }
 
