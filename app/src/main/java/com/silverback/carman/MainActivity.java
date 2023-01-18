@@ -29,10 +29,13 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContract;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -157,6 +160,9 @@ public class MainActivity extends BaseActivity implements
     private final ActivityResultLauncher<String[]> permLauncher2 = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
+    private final ActivityResultLauncher<String> notiPermLauncer = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), this::requestNotiPermCallback);
+
     // EV station recyclerview multi-type items(collapsed and expanded mode)
     public static class MultiTypeEvItem {
         StationEvRunnable.Item item;
@@ -187,7 +193,6 @@ public class MainActivity extends BaseActivity implements
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
 
-        log.i("First Init: %s", getIntent().getBooleanExtra("isFirstInit", false));
 
         // Set initial values to fields
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
@@ -261,28 +266,30 @@ public class MainActivity extends BaseActivity implements
             permUtil = new PermissionCheckUtil(permLaucher, permLauncher2);
         } else permUtil = new PermissionCheckUtil(permLaucher, null);
 
+
         // Popup the notification and the permission guilde dialog if the app is launched first time.
         if(getIntent().getBooleanExtra("isFirstInit", false)) {
-            NotiPermDialogFragment notiDialog = new NotiPermDialogFragment();
-            getSupportFragmentManager().setFragmentResultListener("notification", this, (req, res) -> {
-                /*
-                if(!res.getBoolean("result")) return;
-                if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                String notiPermission = Manifest.permission.POST_NOTIFICATIONS;
+                String rationale = "Notification premission";
+                permUtil.checkRuntimePerm(binding.getRoot(), notiPermission, rationale, () -> {
+                    showFullScreenDialog("Hello", "World");
+                });
 
-                } else {
+            } else {
+                NotiPermDialogFragment notiDialog = new NotiPermDialogFragment();
+                getSupportFragmentManager().setFragmentResultListener("notification", this, (req, res) -> {
+                    boolean isNotiEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled();
+                    if(!isNotiEnabled) {
+                        if(res.getBoolean("isGranted")) {
 
-                }
+                        } else {
 
-                 */
-                /*
-                PermGuideDialogFragment permGuide = new PermGuideDialogFragment(this);
-                permGuide.show(getSupportFragmentManager(), permGuide.getTag());
-                 */
-                showFullScreenDialog("Hello", "World");
-
-            });
-
-            notiDialog.show(getSupportFragmentManager(), notiDialog.getTag());
+                        }
+                    }
+                });
+                notiDialog.show(getSupportFragmentManager(), notiDialog.getTag());
+            }
         }
 
     }
@@ -298,8 +305,6 @@ public class MainActivity extends BaseActivity implements
         String imgUri = (TextUtils.isEmpty(userImg))? Constants.imgPath + "ic_user_blank_gray": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
-
-
     }
 
     @Override
@@ -654,6 +659,12 @@ public class MainActivity extends BaseActivity implements
             startActivity(intent);
         }).show();
     }
+
+    private void requestNotiPermCallback(boolean result) {
+        log.i("requestNotiPermCallback: %s", result);
+    }
+
+
 
     private void locateGasStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);

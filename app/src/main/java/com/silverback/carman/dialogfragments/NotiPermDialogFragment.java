@@ -28,21 +28,19 @@ public class NotiPermDialogFragment extends BottomSheetDialogFragment {
         Bundle result = new Bundle();
 
         binding.btnConsent.setOnClickListener(view -> {
-            result.putBoolean("result", true);
+            result.putBoolean("isGranted", true);
             getParentFragmentManager().setFragmentResult("notification", result);
             dismiss();
         });
 
         binding.btnDissent.setOnClickListener(view -> {
-            result.putBoolean("result", false);
+            result.putBoolean("isGranted", false);
             getParentFragmentManager().setFragmentResult("notification", result);
             dismiss();
         });
 
         return binding.getRoot();
     }
-
-
 
 
 }
