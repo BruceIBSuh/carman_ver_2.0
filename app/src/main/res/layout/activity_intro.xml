@@ -21,8 +21,6 @@
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="ImageContrastCheck" />
 
-    <!--app:srcCompat="@drawable/bg_main_maintitle"-->
-
     <ProgressBar
         android:id="@+id/pb_intro"
         android:visibility="invisible"
