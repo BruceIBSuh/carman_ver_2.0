@@ -264,7 +264,7 @@ public class MainActivity extends BaseActivity implements
         } else permUtil = new PermissionCheckUtil(permLaucher, null);
 
         // Popup the notification and the permission guilde dialog if the app is launched first time.
-        if(getIntent().getBooleanExtra("isFirstInit", false)) {
+        if(!getIntent().getBooleanExtra("isFirstInit", false)) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 String notiPermission = Manifest.permission.POST_NOTIFICATIONS;
                 String rationale = "Notification premission";
