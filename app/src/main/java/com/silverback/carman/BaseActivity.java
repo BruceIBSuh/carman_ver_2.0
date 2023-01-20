@@ -46,6 +46,7 @@ import com.silverback.carman.backgrounds.NetworkStateWorker;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.PermissionCheckUtil;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -71,6 +72,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(BaseActivity.class);
 
+    protected PermissionCheckUtil permCheckUtil;
     protected String userId;
     protected SharedPreferences mSettings;
     protected static DecimalFormat df;
@@ -94,6 +96,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         // Get the user id if it is saved in the internal file directory.
         userId = getUserIdFromStorage(this);
+        permCheckUtil = PermissionCheckUtil.getInstance();
     }
 
     // Clear focus out of any EditText, no matter what is in any child fragments. MotionEvent.ACTION_

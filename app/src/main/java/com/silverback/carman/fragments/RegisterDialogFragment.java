@@ -410,9 +410,11 @@ public class RegisterDialogFragment extends DialogFragment implements
 
     // Invoked when the gas station find button initially clicks for granting the locaiton permission.
     private void checkPermission() {
-        PermissionCheckUtil permUtil = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ?
-                new PermissionCheckUtil(permLauncher, permLauncher2) :
-                new PermissionCheckUtil(permLauncher, null);
+
+        PermissionCheckUtil permUtil = PermissionCheckUtil.getInstance();
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            PermissionCheckUtil.getInstance().setPermissionLauncher(permLauncher, permLauncher2);
+        } else permUtil.setPermissionLauncher(permLauncher, null);
 
         final String rationale = getString(R.string.perm_fine_location);
         final String[] perms = {
@@ -423,7 +425,7 @@ public class RegisterDialogFragment extends DialogFragment implements
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil.checkRuntimePerm(binding.getRoot(), perms, rationale, this::setReverseGeocoderAddrs);
         } else {
-            permUtil.checkRuntimePerm(binding.getRoot(), perms[0], rationale, this::setReverseGeocoderAddrs);
+            permUtil.checkRuntimeSinglePerm(binding.getRoot(), perms[0], rationale, this::setReverseGeocoderAddrs);
         }
     }
 

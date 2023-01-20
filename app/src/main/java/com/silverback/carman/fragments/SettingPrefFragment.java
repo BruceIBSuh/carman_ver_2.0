@@ -140,9 +140,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         setPreferencesFromResource(R.xml.preferences, rootKey);
 
+        PermissionCheckUtil permUtil = PermissionCheckUtil.getInstance();
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil = new PermissionCheckUtil(permLauncher, permLauncher2);
-        } else permUtil = new PermissionCheckUtil(permLauncher, null);
+            permUtil.setPermissionLauncher(permLauncher, permLauncher2);
+        } else permUtil.setPermissionLauncher(permLauncher, null);
 
         CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         userId = requireArguments().getString("userId");
@@ -422,7 +423,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 final String rationale = "permission required to use Camera";
                 final Context context = parentView.getContext();
 
-                permUtil.checkRuntimePerm(parentView, perm, rationale, () -> {
+                permUtil.checkRuntimeSinglePerm(parentView, perm, rationale, () -> {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US);
                     File tmpFile = new File(parentView.getContext().getCacheDir(), sdf.format(new Date( )) + ".jpg" );
                     photoUri = FileProvider.getUriForFile(context, Constants.FILE_IMAGES, tmpFile);

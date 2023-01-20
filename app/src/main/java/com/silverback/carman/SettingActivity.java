@@ -39,7 +39,6 @@ import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.backgrounds.FavoriteGeofenceHelper;
-import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
@@ -97,9 +96,6 @@ public class SettingActivity extends BaseActivity implements
     private ImageViewModel imgModel;
     private SettingPrefFragment settingFragment;
     private GasPriceTask gasPriceTask;
-
-    private PermissionCheckUtil permUtil;
-
     private FavoriteGeofenceHelper geofenceHelper;
 
 
@@ -128,11 +124,11 @@ public class SettingActivity extends BaseActivity implements
     private final ActivityResultLauncher<Uri> mTakePicture = registerForActivityResult(
             new ActivityResultContracts.TakePicture(), this::getCameraImage);
     */
-    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+    private final ActivityResultLauncher<String> singleLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
     @RequiresApi(api= Build.VERSION_CODES.S)
-    private final ActivityResultLauncher<String[]> permLaucher2 = registerForActivityResult(
+    private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
     @Override
@@ -140,10 +136,19 @@ public class SettingActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
+        /*
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil = new PermissionCheckUtil(permLaucher, permLaucher2);
         } else permUtil = new PermissionCheckUtil(permLaucher, null);
+
+         */
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            //permUtil = new PermissionCheckUtil(singleLauncher, multiLauncher);
+            permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
+        } else {
+            //permUtil = new PermissionCheckUtil(singleLauncher, null);
+            permCheckUtil.setPermissionLauncher(singleLauncher, null);
+        }
 
         // get Intent data, if any.
         if(getIntent() != null) requestCode = getIntent().getIntExtra("caller", -1);
@@ -412,27 +417,30 @@ public class SettingActivity extends BaseActivity implements
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkRuntimePerm(binding.getRoot(), perms, rationale, () -> {
+            permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
+            permCheckUtil.checkRuntimePerm(binding.getRoot(), perms, rationale, () -> {
                 switchCompat.setChecked(true);
                 final String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                 final String backRationale = getString(R.string.perm_background_location);
-                permUtil.checkRuntimePerm(binding.getRoot(), perm, backRationale, () -> {
+                permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), perm, backRationale, () -> {
                     for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
                 });
             });
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            permUtil.checkRuntimePerm(binding.getRoot(), perms[0], rationale, () -> {
+            permCheckUtil.setPermissionLauncher(singleLauncher, null);
+            permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), perms[0], rationale, () -> {
                 switchCompat.setChecked(true);
                 String backPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                 String backRationale = getString(R.string.perm_background_location);
-                permUtil.checkRuntimePerm(binding.getRoot(), backPerm, backRationale, () -> {
+                permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), backPerm, backRationale, () -> {
                     for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
                 });
             });
 
         } else {
-            permUtil.checkRuntimePerm(binding.getRoot(), perms[0], rationale, () -> {
+            permCheckUtil.setPermissionLauncher(singleLauncher, null);
+            permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), perms[0], rationale, () -> {
                 switchCompat.setChecked(true);
                 for (FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             });
@@ -440,7 +448,6 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void requestPermCallback(boolean result) {
-        log.i("callback result: %s", result);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
             switchCompat.setChecked(ContextCompat.checkSelfPermission(this, perm)

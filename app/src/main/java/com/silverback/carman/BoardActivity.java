@@ -21,7 +21,6 @@ import android.Manifest;
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -51,8 +50,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
@@ -84,7 +81,6 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 
 /*
@@ -164,7 +160,7 @@ public class BoardActivity extends BaseActivity implements
     private final ActivityResultLauncher<Uri> mTakePicture = registerForActivityResult(
             new ActivityResultContracts.TakePicture(), this::getCameraImage);
 
-    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+    private final ActivityResultLauncher<String> permLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
     @Override
@@ -590,10 +586,11 @@ public class BoardActivity extends BaseActivity implements
                 break;
 
             case CAMERA:
-                PermissionCheckUtil permUtil = new PermissionCheckUtil(permLaucher, null);
-                String rationale = "permission required to use camera";
+                PermissionCheckUtil perm = PermissionCheckUtil.getInstance();
+                perm.setPermissionLauncher(permLauncher, null);
+                String rationale = getString(R.string.rationale_camera);
                 String permission = Manifest.permission.CAMERA;
-                permUtil.checkRuntimePerm(binding.getRoot(), permission, rationale, () -> {
+                perm.checkRuntimeSinglePerm(binding.getRoot(), permission, rationale, () -> {
                     String fileName = new SimpleDateFormat("yyMMdd_HHmmss", Locale.US).format(new Date());
                     File tmpFile = new File(getCacheDir(), fileName + ".jpg");//new SimpleDateFormat(
                     photoUri = FileProvider.getUriForFile(this, Constants.FILE_IMAGES, tmpFile);

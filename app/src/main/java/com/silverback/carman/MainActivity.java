@@ -33,7 +33,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
-import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -51,7 +50,6 @@ import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogfragments.FinishAppDialogFragment;
 import com.silverback.carman.dialogfragments.FullSizeDialogUtil;
-import com.silverback.carman.dialogfragments.NotiPermDialogFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -66,7 +64,6 @@ import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.ImageViewModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
@@ -99,14 +96,14 @@ public class MainActivity extends BaseActivity implements
     public enum Station { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
 
-    final String[] perms = {
+    final String[] locationPerms = {
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION
     };
 
     private FullSizeDialogUtil footerDialog;
     private StorageReference storageRef;
-    private PermissionCheckUtil permUtil;
+    //private PermissionCheckUtil permUtil;
 
     private ActivityMainBinding binding;
     private ActionBar actionBar;
@@ -151,15 +148,13 @@ public class MainActivity extends BaseActivity implements
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResult);
 
-    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+    private final ActivityResultLauncher<String> singleLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
-    @RequiresApi(api= Build.VERSION_CODES.S)
-    private final ActivityResultLauncher<String[]> permLauncher2 = registerForActivityResult(
+    @RequiresApi(api = Build.VERSION_CODES.S)
+    private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
-    private final ActivityResultLauncher<String> notiPermLauncer = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), this::requestNotiPermCallback);
 
     // EV station recyclerview multi-type items(collapsed and expanded mode)
     public static class MultiTypeEvItem {
@@ -248,46 +243,27 @@ public class MainActivity extends BaseActivity implements
         hydroList = new ArrayList<>();
         imgResUtil = new ApplyImageResourceUtil(this);
 
-        // If the location is granted, start
+        // If the location is granted, fetch the current location in advance.
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
 
-        // Show the main content feeds first out of the three flips(content feeds, stations, empty)
-        //binding.viewFlipper.setDisplayedChild(0);
-
-        // Instantiate ActivityResultLauncher for granting the locaiton permission, which should be
-        // separately handled by the version.
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil = new PermissionCheckUtil(permLaucher, permLauncher2);
-        } else permUtil = new PermissionCheckUtil(permLaucher, null);
-
-        // Popup the notification and the permission guilde dialog if the app is launched first time.
         if(!getIntent().getBooleanExtra("isFirstInit", false)) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                String notiPermission = Manifest.permission.POST_NOTIFICATIONS;
-                String rationale = "Notification premission";
-                permUtil.checkRuntimePerm(binding.getRoot(), notiPermission, rationale, () -> {
-                    showFullScreenDialog("Hello", "World");
-                });
-
-            } else {
-                NotiPermDialogFragment notiDialog = new NotiPermDialogFragment();
-                getSupportFragmentManager().setFragmentResultListener("notification", this, (req, res) -> {
-                    boolean isNotiEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled();
-                    if(!isNotiEnabled) {
-                        if(res.getBoolean("isGranted")) {
-
-                        } else {
-
-                        }
-                    }
-                });
-                notiDialog.show(getSupportFragmentManager(), notiDialog.getTag());
-            }
+            showFullScreenDialog("Permission guide", "Hello World");
         }
 
+        // Popup the notification and the permission guide dialog if the app is launched first time.
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            log.i("Post Notification check");
+            String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
+            String rationale = "Notification premission";
+            permCheckUtil.setPermissionLauncher(singleLauncher, null);
+            permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), notiPerm, rationale, null);
+
+        } else {
+
+        }
     }
 
     @Override
@@ -606,10 +582,12 @@ public class MainActivity extends BaseActivity implements
         // Permission check and, if granted, call the method for fetching the current location
         final String rationale = getString(R.string.perm_fine_location);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkRuntimePerm(binding.getRoot(), perms, rationale,
+            permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
+            permCheckUtil.checkRuntimePerm(binding.getRoot(), locationPerms, rationale,
                     () -> setPermissionLocaiton(btnId));
         } else {
-            permUtil.checkRuntimePerm(binding.getRoot(), perms[0], rationale,
+            permCheckUtil.setPermissionLauncher(singleLauncher, null);
+            permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), locationPerms[0], rationale,
                     () -> setPermissionLocaiton(btnId));
         }
     }
@@ -638,8 +616,26 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
-    private void requestPermCallback(boolean result) {
-       log.i("location result: %s", result);
+    private void requestPermCallback(Boolean isGranted) {
+       log.i("Permission Callback result: %s", isGranted);
+       /*
+       if(!isGranted) {
+           PermBottomSheetDialog notiDialog = new PermBottomSheetDialog();
+           getSupportFragmentManager().setFragmentResultListener("notification", this, (req, res) -> {
+               boolean isNotiEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled();
+               if(!isNotiEnabled) {
+                   if(res.getBoolean("isGranted")) {
+
+                   } else {
+
+                   }
+               }
+           });
+
+           notiDialog.show(getSupportFragmentManager(), notiDialog.getTag());
+       }
+
+        */
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
@@ -657,10 +653,9 @@ public class MainActivity extends BaseActivity implements
         }).show();
     }
 
-    private void requestNotiPermCallback(boolean result) {
-        log.i("requestNotiPermCallback: %s", result);
-    }
+    private void requestNotiPermCallback(Boolean result) {
 
+    }
 
 
     private void locateGasStations(Location location) {

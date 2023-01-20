@@ -13,9 +13,12 @@ import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.databinding.DialogBottomNotipermBinding;
 
-public class NotiPermDialogFragment extends BottomSheetDialogFragment {
+public class PermBottomSheetDialog extends BottomSheetDialogFragment {
     private StorageReference storageRef;
-    public NotiPermDialogFragment() {}
+    private String rationale;
+    public PermBottomSheetDialog(String rationale) {
+        this.rationale = rationale;
+    }
 
     @Nullable
     @Override
@@ -25,17 +28,19 @@ public class NotiPermDialogFragment extends BottomSheetDialogFragment {
 
         storageRef = FirebaseStorage.getInstance().getReference();
         DialogBottomNotipermBinding binding = DialogBottomNotipermBinding.inflate(inflater);
+
+        binding.tvMsgConsent.setText(rationale);
         Bundle result = new Bundle();
 
         binding.btnConsent.setOnClickListener(view -> {
             result.putBoolean("isGranted", true);
-            getParentFragmentManager().setFragmentResult("notification", result);
+            getParentFragmentManager().setFragmentResult("permission", result);
             dismiss();
         });
 
         binding.btnDissent.setOnClickListener(view -> {
             result.putBoolean("isGranted", false);
-            getParentFragmentManager().setFragmentResult("notification", result);
+            getParentFragmentManager().setFragmentResult("permission", result);
             dismiss();
         });
 

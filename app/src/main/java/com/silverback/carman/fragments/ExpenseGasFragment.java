@@ -614,10 +614,10 @@ public class ExpenseGasFragment extends Fragment {
 
     // Invoked when the gas station find button initially clicks for granting the locaiton permission.
     private void checkPermission() {
-        PermissionCheckUtil permUtil;
+        PermissionCheckUtil permUtil = PermissionCheckUtil.getInstance();
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil = new PermissionCheckUtil(permLaucher, permLauncher2);
-        } else permUtil = new PermissionCheckUtil(permLaucher, null);
+            permUtil.setPermissionLauncher(permLaucher, permLauncher2);
+        } else permUtil.setPermissionLauncher(permLaucher, null);
 
         final String rationale = getString(R.string.perm_fine_location);
         final String[] permissions = {
@@ -633,7 +633,7 @@ public class ExpenseGasFragment extends Fragment {
             });
 
         } else {
-            permUtil.checkRuntimePerm(binding.getRoot(), permissions[0], rationale, () -> {
+            permUtil.checkRuntimeSinglePerm(binding.getRoot(), permissions[0], rationale, () -> {
                 locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
                 binding.pbSearchStation.setVisibility(View.VISIBLE);
                 binding.imgbtnGasSearch.setVisibility(View.GONE);
