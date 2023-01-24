@@ -47,10 +47,10 @@ public class StationEvTask extends ThreadTask implements
         evStationList = new ArrayList<>();
     }
 
+    public Runnable getEvStnListRunnable() {return new StationEvRunnable(context, this);}
     public Runnable getStationAddrsRunnable() {
         return mStationAddrsRunnable;
     }
-    public Runnable getEvStnListRunnable() {return new StationEvRunnable(context, this);}
 
     public void recycle(){
         log.i("recycle StationEvTask");

@@ -422,25 +422,25 @@ public class SettingActivity extends BaseActivity implements
                 switchCompat.setChecked(true);
                 final String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                 final String backRationale = getString(R.string.perm_background_location);
-                permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), perm, backRationale, () -> {
+                permCheckUtil.checkRuntimeSinglePerm(this, perm, backRationale, () -> {
                     for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
                 });
             });
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), perms[0], rationale, () -> {
+            permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, () -> {
                 switchCompat.setChecked(true);
                 String backPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                 String backRationale = getString(R.string.perm_background_location);
-                permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), backPerm, backRationale, () -> {
+                permCheckUtil.checkRuntimeSinglePerm(this, backPerm, backRationale, () -> {
                     for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
                 });
             });
 
         } else {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), perms[0], rationale, () -> {
+            permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, () -> {
                 switchCompat.setChecked(true);
                 for (FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             });

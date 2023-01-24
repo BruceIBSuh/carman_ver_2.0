@@ -249,20 +249,17 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
 
-        if(!getIntent().getBooleanExtra("isFirstInit", false)) {
+        // At the first init, pop up the dialog to show the permission guide.
+        if(getIntent().getBooleanExtra("isFirstInit", false)) {
             showFullScreenDialog("Permission guide", "Hello World");
         }
 
-        // Popup the notification and the permission guide dialog if the app is launched first time.
+        // POST_NOTIFICATION permission check for API 33(Tiramisu) and above.
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            log.i("Post Notification check");
             String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
-            String rationale = "Notification premission";
+            String rationale = getString(R.string.rationale_post_noti);
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), notiPerm, rationale, null);
-
-        } else {
-
+            permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () ->{});
         }
     }
 
@@ -277,6 +274,8 @@ public class MainActivity extends BaseActivity implements
         String imgUri = (TextUtils.isEmpty(userImg))? Constants.imgPath + "ic_user_blank_gray": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
+
+
     }
 
     @Override
@@ -436,7 +435,6 @@ public class MainActivity extends BaseActivity implements
     // SubItems has a different view type
     @Override
     public void onEvExpandIconClicked(String name, int position, int count) {
-        log.i("expanded ev icon: %s, %s, %s, %s", name, position, count, prevEvPos);
         // Collapse an already expanded station item and reset the position if it follows the old
         // position
         if(prevEvPos != -1) {
@@ -587,7 +585,7 @@ public class MainActivity extends BaseActivity implements
                     () -> setPermissionLocaiton(btnId));
         } else {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(binding.getRoot(), locationPerms[0], rationale,
+            permCheckUtil.checkRuntimeSinglePerm(this, locationPerms[0], rationale,
                     () -> setPermissionLocaiton(btnId));
         }
     }
@@ -653,11 +651,6 @@ public class MainActivity extends BaseActivity implements
         }).show();
     }
 
-    private void requestNotiPermCallback(Boolean result) {
-
-    }
-
-
     private void locateGasStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
         gasListAdapter = new StationGasAdapter(this);
@@ -670,7 +663,6 @@ public class MainActivity extends BaseActivity implements
 
         stationModel.getNearStationList().observe(this, stnList -> {
             progbtnList.get(Station.GAS.ordinal()).stopProgress();
-
             if (stnList != null && stnList.size() > 0) {
                 binding.viewFlipper.setDisplayedChild(1);
                 gasStationList = stnList;
@@ -725,6 +717,11 @@ public class MainActivity extends BaseActivity implements
             List<StationEvRunnable.Item> tempList = new ArrayList<>(evList);
 
             for(int m = 0; m < tempList.size(); m++) {
+                log.i("ev station kinddetail: %s", tempList.get(m).kindDetail);
+                if(tempList.get(m).kindDetail.matches("C001")) {
+                    log.i("Expressway EV Charger: %s", tempList.get(m).busiNm);
+                }
+
                 String name = tempList.get(m).statNm.replaceAll(regexEvName, "");
                 int cntSame = 1;
                 int cntEmpty = 0;

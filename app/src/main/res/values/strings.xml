@@ -109,9 +109,7 @@
     <string name="main_footer_services">전체서비스</string>
     <string name="main_footer_company">SILVERBACK TRUST</string>
     <string name="main_footer_delete_tempFile">임시파일 삭제 실패</string>
-    <string name="main_bottom_dialog">카르맨에서 알림을 보내는데 동의하시겠습니까?</string>
-    <string name="main_bottom_msg">설정 > 알림 > 앱알림 > 카르맨에서 변경할 수 있습니다/</string>
-    <string name="main_permguide_title">카르맨 권한 설정 안내</string>
+
 
 
     <!--StationMapActivity-->
@@ -397,6 +395,8 @@
     <string name="location_exception_security">보안문제가 발생하였습니다</string>
 
     <!--DialogFragment-->
+    <string name="main_bottosheet_msg">설정>애플리케이션>카르맨>알림에서 변경할 수 있습니다</string>
+    <string name="main_permguide_title">카르맨 권한 설정 안내</string>
     <string name="msg_finish_app">카르맨을 종료하시겠습니까?</string>
     <string name="dialog_btn_confirm">확인</string>
     <string name="dialog_btn_cancel">취소</string>
@@ -480,6 +480,7 @@
     <string name="perm_fine_location">정확한 위치 파악을 위하여 권한 설정이 필요합니다</string>
     <string name="perm_fine_location_detail">위치 선정이 필요합니다. 시스템 권한 페이지에서 직접 설정해 주세요</string>
     <string name="rationale_camera">카메라를 사용하기 위해서는 설정 권한이 필요합니다</string>
+    <string name="rationale_post_noti">1.즐겨찾는 주요소, 충전소 방문 알림 등을 위한 권한 설정\n 2.기타 중요 공지 사항 알림을 위한 권한 설정</string>
 
     <!-- Error Messages -->
     <string name="errror_no_network">네트워크 연결에 실패하였습니다\n확인 후 다시 연결해 주세요</string>

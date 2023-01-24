@@ -96,6 +96,7 @@ public class StationEvRunnable implements Runnable {
                     itemList = model.items.itemList;
                     log.i("Raw Items: %s, %s, %s", evRequest.sigunName, sigunCode, itemList.size());
                     log.i("request: %s, %s", maxNum, radius);
+
                     float[] results = new float[3];
                     if(itemList.size() > 0) {
                         for (int i = itemList.size() - 1; i >= 0; i--) {
@@ -211,7 +212,7 @@ public class StationEvRunnable implements Runnable {
         //@SerializedName("delDetail") public String delDetail;
 
         //@SerializedName("kind") public String kind;
-        //@SerializedName("kindDetail") public String kindDetail;
+        @SerializedName("kindDetail") public String kindDetail;
 
         public String getChgrType() {return convChargerType(chgerType);}
         /*

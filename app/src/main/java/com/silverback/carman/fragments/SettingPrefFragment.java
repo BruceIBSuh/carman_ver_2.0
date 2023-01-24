@@ -423,7 +423,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 final String rationale = "permission required to use Camera";
                 final Context context = parentView.getContext();
 
-                permUtil.checkRuntimeSinglePerm(parentView, perm, rationale, () -> {
+                permUtil.checkRuntimeSinglePerm(requireActivity(), perm, rationale, () -> {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US);
                     File tmpFile = new File(parentView.getContext().getCacheDir(), sdf.format(new Date( )) + ".jpg" );
                     photoUri = FileProvider.getUriForFile(context, Constants.FILE_IMAGES, tmpFile);

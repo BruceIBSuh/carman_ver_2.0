@@ -1,5 +1,6 @@
 package com.silverback.carman.dialogfragments;
 
+import android.app.Dialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,11 +12,12 @@ import androidx.annotation.Nullable;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
+import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogBottomNotipermBinding;
 
 public class PermBottomSheetDialog extends BottomSheetDialogFragment {
     private StorageReference storageRef;
-    private String rationale;
+    private final String rationale;
     public PermBottomSheetDialog(String rationale) {
         this.rationale = rationale;
     }
@@ -29,7 +31,7 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
         storageRef = FirebaseStorage.getInstance().getReference();
         DialogBottomNotipermBinding binding = DialogBottomNotipermBinding.inflate(inflater);
 
-        binding.tvMsgConsent.setText(rationale);
+        binding.tvMsgRationale.setText(rationale);
         Bundle result = new Bundle();
 
         binding.btnConsent.setOnClickListener(view -> {
@@ -45,6 +47,12 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
         });
 
         return binding.getRoot();
+    }
+
+    @NonNull
+    public Dialog onCreateDialog(Bundle savedIsntanceState) {
+        setStyle(STYLE_NO_TITLE, R.style.AppBottomSheetDialogTheme);
+        return super.onCreateDialog(savedIsntanceState);
     }
 
 

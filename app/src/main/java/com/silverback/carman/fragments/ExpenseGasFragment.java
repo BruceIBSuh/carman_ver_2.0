@@ -633,7 +633,7 @@ public class ExpenseGasFragment extends Fragment {
             });
 
         } else {
-            permUtil.checkRuntimeSinglePerm(binding.getRoot(), permissions[0], rationale, () -> {
+            permUtil.checkRuntimeSinglePerm(requireActivity(), permissions[0], rationale, () -> {
                 locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
                 binding.pbSearchStation.setVisibility(View.VISIBLE);
                 binding.imgbtnGasSearch.setVisibility(View.GONE);
