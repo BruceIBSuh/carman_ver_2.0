@@ -130,6 +130,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         // ();
     }
 
+    /*
     public WorkRequest requestNetworkConnectedWork() {
         // WorkManager to check the network connectivity before querying posts from Firestore.
         Constraints constraints = new Constraints.Builder()
@@ -144,6 +145,7 @@ public abstract class BaseActivity extends AppCompatActivity {
                 .addTag("postingQuery")
                 .build();
     }
+     */
 
     // Get the district name and code from SharedPreferences which saves them as type of JSONString
     // because it cannot contain any array generics.
