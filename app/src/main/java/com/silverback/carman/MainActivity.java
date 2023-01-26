@@ -33,6 +33,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -50,6 +51,7 @@ import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogfragments.FinishAppDialogFragment;
 import com.silverback.carman.dialogfragments.FullSizeDialogUtil;
+import com.silverback.carman.dialogfragments.PermBottomSheetDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -256,6 +258,7 @@ public class MainActivity extends BaseActivity implements
 
         // POST_NOTIFICATION permission check for API 33(Tiramisu) and above.
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            log.i("POST_NOTIFICATION");
             String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
             String rationale = getString(R.string.rationale_post_noti);
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
@@ -616,9 +619,9 @@ public class MainActivity extends BaseActivity implements
 
     private void requestPermCallback(Boolean isGranted) {
        log.i("Permission Callback result: %s", isGranted);
-       /*
        if(!isGranted) {
-           PermBottomSheetDialog notiDialog = new PermBottomSheetDialog();
+           String rationale = "Hello Permission";
+           PermBottomSheetDialog notiDialog = new PermBottomSheetDialog(rationale);
            getSupportFragmentManager().setFragmentResultListener("notification", this, (req, res) -> {
                boolean isNotiEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled();
                if(!isNotiEnabled) {
@@ -629,11 +632,8 @@ public class MainActivity extends BaseActivity implements
                    }
                }
            });
-
            notiDialog.show(getSupportFragmentManager(), notiDialog.getTag());
        }
-
-        */
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
