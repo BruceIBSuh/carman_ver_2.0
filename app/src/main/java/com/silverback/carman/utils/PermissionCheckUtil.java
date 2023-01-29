@@ -1,13 +1,11 @@
 package com.silverback.carman.utils;
 
 import android.app.Activity;
-import android.content.Context;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Build;
-import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,7 +15,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.silverback.carman.dialogfragments.PermBottomSheetDialog;
+import com.silverback.carman.dialogs.PermBottomSheetDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -37,20 +35,19 @@ import java.util.List;
  *
  */
 
-public class PermissionCheckUtil /*extends AppCompatActivity*/ {
+public class PermissionCheckUtil {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(PermissionCheckUtil.class);
 
     private ActivityResultLauncher<String[]> multiLauncher;
     private ActivityResultLauncher<String> singleLauncher;
-    private ActivityResultLauncher<Uri> cameraLauncher;
-    private Uri photoUri;
+    private PermBottomSheetDialog notiDialog;
 
     public interface PermissionCallback {
         void performAction();
     }
 
-    // Singleton
+    // Thread-safe Singleton Instance
     private PermissionCheckUtil() {}
     private static class LazyHolder {
         private static final PermissionCheckUtil sInstance = new PermissionCheckUtil();
@@ -66,48 +63,46 @@ public class PermissionCheckUtil /*extends AppCompatActivity*/ {
         if (multiLauncher != null) this.multiLauncher = multiLauncher;
     }
 
-    public void checkRuntimeSinglePerm(FragmentActivity context, String perm, String rationale,
+    public void checkRuntimeSinglePerm(FragmentActivity activity, String perm, String rationale,
                                        PermissionCallback callback){
-
-        if(ContextCompat.checkSelfPermission(context, perm) == PackageManager.PERMISSION_GRANTED) {
+        if(ContextCompat.checkSelfPermission(activity, perm) == PackageManager.PERMISSION_GRANTED) {
+            log.i("permission granted: %s", perm);
             callback.performAction();
-        } else if(ActivityCompat.shouldShowRequestPermissionRationale(context, perm)) {
-            /*
-            Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
-                    .setAction("OK", v -> singleLauncher.launch(perm)).show();
-            */
-            PermBottomSheetDialog notiDialog = new PermBottomSheetDialog(rationale);
-            FragmentManager fragmentManager = context.getSupportFragmentManager();
-            fragmentManager.setFragmentResultListener("permission", context, (req, res) -> {
+        } else if(ActivityCompat.shouldShowRequestPermissionRationale(activity, perm)) {
+            log.i("request permission rationale: %s", rationale);
+            if(notiDialog == null) notiDialog = new PermBottomSheetDialog(rationale);
+            FragmentManager fragmentManager = activity.getSupportFragmentManager();
+            fragmentManager.setFragmentResultListener("permission", activity, (req, res) -> {
                 if(!req.matches("permission")) return;
                 if(res.getBoolean("isGranted")) singleLauncher.launch(perm);
             });
             notiDialog.show(fragmentManager, notiDialog.getTag());
-
         } else singleLauncher.launch(perm);
     }
 
-    @RequiresApi(api=Build.VERSION_CODES.S)
-    public void checkRuntimePerm(View rootView, String[] perms, String rationale,
-                                 PermissionCallback callback) {
-        final Context context = rootView.getContext();
+    //@RequiresApi(api=Build.VERSION_CODES.S)
+    public void checkRuntimeMultiPerm(FragmentActivity activity, String[] perms, String rationale,
+                                      PermissionCallback callback) {
         List<String> permList = new ArrayList<>();
-
         for(String perm : perms) {
-            if(ContextCompat.checkSelfPermission(context, perm) != PackageManager.PERMISSION_GRANTED)
+            if(ContextCompat.checkSelfPermission(activity, perm) != PackageManager.PERMISSION_GRANTED)
                 permList.add(perm);
         }
 
         if(permList.isEmpty()) callback.performAction();
         else {
             for(String perm : permList) {
-                if(ActivityCompat.shouldShowRequestPermissionRationale((Activity)context, perm)) {
-                    Snackbar.make(rootView, rationale, Snackbar.LENGTH_INDEFINITE)
-                            .setAction("OK", v -> multiLauncher.launch(perms))
-                            .show();
-                } else {
-                    multiLauncher.launch(perms);
-                }
+                if(ActivityCompat.shouldShowRequestPermissionRationale(activity, perm)) {
+                    if(notiDialog == null) notiDialog = new PermBottomSheetDialog(rationale);
+                    FragmentManager fragmentManager = activity.getSupportFragmentManager();
+                    fragmentManager.setFragmentResultListener("permission", activity, (req, res) -> {
+                        if(!req.matches("permission")) return;
+                        if(res.getBoolean("isGranted")) singleLauncher.launch(perm);
+                    });
+
+                    notiDialog.show(fragmentManager, notiDialog.getTag());
+
+                } else multiLauncher.launch(perms);
 
                 break;
             }

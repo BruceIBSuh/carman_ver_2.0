@@ -11,6 +11,7 @@ import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
 
+import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -38,7 +39,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.backgrounds.FavoriteGeofenceHelper;
+import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
@@ -111,19 +112,6 @@ public class SettingActivity extends BaseActivity implements
     //private Uri downloadUserImageUri;
     private int requestCode;
     //private String perm, rationale;
-
-    /*
-    // StratActivityForResult with ActivityResultcoracts and ActvityResultCallback.
-    // Calling CropImageActivity right after getting the image uri.
-    private final ActivityResultLauncher<Intent> cropImageResultLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), this::getActivityResultCallback);
-    // Gettng Uri from Gallery
-    private final ActivityResultLauncher<String> mGetContent = registerForActivityResult(
-            new ActivityResultContracts.GetContent(), this::getAttachedImageUriCallback);
-    // Getting Uri from Camera
-    private final ActivityResultLauncher<Uri> mTakePicture = registerForActivityResult(
-            new ActivityResultContracts.TakePicture(), this::getCameraImage);
-    */
     private final ActivityResultLauncher<String> singleLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
@@ -381,6 +369,7 @@ public class SettingActivity extends BaseActivity implements
                 break;
 
             case PREF_GEOFENCE_NOTI:
+                log.i("notification preference changed");
                 switchCompat = settingFragment.findPreference(PREF_GEOFENCE_NOTI);
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
 
@@ -388,7 +377,7 @@ public class SettingActivity extends BaseActivity implements
                 List<FavProviderEntity> favList = CarmanDatabase.getDatabaseInstance(this)
                         .favoriteModel().loadAllFavProviders();
 
-                if(switchValue) setLocationPermissionByVersion(favList);
+                if(switchValue) setGeofencePermByVersion(favList);
                 else {
                     for(FavProviderEntity entity : favList) {
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
@@ -405,63 +394,71 @@ public class SettingActivity extends BaseActivity implements
     }
 
     // Permission policy.
+    // API 33(Android 33)+: POST_NOTIFICATION REQUIRED
     // API 31(Android 12)+: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
     // API 30(Android 11): ACCESS BACKGROUND LOCATION REQUIRED.
     // API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
-    private void setLocationPermissionByVersion(List<FavProviderEntity> favList) {
-        //final String permission = Manifest.permission.ACCESS_FINE_LOCATION;
+    private void setGeofencePermByVersion(List<FavProviderEntity> favList) {
         final String rationale = getString(R.string.perm_fine_location);
-        final String[] perms = {
+        final String[] locationPerms = {
                 Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
+                Manifest.permission.ACCESS_COARSE_LOCATION,
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
-            permCheckUtil.checkRuntimePerm(binding.getRoot(), perms, rationale, () -> {
-                switchCompat.setChecked(true);
-                final String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-                final String backRationale = getString(R.string.perm_background_location);
-                permCheckUtil.checkRuntimeSinglePerm(this, perm, backRationale, () -> {
-                    for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
-                });
+            permCheckUtil.checkRuntimeMultiPerm(this, locationPerms, rationale, () -> {
+                checkBackgroundLocationPerm(favList);
             });
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, () -> {
-                switchCompat.setChecked(true);
-                String backPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-                String backRationale = getString(R.string.perm_background_location);
-                permCheckUtil.checkRuntimeSinglePerm(this, backPerm, backRationale, () -> {
-                    for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
-                });
+            permCheckUtil.checkRuntimeSinglePerm(this, locationPerms[0], rationale, () -> {
+                checkBackgroundLocationPerm(favList);
             });
 
         } else {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, () -> {
+            permCheckUtil.checkRuntimeSinglePerm(this, locationPerms[0], rationale, () -> {
                 switchCompat.setChecked(true);
                 for (FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             });
         }
     }
 
-    private void requestPermCallback(boolean result) {
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-            switchCompat.setChecked(ContextCompat.checkSelfPermission(this, perm)
-                    != PackageManager.PERMISSION_DENIED);
-        } else switchCompat.setChecked(true);
+    @RequiresApi(api = Build.VERSION_CODES.Q)
+    private void checkBackgroundLocationPerm(List<FavProviderEntity> favList) {
+        final String bgLocationPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+        final String bgLocationRationale = getString(R.string.perm_background_location);
+        permCheckUtil.checkRuntimeSinglePerm(this, bgLocationPerm, bgLocationRationale, () -> {
+            switchCompat.setChecked(true);
+            for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
+        });
     }
 
-    //@RequiresApi(api = Build.VERSION_CODES.S)
-    private void requestPermCallback(Map<String, Boolean> result) {
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            String perm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-            switchCompat.setChecked(ContextCompat.checkSelfPermission(this, perm)
-                    != PackageManager.PERMISSION_DENIED);
+    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
+    private void checkPostNotificationPerm() {
+        final String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
+        final String notiRationale = "Post notifiecation permission required to get the geofence";
+        permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, notiRationale, () -> {
+            switchCompat.setChecked(true);
+        });
+    }
+
+    private void requestPermCallback(boolean result) {
+        switchCompat.setChecked(result);
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            boolean isGranted = ContextCompat.checkSelfPermission(this,
+                    Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED;
+            switchCompat.setChecked(isGranted);
         }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.S)
+    private void requestPermCallback(Map<String, Boolean> result) {
+        boolean isGranted = false;
+        for(Boolean b : result.values()) isGranted = b;
+        switchCompat.setChecked(isGranted);
     }
 
     // Add the setting fragmnet and register the fragment lifecycle listener.

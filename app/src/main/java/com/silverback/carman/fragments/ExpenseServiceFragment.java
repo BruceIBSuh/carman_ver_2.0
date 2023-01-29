@@ -28,7 +28,7 @@ import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.ExpenseSvcItemAdapter;
-import com.silverback.carman.backgrounds.FavoriteGeofenceHelper;
+import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
 import com.silverback.carman.database.FavProviderEntity;

@@ -33,13 +33,12 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
-import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
@@ -49,9 +48,9 @@ import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
-import com.silverback.carman.dialogfragments.FinishAppDialogFragment;
-import com.silverback.carman.dialogfragments.FullSizeDialogUtil;
-import com.silverback.carman.dialogfragments.PermBottomSheetDialog;
+import com.silverback.carman.dialogs.FinishAppDialogFragment;
+import com.silverback.carman.dialogs.FullSizeDialogUtil;
+import com.silverback.carman.dialogs.PermGuideDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -103,7 +102,7 @@ public class MainActivity extends BaseActivity implements
             Manifest.permission.ACCESS_COARSE_LOCATION
     };
 
-    private FullSizeDialogUtil footerDialog;
+    private FullSizeDialogUtil fullSizeDialog;
     private StorageReference storageRef;
     //private PermissionCheckUtil permUtil;
 
@@ -138,6 +137,7 @@ public class MainActivity extends BaseActivity implements
     private List<StationHydroRunnable.HydroStationObj> hydroList;
     private String[] arrGasCode, defaultParams;
     private String gasCode;
+    private File tempFile;
 
     private boolean bStnOrder = false; //false: distance true:price
     private int infoBoard = 0;
@@ -253,12 +253,39 @@ public class MainActivity extends BaseActivity implements
 
         // At the first init, pop up the dialog to show the permission guide.
         if(getIntent().getBooleanExtra("isFirstInit", false)) {
-            showFullScreenDialog("Permission guide", "Hello World");
-        }
+            if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
+            StorageReference childRef;
+            StringBuffer sb = new StringBuffer();
 
-        // POST_NOTIFICATION permission check for API 33(Tiramisu) and above.
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            log.i("POST_NOTIFICATION");
+            childRef = storageRef.child("admin_docs/test.txt");
+            try {
+                tempFile = File.createTempFile("permGuide", "txt");
+                childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
+                    try(InputStream is = new FileInputStream(tempFile.getPath());
+                        BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+                        String line;
+                        while((line = br.readLine()) != null) {
+                            sb.append(line).append("\n");
+                        }
+
+                        String title = "Permission Guide";
+                        String content = sb.toString();
+
+                        PermGuideDialog dialog = new PermGuideDialog(title, content);
+                        dialog.show(getSupportFragmentManager(), dialog.getTag());
+
+                        if(!tempFile.delete()) {
+                            String msg = getString(R.string.main_footer_delete_tempFile);
+                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                        }
+
+                    } catch(IOException e) { e.printStackTrace(); }
+                });
+
+            } catch(IOException e) { e.printStackTrace(); }
+
+        } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // POST_NOTIFICATION permission check for API 33(Tiramisu) and above.
             String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
             String rationale = getString(R.string.rationale_post_noti);
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
@@ -277,8 +304,6 @@ public class MainActivity extends BaseActivity implements
         String imgUri = (TextUtils.isEmpty(userImg))? Constants.imgPath + "ic_user_blank_gray": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
-
-
     }
 
     @Override
@@ -486,10 +511,9 @@ public class MainActivity extends BaseActivity implements
         //if(footerDialog == null) footerDialog = new FullSizeDialogUtil();
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
         StorageReference childRef;
-        File tempFile;
         StringBuffer sb = new StringBuffer();
-        FooterItem footerItem = FooterItem.values()[item];
 
+        FooterItem footerItem = FooterItem.values()[item];
         switch(footerItem) {
             case TERMS:
                 childRef = storageRef.child("admin_docs/TermsAndConditions");
@@ -505,7 +529,7 @@ public class MainActivity extends BaseActivity implements
 
                             String title = getString(R.string.main_footer_terms);
                             String content = sb.toString();
-                            showFullScreenDialog(title, content);
+                            showFooterItem(title, content);
 
                             if(!tempFile.delete()) {
                                 String msg = getString(R.string.main_footer_delete_tempFile);
@@ -529,19 +553,29 @@ public class MainActivity extends BaseActivity implements
 
     }
 
+
+
     // Pop up the custom full-size dialog w/ title and content. When closing the dialog, the fragment
     // listener makes the recyclerview scroll up to the top and expand the appbar.
-    private void showFullScreenDialog(String title, String content) {
-        footerDialog = FullSizeDialogUtil.getInstance(title, content);
-        getSupportFragmentManager().setFragmentResultListener("reqDialog", this, (req, res) -> {
-           if(res.getInt("resultKey") == 0) {
+    private void showFooterItem(String title, String content) {
+        fullSizeDialog = FullSizeDialogUtil.getInstance(title, content);
+        getSupportFragmentManager().setFragmentResultListener("fullSizeDialog", this, (req, res) -> {
+           if(res.getBoolean("confirm")) {
                binding.recyclerContents.smoothScrollToPosition(0);
                binding.appbar.setExpanded(true, true);
-               footerDialog = null;
+               fullSizeDialog = null;
+
+               if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                   // POST_NOTIFICATION permission check for API 33(Tiramisu) and above.
+                   String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
+                   String rationale = getString(R.string.rationale_post_noti);
+                   permCheckUtil.setPermissionLauncher(singleLauncher, null);
+                   permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () ->{});
+               }
            }
         });
-
-        getSupportFragmentManager().beginTransaction().add(footerDialog, "footer").commit();
+        fullSizeDialog.show(getSupportFragmentManager(), fullSizeDialog.getTag());
+        //getSupportFragmentManager().beginTransaction().add(fullSizeDialog, fullSizeDialog.getTag()).commit();
     }
 
     // Reset the default fuel code by changing the fuel spinner
@@ -584,7 +618,7 @@ public class MainActivity extends BaseActivity implements
         final String rationale = getString(R.string.perm_fine_location);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
-            permCheckUtil.checkRuntimePerm(binding.getRoot(), locationPerms, rationale,
+            permCheckUtil.checkRuntimeMultiPerm(this, locationPerms, rationale,
                     () -> setPermissionLocaiton(btnId));
         } else {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
@@ -619,26 +653,12 @@ public class MainActivity extends BaseActivity implements
 
     private void requestPermCallback(Boolean isGranted) {
        log.i("Permission Callback result: %s", isGranted);
-       if(!isGranted) {
-           String rationale = "Hello Permission";
-           PermBottomSheetDialog notiDialog = new PermBottomSheetDialog(rationale);
-           getSupportFragmentManager().setFragmentResultListener("notification", this, (req, res) -> {
-               boolean isNotiEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled();
-               if(!isNotiEnabled) {
-                   if(res.getBoolean("isGranted")) {
-
-                   } else {
-
-                   }
-               }
-           });
-           notiDialog.show(getSupportFragmentManager(), notiDialog.getTag());
-       }
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
         log.i("permission callback");
+        /*
         if(Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) return;
         Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
@@ -649,6 +669,8 @@ public class MainActivity extends BaseActivity implements
             //intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
             startActivity(intent);
         }).show();
+
+         */
     }
 
     private void locateGasStations(Location location) {

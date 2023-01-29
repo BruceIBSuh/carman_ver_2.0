@@ -53,7 +53,7 @@ import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.backgrounds.FavoriteGeofenceHelper;
+import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.utils.NumberTextWatcher;
 import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -626,7 +626,7 @@ public class ExpenseGasFragment extends Fragment {
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkRuntimePerm(binding.getRoot(), permissions, rationale, () -> {
+            permUtil.checkRuntimeMultiPerm(requireActivity(), permissions, rationale, () -> {
                 locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
                 binding.pbSearchStation.setVisibility(View.VISIBLE);
                 binding.imgbtnGasSearch.setVisibility(View.GONE);

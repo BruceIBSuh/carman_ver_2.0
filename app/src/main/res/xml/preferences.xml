@@ -77,9 +77,12 @@
         <SwitchPreferenceCompat
             app:title="@string/pref_app_geofence_title"
             app:key="carman_pref_geofence_notification"
-            app:defaultValue="@bool/default_switch_geofence"
-            app:summaryOn="@string/pref_app_geofnece_on"
-            app:summaryOff= "@string/pref_app_geofence_off" />
+            app:defaultValue= "false"
+            />
+        <!--
+        app:summaryOn="@string/pref_app_geofnece_on"
+        app:summaryOff= "@string/pref_app_geofence_off"
+        -->
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -106,24 +109,21 @@
         <SwitchPreferenceCompat
             app:title="@string/pref_svc_title"
             app:key="carman_btn_svc"
-            app:defaultValue="@bool/default_btn_svc"
+            app:defaultValue="true"
             app:summaryOn="@string/pref_btn_on"
             app:summaryOff="@string/pref_btn_off" />
-
         <SwitchPreferenceCompat
             app:title="@string/pref_ev_title"
             app:key="carman_btn_ev"
-            app:defaultValue="@bool/default_btn_ev"
+            app:defaultValue="true"
             app:summaryOn="@string/pref_btn_on"
             app:summaryOff="@string/pref_btn_off" />
-
         <SwitchPreferenceCompat
             app:title="@string/pref_hydro_title"
             app:key="carman_btn_hydro"
-            app:defaultValue="@bool/default_btn_hydro"
+            app:defaultValue="true"
             app:summaryOn="@string/pref_btn_on"
             app:summaryOff="@string/pref_btn_off" />
-
 
         <com.silverback.carman.views.UserImagePreference
             app:key="carman_pref_userpic"

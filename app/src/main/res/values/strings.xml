@@ -325,6 +325,7 @@
     <string name="pref_app_geofence_title">즐겨찾기 방문 자동 알림</string>
     <string name="pref_app_geofnece_on">방문 자동 알림 <b>설정</b></string>
     <string name="pref_app_geofence_off">방문 자동 알림 <b>해제</b></string>
+    <string name="pref_notiperm_required"><b>알림 권한 설정</b>이 필요합니다</string>
     <string name="pref_app_userImage">사용자 이미지 편집</string>
     <string name="pref_dialog_district">관심 지역</string>
     <string name="pref_dialog_district_title">관심지역 설정 </string>
@@ -467,12 +468,12 @@
     <string name="service_item_price_header">소요 비용</string>
     <string name="service_item_memo">추가정보</string>
 
-    <!-- Pop-up messages in General-->
+    <!-- BUTTON TEXT-->
     <string name="confirm">확인</string>
-    <string name="btn_dialog_confirm">확인</string>
-    <string name="btn_dialog_cancel">취소</string>
-    <string name="btn_dialog_consent">동의</string>
-    <string name="btn_dialog_dissent">거절</string>
+    <string name="btn_confirm">확인</string>
+    <string name="btn_cancel">취소</string>
+    <string name="btn_consent">동의</string>
+    <string name="btn_dissent">거절</string>
 
     <!-- Permission Rationale Message -->
     <string name="perm_msg_camera">카메라 기능을 사용할 수 없습니다. 권한 설정을 확인해 주세요</string>
@@ -492,8 +493,6 @@
     <string name="err_current_station">반경내 주유소를 찾을 수 없습니다</string>
     <string name="err_geofence_null">Geofence API 불러내기를 실패하였습니다.</string>
     <string name="naver_geo_joonggu">중구</string>
-
-    <!-- Permission Rationale -->
 
 
 </resources>

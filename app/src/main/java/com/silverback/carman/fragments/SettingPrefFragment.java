@@ -14,6 +14,7 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -28,6 +29,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -270,27 +272,24 @@ public class SettingPrefFragment extends SettingBaseFragment {
             favorite.setSummaryProvider(preference -> summary);
         });
 
+        // Custom summary for favorite gas and station
         Preference gasStation = findPreference(Constants.FAVORITE_GAS);
         Objects.requireNonNull(gasStation).setSummaryProvider(preference -> getString(R.string.pref_summary_gas));
         Preference svcCenter = findPreference(Constants.FAVORITE_SVC);
         Objects.requireNonNull(svcCenter).setSummaryProvider(preference -> getString(R.string.pref_summary_svc));
 
-        // Set the standard of period between month and mileage.
-        /*
-        ListPreference svcPeriod = findPreference("pref_service_period");
-        if(svcPeriod != null) {
-            log.i("service period: %s", svcPeriod.getSummary());
-            //svcPeriod.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+        SwitchPreferenceCompat switchGeofence = findPreference("carman_pref_geofence_notification");
+        assert switchGeofence != null;
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            final String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
+            final int granted = ContextCompat.checkSelfPermission(requireActivity(), notiPerm);
+            if (granted != PackageManager.PERMISSION_GRANTED) {
+                switchGeofence.setSummaryProvider(pref -> getString(R.string.pref_notiperm_required));
+            }
+        } else {
+            switchGeofence.setSwitchTextOn(getString(R.string.pref_app_geofnece_on));
+            switchGeofence.setSwitchTextOff(getString(R.string.pref_app_geofence_off));
         }
-         */
-
-        // Preference for whether the geofence notification is permiited to receive or not.
-        SwitchPreferenceCompat switchGeoPref = findPreference(Constants.NOTIFICATION_GEOFENCE);
-        Objects.requireNonNull(switchGeoPref).setOnPreferenceChangeListener((pref, newValue) -> {
-            log.i("swtich value: %s", (boolean)newValue);
-            return (boolean)newValue;
-        });
-
 
         // Show the user image in the icon holder and set the event handler for creating a new user
         // image

@@ -1,4 +1,4 @@
-package com.silverback.carman.dialogfragments;
+package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.os.Bundle;

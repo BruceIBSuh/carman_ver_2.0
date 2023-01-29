@@ -1,4 +1,4 @@
-package com.silverback.carman.dialogfragments;
+package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.os.Bundle;
@@ -44,10 +44,10 @@ public class FullSizeDialogUtil extends DialogFragment {
         binding.tvTitle.setText(title);
         binding.tvContent.setText(content);
 
-        binding.imgbtnCloseDialog.setOnClickListener(v -> {
+        binding.btnConfirm.setOnClickListener(v -> {
             Bundle result = new Bundle();
-            result.putInt("resultKey", 0);
-            getParentFragmentManager().setFragmentResult("reqDialog", result);
+            result.putBoolean("confirm", true);
+            getParentFragmentManager().setFragmentResult("fullSizeDialog", result);
             this.dismiss();
         });
 
