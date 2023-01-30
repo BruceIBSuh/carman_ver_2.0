@@ -32,10 +32,14 @@ public class PermGuideDialog extends DialogFragment {
         DialogFullScreenBinding binding = DialogFullScreenBinding.inflate(inflater, null, false);
         binding.tvTitle.setText(title);
         binding.tvContent.setText(content);
-        binding.btnConfirm.setOnClickListener(btn -> this.dismiss());
+        binding.btnConfirm.setOnClickListener(btn -> {
+            Bundle result = new Bundle();
+            result.putBoolean("confirm", true);
+            getParentFragmentManager().setFragmentResult("permission", result);
+            this.dismiss();
+        });
 
         builder.setView(binding.getRoot()).create();
-
         return builder.create();
     }
 }

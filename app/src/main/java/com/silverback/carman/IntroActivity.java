@@ -63,7 +63,6 @@ public class IntroActivity extends BaseActivity  {
         // On clicking the start button, fork the process into the first launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
-            binding.btnStart.setVisibility(View.GONE);
             binding.pbIntro.setVisibility(View.VISIBLE);
             MobileAds.initialize(this, initializationStatus -> {
                 if(TextUtils.isEmpty(userId)) firstInitProcess();

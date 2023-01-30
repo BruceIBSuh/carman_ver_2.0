@@ -34,7 +34,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
@@ -253,43 +252,7 @@ public class MainActivity extends BaseActivity implements
 
         // At the first init, pop up the dialog to show the permission guide.
         if(getIntent().getBooleanExtra("isFirstInit", false)) {
-            if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
-            StorageReference childRef;
-            StringBuffer sb = new StringBuffer();
-
-            childRef = storageRef.child("admin_docs/test.txt");
-            try {
-                tempFile = File.createTempFile("permGuide", "txt");
-                childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
-                    try(InputStream is = new FileInputStream(tempFile.getPath());
-                        BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
-                        String line;
-                        while((line = br.readLine()) != null) {
-                            sb.append(line).append("\n");
-                        }
-
-                        String title = "Permission Guide";
-                        String content = sb.toString();
-
-                        PermGuideDialog dialog = new PermGuideDialog(title, content);
-                        dialog.show(getSupportFragmentManager(), dialog.getTag());
-
-                        if(!tempFile.delete()) {
-                            String msg = getString(R.string.main_footer_delete_tempFile);
-                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
-                        }
-
-                    } catch(IOException e) { e.printStackTrace(); }
-                });
-
-            } catch(IOException e) { e.printStackTrace(); }
-
-        } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // POST_NOTIFICATION permission check for API 33(Tiramisu) and above.
-            String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
-            String rationale = getString(R.string.rationale_post_noti);
-            permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () ->{});
+            showDialogContent("PERMISSION GUIDE", "admin_docs/test.txt", false);
         }
     }
 
@@ -509,36 +472,16 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onClickFooterItem(int item) {
         //if(footerDialog == null) footerDialog = new FullSizeDialogUtil();
+        /*
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
         StorageReference childRef;
         StringBuffer sb = new StringBuffer();
-
+        */
         FooterItem footerItem = FooterItem.values()[item];
         switch(footerItem) {
             case TERMS:
-                childRef = storageRef.child("admin_docs/TermsAndConditions");
-                try {
-                    tempFile = File.createTempFile("temrs", "txt");
-                    childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
-                        try(InputStream is = new FileInputStream(tempFile.getPath());
-                            BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
-                            String line;
-                            while((line = br.readLine()) != null) {
-                                sb.append(line).append("\n");
-                            }
-
-                            String title = getString(R.string.main_footer_terms);
-                            String content = sb.toString();
-                            showFooterItem(title, content);
-
-                            if(!tempFile.delete()) {
-                                String msg = getString(R.string.main_footer_delete_tempFile);
-                                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
-                            }
-
-                        } catch(IOException e) { e.printStackTrace(); }
-                    });
-                } catch(IOException e) { e.printStackTrace(); }
+                String title = getString(R.string.main_footer_terms);
+                showDialogContent(title, "admin_docs/TermsAndConditions", true);
                 break;
 
             case POLICY:
@@ -555,28 +498,6 @@ public class MainActivity extends BaseActivity implements
 
 
 
-    // Pop up the custom full-size dialog w/ title and content. When closing the dialog, the fragment
-    // listener makes the recyclerview scroll up to the top and expand the appbar.
-    private void showFooterItem(String title, String content) {
-        fullSizeDialog = FullSizeDialogUtil.getInstance(title, content);
-        getSupportFragmentManager().setFragmentResultListener("fullSizeDialog", this, (req, res) -> {
-           if(res.getBoolean("confirm")) {
-               binding.recyclerContents.smoothScrollToPosition(0);
-               binding.appbar.setExpanded(true, true);
-               fullSizeDialog = null;
-
-               if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                   // POST_NOTIFICATION permission check for API 33(Tiramisu) and above.
-                   String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
-                   String rationale = getString(R.string.rationale_post_noti);
-                   permCheckUtil.setPermissionLauncher(singleLauncher, null);
-                   permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () ->{});
-               }
-           }
-        });
-        fullSizeDialog.show(getSupportFragmentManager(), fullSizeDialog.getTag());
-        //getSupportFragmentManager().beginTransaction().add(fullSizeDialog, fullSizeDialog.getTag()).commit();
-    }
 
     // Reset the default fuel code by changing the fuel spinner
     private void setGasSpinnerSelection(String gasCode) {
@@ -1021,5 +942,63 @@ public class MainActivity extends BaseActivity implements
             defaultParams[1] = searchRadius;
         }
     }
+
+    private void showDialogContent(String title, String path, boolean isFullScreen) {
+        if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
+        StringBuffer sb = new StringBuffer();
+        StorageReference childRef = storageRef.child(path);
+        try {
+            tempFile = File.createTempFile("tmpContent", "txt");
+            childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
+                try(InputStream is = new FileInputStream(tempFile.getPath());
+                    BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+                    String line;
+                    while((line = br.readLine()) != null) {
+                        sb.append(line).append("\n");
+                    }
+
+                    if(!tempFile.delete()) {
+                        String msg = getString(R.string.main_footer_delete_tempFile);
+                        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                    }
+                } catch(IOException e) { e.printStackTrace(); }
+
+                if(isFullScreen) showFooterItem(title, sb.toString());
+                else showPermisionGuide(title, sb.toString());
+            });
+
+
+        } catch(IOException e) { e.printStackTrace(); }
+
+    }
+
+    // Pop up the custom full-size dialog w/ title and content. When closing the dialog, the fragment
+    // listener makes the recyclerview scroll up to the top and expand the appbar.
+    private void showFooterItem(String title, String content) {
+        if(fullSizeDialog == null) fullSizeDialog = FullSizeDialogUtil.getInstance(title, content);
+        getSupportFragmentManager().setFragmentResultListener("fullSizeDialog", this, (req, res) -> {
+            if(res.getBoolean("confirm")) {
+                binding.recyclerContents.smoothScrollToPosition(0);
+                binding.appbar.setExpanded(true, true);
+                fullSizeDialog = null;
+            }
+        });
+        fullSizeDialog.show(getSupportFragmentManager(), fullSizeDialog.getTag());
+    }
+
+    private void showPermisionGuide(String title, String content) {
+        PermGuideDialog dialog = new PermGuideDialog(title, content);
+        getSupportFragmentManager().setFragmentResultListener("permission", this, (req, res) -> {
+            if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
+                // POST_NOTIFICATION permission check for API 33(Tiramisu) and above.
+                String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
+                String rationale = getString(R.string.rationale_post_noti);
+                permCheckUtil.setPermissionLauncher(singleLauncher, null);
+                permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () ->{});
+            }
+        });
+        dialog.show(getSupportFragmentManager(), dialog.getTag());
+    }
+
 }
 
