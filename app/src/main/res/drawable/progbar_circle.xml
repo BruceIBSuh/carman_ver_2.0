@@ -4,15 +4,15 @@
     android:fromDegrees="0"
     android:toDegrees="360" >
     <shape
-        android:innerRadiusRatio="3"
+        android:innerRadiusRatio="2.3"
         android:shape="ring"
-        android:thickness="8dp"
+        android:thickness="12dp"
         android:useLevel="false" >
         <gradient
             android:angle="0"
-            android:endColor="@color/colorAccent"
-            android:centerColor="@color/colorPrimary"
-            android:startColor="@color/colorPrimaryDark"
+            android:endColor="@android:color/transparent"
+            android:centerColor="@android:color/transparent"
+            android:startColor="@android:color/holo_red_light"
             android:type="sweep"
             android:useLevel="false" />
     </shape>
