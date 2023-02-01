@@ -58,8 +58,8 @@ public class FavoriteGeofenceHelper {
         // Use FLAG_UPDATE_CURRENT so that the same pendingIntent gets back when calling addGeofences()
         // and removeGeofences()
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
-        log.i("geofence noti state: %s", SettingActivity.PREF_GEOFENCE_NOTI);
-        geoIntent.putExtra("geofence", SettingActivity.PREF_GEOFENCE_NOTI);
+        log.i("geofence noti state: %s", Constants.GEOFENCE_NOTI);
+        geoIntent.putExtra("geofence", Constants.GEOFENCE_NOTI);
 
         // Targetting S+(Version 31 and higher) requires that one of FLAG_IMMUTABLE or FLAG_MUTABLE
         // be specified when creating a PendingIntent. Strongly consider using FLAG_IMMUTABLE,
@@ -69,6 +69,7 @@ public class FavoriteGeofenceHelper {
         int flag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ?
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE :
                 PendingIntent.FLAG_UPDATE_CURRENT;
+
         geofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent, flag);
         return geofencePendingIntent;
     }

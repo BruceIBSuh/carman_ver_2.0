@@ -9,7 +9,7 @@
 
     <FrameLayout
         android:id="@+id/frame_ad"
-        android:layout_width="400dp"
+        android:layout_width="300dp"
         android:layout_height="wrap_content"
         android:minHeight="100dp"
         app:layout_constraintEnd_toEndOf="parent"

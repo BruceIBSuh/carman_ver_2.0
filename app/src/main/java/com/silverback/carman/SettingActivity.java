@@ -369,9 +369,9 @@ public class SettingActivity extends BaseActivity implements
                 break;
 
             case PREF_GEOFENCE_NOTI:
-                log.i("notification preference changed");
-                switchCompat = settingFragment.findPreference(PREF_GEOFENCE_NOTI);
+                switchCompat = settingFragment.findPreference(key);
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
+                log.i("notification preference changed: %s", switchValue);
 
                 if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(this);
                 List<FavProviderEntity> favList = CarmanDatabase.getDatabaseInstance(this)
@@ -411,7 +411,7 @@ public class SettingActivity extends BaseActivity implements
                 checkBackgroundLocationPerm(favList);
             });
 
-        } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
             permCheckUtil.checkRuntimeSinglePerm(this, locationPerms[0], rationale, () -> {
                 checkBackgroundLocationPerm(favList);

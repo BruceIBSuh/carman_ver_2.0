@@ -36,24 +36,29 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        log.i("onReceive");
+        log.i("geofence broadcast receiver: %s", intent);
         // Check if the receiver safely gets the intent which contains GeofencingEvent.
         GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
         if(geofencingEvent == null) {
-            //String errMsg = context.getString(R.string.err_geofence_null);
-            //Toast.makeText(context, errMsg, Toast.LENGTH_LONG).show();
+            log.i("geofencing event null");
+            String errMsg = context.getString(R.string.err_geofence_null);
+            Toast.makeText(context, errMsg, Toast.LENGTH_LONG).show();
             return;
         } else if(geofencingEvent.hasError()) {
+            log.i("geofening event has error");
             String errMsg = GeofenceStatusCodes.getStatusCodeString(geofencingEvent.getErrorCode());
             Toast.makeText(context, errMsg, Toast.LENGTH_LONG).show();
             return;
         }
 
+
         List<Geofence> geofenceList = geofencingEvent.getTriggeringGeofences();
+        log.i("geofence list: %s", geofenceList);
         assert geofenceList != null;
 
         List<String> reqList = new ArrayList<>();
         for(Geofence geofence : geofenceList) {
+            log.i("geofence: %s", geofence);
             reqList.add(geofence.getRequestId());
         }
 
@@ -64,9 +69,8 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         boolean isGeofence = sharedPreferences.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, true);
         String fuelCode = sharedPreferences.getString(Constants.FUEL, "B027");
-
+        log.i("request geofence: %s", reqList.size());
         if(isGeofence) {
-            assert fuelCode != null;
             Data data = new Data.Builder()
                     .putInt("geofence", 0)
                     .putString("fuelCode", fuelCode)

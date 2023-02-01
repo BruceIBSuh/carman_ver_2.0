@@ -253,6 +253,11 @@ public class MainActivity extends BaseActivity implements
         // At the first init, pop up the dialog to show the permission guide.
         if(getIntent().getBooleanExtra("isFirstInit", false)) {
             showDialogContent("PERMISSION GUIDE", "admin_docs/test.txt", false);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if(ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED) {
+                log.i("post notification permission required");
+            }
         }
     }
 

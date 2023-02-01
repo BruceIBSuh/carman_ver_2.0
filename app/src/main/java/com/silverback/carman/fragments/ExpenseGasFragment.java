@@ -343,7 +343,6 @@ public class ExpenseGasFragment extends Fragment {
             });
 
         } else if(isFavoriteGas) {
-            log.i("remove geofence in Gas manager");
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setAction(R.string.confirm, view -> {
                 FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(stnName, stnId);

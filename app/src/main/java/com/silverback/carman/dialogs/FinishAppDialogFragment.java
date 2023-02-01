@@ -17,7 +17,7 @@ import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.silverback.carman.R;
-import com.silverback.carman.databinding.FragmentFinishappDialogBinding;
+import com.silverback.carman.databinding.DialogFinishAppBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -30,7 +30,7 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
     private static final String AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111";
 
     private Context context;
-    private FragmentFinishappDialogBinding binding;
+    private DialogFinishAppBinding binding;
     private AdView adView;
     private boolean initialLayoutComplete = false;
 
@@ -46,7 +46,7 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        binding = FragmentFinishappDialogBinding.inflate(inflater, container, false);
+        binding = DialogFinishAppBinding.inflate(inflater, container, false);
 
         if(adView.getParent() != null) ((ViewGroup)adView.getParent()).removeView(adView);
         binding.frameAd.addView(adView);

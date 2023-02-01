@@ -18,15 +18,13 @@
         app:srcCompat="@drawable/bg_main_maintitle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:ignore="ImageContrastCheck" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ProgressBar
         android:id="@+id/pb_intro"
         android:visibility="invisible"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
-        android:background="@drawable/progbar_circle_bg"
+        android:layout_width="70dp"
+        android:layout_height="70dp"
         android:indeterminateDrawable="@drawable/progbar_circle"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -35,15 +33,25 @@
 
     <ImageButton
         android:id="@+id/btn_start"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
         android:contentDescription="@null"
         android:background="@drawable/btn_starter"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:ignore="ImageContrastCheck,SpeakableTextPresentCheck" />
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:id="@+id/view_starter_on"
+        android:layout_width="12dp"
+        android:layout_height="5dp"
+        android:layout_marginTop="11dp"
+        android:background="@android:color/holo_red_light"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toEndOf="@+id/btn_start"
+        app:layout_constraintStart_toStartOf="@+id/btn_start"
+        app:layout_constraintTop_toTopOf="@+id/btn_start" />
 
     <ImageView
         android:id="@+id/imgview_title_sub"
@@ -55,7 +63,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:srcCompat="@drawable/bg_main_subtitle"
-        tools:ignore="ImageContrastCheck" />
+        app:srcCompat="@drawable/bg_main_subtitle" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

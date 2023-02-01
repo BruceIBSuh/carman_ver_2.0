@@ -64,6 +64,7 @@ public class IntroActivity extends BaseActivity  {
         // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
             binding.pbIntro.setVisibility(View.VISIBLE);
+            binding.viewStarterOn.setVisibility(View.VISIBLE);
             MobileAds.initialize(this, initializationStatus -> {
                 if(TextUtils.isEmpty(userId)) firstInitProcess();
                 else regularInitProcess();
@@ -115,6 +116,7 @@ public class IntroActivity extends BaseActivity  {
 
                 // Retrive the default service items as JSONArray and save them in SharedPreferences.
                 // It may be also replaced by downloading from the server
+
                 JSONArray jsonServiceItemArray = setDefaultServiceItems();
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
                 mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
@@ -147,6 +149,7 @@ public class IntroActivity extends BaseActivity  {
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
 
+            // Download the current gas prices and save them in the cache.
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
 
@@ -155,7 +158,6 @@ public class IntroActivity extends BaseActivity  {
                 startActivity(mainIntent);
                 //binding.pbIntro.setVisibility(View.GONE);
                 finish();
-
             });
 
         } else {
@@ -164,8 +166,6 @@ public class IntroActivity extends BaseActivity  {
             finish();
         }
     }
-
-
 
     private JSONArray setDefaultServiceItems() {
         JSONArray jsonArray = new JSONArray();
