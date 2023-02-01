@@ -1,4 +1,4 @@
-package com.silverback.carman.backgrounds;
+package com.silverback.carman.geofence;
 
 import android.app.Notification;
 import android.app.NotificationChannel;

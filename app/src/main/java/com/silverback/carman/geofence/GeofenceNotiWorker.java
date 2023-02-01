@@ -1,4 +1,4 @@
-package com.silverback.carman.backgrounds;
+package com.silverback.carman.geofence;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -28,10 +28,6 @@ import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.io.Serializable;
 import java.text.SimpleDateFormat;

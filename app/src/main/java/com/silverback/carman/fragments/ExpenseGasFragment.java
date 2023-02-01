@@ -6,6 +6,7 @@ import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
@@ -344,62 +345,66 @@ public class ExpenseGasFragment extends Fragment {
 
         } else if(isFavoriteGas) {
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setAction(R.string.confirm, view -> {
-                FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(stnName, stnId);
-                mRoom.favoriteModel().deleteProvider(entity);
-                binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
-
-                // Dcrease the favorite_num field of Firestore
-                firestore.collection("gas_eval").document(stnId).get().addOnSuccessListener(doc -> {
-                    if(doc.exists()) doc.getReference().update("favorite_num", FieldValue.increment(-1));
-                }).addOnFailureListener(Throwable::printStackTrace);
-
-                // Remove the favorite station from Geofence
-                if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
-                geofenceHelper.removeFavoriteGeofence(stnId);
-                isFavoriteGas = false;
-
-            }).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
+                    .setActionTextColor(Color.WHITE)
+                    .setAction(R.string.confirm, view -> removeFavStation())
+                    .show();
 
         } else {
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
-            log.i("placeholder: %s", placeholder);
             if (placeholder > Constants.MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-            } else {
-                // Bug here to get an addrs from Fav
-                FavProviderEntity entity = createGasFavoriteModel(placeholder);
-                mRoom.favoriteModel().insertProvider(entity);
-
-                isFavoriteGas = true;
-                binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
-                String msg = getString(R.string.gas_snackbar_favorite_added);
-                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-
-                // AS far as Geofence is allowed(Background location permission granted), add the
-                // current station to Geofence.
-                boolean isGeofence = mSettings.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, false);
-                if(isGeofence) {
-                    if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
-                    geofenceHelper.addFavoriteGeofence(entity);
-                } //else log.i("geofencing not allowed");
-
-                // Add/update the field of favorite number of the gas_eval collection in Firestore
-                firestore.collection("gas_eval").document(stnId).get().addOnSuccessListener(doc -> {
-                    if(doc.exists()) doc.getReference().update("favorite_num", FieldValue.increment(1));
-                    else {
-                        Map<String, Integer> favorite = new HashMap<>();
-                        favorite.put("favorite_num", 1);
-                        firestore.collection("gas_eval").document(stnId).set(favorite);
-                    }
-                }).addOnFailureListener(Throwable::printStackTrace);
-
-
-            }
+            } else addFavStation(placeholder);
         }
 
     }
+
+    private void removeFavStation() {
+        FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(stnName, stnId);
+        mRoom.favoriteModel().deleteProvider(entity);
+        binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
+
+        // Dcrease the favorite_num field of Firestore
+        firestore.collection("gas_eval").document(stnId).get().addOnSuccessListener(doc -> {
+            if(doc.exists()) doc.getReference().update("favorite_num", FieldValue.increment(-1));
+        }).addOnFailureListener(Throwable::printStackTrace);
+
+        // Remove the favorite station from Geofence
+        if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+        geofenceHelper.removeFavoriteGeofence(stnId);
+        isFavoriteGas = false;
+    }
+
+    private void addFavStation(int placeholder) {
+        // Bug here to get an addrs from Fav
+        FavProviderEntity entity = createGasFavoriteModel(placeholder);
+        mRoom.favoriteModel().insertProvider(entity);
+
+        isFavoriteGas = true;
+        binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+        String msg = getString(R.string.gas_snackbar_favorite_added);
+        Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+
+        // AS far as Geofence is allowed(Background location permission granted), add the
+        // current station to Geofence.
+        boolean isGeofence = mSettings.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, false);
+        if(isGeofence) {
+            if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+            geofenceHelper.addFavoriteGeofence(entity);
+        } //else log.i("geofencing not allowed");
+
+        // Add/update the field of favorite number of the gas_eval collection in Firestore
+        firestore.collection("gas_eval").document(stnId).get().addOnSuccessListener(doc -> {
+            if(doc.exists()) doc.getReference().update("favorite_num", FieldValue.increment(1));
+            else {
+                Map<String, Integer> favorite = new HashMap<>();
+                favorite.put("favorite_num", 1);
+                firestore.collection("gas_eval").document(stnId).set(favorite);
+            }
+        }).addOnFailureListener(Throwable::printStackTrace);
+    }
+
 
     private FavProviderEntity createGasFavoriteModel(int placeHolder) {
         FavProviderEntity entity = new FavProviderEntity();

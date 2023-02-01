@@ -1,4 +1,4 @@
-package com.silverback.carman.backgrounds;
+package com.silverback.carman.geofence;
 
 import android.content.Context;
 import android.net.ConnectivityManager;

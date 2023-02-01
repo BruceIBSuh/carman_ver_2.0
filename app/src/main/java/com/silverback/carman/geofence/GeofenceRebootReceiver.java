@@ -1,9 +1,8 @@
-package com.silverback.carman.backgrounds;
+package com.silverback.carman.geofence;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.text.TextUtils;
 
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;

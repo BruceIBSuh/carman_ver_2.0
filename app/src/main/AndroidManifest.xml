@@ -33,7 +33,7 @@
         tools:ignore="GoogleAppIndexingWarning">
         <!-- usesCleartextTraffic: 한국환경공단 전기자동차 충전소 접속시 필요 -->
         <receiver
-            android:name=".backgrounds.GeofenceRebootReceiver"
+            android:name=".geofence.GeofenceRebootReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
@@ -45,11 +45,11 @@
         </receiver>
 
         <receiver
-            android:name=".backgrounds.GeofenceBroadcastReceiver"
+            android:name=".geofence.GeofenceBroadcastReceiver"
             android:enabled="true" />
 
         <receiver
-            android:name=".backgrounds.SnoozeBroadcastReceiver"
+            android:name=".geofence.SnoozeBroadcastReceiver"
             android:enabled="true" />
         <!--
         <service

@@ -396,7 +396,7 @@ public class SettingActivity extends BaseActivity implements
     // Permission policy.
     // API 33(Android 33)+: POST_NOTIFICATION REQUIRED
     // API 31(Android 12)+: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
-    // API 30(Android 11): ACCESS BACKGROUND LOCATION REQUIRED.
+    // API 29(Android 10): ACCESS BACKGROUND LOCATION REQUIRED.
     // API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
     private void setGeofencePermByVersion(List<FavProviderEntity> favList) {
         final String rationale = getString(R.string.perm_fine_location);
@@ -408,10 +408,12 @@ public class SettingActivity extends BaseActivity implements
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
             permCheckUtil.checkRuntimeMultiPerm(this, locationPerms, rationale, () -> {
+                //switchCompat.setChecked(false);
+                log.i("background location required");
                 checkBackgroundLocationPerm(favList);
             });
 
-        } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
             permCheckUtil.checkRuntimeSinglePerm(this, locationPerms[0], rationale, () -> {
                 checkBackgroundLocationPerm(favList);
@@ -431,7 +433,8 @@ public class SettingActivity extends BaseActivity implements
         final String bgLocationPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
         final String bgLocationRationale = getString(R.string.perm_background_location);
         permCheckUtil.checkRuntimeSinglePerm(this, bgLocationPerm, bgLocationRationale, () -> {
-            switchCompat.setChecked(true);
+            //switchCompat.setChecked(true);
+            log.i("background location");
             for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
         });
     }

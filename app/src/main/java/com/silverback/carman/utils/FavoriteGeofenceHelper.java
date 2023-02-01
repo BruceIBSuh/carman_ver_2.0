@@ -12,8 +12,7 @@ import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofencingClient;
 import com.google.android.gms.location.GeofencingRequest;
 import com.google.android.gms.location.LocationServices;
-import com.silverback.carman.SettingActivity;
-import com.silverback.carman.backgrounds.GeofenceBroadcastReceiver;
+import com.silverback.carman.geofence.GeofenceBroadcastReceiver;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;
@@ -54,7 +53,6 @@ public class FavoriteGeofenceHelper {
     // a geofence, then the device responds to geofencing events every couple of minutes.
     private PendingIntent getGeofencePendingIntent() {
         if(geofencePendingIntent != null) return geofencePendingIntent;
-
         // Use FLAG_UPDATE_CURRENT so that the same pendingIntent gets back when calling addGeofences()
         // and removeGeofences()
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
@@ -65,12 +63,12 @@ public class FavoriteGeofenceHelper {
         // be specified when creating a PendingIntent. Strongly consider using FLAG_IMMUTABLE,
         // only use FLAG_MUTABLE if some functionality depends on the PendingIntent being mutable,
         // e.g. if it needs to be used with inline replies or bubbles.
-        // In terms of Geofencing, flag must be FLAG_UPDATE_CURRENT.
+        // In terms of Geofencing, flag must be FLAG_UPDATE_CURRENT
         int flag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ?
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE :
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE :
                 PendingIntent.FLAG_UPDATE_CURRENT;
-
         geofencePendingIntent = PendingIntent.getBroadcast(context, 0, geoIntent, flag);
+
         return geofencePendingIntent;
     }
 
@@ -83,7 +81,6 @@ public class FavoriteGeofenceHelper {
      */
     public void addFavoriteGeofence(FavProviderEntity entity) {
         GeoPoint geoPoint = new GeoPoint(entity.longitude, entity.latitude);
-
         // Instantiate Genfence.Builder which requires List<Geofence> to add to Geofence.
         if(mGeofenceList == null) mGeofenceList = new ArrayList<>();
         mGeofenceList.add(new Geofence.Builder()
