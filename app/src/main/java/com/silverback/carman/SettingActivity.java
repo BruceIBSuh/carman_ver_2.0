@@ -371,14 +371,14 @@ public class SettingActivity extends BaseActivity implements
             case PREF_GEOFENCE_NOTI:
                 switchCompat = settingFragment.findPreference(key);
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
-                log.i("notification preference changed: %s", switchValue);
 
                 if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(this);
                 List<FavProviderEntity> favList = CarmanDatabase.getDatabaseInstance(this)
                         .favoriteModel().loadAllFavProviders();
 
-                if(switchValue) setGeofencePermByVersion(favList);
-                else {
+                if(switchValue) {
+                    setGeofencePermByVersion(favList);
+                } else {
                     for(FavProviderEntity entity : favList) {
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
                     }
@@ -428,13 +428,15 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.Q)
     private void checkBackgroundLocationPerm(List<FavProviderEntity> favList) {
+        log.i("android 29(Q) background location perm");
+        if(Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+
         final String bgLocationPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
         final String bgLocationRationale = getString(R.string.perm_background_location);
+
         permCheckUtil.checkRuntimeSinglePerm(this, bgLocationPerm, bgLocationRationale, () -> {
-            //switchCompat.setChecked(true);
-            log.i("background location");
+            switchCompat.setChecked(true);
             for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
         });
     }
@@ -448,9 +450,9 @@ public class SettingActivity extends BaseActivity implements
         });
     }
 
-    private void requestPermCallback(boolean result) {
-        switchCompat.setChecked(result);
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+    private void requestPermCallback(Boolean result) {
+        log.i("requestPermCallback");
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             boolean isGranted = ContextCompat.checkSelfPermission(this,
                     Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED;
             switchCompat.setChecked(isGranted);
@@ -459,6 +461,7 @@ public class SettingActivity extends BaseActivity implements
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
+        log.i("request callback for api 31 or above");
         boolean isGranted = false;
         for(Boolean b : result.values()) isGranted = b;
         switchCompat.setChecked(isGranted);

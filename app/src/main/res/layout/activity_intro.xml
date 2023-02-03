@@ -22,9 +22,10 @@
 
     <ProgressBar
         android:id="@+id/pb_intro"
-        android:visibility="gone"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
+        android:visibility="invisible"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/progbar_circle_bg"
         android:indeterminateDrawable="@drawable/progbar_circle"
         android:indeterminateOnly="true"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -34,8 +35,8 @@
 
     <ImageButton
         android:id="@+id/btn_start"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
         android:contentDescription="@null"
         android:background="@drawable/btn_starter"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -46,8 +47,8 @@
     <View
         android:id="@+id/view_starter_on"
         android:layout_width="12dp"
-        android:layout_height="5dp"
-        android:layout_marginTop="16dp"
+        android:layout_height="4dp"
+        android:layout_marginTop="12dp"
         android:background="@android:color/holo_red_light"
         android:visibility="invisible"
         app:layout_constraintEnd_toEndOf="@+id/btn_start"
