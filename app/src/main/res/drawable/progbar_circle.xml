@@ -2,7 +2,7 @@
 <rotate
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:fromDegrees="0"
-    android:toDegrees="360"
+    android:toDegrees="3600"
     android:pivotX="50%"
     android:pivotY="50%">
     <shape
@@ -12,9 +12,7 @@
         android:useLevel="false" >
         <gradient
             android:angle="0"
-            android:endColor="@android:color/holo_blue_light"
-            android:centerColor="@android:color/white"
-            android:startColor="@android:color/holo_blue_light"
+            android:startColor="@android:color/darker_gray"
             android:type="sweep"
             android:useLevel="false" />
     </shape>

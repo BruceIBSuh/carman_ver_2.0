@@ -38,7 +38,7 @@
         android:layout_width="60dp"
         android:layout_height="60dp"
         android:contentDescription="@null"
-        android:background="@drawable/btn_starter"
+        android:background="@drawable/btn_start"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

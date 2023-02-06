@@ -2,6 +2,7 @@ package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.os.Bundle;
+import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -32,8 +33,9 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
         DialogBottomNotipermBinding binding = DialogBottomNotipermBinding.inflate(inflater);
 
         binding.tvMsgRationale.setText(rationale);
-        Bundle result = new Bundle();
+        binding.tvMsgSetting.setText(Html.fromHtml(getString(R.string.msg_bottomsheet_perm)));
 
+        Bundle result = new Bundle();
         binding.btnConsent.setOnClickListener(view -> {
             result.putBoolean("isGranted", true);
             getParentFragmentManager().setFragmentResult("permission", result);

@@ -108,7 +108,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         return super.dispatchTouchEvent(event);
     }
 
-
     // Check a state of the network
     public static boolean isNetworkConnected(Context context) {
         ConnectivityManager connManager = (ConnectivityManager)context

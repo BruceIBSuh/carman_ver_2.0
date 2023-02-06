@@ -11,7 +11,6 @@ import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
 
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -50,6 +49,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+
 /**
  * This activity contains PreferenceFragmentCompat which is a special fragment to persist values
  * of preferences in SharedPreferences. Any value that has changed will be back to MainActivty
@@ -72,7 +72,7 @@ public class SettingActivity extends BaseActivity implements
     public static final String PREF_ENGINETYPE = "carman_pref_enginetype";
     public static final String PREF_ODOMETER = "carman_pref_odometer";
     public static final String PREF_MILEAGE_YEAR = "carman_pref_avg_mileage";
-    //public static final String PREF_DISTRICT ="carman_pref_district";
+    public static final String PREF_DISTRICT ="carman_pref_district";
     public static final String PREF_FUELTYPE = "carman_pref_ls_fuel";
     public static final String PREF_SEARCH_RADIUS = "carman_pref_searching_radius";
     public static final String PREF_GEOFENCE_NOTI = "carman_pref_geofence_notification";
@@ -98,6 +98,7 @@ public class SettingActivity extends BaseActivity implements
     private SettingPrefFragment settingFragment;
     private GasPriceTask gasPriceTask;
     private FavoriteGeofenceHelper geofenceHelper;
+    private List<FavProviderEntity> favList;
 
 
     // UIs
@@ -111,7 +112,9 @@ public class SettingActivity extends BaseActivity implements
     private String permCamera;
     //private Uri downloadUserImageUri;
     private int requestCode;
-    //private String perm, rationale;
+    private String singlePerm, rationale;
+    private String[] multiPerms;
+
     private final ActivityResultLauncher<String> singleLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
@@ -124,17 +127,10 @@ public class SettingActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        /*
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil = new PermissionCheckUtil(permLaucher, permLaucher2);
-        } else permUtil = new PermissionCheckUtil(permLaucher, null);
 
-         */
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            //permUtil = new PermissionCheckUtil(singleLauncher, multiLauncher);
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
         } else {
-            //permUtil = new PermissionCheckUtil(singleLauncher, null);
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
         }
 
@@ -353,7 +349,7 @@ public class SettingActivity extends BaseActivity implements
                 resultIntent.putExtra("gasCode", gasCode);
                 break;
 
-            case Constants.DISTRICT:
+            case PREF_DISTRICT:
                 try {
                     log.i("district changed");
                     String jsonDist = sharedPreferences.getString(key, null);
@@ -372,13 +368,11 @@ public class SettingActivity extends BaseActivity implements
                 switchCompat = settingFragment.findPreference(key);
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
 
-                if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(this);
-                List<FavProviderEntity> favList = CarmanDatabase.getDatabaseInstance(this)
-                        .favoriteModel().loadAllFavProviders();
+                geofenceHelper = new FavoriteGeofenceHelper(this);
+                favList = CarmanDatabase.getDatabaseInstance(this).favoriteModel().loadAllFavProviders();
 
-                if(switchValue) {
-                    setGeofencePermByVersion(favList);
-                } else {
+                if(switchValue) setLocationPermByVersion(favList);
+                else {
                     for(FavProviderEntity entity : favList) {
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
                     }
@@ -398,31 +392,28 @@ public class SettingActivity extends BaseActivity implements
     // API 31(Android 12)+: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
     // API 29(Android 10): ACCESS BACKGROUND LOCATION REQUIRED.
     // API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
-    private void setGeofencePermByVersion(List<FavProviderEntity> favList) {
-        final String rationale = getString(R.string.perm_fine_location);
-        final String[] locationPerms = {
+    private void setLocationPermByVersion(List<FavProviderEntity> favList) {
+        rationale = getString(R.string.perm_fine_location);
+        multiPerms = new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION,
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
-            permCheckUtil.checkRuntimeMultiPerm(this, locationPerms, rationale, () -> {
-                //switchCompat.setChecked(false);
-                log.i("background location required");
+            permCheckUtil.checkRuntimeMultiPerm(this, multiPerms, rationale, () -> {
                 checkBackgroundLocationPerm(favList);
             });
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(this, locationPerms[0], rationale, () -> {
+            permCheckUtil.checkRuntimeSinglePerm(this, multiPerms[0], rationale, () -> {
                 checkBackgroundLocationPerm(favList);
             });
 
         } else {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(this, locationPerms[0], rationale, () -> {
-                switchCompat.setChecked(true);
+            permCheckUtil.checkRuntimeSinglePerm(this, multiPerms[0], rationale, () -> {
                 for (FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             });
         }
@@ -432,11 +423,10 @@ public class SettingActivity extends BaseActivity implements
         log.i("android 29(Q) background location perm");
         if(Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
 
-        final String bgLocationPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-        final String bgLocationRationale = getString(R.string.perm_background_location);
+        singlePerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+        rationale = getString(R.string.perm_background_location);
 
-        permCheckUtil.checkRuntimeSinglePerm(this, bgLocationPerm, bgLocationRationale, () -> {
-            switchCompat.setChecked(true);
+        permCheckUtil.checkRuntimeSinglePerm(this, singlePerm, rationale, () -> {
             for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
         });
     }
@@ -450,13 +440,9 @@ public class SettingActivity extends BaseActivity implements
         });
     }
 
-    private void requestPermCallback(Boolean result) {
-        log.i("requestPermCallback");
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            boolean isGranted = ContextCompat.checkSelfPermission(this,
-                    Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED;
-            switchCompat.setChecked(isGranted);
-        }
+
+    private void requestPermCallback(Boolean isGranted) {
+
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)

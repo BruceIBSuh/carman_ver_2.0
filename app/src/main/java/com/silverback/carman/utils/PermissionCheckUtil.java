@@ -1,20 +1,16 @@
 package com.silverback.carman.utils;
 
-import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.dialogs.PermBottomSheetDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -66,10 +62,8 @@ public class PermissionCheckUtil {
     public void checkRuntimeSinglePerm(FragmentActivity activity, String perm, String rationale,
                                        PermissionCallback callback){
         if(ContextCompat.checkSelfPermission(activity, perm) == PackageManager.PERMISSION_GRANTED) {
-            log.i("permission granted: %s", perm);
             callback.performAction();
         } else if(ActivityCompat.shouldShowRequestPermissionRationale(activity, perm)) {
-            log.i("request permission rationale: %s", rationale);
             if(notiDialog == null) notiDialog = new PermBottomSheetDialog(rationale);
             FragmentManager fragmentManager = activity.getSupportFragmentManager();
             fragmentManager.setFragmentResultListener("permission", activity, (req, res) -> {
@@ -77,10 +71,13 @@ public class PermissionCheckUtil {
                 if(res.getBoolean("isGranted")) singleLauncher.launch(perm);
             });
             notiDialog.show(fragmentManager, notiDialog.getTag());
-        } else singleLauncher.launch(perm);
+
+        } else {
+            singleLauncher.launch(perm);
+        }
     }
 
-    //@RequiresApi(api=Build.VERSION_CODES.S)
+    @RequiresApi(api=Build.VERSION_CODES.S)
     public void checkRuntimeMultiPerm(FragmentActivity activity, String[] perms, String rationale,
                                       PermissionCallback callback) {
         List<String> permList = new ArrayList<>();
@@ -102,10 +99,14 @@ public class PermissionCheckUtil {
 
                     notiDialog.show(fragmentManager, notiDialog.getTag());
 
-                } else multiLauncher.launch(perms);
+                } else {
+                    multiLauncher.launch(perms);
+                }
 
                 break;
             }
         }
     }
+
+
 }
