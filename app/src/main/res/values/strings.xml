@@ -477,7 +477,7 @@
 
     <!-- Permission Rationale Message -->
     <string name="perm_msg_camera">카메라 기능을 사용할 수 없습니다. 권한 설정을 확인해 주세요</string>
-    <string name="perm_background_location">백그라운드 위치 권한 설정이 필요합니다.</string>
+    <string name="perm_background_location">즐겨찾기 자동 알림을 사용하려면\n백그라운드 위치 권한 설정이 필요합니다.</string>
     <string name="perm_fine_location"> 현재 위치 파악을 위한 권한 설정이 필요합니다</string>
     <string name="perm_fine_location_detail">위치 선정이 필요합니다. 시스템 권한 페이지에서 직접 설정해 주세요</string>
     <string name="rationale_camera">카메라를 사용하기 위해서는 설정 권한이 필요합니다</string>

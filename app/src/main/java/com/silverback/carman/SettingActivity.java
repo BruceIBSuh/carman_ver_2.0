@@ -99,28 +99,28 @@ public class SettingActivity extends BaseActivity implements
     private GasPriceTask gasPriceTask;
     private FavoriteGeofenceHelper geofenceHelper;
     private List<FavProviderEntity> favList;
-
-
     // UIs
     private ActivitySettingsBinding binding;
-    //private FrameLayout frameLayout;
     private SwitchPreferenceCompat switchCompat;
-
     // Fields
     private Preference switchPref;
-    //private String userId;
     private String permCamera;
-    //private Uri downloadUserImageUri;
     private int requestCode;
-    private String singlePerm, rationale;
-    private String[] multiPerms;
+    private String rationale;
+    private String[] perms;
+    private String bgLocationPerm;
 
     private final ActivityResultLauncher<String> singleLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
+
     @RequiresApi(api= Build.VERSION_CODES.S)
     private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
+
+    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
+    private final ActivityResultLauncher<String> postLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), this::requestPostPermCallback);
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -128,11 +128,14 @@ public class SettingActivity extends BaseActivity implements
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        /*
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
         } else {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
         }
+
+         */
 
         // get Intent data, if any.
         if(getIntent() != null) requestCode = getIntent().getIntExtra("caller", -1);
@@ -387,69 +390,86 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
-    // Permission policy.
-    // API 33(Android 33)+: POST_NOTIFICATION REQUIRED
+    // Permission Policy By Version
+    // API 33(Android 13)+: POST_NOTIFICATION REQUIRED
     // API 31(Android 12)+: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
     // API 29(Android 10): ACCESS BACKGROUND LOCATION REQUIRED.
     // API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
     private void setLocationPermByVersion(List<FavProviderEntity> favList) {
+        this.favList = favList;
         rationale = getString(R.string.perm_fine_location);
-        multiPerms = new String[]{
+        perms = new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            bgLocationPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
-            permCheckUtil.checkRuntimeMultiPerm(this, multiPerms, rationale, () -> {
-                checkBackgroundLocationPerm(favList);
-            });
+            permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, this::checkBackgroundLocationPerm);
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            bgLocationPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(this, multiPerms[0], rationale, () -> {
-                checkBackgroundLocationPerm(favList);
-            });
+            permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, this::checkBackgroundLocationPerm);
 
         } else {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(this, multiPerms[0], rationale, () -> {
+            permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, () -> {
                 for (FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             });
         }
     }
 
-    private void checkBackgroundLocationPerm(List<FavProviderEntity> favList) {
-        log.i("android 29(Q) background location perm");
-        if(Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
 
-        singlePerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-        rationale = getString(R.string.perm_background_location);
-
-        permCheckUtil.checkRuntimeSinglePerm(this, singlePerm, rationale, () -> {
-            for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
-        });
+    private void requestPermCallback(Boolean isGranted) {
+        switchCompat.setChecked(isGranted);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void checkPostNotificationPerm() {
         final String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
         final String notiRationale = "Post notifiecation permission required to get the geofence";
+        permCheckUtil.setPermissionLauncher(postLauncher, null);
         permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, notiRationale, () -> {
             switchCompat.setChecked(true);
         });
     }
 
 
-    private void requestPermCallback(Boolean isGranted) {
+    @RequiresApi(api = Build.VERSION_CODES.Q)
+    private void checkBackgroundLocationPerm() {
+        if(Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        rationale = getString(R.string.perm_background_location);
+        permCheckUtil.checkRuntimeSinglePerm(this, bgLocationPerm, rationale, () -> {
+            for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
 
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                log.i("post perm");
+                checkPostNotificationPerm();
+            }
+        });
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.S)
+
+
+    @RequiresApi(api = Build.VERSION_CODES.Q)
     private void requestPermCallback(Map<String, Boolean> result) {
-        log.i("request callback for api 31 or above");
+        log.i("request callback for api 29 or above");
         boolean isGranted = false;
         for(Boolean b : result.values()) isGranted = b;
+        if(isGranted) {
+            if(ContextCompat.checkSelfPermission(this, bgLocationPerm) == PackageManager.PERMISSION_DENIED){
+                checkBackgroundLocationPerm();
+            } else switchCompat.setChecked(true);
+
+        } else switchCompat.setChecked(false);
+    }
+
+
+    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
+    private void requestPostPermCallback(Boolean isGranted) {
+        log.i("Post Notification permission: %s", isGranted);
         switchCompat.setChecked(isGranted);
     }
 

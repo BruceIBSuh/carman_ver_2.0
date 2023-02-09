@@ -22,6 +22,7 @@ public class PermGuideDialog extends DialogFragment {
     public PermGuideDialog(String title, String content) {
         this.title = title;
         this.content = content;
+        setCancelable(false);
     }
 
     @NonNull
@@ -30,6 +31,7 @@ public class PermGuideDialog extends DialogFragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
         DialogFullScreenBinding binding = DialogFullScreenBinding.inflate(inflater, null, false);
+
         binding.tvTitle.setText(title);
         binding.tvContent.setText(content);
         binding.btnConfirm.setOnClickListener(btn -> {

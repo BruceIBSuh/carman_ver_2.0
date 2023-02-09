@@ -77,8 +77,7 @@
         <SwitchPreferenceCompat
             app:title="@string/pref_app_geofence_title"
             app:key="carman_pref_geofence_notification"
-            app:defaultValue= "false"
-            />
+            app:defaultValue= "false" />
         <!--
         app:summaryOn="@string/pref_app_geofnece_on"
         app:summaryOff= "@string/pref_app_geofence_off"

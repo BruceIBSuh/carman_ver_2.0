@@ -272,7 +272,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
             favorite.setSummaryProvider(preference -> summary);
         });
 
-        // Custom summary for favorite gas and station
         Preference gasStation = findPreference(Constants.FAVORITE_GAS);
         Objects.requireNonNull(gasStation).setSummaryProvider(preference -> getString(R.string.pref_summary_gas));
         Preference svcCenter = findPreference(Constants.FAVORITE_SVC);
@@ -280,16 +279,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         SwitchPreferenceCompat switchGeofence = findPreference("carman_pref_geofence_notification");
         assert switchGeofence != null;
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            final String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
-            final int granted = ContextCompat.checkSelfPermission(requireActivity(), notiPerm);
-            if (granted != PackageManager.PERMISSION_GRANTED) {
-                switchGeofence.setSummaryProvider(pref -> getString(R.string.pref_notiperm_required));
-            }
-        } else {
-            switchGeofence.setSwitchTextOn(getString(R.string.pref_app_geofnece_on));
-            switchGeofence.setSwitchTextOff(getString(R.string.pref_app_geofence_off));
-        }
+        boolean isLocationGranted = checkLocationPermission();
+        switchGeofence.setChecked(isLocationGranted);
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) checkNotificationPermission(switchGeofence);
+
 
         // Show the user image in the icon holder and set the event handler for creating a new user
         // image
@@ -525,4 +518,43 @@ public class SettingPrefFragment extends SettingBaseFragment {
         });
     }
 
+    private boolean checkLocationPermission() {
+        boolean isGranted = false;
+        String[] perms;
+
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            perms = new String[] {
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_BACKGROUND_LOCATION
+            };
+
+        } else {
+            perms = new String[] {
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+            };
+        }
+
+        for (String perm : perms) {
+            int grantResult = ContextCompat.checkSelfPermission(requireContext(), perm);
+            if (grantResult == PackageManager.PERMISSION_DENIED) {
+                isGranted = false;
+                break;
+            } else isGranted = true;
+        }
+
+        return isGranted;
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
+    private void checkNotificationPermission(SwitchPreferenceCompat switchPref) {
+        final String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
+        final int granted = ContextCompat.checkSelfPermission(requireActivity(), notiPerm);
+
+        if (granted == PackageManager.PERMISSION_DENIED) {
+            switchPref.setSummary(getString(R.string.pref_notiperm_required));
+            switchPref.setChecked(false);
+        }
+    }
 }

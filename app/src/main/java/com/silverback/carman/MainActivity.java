@@ -993,6 +993,7 @@ public class MainActivity extends BaseActivity implements
 
     private void showPermisionGuide(String title, String content) {
         PermGuideDialog dialog = new PermGuideDialog(title, content);
+
         getSupportFragmentManager().setFragmentResultListener("permission", this, (req, res) -> {
             if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
                 // POST_NOTIFICATION permission check for API 33(Tiramisu) and above.
