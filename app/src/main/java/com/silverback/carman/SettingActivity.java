@@ -4,7 +4,6 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -17,7 +16,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -28,7 +26,6 @@ import androidx.preference.SwitchPreferenceCompat;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.storage.FirebaseStorage;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
@@ -36,11 +33,9 @@ import com.silverback.carman.fragments.SettingPrefFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceTask;
-import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
-import com.silverback.carman.viewmodels.ImageViewModel;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -90,25 +85,15 @@ public class SettingActivity extends BaseActivity implements
     // Objects
     private Intent resultIntent; //back results to MainActivity
     private CarmanDatabase mRoom;
-    private FirebaseFirestore firestore;
-    private FirebaseStorage storage;
     private DocumentReference docRef;
-    private ApplyImageResourceUtil applyImageResourceUtil;
-    private ImageViewModel imgModel;
     private SettingPrefFragment settingFragment;
     private GasPriceTask gasPriceTask;
     private FavoriteGeofenceHelper geofenceHelper;
     private List<FavProviderEntity> favList;
-    // UIs
     private ActivitySettingsBinding binding;
     private SwitchPreferenceCompat switchCompat;
-    // Fields
-    private Preference switchPref;
-    private String permCamera;
     private int requestCode;
     private String rationale;
-    private String[] perms;
-    private String backgroundLocationPerm;
 
 
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
@@ -156,14 +141,13 @@ public class SettingActivity extends BaseActivity implements
 
         // Instantiate objects
         resultIntent = new Intent();
-        firestore = FirebaseFirestore.getInstance();
-        storage = FirebaseStorage.getInstance();
-
-        applyImageResourceUtil = new ApplyImageResourceUtil(this);
+        //firestore = FirebaseFirestore.getInstance();
+        //storage = FirebaseStorage.getInstance();
+        //applyImageResourceUtil = new ApplyImageResourceUtil(this);
 
         // ViewModels
         FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
-        imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
+        //imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
 
         JSONArray jsonDistArray = getDefaultDistrict();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
@@ -190,9 +174,10 @@ public class SettingActivity extends BaseActivity implements
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
         // if positive or show the message to tell the camera is disabled.
         fragmentModel.getPermission().observe(this, isPermitted -> {
-            if(isPermitted) ActivityCompat.requestPermissions(
-                    this, new String[]{permCamera}, REQUEST_PERM_CAMERA);
-            else {
+            if(isPermitted) {
+                final String cameraPerm = Manifest.permission.CAMERA;
+                ActivityCompat.requestPermissions(this, new String[]{cameraPerm}, REQUEST_PERM_CAMERA);
+            } else {
                 final String msg = getString(R.string.perm_msg_camera);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             }
@@ -205,7 +190,6 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public void onSaveInstanceState(@NonNull Bundle savedInstanceState) {
         super.onSaveInstanceState(savedInstanceState);
-        //savedInstanceState.putString("userId", userId);//doubtful!!!
     }
 
     /*
@@ -214,7 +198,6 @@ public class SettingActivity extends BaseActivity implements
         super.onRestoreInstanceState(savedInstanceState);
         //userId = savedInstanceState.getString("userId");//doubtful!!!
     }
-
      */
 
     @Override
@@ -251,7 +234,6 @@ public class SettingActivity extends BaseActivity implements
         // just pop the fragment off the back stack, which works like the Back command.
         if (item.getItemId() == android.R.id.home) {
             Fragment childFragment = getSupportFragmentManager().findFragmentById(R.id.frame_setting);
-            //childFragment = getSupportFragmentManager().findFragmentByTag("settingGeneral"); seems not working
             if(childFragment instanceof SettingPrefFragment) {
                 setResult(requestCode, resultIntent);
                 /*
@@ -382,8 +364,9 @@ public class SettingActivity extends BaseActivity implements
                 geofenceHelper = new FavoriteGeofenceHelper(this);
                 favList = CarmanDatabase.getDatabaseInstance(this).favoriteModel().loadAllFavProviders();
 
-                if(switchValue) setLocationPermByVersion(favList);
-                else {
+                if(switchValue) {
+                    setLocationPermissionByVersion(favList);
+                } else {
                     for(FavProviderEntity entity : favList) {
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
                     }
@@ -400,13 +383,13 @@ public class SettingActivity extends BaseActivity implements
 
     // Permission Policy By Version
     // API 33(Android 13)+: POST_NOTIFICATION REQUIRED
-    // API 31(Android 12)+: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
+    // API 31(Android 12)+: Multi-Perm: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
     // API 29(Android 10): ACCESS BACKGROUND LOCATION REQUIRED.
     // API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
-    private void setLocationPermByVersion(List<FavProviderEntity> favList) {
+    private void setLocationPermissionByVersion(List<FavProviderEntity> favList) {
         this.favList = favList;
         rationale = getString(R.string.perm_fine_location);
-        perms = new String[]{
+        String[] perms = new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
         };
@@ -429,28 +412,22 @@ public class SettingActivity extends BaseActivity implements
     }
 
 
-
-
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void checkPostNotificationPerm() {
-        final String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
-        final String notiRationale = "Post notifiecation permission required to get the geofence";
+        final String notificationPerm = Manifest.permission.POST_NOTIFICATIONS;
+        rationale = getString(R.string.rationale_notification);
         permCheckUtil.setPermissionLauncher(postLauncher, null);
-        permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, notiRationale, () -> {
-            switchCompat.setChecked(true);
-        });
+        permCheckUtil.checkRuntimeSinglePerm(this, notificationPerm, rationale, () -> {});
     }
 
 
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void checkBackgroundLocationPerm() {
-        backgroundLocationPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-        rationale = getString(R.string.perm_background_location);
-
+        String backgroundLocationPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
         permCheckUtil.checkRuntimeSinglePerm(this, backgroundLocationPerm, rationale, () -> {
             for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                log.i("post perm");
+                rationale = getString(R.string.rationale_notification);
                 checkPostNotificationPerm();
             }
         });
@@ -474,19 +451,16 @@ public class SettingActivity extends BaseActivity implements
         boolean isGranted = false;
         for(Boolean b : result.values()) isGranted = b;
         if(isGranted) checkBackgroundLocationPerm();
-            /*
-            if(ContextCompat.checkSelfPermission(this, bgLocationPerm) == PackageManager.PERMISSION_DENIED){
-                checkBackgroundLocationPerm();
-            } else switchCompat.setChecked(true);
-            */
         else switchCompat.setChecked(false);
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.Q)
     private void requestBackgroundPermCallback(Boolean isGranted) {
         log.i("background permission for Android 29");
         if(isGranted) {
-            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) checkPostNotificationPerm();
-            else switchCompat.setChecked(true);
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                checkPostNotificationPerm();
+            } else switchCompat.setChecked(true);
         } else switchCompat.setChecked(false);
     }
 
@@ -494,6 +468,7 @@ public class SettingActivity extends BaseActivity implements
     private void requestPostPermCallback(Boolean isGranted) {
         log.i("Post Notification permission: %s", isGranted);
         switchCompat.setChecked(isGranted);
+        if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
     }
 
     // Add the setting fragmnet and register the fragment lifecycle listener.

@@ -277,10 +277,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
         Preference svcCenter = findPreference(Constants.FAVORITE_SVC);
         Objects.requireNonNull(svcCenter).setSummaryProvider(preference -> getString(R.string.pref_summary_svc));
 
+
         SwitchPreferenceCompat switchGeofence = findPreference("carman_pref_geofence_notification");
         assert switchGeofence != null;
-        boolean isLocationGranted = checkLocationPermission();
-        switchGeofence.setChecked(isLocationGranted);
+        switchGeofence.setSummary(R.string.pref_summary_geofence);
+        if(!checkLocationPermission()) switchGeofence.setChecked(false);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) checkNotificationPermission(switchGeofence);
 
 
