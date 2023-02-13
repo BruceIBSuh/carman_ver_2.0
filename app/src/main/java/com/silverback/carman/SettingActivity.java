@@ -394,7 +394,6 @@ public class SettingActivity extends BaseActivity implements
                 Manifest.permission.ACCESS_COARSE_LOCATION
         };
 
-
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(null, multiLauncher);
             permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, this::checkBackgroundLocationPerm);
@@ -434,13 +433,11 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void requestPermCallback(Boolean isGranted) {
-        log.i("android 28 or below which requires no background permission");
         switchCompat.setChecked(isGranted);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void requestSinglePermCallback(Boolean isGranted) {
-        log.i("request location callback for api 29 or above");
         if(isGranted) checkBackgroundLocationPerm();
         else switchCompat.setChecked(false);
     }
@@ -450,13 +447,13 @@ public class SettingActivity extends BaseActivity implements
         log.i("request callback for api 31 or above");
         boolean isGranted = false;
         for(Boolean b : result.values()) isGranted = b;
+
         if(isGranted) checkBackgroundLocationPerm();
         else switchCompat.setChecked(false);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void requestBackgroundPermCallback(Boolean isGranted) {
-        log.i("background permission for Android 29");
         if(isGranted) {
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 checkPostNotificationPerm();
@@ -466,9 +463,8 @@ public class SettingActivity extends BaseActivity implements
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void requestPostPermCallback(Boolean isGranted) {
-        log.i("Post Notification permission: %s", isGranted);
         switchCompat.setChecked(isGranted);
-        if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
+        //if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
     }
 
     // Add the setting fragmnet and register the fragment lifecycle listener.

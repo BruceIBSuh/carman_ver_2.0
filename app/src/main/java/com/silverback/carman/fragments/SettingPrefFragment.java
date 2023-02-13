@@ -280,7 +280,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         SwitchPreferenceCompat switchGeofence = findPreference("carman_pref_geofence_notification");
         assert switchGeofence != null;
-        switchGeofence.setSummary(R.string.pref_summary_geofence);
+        //switchGeofence.setSummary(R.string.pref_summary_geofence);
         if(!checkLocationPermission()) switchGeofence.setChecked(false);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) checkNotificationPermission(switchGeofence);
 

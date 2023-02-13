@@ -100,6 +100,7 @@ public class ExpenseGasFragment extends Fragment {
     private SimpleDateFormat sdf;
     private DecimalFormat df;
     private Calendar calendar;
+    private PermissionCheckUtil permUtil;
 
     // Fields
     private Location mPrevLocation;
@@ -121,11 +122,11 @@ public class ExpenseGasFragment extends Fragment {
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
 
-    private final ActivityResultLauncher<String> permLaucher = registerForActivityResult(
+    private final ActivityResultLauncher<String> singlePermLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
     @RequiresApi(api= Build.VERSION_CODES.S)
-    private final ActivityResultLauncher<String[]> permLauncher2 = registerForActivityResult(
+    private final ActivityResultLauncher<String[]> multiPermLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
     @Override
@@ -185,7 +186,7 @@ public class ExpenseGasFragment extends Fragment {
         binding.btnGasFavorite.setOnClickListener(imgbtn -> setGasFavorite());
         binding.etGasUnitPrice.addTextChangedListener(new NumberTextWatcher(binding.etGasUnitPrice));
         binding.btnResetRatingbar.setOnClickListener(view -> binding.rbGasStation.setRating(0f));
-        binding.imgbtnGasSearch.setOnClickListener(view -> checkPermission());
+        binding.imgbtnGasSearch.setOnClickListener(view -> checkLocationPermByVersion());
 
         // Manager the comment and the rating bar which should be allowed to make as long as the
         // nick name(vehicle name) has been created.
@@ -211,6 +212,7 @@ public class ExpenseGasFragment extends Fragment {
     //public void onActivityCreated(Bundle savedInstanceState) {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        checkLocationPermByVersion();
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
             log.i("locaiton fetched");
             if(isGeofenceIntent) return;
@@ -617,11 +619,8 @@ public class ExpenseGasFragment extends Fragment {
     }
 
     // Invoked when the gas station find button initially clicks for granting the locaiton permission.
-    private void checkPermission() {
-        PermissionCheckUtil permUtil = PermissionCheckUtil.getInstance();
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.setPermissionLauncher(permLaucher, permLauncher2);
-        } else permUtil.setPermissionLauncher(permLaucher, null);
+    private void checkLocationPermByVersion() {
+        if(permUtil == null) permUtil = PermissionCheckUtil.getInstance();
 
         final String rationale = getString(R.string.perm_fine_location);
         final String[] permissions = {
@@ -630,25 +629,34 @@ public class ExpenseGasFragment extends Fragment {
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkRuntimeMultiPerm(requireActivity(), permissions, rationale, () -> {
-                locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
-                binding.pbSearchStation.setVisibility(View.VISIBLE);
-                binding.imgbtnGasSearch.setVisibility(View.GONE);
-            });
+            permUtil.setPermissionLauncher(singlePermLauncher, multiPermLauncher);
+            permUtil.checkRuntimeMultiPerm(requireActivity(), permissions, rationale, this::initLocation);
 
         } else {
-            permUtil.checkRuntimeSinglePerm(requireActivity(), permissions[0], rationale, () -> {
-                locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
-                binding.pbSearchStation.setVisibility(View.VISIBLE);
-                binding.imgbtnGasSearch.setVisibility(View.GONE);
-            });
+            permUtil.setPermissionLauncher(singlePermLauncher, null);
+            permUtil.checkRuntimeSinglePerm(requireActivity(), permissions[0], rationale, this::initLocation);
         }
     }
 
-    private void requestPermCallback(boolean result) {}
+    private void requestPermCallback(boolean isGranted) {
+        log.i("request permission callback: %s", isGranted);
+        if(isGranted) initLocation();
+    }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
-    private void requestPermCallback(Map<String, Boolean> result) {}
+    private void requestPermCallback(Map<String, Boolean> result) {
+        boolean isGranted = false;
+        for(Boolean b : result.values()) isGranted = b;
+
+        log.i("request Multi Permission callback: %s", isGranted);
+        if(isGranted) initLocation();
+    }
+
+    private void initLocation() {
+        locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
+        binding.pbSearchStation.setVisibility(View.VISIBLE);
+        binding.imgbtnGasSearch.setVisibility(View.GONE);
+    }
 
 
 }

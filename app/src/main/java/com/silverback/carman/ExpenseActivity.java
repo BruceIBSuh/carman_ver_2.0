@@ -9,6 +9,7 @@ import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Menu;
@@ -318,7 +319,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         animFrame.setDuration(1000);
         animSet.play(animTab).before(animFrame);
 
-        // In case the app gets inititated by Geofence notification, ServiceFragent must be set to
+        // In case the app gets inititated by Geofence notification, ServiceFragMent must be set to
         // the current page only after the topframe viewpager has added. Otherwise, an error occurs
         // for the reason of no child view in the viewpager.
         animSet.addListener(new AnimatorListenerAdapter(){
@@ -329,11 +330,14 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 }
 
                 // Check if the location permission is granted first then fetch the current location.
+                /*
                 final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
                 int permGranted = ContextCompat.checkSelfPermission(ExpenseActivity.this, perm);
                 if(permGranted == PackageManager.PERMISSION_GRANTED) {
                     locationTask = ThreadManager.fetchLocationTask(ExpenseActivity.this, locationModel);
                 }
+
+                 */
 
                 // Fetch the current loaction and visiting gas station based on it only after this
                 // animation ends to lessen the main thread load.
