@@ -280,10 +280,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         SwitchPreferenceCompat switchGeofence = findPreference("carman_pref_geofence_notification");
         assert switchGeofence != null;
+        checkGeofencePermState(switchGeofence);
+        /*
         //switchGeofence.setSummary(R.string.pref_summary_geofence);
         if(!checkLocationPermission()) switchGeofence.setChecked(false);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) checkNotificationPermission(switchGeofence);
-
+        */
 
         // Show the user image in the icon holder and set the event handler for creating a new user
         // image
@@ -517,6 +519,32 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 }
             }
         });
+    }
+
+    private void checkGeofencePermState(SwitchPreferenceCompat switchPref) {
+        final String fineLocation = Manifest.permission.ACCESS_FINE_LOCATION;
+        final int deny = PackageManager.PERMISSION_DENIED;
+
+        if(ContextCompat.checkSelfPermission (requireContext(), fineLocation) == deny) {
+            switchPref.setChecked(false);
+            switchPref.setSummary(getString(R.string.perm_fine_location));
+        } else {
+           if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+               String bgLocation = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+               if(ContextCompat.checkSelfPermission(requireContext(), bgLocation) == deny) {
+                   switchPref.setChecked(false);
+                   switchPref.setSummary(getString(R.string.perm_bg_location));
+               } else {
+                   if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                       final String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
+                       if(ContextCompat.checkSelfPermission(requireContext(), notiPerm) == deny) {
+                           switchPref.setChecked(false);
+                           switchPref.setSummary(getString(R.string.rationale_notification));
+                       }
+                   }
+               }
+           }
+        }
     }
 
     private boolean checkLocationPermission() {

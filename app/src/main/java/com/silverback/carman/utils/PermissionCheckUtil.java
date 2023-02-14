@@ -3,12 +3,9 @@ package com.silverback.carman.utils;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
@@ -34,17 +31,13 @@ import java.util.List;
  *
  */
 
-public class PermissionCheckUtil extends AppCompatActivity {
+public class PermissionCheckUtil {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(PermissionCheckUtil.class);
 
     private ActivityResultLauncher<String[]> multiLauncher;
     private ActivityResultLauncher<String> singleLauncher;
     private PermBottomSheetDialog bottomSheetDialog;
-
-
-    private final ActivityResultLauncher<String> launcher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), result -> requestPermCallback());
 
     public interface PermissionCallback {
         void performAction();
@@ -112,12 +105,4 @@ public class PermissionCheckUtil extends AppCompatActivity {
         }
     }
 
-
-    private void requestPermCallback() {
-
-    }
-
-    private void requestMultiPermCallback() {
-
-    }
 }

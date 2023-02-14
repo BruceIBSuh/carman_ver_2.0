@@ -395,7 +395,7 @@ public class SettingActivity extends BaseActivity implements
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permCheckUtil.setPermissionLauncher(null, multiLauncher);
+            permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
             permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, this::checkBackgroundLocationPerm);
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -423,10 +423,10 @@ public class SettingActivity extends BaseActivity implements
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void checkBackgroundLocationPerm() {
         String backgroundLocationPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+        rationale = getString(R.string.perm_background_location);
         permCheckUtil.checkRuntimeSinglePerm(this, backgroundLocationPerm, rationale, () -> {
             for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                rationale = getString(R.string.rationale_notification);
                 checkPostNotificationPerm();
             }
         });
@@ -458,13 +458,15 @@ public class SettingActivity extends BaseActivity implements
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 checkPostNotificationPerm();
             } else switchCompat.setChecked(true);
+
         } else switchCompat.setChecked(false);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void requestPostPermCallback(Boolean isGranted) {
         switchCompat.setChecked(isGranted);
-        //if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
+        if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
+        else switchCompat.setSummary(R.string.rationale_notification);
     }
 
     // Add the setting fragmnet and register the fragment lifecycle listener.
