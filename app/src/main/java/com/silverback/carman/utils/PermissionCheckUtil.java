@@ -65,9 +65,9 @@ public class PermissionCheckUtil {
 
         } else if(ActivityCompat.shouldShowRequestPermissionRationale(activity, perm)) {
             if(bottomSheetDialog == null) bottomSheetDialog = new PermBottomSheetDialog(rationale);
-
             FragmentManager fragmentManager = activity.getSupportFragmentManager();
             fragmentManager.setFragmentResultListener("permission", activity, (req, res) -> {
+                log.i("permission dialog result:%s", res.getBoolean("isGranted"));
                 if(!req.matches("permission")) return;
                 if(res.getBoolean("isGranted")) singleLauncher.launch(perm);
             });
@@ -82,8 +82,9 @@ public class PermissionCheckUtil {
                                       PermissionCallback callback) {
         List<String> permList = new ArrayList<>();
         for(String perm : perms) {
-            if(ContextCompat.checkSelfPermission(activity, perm) == PackageManager.PERMISSION_DENIED)
+            if(ContextCompat.checkSelfPermission(activity, perm) == PackageManager.PERMISSION_DENIED) {
                 permList.add(perm);
+            }
         }
 
         if(permList.isEmpty()) callback.performAction();
@@ -98,6 +99,7 @@ public class PermissionCheckUtil {
                         if(res.getBoolean("isGranted")) singleLauncher.launch(perm);
                     });
                     bottomSheetDialog.show(fragmentManager, bottomSheetDialog.getTag());
+
                 } else multiLauncher.launch(perms);
 
                 break;

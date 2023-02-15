@@ -525,23 +525,30 @@ public class SettingPrefFragment extends SettingBaseFragment {
         final String fineLocation = Manifest.permission.ACCESS_FINE_LOCATION;
         final int deny = PackageManager.PERMISSION_DENIED;
 
-        if(ContextCompat.checkSelfPermission (requireContext(), fineLocation) == deny) {
+        if(ContextCompat.checkSelfPermission(requireContext(), fineLocation) == deny) {
+            log.i("fine location permm denied");
             switchPref.setChecked(false);
             switchPref.setSummary(getString(R.string.perm_fine_location));
         } else {
            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+               log.i("bg location perm check");
                String bgLocation = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
                if(ContextCompat.checkSelfPermission(requireContext(), bgLocation) == deny) {
+                   log.i("bg location perm denied");
                    switchPref.setChecked(false);
                    switchPref.setSummary(getString(R.string.perm_bg_location));
                } else {
                    if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                       log.i("post noti perm check");
                        final String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
                        if(ContextCompat.checkSelfPermission(requireContext(), notiPerm) == deny) {
                            switchPref.setChecked(false);
                            switchPref.setSummary(getString(R.string.rationale_notification));
+                       } else {
+                           switchPref.setChecked(true);
+                           switchPref.setSummary(R.string.pref_summary_geofence);
                        }
-                   }
+                   } else switchPref.setSummary(R.string.pref_summary_geofence);
                }
            }
         }

@@ -35,6 +35,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.FavoriteGeofenceHelper;
+import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import org.json.JSONArray;
@@ -53,7 +54,7 @@ import java.util.Objects;
 
 public class SettingActivity extends BaseActivity implements
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
-        SharedPreferences.OnSharedPreferenceChangeListener {
+        SharedPreferences.OnSharedPreferenceChangeListener, PermissionCheckUtil.PermissionCallback {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingActivity.class);
@@ -183,7 +184,12 @@ public class SettingActivity extends BaseActivity implements
             }
         });
 
-
+        getSupportFragmentManager().setFragmentResultListener("permission", this, (req, res) -> {
+            log.i("permission dialog result:%s", res.getBoolean("isGranted"));
+            if(!req.matches("permission")) return;
+            if(res.getBoolean("isGranted")) log.i("granted");
+            else log.i("denied");
+        });
 
     }
 
@@ -365,7 +371,7 @@ public class SettingActivity extends BaseActivity implements
                 favList = CarmanDatabase.getDatabaseInstance(this).favoriteModel().loadAllFavProviders();
 
                 if(switchValue) {
-                    setLocationPermissionByVersion(favList);
+                    setLocationPermissionByVersion();
                 } else {
                     for(FavProviderEntity entity : favList) {
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
@@ -381,14 +387,21 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
+    @Override
+    public void performAction() {
+
+    }
+
     // Permission Policy By Version
     // API 33(Android 13)+: POST_NOTIFICATION REQUIRED
     // API 31(Android 12)+: Multi-Perm: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
     // API 29(Android 10): ACCESS BACKGROUND LOCATION REQUIRED.
     // API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
-    private void setLocationPermissionByVersion(List<FavProviderEntity> favList) {
-        this.favList = favList;
+    private void setLocationPermissionByVersion() {
+        //switchCompat.setChecked(false);
+        //this.favList = favList;
         rationale = getString(R.string.perm_fine_location);
+
         String[] perms = new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
@@ -399,7 +412,7 @@ public class SettingActivity extends BaseActivity implements
             permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, this::checkBackgroundLocationPerm);
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            permCheckUtil.setPermissionLauncher(backgroundLauncher, null);
+            permCheckUtil.setPermissionLauncher(singleLauncher, null);
             permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, this::checkBackgroundLocationPerm);
 
         } else {
@@ -407,66 +420,89 @@ public class SettingActivity extends BaseActivity implements
             permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, () -> {
                 for (FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             });
+
         }
     }
 
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void checkPostNotificationPerm() {
-        final String notificationPerm = Manifest.permission.POST_NOTIFICATIONS;
-        rationale = getString(R.string.rationale_notification);
+        log.i("check post notification permission");
+        final String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
         permCheckUtil.setPermissionLauncher(postLauncher, null);
-        permCheckUtil.checkRuntimeSinglePerm(this, notificationPerm, rationale, () -> {});
+        rationale = getString(R.string.rationale_notification);
+
+        permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () -> {
+            //switchCompat.setChecked(true);
+            switchCompat.setSummary(R.string.pref_summary_geofence);
+        });
     }
 
 
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void checkBackgroundLocationPerm() {
+        log.i("check background location permission");
         String backgroundLocationPerm = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
+        permCheckUtil.setPermissionLauncher(backgroundLauncher, null);
         rationale = getString(R.string.perm_background_location);
+
         permCheckUtil.checkRuntimeSinglePerm(this, backgroundLocationPerm, rationale, () -> {
             for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                log.i("post noti perm required");
                 checkPostNotificationPerm();
-            }
+            } else switchCompat.setSummary(R.string.pref_summary_geofence);
         });
     }
 
     private void requestPermCallback(Boolean isGranted) {
         switchCompat.setChecked(isGranted);
+        if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void requestSinglePermCallback(Boolean isGranted) {
-        if(isGranted) checkBackgroundLocationPerm();
-        else switchCompat.setChecked(false);
+        log.i("request single permission callback");
+        //switchCompat.setChecked(isGranted);
+        if(isGranted) {
+            switchCompat.setSummary(getString(R.string.perm_bg_location));
+            checkBackgroundLocationPerm();
+        } //else switchCompat.setChecked(false);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestMultiPermCallback(Map<String, Boolean> result) {
-        log.i("request callback for api 31 or above");
+        log.i("request multi permission callback");
         boolean isGranted = false;
         for(Boolean b : result.values()) isGranted = b;
+        //switchCompat.setChecked(isGranted);
 
-        if(isGranted) checkBackgroundLocationPerm();
-        else switchCompat.setChecked(false);
+        if(isGranted) {
+            switchCompat.setSummary(getString(R.string.perm_bg_location));
+            checkBackgroundLocationPerm();
+        }
     }
 
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void requestBackgroundPermCallback(Boolean isGranted) {
+        log.i("request background permission callback: %s", isGranted);
         switchCompat.setChecked(isGranted);
+
         if(isGranted) {
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 checkPostNotificationPerm();
             } else {
+                switchCompat.setChecked(true);
                 switchCompat.setSummary(R.string.pref_summary_geofence);
             }
-        }
+        } else switchCompat.setSummary(R.string.perm_bg_location);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void requestPostPermCallback(Boolean isGranted) {
+        log.i("request post notification callback: %s", isGranted);
         switchCompat.setChecked(isGranted);
+
         if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
         else switchCompat.setSummary(R.string.rationale_notification);
     }
@@ -520,6 +556,8 @@ public class SettingActivity extends BaseActivity implements
                 break;
         }
     }
+
+
 
     // Upload the cropped user image, the uri of which is saved in the internal storage, to Firebase
     // storage, then move on to get the download url. The url, in turn, is uploaded to "user" collection
