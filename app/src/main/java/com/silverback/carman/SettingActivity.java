@@ -399,7 +399,7 @@ public class SettingActivity extends BaseActivity implements
             permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, this::checkBackgroundLocationPerm);
 
         } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            permCheckUtil.setPermissionLauncher(singleLauncher, null);
+            permCheckUtil.setPermissionLauncher(backgroundLauncher, null);
             permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, this::checkBackgroundLocationPerm);
 
         } else {
@@ -454,12 +454,14 @@ public class SettingActivity extends BaseActivity implements
 
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void requestBackgroundPermCallback(Boolean isGranted) {
+        switchCompat.setChecked(isGranted);
         if(isGranted) {
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 checkPostNotificationPerm();
-            } else switchCompat.setChecked(true);
-
-        } else switchCompat.setChecked(false);
+            } else {
+                switchCompat.setSummary(R.string.pref_summary_geofence);
+            }
+        }
     }
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
