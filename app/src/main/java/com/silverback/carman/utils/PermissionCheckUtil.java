@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 
+import com.silverback.carman.SettingActivity;
 import com.silverback.carman.dialogs.PermBottomSheetDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -70,6 +71,12 @@ public class PermissionCheckUtil {
                 log.i("permission dialog result:%s", res.getBoolean("isGranted"));
                 if(!req.matches("permission")) return;
                 if(res.getBoolean("isGranted")) singleLauncher.launch(perm);
+                else {
+                    log.i("rationale dialog canceled");
+                    if(activity instanceof SettingActivity) {
+                        ((SettingActivity)activity).cancelBottomSheetDialog();
+                    }
+                }
             });
 
             bottomSheetDialog.show(fragmentManager, bottomSheetDialog.getTag());

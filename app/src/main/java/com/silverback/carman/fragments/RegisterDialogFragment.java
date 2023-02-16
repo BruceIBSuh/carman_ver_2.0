@@ -79,7 +79,7 @@ public class RegisterDialogFragment extends DialogFragment implements
     private AlertDialog dialog;
     private Location mLocation;
     private ProgressBar progressBar;
-
+    private PermissionCheckUtil permUtil;
     private String mAddress;
     private String svcName;
     private String distCode;
@@ -411,7 +411,7 @@ public class RegisterDialogFragment extends DialogFragment implements
     // Invoked when the gas station find button initially clicks for granting the locaiton permission.
     private void checkPermission() {
 
-        PermissionCheckUtil permUtil = PermissionCheckUtil.getInstance();
+        if(permUtil == null) permUtil = PermissionCheckUtil.getInstance();
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             PermissionCheckUtil.getInstance().setPermissionLauncher(permLauncher, permLauncher2);
         } else permUtil.setPermissionLauncher(permLauncher, null);

@@ -16,6 +16,7 @@ package com.silverback.carman;
  *
  */
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -61,6 +62,11 @@ public abstract class BaseActivity extends AppCompatActivity {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(BaseActivity.class);
 
+    protected String[] perms = new String[]{
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+    };
+
     protected PermissionCheckUtil permCheckUtil;
     protected String userId;
     protected SharedPreferences mSettings;
@@ -81,7 +87,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
-        isNetworkConnected = isNetworkConnected(this);
+        isNetworkConnected = checkNetworkConnected(this);
 
         // Get the user id if it is saved in the internal file directory.
         userId = getUserIdFromStorage(this);
@@ -109,7 +115,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     // Check a state of the network
-    public static boolean isNetworkConnected(Context context) {
+    public static boolean checkNetworkConnected(Context context) {
         ConnectivityManager connManager = (ConnectivityManager)context
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo networkInfo = connManager.getActiveNetworkInfo();

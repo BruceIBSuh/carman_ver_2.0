@@ -34,7 +34,6 @@
     <!--MainActivity$GneralFragment$OpinetPriceView-->
     <string name="general_opinet_subtitle_avgPrice">전국평균유가</string>
     <string name="general_opinet_avgPrice">Gasoline 1400</string>
-
     <string name="general_opinet_stn_reset">다시 설정</string>
     <!--MainActivity$GeneralFragment$LatestExpense-->
     <string name="general_label_gas_date">주유일자:</string>
@@ -400,11 +399,12 @@
 
     <!--DialogFragment-->
     <string name="msg_bottomsheet_perm"><b>설정 > 앱 > 카르맨 > 알림</b>에서 직접 변경할 수 있습니다</string>
-    <string name="main_permguide_title">카르맨 권한 설정 안내</string>
+    <string name="dlg_main_permguide">카르맨 권한 설정 안내</string>
     <string name="msg_finish_app">카르맨을 종료하시겠습니까?</string>
     <string name="dialog_btn_confirm">확인</string>
     <string name="dialog_btn_cancel">취소</string>
-    <string name="dialog_btn_verify">인증</string>도
+    <string name="dialog_btn_verify">인증</string>
+
 
 
     <!--GeofenceTransitionService-->

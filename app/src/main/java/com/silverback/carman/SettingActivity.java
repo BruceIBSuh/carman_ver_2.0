@@ -29,6 +29,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
+import com.silverback.carman.dialogs.PermBottomSheetDialog;
 import com.silverback.carman.fragments.SettingPrefFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -54,7 +55,7 @@ import java.util.Objects;
 
 public class SettingActivity extends BaseActivity implements
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
-        SharedPreferences.OnSharedPreferenceChangeListener, PermissionCheckUtil.PermissionCallback {
+        SharedPreferences.OnSharedPreferenceChangeListener {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingActivity.class);
@@ -78,8 +79,6 @@ public class SettingActivity extends BaseActivity implements
     public static final String PREF_FAVORITE_SVC = "carman_pref_favorite_svc";
     public static final String PREF_SVC_ITEMS = "carman_pref_svc_chklist";
 
-    //private static final int REQUEST_CODE_GALLERY = 10;
-    //private static final int REQUEST_CODE_CAMERA = 11;
     public static final int REQUEST_CODE_CROP = 12;
     public static final int REQUEST_PERM_CAMERA = 1000;
 
@@ -91,6 +90,7 @@ public class SettingActivity extends BaseActivity implements
     private GasPriceTask gasPriceTask;
     private FavoriteGeofenceHelper geofenceHelper;
     private List<FavProviderEntity> favList;
+
     private ActivitySettingsBinding binding;
     private SwitchPreferenceCompat switchCompat;
     private int requestCode;
@@ -121,15 +121,6 @@ public class SettingActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
-        /*
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
-        } else {
-            permCheckUtil.setPermissionLauncher(singleLauncher, null);
-        }
-
-         */
 
         // get Intent data, if any.
         if(getIntent() != null) requestCode = getIntent().getIntExtra("caller", -1);
@@ -183,14 +174,6 @@ public class SettingActivity extends BaseActivity implements
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             }
         });
-
-        getSupportFragmentManager().setFragmentResultListener("permission", this, (req, res) -> {
-            log.i("permission dialog result:%s", res.getBoolean("isGranted"));
-            if(!req.matches("permission")) return;
-            if(res.getBoolean("isGranted")) log.i("granted");
-            else log.i("denied");
-        });
-
     }
 
     @Override
@@ -387,11 +370,6 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
-    @Override
-    public void performAction() {
-
-    }
-
     // Permission Policy By Version
     // API 33(Android 13)+: POST_NOTIFICATION REQUIRED
     // API 31(Android 12)+: Multi-Perm: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
@@ -401,11 +379,12 @@ public class SettingActivity extends BaseActivity implements
         //switchCompat.setChecked(false);
         //this.favList = favList;
         rationale = getString(R.string.perm_fine_location);
-
+        /* Defined in BaseActivity
         String[] perms = new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
         };
+         */
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
@@ -420,7 +399,6 @@ public class SettingActivity extends BaseActivity implements
             permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, () -> {
                 for (FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             });
-
         }
     }
 
@@ -476,7 +454,6 @@ public class SettingActivity extends BaseActivity implements
         boolean isGranted = false;
         for(Boolean b : result.values()) isGranted = b;
         //switchCompat.setChecked(isGranted);
-
         if(isGranted) {
             switchCompat.setSummary(getString(R.string.perm_bg_location));
             checkBackgroundLocationPerm();
@@ -505,6 +482,13 @@ public class SettingActivity extends BaseActivity implements
 
         if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
         else switchCompat.setSummary(R.string.rationale_notification);
+    }
+
+    // Invoked by selecting cancel button in the Rationale bottomsheet dialog, which is instantiated
+    // in PermissionCheckUtil
+    public void cancelBottomSheetDialog() {
+        log.i("getBottomSheetResult");
+        switchCompat.setChecked(false);
     }
 
     // Add the setting fragmnet and register the fragment lifecycle listener.
@@ -556,8 +540,6 @@ public class SettingActivity extends BaseActivity implements
                 break;
         }
     }
-
-
 
     // Upload the cropped user image, the uri of which is saved in the internal storage, to Firebase
     // storage, then move on to get the download url. The url, in turn, is uploaded to "user" collection

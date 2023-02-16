@@ -18,6 +18,16 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <ImageButton
+        android:id="@+id/imgbtn_carlife"
+        android:layout_width="25dp"
+        android:layout_height="20dp"
+        android:background="@null"
+        android:contentDescription="@null"
+        app:layout_constraintEnd_toEndOf="@+id/view5"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/btn_board" />
+
     <View
         android:id="@+id/view5"
         android:layout_width="match_parent"
@@ -48,26 +58,16 @@
         app:layout_constraintGuide_percent="0.8" />
 
     <ImageView
-        android:id="@+id/imageView6"
+        android:id="@+id/thumbnail"
         android:layout_width="0dp"
-        android:layout_height="75dp"
-        android:src="@drawable/dreamcar"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:contentDescription="@null"
-        android:scaleType="centerInside"
+        android:gravity="center"
+        android:scaleType="fitEnd"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/guideline3"
         app:layout_constraintTop_toBottomOf="@+id/view5" />
-
-    <ImageButton
-        android:id="@+id/imgbtn_carlife"
-        android:layout_width="25dp"
-        android:layout_height="20dp"
-        android:background="@null"
-        android:contentDescription="@null"
-        app:layout_constraintEnd_toEndOf="@+id/view5"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/btn_board" />
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>

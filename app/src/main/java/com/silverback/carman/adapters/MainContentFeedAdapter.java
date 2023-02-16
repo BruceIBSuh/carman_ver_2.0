@@ -1,20 +1,24 @@
 package com.silverback.carman.adapters;
 
 import android.content.Context;
+import android.net.Uri;
 import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.silverback.carman.MainActivity;
@@ -28,9 +32,10 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeedAdapter.ViewHolder> {
+public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
 
@@ -71,12 +76,14 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
         mainExpPagerAdapter = new MainExpensePagerAdapter(fa.getSupportFragmentManager(), fa.getLifecycle());
     }
 
-    public static class ViewHolder extends RecyclerView.ViewHolder {
+    private static class ViewHolder extends RecyclerView.ViewHolder {
         public ViewHolder(View itemView) {
             super(itemView);
             ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(itemView.getLayoutParams());
             params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_MAIN);
             itemView.setLayoutParams(params);
+
+
         }
     }
 
@@ -87,13 +94,13 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
         ContentType contentType = ContentType.values()[viewType];
         this.context = parent.getContext();
 
-        //switch(viewType) {
         switch(contentType) {
             case NOTIFICATION:
                 notiBinding = MainContentNotificationBinding.inflate(inflater, parent, false);
                 notiBinding.imgbtnNotification.setOnClickListener(view ->
                     mCallback.onClickPostingIcon(3)
                 );
+
                 return new ViewHolder(notiBinding.getRoot());
 
             case VIEWPAGER_EXPENSE:
@@ -128,7 +135,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
 
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         ContentType contentType = ContentType.values()[position];
         switch(contentType) {
             case NOTIFICATION:
@@ -138,6 +145,13 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
                             if(e != null || querySanpshots == null) return;
                             RecentPostAdapter adapter = new RecentPostAdapter(querySanpshots);
                             notiBinding.recyclerview.setAdapter(adapter);
+
+                            for(DocumentSnapshot snapshot : querySanpshots) {
+                                if(snapshot.get("post_images") != null) {
+                                    attachThumbnail(snapshot, notiBinding.thumbnail);
+                                    break;
+                                }
+                            }
                         });
                 break;
 
@@ -152,6 +166,13 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
                             if(e != null || querySnapshots == null) return;
                             RecentPostAdapter adapter = new RecentPostAdapter(querySnapshots);
                             carlifeBinding.recyclerCarlife.setAdapter(adapter);
+
+                            for(DocumentSnapshot snapshot : querySnapshots) {
+                                if(snapshot.get("post_images") != null) {
+                                    attachThumbnail(snapshot, carlifeBinding.thumbnail);
+                                    break;
+                                }
+                            }
                         });
                 break;
 
@@ -209,7 +230,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads) {
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder,
+                                 int position, @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
@@ -243,6 +265,16 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<MainContentFeed
         }
 
          */
+    }
+
+    private void attachThumbnail(DocumentSnapshot snapshot, ImageView imgview) {
+        if(snapshot.get("post_images") != null) {
+            List<?> imageList = (List<?>)snapshot.get("post_images");
+            assert imageList != null;
+
+            Uri imgUri = Uri.parse((String)imageList.get(0));
+            Glide.with(context).load(imgUri).fitCenter().into(imgview);
+        }
     }
 
 

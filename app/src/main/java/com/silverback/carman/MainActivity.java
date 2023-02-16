@@ -103,7 +103,6 @@ public class MainActivity extends BaseActivity implements
 
     private FullSizeDialogUtil fullSizeDialog;
     private StorageReference storageRef;
-    //private PermissionCheckUtil permUtil;
 
     private ActivityMainBinding binding;
     private ActionBar actionBar;
@@ -156,8 +155,7 @@ public class MainActivity extends BaseActivity implements
     private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
-
-    // EV station recyclerview multi-type items(collapsed and expanded mode)
+    // EV station multi-type recyclerview items(collapsed and expanded mode)
     public static class MultiTypeEvItem {
         StationEvRunnable.Item item;
         int viewType;
@@ -250,14 +248,10 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
 
-        // At the first init, pop up the dialog to show the permission guide.
+        // Pop up the dialog to show the permission guide only when the app starts first time.
         if(getIntent().getBooleanExtra("isFirstInit", false)) {
-            showDialogContent("PERMISSION GUIDE", "admin_docs/test.txt", false);
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if(ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                    == PackageManager.PERMISSION_GRANTED) {
-                log.i("post notification permission required");
-            }
+            final String title = getString(R.string.dlg_main_permguide);
+            downloadDialogContent(title, "admin_docs/test.txt", false);
         }
     }
 
@@ -486,7 +480,7 @@ public class MainActivity extends BaseActivity implements
         switch(footerItem) {
             case TERMS:
                 String title = getString(R.string.main_footer_terms);
-                showDialogContent(title, "admin_docs/TermsAndConditions", true);
+                downloadDialogContent(title, "admin_docs/TermsAndConditions", true);
                 break;
 
             case POLICY:
@@ -948,7 +942,8 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
-    private void showDialogContent(String title, String path, boolean isFullScreen) {
+    // Pop up the dialog to show the permission guide or the footer items
+    private void downloadDialogContent(String title, String path, boolean isFullScreen) {
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
         StringBuffer sb = new StringBuffer();
         StorageReference childRef = storageRef.child(path);
@@ -991,20 +986,25 @@ public class MainActivity extends BaseActivity implements
         fullSizeDialog.show(getSupportFragmentManager(), fullSizeDialog.getTag());
     }
 
+    // As far as the android version is android 33(Tiramisu) or above, show the rationale of
+    // POST_NOTIFICATION permission in advance on the bottomsheet dialog and launche the permission
+    // dialog, which is applied only when the app starts for the first time.
     private void showPermisionGuide(String title, String content) {
         PermGuideDialog dialog = new PermGuideDialog(title, content);
-
         getSupportFragmentManager().setFragmentResultListener("permission", this, (req, res) -> {
             if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
-                // POST_NOTIFICATION permission check for API 33(Tiramisu) and above.
-                String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
-                String rationale = getString(R.string.rationale_post_noti);
-                permCheckUtil.setPermissionLauncher(singleLauncher, null);
-                permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () ->{});
+                checkNotificationPerm();
             }
         });
         dialog.show(getSupportFragmentManager(), dialog.getTag());
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
+    private void checkNotificationPerm() {
+        String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
+        String rationale = getString(R.string.rationale_post_noti);
+        permCheckUtil.setPermissionLauncher(singleLauncher, null);
+        permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () ->{});
+    }
 }
 

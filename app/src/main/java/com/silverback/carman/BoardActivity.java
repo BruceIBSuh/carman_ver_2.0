@@ -69,7 +69,6 @@ import com.silverback.carman.fragments.BoardWriteFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.PermissionCheckUtil;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -586,11 +585,11 @@ public class BoardActivity extends BaseActivity implements
                 break;
 
             case CAMERA:
-                PermissionCheckUtil perm = PermissionCheckUtil.getInstance();
-                perm.setPermissionLauncher(permLauncher, null);
+                //PermissionCheckUtil perm = PermissionCheckUtil.getInstance();
+                permCheckUtil.setPermissionLauncher(permLauncher, null);
                 String rationale = getString(R.string.rationale_camera);
                 String permission = Manifest.permission.CAMERA;
-                perm.checkRuntimeSinglePerm(this, permission, rationale, () -> {
+                permCheckUtil.checkRuntimeSinglePerm(this, permission, rationale, () -> {
                     String fileName = new SimpleDateFormat("yyMMdd_HHmmss", Locale.US).format(new Date());
                     File tmpFile = new File(getCacheDir(), fileName + ".jpg");//new SimpleDateFormat(
                     photoUri = FileProvider.getUriForFile(this, Constants.FILE_IMAGES, tmpFile);
