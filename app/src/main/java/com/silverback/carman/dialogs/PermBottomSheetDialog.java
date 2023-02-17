@@ -20,6 +20,7 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
     private StorageReference storageRef;
     private final String rationale;
     public PermBottomSheetDialog(String rationale) {
+        setCancelable(false);
         this.rationale = rationale;
     }
 

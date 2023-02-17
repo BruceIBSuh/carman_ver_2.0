@@ -65,7 +65,7 @@ public class PermissionCheckUtil {
             callback.performAction();
 
         } else if(ActivityCompat.shouldShowRequestPermissionRationale(activity, perm)) {
-            if(bottomSheetDialog == null) bottomSheetDialog = new PermBottomSheetDialog(rationale);
+            bottomSheetDialog = new PermBottomSheetDialog(rationale);
             FragmentManager fragmentManager = activity.getSupportFragmentManager();
             fragmentManager.setFragmentResultListener("permission", activity, (req, res) -> {
                 log.i("permission dialog result:%s", res.getBoolean("isGranted"));
@@ -74,7 +74,7 @@ public class PermissionCheckUtil {
                 else {
                     log.i("rationale dialog canceled");
                     if(activity instanceof SettingActivity) {
-                        ((SettingActivity)activity).cancelBottomSheetDialog();
+                        ((SettingActivity)activity).cancelBackgroundLocationPerm();
                     }
                 }
             });

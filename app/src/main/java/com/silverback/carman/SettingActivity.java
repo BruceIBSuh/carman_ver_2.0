@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -29,14 +30,12 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
-import com.silverback.carman.dialogs.PermBottomSheetDialog;
 import com.silverback.carman.fragments.SettingPrefFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.FavoriteGeofenceHelper;
-import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import org.json.JSONArray;
@@ -416,7 +415,12 @@ public class SettingActivity extends BaseActivity implements
         });
     }
 
-
+    /**
+     * As for Android 10(API Level 29), the system permission dialog includes an option named
+     * 'Allow all the time'. However, Android 11(API Level 30) does not include the 'All all the
+     * time' option in the system permission dialog. Instead users must enable background location
+     * on a setting page. Thus, before moving the setting page, an educational UI should be shown.
+     */
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void checkBackgroundLocationPerm() {
         log.i("check background location permission");
@@ -424,20 +428,27 @@ public class SettingActivity extends BaseActivity implements
         permCheckUtil.setPermissionLauncher(backgroundLauncher, null);
         rationale = getString(R.string.perm_background_location);
 
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            String optionLabel = getPackageManager().getBackgroundPermissionOptionLabel().toString();
+            rationale += "\n" + optionLabel;
+        }
+
         permCheckUtil.checkRuntimeSinglePerm(this, backgroundLocationPerm, rationale, () -> {
             for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                log.i("post noti perm required");
                 checkPostNotificationPerm();
             } else switchCompat.setSummary(R.string.pref_summary_geofence);
         });
     }
 
+    // Callback for locationLauncher which should be applied to Android 9(API Level 28) or below.
     private void requestPermCallback(Boolean isGranted) {
         switchCompat.setChecked(isGranted);
         if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
     }
 
+    // Callback for singleLauncher applied to Android 10(API Level 29) which requires Background
+    // Location permission.
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void requestSinglePermCallback(Boolean isGranted) {
         log.i("request single permission callback");
@@ -448,6 +459,8 @@ public class SettingActivity extends BaseActivity implements
         } //else switchCompat.setChecked(false);
     }
 
+    // Callback for multiLauncher applied to Android 12(API Level 31) which required fine location
+    // and coarse location permission selectively.
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestMultiPermCallback(Map<String, Boolean> result) {
         log.i("request multi permission callback");
@@ -460,6 +473,7 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
+    // Callback for backgroundLauncher
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void requestBackgroundPermCallback(Boolean isGranted) {
         log.i("request background permission callback: %s", isGranted);
@@ -475,6 +489,7 @@ public class SettingActivity extends BaseActivity implements
         } else switchCompat.setSummary(R.string.perm_bg_location);
     }
 
+    // Callback for postLauncher
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void requestPostPermCallback(Boolean isGranted) {
         log.i("request post notification callback: %s", isGranted);
@@ -484,9 +499,9 @@ public class SettingActivity extends BaseActivity implements
         else switchCompat.setSummary(R.string.rationale_notification);
     }
 
-    // Invoked by selecting cancel button in the Rationale bottomsheet dialog, which is instantiated
+    // Invoked by selecting cancel button in the rationale bottomsheet dialog, which is instantiated
     // in PermissionCheckUtil
-    public void cancelBottomSheetDialog() {
+    public void cancelBackgroundLocationPerm() {
         log.i("getBottomSheetResult");
         switchCompat.setChecked(false);
     }

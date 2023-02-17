@@ -32,7 +32,6 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -145,10 +144,10 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                             if(e != null || querySanpshots == null) return;
                             RecentPostAdapter adapter = new RecentPostAdapter(querySanpshots);
                             notiBinding.recyclerview.setAdapter(adapter);
-
+                            // Attach a thumbnail if any post contains an image.
                             for(DocumentSnapshot snapshot : querySanpshots) {
                                 if(snapshot.get("post_images") != null) {
-                                    attachThumbnail(snapshot, notiBinding.thumbnail);
+                                    attachThumbnailIcon(snapshot, notiBinding.thumbnail);
                                     break;
                                 }
                             }
@@ -169,7 +168,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
                             for(DocumentSnapshot snapshot : querySnapshots) {
                                 if(snapshot.get("post_images") != null) {
-                                    attachThumbnail(snapshot, carlifeBinding.thumbnail);
+                                    attachThumbnailIcon(snapshot, carlifeBinding.thumbnail);
                                     break;
                                 }
                             }
@@ -267,7 +266,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
          */
     }
 
-    private void attachThumbnail(DocumentSnapshot snapshot, ImageView imgview) {
+    private void attachThumbnailIcon(DocumentSnapshot snapshot, ImageView imgview) {
         if(snapshot.get("post_images") != null) {
             List<?> imageList = (List<?>)snapshot.get("post_images");
             assert imageList != null;

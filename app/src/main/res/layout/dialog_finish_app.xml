@@ -23,10 +23,10 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:text="@string/msg_finish_app"
-        android:textStyle="bold|italic"
         android:textSize="@dimen/extraLargeText"
+        android:textStyle="bold|italic"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/frame_ad" />
+        app:layout_constraintTop_toBottomOf="@id/advertiseView" />
 
     <Button
         android:id="@+id/btn_cancel"
@@ -48,5 +48,14 @@
         app:layout_constraintBottom_toBottomOf="@+id/btn_cancel"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@+id/btn_cancel" />
+
+    <ImageView
+        android:id="@+id/advertiseView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:contentDescription="@null"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/frame_ad" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
