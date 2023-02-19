@@ -80,8 +80,9 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Set screen to portrait as indicated with "android:screenOrientation="portrait" in Manifest.xml
-        // for each activity. android:screenOrientation is not allowed with Android O_MR1
+        // Set the screen to portrait as indicated with "android:screenOrientation="portrait"
+        // in Manifest.xml for each activity. android:screenOrientation is not allowed with
+        // Android O_MR1
         if(Build.VERSION.SDK_INT != Build.VERSION_CODES.O_MR1)
             super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);

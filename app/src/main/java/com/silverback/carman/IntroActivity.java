@@ -2,6 +2,7 @@ package com.silverback.carman;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -72,12 +73,12 @@ public class IntroActivity extends BaseActivity  {
 
         });
 
-        // The activity is invoked by ExpenseActivity when it is initiated by Geofence notification.
+        // The activity is restarted by ExpenseActivity as it is initiated by clicking the Geofence
+        // notification.
         if(getIntent().getBooleanExtra("isGeofencing", false)) {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
         }
-
     }
 
     @Override
@@ -100,6 +101,7 @@ public class IntroActivity extends BaseActivity  {
                 final String userId = mAuth.getUid();
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());
+                userData.put("device", Arrays.asList(Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT));
 
                 firestore.collection("users").document(userId).set(userData).addOnSuccessListener(aVoid -> {
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
