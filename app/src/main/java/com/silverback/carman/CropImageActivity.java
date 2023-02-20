@@ -92,7 +92,6 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
 
             // Save the cropped image in the internal storage with the path of "images/",
             // then return its uri using FileProvder
-            log.i("path name: %s", getFilesDir().getPath());
             File imagePath = new File(getFilesDir(), "images/");
             if (!imagePath.exists()) {
                 try {
@@ -104,16 +103,16 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
                 }
             } else {
                 for(File file : Objects.requireNonNull(imagePath.listFiles())) {
-                    if(file.getName().contains("userImage")) file.delete();
+                    if(file.getName().contains("userImage")) {
+                        log.i("delete user image file: %s", file.getName());
+                        file.delete();
+                    }
                 }
             }
 
             SimpleDateFormat sdf = new SimpleDateFormat("hhmmss", Locale.US);
             String filename = sdf.format(Calendar.getInstance().getTimeInMillis());
             File imgFile = new File(imagePath, "userImage_" + filename + ".jpg");
-            for(File file : Objects.requireNonNull(imagePath.listFiles())) {
-                log.i("new user image : %s" , file);
-            }
 
             // Scale down the cropped image to the default size(50kb)
             byte[] byteUserImage = scaleDownCroppedBitmap(croppedBitmap);
@@ -128,9 +127,9 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
                 Uri croppedUri = FileProvider.getUriForFile(
                         this, getApplicationContext().getPackageName() + ".fileprovider", imgFile);
 
+                log.i("cropped uri: %s", croppedUri);
                 Intent resultIntent = new Intent();
                 resultIntent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                //resultIntent.putExtra("croppedUri", croppedUri.toString());
                 resultIntent.setData(croppedUri);
                 setResult(RESULT_OK, resultIntent);
                 finish();

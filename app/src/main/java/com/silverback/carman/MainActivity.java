@@ -1,5 +1,6 @@
 package com.silverback.carman;
 
+import static com.silverback.carman.SettingActivity.PREF_USER_IMAGE;
 import static com.silverback.carman.adapters.StationEvAdapter.VIEW_COLLAPSED;
 import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
@@ -266,23 +267,21 @@ public class MainActivity extends BaseActivity implements
         // Set the user name and image, if any.
         String title = mSettings.getString(Constants.USER_NAME, "Carman");
         actionBar.setTitle(title);
-
-        userRef.get().addOnSuccessListener(doc -> {
-            if(doc.exists() && !TextUtils.isEmpty(doc.getString("user_pic"))){
-                String uri = Uri.parse(doc.getString("user_pic")).toString();
-                imgResUtil.applyGlideToDrawable(uri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
-                imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
-            }
-        });
-
         /*
-        String userImg = mSettings.getString(Constants.USER_IMAGE, null);
+        userRef.get().addOnSuccessListener(doc -> {
+            String uri = (doc.exists() && !TextUtils.isEmpty(doc.getString("user_pic")))
+                    ? Uri.parse(doc.getString("user_pic")).toString()
+                    : Constants.imgPath + "ic_user_blank_gray";
+            imgResUtil.applyGlideToDrawable(uri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
+            imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
+        });
+        */
+
+        String userImg = mSettings.getString(PREF_USER_IMAGE, null);
         log.i("user image: %s", userImg);
         String imgUri = (TextUtils.isEmpty(userImg))? Constants.imgPath + "ic_user_blank_gray": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
-
-         */
     }
 
     @Override

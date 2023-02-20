@@ -32,7 +32,6 @@ import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
@@ -121,11 +120,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private final ActivityResultLauncher<Intent> cropImageResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getCropImageResult);
 
-    private final ActivityResultLauncher<String> permLauncher = registerForActivityResult(
+    private final ActivityResultLauncher<String> singleLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
     @RequiresApi(api= Build.VERSION_CODES.S)
-    private final ActivityResultLauncher<String[]> permLauncher2 = registerForActivityResult(
+    private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
     /*
@@ -146,10 +145,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         setPreferencesFromResource(R.xml.preferences, rootKey);
 
-        PermissionCheckUtil permUtil = PermissionCheckUtil.getInstance();
+        permUtil = PermissionCheckUtil.getInstance();
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.setPermissionLauncher(permLauncher, permLauncher2);
-        } else permUtil.setPermissionLauncher(permLauncher, null);
+            permUtil.setPermissionLauncher(singleLauncher, multiLauncher);
+        } else permUtil.setPermissionLauncher(singleLauncher, null);
 
         CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         userId = requireArguments().getString("userId");
@@ -169,7 +168,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         String userName = mSettings.getString(PREF_USERNAME, getString(R.string.pref_entry_void));
         namePref.setSummary(userName);
         namePref.setOnPreferenceClickListener(view -> {
-            if(nameDialog == null) nameDialog = new SettingNameFragment(userName, userId);
+            nameDialog = new SettingNameFragment(userName, userId);
             nameDialog.show(getChildFragmentManager(), nameDialog.getTag());
             return true;//true if the click was handled
         });
@@ -294,12 +293,16 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Show the user image in the icon holder and set the event handler for creating a new user
         // image
         userImagePref = findPreference(PREF_USER_IMAGE);
+        String userImg = mSettings.getString(PREF_USER_IMAGE, null);
+        if(!TextUtils.isEmpty(userImg)) userImagePref.setUserIcon(Uri.parse(userImg));
+        /*
         userRef.get().addOnSuccessListener(doc -> {
             if(doc.exists() && !TextUtils.isEmpty(doc.getString("user_pic"))){
                 Uri uri = Uri.parse(doc.getString("user_pic"));
                 userImagePref.setUserIcon(uri);
             }
         });
+         */
 
         userImagePref.setOnPreferenceClickListener(view -> {
             if(TextUtils.isEmpty(mSettings.getString(PREF_USERNAME, null))) {
@@ -310,12 +313,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
             DialogFragment fragment = new ImageChooserFragment();
             getChildFragmentManager().setFragmentResultListener("requestMedia", fragment, (req, res) -> {
-                if(req.matches("requestMedia")) {
-                    selectImageMedia(res.getInt("mediaType"));
-                }
+                if(req.matches("requestMedia")) selectImageMedia(res.getInt("mediaType"));
             });
-
             fragment.show(getChildFragmentManager(), "imageMediaChooser");
+
             return true;
         });
     }
@@ -420,7 +421,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
                 permUtil.checkRuntimeSinglePerm(requireActivity(), perm, rationale, () -> {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US);
-                    File tmpFile = new File(parentView.getContext().getCacheDir(), sdf.format(new Date( )) + ".jpg" );
+                    File tmpFile = new File(requireContext().getCacheDir(), sdf.format(new Date( )) + ".jpg" );
                     photoUri = FileProvider.getUriForFile(context, Constants.FILE_IMAGES, tmpFile);
                     mTakePicture.launch(photoUri);
                 });
@@ -452,16 +453,15 @@ public class SettingPrefFragment extends SettingBaseFragment {
         if(isTaken) {
             Intent intent = new Intent(parentView.getContext(), CropImageActivity.class);
             intent.setData(photoUri);
-            //intent.putExtra("requestCrop", REQUEST_CODE_CROP);
             cropImageResultLauncher.launch(intent);
         }
     }
 
-    // Callback method for cropImageResultLauncher
+    // Callback method for cropImageResultLauncher, the intent of which get CropImageActivity
+    // started.
     private void getCropImageResult(ActivityResult result) {
         if(result.getData() == null) return;
         Uri croppedImageUri = result.getData().getData();
-        log.i("CroppedImage uri: %s", croppedImageUri);
         uploadUserImage(croppedImageUri);
         userImagePref.setProgressBarVisibility(View.VISIBLE);
     }
@@ -472,12 +472,16 @@ public class SettingPrefFragment extends SettingBaseFragment {
             userImgRef.delete().addOnSuccessListener(aVoid -> {
                 final String msg = getString(R.string.pref_snackbar_image_deleted);
                 Snackbar.make(parentView, msg, Snackbar.LENGTH_SHORT).show();
+
                 userRef.update("user_pic", null).addOnSuccessListener(bVoid -> {
                     userImagePref.setUserIcon(null);
                     mSettings.edit().putString(PREF_USER_IMAGE, null).apply();
                     updateUserProfileToPost(null);
+
                 }).addOnFailureListener(Throwable::printStackTrace);
+
             }).addOnFailureListener(Throwable::printStackTrace);
+
             return;
         }
 
@@ -485,7 +489,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         UploadTask uploadTask = userImgRef.putFile(uri);
         uploadTask.addOnProgressListener(listener -> log.i("progresslistener"))
                 .addOnSuccessListener(taskSnapshot -> log.i("task succeeded"))
-                .addOnFailureListener(e -> log.e("Upload failed"));
+                .addOnFailureListener(Throwable::printStackTrace);
 
         // On completing upload, return the download url which goes to Firebase.Firestore
         uploadTask.continueWithTask(task -> userImgRef.getDownloadUrl()).addOnCompleteListener(task -> {
@@ -512,15 +516,16 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     // Query the posting board to match any post and update the user image.
     private void updateUserProfileToPost(Uri uri) {
-        firestore.collection("user_post").whereEqualTo("user_id", userId).get().addOnCompleteListener(postTask -> {
-            if(postTask.isSuccessful() && postTask.getResult() != null) {
-                for(QueryDocumentSnapshot document : postTask.getResult()) {
-                    DocumentReference docRef = document.getReference();
-                    if(uri == null) docRef.update("user_pic", null);
-                    else docRef.update("user_pic", uri.toString());
-                }
-            }
-        });
+        firestore.collection("user_post").whereEqualTo("user_id", userId).get()
+                .addOnCompleteListener(postTask -> {
+                    if(postTask.isSuccessful() && postTask.getResult() != null) {
+                        for(QueryDocumentSnapshot document : postTask.getResult()) {
+                            DocumentReference docRef = document.getReference();
+                            if(uri == null) docRef.update("user_pic", null);
+                            else docRef.update("user_pic", uri.toString());
+                        }
+                    }
+                });
     }
 
     private void checkGeofencePermState(SwitchPreferenceCompat switchPref) {
@@ -552,10 +557,13 @@ public class SettingPrefFragment extends SettingBaseFragment {
                        }
                    } else switchPref.setSummary(R.string.pref_summary_geofence);
                }
-           }
+
+           } else switchPref.setSummary(R.string.pref_summary_geofence);
+
         }
     }
 
+    /*
     private boolean checkLocationPermission() {
         boolean isGranted = false;
         String[] perms;
@@ -584,7 +592,8 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         return isGranted;
     }
-
+    */
+    /*
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void checkNotificationPermission(SwitchPreferenceCompat switchPref) {
         final String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
@@ -595,4 +604,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
             switchPref.setChecked(false);
         }
     }
+
+     */
 }
