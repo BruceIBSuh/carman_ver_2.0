@@ -26,6 +26,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.FileSystemException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
@@ -41,17 +42,15 @@ import java.util.Objects;
 public class CropImageActivity extends AppCompatActivity implements View.OnClickListener{
 
     private static final LoggingHelper log = LoggingHelperFactory.create(CropImageActivity.class);
-    // Objects
-    private ActivityCropImageBinding binding;
+
     private Uri mUri;
     private DrawEditorView drawView;
-    // UIs
     private ImageView mImageView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        binding = ActivityCropImageBinding.inflate(getLayoutInflater());
+        ActivityCropImageBinding binding = ActivityCropImageBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         Toolbar cropImageToolbar = findViewById(R.id.toolbar_crop_Image);
@@ -83,7 +82,7 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
     }
 
     // Save the cropped image
-    //@SuppressWarnings("ResultOfMethodCallIgnored")
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     @Override
     public void onClick(View v) {
         if(v.getId() == R.id.btn_editor_confirm) {
@@ -106,11 +105,8 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             } else {
                 for(File file : Objects.requireNonNull(imagePath.listFiles())) {
                     if(file.getName().contains("userImage")) file.delete();
-                    log.i("existing user image : %s" , file.getName());
                 }
             }
-
-
 
             SimpleDateFormat sdf = new SimpleDateFormat("hhmmss", Locale.US);
             String filename = sdf.format(Calendar.getInstance().getTimeInMillis());
@@ -118,8 +114,6 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             for(File file : Objects.requireNonNull(imagePath.listFiles())) {
                 log.i("new user image : %s" , file);
             }
-
-
 
             // Scale down the cropped image to the default size(50kb)
             byte[] byteUserImage = scaleDownCroppedBitmap(croppedBitmap);
@@ -129,7 +123,7 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             } catch(IOException e) {
                 e.printStackTrace();
             } finally {
-                // FileProvider which convert the file format to the content uri.  It defines
+                // FileProvider which convert the file format to the content uri. It defines
                 // the file path in file_path.xml as a meta data.
                 Uri croppedUri = FileProvider.getUriForFile(
                         this, getApplicationContext().getPackageName() + ".fileprovider", imgFile);
@@ -154,7 +148,7 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
         ByteArrayOutputStream baos;
         byte[] bmpByteArray;
         // Compress the raw image down to the MAX_IMAGE_SIZE
-        do{
+        do {
             baos = new ByteArrayOutputStream();
             bitmap.compress(Bitmap.CompressFormat.JPEG, compressDensity, baos);
             bmpByteArray = baos.toByteArray();

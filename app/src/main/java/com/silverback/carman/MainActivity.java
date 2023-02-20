@@ -38,6 +38,8 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
@@ -102,6 +104,7 @@ public class MainActivity extends BaseActivity implements
     };
 
     private FullSizeDialogUtil fullSizeDialog;
+    private DocumentReference userRef;
     private StorageReference storageRef;
 
     private ActivityMainBinding binding;
@@ -144,7 +147,7 @@ public class MainActivity extends BaseActivity implements
     private int prevEvCount = -1;
 
     // The manual says that registerForActivityResult() is safe to call before a fragment or activity
-    // is created
+    // is created.
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResult);
 
@@ -184,6 +187,8 @@ public class MainActivity extends BaseActivity implements
         actionBar = getSupportActionBar();
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
+
+        userRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
         // Set initial values to fields
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
@@ -262,10 +267,22 @@ public class MainActivity extends BaseActivity implements
         String title = mSettings.getString(Constants.USER_NAME, "Carman");
         actionBar.setTitle(title);
 
+        userRef.get().addOnSuccessListener(doc -> {
+            if(doc.exists() && !TextUtils.isEmpty(doc.getString("user_pic"))){
+                String uri = Uri.parse(doc.getString("user_pic")).toString();
+                imgResUtil.applyGlideToDrawable(uri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
+                imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
+            }
+        });
+
+        /*
         String userImg = mSettings.getString(Constants.USER_IMAGE, null);
+        log.i("user image: %s", userImg);
         String imgUri = (TextUtils.isEmpty(userImg))? Constants.imgPath + "ic_user_blank_gray": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
+
+         */
     }
 
     @Override

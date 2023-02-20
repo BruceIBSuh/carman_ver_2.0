@@ -32,6 +32,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
@@ -51,6 +52,8 @@ import com.silverback.carman.CropImageActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
+import com.silverback.carman.dialogs.ImageChooserFragment;
+import com.silverback.carman.dialogs.SettingNameFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -93,6 +96,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private SharedPreferences mSettings;
 
     private Preference namePref;
+    private DialogFragment nameDialog;
     private UserImagePreference userImagePref;
     //private Preference userImagePref;
     // Custom preferences defined in views package
@@ -165,8 +169,8 @@ public class SettingPrefFragment extends SettingBaseFragment {
         String userName = mSettings.getString(PREF_USERNAME, getString(R.string.pref_entry_void));
         namePref.setSummary(userName);
         namePref.setOnPreferenceClickListener(view -> {
-            DialogFragment dialogFragment = new SettingNameFragment(namePref, userName, userId);
-            dialogFragment.show(getChildFragmentManager(), "nameFragment");
+            if(nameDialog == null) nameDialog = new SettingNameFragment(userName, userId);
+            nameDialog.show(getChildFragmentManager(), nameDialog.getTag());
             return true;//true if the click was handled
         });
 
@@ -305,9 +309,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
             }
 
             DialogFragment fragment = new ImageChooserFragment();
-            //FragmentManager fragmentManager = getChildFragmentManager();
             getChildFragmentManager().setFragmentResultListener("requestMedia", fragment, (req, res) -> {
-                if(req.matches("requestMedia")) selectImageMedia(res.getInt("mediaType"));
+                if(req.matches("requestMedia")) {
+                    selectImageMedia(res.getInt("mediaType"));
+                }
             });
 
             fragment.show(getChildFragmentManager(), "imageMediaChooser");
@@ -326,7 +331,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         FragmentSharedModel fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
 
         fragmentModel.getUserName().observe(getViewLifecycleOwner(), userName -> {
-            log.i("change user name: %s", userName);
             mSettings.edit().putString(PREF_USERNAME, userName).apply();
             namePref.setSummary(userName);
         });
@@ -397,14 +401,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
         }
     }
 
-    public void requestPermCallback(boolean result) {
-
-    }
+    public void requestPermCallback(boolean result) {}
 
     @RequiresApi(api = Build.VERSION_CODES.S)
-    public void requestPermCallback(Map<String, Boolean> result) {
-
-    }
+    public void requestPermCallback(Map<String, Boolean> result) {}
 
     public void selectImageMedia(int opt) {
         ImageMedia media = ImageMedia.values()[opt];
@@ -436,6 +436,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     // using the util class.
     private void getAttachedImageUriCallback(Uri uri) {
         if(uri == null) return;
+
         ApplyImageResourceUtil imgUtil = new ApplyImageResourceUtil(parentView.getContext());
         int orientation = imgUtil.getImageOrientation(uri);
         if(orientation != 0) uri = imgUtil.rotateBitmapUri(uri, orientation);
@@ -451,15 +452,16 @@ public class SettingPrefFragment extends SettingBaseFragment {
         if(isTaken) {
             Intent intent = new Intent(parentView.getContext(), CropImageActivity.class);
             intent.setData(photoUri);
-            intent.putExtra("requestCrop", REQUEST_CODE_CROP);
+            //intent.putExtra("requestCrop", REQUEST_CODE_CROP);
             cropImageResultLauncher.launch(intent);
         }
     }
 
-    // Callback method for ActivityResultLauncher
+    // Callback method for cropImageResultLauncher
     private void getCropImageResult(ActivityResult result) {
         if(result.getData() == null) return;
-        Uri croppedImageUri = Objects.requireNonNull(result.getData().getData());
+        Uri croppedImageUri = result.getData().getData();
+        log.i("CroppedImage uri: %s", croppedImageUri);
         uploadUserImage(croppedImageUri);
         userImagePref.setProgressBarVisibility(View.VISIBLE);
     }

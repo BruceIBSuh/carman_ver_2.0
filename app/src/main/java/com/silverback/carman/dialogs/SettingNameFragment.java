@@ -1,7 +1,8 @@
-package com.silverback.carman.fragments;
+package com.silverback.carman.dialogs;
 
 import static android.content.DialogInterface.BUTTON_POSITIVE;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.text.Editable;
@@ -9,20 +10,17 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.Preference;
 
-import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.Transaction;
 import com.google.firebase.firestore.WriteBatch;
@@ -32,11 +30,7 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 
 public class SettingNameFragment extends DialogFragment {
 
@@ -44,17 +38,13 @@ public class SettingNameFragment extends DialogFragment {
     private FirebaseFirestore firestore;
     private DialogSettingNameBinding binding;
     private FragmentSharedModel fragmentModel;
-    private final Preference preference;
-    //private final String currentName;
     private String userName;
     private final String userId;
 
 
-    public SettingNameFragment(Preference preference, String userName, String userId) {
-        this.preference = preference;
+    public SettingNameFragment(String userName, String userId) {
         this.userName = userName;
         this.userId = userId;
-        log.i("userName: %s", userName);
     }
 
     @Override
@@ -105,8 +95,7 @@ public class SettingNameFragment extends DialogFragment {
         // the user name policy should be researched.
         binding.btnVerify.setOnClickListener(v -> {
             String userName = binding.etUserName.getText().toString().trim();
-            if(TextUtils.isEmpty(userName)) {// || userName.matches(userName)) {
-                log.i("no valid name or empty");
+            if(TextUtils.isEmpty(userName)) {
                 String msg = getString(R.string.pref_hint_username);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
@@ -126,15 +115,16 @@ public class SettingNameFragment extends DialogFragment {
                     this.userName = userName;
                     String msg = getString(R.string.pref_username_msg_available);
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-                }});
 
-            //.addOnFailureListener(aVoid -> log.i("query failed"));
+                }}
+            ).addOnFailureListener(Throwable::printStackTrace);
         });
 
         return alertDialog;
     }
 
     private void uploadUserProfile() {
+        log.i("upload profile");
         final DocumentReference docRef = firestore.collection("users").document(userId);
         firestore.runTransaction((Transaction.Function<Void>) transaction -> {
             WriteBatch batch = firestore.batch();
@@ -147,23 +137,5 @@ public class SettingNameFragment extends DialogFragment {
 
             return null;
         });
-
-        // When a new username has replaced the current name, update the new name in Firestore.
-        /*
-        firestore.collection("users").document(userId).get()
-                .addOnSuccessListener(doc -> {
-                    log.i("update user");
-                    WriteBatch batch = firestore.batch();
-                    Date regDate = Timestamp.now().toDate();
-                    batch.update(doc.getReference(), "user_names", FieldValue.arrayUnion(userName));
-                    batch.update(doc.getReference(), "reg_dates", FieldValue.arrayUnion(regDate));
-                    batch.commit().addOnCompleteListener(task -> {
-                        if(task.isSuccessful()) fragmentModel.getUserName().setValue(userName);
-                        else Snackbar.make(binding.getRoot(), "failed to update", Snackbar.LENGTH_SHORT).show();
-                        dismiss();
-                    });
-                }).addOnFailureListener(aVoid -> log.i("upload user profile failed"));
-
-         */
     }
 }

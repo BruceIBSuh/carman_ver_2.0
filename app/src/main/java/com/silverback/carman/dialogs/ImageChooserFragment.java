@@ -1,6 +1,5 @@
-package com.silverback.carman.fragments;
+package com.silverback.carman.dialogs;
 
-import static android.content.Context.MEDIA_COMMUNICATION_SERVICE;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -8,14 +7,11 @@ import android.view.LayoutInflater;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogImageChooserBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.utils.Constants;
-import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 
 /**

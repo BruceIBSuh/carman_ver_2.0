@@ -292,7 +292,7 @@
     <string name="setting_msg_upload_image">이미지 업로드</string>
     <!--SettingPreferenceActivity$SettingPrefFragment$preferences.xml-->
     <string name="pref_category_auto_info">차량정보</string>
-    <string name="pref_title_username">사용자(차량) 이름</string>
+    <string name="pref_title_username">사용자(차량) 별명</string>
     <string name="pref_title_autodata">차량 정보(브랜드, 모델명)</string>
     <string name="pref_entry_void">설정안함</string>
     <string name="pref_category_location">위치 관련</string>
