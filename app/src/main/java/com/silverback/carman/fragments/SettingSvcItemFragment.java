@@ -130,7 +130,6 @@ public class SettingSvcItemFragment extends Fragment implements
 
                 } else if (menuItem.getItemId() == R.id.menu_add_service_item) {
                     dlgFragment.show(getChildFragmentManager(), null);
-
                     // FragmentResult API to communicate b/w fragment and child fragment.
                     getChildFragmentManager().setFragmentResultListener("serviceItem",
                             getViewLifecycleOwner(), (requestKey, result) -> {
@@ -139,6 +138,7 @@ public class SettingSvcItemFragment extends Fragment implements
 
                     return true;
                 }
+
                 return false;
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);

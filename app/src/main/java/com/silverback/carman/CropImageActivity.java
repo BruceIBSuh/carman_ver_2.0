@@ -124,10 +124,9 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             } finally {
                 // FileProvider which convert the file format to the content uri. It defines
                 // the file path in file_path.xml as a meta data.
-                Uri croppedUri = FileProvider.getUriForFile(
+                Uri croppedUri = FileProvider.getUriForFile (
                         this, getApplicationContext().getPackageName() + ".fileprovider", imgFile);
 
-                log.i("cropped uri: %s", croppedUri);
                 Intent resultIntent = new Intent();
                 resultIntent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 resultIntent.setData(croppedUri);

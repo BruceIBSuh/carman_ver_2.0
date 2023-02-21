@@ -93,14 +93,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private FirebaseStorage storage;
     private DocumentReference userRef;
     private SharedPreferences mSettings;
-
     private Preference namePref;
     private DialogFragment nameDialog;
     private UserImagePreference userImagePref;
-    //private Preference userImagePref;
-    // Custom preferences defined in views package
-    private AutoDataPreference autoPref; // custom preference to show the progressbar.
-    //private SpinnerDialogPreference spinnerPref;
+    private AutoDataPreference autoPref;
     private Preference spinnerPref;
     private Preference favorite;
 
@@ -111,15 +107,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private String userId;
     private Uri photoUri;
 
-    // Gettng Uri from Gallery
     private final ActivityResultLauncher<String> mGetContent = registerForActivityResult(
             new ActivityResultContracts.GetContent(), this::getAttachedImageUriCallback);
-    // Getting Uri from Camera
     private final ActivityResultLauncher<Uri> mTakePicture = registerForActivityResult(
             new ActivityResultContracts.TakePicture(), this::getCameraImage);
     private final ActivityResultLauncher<Intent> cropImageResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getCropImageResult);
-
     private final ActivityResultLauncher<String> singleLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
@@ -127,11 +120,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
-    /*
-     * To popup a custom dialogfragment, there should be options to create it.
-     * 1. General preference calls DialogFragment, the oil of which is passed via ViewModel.
-     * 2. Create a custom preference, which invokes onDisplayPreferenceDialog() when it is called.
-     */
     @NonNull
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -158,31 +146,22 @@ public class SettingPrefFragment extends SettingBaseFragment {
         storage = FirebaseStorage.getInstance();
         userRef = firestore.collection("users").document(userId);
 
-
         String jsonString = requireArguments().getString("district");
         try {jsonDistrict = new JSONArray(jsonString);}
         catch(JSONException e) {e.printStackTrace();}
 
-        // Set the user name.
         namePref = findPreference(PREF_USERNAME);
         String userName = mSettings.getString(PREF_USERNAME, getString(R.string.pref_entry_void));
         namePref.setSummary(userName);
         namePref.setOnPreferenceClickListener(view -> {
             nameDialog = new SettingNameFragment(userName, userId);
             nameDialog.show(getChildFragmentManager(), nameDialog.getTag());
-            return true;//true if the click was handled
+            return true;
         });
 
-
-        // Call SettingAutoFragment which contains preferences to have car related data which are
-        // used as filters for querying the posting board. On clicking the UP button, the preference
-        // values are notified here as the JSONString and reset the preference summary.
         autoPref = findPreference(PREF_AUTODATA);
         makerName = mSettings.getString(PREF_AUTOMAKER, null);
         modelName = mSettings.getString(PREF_AUTOMODEL, null);
-        // Set the void summary to the auto preference unless the auto maker name is given. Otherwise,
-        // query the registration number of the automaker and the automodel, if the model name is given.
-        // At the same time, show the progressbar until the number is queried.
         if(TextUtils.isEmpty(makerName) || makerName.matches(getString(R.string.pref_entry_void))) {
             autoPref.setSummaryProvider(pref -> getString(R.string.pref_entry_void));
         } else {
@@ -190,17 +169,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
             queryAutoMaker(makerName);
         }
 
-        // Preference for selecting a fuel out of gas, diesel, lpg and premium, which should be
-        // improved with more energy source such as eletricity and hydrogene provided.
-        /*
-        ListPreference fuelList = findPreference(Constants.FUEL);
-        if(fuelList != null) {
-            fuelList.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
-        }
-         */
-
-        // Add TextWatcher to the popup EditText to have the input number decimal-formatted with
-        // the custom SummaryProvider attached to make the string have the number and unit format.
         EditTextPreference etMileage = findPreference(PREF_ODOMETER);
         if(etMileage != null) {
             etMileage.setOnBindEditTextListener(editText -> {
@@ -231,9 +199,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
             });
         }
 
-        // Custom preference to display the custom PreferenceDialogFragmentCompat which has dual
-        // spinners to pick the district of Sido and Sigun based upon the given Sido. The default
-        // district name and code is saved as JSONString.
         spinnerPref = findPreference(Constants.DISTRICT);
         sigunCode = jsonDistrict.optString(2);
         if(spinnerPref != null && jsonDistrict != null) {
@@ -249,16 +214,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
             });
         }
 
-        // Set the searching radius within which neghiborhood stations should be located.
-        /*
-        ListPreference searchingRadius = findPreference(Constants.SEARCHING_RADIUS);
-        if(searchingRadius != null) {
-            searchingRadius.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
-        }
-         */
-
-        // Retrieve the favorite gas station and the service station which are both set the placeholder
-        // to 0 as the designated provider.
         favorite = findPreference(Constants.FAVORITE);
         mRoom.favoriteModel().queryFirstFav().observe(this, data -> {
             String favoriteStn = getString(R.string.pref_no_favorite);
@@ -284,25 +239,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
         SwitchPreferenceCompat switchGeofence = findPreference("carman_pref_geofence_notification");
         assert switchGeofence != null;
         checkGeofencePermState(switchGeofence);
-        /*
-        //switchGeofence.setSummary(R.string.pref_summary_geofence);
-        if(!checkLocationPermission()) switchGeofence.setChecked(false);
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) checkNotificationPermission(switchGeofence);
-        */
 
-        // Show the user image in the icon holder and set the event handler for creating a new user
-        // image
         userImagePref = findPreference(PREF_USER_IMAGE);
         String userImg = mSettings.getString(PREF_USER_IMAGE, null);
         if(!TextUtils.isEmpty(userImg)) userImagePref.setUserIcon(Uri.parse(userImg));
-        /*
-        userRef.get().addOnSuccessListener(doc -> {
-            if(doc.exists() && !TextUtils.isEmpty(doc.getString("user_pic"))){
-                Uri uri = Uri.parse(doc.getString("user_pic"));
-                userImagePref.setUserIcon(uri);
-            }
-        });
-         */
 
         userImagePref.setOnPreferenceClickListener(view -> {
             if(TextUtils.isEmpty(mSettings.getString(PREF_USERNAME, null))) {
@@ -313,7 +253,9 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
             DialogFragment fragment = new ImageChooserFragment();
             getChildFragmentManager().setFragmentResultListener("requestMedia", fragment, (req, res) -> {
-                if(req.matches("requestMedia")) selectImageMedia(res.getInt("mediaType"));
+                if(req.matches("requestMedia")) {
+                    selectImageMedia(res.getInt("mediaType"));
+                }
             });
             fragment.show(getChildFragmentManager(), "imageMediaChooser");
 
@@ -444,7 +386,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         Intent intent = new Intent(parentView.getContext(), CropImageActivity.class);
         intent.setData(uri);
-        intent.putExtra("requestCrop", REQUEST_CODE_CROP);
+        //intent.putExtra("requestCrop", REQUEST_CODE_CROP);
         cropImageResultLauncher.launch(intent);
     }
 

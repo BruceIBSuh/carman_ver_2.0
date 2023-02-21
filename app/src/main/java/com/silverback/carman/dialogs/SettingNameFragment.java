@@ -70,6 +70,7 @@ public class SettingNameFragment extends DialogFragment {
         alertDialog.show();
         alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
 
+        // Initial name value passed from SettingPrefFragment
         if(TextUtils.isEmpty(userName)) {
             binding.etUserName.setHint(R.string.pref_hint_username);
         } else {

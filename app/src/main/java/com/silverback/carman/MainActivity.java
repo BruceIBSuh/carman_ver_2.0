@@ -278,8 +278,8 @@ public class MainActivity extends BaseActivity implements
         */
 
         String userImg = mSettings.getString(PREF_USER_IMAGE, null);
-        log.i("user image: %s", userImg);
-        String imgUri = (TextUtils.isEmpty(userImg))? Constants.imgPath + "ic_user_blank_gray": userImg;
+        final String imgPath = "android.resource://com.silverback.carman/drawable/";
+        String imgUri = (TextUtils.isEmpty(userImg))? imgPath + "ic_user_blank_gray": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
     }

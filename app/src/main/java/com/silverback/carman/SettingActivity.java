@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 
@@ -150,17 +151,6 @@ public class SettingActivity extends BaseActivity implements
         settingFragment.setArguments(bundle);
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
 
-        // Sync issue may occur.
-        String imageUri = mSettings.getString(Constants.USER_IMAGE, null);
-        if(!TextUtils.isEmpty(imageUri)) {
-            /*
-            applyImageResourceUtil.applyGlideToDrawable(imageUri, Constants.ICON_SIZE_PREFERENCE, imgModel);
-            imgModel.getGlideDrawableTarget().observe(this, drawable ->
-                settingFragment.getUserImagePreference().setIcon(drawable));
-             */
-        }
-
-
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
         // if positive or show the message to tell the camera is disabled.
@@ -180,14 +170,6 @@ public class SettingActivity extends BaseActivity implements
         super.onSaveInstanceState(savedInstanceState);
     }
 
-    /*
-    @Override
-    public void onRestoreInstanceState(Bundle savedInstanceState) {
-        super.onRestoreInstanceState(savedInstanceState);
-        //userId = savedInstanceState.getString("userId");//doubtful!!!
-    }
-     */
-
     @Override
     public void onResume(){
         super.onResume();
@@ -204,6 +186,12 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public void onBackPressed() {
         log.i("onBackPressed in the parent activity");
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_options_setting, menu);
+        return super.onCreateOptionsMenu(menu);
     }
 
     /*
@@ -224,30 +212,10 @@ public class SettingActivity extends BaseActivity implements
             Fragment childFragment = getSupportFragmentManager().findFragmentById(R.id.frame_setting);
             if(childFragment instanceof SettingPrefFragment) {
                 setResult(requestCode, resultIntent);
-                /*
-                switch(requestCode) {
-                    case Constants.REQUEST_MAIN_SETTING_GENERAL:
-                        setResult(requestCode, resultIntent);
-                        break;
-                    case Constants.REQUEST_BOARD_SETTING_AUTOCLUB:
-                        log.i("oil back to BoardActivity: %s", jsonAutoData);
-                        Intent autoIntent = new Intent();
-                        autoIntent.putExtra("autodata", jsonAutoData);
-                        setResult(requestCode, autoIntent);
-                        break;
-                    case Constants.REQUEST_BOARD_SETTING_USERNAME:
-                        log.i("oil back w/ username to BoardActivity: %s", userName);
-                        Intent userIntent = new Intent();
-                        userIntent.putExtra("username", userName);
-                        setResult(requestCode, userIntent);
-                        break;
-                }
-                 */
                 finish();
                 return true;
 
             } else {
-                log.i("Back to SettingPrefFragment");
                 getSupportFragmentManager().popBackStack();
                 Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.setting_toolbar_title));
                 return false;
@@ -286,7 +254,6 @@ public class SettingActivity extends BaseActivity implements
                 title = getString(R.string.pref_auto_title);
                 break;
             case PREF_SVC_ITEMS:
-                log.i("SettingSvcItemFragment key: %s", pref.getKey());
                 title = getString(R.string.pref_service_chklist);
                 break;
         }
