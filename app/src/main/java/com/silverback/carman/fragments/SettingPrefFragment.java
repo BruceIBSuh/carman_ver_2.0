@@ -8,7 +8,6 @@ import static com.silverback.carman.SettingActivity.PREF_MILEAGE_YEAR;
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 import static com.silverback.carman.SettingActivity.PREF_USERNAME;
 import static com.silverback.carman.SettingActivity.PREF_USER_IMAGE;
-import static com.silverback.carman.SettingActivity.REQUEST_CODE_CROP;
 
 import android.Manifest;
 import android.content.Context;
@@ -38,6 +37,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.SwitchPreferenceCompat;
 
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -52,7 +52,7 @@ import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.dialogs.ImageChooserFragment;
-import com.silverback.carman.dialogs.SettingNameFragment;
+import com.silverback.carman.dialogs.SettingUserNameDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -105,6 +105,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private String sigunCode;
     private String regMakerNum;
     private String userId;
+    private String userIndex;
     private Uri photoUri;
 
     private final ActivityResultLauncher<String> mGetContent = registerForActivityResult(
@@ -150,11 +151,15 @@ public class SettingPrefFragment extends SettingBaseFragment {
         try {jsonDistrict = new JSONArray(jsonString);}
         catch(JSONException e) {e.printStackTrace();}
 
+        firestore.collection("users").document(userId).get().addOnSuccessListener(doc -> {
+            if(doc.exists()) userIndex = String.valueOf(doc.get("userNum"));
+        });
+
         namePref = findPreference(PREF_USERNAME);
         String userName = mSettings.getString(PREF_USERNAME, getString(R.string.pref_entry_void));
         namePref.setSummary(userName);
         namePref.setOnPreferenceClickListener(view -> {
-            nameDialog = new SettingNameFragment(userName, userId);
+            nameDialog = new SettingUserNameDialog(userName, userId, userIndex);
             nameDialog.show(getChildFragmentManager(), nameDialog.getTag());
             return true;
         });

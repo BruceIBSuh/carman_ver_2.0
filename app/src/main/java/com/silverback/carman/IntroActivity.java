@@ -8,11 +8,16 @@ import android.text.TextUtils;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.databinding.ActivityIntroBinding;
@@ -32,6 +37,7 @@ import org.json.JSONObject;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -94,16 +100,18 @@ public class IntroActivity extends BaseActivity  {
     private void firstInitProcess() {
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
-                FirebaseUser firebaseUser = mAuth.getCurrentUser();
-                if(firebaseUser == null || mAuth.getUid() == null) return;
-
+                if(mAuth.getCurrentUser() == null || mAuth.getUid() == null) return;
                 isFirstInit = true;
                 final String userId = mAuth.getUid();
+                log.i("user id: %s, %s", mAuth.getUid(), mAuth.getCurrentUser().getUid());
+
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());
                 userData.put("device", Arrays.asList(Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT));
+                userData.put("userNum", 1);
 
-                firestore.collection("users").document(userId).set(userData).addOnSuccessListener(aVoid -> {
+                final DocumentReference docRef = firestore.collection("users").document(userId);
+                docRef.set(userData).addOnSuccessListener(aVoid -> {
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
                     // Context.MODE_PRIVATE into openFileOutput(), a SecurityException occurs.
                     try (FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
@@ -197,10 +205,6 @@ public class IntroActivity extends BaseActivity  {
         jsonObject.put("month", month);
 
         return jsonObject;
-    }
-
-    private static class PopupPermissionGuide {
-
     }
 
 }

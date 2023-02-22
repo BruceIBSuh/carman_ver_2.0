@@ -189,7 +189,7 @@ public class MainActivity extends BaseActivity implements
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
 
-        userRef = FirebaseFirestore.getInstance().collection("users").document(userId);
+        //userRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
         // Set initial values to fields
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
