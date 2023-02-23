@@ -30,7 +30,6 @@ public abstract class SettingUserDao {
     public abstract void deleteUser(SettingUserEntity user);
 
 
-
     public static class UserProfile {
         @ColumnInfo(name = "user_id")
         public String userId;

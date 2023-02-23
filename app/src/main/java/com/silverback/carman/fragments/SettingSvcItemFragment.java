@@ -128,7 +128,7 @@ public class SettingSvcItemFragment extends Fragment implements
                     mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonSvcItemArray.toString()).apply();
                     return true;
 
-                } else if (menuItem.getItemId() == R.id.menu_add_service_item) {
+                } else if (menuItem.getItemId() == R.id.action_add_user) {
                     dlgFragment.show(getChildFragmentManager(), null);
                     // FragmentResult API to communicate b/w fragment and child fragment.
                     getChildFragmentManager().setFragmentResultListener("serviceItem",

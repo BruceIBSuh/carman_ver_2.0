@@ -20,6 +20,7 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -136,11 +137,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
         return super.onCreateView(inflater, parent, savedInstanceState);
     }
 
+
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.preferences, rootKey);
         userId = requireArguments().getString("userId");
-
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         firestore = FirebaseFirestore.getInstance();
@@ -166,7 +167,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         });
 
         room = CarmanDatabase.getDatabaseInstance(getContext());
-        entity = new SettingUserEntity();
+        entity = new SettingUserEntity("01");
         room.settingUserModel().loadUserProfile("01").observe(this, profile -> {
             if(profile == null) {
                 log.i("no data exists");
@@ -174,7 +175,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 room.settingUserModel().insertUser(entity);
             } else {
                 log.i("data exists: %s", profile.userName);
-                namePref.setSummary(profile.userName);
+                String userName = (TextUtils.isEmpty(profile.userName))?
+                        getString(R.string.pref_entry_void) : profile.userName;
+                this.userName = userName;
+                namePref.setSummary(userName);
             }
         });
 
@@ -226,7 +230,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         });
 
          */
-
 
         namePref = findPreference(PREF_USERNAME);
         //String userName = mSettings.getString(PREF_USERNAME, getString(R.string.pref_entry_void));
@@ -361,8 +364,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
             entity.auto_id = "01";
             entity.userName = userName;
             room.settingUserModel().updateUser(entity);
-
-
             //namePref.setSummary(userName);
         });
 

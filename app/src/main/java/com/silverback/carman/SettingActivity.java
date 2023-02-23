@@ -11,6 +11,9 @@ import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -42,6 +45,7 @@ import com.silverback.carman.viewmodels.FragmentSharedModel;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -54,6 +58,7 @@ import java.util.Objects;
  */
 
 public class SettingActivity extends BaseActivity implements
+        AdapterView.OnItemSelectedListener,
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
         SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -90,9 +95,14 @@ public class SettingActivity extends BaseActivity implements
     private GasPriceTask gasPriceTask;
     private FavoriteGeofenceHelper geofenceHelper;
     private List<FavProviderEntity> favList;
+    private ArrayAdapter<String> userAdapter;
 
     private ActivitySettingsBinding binding;
     private SwitchPreferenceCompat switchCompat;
+    private Spinner userSpinner;
+    private MenuItem menuItem;
+
+
     private int requestCode;
     private String rationale;
 
@@ -148,8 +158,10 @@ public class SettingActivity extends BaseActivity implements
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putString("district", jsonDistArray.toString());
+
         settingFragment.setArguments(bundle);
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
+
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -191,6 +203,18 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_options_setting, menu);
+        menuItem = menu.findItem(R.id.action_add_user);
+
+
+        userSpinner = (Spinner)menuItem.getActionView();
+        assert userSpinner != null;
+
+        userAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, new ArrayList<>());
+        userAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
+        userAdapter.addAll("user_01", "user_02", "user_03");
+        userSpinner.setAdapter(userAdapter);
+        userSpinner.setOnItemSelectedListener(this);
+
         return super.onCreateOptionsMenu(menu);
     }
 
@@ -223,7 +247,17 @@ public class SettingActivity extends BaseActivity implements
 
         // The return value should be false when it comes to the menu that adds a new service item,
         // which means this method will be handled in the SettingSvcItemFragment.
-        } else return item.getItemId() != R.id.menu_add_service_item;
+        } else return item.getItemId() != R.id.action_add_user;
+    }
+
+    @Override
+    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+        log.i("onItemSelected");
+    }
+
+    @Override
+    public void onNothingSelected(AdapterView<?> parent) {
+        log.i("onNonthingSelected");
     }
 
     /*
@@ -234,12 +268,15 @@ public class SettingActivity extends BaseActivity implements
      */
     @Override
     public boolean onPreferenceStartFragment(@NonNull PreferenceFragmentCompat caller, Preference pref) {
+        log.i("onPreferenceStartFragment");
         final Fragment fragment = getSupportFragmentManager()
                 .getFragmentFactory()
                 .instantiate(getClassLoader(), Objects.requireNonNull(pref.getFragment()));
 
         Bundle args = pref.getExtras();
         String title = null;
+
+
         switch(pref.getKey()) {
             case PREF_FAVORITE_GAS:
                 args.putInt("category", Constants.GAS);
@@ -254,12 +291,14 @@ public class SettingActivity extends BaseActivity implements
                 title = getString(R.string.pref_auto_title);
                 break;
             case PREF_SVC_ITEMS:
+                menuItem.setVisible(false);
                 title = getString(R.string.pref_service_chklist);
                 break;
         }
 
         Objects.requireNonNull(getSupportActionBar()).setTitle(title);
         getSupportActionBar().setDisplayShowHomeEnabled(true);
+
 
         fragment.setArguments(args);
         getSupportFragmentManager().beginTransaction()
@@ -275,6 +314,7 @@ public class SettingActivity extends BaseActivity implements
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         switch(key) {
             case PREF_USERNAME:
+                log.i("user name changed");
                 String userName = sharedPreferences.getString(key, null);
                 if(!TextUtils.isEmpty(userName)) resultIntent.putExtra("userName", userName);
                 break;
@@ -522,6 +562,8 @@ public class SettingActivity extends BaseActivity implements
                 break;
         }
     }
+
+
 
     // Upload the cropped user image, the uri of which is saved in the internal storage, to Firebase
     // storage, then move on to get the download url. The url, in turn, is uploaded to "user" collection

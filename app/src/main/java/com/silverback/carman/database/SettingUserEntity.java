@@ -3,11 +3,11 @@ package com.silverback.carman.database;
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 @Entity
 public class SettingUserEntity {
-
    @NonNull
    @PrimaryKey
    public String auto_id;
@@ -39,9 +39,11 @@ public class SettingUserEntity {
    @ColumnInfo(name="search_radius_gas")
    public String searchRadiusGas;
 
+   @Ignore
    @ColumnInfo(name="search_radius_elec")
    public String searchRadiusElec;
 
+   @Ignore
    @ColumnInfo(name="search_radius_hydro")
    public String searchRadiusHydro;
 
@@ -69,6 +71,8 @@ public class SettingUserEntity {
    @ColumnInfo(name="btn_hydro")
    public boolean btnHydro;
 
-
-
+   public SettingUserEntity(){}
+   public SettingUserEntity(@NonNull String id) {
+      auto_id = id;
+   }
 }
