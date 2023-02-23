@@ -28,6 +28,7 @@ import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.Transaction;
 import com.google.firebase.firestore.WriteBatch;
 import com.silverback.carman.R;
+import com.silverback.carman.database.SettingUserEntity;
 import com.silverback.carman.databinding.DialogSettingNameBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -46,7 +47,8 @@ public class SettingUserNameDialog extends DialogFragment {
     private CollectionReference colRef;
     private DialogSettingNameBinding binding;
     private FragmentSharedModel fragmentModel;
-    private String userName, userIndex;
+    private String userName;
+    private final String userIndex;
     private final String userId;
 
 
@@ -113,7 +115,7 @@ public class SettingUserNameDialog extends DialogFragment {
         // the user name policy should be researched.
         binding.btnVerify.setOnClickListener(v -> {
             String userName = binding.etUserName.getText().toString().trim();
-            if(TextUtils.isEmpty(userName)) {
+            if(TextUtils.isEmpty(userName) || userName.equals(getString(R.string.pref_entry_void))) {
                 String msg = getString(R.string.pref_hint_username);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
@@ -124,6 +126,7 @@ public class SettingUserNameDialog extends DialogFragment {
             //Query query = firestore.collection("users").whereArrayContains("user_names", userName).limit(1);
             Query query = colRef.whereArrayContains("user_names", userName).limit(1);
             query.get().addOnSuccessListener(querySnapshot -> {
+                log.i("query the existing names");
                 if(querySnapshot.size() > 0) {
                     alertDialog.getButton(BUTTON_POSITIVE).setEnabled(false);
                     binding.btnVerify.setEnabled(false);
