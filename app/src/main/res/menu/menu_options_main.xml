@@ -25,4 +25,9 @@
         android:title="@string/toolbar_login"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/action_switch_car"
+        android:title="@string/option_main_switch"
+        app:showAsAction="never" />
+
 </menu>

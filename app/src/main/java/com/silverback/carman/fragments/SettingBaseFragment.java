@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
+import android.view.Menu;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;

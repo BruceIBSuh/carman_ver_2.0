@@ -25,6 +25,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.R;
+import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SettingSvcItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.SettingFragmentChklstBinding;
@@ -65,6 +66,7 @@ public class SettingSvcItemFragment extends Fragment implements
 
         // Indicate the fragment has the option menu, invoking onCreateOptionsMenu()
         requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+
 
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
@@ -119,7 +121,7 @@ public class SettingSvcItemFragment extends Fragment implements
         menuHost.addMenuProvider(new MenuProvider() {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
-                menuInflater.inflate(R.menu.menu_options_setting, menu);
+                menuInflater.inflate(R.menu.options_setting_svcitem, menu);
             }
 
             @Override

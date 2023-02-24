@@ -285,7 +285,7 @@
 
 
     <!--SettingPreferenceActivity-->
-    <string name="setting_toolbar_title">기본 정보 및 앱 설정</string>
+    <string name="setting_toolbar_title">앱 설정 및 정보 </string>
     <string name="setting_toolbar_menu_add">추가</string>
     <string name="setting_toolbar_menu_edit">편집</string>
     <string name="setting_msg_remove_image">이미지 삭제</string>
@@ -417,6 +417,8 @@
     <string name="noti_ch_name">geofence_carman</string>
     <string name="noti_ch_description">frequently_visited_station</string>
 
+    <!-- Menu -->
+    <string name="option_main_switch">차량 전환</string>
 
     <!--Time Formatter-->
     <string name="date_format_1">yyyy년 MM월dd일(E) HH시 mm분</string>

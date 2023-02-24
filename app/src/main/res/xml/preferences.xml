@@ -9,7 +9,9 @@
 
         <Preference
             app:key="carman_pref_nickname"
-            app:title="@string/pref_title_username" />
+            app:title="@string/pref_title_username"
+            app:defaultValue="@string/default_no_set"
+            app:useSimpleSummaryProvider="true"/>
 
         <com.silverback.carman.views.AutoDataPreference
             app:fragment="com.silverback.carman.fragments.SettingAutoFragment"

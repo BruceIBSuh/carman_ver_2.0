@@ -99,11 +99,6 @@ public class MainActivity extends BaseActivity implements
     public enum Station { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
 
-    final String[] locationPerms = {
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-    };
-
     private FullSizeDialogUtil fullSizeDialog;
     private DocumentReference userRef;
     private StorageReference storageRef;
@@ -331,6 +326,7 @@ public class MainActivity extends BaseActivity implements
             // Any change in SettingActivity should be updated in MainActivity.
             Intent settingIntent = new Intent(this, SettingActivity.class);
             settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
+            settingIntent.putExtra("autoId", 1);
             activityResultLauncher.launch(settingIntent);
         }
 
@@ -554,11 +550,11 @@ public class MainActivity extends BaseActivity implements
         final String rationale = getString(R.string.perm_fine_location);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
-            permCheckUtil.checkRuntimeMultiPerm(this, locationPerms, rationale,
+            permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale,
                     () -> setPermissionLocaiton(btnId));
         } else {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(this, locationPerms[0], rationale,
+            permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale,
                     () -> setPermissionLocaiton(btnId));
         }
     }

@@ -4,7 +4,6 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -46,7 +45,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -95,14 +96,15 @@ public class SettingActivity extends BaseActivity implements
     private GasPriceTask gasPriceTask;
     private FavoriteGeofenceHelper geofenceHelper;
     private List<FavProviderEntity> favList;
-    private ArrayAdapter<String> userAdapter;
+    private ArrayAdapter<String> spinnerAdapter;
+    private List<String> spinnerList;
 
     private ActivitySettingsBinding binding;
     private SwitchPreferenceCompat switchCompat;
     private Spinner userSpinner;
     private MenuItem menuItem;
 
-
+    private int autoId;
     private int requestCode;
     private String rationale;
 
@@ -132,14 +134,40 @@ public class SettingActivity extends BaseActivity implements
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        mRoom = CarmanDatabase.getDatabaseInstance(this);
+
         // get Intent data, if any.
-        if(getIntent() != null) requestCode = getIntent().getIntExtra("caller", -1);
+        if(getIntent() != null) {
+            requestCode = getIntent().getIntExtra("caller", -1);
+            autoId = getIntent().getIntExtra("autoId", 1);
+        }
         final String userId = getUserIdFromStorage(this);
 
         //frameLayout = binding.frameSetting;
         setSupportActionBar(binding.settingToolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle(getString(R.string.setting_toolbar_title));
+
+        // Create the spinner for adding or selecting the current automobile.
+        spinnerList = new ArrayList<>();
+        spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, new ArrayList<>());
+        spinnerAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
+
+        mRoom.settingUserModel().getCurrentAuto(String.format(Locale.US, "%02d", autoId))
+                .observe(this, nickname -> {
+                    if(nickname != null && !TextUtils.isEmpty(nickname)) {
+                        spinnerList.set(autoId, nickname);
+                    } else {
+                        String[] names = {"auto_01", "auto_02", "auto_03"};
+                        spinnerList.addAll(Arrays.asList(names));
+                    }
+
+                    spinnerAdapter.clear();
+                    spinnerAdapter.addAll(spinnerList);
+                    binding.spinner.setAdapter(spinnerAdapter);
+                    binding.spinner.setSelection(autoId);
+                    binding.spinner.setOnItemSelectedListener(this);
+                });
 
         // Instantiate objects
         resultIntent = new Intent();
@@ -157,6 +185,7 @@ public class SettingActivity extends BaseActivity implements
         settingFragment = new SettingPrefFragment();
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
+        bundle.putInt("autoId", autoId);
         bundle.putString("district", jsonDistArray.toString());
 
         settingFragment.setArguments(bundle);
@@ -202,19 +231,6 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_options_setting, menu);
-        menuItem = menu.findItem(R.id.action_add_user);
-
-
-        userSpinner = (Spinner)menuItem.getActionView();
-        assert userSpinner != null;
-
-        userAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, new ArrayList<>());
-        userAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
-        userAdapter.addAll("user_01", "user_02", "user_03");
-        userSpinner.setAdapter(userAdapter);
-        userSpinner.setOnItemSelectedListener(this);
-
         return super.onCreateOptionsMenu(menu);
     }
 
@@ -242,6 +258,9 @@ public class SettingActivity extends BaseActivity implements
             } else {
                 getSupportFragmentManager().popBackStack();
                 Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.setting_toolbar_title));
+                if(binding.spinner.getVisibility() != View.VISIBLE) {
+                    binding.spinner.setVisibility(View.VISIBLE);
+                }
                 return false;
             }
 
@@ -252,7 +271,11 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        log.i("onItemSelected");
+        if(autoId != position) {
+            autoId = position;
+            log.i("onItemSelected: %s, %s", position, id);
+        }
+
     }
 
     @Override
@@ -274,8 +297,8 @@ public class SettingActivity extends BaseActivity implements
                 .instantiate(getClassLoader(), Objects.requireNonNull(pref.getFragment()));
 
         Bundle args = pref.getExtras();
-        String title = null;
-
+        String title;
+        binding.spinner.setVisibility(View.GONE);
 
         switch(pref.getKey()) {
             case PREF_FAVORITE_GAS:
@@ -287,19 +310,16 @@ public class SettingActivity extends BaseActivity implements
                 title = getString(R.string.pref_favorite_svc);
                 break;
             case PREF_AUTODATA:
-                log.i("SettingAutoFragment key: %s", pref.getKey());
                 title = getString(R.string.pref_auto_title);
                 break;
             case PREF_SVC_ITEMS:
-                menuItem.setVisible(false);
                 title = getString(R.string.pref_service_chklist);
                 break;
+            default: title = null;
         }
 
         Objects.requireNonNull(getSupportActionBar()).setTitle(title);
         getSupportActionBar().setDisplayShowHomeEnabled(true);
-
-
         fragment.setArguments(args);
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.frame_setting, fragment)
@@ -316,7 +336,13 @@ public class SettingActivity extends BaseActivity implements
             case PREF_USERNAME:
                 log.i("user name changed");
                 String userName = sharedPreferences.getString(key, null);
-                if(!TextUtils.isEmpty(userName)) resultIntent.putExtra("userName", userName);
+                if(!TextUtils.isEmpty(userName)) {
+                    spinnerList.set(0, userName);
+                    spinnerAdapter.clear();
+                    spinnerAdapter.addAll(spinnerList);
+
+                    resultIntent.putExtra("userName", userName);
+                }
                 break;
 
             case PREF_AUTODATA:

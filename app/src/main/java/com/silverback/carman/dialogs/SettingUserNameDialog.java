@@ -3,7 +3,6 @@ package com.silverback.carman.dialogs;
 import static android.content.DialogInterface.BUTTON_POSITIVE;
 
 import android.app.Dialog;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -11,24 +10,19 @@ import android.text.TextWatcher;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.Transaction;
 import com.google.firebase.firestore.WriteBatch;
 import com.silverback.carman.R;
-import com.silverback.carman.database.SettingUserEntity;
 import com.silverback.carman.databinding.DialogSettingNameBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -47,15 +41,15 @@ public class SettingUserNameDialog extends DialogFragment {
     private CollectionReference colRef;
     private DialogSettingNameBinding binding;
     private FragmentSharedModel fragmentModel;
-    private String userName;
-    private final String userIndex;
+    private String nickname;
+    private final String autoId;
     private final String userId;
 
 
-    public SettingUserNameDialog(String userName, String userId, String userIndex) {
-        this.userName = userName;
+    public SettingUserNameDialog(String autoName, String userId, String autoId) {
+        this.nickname = autoName;
         this.userId = userId;
-        this.userIndex = userIndex;
+        this.autoId = autoId;
     }
 
     @Override
@@ -89,11 +83,10 @@ public class SettingUserNameDialog extends DialogFragment {
             binding.etUserName.requestFocus();
             binding.etUserName.setSelection(userName.length());
         }
-
          */
-        binding.etUserName.setText(userName);
+        binding.etUserName.setText(nickname);
         binding.etUserName.requestFocus();
-        binding.etUserName.setSelection(userName.length());
+        binding.etUserName.setSelection(nickname.length());
 
         binding.etUserName.setOnClickListener(view -> binding.etUserName.getText().clear());
 
@@ -108,8 +101,6 @@ public class SettingUserNameDialog extends DialogFragment {
                 binding.btnVerify.setEnabled(true);
             }
         });
-
-
 
         // Check if the same username exists. Keep it in mind that this query is case sensitive and
         // the user name policy should be researched.
@@ -134,7 +125,7 @@ public class SettingUserNameDialog extends DialogFragment {
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 } else {
                     alertDialog.getButton(BUTTON_POSITIVE).setEnabled(true);
-                    this.userName = userName;
+                    this.nickname = userName;
                     String msg = getString(R.string.pref_username_msg_available);
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 }}
@@ -147,33 +138,33 @@ public class SettingUserNameDialog extends DialogFragment {
 
     private void uploadUserProfile() {
         //final DocumentReference docRef = firestore.collection("users").document(userId);
-        DocumentReference docRef = colRef.document(userIndex);
+        DocumentReference docRef = colRef.document(autoId);
         firestore.runTransaction((Transaction.Function<Void>) transaction -> {
             WriteBatch batch = firestore.batch();
             Date regDate = Timestamp.now().toDate();
-            batch.update(docRef, "user_names", FieldValue.arrayUnion(userName));
+            batch.update(docRef, "nicknames", FieldValue.arrayUnion(nickname));
             batch.update(docRef, "reg_dates", FieldValue.arrayUnion(regDate));
             batch.commit().addOnSuccessListener(aVoid -> {
                 log.i("transaction done");
-                fragmentModel.getUserName().setValue(userName);
+                fragmentModel.getUserName().setValue(nickname);
+
             }).addOnFailureListener(e -> {
                 log.i("transaction failed: %s", e.getMessage());
                 firestore.collection("users").document(userId).get().addOnSuccessListener(doc -> {
                     if(doc.exists()) {
-                        String index = String.valueOf(doc.get("userNum"));
 
                         Map<String, Object> obj = new HashMap<>();
-                        List<String> userNames = new ArrayList<>();
+                        List<String> autoNames = new ArrayList<>();
                         List<Date> regDates = new ArrayList<>();
 
-                        userNames.add(userName);
+                        autoNames.add(nickname);
                         regDates.add(regDate);
 
-                        obj.put("user_names", userNames);
+                        obj.put("nicknames", autoNames);
                         obj.put("reg_dates", regDates);
 
-                        colRef.document(index).set(obj).addOnSuccessListener(bVoid -> {
-                            fragmentModel.getUserName().setValue(userName);
+                        colRef.document(autoId).set(obj).addOnSuccessListener(bVoid -> {
+                            fragmentModel.getUserName().setValue(nickname);
                         });
                     }
                 });

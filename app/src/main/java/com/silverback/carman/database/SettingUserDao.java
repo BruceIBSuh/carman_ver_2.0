@@ -12,6 +12,8 @@ import androidx.room.Update;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
+import java.util.List;
+
 @Dao
 public abstract class SettingUserDao {
 
@@ -19,6 +21,8 @@ public abstract class SettingUserDao {
 
     @Query("SELECT * FROM SettingUserEntity WHERE auto_id =:autoId")
     public abstract LiveData<UserProfile> loadUserProfile(String autoId);
+    @Query("SELECT user_nickname FROM SettingUserEntity WHERE auto_id=:autoId LIMIT 1")
+    public abstract LiveData<String> getCurrentAuto(String autoId);
 
     @Insert(onConflict=OnConflictStrategy.REPLACE)
     public abstract void insertUser(SettingUserEntity user);
