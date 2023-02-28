@@ -34,7 +34,9 @@ import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
+import androidx.room.Room;
 
+import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -70,6 +72,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected PermissionCheckUtil permCheckUtil;
     protected String userId;
     protected SharedPreferences mSettings;
+    public CarmanDatabase mRoom;
     protected static DecimalFormat df;
 
     // Fields
@@ -88,11 +91,10 @@ public abstract class BaseActivity extends AppCompatActivity {
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
-        isNetworkConnected = checkNetworkConnected(this);
-
-        // Get the user id if it is saved in the internal file directory.
+        mRoom = CarmanDatabase.getDatabaseInstance(this);
         userId = getUserIdFromStorage(this);
         permCheckUtil = PermissionCheckUtil.getInstance();
+        isNetworkConnected = checkNetworkConnected(this);
     }
 
     // Clear focus out of any EditText, no matter what is in any child fragments. MotionEvent.ACTION_

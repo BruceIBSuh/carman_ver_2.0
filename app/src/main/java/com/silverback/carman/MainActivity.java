@@ -83,6 +83,7 @@ import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -135,7 +136,7 @@ public class MainActivity extends BaseActivity implements
     private String[] arrGasCode, defaultParams;
     private String gasCode;
     private File tempFile;
-    private int autoId = 0;
+    private int autoId;
 
     private boolean bStnOrder = false; //false: distance true:price
     private int infoBoard = 0;
@@ -186,7 +187,6 @@ public class MainActivity extends BaseActivity implements
         actionBar.setHomeButtonEnabled(false);
 
         //userRef = FirebaseFirestore.getInstance().collection("users").document(userId);
-
         // Set initial values to fields
         defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
@@ -261,8 +261,11 @@ public class MainActivity extends BaseActivity implements
     public void onResume() {
         super.onResume();
         // Set the user name and image, if any.
-        //String title = mSettings.getString(Constants.USER_NAME, "Carman");
-        //actionBar.setTitle(title);
+        autoId = mSettings.getInt("default", 0);
+        mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, prefs -> {
+            actionBar.setTitle(prefs.nickname);
+        });
+
         /*
         userRef.get().addOnSuccessListener(doc -> {
             String uri = (doc.exists() && !TextUtils.isEmpty(doc.getString("user_pic")))

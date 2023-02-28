@@ -25,6 +25,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceManager;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -91,6 +92,7 @@ public class SettingActivity extends BaseActivity implements
 
     // Objects
     private Intent resultIntent; //back results to MainActivity
+    private SharedPreferences mSetting;
     private CarmanDatabase mRoom;
     private SettingPreferenceEntity entity;
     private DocumentReference docRef;
@@ -101,6 +103,7 @@ public class SettingActivity extends BaseActivity implements
     private ArrayAdapter<String> spinnerAdapter;
     private List<String> nicknameList;
     private JSONArray jsonDistArray;
+    private SettingPreferenceDao.SettingPreference prefs;
 
     private ActivitySettingsBinding binding;
     private SwitchPreferenceCompat switchCompat;
@@ -141,7 +144,7 @@ public class SettingActivity extends BaseActivity implements
 
         if(getIntent() != null) {
             requestCode = getIntent().getIntExtra("caller", -1);
-            autoId = getIntent().getIntExtra("autoId", 1);
+            autoId = getIntent().getIntExtra("autoId", 0);
         }
 
         //frameLayout = binding.frameSetting;
@@ -154,8 +157,10 @@ public class SettingActivity extends BaseActivity implements
         jsonDistArray = getDefaultDistrict();
         String userId = getUserIdFromStorage(this);
         resultIntent = new Intent();
+
         mRoom = CarmanDatabase.getDatabaseInstance(this);
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
+        mSetting = PreferenceManager.getDefaultSharedPreferences(this);
 
         // Create the spinner for adding or selecting the current automobile.
         nicknameList = mRoom.settingPreferenceModel().getUserNames();
@@ -166,53 +171,26 @@ public class SettingActivity extends BaseActivity implements
         binding.spinner.setSelection(autoId);//autoId starts with 1 in the first place
         binding.spinner.setOnItemSelectedListener(this);
 
+
+        prefs = mRoom.settingPreferenceModel().getPreference(autoId);
         settingFragment = new SettingPrefFragment();
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putInt("autoId", autoId);
         bundle.putString("district", jsonDistArray.toString());
-        //bundle.putString("autoName", nicknameList.get(autoId));
-        bundle.putParcelable("preferences", new SettingPreferenceDao.SettingPreference());
+        bundle.putParcelable("preferences", prefs);
         settingFragment.setArguments(bundle);
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
 
-        final String primaryKey = String.format(Locale.getDefault(), "%02d", autoId + 1);
-        entity = new SettingPreferenceEntity(primaryKey);
 
-        mRoom.settingPreferenceModel().loadPreference(primaryKey).observe(this, pref -> {
-            log.i("loadPreference: %s, %s, %s", autoId, primaryKey, pref.nickname);
-            if(nickname == null) {
-                bundle.putString("autoName", pref.nickname);
-                nickname = pref.nickname;
-                return;
-            }
-
-            log.i("name comparison: %s, %s", nickname, pref.nickname);
-            if(!nickname.equals(pref.nickname)) {
-                log.i("user name changed");
-                nicknameList.set(autoId, pref.nickname);
-                for(String name : nicknameList) log.i("spinner name: %s", name);
-                spinnerAdapter.notifyDataSetChanged();
-                nickname = pref.nickname;
-                //spinnerAdapter.clear();
-                //spinnerAdapter.addAll(spinnerList);
-                //spinnerAdapter.notifyDataSetChanged();
-            }
-
-
-            /*
-            if(!TextUtils.isEmpty(preference.userName)) {
-                spinnerList.set(autoId, preference.userName);
-                spinnerAdapter.clear();
-                spinnerAdapter.addAll(spinnerList);
-                runOnUiThread(() -> spinnerAdapter.notifyDataSetChanged());
-
-                bundle.putString("userName", preference.userName);
-                resultIntent.putExtra("userName", preference.userName);
-            }
-             */
-
+        //entity = new SettingPreferenceEntity(primaryKey);
+        mRoom.settingPreferenceModel().getCurrentName(autoId).observe(this, name -> {
+            spinnerAdapter.clear();
+            nicknameList.set(autoId, name);
+            spinnerAdapter.addAll(nicknameList);
+            spinnerAdapter.notifyDataSetChanged();
         });
+
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -298,17 +276,19 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        log.i("auto id and position: %s, %s", autoId, position);
+        log.i("auto id: %s, %s", autoId, position + 1);
         if(autoId != position) {
             this.autoId = position;
-            binding.frameSetting.removeAllViews();
+            mSettings.edit().putInt("default", autoId).apply();
 
+            binding.frameSetting.removeAllViews();
+            prefs = mRoom.settingPreferenceModel().getPreference(autoId);
             settingFragment = new SettingPrefFragment();
             Bundle bundle = new Bundle();
             bundle.putString("userId", userId);
             bundle.putInt("autoId", autoId);
             bundle.putString("district", jsonDistArray.toString());
-            bundle.putString("autoName", nicknameList.get(autoId));
+            bundle.putParcelable("preferences", prefs);
             settingFragment.setArguments(bundle);
             addPreferenceFragment(getSupportFragmentManager(), settingFragment);
         }

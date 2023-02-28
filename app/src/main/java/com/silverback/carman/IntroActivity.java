@@ -127,16 +127,15 @@ public class IntroActivity extends BaseActivity  {
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
                 mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
 
-                // Create the fields for multi users
+                // Create the initial user(auto) data in the room
                 String[] nicknames = getResources().getStringArray(R.array.spinner_user_names);
-                SettingPreferenceEntity entity1 = new SettingPreferenceEntity("01");
-                entity1.nickname = nicknames[0];
-                SettingPreferenceEntity entity2 = new SettingPreferenceEntity("02");
-                entity2.nickname = nicknames[1];
-                SettingPreferenceEntity entity3 = new SettingPreferenceEntity("03");
-                entity3.nickname = nicknames[2];
-                CarmanDatabase.getDatabaseInstance(this).settingPreferenceModel()
-                        .insertUserPrefs(entity1, entity2, entity3);
+                List<SettingPreferenceEntity> entityList = new ArrayList<>();
+                for(int i = 0; i < nicknames.length; i++) {
+                    SettingPreferenceEntity entity = new SettingPreferenceEntity(i);
+                    entity.nickname = nicknames[i];
+                    entityList.add(entity);
+                }
+                mRoom.settingPreferenceModel().insertUserPrefs(entityList);
 
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
                 // them in the internal storage. It may be replaced by downloading it from the server
@@ -161,6 +160,11 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
+        Intent mainIntent = new Intent(this, MainActivity.class);
+        final int defaultAuto = mSettings.getInt("default", 0);
+        mainIntent.putExtra("isFirstInit", isFirstInit);
+        mainIntent.putExtra("default", defaultAuto);
+
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
@@ -169,17 +173,14 @@ public class IntroActivity extends BaseActivity  {
             // Download the current gas prices and save them in the cache.
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
-
-                Intent mainIntent = new Intent(this, MainActivity.class);
-                mainIntent.putExtra("isFirstInit", isFirstInit);
                 startActivity(mainIntent);
-                //binding.pbIntro.setVisibility(View.GONE);
+                binding.pbIntro.setVisibility(View.GONE);
                 finish();
             });
 
         } else {
-            startActivity(new Intent(this, MainActivity.class));
-            //binding.pbIntro.setVisibility(View.GONE);
+            startActivity(mainIntent);
+            binding.pbIntro.setVisibility(View.GONE);
             finish();
         }
     }

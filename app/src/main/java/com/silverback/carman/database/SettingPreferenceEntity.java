@@ -13,9 +13,9 @@ import com.silverback.carman.utils.CustomPostingObject;
 
 @Entity
 public class SettingPreferenceEntity  {
-   @NonNull
+
    @PrimaryKey
-   public String autoId;
+   public int autoId;
 
    @ColumnInfo(name="nickname")
    public String nickname;
@@ -23,53 +23,48 @@ public class SettingPreferenceEntity  {
    @ColumnInfo(name="user_image")
    public String userImage;
 
-   public SettingPreferenceEntity(@NonNull String autoId) {
-      this.autoId = autoId;
-   }
-
-   /*
    @ColumnInfo(name="auto_info")
    public String autoInfo;
 
    @ColumnInfo(name="fuel_type")
    public String fuelType;
 
-   @ColumnInfo(name="auto_odometer")
-   public String odometer;
+   @ColumnInfo(name="total_mileage")
+   public int totalMileage;
 
-   @ColumnInfo(name="annual_mileage")
-   public String annualMileage;
-
-   @ColumnInfo(name="district_sido")
+   @ColumnInfo(name="avg_mileage")
+   public int avgMileage;
+   /*
+   @ColumnInfo(name="dist_sido")
    public String sido;
 
-   @ColumnInfo(name="district_sigun")
+   @ColumnInfo(name="dist_sigun")
    public String sigun;
 
-   @ColumnInfo(name="search_radius_gas")
-   public String searchRadiusGas;
+   @ColumnInfo(name="radius_gas")
+   public int radiusGas;
 
-   @ColumnInfo(name="search_radius_elec")
-   public String searchRadiusElec;
+   @ColumnInfo(name="radius_elec")
+   public int radiusElec;
 
    @Ignore
-   @ColumnInfo(name="search_radius_hydro")
-   public String searchRadiusHydro;
+   @ColumnInfo(name="radius_hydro")
+   public int radiusHydro;
 
-   @ColumnInfo(name="fav_gas_station")
-   public String favoriteGasStation;
+   @ColumnInfo(name="fav_gas")
+   public String favGas;
 
-   @ColumnInfo(name="fav_svc_center")
-   public String favoriteSvcCenter;
+   @ColumnInfo(name="fav_svc")
+   public String favSvc;
 
    @ColumnInfo(name="geofence")
    public boolean isGeofence;
 
-   @ColumnInfo(name="check_opt")
-   public String checkOption;
+   @ColumnInfo(name="svc_check_opt")
+   public String svcCheckOpt;
 
-   @ColumnInfo(name="check_list")
-   public String checkList;
+   @ColumnInfo(name="svc_check_item")
+   public String svcCheckItem;
 
    @ColumnInfo(name="btn_service")
    public boolean btnService;
@@ -80,4 +75,8 @@ public class SettingPreferenceEntity  {
    @ColumnInfo(name="btn_hydro")
    public boolean btnHydro;
    */
+   public SettingPreferenceEntity(int autoId) {
+      this.autoId = autoId;
+   }
+
 }
