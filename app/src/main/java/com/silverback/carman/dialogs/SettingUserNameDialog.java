@@ -46,8 +46,8 @@ public class SettingUserNameDialog extends DialogFragment {
     private final String userId;
 
 
-    public SettingUserNameDialog(String autoName, String userId, String autoId) {
-        this.nickname = autoName;
+    public SettingUserNameDialog(String nickname, String userId, String autoId) {
+        this.nickname = nickname;
         this.userId = userId;
         this.autoId = autoId;
     }
@@ -75,19 +75,10 @@ public class SettingUserNameDialog extends DialogFragment {
 
         alertDialog.show();
         alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-        /*
-        if(TextUtils.isEmpty(userName)) {
-            binding.etUserName.setHint(R.string.pref_hint_username);
-        } else {
-            binding.etUserName.setText(userName);
-            binding.etUserName.requestFocus();
-            binding.etUserName.setSelection(userName.length());
-        }
-         */
+
         binding.etUserName.setText(nickname);
         binding.etUserName.requestFocus();
         binding.etUserName.setSelection(nickname.length());
-
         binding.etUserName.setOnClickListener(view -> binding.etUserName.getText().clear());
 
         // Regular expression required to check if a user name should be valid.

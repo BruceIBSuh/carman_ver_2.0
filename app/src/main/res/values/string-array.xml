@@ -29,6 +29,12 @@
 
     </string-array>
 
+    <string-array name="spinner_user_names">
+        <item>auto_01</item>
+        <item>auto_02</item>
+        <item>auto_03</item>
+    </string-array>
+
     <string-array name="spinner_fuel_name">
         <item>@string/general_spinner_gasoline</item>
         <item>@string/general_spinner_diesel</item>

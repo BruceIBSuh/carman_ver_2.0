@@ -50,7 +50,8 @@ import com.silverback.carman.CropImageActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
-import com.silverback.carman.database.SettingUserEntity;
+import com.silverback.carman.database.SettingPreferenceDao;
+import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.dialogs.ImageChooserFragment;
 import com.silverback.carman.dialogs.SettingUserNameDialog;
 import com.silverback.carman.logs.LoggingHelper;
@@ -90,7 +91,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     // Objects
     private PermissionCheckUtil permUtil;
     private CarmanDatabase mRoom;
-    private SettingUserEntity entity;
+    private SettingPreferenceEntity entity;
     private FirebaseFirestore firestore;
     private FirebaseStorage storage;
     private DocumentReference userRef;
@@ -101,13 +102,17 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private AutoDataPreference autoPref;
     private Preference spinnerPref;
     private Preference favorite;
+    private FragmentSharedModel fragmentModel;
+
+    private SettingPreferenceDao.SettingPreference settingPref;
 
     private View parentView;
     private JSONArray jsonDistrict;
     private String sigunCode;
     private String regMakerNum;
-    private String userId, autoId;
-    private String nickname;
+    private String userId;
+    private String primaryKey;
+    private String autoName;
     private Uri photoUri;
 
 
@@ -132,21 +137,25 @@ public class SettingPrefFragment extends SettingBaseFragment {
         return super.onCreateView(inflater, parent, savedInstanceState);
     }
 
-
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.preferences, rootKey);
         userId = requireArguments().getString("userId");
+        autoName = requireArguments().getString("autoName");
+
         // %02d int forced to convert to 2-digit string. If the number is one digit one, put "0"
         // ahead of the number.
-        autoId = String.format(Locale.US, "%02d", requireArguments().getInt("autoId"));
+        int key = requireArguments().getInt("autoId");
+        primaryKey = String.format(Locale.getDefault(), "%02d", key + 1);
 
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
-        entity = new SettingUserEntity("01");
+        entity = new SettingPreferenceEntity(primaryKey);
+
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         firestore = FirebaseFirestore.getInstance();
         storage = FirebaseStorage.getInstance();
         userRef = firestore.collection("users").document(userId);
+        fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
 
         permUtil = PermissionCheckUtil.getInstance();
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -159,23 +168,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
 
         namePref = findPreference(PREF_USERNAME);
-
-        mRoom.settingUserModel().loadUserProfile(autoId).observe(this, profile -> {
-            if(profile == null) {
-                log.i("no data exists");
-                entity.auto_id = autoId;
-                mRoom.settingUserModel().insertUser(entity);
-            } else {
-                log.i("data exists: %s", profile.userName);
-                this.nickname = (TextUtils.isEmpty(profile.userName))?
-                        getString(R.string.pref_entry_void) : profile.userName;
-                namePref.setSummary(nickname);
-
-            }
-        });
-
+        assert namePref != null;
+        autoName = (TextUtils.isEmpty(autoName))? "auto_".concat(primaryKey) : autoName;
+        namePref.setSummary(autoName);
         namePref.setOnPreferenceClickListener(view -> {
-            nameDialog = new SettingUserNameDialog(nickname, userId, autoId);
+            nameDialog = new SettingUserNameDialog(autoName, userId, primaryKey);
             nameDialog.show(getChildFragmentManager(), nameDialog.getTag());
             return true;
         });
@@ -293,15 +290,13 @@ public class SettingPrefFragment extends SettingBaseFragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        FragmentSharedModel fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
-
-        fragmentModel.getUserName().observe(getViewLifecycleOwner(), userName -> {
-            mSettings.edit().putString(PREF_USERNAME, userName).apply();
-            log.i("user name: %s", userName);
-            entity.auto_id = autoId;
-            entity.userName = userName;
-            mRoom.settingUserModel().updateUser(entity);
-            //namePref.setSummary(userName);
+        fragmentModel.getUserName().observe(getViewLifecycleOwner(), nickname -> {
+            //mSettings.edit().putString(PREF_USERNAME, userName).apply();
+            log.i("user name: %s, %s", nickname, primaryKey);
+            entity.autoId = primaryKey;
+            entity.nickname = nickname;
+            mRoom.settingPreferenceModel().updatePreference(entity);
+            namePref.setSummary(nickname);
 
         });
 
@@ -476,7 +471,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                         mSettings.edit().putString(PREF_USER_IMAGE, uri.toString()).apply();
 
                         entity.userImage = uri.toString();
-                        mRoom.settingUserModel().updateUser(entity);
+                        mRoom.settingPreferenceModel().updatePreference(entity);
                     }
                 });
 

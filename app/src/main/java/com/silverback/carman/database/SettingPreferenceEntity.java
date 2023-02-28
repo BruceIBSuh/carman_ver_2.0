@@ -1,23 +1,33 @@
 package com.silverback.carman.database;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+import com.silverback.carman.utils.CustomPostingObject;
+
 @Entity
-public class SettingUserEntity {
+public class SettingPreferenceEntity  {
    @NonNull
    @PrimaryKey
-   public String auto_id;
+   public String autoId;
 
-   @ColumnInfo(name="user_nickname")
-   public String userName;
+   @ColumnInfo(name="nickname")
+   public String nickname;
 
    @ColumnInfo(name="user_image")
    public String userImage;
 
+   public SettingPreferenceEntity(@NonNull String autoId) {
+      this.autoId = autoId;
+   }
+
+   /*
    @ColumnInfo(name="auto_info")
    public String autoInfo;
 
@@ -39,7 +49,6 @@ public class SettingUserEntity {
    @ColumnInfo(name="search_radius_gas")
    public String searchRadiusGas;
 
-   @Ignore
    @ColumnInfo(name="search_radius_elec")
    public String searchRadiusElec;
 
@@ -70,9 +79,5 @@ public class SettingUserEntity {
 
    @ColumnInfo(name="btn_hydro")
    public boolean btnHydro;
-
-   public SettingUserEntity(){}
-   public SettingUserEntity(@NonNull String id) {
-      auto_id = id;
-   }
+   */
 }

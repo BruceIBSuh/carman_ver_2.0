@@ -135,6 +135,7 @@ public class MainActivity extends BaseActivity implements
     private String[] arrGasCode, defaultParams;
     private String gasCode;
     private File tempFile;
+    private int autoId = 0;
 
     private boolean bStnOrder = false; //false: distance true:price
     private int infoBoard = 0;
@@ -260,8 +261,8 @@ public class MainActivity extends BaseActivity implements
     public void onResume() {
         super.onResume();
         // Set the user name and image, if any.
-        String title = mSettings.getString(Constants.USER_NAME, "Carman");
-        actionBar.setTitle(title);
+        //String title = mSettings.getString(Constants.USER_NAME, "Carman");
+        //actionBar.setTitle(title);
         /*
         userRef.get().addOnSuccessListener(doc -> {
             String uri = (doc.exists() && !TextUtils.isEmpty(doc.getString("user_pic")))
@@ -326,7 +327,7 @@ public class MainActivity extends BaseActivity implements
             // Any change in SettingActivity should be updated in MainActivity.
             Intent settingIntent = new Intent(this, SettingActivity.class);
             settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
-            settingIntent.putExtra("autoId", 1);
+            settingIntent.putExtra("autoId", autoId);
             activityResultLauncher.launch(settingIntent);
         }
 
@@ -894,6 +895,10 @@ public class MainActivity extends BaseActivity implements
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
 
+        log.i("get activity result: %s", resultIntent.getIntExtra("autoId", 0));
+        this.autoId = resultIntent.getIntExtra("autoId", 0);
+
+
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL: // ExpenseActivity oil
                 int total = resultIntent.getIntExtra("expense", 0);
@@ -902,6 +907,8 @@ public class MainActivity extends BaseActivity implements
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
+                log.i("Setting General: %s", resultIntent.getIntExtra("autoId", 0));
+                this.autoId = resultIntent.getIntExtra("autoId", 0);
                 updateSettingResult(result);
                 break;
 
@@ -923,6 +930,8 @@ public class MainActivity extends BaseActivity implements
         String district = resultIntent.getStringExtra("distCode");
         String oilCode = resultIntent.getStringExtra("gasCode");
         String searchRadius = resultIntent.getStringExtra("searchRadius");
+
+        log.i("user name in MainActivity: %s", userName);
 
         // Update the user name
         if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);

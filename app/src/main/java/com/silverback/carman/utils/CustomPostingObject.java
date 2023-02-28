@@ -91,6 +91,7 @@ public class CustomPostingObject implements Parcelable {
     public List<String> getPostImages() { return postImages; }
     @PropertyName("auto_filter")
     public List<String> getAutofilter() { return autofilter; }
+
     // Parcelize the object
     protected CustomPostingObject(Parcel in) {
         autofilter = in.createStringArrayList();

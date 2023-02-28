@@ -15,6 +15,8 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -31,8 +33,10 @@ import org.json.JSONObject;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class IntroActivity extends BaseActivity  {
@@ -96,7 +100,6 @@ public class IntroActivity extends BaseActivity  {
                 if(mAuth.getCurrentUser() == null || mAuth.getUid() == null) return;
                 isFirstInit = true;
                 final String userId = mAuth.getUid();
-                log.i("user id: %s, %s", mAuth.getUid(), mAuth.getCurrentUser().getUid());
 
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());
@@ -123,6 +126,17 @@ public class IntroActivity extends BaseActivity  {
                 JSONArray jsonServiceItemArray = setDefaultServiceItems();
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
                 mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
+
+                // Create the fields for multi users
+                String[] nicknames = getResources().getStringArray(R.array.spinner_user_names);
+                SettingPreferenceEntity entity1 = new SettingPreferenceEntity("01");
+                entity1.nickname = nicknames[0];
+                SettingPreferenceEntity entity2 = new SettingPreferenceEntity("02");
+                entity2.nickname = nicknames[1];
+                SettingPreferenceEntity entity3 = new SettingPreferenceEntity("03");
+                entity3.nickname = nicknames[2];
+                CarmanDatabase.getDatabaseInstance(this).settingPreferenceModel()
+                        .insertUserPrefs(entity1, entity2, entity3);
 
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
                 // them in the internal storage. It may be replaced by downloading it from the server

@@ -45,7 +45,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         CompoundButton.OnCheckedChangeListener {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFeedAdapter.class);
-    private static int NUM_FEED = 4;
+    private final static int NUM_FEED = 4;
 
     private Context context;
     private final ReadFeedAdapterCallback callback;

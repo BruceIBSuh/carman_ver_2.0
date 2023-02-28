@@ -11,8 +11,6 @@ import androidx.room.PrimaryKey;
 @Entity(foreignKeys = @ForeignKey(
         entity = AutoDataMakerEntity.class, parentColumns = "_id", childColumns = "parent_id"),
         indices = @Index("parent_id"))
-
-
 public class AutoDataModelEntity {
 
     @PrimaryKey(autoGenerate = true)

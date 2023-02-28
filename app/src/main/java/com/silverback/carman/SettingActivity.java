@@ -32,6 +32,8 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
+import com.silverback.carman.database.SettingPreferenceDao;
+import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
 import com.silverback.carman.fragments.SettingPrefFragment;
 import com.silverback.carman.logs.LoggingHelper;
@@ -45,7 +47,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -91,22 +92,26 @@ public class SettingActivity extends BaseActivity implements
     // Objects
     private Intent resultIntent; //back results to MainActivity
     private CarmanDatabase mRoom;
+    private SettingPreferenceEntity entity;
     private DocumentReference docRef;
     private SettingPrefFragment settingFragment;
     private GasPriceTask gasPriceTask;
     private FavoriteGeofenceHelper geofenceHelper;
     private List<FavProviderEntity> favList;
     private ArrayAdapter<String> spinnerAdapter;
-    private List<String> spinnerList;
+    private List<String> nicknameList;
+    private JSONArray jsonDistArray;
 
     private ActivitySettingsBinding binding;
     private SwitchPreferenceCompat switchCompat;
     private Spinner userSpinner;
     private MenuItem menuItem;
 
-    private int autoId;
     private int requestCode;
     private String rationale;
+
+    private int autoId;
+    private String nickname;
 
 
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
@@ -134,63 +139,80 @@ public class SettingActivity extends BaseActivity implements
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        mRoom = CarmanDatabase.getDatabaseInstance(this);
-
-        // get Intent data, if any.
         if(getIntent() != null) {
             requestCode = getIntent().getIntExtra("caller", -1);
             autoId = getIntent().getIntExtra("autoId", 1);
         }
-        final String userId = getUserIdFromStorage(this);
 
         //frameLayout = binding.frameSetting;
         setSupportActionBar(binding.settingToolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle(getString(R.string.setting_toolbar_title));
 
+        // Instantiate objects
+        FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
+        jsonDistArray = getDefaultDistrict();
+        String userId = getUserIdFromStorage(this);
+        resultIntent = new Intent();
+        mRoom = CarmanDatabase.getDatabaseInstance(this);
+        docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
+
         // Create the spinner for adding or selecting the current automobile.
-        spinnerList = new ArrayList<>();
+        nicknameList = mRoom.settingPreferenceModel().getUserNames();
         spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, new ArrayList<>());
         spinnerAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
-
-        mRoom.settingUserModel().getCurrentAuto(String.format(Locale.US, "%02d", autoId))
-                .observe(this, nickname -> {
-                    if(nickname != null && !TextUtils.isEmpty(nickname)) {
-                        spinnerList.set(autoId, nickname);
-                    } else {
-                        String[] names = {"auto_01", "auto_02", "auto_03"};
-                        spinnerList.addAll(Arrays.asList(names));
-                    }
-
-                    spinnerAdapter.clear();
-                    spinnerAdapter.addAll(spinnerList);
-                    binding.spinner.setAdapter(spinnerAdapter);
-                    binding.spinner.setSelection(autoId);
-                    binding.spinner.setOnItemSelectedListener(this);
-                });
-
-        // Instantiate objects
-        resultIntent = new Intent();
-        //firestore = FirebaseFirestore.getInstance();
-        //storage = FirebaseStorage.getInstance();
-        //applyImageResourceUtil = new ApplyImageResourceUtil(this);
-
-        // ViewModels
-        FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
-        //imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
-
-        JSONArray jsonDistArray = getDefaultDistrict();
-        docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
+        spinnerAdapter.addAll(nicknameList);
+        binding.spinner.setAdapter(spinnerAdapter);
+        binding.spinner.setSelection(autoId);//autoId starts with 1 in the first place
+        binding.spinner.setOnItemSelectedListener(this);
 
         settingFragment = new SettingPrefFragment();
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putInt("autoId", autoId);
         bundle.putString("district", jsonDistArray.toString());
-
+        //bundle.putString("autoName", nicknameList.get(autoId));
+        bundle.putParcelable("preferences", new SettingPreferenceDao.SettingPreference());
         settingFragment.setArguments(bundle);
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
 
+        final String primaryKey = String.format(Locale.getDefault(), "%02d", autoId + 1);
+        entity = new SettingPreferenceEntity(primaryKey);
+
+        mRoom.settingPreferenceModel().loadPreference(primaryKey).observe(this, pref -> {
+            log.i("loadPreference: %s, %s, %s", autoId, primaryKey, pref.nickname);
+            if(nickname == null) {
+                bundle.putString("autoName", pref.nickname);
+                nickname = pref.nickname;
+                return;
+            }
+
+            log.i("name comparison: %s, %s", nickname, pref.nickname);
+            if(!nickname.equals(pref.nickname)) {
+                log.i("user name changed");
+                nicknameList.set(autoId, pref.nickname);
+                for(String name : nicknameList) log.i("spinner name: %s", name);
+                spinnerAdapter.notifyDataSetChanged();
+                nickname = pref.nickname;
+                //spinnerAdapter.clear();
+                //spinnerAdapter.addAll(spinnerList);
+                //spinnerAdapter.notifyDataSetChanged();
+            }
+
+
+            /*
+            if(!TextUtils.isEmpty(preference.userName)) {
+                spinnerList.set(autoId, preference.userName);
+                spinnerAdapter.clear();
+                spinnerAdapter.addAll(spinnerList);
+                runOnUiThread(() -> spinnerAdapter.notifyDataSetChanged());
+
+                bundle.putString("userName", preference.userName);
+                resultIntent.putExtra("userName", preference.userName);
+            }
+             */
+
+        });
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -204,6 +226,8 @@ public class SettingActivity extends BaseActivity implements
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             }
         });
+
+
     }
 
     @Override
@@ -213,6 +237,7 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void onResume(){
+        log.i("onResume");
         super.onResume();
         mSettings.registerOnSharedPreferenceChangeListener(this);
     }
@@ -251,6 +276,8 @@ public class SettingActivity extends BaseActivity implements
         if (item.getItemId() == android.R.id.home) {
             Fragment childFragment = getSupportFragmentManager().findFragmentById(R.id.frame_setting);
             if(childFragment instanceof SettingPrefFragment) {
+                int spinnerPos = binding.spinner.getSelectedItemPosition();
+                resultIntent.putExtra("autoId", spinnerPos);
                 setResult(requestCode, resultIntent);
                 finish();
                 return true;
@@ -271,11 +298,20 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+        log.i("auto id and position: %s, %s", autoId, position);
         if(autoId != position) {
-            autoId = position;
-            log.i("onItemSelected: %s, %s", position, id);
-        }
+            this.autoId = position;
+            binding.frameSetting.removeAllViews();
 
+            settingFragment = new SettingPrefFragment();
+            Bundle bundle = new Bundle();
+            bundle.putString("userId", userId);
+            bundle.putInt("autoId", autoId);
+            bundle.putString("district", jsonDistArray.toString());
+            bundle.putString("autoName", nicknameList.get(autoId));
+            settingFragment.setArguments(bundle);
+            addPreferenceFragment(getSupportFragmentManager(), settingFragment);
+        }
     }
 
     @Override
@@ -335,13 +371,13 @@ public class SettingActivity extends BaseActivity implements
         switch(key) {
             case PREF_USERNAME:
                 log.i("user name changed");
-                String userName = sharedPreferences.getString(key, null);
-                if(!TextUtils.isEmpty(userName)) {
-                    spinnerList.set(0, userName);
+                String autoName = sharedPreferences.getString(key, null);
+                if(!TextUtils.isEmpty(autoName)) {
+                    nicknameList.set(0, autoName);
                     spinnerAdapter.clear();
-                    spinnerAdapter.addAll(spinnerList);
+                    spinnerAdapter.addAll(nicknameList);
 
-                    resultIntent.putExtra("userName", userName);
+                    resultIntent.putExtra("userName", this.nickname);
                 }
                 break;
 
@@ -401,6 +437,8 @@ public class SettingActivity extends BaseActivity implements
                 break;
         }
     }
+
+
 
     // Permission Policy By Version
     // API 33(Android 13)+: POST_NOTIFICATION REQUIRED

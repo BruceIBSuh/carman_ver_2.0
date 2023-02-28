@@ -5,5 +5,4 @@
     android:singleLine="true"
     android:ellipsize="marquee"
     android:textColor="@android:color/white"
-    android:textSize="@dimen/extraLargeText"
-    android:textStyle="bold" />
+    android:textSize="@dimen/extraLargeText" />

@@ -250,7 +250,6 @@ public class BoardPagerFragment extends Fragment implements
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
         BoardReadFragment readPostFragment = new BoardReadFragment();
         Bundle bundle = new Bundle();
-
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
         assert toObject != null;
 
