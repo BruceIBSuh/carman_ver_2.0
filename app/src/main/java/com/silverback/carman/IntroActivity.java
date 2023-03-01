@@ -129,13 +129,13 @@ public class IntroActivity extends BaseActivity  {
 
                 // Create the initial user(auto) data in the room
                 String[] nicknames = getResources().getStringArray(R.array.spinner_user_names);
-                List<SettingPreferenceEntity> entityList = new ArrayList<>();
+                List<SettingPreferenceEntity> entities = new ArrayList<>();
                 for(int i = 0; i < nicknames.length; i++) {
                     SettingPreferenceEntity entity = new SettingPreferenceEntity(i);
                     entity.nickname = nicknames[i];
-                    entityList.add(entity);
+                    entities.add(entity);
                 }
-                mRoom.settingPreferenceModel().insertUserPrefs(entityList);
+                mRoom.settingPreferenceModel().insertUserPrefs(entities);
 
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
                 // them in the internal storage. It may be replaced by downloading it from the server
@@ -161,9 +161,9 @@ public class IntroActivity extends BaseActivity  {
     // retrieved from the Room database.
     private void regularInitProcess() {
         Intent mainIntent = new Intent(this, MainActivity.class);
-        final int defaultAuto = mSettings.getInt("default", 0);
+        final int autoId = mSettings.getInt("defaultAuto", 0);
         mainIntent.putExtra("isFirstInit", isFirstInit);
-        mainIntent.putExtra("default", defaultAuto);
+        mainIntent.putExtra("autoId", autoId);
 
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();

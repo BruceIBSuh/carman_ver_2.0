@@ -96,8 +96,8 @@ public class SettingUserNameDialog extends DialogFragment {
         // Check if the same username exists. Keep it in mind that this query is case sensitive and
         // the user name policy should be researched.
         binding.btnVerify.setOnClickListener(v -> {
-            String userName = binding.etUserName.getText().toString().trim();
-            if(TextUtils.isEmpty(userName) || userName.equals(getString(R.string.pref_entry_void))) {
+            String newName = binding.etUserName.getText().toString().trim();
+            if(TextUtils.isEmpty(newName) || newName.equals(getString(R.string.pref_entry_void))) {
                 String msg = getString(R.string.pref_hint_username);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
@@ -106,7 +106,7 @@ public class SettingUserNameDialog extends DialogFragment {
             // Firestore does not provide case insensitive query. To do so, make the full text search
             // using a dedicated thrid party service such as Elastic, Algolia, or Typesense.
             //Query query = firestore.collection("users").whereArrayContains("user_names", userName).limit(1);
-            Query query = colRef.whereArrayContains("user_names", userName).limit(1);
+            Query query = colRef.whereArrayContains("user_names", newName).limit(1);
             query.get().addOnSuccessListener(querySnapshot -> {
                 log.i("query the existing names");
                 if(querySnapshot.size() > 0) {
@@ -116,7 +116,7 @@ public class SettingUserNameDialog extends DialogFragment {
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 } else {
                     alertDialog.getButton(BUTTON_POSITIVE).setEnabled(true);
-                    this.nickname = userName;
+                    this.nickname = newName;
                     String msg = getString(R.string.pref_username_msg_available);
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 }}
@@ -129,21 +129,20 @@ public class SettingUserNameDialog extends DialogFragment {
 
     private void uploadUserProfile() {
         //final DocumentReference docRef = firestore.collection("users").document(userId);
-        DocumentReference docRef = colRef.document(autoId);
+        final DocumentReference docRef = colRef.document(autoId);
         firestore.runTransaction((Transaction.Function<Void>) transaction -> {
             WriteBatch batch = firestore.batch();
             Date regDate = Timestamp.now().toDate();
             batch.update(docRef, "nicknames", FieldValue.arrayUnion(nickname));
             batch.update(docRef, "reg_dates", FieldValue.arrayUnion(regDate));
+
             batch.commit().addOnSuccessListener(aVoid -> {
                 log.i("transaction done");
                 fragmentModel.getUserName().setValue(nickname);
-
             }).addOnFailureListener(e -> {
                 log.i("transaction failed: %s", e.getMessage());
                 firestore.collection("users").document(userId).get().addOnSuccessListener(doc -> {
                     if(doc.exists()) {
-
                         Map<String, Object> obj = new HashMap<>();
                         List<String> autoNames = new ArrayList<>();
                         List<Date> regDates = new ArrayList<>();

@@ -262,10 +262,9 @@ public abstract class BaseActivity extends AppCompatActivity {
                 sb.append(line);
                 line = br.readLine();
             }
-        }
-
-        catch (IOException e) {e.printStackTrace();}
-        finally {userId = sb.toString();}
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {userId = sb.toString();}
 
         return userId;
     }

@@ -30,9 +30,8 @@
     </string-array>
 
     <string-array name="spinner_user_names">
-        <item>Carman_1</item>
-        <item>Carman_2</item>
-        <item>Carman_3</item>
+        <item>Carman</item>
+        <item>@string/def_auto_add</item>
     </string-array>
 
     <string-array name="spinner_fuel_name">

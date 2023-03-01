@@ -6,13 +6,13 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -45,11 +45,9 @@ import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import org.json.JSONArray;
-import org.json.JSONException;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -61,9 +59,9 @@ import java.util.Objects;
  */
 
 public class SettingActivity extends BaseActivity implements
-        AdapterView.OnItemSelectedListener,
-        PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
-        SharedPreferences.OnSharedPreferenceChangeListener {
+        AdapterView.OnItemSelectedListener, SettingPrefFragment.PreferenceChanged,
+        PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
+        //SharedPreferences.OnSharedPreferenceChangeListener {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingActivity.class);
@@ -101,7 +99,7 @@ public class SettingActivity extends BaseActivity implements
     private FavoriteGeofenceHelper geofenceHelper;
     private List<FavProviderEntity> favList;
     private ArrayAdapter<String> spinnerAdapter;
-    private List<String> nicknameList;
+    private List<String> nameList;
     private JSONArray jsonDistArray;
     private SettingPreferenceDao.SettingPreference prefs;
 
@@ -112,9 +110,7 @@ public class SettingActivity extends BaseActivity implements
 
     private int requestCode;
     private String rationale;
-
     private int autoId;
-    private String nickname;
 
 
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
@@ -163,17 +159,18 @@ public class SettingActivity extends BaseActivity implements
         mSetting = PreferenceManager.getDefaultSharedPreferences(this);
 
         // Create the spinner for adding or selecting the current automobile.
-        nicknameList = mRoom.settingPreferenceModel().getUserNames();
+        nameList = mRoom.settingPreferenceModel().getUserNames();
+        log.i("name list: %s", nameList.size());
+        //nameList.add(getString(R.string.def_auto_add));
         spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, new ArrayList<>());
         spinnerAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
-        spinnerAdapter.addAll(nicknameList);
+        spinnerAdapter.addAll(nameList);
         binding.spinner.setAdapter(spinnerAdapter);
         binding.spinner.setSelection(autoId);//autoId starts with 1 in the first place
         binding.spinner.setOnItemSelectedListener(this);
 
-
         prefs = mRoom.settingPreferenceModel().getPreference(autoId);
-        settingFragment = new SettingPrefFragment();
+        settingFragment = new SettingPrefFragment(this);
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putInt("autoId", autoId);
@@ -182,15 +179,15 @@ public class SettingActivity extends BaseActivity implements
         settingFragment.setArguments(bundle);
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
 
-
-        //entity = new SettingPreferenceEntity(primaryKey);
+        /*
         mRoom.settingPreferenceModel().getCurrentName(autoId).observe(this, name -> {
+            log.i("current name: %s, %s", autoId, name);
+            nameList.set(autoId, name);
             spinnerAdapter.clear();
-            nicknameList.set(autoId, name);
-            spinnerAdapter.addAll(nicknameList);
+            spinnerAdapter.addAll(nameList);
             spinnerAdapter.notifyDataSetChanged();
         });
-
+        */
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -217,13 +214,13 @@ public class SettingActivity extends BaseActivity implements
     public void onResume(){
         log.i("onResume");
         super.onResume();
-        mSettings.registerOnSharedPreferenceChangeListener(this);
+        //mSettings.registerOnSharedPreferenceChangeListener(this);
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        mSettings.unregisterOnSharedPreferenceChangeListener(this);
+        //mSettings.unregisterOnSharedPreferenceChangeListener(this);
         if(gasPriceTask != null) gasPriceTask = null;
     }
 
@@ -254,8 +251,9 @@ public class SettingActivity extends BaseActivity implements
         if (item.getItemId() == android.R.id.home) {
             Fragment childFragment = getSupportFragmentManager().findFragmentById(R.id.frame_setting);
             if(childFragment instanceof SettingPrefFragment) {
-                int spinnerPos = binding.spinner.getSelectedItemPosition();
-                resultIntent.putExtra("autoId", spinnerPos);
+                //int spinnerPos = binding.spinner.getSelectedItemPosition();
+                mSettings.edit().putInt("defaultAuto", autoId).apply();
+                resultIntent.putExtra("autoId", autoId);
                 setResult(requestCode, resultIntent);
                 finish();
                 return true;
@@ -276,22 +274,40 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        log.i("auto id: %s, %s", autoId, position + 1);
-        if(autoId != position) {
-            this.autoId = position;
-            mSettings.edit().putInt("default", autoId).apply();
+        if(position == autoId) return;
+        else if(position == spinnerAdapter.getCount() - 1) {
+            if(spinnerAdapter.getCount() > 3) {
+                Toast.makeText(this, "No more car can be added", Toast.LENGTH_SHORT).show();
+                binding.spinner.setSelection(0, true);
+            } else {
+                final String emptyName = getString(R.string.pref_entry_void);
+                nameList.add(spinnerAdapter.getCount() - 1, emptyName);
+                spinnerAdapter.clear();
+                spinnerAdapter.addAll(nameList);
+                spinnerAdapter.notifyDataSetChanged();
 
-            binding.frameSetting.removeAllViews();
-            prefs = mRoom.settingPreferenceModel().getPreference(autoId);
-            settingFragment = new SettingPrefFragment();
-            Bundle bundle = new Bundle();
-            bundle.putString("userId", userId);
-            bundle.putInt("autoId", autoId);
-            bundle.putString("district", jsonDistArray.toString());
-            bundle.putParcelable("preferences", prefs);
-            settingFragment.setArguments(bundle);
-            addPreferenceFragment(getSupportFragmentManager(), settingFragment);
+                entity = new SettingPreferenceEntity(position);
+                entity.nickname = emptyName;
+                mRoom.settingPreferenceModel().insertCar(entity);
+            }
         }
+
+        log.i("auto id: %s, %s, %s", autoId, position, spinnerAdapter.getCount());
+        this.autoId = position;
+        binding.frameSetting.removeAllViews();
+        // Retrieve the app setting preferences w/ the new autoId
+        prefs = mRoom.settingPreferenceModel().getPreference(autoId);
+        settingFragment = new SettingPrefFragment(this);
+
+        log.i("new pref: %s", prefs);
+        Bundle bundle = new Bundle();
+        bundle.putString("userId", userId);
+        bundle.putInt("autoId", autoId);
+        bundle.putString("district", jsonDistArray.toString());
+        bundle.putParcelable("preferences", prefs);
+        settingFragment.setArguments(bundle);
+
+        addPreferenceFragment(getSupportFragmentManager(), settingFragment);
     }
 
     @Override
@@ -345,7 +361,24 @@ public class SettingActivity extends BaseActivity implements
         return true;
     }
 
+    // Implement SettingPrefFragment.PreferenceChanged callbacks to update preference summaries.
+    @Override
+    public void onSettingPreferenceChanged(Preference pref, String value) {
+        log.i("onSettingPreferenceChanged: %s, %s, %s", autoId, pref, value);
+        switch(pref.getKey()) {
+            case PREF_USERNAME:
+                nameList.set(autoId, value);
+                spinnerAdapter.clear();
+                spinnerAdapter.addAll(nameList);
+                spinnerAdapter.notifyDataSetChanged();
+                break;
+            case PREF_AUTODATA:
+                break;
+        }
+    }
+
     // Implement SharedPreferences.OnSharedPreferenceChangeListener
+    /*
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         switch(key) {
@@ -353,11 +386,11 @@ public class SettingActivity extends BaseActivity implements
                 log.i("user name changed");
                 String autoName = sharedPreferences.getString(key, null);
                 if(!TextUtils.isEmpty(autoName)) {
-                    nicknameList.set(0, autoName);
+                    nameList.set(0, autoName);
                     spinnerAdapter.clear();
-                    spinnerAdapter.addAll(nicknameList);
+                    spinnerAdapter.addAll(nameList);
 
-                    resultIntent.putExtra("userName", this.nickname);
+                    //resultIntent.putExtra("userName", this.nickname);
                 }
                 break;
 
@@ -417,6 +450,8 @@ public class SettingActivity extends BaseActivity implements
                 break;
         }
     }
+
+     */
 
 
 
@@ -606,6 +641,7 @@ public class SettingActivity extends BaseActivity implements
                 break;
         }
     }
+
 
 
 

@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@color/bgToolbar"
-    android:padding="3dp"
+    android:padding="8dp"
     android:gravity="start|center"
     android:singleLine="true"
     android:ellipsize="marquee"

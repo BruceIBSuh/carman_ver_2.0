@@ -8,7 +8,6 @@ import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
 import androidx.room.Delete;
-import androidx.room.Ignore;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
@@ -41,7 +40,7 @@ public abstract class SettingPreferenceDao {
 
 
     @Insert(onConflict=OnConflictStrategy.REPLACE)
-    public abstract void insertPreference(SettingPreferenceEntity user);
+    public abstract void insertCar(SettingPreferenceEntity user);
 
     @Insert
     public abstract void insertUserPrefs(List<SettingPreferenceEntity> userList);

@@ -31,6 +31,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
@@ -48,6 +49,7 @@ import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
 import com.silverback.carman.CropImageActivity;
 import com.silverback.carman.R;
+import com.silverback.carman.SettingActivity;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.database.SettingPreferenceDao;
@@ -87,8 +89,13 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
 
     private enum ImageMedia { GALLERY, CAMERA, NO_IMAGE }
+    public interface PreferenceChanged {
+        void onSettingPreferenceChanged(Preference pref, String value);
+    }
+
 
     // Objects
+    private PreferenceChanged callback;
     private PermissionCheckUtil permUtil;
     private CarmanDatabase mRoom;
     private SettingPreferenceEntity entity;
@@ -117,6 +124,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private int autoId;
 
 
+
     private final ActivityResultLauncher<String> mGetContent = registerForActivityResult(
             new ActivityResultContracts.GetContent(), this::getAttachedImageUriCallback);
     private final ActivityResultLauncher<Uri> mTakePicture = registerForActivityResult(
@@ -129,6 +137,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
     @RequiresApi(api= Build.VERSION_CODES.S)
     private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
+
+
+
+    public SettingPrefFragment(PreferenceChanged callback) {
+        this.callback = callback;
+    }
 
     @NonNull
     @Override
@@ -144,6 +158,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         userId = requireArguments().getString("userId");
         pref = requireArguments().getParcelable("preferences");
         autoId = requireArguments().getInt("autoId");
+        log.i("autoId in SettingPref: %s", autoId);
 
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         entity = new SettingPreferenceEntity(autoId);
@@ -162,20 +177,21 @@ public class SettingPrefFragment extends SettingBaseFragment {
         try {jsonDistrict = new JSONArray(jsonString);}
         catch(JSONException e) {e.printStackTrace();}
 
-
         namePref = findPreference(PREF_USERNAME);
         assert namePref != null;
-        namePref.setSummary(pref.nickname);
+        if(pref != null) namePref.setSummary(pref.nickname);
         namePref.setOnPreferenceClickListener(view -> {
+            log.i("name preference clicked: %s, %s", autoId, pref.nickname);
             nameDialog = new SettingUserNameDialog(pref.nickname, userId, String.valueOf(autoId));
             nameDialog.show(getChildFragmentManager(), nameDialog.getTag());
+
             return true;
         });
 
         autoPref = findPreference(PREF_AUTODATA);
         //makerName = mSettings.getString(PREF_AUTOMAKER, null);
         //modelName = mSettings.getString(PREF_AUTOMODEL, null);
-        makerName = pref.autoInfo;
+        if(pref != null) makerName = pref.autoInfo;
         if(TextUtils.isEmpty(makerName) || makerName.matches(getString(R.string.pref_entry_void))) {
             autoPref.setSummaryProvider(pref -> getString(R.string.pref_entry_void));
         } else {
@@ -194,7 +210,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         etMileage.setSummaryProvider(pref -> {
             String summary = ((EditTextPreference)pref).getText();
-            log.i("total mileage: %s", summary);
             return String.format("%s%4s", summary, "km");
         });
 
@@ -287,14 +302,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         fragmentModel.getUserName().observe(getViewLifecycleOwner(), nickname -> {
-            log.i("user name: %s, %s", nickname, primaryKey);
+            log.i("user name in SettingPref viewmodel: %s, %s", autoId, nickname);
             entity.autoId = autoId;
             entity.nickname = nickname;
             mRoom.settingPreferenceModel().updatePreference(entity);
             namePref.setSummary(nickname);
+            callback.onSettingPreferenceChanged(namePref, nickname);
 
         });
-
         // Observe whether the auto data in SettingAutoFragment has changed.
         fragmentModel.getAutoData().observe(getViewLifecycleOwner(), jsonAutoDataArray -> {
             mSettings.edit().putString(PREF_AUTODATA, jsonAutoDataArray.toString()).apply();

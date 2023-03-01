@@ -8,6 +8,7 @@
     <string name="def_sido">서울</string>
     <string name="def_sigun">종로구</string>
     <string name="def_code">0101</string>
+    <string name="def_auto_add">차량추가</string>
 
     <string name="tab_gas">gas</string>
     <string name="tab_service">service</string>

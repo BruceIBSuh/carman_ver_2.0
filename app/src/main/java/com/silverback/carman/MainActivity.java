@@ -177,6 +177,8 @@ public class MainActivity extends BaseActivity implements
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        autoId = getIntent().getIntExtra("autoId", 0);
+
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
         setSupportActionBar(binding.toolbar);
@@ -250,6 +252,7 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
 
+
         // Pop up the dialog to show the permission guide only when the app starts first time.
         if(getIntent().getBooleanExtra("isFirstInit", false)) {
             final String title = getString(R.string.dlg_main_permguide);
@@ -261,9 +264,9 @@ public class MainActivity extends BaseActivity implements
     public void onResume() {
         super.onResume();
         // Set the user name and image, if any.
-        autoId = mSettings.getInt("default", 0);
+        //autoId = mSettings.getInt("defaultAuto", 0);
         mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, prefs -> {
-            actionBar.setTitle(prefs.nickname);
+            if(!TextUtils.isEmpty(prefs.nickname)) actionBar.setTitle(prefs.nickname);
         });
 
         /*
@@ -328,6 +331,7 @@ public class MainActivity extends BaseActivity implements
 
         } else if(item.getItemId() == R.id.action_setting) {
             // Any change in SettingActivity should be updated in MainActivity.
+            log.i("autoId in MainActivity: %s", autoId);
             Intent settingIntent = new Intent(this, SettingActivity.class);
             settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
             settingIntent.putExtra("autoId", autoId);
