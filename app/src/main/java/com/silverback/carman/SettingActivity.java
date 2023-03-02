@@ -252,6 +252,7 @@ public class SettingActivity extends BaseActivity implements
                 mSettings.edit().putInt("defaultAuto", autoId).apply();
                 resultIntent.putExtra("autoId", autoId);
                 setResult(requestCode, resultIntent);
+                mRoom.settingPreferenceModel().updatePreference(entity);
                 finish();
                 return true;
 
@@ -287,6 +288,9 @@ public class SettingActivity extends BaseActivity implements
 
                 entity = new SettingPreferenceEntity(position);
                 entity.carName = emptyName;
+                entity.avgMileage = "5000";
+                entity.totalMileage = "1000";
+                entity.fuelType = "B027";
                 mRoom.settingPreferenceModel().insertCar(entity);
 
                 Map<String, Object> updateNum = new HashMap<>();
@@ -301,8 +305,14 @@ public class SettingActivity extends BaseActivity implements
         this.autoId = position;
         binding.frameSetting.removeAllViews();
         prefs = mRoom.settingPreferenceModel().getPreferences(autoId);
-        settingFragment = new SettingPrefFragment(this);
+        // Set preference values saved in the room
+        mSettings.edit().putString(PREF_CARNAME, prefs.carName).apply();
+        mSettings.edit().putString(PREF_FUELTYPE, prefs.fuelType).apply();
+        mSettings.edit().putString(PREF_MILEAGE_YEAR, prefs.avgMileage).apply();
+        mSettings.edit().putString(PREF_ODOMETER, prefs.totalMileage).apply();
 
+
+        settingFragment = new SettingPrefFragment(this);
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putInt("autoId", autoId);
@@ -368,14 +378,19 @@ public class SettingActivity extends BaseActivity implements
     // to update preference values.
     @Override
     public void onSettingPreferenceChanged(Preference pref, Object value) {
-
+        if(entity == null) entity = new SettingPreferenceEntity(autoId);
         switch(pref.getKey()) {
+            case PREF_USERNAME:
+                log.i("username changed");
+                break;
+
             case PREF_CARNAME:
                 final String carName = (String)value;
                 nameList.set(autoId, carName);
                 spinnerAdapter.clear();
                 spinnerAdapter.addAll(nameList);
                 spinnerAdapter.notifyDataSetChanged();
+                entity.carName = carName;
 
                 break;
 
@@ -421,6 +436,15 @@ public class SettingActivity extends BaseActivity implements
                 }
                 break;
 
+            case PREF_CARNAME:
+                final String carName = sharedPreferences.getString(key, null);
+                log.i("car name: %s", carName);
+                nameList.set(autoId, carName);
+                spinnerAdapter.clear();
+                spinnerAdapter.addAll(nameList);
+                spinnerAdapter.notifyDataSetChanged();
+                entity.carName = carName;
+                break;
             case PREF_AUTODATA:
                 String jsonAutoData = sharedPreferences.getString(PREF_AUTODATA, null);
                 // Auto data should be saved both in SharedPreferences and Firestore for a statistical

@@ -3,6 +3,7 @@ package com.silverback.carman.fragments;
 
 import static com.silverback.carman.SettingActivity.PREF_AUTODATA;
 import static com.silverback.carman.SettingActivity.PREF_CARNAME;
+import static com.silverback.carman.SettingActivity.PREF_FUELTYPE;
 import static com.silverback.carman.SettingActivity.PREF_MILEAGE_YEAR;
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 import static com.silverback.carman.SettingActivity.PREF_USERNAME;
@@ -26,12 +27,14 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.EditTextPreference;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.SwitchPreferenceCompat;
@@ -122,7 +125,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private int autoId;
 
 
-
     private final ActivityResultLauncher<String> mGetContent = registerForActivityResult(
             new ActivityResultContracts.GetContent(), this::getAttachedImageUriCallback);
     private final ActivityResultLauncher<Uri> mTakePicture = registerForActivityResult(
@@ -155,12 +157,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
         userId = requireArguments().getString("userId");
         pref = requireArguments().getParcelable("preferences");
         autoId = requireArguments().getInt("autoId");
-        log.i("autoId in SettingPref: %s", autoId);
 
+        firestore = FirebaseFirestore.getInstance();
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         entity = new SettingPreferenceEntity(autoId);
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
-        firestore = FirebaseFirestore.getInstance();
         storage = FirebaseStorage.getInstance();
         userRef = firestore.collection("users").document(userId);
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -174,7 +175,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         try {jsonDistrict = new JSONArray(jsonString);}
         catch(JSONException e) {e.printStackTrace();}
 
-
         userNamePref = findPreference(PREF_USERNAME);
         String userName = mSettings.getString(PREF_USERNAME, getString(R.string.pref_entry_void));
         userNamePref.setSummary(userName);
@@ -184,14 +184,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
             return true;
         });
 
-
         carNamePref = findPreference(PREF_CARNAME);
         assert carNamePref != null;
-        carNamePref.setSummary(pref.carName);
         carNamePref.setOnPreferenceClickListener(view -> {
             SettingCarNameDialog dialog = new SettingCarNameDialog(pref.carName);
-            getChildFragmentManager().setFragmentResultListener("carNameDlg", this, (req, res) -> {
-                if(!req.equals("carNameDlg")) return;
+            String key = carNamePref.getKey();
+            getChildFragmentManager().setFragmentResultListener("requestKey", this, (req, res) -> {
                 String result = res.getString("nickname");
                 carNamePref.setSummary(result);
                 callback.onSettingPreferenceChanged(carNamePref, result);
@@ -214,8 +212,21 @@ public class SettingPrefFragment extends SettingBaseFragment {
             queryAutoMaker(makerName);
         }
 
+        ListPreference fuelTypePref = findPreference(PREF_FUELTYPE);
+        assert fuelTypePref != null;
+        if(!TextUtils.isEmpty(pref.fuelType)) fuelTypePref.setSummary(pref.fuelType);
+        else fuelTypePref.setSummary("Hello World");
+
+        fuelTypePref.setSummaryProvider((Preference.SummaryProvider<ListPreference>) pref -> {
+            if(!TextUtils.isEmpty(pref.getEntry())) {
+                entity.fuelType = pref.getEntry().toString();
+            }
+            return pref.getEntry();
+        });
+
         EditTextPreference etMileage = findPreference(PREF_ODOMETER);
         assert etMileage != null;
+        etMileage.setSummary("Hello");
         etMileage.setOnBindEditTextListener(editText -> {
             editText.setInputType(InputType.TYPE_CLASS_NUMBER);
             editText.setSelection(editText.length());
@@ -223,9 +234,23 @@ public class SettingPrefFragment extends SettingBaseFragment {
             editText.addTextChangedListener(new NumberTextWatcher(editText));
         });
 
+        /*
         etMileage.setSummaryProvider(pref -> {
             String summary = ((EditTextPreference)pref).getText();
             return String.format("%s%4s", summary, "km");
+        });
+
+         */
+
+        etMileage.setSummaryProvider(new Preference.SummaryProvider<EditTextPreference>(){
+            @NonNull
+            @Override
+            public CharSequence provideSummary(@NonNull EditTextPreference pref) {
+                if(!TextUtils.isEmpty(pref.getText())) {
+                    entity.totalMileage = pref.getText();
+                }
+                return String.format("%s%4s", pref.getText(), "km");
+            }
         });
 
         EditTextPreference etAverage = findPreference(PREF_MILEAGE_YEAR);
@@ -237,10 +262,25 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 editText.addTextChangedListener(new NumberTextWatcher(editText));
             });
 
+            /*
             etAverage.setSummaryProvider(preference -> {
                 String summary = ((EditTextPreference)preference).getText();
                 return String.format("%s%4s", summary, "km");
             });
+
+             */
+
+            etAverage.setSummaryProvider(new Preference.SummaryProvider<EditTextPreference>(){
+                @NonNull
+                @Override
+                public CharSequence provideSummary(@NonNull EditTextPreference pref) {
+                    if(!TextUtils.isEmpty(pref.getText())) {
+                        entity.avgMileage = pref.getText();
+                    }
+                    return String.format("%s%4s", pref.getText(), "km");
+                }
+            });
+
         }
 
         spinnerPref = findPreference(Constants.DISTRICT);
@@ -320,7 +360,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // SettingUserNameDialog and notify the parent activity of the change to update the new name
         // in the spinner.
         fragmentModel.getUserName().observe(getViewLifecycleOwner(), userName -> {
-            log.i("user name in SettingPref viewmodel: %s, %s", autoId, userName);
             mSettings.edit().putString(PREF_USERNAME, userName).apply();
             userNamePref.setSummary(userName);
         });

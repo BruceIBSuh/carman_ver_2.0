@@ -58,9 +58,9 @@ public abstract class SettingPreferenceDao {
         @ColumnInfo(name="fuel_type")
         public String fuelType;
         @ColumnInfo(name="total_mileage")
-        public int totalMileage;
+        public String totalMileage;
         @ColumnInfo(name="avg_mileage")
-        public int avgMileage;
+        public String avgMileage;
         /*
         @ColumnInfo(name="dist_sido")
         public String distSido;
@@ -95,8 +95,8 @@ public abstract class SettingPreferenceDao {
             carName = in.readString();
             autoInfo = in.readString();//JSON String
             fuelType = in.readString();
-            totalMileage = in.readInt();
-            avgMileage = in.readInt();
+            totalMileage = in.readString();
+            avgMileage = in.readString();
             /*
             distSido = in.readString();
             distSigun = in.readString();
@@ -138,8 +138,8 @@ public abstract class SettingPreferenceDao {
             dest.writeString(carName);
             dest.writeString(autoInfo);
             dest.writeString(fuelType);
-            dest.writeInt(totalMileage);
-            dest.writeInt(avgMileage);
+            dest.writeString(totalMileage);
+            dest.writeString(avgMileage);
             /*
             dest.writeString(distSido);
             dest.writeString(distSigun);

@@ -27,10 +27,10 @@ public class SettingPreferenceEntity  {
    public String fuelType;
 
    @ColumnInfo(name="total_mileage")
-   public int totalMileage;
+   public String totalMileage;
 
    @ColumnInfo(name="avg_mileage")
-   public int avgMileage;
+   public String avgMileage;
    /*
    @ColumnInfo(name="dist_sido")
    public String sido;
