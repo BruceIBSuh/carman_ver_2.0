@@ -2,8 +2,7 @@ package com.silverback.carman.fragments;
 
 
 import static com.silverback.carman.SettingActivity.PREF_AUTODATA;
-import static com.silverback.carman.SettingActivity.PREF_AUTOMAKER;
-import static com.silverback.carman.SettingActivity.PREF_AUTOMODEL;
+import static com.silverback.carman.SettingActivity.PREF_CARNAME;
 import static com.silverback.carman.SettingActivity.PREF_MILEAGE_YEAR;
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 import static com.silverback.carman.SettingActivity.PREF_USERNAME;
@@ -31,7 +30,6 @@ import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
@@ -49,12 +47,12 @@ import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
 import com.silverback.carman.CropImageActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.SettingActivity;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.database.SettingPreferenceDao;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.dialogs.ImageChooserFragment;
+import com.silverback.carman.dialogs.SettingCarNameDialog;
 import com.silverback.carman.dialogs.SettingUserNameDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -90,7 +88,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     private enum ImageMedia { GALLERY, CAMERA, NO_IMAGE }
     public interface PreferenceChanged {
-        void onSettingPreferenceChanged(Preference pref, String value);
+        void onSettingPreferenceChanged(Preference pref, Object value);
     }
 
 
@@ -103,7 +101,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private FirebaseStorage storage;
     private DocumentReference userRef;
     private SharedPreferences mSettings;
-    private Preference namePref;
+    private Preference userNamePref, carNamePref;
     private DialogFragment nameDialog;
     private UserImagePreference userImagePref;
     private AutoDataPreference autoPref;
@@ -133,13 +131,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
             new ActivityResultContracts.StartActivityForResult(), this::getCropImageResult);
     private final ActivityResultLauncher<String> singleLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
-
     @RequiresApi(api= Build.VERSION_CODES.S)
     private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
-
-
+    // Interface for passing preference value changed to the parent activity, which replace the
+    // onSharedPreferenceChanged.
     public SettingPrefFragment(PreferenceChanged callback) {
         this.callback = callback;
     }
@@ -177,16 +174,34 @@ public class SettingPrefFragment extends SettingBaseFragment {
         try {jsonDistrict = new JSONArray(jsonString);}
         catch(JSONException e) {e.printStackTrace();}
 
-        namePref = findPreference(PREF_USERNAME);
-        assert namePref != null;
-        if(pref != null) namePref.setSummary(pref.nickname);
-        namePref.setOnPreferenceClickListener(view -> {
-            log.i("name preference clicked: %s, %s", autoId, pref.nickname);
-            nameDialog = new SettingUserNameDialog(pref.nickname, userId, String.valueOf(autoId));
+
+        userNamePref = findPreference(PREF_USERNAME);
+        String userName = mSettings.getString(PREF_USERNAME, getString(R.string.pref_entry_void));
+        userNamePref.setSummary(userName);
+        userNamePref.setOnPreferenceClickListener(view -> {
+            nameDialog = new SettingUserNameDialog(userName, userId);
             nameDialog.show(getChildFragmentManager(), nameDialog.getTag());
+            return true;
+        });
+
+
+        carNamePref = findPreference(PREF_CARNAME);
+        assert carNamePref != null;
+        carNamePref.setSummary(pref.carName);
+        carNamePref.setOnPreferenceClickListener(view -> {
+            SettingCarNameDialog dialog = new SettingCarNameDialog(pref.carName);
+            getChildFragmentManager().setFragmentResultListener("carNameDlg", this, (req, res) -> {
+                if(!req.equals("carNameDlg")) return;
+                String result = res.getString("nickname");
+                carNamePref.setSummary(result);
+                callback.onSettingPreferenceChanged(carNamePref, result);
+            });
+
+            dialog.show(getChildFragmentManager(), dialog.getTag());
 
             return true;
         });
+
 
         autoPref = findPreference(PREF_AUTODATA);
         //makerName = mSettings.getString(PREF_AUTOMAKER, null);
@@ -301,15 +316,15 @@ public class SettingPrefFragment extends SettingBaseFragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        fragmentModel.getUserName().observe(getViewLifecycleOwner(), nickname -> {
-            log.i("user name in SettingPref viewmodel: %s, %s", autoId, nickname);
-            entity.autoId = autoId;
-            entity.nickname = nickname;
-            mRoom.settingPreferenceModel().updatePreference(entity);
-            namePref.setSummary(nickname);
-            callback.onSettingPreferenceChanged(namePref, nickname);
-
+        // update the room local db for the user(car) nickname field,  which has been changed in
+        // SettingUserNameDialog and notify the parent activity of the change to update the new name
+        // in the spinner.
+        fragmentModel.getUserName().observe(getViewLifecycleOwner(), userName -> {
+            log.i("user name in SettingPref viewmodel: %s, %s", autoId, userName);
+            mSettings.edit().putString(PREF_USERNAME, userName).apply();
+            userNamePref.setSummary(userName);
         });
+
         // Observe whether the auto data in SettingAutoFragment has changed.
         fragmentModel.getAutoData().observe(getViewLifecycleOwner(), jsonAutoDataArray -> {
             mSettings.edit().putString(PREF_AUTODATA, jsonAutoDataArray.toString()).apply();
@@ -480,8 +495,8 @@ public class SettingPrefFragment extends SettingBaseFragment {
                         userImagePref.setUserIcon(uri);
                         mSettings.edit().putString(PREF_USER_IMAGE, uri.toString()).apply();
 
-                        entity.userImage = uri.toString();
-                        mRoom.settingPreferenceModel().updatePreference(entity);
+                        //entity.userImage = uri.toString();
+                        //mRoom.settingPreferenceModel().updatePreference(entity);
                     }
                 });
 

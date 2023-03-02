@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * This apdater extends BaseAdapter that implements not only ListAdapter for ListView but also
- * SpinnerAdapter for Spinner, used in RegisterDialogFragment and SettingSpinnerDlgFragment as well
+ * SpinnerPreferenceAdapter for Spinner, used in RegisterDialogFragment and SettingSpinnerDlgFragment as well
  * in order to enlist Sigun names based on a selected Sido.
  */
 public class SigunSpinnerAdapter extends BaseAdapter {

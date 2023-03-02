@@ -1,5 +1,6 @@
 package com.silverback.carman;
 
+import static com.silverback.carman.SettingActivity.PREF_USERNAME;
 import static com.silverback.carman.SettingActivity.PREF_USER_IMAGE;
 import static com.silverback.carman.adapters.StationEvAdapter.VIEW_COLLAPSED;
 import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
@@ -264,10 +265,17 @@ public class MainActivity extends BaseActivity implements
     public void onResume() {
         super.onResume();
         // Set the user name and image, if any.
-        //autoId = mSettings.getInt("defaultAuto", 0);
+        autoId = mSettings.getInt("defaultAuto", 0);
+
+        String userName = mSettings.getString(PREF_USERNAME, "Carman");
+        actionBar.setTitle(userName);
+
+        /*
         mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, prefs -> {
-            if(!TextUtils.isEmpty(prefs.nickname)) actionBar.setTitle(prefs.nickname);
+            actionBar.setTitle(prefs.carName);
         });
+
+         */
 
         /*
         userRef.get().addOnSuccessListener(doc -> {

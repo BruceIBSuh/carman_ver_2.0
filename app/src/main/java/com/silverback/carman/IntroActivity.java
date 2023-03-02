@@ -104,7 +104,7 @@ public class IntroActivity extends BaseActivity  {
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());
                 userData.put("device", Arrays.asList(Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT));
-                userData.put("userNum", 1);
+                userData.put("num_cars", 1);
 
                 final DocumentReference docRef = firestore.collection("users").document(userId);
                 docRef.set(userData).addOnSuccessListener(aVoid -> {
@@ -128,7 +128,11 @@ public class IntroActivity extends BaseActivity  {
                 mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
 
                 // Create the initial user(auto) data in the room
-                String[] nicknames = getResources().getStringArray(R.array.spinner_user_names);
+                //String[] nicknames = getResources().getStringArray(R.array.spinner_user_names);
+                SettingPreferenceEntity entity = new SettingPreferenceEntity(0);
+                entity.carName = getString(R.string.def_autoname);
+                mRoom.settingPreferenceModel().insertCar(entity);
+                /*
                 List<SettingPreferenceEntity> entities = new ArrayList<>();
                 for(int i = 0; i < nicknames.length; i++) {
                     SettingPreferenceEntity entity = new SettingPreferenceEntity(i);
@@ -136,6 +140,8 @@ public class IntroActivity extends BaseActivity  {
                     entities.add(entity);
                 }
                 mRoom.settingPreferenceModel().insertUserPrefs(entities);
+                */
+
 
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
                 // them in the internal storage. It may be replaced by downloading it from the server

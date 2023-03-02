@@ -1,9 +1,7 @@
 package com.silverback.carman.views;
 
 import android.content.Context;
-import android.content.res.TypedArray;
 import android.util.AttributeSet;
-import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 import androidx.preference.DialogPreference;
@@ -20,7 +18,7 @@ public class NameDialogPreference extends DialogPreference implements Preference
     // Constructors
     public NameDialogPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
-        setDialogLayoutResource(R.layout.dialog_setting_name);
+        setDialogLayoutResource(R.layout.dialog_setting_username);
         setOnPreferenceChangeListener(this);
     }
 

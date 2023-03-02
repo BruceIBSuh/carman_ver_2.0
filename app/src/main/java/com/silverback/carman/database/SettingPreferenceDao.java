@@ -23,41 +23,36 @@ public abstract class SettingPreferenceDao {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingPreferenceDao.class);
 
-    @Query("SELECT nickname FROM SettingPreferenceEntity")
+    @Query("SELECT car_name FROM SettingPreferenceEntity")
     public abstract List<String> getUserNames();
 
-    @Query("SELECT nickname FROM SettingPreferenceEntity WHERE autoId = :autoId")
+    @Query("SELECT car_name FROM SettingPreferenceEntity WHERE autoId = :autoId")
     public abstract LiveData<String> getCurrentName(int autoId);
 
     @Query("SELECT * FROM SettingPreferenceEntity WHERE autoId = :autoId")
-    public abstract SettingPreference getPreference(int autoId);
+    public abstract SettingPreference getPreferences(int autoId);
 
     @Query("SELECT * FROM SettingPreferenceEntity WHERE autoId =:autoId")
     public abstract LiveData<SettingPreference> loadPreference(int autoId);
 
-    @Query("SELECT * FROM SettingPreferenceEntity WHERE autoId = :autoId LIMIT 1")
-    public abstract LiveData<SettingPreference> onPreferenceChanged(int autoId);
-
 
     @Insert(onConflict=OnConflictStrategy.REPLACE)
-    public abstract void insertCar(SettingPreferenceEntity user);
+    public abstract void insertCar(SettingPreferenceEntity car);
 
     @Insert
     public abstract void insertUserPrefs(List<SettingPreferenceEntity> userList);
 
     @Update
-    public abstract void updatePreference(SettingPreferenceEntity user);
+    public abstract void updatePreference(SettingPreferenceEntity car);
 
     @Delete
-    public abstract void deleteUser(SettingPreferenceEntity user);
+    public abstract void deleteUser(SettingPreferenceEntity car);
 
 
 
     public static class SettingPreference implements Parcelable {
-        @ColumnInfo(name = "nickname")
-        public String nickname;
-        @ColumnInfo(name="user_image")
-        public String userImage;
+        @ColumnInfo(name = "car_name")
+        public String carName;
         @ColumnInfo(name="auto_info")
         public String autoInfo;
         @ColumnInfo(name="fuel_type")
@@ -97,8 +92,7 @@ public abstract class SettingPreferenceDao {
         */
         public SettingPreference() {}
         protected SettingPreference(Parcel in) {
-            nickname = in.readString();
-            userImage = in.readString();
+            carName = in.readString();
             autoInfo = in.readString();//JSON String
             fuelType = in.readString();
             totalMileage = in.readInt();
@@ -141,8 +135,7 @@ public abstract class SettingPreferenceDao {
 
         @Override
         public void writeToParcel(@NonNull Parcel dest, int flags) {
-            dest.writeString(nickname);
-            dest.writeString(userImage);
+            dest.writeString(carName);
             dest.writeString(autoInfo);
             dest.writeString(fuelType);
             dest.writeInt(totalMileage);
