@@ -111,7 +111,7 @@ public class SettingUserNameDialog extends DialogFragment {
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 } else {
                     alertDialog.getButton(BUTTON_POSITIVE).setEnabled(true);
-                    this.userName = userName;
+                    this.userName = userName.trim();
                     String msg = getString(R.string.pref_username_msg_available);
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 }}
@@ -124,6 +124,9 @@ public class SettingUserNameDialog extends DialogFragment {
 
     private void uploadUserProfile() {
         final DocumentReference docRef = firestore.collection("users").document(userId);
+        Bundle result = new Bundle();
+        result.putString("nickname", userName);
+        getParentFragmentManager().setFragmentResult("reqUserName", result);
         //final DocumentReference docRef = colRef.document(autoId);
         firestore.runTransaction((Transaction.Function<Void>) transaction -> {
             WriteBatch batch = firestore.batch();
@@ -133,7 +136,8 @@ public class SettingUserNameDialog extends DialogFragment {
 
             batch.commit().addOnSuccessListener(aVoid -> {
                 log.i("transaction done");
-                fragmentModel.getUserName().postValue(userName);
+                //fragmentModel.getUserName().postValue(userName);
+
             });/*.addOnFailureListener(e -> {
                 log.i("transaction failed: %s", e.getMessage());
                 firestore.collection("users").document(userId).get().addOnSuccessListener(doc -> {

@@ -50,6 +50,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -97,7 +98,6 @@ public class SettingActivity extends BaseActivity implements
     private Intent resultIntent; //back results to MainActivity
     private FirebaseFirestore firestore;
     private SharedPreferences mSetting;
-    private CarmanDatabase mRoom;
     private SettingPreferenceEntity entity;
     private DocumentReference docRef;
     private SettingPrefFragment settingFragment;
@@ -107,7 +107,7 @@ public class SettingActivity extends BaseActivity implements
     private ArrayAdapter<String> spinnerAdapter;
     private List<String> nameList;
     private JSONArray jsonDistArray;
-    private SettingPreferenceDao.SettingPreference prefs;
+    private SettingPreferenceDao.SettingPreference prefEntity;
 
     private ActivitySettingsBinding binding;
     private SwitchPreferenceCompat switchCompat;
@@ -162,29 +162,33 @@ public class SettingActivity extends BaseActivity implements
 
         firestore = FirebaseFirestore.getInstance();
         docRef = firestore.collection("users").document(userId);
-        mRoom = CarmanDatabase.getDatabaseInstance(this);
+        //mRoom = CarmanDatabase.getDatabaseInstance(this);
+        prefEntity = mRoom.settingPreferenceModel().getPreferences(autoId);
         mSetting = PreferenceManager.getDefaultSharedPreferences(this);
 
         // Create the spinner for adding or selecting the current automobile.
-        nameList = mRoom.settingPreferenceModel().getUserNames();
-        nameList.add(getString(R.string.def_auto_add)); // Spinner item for adding a new one.
-
+        //nameList = mRoom.settingPreferenceModel().getUserNames();
+        //nameList.add(getString(R.string.def_auto_add)); // spinner item for adding a new car.
         spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, new ArrayList<>());
         spinnerAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
-        spinnerAdapter.addAll(nameList);
+        //spinnerAdapter.addAll(nameList);
         binding.spinner.setAdapter(spinnerAdapter);
-        binding.spinner.setSelection(autoId);//autoId starts with 1 in the first place
+        binding.spinner.setSelection(autoId);
         binding.spinner.setOnItemSelectedListener(this);
 
-        prefs = mRoom.settingPreferenceModel().getPreferences(autoId);
-        settingFragment = new SettingPrefFragment(this);
-        Bundle bundle = new Bundle();
-        bundle.putString("userId", userId);
-        bundle.putInt("autoId", autoId);
-        bundle.putString("district", jsonDistArray.toString());
-        bundle.putParcelable("preferences", prefs);
-        settingFragment.setArguments(bundle);
-        addPreferenceFragment(getSupportFragmentManager(), settingFragment);
+        mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, entity -> {
+            this.prefEntity = entity;
+            log.i("entity: %s, %s, %s, %s", entity.carName, entity.fuelType, entity.autoInfo, entity.totalMileage);
+
+            settingFragment = new SettingPrefFragment(this);
+            Bundle bundle = new Bundle();
+            bundle.putString("userId", userId);
+            bundle.putInt("autoId", autoId);
+            bundle.putString("district", jsonDistArray.toString());
+            bundle.putParcelable("entity", prefEntity);
+            settingFragment.setArguments(bundle);
+            addPreferenceFragment(getSupportFragmentManager(), settingFragment);
+        });
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -252,7 +256,7 @@ public class SettingActivity extends BaseActivity implements
                 mSettings.edit().putInt("defaultAuto", autoId).apply();
                 resultIntent.putExtra("autoId", autoId);
                 setResult(requestCode, resultIntent);
-                mRoom.settingPreferenceModel().updatePreference(entity);
+                mRoom.settingPreferenceModel().insertCar(entity);
                 finish();
                 return true;
 
@@ -286,7 +290,7 @@ public class SettingActivity extends BaseActivity implements
                 spinnerAdapter.addAll(nameList);
                 spinnerAdapter.notifyDataSetChanged();
 
-                entity = new SettingPreferenceEntity(position);
+                //entity = new SettingPreferenceEntity(position);
                 entity.carName = emptyName;
                 entity.avgMileage = "5000";
                 entity.totalMileage = "1000";
@@ -304,20 +308,20 @@ public class SettingActivity extends BaseActivity implements
         log.i("auto id: %s, %s, %s", autoId, position, spinnerAdapter.getCount());
         this.autoId = position;
         binding.frameSetting.removeAllViews();
-        prefs = mRoom.settingPreferenceModel().getPreferences(autoId);
+        //entities = mRoom.settingPreferenceModel().getPreferences(autoId);
         // Set preference values saved in the room
-        mSettings.edit().putString(PREF_CARNAME, prefs.carName).apply();
-        mSettings.edit().putString(PREF_FUELTYPE, prefs.fuelType).apply();
-        mSettings.edit().putString(PREF_MILEAGE_YEAR, prefs.avgMileage).apply();
-        mSettings.edit().putString(PREF_ODOMETER, prefs.totalMileage).apply();
-
-
+        /*
+        mSettings.edit().putString(PREF_CARNAME, entities.carName).apply();
+        mSettings.edit().putString(PREF_FUELTYPE, entities.fuelType).apply();
+        mSettings.edit().putString(PREF_MILEAGE_YEAR, entities.avgMileage).apply();
+        mSettings.edit().putString(PREF_ODOMETER, entities.totalMileage).apply();
+        */
         settingFragment = new SettingPrefFragment(this);
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putInt("autoId", autoId);
         bundle.putString("district", jsonDistArray.toString());
-        bundle.putParcelable("preferences", prefs);
+        bundle.putParcelable("preferences", prefEntity);
         settingFragment.setArguments(bundle);
 
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
@@ -374,53 +378,52 @@ public class SettingActivity extends BaseActivity implements
         return true;
     }
 
-    // Implement the callback which the interface of SettingPrefFragment.PreferenceChanged defines
-    // to update preference values.
+    // Implement the callback which is defined in SettingPrefFragment.PreferenceChanged to update
+    // preference values, which should be stored in the room by the car autoId.
     @Override
-    public void onSettingPreferenceChanged(Preference pref, Object value) {
+    public void onPreferenceEntityChanged(String key, Object value) {
         if(entity == null) entity = new SettingPreferenceEntity(autoId);
-        switch(pref.getKey()) {
-            case PREF_USERNAME:
-                log.i("username changed");
-                break;
-
+        switch(key) {
             case PREF_CARNAME:
-                final String carName = (String)value;
+                log.i("car name changed: %s", autoId);
+                final String carName = (String) value;
                 nameList.set(autoId, carName);
                 spinnerAdapter.clear();
                 spinnerAdapter.addAll(nameList);
                 spinnerAdapter.notifyDataSetChanged();
-                entity.carName = carName;
 
+                entity.carName = carName;
                 break;
 
             case PREF_AUTODATA:
+                final String jsonAutoData = (String) value;
+                log.i("autodata changed: %s", jsonAutoData);
+                // Auto data should be saved both in SharedPreferences and Firestore for a statistical
+                // use.
+                if (jsonAutoData != null && !jsonAutoData.isEmpty()) {
+                    resultIntent.putExtra("autodata", jsonAutoData);
+                    entity.autoInfo = jsonAutoData;
+                    //final DocumentReference docref = mDB.collection("users").document(userId);
+                    docRef.update("auto_data", jsonAutoData).addOnFailureListener(Throwable::printStackTrace);
+                }
+                break;
+
+            case Constants.AUTOCLUB_LOCK:
+                log.i("autolock changed");
+                final boolean isLock = (Boolean) value;
                 break;
 
             case PREF_FUELTYPE:
-                final String gasCode = (String)value;
+                final String gasCode = (String) value;
                 log.i("gas code: %s", gasCode);
+                entity.fuelType = gasCode;
                 break;
 
-            case PREF_GEOFENCE_NOTI:
-                //switchCompat = settingFragment.findPreference(key);
-                //boolean switchValue = sharedPreferences.getBoolean(key, false);
-                geofenceHelper = new FavoriteGeofenceHelper(this);
-                favList = CarmanDatabase.getDatabaseInstance(this).favoriteModel().loadAllFavProviders();
-                boolean isSwitchOn = (boolean)value;
-
-                if(isSwitchOn) {
-                    setLocationPermissionByVersion();
-                } else {
-                    for(FavProviderEntity entity : favList) {
-                        geofenceHelper.removeFavoriteGeofence(entity.stationId);
-                    }
-                }
-                break;
         }
     }
 
-    // Implement SharedPreferences.OnSharedPreferenceChangeListener
+    // Implement the api callback defined in SharedPreferences.OnSharedPreferenceChangeListener,
+    // the data of which are stored in SharedPreferences.
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         switch(key) {
@@ -435,18 +438,10 @@ public class SettingActivity extends BaseActivity implements
                     //resultIntent.putExtra("userName", this.nickname);
                 }
                 break;
-
-            case PREF_CARNAME:
-                final String carName = sharedPreferences.getString(key, null);
-                log.i("car name: %s", carName);
-                nameList.set(autoId, carName);
-                spinnerAdapter.clear();
-                spinnerAdapter.addAll(nameList);
-                spinnerAdapter.notifyDataSetChanged();
-                entity.carName = carName;
-                break;
+            /*
             case PREF_AUTODATA:
                 String jsonAutoData = sharedPreferences.getString(PREF_AUTODATA, null);
+                log.i("autodata changed: %s", jsonAutoData);
                 // Auto data should be saved both in SharedPreferences and Firestore for a statistical
                 // use.
                 if(jsonAutoData != null && !jsonAutoData.isEmpty()) {
@@ -462,7 +457,7 @@ public class SettingActivity extends BaseActivity implements
                 log.i("gas code: %s", gasCode);
                 resultIntent.putExtra("gasCode", gasCode);
                 break;
-
+            */
             case PREF_DISTRICT:
                 try {
                     log.i("district changed");
