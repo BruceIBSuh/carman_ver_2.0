@@ -50,7 +50,7 @@ public class SettingCarNameDialog extends DialogFragment {
     private void updateCarName() {
         Bundle result = new Bundle();
         result.putString("nickname", binding.etCarName.getText().toString().trim());
-        getParentFragmentManager().setFragmentResult("requestKey", result);
+        getParentFragmentManager().setFragmentResult("reqCarName", result);
 
     }
 }
