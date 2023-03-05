@@ -23,10 +23,13 @@ public abstract class SettingPreferenceDao {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingPreferenceDao.class);
 
-    @Query("SELECT car_name FROM SettingPreferenceEntity")
-    public abstract List<String> getUserNames();
+    @Query("SELECT auto_name FROM SettingPreferenceEntity")
+    public abstract List<String> getAutoNames();
 
-    @Query("SELECT car_name FROM SettingPreferenceEntity WHERE autoId = :autoId")
+    @Query("SELECT auto_name FROM SettingPreferenceEntity")
+    public abstract LiveData<List<String>> loadAutoNames();
+
+    @Query("SELECT auto_name FROM SettingPreferenceEntity WHERE autoId = :autoId")
     public abstract LiveData<String> getCurrentName(int autoId);
 
     @Query("SELECT * FROM SettingPreferenceEntity WHERE autoId = :autoId")
@@ -37,7 +40,7 @@ public abstract class SettingPreferenceDao {
 
 
     @Insert(onConflict=OnConflictStrategy.REPLACE)
-    public abstract void insertCar(SettingPreferenceEntity car);
+    public abstract void insertAuto(SettingPreferenceEntity car);
 
     @Insert
     public abstract void insertUserPrefs(List<SettingPreferenceEntity> userList);
@@ -51,8 +54,8 @@ public abstract class SettingPreferenceDao {
 
 
     public static class SettingPreference implements Parcelable {
-        @ColumnInfo(name = "car_name")
-        public String carName;
+        @ColumnInfo(name = "auto_name")
+        public String autoName;
         @ColumnInfo(name="auto_info")
         public String autoInfo;
         @ColumnInfo(name="fuel_type")
@@ -61,59 +64,14 @@ public abstract class SettingPreferenceDao {
         public String totalMileage;
         @ColumnInfo(name="avg_mileage")
         public String avgMileage;
-        /*
-        @ColumnInfo(name="dist_sido")
-        public String distSido;
-        @ColumnInfo(name="dist_sigun")
-        public String distSigun;
-        @ColumnInfo(name="radius_gas")
-        public int radiusGas;
-        @ColumnInfo(name="radius_elec")
-        public int radiusElec;
-        @Ignore
-        @ColumnInfo(name="radius_hydro")
-        public int radiusHydro;
-        @ColumnInfo(name="fav_gas")
-        public String favGas;
-        @ColumnInfo(name="fav_svc")
-        public String favSvc;
-        @ColumnInfo(name="geofence")
-        public boolean isGeofence;
-        @ColumnInfo(name="svc_check_opt")
-        public String svcCheckOpt;
-        @ColumnInfo(name="svc_check_item")
-        public String svcCheckItem;
-        @ColumnInfo(name="btn_service")
-        public boolean btnServiceOn;
-        @ColumnInfo(name="btn_elec")
-        public boolean btnElecOn;
-        @ColumnInfo(name="btn_hydro")
-        public boolean btnHydroOn;
-        */
+
         public SettingPreference() {}
         protected SettingPreference(Parcel in) {
-            carName = in.readString();
+            autoName = in.readString();
             autoInfo = in.readString();//JSON String
             fuelType = in.readString();
             totalMileage = in.readString();
             avgMileage = in.readString();
-            /*
-            distSido = in.readString();
-            distSigun = in.readString();
-            radiusGas = in.readInt();
-            radiusElec = in.readInt();
-            radiusHydro = in.readInt();
-            favGas = in.readString();
-            favSvc = in.readString();
-            isGeofence = in.readByte() != 0;
-            svcCheckOpt = in.readString();
-            svcCheckItem = in.readString();
-            btnServiceOn = in.readByte() != 0;
-            btnElecOn = in.readByte() != 0;
-            btnHydroOn = in.readByte() != 0;
-
-             */
-
         }
 
         public static final Creator<SettingPreference> CREATOR = new Creator<SettingPreference>() {
@@ -135,27 +93,11 @@ public abstract class SettingPreferenceDao {
 
         @Override
         public void writeToParcel(@NonNull Parcel dest, int flags) {
-            dest.writeString(carName);
+            dest.writeString(autoName);
             dest.writeString(autoInfo);
             dest.writeString(fuelType);
             dest.writeString(totalMileage);
             dest.writeString(avgMileage);
-            /*
-            dest.writeString(distSido);
-            dest.writeString(distSigun);
-            dest.writeInt(radiusGas);
-            dest.writeInt(radiusElec);
-            dest.writeInt(radiusHydro);
-            dest.writeString(favGas);
-            dest.writeString(favSvc);
-            dest.writeByte((byte)(isGeofence?1:0));
-            dest.writeString(svcCheckOpt);
-            dest.writeString(svcCheckItem);
-            dest.writeByte((byte)(btnServiceOn?1:0));
-            dest.writeByte((byte)(btnElecOn?1:0));
-            dest.writeByte((byte)(btnHydroOn?1:0));
-
-             */
         }
     }
 

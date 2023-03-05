@@ -27,6 +27,8 @@ public class Constants {
 
     public static final long OPINET_UPDATE_INTERVAL = 1000 * 60 * 60;
 
+    public static final int MAX_AUTONUM = 5;
+
     // Geofences
     //public static final String MIN_RADIUS = "200"; //current station locating radius
     public static final int MAX_FAVORITE = 10;

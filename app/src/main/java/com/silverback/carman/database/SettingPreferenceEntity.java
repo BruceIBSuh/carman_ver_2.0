@@ -17,8 +17,8 @@ public class SettingPreferenceEntity  {
    @PrimaryKey
    public int autoId;
 
-   @ColumnInfo(name="car_name")
-   public String carName;
+   @ColumnInfo(name="auto_name")
+   public String autoName;
 
    @ColumnInfo(name="auto_info")
    public String autoInfo;

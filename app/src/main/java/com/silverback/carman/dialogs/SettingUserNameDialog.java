@@ -125,7 +125,7 @@ public class SettingUserNameDialog extends DialogFragment {
     private void uploadUserProfile() {
         final DocumentReference docRef = firestore.collection("users").document(userId);
         Bundle result = new Bundle();
-        result.putString("nickname", userName);
+        result.putString("userName", userName);
         getParentFragmentManager().setFragmentResult("reqUserName", result);
         //final DocumentReference docRef = colRef.document(autoId);
         firestore.runTransaction((Transaction.Function<Void>) transaction -> {

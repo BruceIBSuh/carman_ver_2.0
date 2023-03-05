@@ -15,7 +15,6 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -33,10 +32,8 @@ import org.json.JSONObject;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class IntroActivity extends BaseActivity  {
@@ -122,26 +119,20 @@ public class IntroActivity extends BaseActivity  {
 
                 // Retrive the default service items as JSONArray and save them in SharedPreferences.
                 // It may be also replaced by downloading from the server
-
                 JSONArray jsonServiceItemArray = setDefaultServiceItems();
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
                 mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
 
                 // Create the initial user(auto) data in the room
                 //String[] nicknames = getResources().getStringArray(R.array.spinner_user_names);
-                SettingPreferenceEntity entity = new SettingPreferenceEntity(0);
-                entity.carName = getString(R.string.def_autoname);
-                mRoom.settingPreferenceModel().insertCar(entity);
-                /*
-                List<SettingPreferenceEntity> entities = new ArrayList<>();
-                for(int i = 0; i < nicknames.length; i++) {
-                    SettingPreferenceEntity entity = new SettingPreferenceEntity(i);
-                    entity.nickname = nicknames[i];
-                    entities.add(entity);
-                }
-                mRoom.settingPreferenceModel().insertUserPrefs(entities);
-                */
-
+                int autoId = 0;
+                SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
+                entity.autoName = getString(R.string.def_autoname);
+                entity.fuelType = "B034";
+                entity.autoInfo = getString(R.string.pref_entry_void);
+                entity.avgMileage = "7000";
+                entity.totalMileage = "5000";
+                mRoom.settingPreferenceModel().insertAuto(entity);
 
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
                 // them in the internal storage. It may be replaced by downloading it from the server

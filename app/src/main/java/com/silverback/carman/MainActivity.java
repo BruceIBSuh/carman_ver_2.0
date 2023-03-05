@@ -50,6 +50,7 @@ import com.silverback.carman.adapters.StationEvAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.database.SettingPreferenceDao;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishAppDialogFragment;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
@@ -253,7 +254,6 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
 
-
         // Pop up the dialog to show the permission guide only when the app starts first time.
         if(getIntent().getBooleanExtra("isFirstInit", false)) {
             final String title = getString(R.string.dlg_main_permguide);
@@ -265,17 +265,9 @@ public class MainActivity extends BaseActivity implements
     public void onResume() {
         super.onResume();
         // Set the user name and image, if any.
-        autoId = mSettings.getInt("defaultAuto", 0);
-
+        autoId = mSettings.getInt("autoId", 0);
         String userName = mSettings.getString(PREF_USERNAME, "Carman");
         actionBar.setTitle(userName);
-
-        /*
-        mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, prefs -> {
-            actionBar.setTitle(prefs.carName);
-        });
-
-         */
 
         /*
         userRef.get().addOnSuccessListener(doc -> {
@@ -924,7 +916,11 @@ public class MainActivity extends BaseActivity implements
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
                 log.i("Setting General: %s", resultIntent.getIntExtra("autoId", 0));
                 this.autoId = resultIntent.getIntExtra("autoId", 0);
-                updateSettingResult(result);
+                log.i("autoId: %s", autoId);
+                mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
+                    log.i("preference: %s, %s", pref.autoName, pref.fuelType);
+                    updateSettingResult(pref, result);
+                });
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_RADIUS:
@@ -937,16 +933,15 @@ public class MainActivity extends BaseActivity implements
     }
 
     // Implement ActivityResult callback, the oil of which is sent from SettingPrefActivity.
-    private void updateSettingResult(ActivityResult result) {
+    private void updateSettingResult(SettingPreferenceDao.SettingPreference pref, ActivityResult result) {
         final Intent resultIntent = result.getData();
         if(resultIntent == null) return;
 
         String userName = resultIntent.getStringExtra("userName");
         String district = resultIntent.getStringExtra("distCode");
-        String oilCode = resultIntent.getStringExtra("gasCode");
+        //String oilCode = resultIntent.getStringExtra("gasCode");
+        String oilCode = pref.fuelType;
         String searchRadius = resultIntent.getStringExtra("searchRadius");
-
-        log.i("user name in MainActivity: %s", userName);
 
         // Update the user name
         if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);
