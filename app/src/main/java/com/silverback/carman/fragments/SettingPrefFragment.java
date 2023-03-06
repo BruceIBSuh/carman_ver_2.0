@@ -91,14 +91,13 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
 
     private enum ImageMedia { GALLERY, CAMERA, NO_IMAGE }
-    public interface PreferenceChanged {
-        void onPreferenceEntityChanged(String key, Object value);
+    public interface AutoNameChangeListener {
+        void onAutoNameChanged(String autoName);
     }
 
     // Objects
-    private PreferenceChanged callback;
+    private final AutoNameChangeListener autoNameCallback;
     private PermissionCheckUtil permUtil;
-    private CarmanDatabase mRoom;
     private SettingPreferenceEntity entity;
     private FirebaseFirestore firestore;
     private FirebaseStorage storage;
@@ -106,7 +105,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private SharedPreferences mSettings;
     private Preference userNamePref, autoNamePref;
     private UserImagePreference userImagePref;
-    private AutoDataPreference autoPref;
+    private AutoDataPreference autoInfoPref;
     private Preference spinnerPref;
     private Preference favorite;
     private FragmentSharedModel fragmentModel;
@@ -117,10 +116,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private String sigunCode;
     private String regMakerNum;
     private String userId;
-    private String primaryKey;
-    //private String autoName;
     private Uri photoUri;
-    private int autoId;
 
 
     private final ActivityResultLauncher<String> mGetContent = registerForActivityResult(
@@ -137,8 +133,8 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     // Interface for passing preference value changed to the parent activity, which replace the
     // onSharedPreferenceChanged.
-    public SettingPrefFragment(PreferenceChanged callback) {
-        this.callback = callback;
+    public SettingPrefFragment(AutoNameChangeListener callback) {
+        this.autoNameCallback = callback;
     }
 
     @NonNull
@@ -154,13 +150,17 @@ public class SettingPrefFragment extends SettingBaseFragment {
         setPreferencesFromResource(R.xml.preferences, rootKey);
 
         userId = requireArguments().getString("userId");
-        autoId = requireArguments().getInt("autoId");
+        int autoId = requireArguments().getInt("autoId");
         parcel = requireArguments().getParcelable("preference");
+        assert parcel != null;
+        log.i("new auto in fragment: %s, %s, %s, %s", parcel.autoName, parcel.fuelType, parcel.totalMileage, parcel.avgMileage);
+
+
         try {jsonDistrict = new JSONArray(requireArguments().getString("district"));}
         catch(JSONException e) {e.printStackTrace();}
 
         firestore = FirebaseFirestore.getInstance();
-        mRoom = CarmanDatabase.getDatabaseInstance(getContext());
+        CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         entity = new SettingPreferenceEntity(autoId);
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         storage = FirebaseStorage.getInstance();
@@ -190,14 +190,16 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Auto name stored in Room
         autoNamePref = findPreference(PREF_AUTONAME);
         assert autoNamePref != null;
-        //String autoName = (!TextUtils.isEmpty(parcel.autoName))?parcel.autoName:getString(R.string.pref_entry_void);
         autoNamePref.setSummary(parcel.autoName);
+        entity.autoName = parcel.autoName;
+
         autoNamePref.setOnPreferenceClickListener(view -> {
             SettingCarNameDialog autoNameDialog = new SettingCarNameDialog(parcel.autoName);
             getChildFragmentManager().setFragmentResultListener("reqCarName", this, (req, res) -> {
-                String result = res.getString("autoName");
-                autoNamePref.setSummary(result);
-                callback.onPreferenceEntityChanged(PREF_AUTONAME, result);
+                String autoName = res.getString("autoName");
+                autoNamePref.setSummary(autoName);
+                entity.autoName = autoName;
+                autoNameCallback.onAutoNameChanged(autoName);
             });
 
             autoNameDialog.show(getChildFragmentManager(), autoNameDialog.getTag());
@@ -206,13 +208,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
 
         // Auto spec data stored in Room. makerName and model name defined in SettingBaseFragment
-        autoPref = findPreference(PREF_AUTODATA);
+        autoInfoPref = findPreference(PREF_AUTODATA);
+        String jsonAutoInfo = parcel.autoInfo;
         makerName = mSettings.getString(PREF_AUTOMAKER, null);
         modelName = mSettings.getString(PREF_AUTOMODEL, null);
         if(TextUtils.isEmpty(makerName) || makerName.matches(getString(R.string.pref_entry_void))) {
-            autoPref.setSummaryProvider(pref -> getString(R.string.pref_entry_void));
+            autoInfoPref.setSummaryProvider(pref -> getString(R.string.pref_entry_void));
         } else {
-            autoPref.showProgressBar(true);
+            autoInfoPref.showProgressBar(true);
             queryAutoMaker(makerName);
         }
 
@@ -220,12 +223,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Fuel type stored in Room
         ListPreference fuelTypePref = findPreference(PREF_FUELTYPE);
         assert fuelTypePref != null;
-        if(!TextUtils.isEmpty(parcel.fuelType)) fuelTypePref.setSummary(parcel.fuelType);
         fuelTypePref.setSummaryProvider((Preference.SummaryProvider<ListPreference>) pref -> {
+            log.i("fueltype summary provider");
             if(!TextUtils.isEmpty(pref.getEntry())) {
-                log.i("fuel type: %s", pref.getValue());
-                entity.fuelType = pref.getEntry().toString();
-                callback.onPreferenceEntityChanged(PREF_FUELTYPE, pref.getValue());
+                entity.fuelType = pref.getValue();
             }
             return pref.getEntry();
         });
@@ -233,10 +234,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Total mileage stored in Room
         EditTextPreference etTotalMileage = findPreference(PREF_ODOMETER);
         assert etTotalMileage != null;
-        if(!TextUtils.isEmpty(parcel.totalMileage)) {
-            String mileage = String.format("%s%4s", parcel.totalMileage, "km");
-            etTotalMileage.setSummary(mileage);
-        }
         etTotalMileage.setOnBindEditTextListener(editText -> {
             editText.setInputType(InputType.TYPE_CLASS_NUMBER);
             editText.setSelection(editText.length());
@@ -245,32 +242,27 @@ public class SettingPrefFragment extends SettingBaseFragment {
         });
 
         etTotalMileage.setSummaryProvider(pref -> {
+            log.i("parcel total: %s, %s", parcel.totalMileage, ((EditTextPreference)pref).getText());
             String summary = ((EditTextPreference)pref).getText();
-            callback.onPreferenceEntityChanged(PREF_ODOMETER, summary);
+            entity.totalMileage = summary;
             return String.format("%s%4s", summary, "km");
         });
 
         // Average mileage stored in Room
         EditTextPreference etAvgMileage = findPreference(PREF_MILEAGE_YEAR);
         assert etAvgMileage != null;
-        if(!TextUtils.isEmpty(parcel.avgMileage)) {
-            String mileage = String.format("%s%4s", parcel.avgMileage, "km");
-            etAvgMileage.setSummary(mileage);
-        }
-        Objects.requireNonNull(etAvgMileage).setOnBindEditTextListener(editText -> {
+        etAvgMileage.setOnBindEditTextListener(editText -> {
             editText.setInputType(InputType.TYPE_CLASS_NUMBER);
             editText.setSelection(editText.length());
             editText.setOnClickListener(v -> editText.setText(""));
             editText.addTextChangedListener(new NumberTextWatcher(editText));
         });
-
         etAvgMileage.setSummaryProvider(preference -> {
+            log.i("avg mileage summary provider");
             String summary = ((EditTextPreference)preference).getText();
-            log.i("mileage summary: %s", summary);
-            callback.onPreferenceEntityChanged(PREF_MILEAGE_YEAR, summary);
+            entity.avgMileage = summary;
             return String.format("%s%4s", summary, "km");
         });
-
 
         // District(sigun and sido) of interest stored in SharedPreferences
         spinnerPref = findPreference(Constants.DISTRICT);
@@ -361,10 +353,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
         fragmentModel.getAutoData().observe(getViewLifecycleOwner(), jsonAutoDataArray -> {
             //mSettings.edit().putString(PREF_AUTODATA, jsonAutoDataArray.toString()).apply();
             //mSettings.edit().putBoolean(Constants.AUTOCLUB_LOCK, false).apply();
+            entity.autoInfo = jsonAutoDataArray.toString();
 
-            log.i("auto data preference: %s, %s", autoPref, jsonAutoDataArray);
-            //callback.onPreferenceEntityChanged(PREF_AUTODATA, jsonAutoDataArray.toString());
-            //callback.onPreferenceEntityChanged(Constants.AUTOCLUB_LOCK, false);
+            log.i("auto data preference: %s, %s", autoInfoPref, jsonAutoDataArray);
+
 
             //makerName = parseAutoData(jsonString).get(0);
             //modelName = parseAutoData(jsonString).get(1);
@@ -374,10 +366,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
             // object. Thus, JSONObject.isNull(int) should be checked, then set the null value to it
             // if it is true. This is firmly at bug issue.
             if(!TextUtils.isEmpty(makerName)) {
-                autoPref.setSummaryProvider(preference -> "Loading...");
+                autoInfoPref.setSummaryProvider(preference -> "Loading...");
                 queryAutoMaker(makerName);
-                autoPref.showProgressBar(true);
-            } else autoPref.setSummaryProvider(pref -> getString(R.string.pref_entry_void));
+                autoInfoPref.showProgressBar(true);
+            } else autoInfoPref.setSummaryProvider(pref -> getString(R.string.pref_entry_void));
         });
 
         // Observe whether the district has changed in the custom spinner list view. If any change
@@ -400,14 +392,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // with the auto make id from the snapshot.
         regMakerNum = String.valueOf(makershot.getLong("reg_maker"));
         String summary = String.format("%s (%s)", makerName, regMakerNum);
-        setSpannedAutoSummary(autoPref, summary);
+        setSpannedAutoSummary(autoInfoPref, summary);
         // Hide the progressbar in the preference
-        autoPref.showProgressBar(false);
+        autoInfoPref.showProgressBar(false);
 
         // If the automodel exisits, keep querying the model registration number. If not, hide the
         // progressbar when the automaker queries the number.
         if(!TextUtils.isEmpty(modelName)) queryAutoModel(makershot.getId(), modelName);
-        else autoPref.showProgressBar(false);
+        else autoInfoPref.showProgressBar(false);
 
     }
     // queryAutoModel() defined in the parent fragment(SettingBaseFragment) queries the auto model,
@@ -420,11 +412,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
         if(modelshot != null && modelshot.exists()) {
             String num = String.valueOf(modelshot.getLong("reg_model"));
             String summary = String.format("%s(%s)  %s(%s)", makerName, regMakerNum, modelName, num);
-            setSpannedAutoSummary(autoPref, summary);
+            setSpannedAutoSummary(autoInfoPref, summary);
 
             // Hide the progressbar in the autodata preference when the auto data are succeessfully
             // retrieved.
-            autoPref.showProgressBar(false);
+            autoInfoPref.showProgressBar(false);
         }
     }
 
@@ -590,6 +582,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
            } else switchPref.setSummary(R.string.pref_summary_geofence);
 
         }
+    }
+
+    public SettingPreferenceEntity getPreferenceEntity() {
+        return entity;
     }
 
     /*

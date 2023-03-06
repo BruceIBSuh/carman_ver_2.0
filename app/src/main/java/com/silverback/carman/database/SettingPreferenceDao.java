@@ -24,19 +24,29 @@ public abstract class SettingPreferenceDao {
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingPreferenceDao.class);
 
     @Query("SELECT auto_name FROM SettingPreferenceEntity")
-    public abstract List<String> getAutoNames();
-
-    @Query("SELECT auto_name FROM SettingPreferenceEntity")
     public abstract LiveData<List<String>> loadAutoNames();
-
-    @Query("SELECT auto_name FROM SettingPreferenceEntity WHERE autoId = :autoId")
-    public abstract LiveData<String> getCurrentName(int autoId);
 
     @Query("SELECT * FROM SettingPreferenceEntity WHERE autoId = :autoId")
     public abstract SettingPreference getPreferences(int autoId);
 
     @Query("SELECT * FROM SettingPreferenceEntity WHERE autoId =:autoId")
     public abstract LiveData<SettingPreference> loadPreference(int autoId);
+
+    // Update an field separately.
+    @Query("UPDATE SettingPreferenceEntity SET auto_name=:autoName WHERE autoId=:autoId")
+    public abstract void updateAutoName(int autoId, String autoName);
+
+    @Query("UPDATE SettingPreferenceEntity SET auto_info=:autoInfo WHERE autoId=:autoId")
+    public abstract void updateAutoInfo(int autoId, String autoInfo);
+
+    @Query("UPDATE SettingPreferenceEntity SET fuel_type=:fuelType WHERE autoId=:autoId")
+    public abstract void updateFuelType(int autoId, String fuelType);
+
+    @Query("UPDATE SettingPreferenceEntity SET total_mileage=:totalMileage WHERE autoId=:autoId")
+    public abstract void updateTotalMileage(int autoId, String totalMileage);
+
+    @Query("UPDATE SettingPreferenceEntity SET avg_mileage=:avgMileage WHERE autoId=:autoId")
+    public abstract void updateAvgMileage(int autoId, String avgMileage);
 
 
     @Insert(onConflict=OnConflictStrategy.REPLACE)
