@@ -54,9 +54,7 @@ public class UserImagePreference extends Preference {
 
         TypedArray ta = context.getTheme().obtainStyledAttributes(
                 attrs, R.styleable.UserImagePreference, 0, 0);
-        try {
-
-        } finally { ta.recycle();}
+        try {} finally { ta.recycle();}
     }
 
 
@@ -70,7 +68,7 @@ public class UserImagePreference extends Preference {
         final float scale = getContext().getResources().getDisplayMetrics().density;
         final int size = (int)(Constants.ICON_SIZE_PREFERENCE * scale + 0.5f);
         Glide.with(getContext()).load(uri).override(size)
-                .placeholder(R.drawable.ic_user_blank_white)
+                //.placeholder(R.drawable.ic_user_blank_white)
                 .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
                 .fitCenter()
                 .circleCrop()
@@ -81,6 +79,7 @@ public class UserImagePreference extends Preference {
         this.uri = uri;
         notifyChanged();
     }
+
 
     public void setProgressBarVisibility(int visible) {
         progbar.setVisibility(visible);

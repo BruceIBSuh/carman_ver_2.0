@@ -2,15 +2,26 @@
 <androidx.preference.PreferenceScreen
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:custom="http://schemas.android.com/apk/res-auto">
-    <PreferenceCategory
-        app:title="@string/pref_category_auto_info"
-        app:key="carman_pref_basic_info"
-        app:icon="@drawable/settings_category_info" >
 
+    <PreferenceCategory
+        app:key="category_userinfo"
+        app:title="@string/pref_category_userinfo"
+        app:icon="@drawable/ic_user_blank_white" >
         <Preference
             app:key="carman_pref_nickname"
             app:title="@string/pref_title_username"
             app:defaultValue="@string/default_no_set" />
+        <com.silverback.carman.views.UserImagePreference
+            app:key="carman_pref_userpic"
+            app:title="@string/pref_app_userImage"
+            app:layout="@layout/setting_pref_userimg"/>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/pref_category_auto_info"
+        app:key="carman_pref_basic_info"
+        app:icon="@drawable/settings_category_info" >
 
         <Preference
             app:key="carman_pref_carname"
@@ -21,6 +32,22 @@
             app:fragment="com.silverback.carman.fragments.SettingAutoFragment"
             app:key="carman_pref_autodata"
             app:title="@string/pref_title_autodata" />
+
+        <Preference
+            app:key="engineType"
+            app:title="Engine Type"
+            app:defaultValue="@string/default_fuel_code" />
+
+        <Preference
+            app:key="totalMileage"
+            app:title="Total Mileage(Odometer)"
+            app:defaultValue="1000" />
+
+        <Preference
+            app:key="avgMileage"
+            app:title="Average Mileage"
+            app:defaultValue="5000" />
+
 
         <ListPreference
             app:title="연료"
@@ -128,11 +155,6 @@
             app:defaultValue="true"
             app:summaryOn="@string/pref_btn_on"
             app:summaryOff="@string/pref_btn_off" />
-
-        <com.silverback.carman.views.UserImagePreference
-            app:key="carman_pref_userpic"
-            app:title="@string/pref_app_userImage"
-            app:layout="@layout/setting_pref_userimg"/>
 
     </PreferenceCategory>
 

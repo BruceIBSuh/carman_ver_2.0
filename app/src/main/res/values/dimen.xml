@@ -23,5 +23,7 @@
 
     <dimen name="spinner">14sp</dimen>
 
+    <dimen name="dlg_title">18sp</dimen>
+
 
 </resources>

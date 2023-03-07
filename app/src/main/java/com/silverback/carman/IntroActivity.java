@@ -128,10 +128,10 @@ public class IntroActivity extends BaseActivity  {
                 int autoId = 0;
                 SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
                 entity.autoName = getString(R.string.def_autoname);
-                entity.fuelType = "B034";
+                entity.fuelType = "B027";
                 entity.autoInfo = getString(R.string.pref_entry_void);
-                entity.avgMileage = "7000";
-                entity.totalMileage = "5000";
+                entity.avgMileage = "5,000";
+                entity.totalMileage = "5,000";
                 mRoom.settingPreferenceModel().insertAuto(entity);
 
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save

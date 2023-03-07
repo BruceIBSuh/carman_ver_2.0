@@ -236,9 +236,9 @@ public class SettingActivity extends BaseActivity implements
                 entity.autoId = position;
                 entity.autoName = aVoid;
                 entity.autoInfo = aVoid;
-                entity.fuelType = getString(R.string.general_spinner_gasoline);
-                entity.totalMileage = "5000";
-                entity.avgMileage = "10000";
+                entity.fuelType = "B027";
+                entity.totalMileage = "5,000";
+                entity.avgMileage = "5,000";
                 mRoom.settingPreferenceModel().insertAuto(entity);
 
 
