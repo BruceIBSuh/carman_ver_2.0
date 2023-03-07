@@ -186,13 +186,16 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
 
         PreferenceCategory userInfo = findPreference("category_userinfo");
-        Uri userpic =  Uri.parse(mSettings.getString(PREF_USER_IMAGE, null));
-        try(InputStream is = requireActivity().getContentResolver().openInputStream(userpic)) {
-            Drawable userimg = Drawable.createFromStream(is, userpic.toString());
-            assert userInfo != null;
-            if(userimg != null) userInfo.setIcon(userimg);
+        String uri = mSettings.getString(PREF_USER_IMAGE, null);
+        if(!TextUtils.isEmpty(uri)) {
+            Uri userpic =  Uri.parse(mSettings.getString(PREF_USER_IMAGE, null));
+            try(InputStream is = requireActivity().getContentResolver().openInputStream(userpic)) {
+                Drawable userimg = Drawable.createFromStream(is, userpic.toString());
+                assert userInfo != null;
+                if(userimg != null) userInfo.setIcon(userimg);
+            } catch(IOException e) {e.printStackTrace();}
+        }
 
-        } catch(IOException e) {e.printStackTrace();}
 
 
         // User name stored in SharedPreferences
