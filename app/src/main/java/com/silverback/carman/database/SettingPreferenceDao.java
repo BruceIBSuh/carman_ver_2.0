@@ -24,6 +24,9 @@ public abstract class SettingPreferenceDao {
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingPreferenceDao.class);
 
     @Query("SELECT auto_name FROM SettingPreferenceEntity")
+    public abstract List<String> getAutoNames();
+
+    @Query("SELECT auto_name FROM SettingPreferenceEntity")
     public abstract LiveData<List<String>> loadAutoNames();
 
     @Query("SELECT * FROM SettingPreferenceEntity WHERE autoId = :autoId")
@@ -62,8 +65,6 @@ public abstract class SettingPreferenceDao {
 
     @Delete
     public abstract void deleteUser(SettingPreferenceEntity car);
-
-
 
     public static class SettingPreference implements Parcelable {
         @ColumnInfo(name = "auto_name")

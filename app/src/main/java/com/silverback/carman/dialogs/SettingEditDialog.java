@@ -8,7 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
-import com.silverback.carman.databinding.DialogSettingCarnameBinding;
+import com.silverback.carman.databinding.DialogSettingPreferenceBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.NumberTextWatcher;
@@ -17,8 +17,7 @@ public class SettingEditDialog extends DialogFragment {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingEditDialog.class);
 
-    private DialogSettingCarnameBinding binding;
-    private NumberTextWatcher numberTextWatcher;
+    private DialogSettingPreferenceBinding binding;
     private final String title;
     private final String summary;
     private final int inputType;
@@ -26,7 +25,7 @@ public class SettingEditDialog extends DialogFragment {
 
     public SettingEditDialog(String title, String summary, int inputType) {
         this.title = title;
-        this.summary = summary;
+        this.summary = summary.replace("km", "").trim();
         this.inputType = inputType;
     }
 
@@ -41,26 +40,21 @@ public class SettingEditDialog extends DialogFragment {
         super.onCreateDialog(savedInstanceState);
         setCancelable(true);
 
-        binding = DialogSettingCarnameBinding.inflate(getLayoutInflater());
+        binding = DialogSettingPreferenceBinding.inflate(getLayoutInflater());
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
-        AlertDialog alertDialog = builder.setView(binding.getRoot())
-                //.setTitle(carName)
-                //.setPositiveButton(getString(R.string.dialog_btn_confirm), (dlg, which) -> updatePreference())
-                //.setNegativeButton(getString(R.string.dialog_btn_cancel), (dlg, which) -> dismiss())
-                .create();
+        AlertDialog alertDialog = builder.setView(binding.getRoot()).create();
 
-        binding.tvTitle.setText(title);
-        binding.etPrefValue.setText(summary);
-        binding.etPrefValue.setSelection(summary.length() - 6);
 
         if(inputType == InputType.TYPE_CLASS_NUMBER) {
             binding.etPrefValue.setInputType(InputType.TYPE_CLASS_NUMBER);
-            binding.etPrefValue.setSelection(binding.etPrefValue.length());
-            binding.etPrefValue.setOnClickListener(v -> binding.etPrefValue.setText(""));
             binding.etPrefValue.addTextChangedListener(new NumberTextWatcher(binding.etPrefValue));
         }
 
-        binding.etPrefValue.setOnClickListener(view -> binding.etPrefValue.getText().clear());
+        binding.tvTitle.setText(title);
+        binding.etPrefValue.setText(summary);
+        binding.etPrefValue.requestFocus();
+        binding.etPrefValue.setSelection(summary.length());
+        binding.etPrefValue.setOnClickListener(view -> binding.etPrefValue.setText(""));
         binding.btnConfirm.setOnClickListener(btn -> updatePreference());
         alertDialog.show();
 

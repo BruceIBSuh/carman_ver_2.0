@@ -168,7 +168,7 @@ public class SettingActivity extends BaseActivity implements
 
         // Query the registered auto names
         nameList = new ArrayList<>();
-        autoNameListObserver = this::querySpinnerNames;
+        autoNameListObserver = this::setSpinnerItems;
         mRoom.settingPreferenceModel().loadAutoNames().observe(this, autoNameListObserver);
         mRoom.settingPreferenceModel().loadAutoNames().removeObserver(autoNameListObserver);
 
@@ -206,6 +206,8 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public void onPause() {
         super.onPause();
+        mRoom.settingPreferenceModel().loadAutoNames().removeObserver(autoNameListObserver);
+
         mSettings.unregisterOnSharedPreferenceChangeListener(this);
         if(gasPriceTask != null) gasPriceTask = null;
     }
@@ -239,7 +241,6 @@ public class SettingActivity extends BaseActivity implements
                 entity.totalMileage = "5,000";
                 entity.avgMileage = "5,000";
                 mRoom.settingPreferenceModel().insertAuto(entity);
-
 
                 Map < String, Object > updateNum = new HashMap<>();
                 updateNum.put("num_cars", FieldValue.increment(1));
@@ -311,7 +312,6 @@ public class SettingActivity extends BaseActivity implements
      */
     @Override
     public boolean onPreferenceStartFragment(@NonNull PreferenceFragmentCompat caller, Preference pref) {
-        log.i("onPreferenceStartFragment");
         final Fragment fragment = getSupportFragmentManager()
                 .getFragmentFactory()
                 .instantiate(getClassLoader(), Objects.requireNonNull(pref.getFragment()));
@@ -359,8 +359,12 @@ public class SettingActivity extends BaseActivity implements
                 spinnerAdapter.notifyDataSetChanged();
                 mRoom.settingPreferenceModel().updateAutoName(autoId, value);
                 break;
-            case "totalMileage":mRoom.settingPreferenceModel().updateTotalMileage(autoId, value);break;
-            case "avgMileage":mRoom.settingPreferenceModel().updateAvgMileage(autoId, value);break;
+            case "totalMileage":
+                mRoom.settingPreferenceModel().updateTotalMileage(autoId, value);
+                break;
+            case "avgMileage":
+                mRoom.settingPreferenceModel().updateAvgMileage(autoId, value);
+                break;
             case "engineType":
                 String fuelName = Objects.requireNonNull(preference.getSummary()).toString();
                 mRoom.settingPreferenceModel().updateFuelType(autoId, fuelName);
@@ -605,7 +609,7 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
-    private void querySpinnerNames(List<String> autoNames) {
+    private void setSpinnerItems(List<String> autoNames) {
         log.i("query the default car registered");
         nameList.addAll(autoNames);
         nameList.add(getString(R.string.def_auto_add));

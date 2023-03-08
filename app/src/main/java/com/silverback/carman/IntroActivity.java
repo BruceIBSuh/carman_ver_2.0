@@ -126,11 +126,10 @@ public class IntroActivity extends BaseActivity  {
                 // Create the initial user(auto) data in the room
                 //String[] nicknames = getResources().getStringArray(R.array.spinner_user_names);
                 int autoId = 0;
-                String gasType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
 
                 SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
                 entity.autoName = getString(R.string.def_autoname);
-                entity.fuelType = gasType;
+                entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
                 entity.autoInfo = getString(R.string.pref_entry_void);
                 entity.avgMileage = "5,000";
                 entity.totalMileage = "5,000";

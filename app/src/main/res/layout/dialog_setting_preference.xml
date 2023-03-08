@@ -30,14 +30,12 @@
         android:layout_marginTop="32dp"
         android:layout_marginBottom="32dp"
         android:ems="10"
-        android:hint="@null"
-        android:inputType="text"
-        android:textSize="@dimen/largeText"
+        android:textSize="@dimen/extraLargeText"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/btn_confirm"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_title"
-        tools:ignore="AutoFill" />
+        tools:ignore="AutoFill,LabelFor,TextFields" />
 
     <Button
         android:id="@+id/btn_confirm"
