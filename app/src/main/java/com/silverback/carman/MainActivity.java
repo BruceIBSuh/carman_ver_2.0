@@ -179,8 +179,6 @@ public class MainActivity extends BaseActivity implements
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        autoId = getIntent().getIntExtra("autoId", 0);
-
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
         setSupportActionBar(binding.toolbar);
@@ -192,7 +190,7 @@ public class MainActivity extends BaseActivity implements
 
         //userRef = FirebaseFirestore.getInstance().collection("users").document(userId);
         // Set initial values to fields
-        defaultParams = getNearStationParams();// 0:gas type 1:radius 2:order(distance or price)
+        defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
 
         // MainContent recyclerView adapter to display main content feeds
@@ -330,8 +328,6 @@ public class MainActivity extends BaseActivity implements
             log.i("login process required");
 
         } else if(item.getItemId() == R.id.action_setting) {
-            // Any change in SettingActivity should be updated in MainActivity.
-            log.i("autoId in MainActivity: %s", autoId);
             Intent settingIntent = new Intent(this, SettingActivity.class);
             settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
             settingIntent.putExtra("autoId", autoId);
@@ -514,9 +510,6 @@ public class MainActivity extends BaseActivity implements
         }
 
     }
-
-
-
 
     // Reset the default fuel code by changing the fuel spinner
     private void setGasSpinnerSelection(String gasCode) {
@@ -901,10 +894,7 @@ public class MainActivity extends BaseActivity implements
 
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
-
-        log.i("get activity result: %s", resultIntent.getIntExtra("autoId", 0));
         this.autoId = resultIntent.getIntExtra("autoId", 0);
-
 
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL: // ExpenseActivity oil
@@ -939,8 +929,7 @@ public class MainActivity extends BaseActivity implements
 
         String userName = resultIntent.getStringExtra("userName");
         String district = resultIntent.getStringExtra("distCode");
-        //String oilCode = resultIntent.getStringExtra("gasCode");
-        String oilCode = pref.fuelType;
+        String oilCode = resultIntent.getStringExtra("gasCode");
         String searchRadius = resultIntent.getStringExtra("searchRadius");
 
         // Update the user name
@@ -1036,6 +1025,15 @@ public class MainActivity extends BaseActivity implements
         String rationale = getString(R.string.rationale_post_noti);
         permCheckUtil.setPermissionLauncher(singleLauncher, null);
         permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () ->{});
+    }
+
+    private String[] getDefaultParams() {
+        String[] defaultParams = new String[3];
+        defaultParams[0] = mRoom.settingPreferenceModel().queryFuelType(autoId);
+        defaultParams[1] = mSettings.getString(Constants.SEARCHING_RADIUS, "2500");
+        defaultParams[2] = mSettings.getString(Constants.ORDER, "2");
+
+        return defaultParams;
     }
 }
 

@@ -32,6 +32,9 @@ public abstract class SettingPreferenceDao {
     @Query("SELECT * FROM SettingPreferenceEntity WHERE autoId =:autoId")
     public abstract LiveData<SettingPreference> loadPreference(int autoId);
 
+    @Query("SELECT fuel_type FROM SettingPreferenceEntity WHERE autoId=:autoId")
+    public abstract String queryFuelType(int autoId);
+
     // Update an field separately.
     @Query("UPDATE SettingPreferenceEntity SET auto_name=:autoName WHERE autoId=:autoId")
     public abstract void updateAutoName(int autoId, String autoName);
@@ -47,7 +50,6 @@ public abstract class SettingPreferenceDao {
 
     @Query("UPDATE SettingPreferenceEntity SET avg_mileage=:avgMileage WHERE autoId=:autoId")
     public abstract void updateAvgMileage(int autoId, String avgMileage);
-
 
     @Insert(onConflict=OnConflictStrategy.REPLACE)
     public abstract void insertAuto(SettingPreferenceEntity car);

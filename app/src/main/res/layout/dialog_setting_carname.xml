@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:padding="8dp"
         android:gravity="start|center_vertical"
-        android:text="@string/pref_title_carname"
+        android:text="@string/pref_title_autoname"
         android:textSize="@dimen/dlg_title"
         android:textStyle="bold"
         android:textColor="@android:color/white"

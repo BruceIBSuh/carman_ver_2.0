@@ -11,10 +11,15 @@
             app:key="carman_pref_nickname"
             app:title="@string/pref_title_username"
             app:defaultValue="@string/default_no_set" />
-        <com.silverback.carman.views.UserImagePreference
+        <!--
+        <com.silverback.carman.views.UserPreferenceCategory
             app:key="carman_pref_userpic"
             app:title="@string/pref_app_userImage"
             app:layout="@layout/setting_pref_userimg"/>
+        -->
+        <Preference
+            app:key="userImage"
+            app:title="@string/pref_app_userImage" />
 
     </PreferenceCategory>
 
@@ -25,7 +30,7 @@
 
         <Preference
             app:key="carman_pref_carname"
-            app:title="@string/pref_title_carname"
+            app:title="@string/pref_title_autoname"
             app:defaultValue="Carman" />
 
         <com.silverback.carman.views.AutoDataPreference
@@ -35,20 +40,20 @@
 
         <Preference
             app:key="engineType"
-            app:title="Engine Type"
+            app:title="@string/pref_title_engine"
             app:defaultValue="@string/default_fuel_code" />
 
         <Preference
             app:key="totalMileage"
-            app:title="Total Mileage(Odometer)"
+            app:title="@string/pref_title_totalMileage"
             app:defaultValue="1000" />
 
         <Preference
             app:key="avgMileage"
-            app:title="Average Mileage"
+            app:title="@string/pref_title_avgMileage"
             app:defaultValue="5000" />
 
-
+        <!--
         <ListPreference
             app:title="연료"
             app:key="carman_pref_ls_fuel"
@@ -67,7 +72,7 @@
             app:title="연간 평균 주행거리(Mileage)"
             app:defaultValue="@string/default_mileage"
             app:useSimpleSummaryProvider="false"/>
-
+        -->
     </PreferenceCategory>
 
     <PreferenceCategory

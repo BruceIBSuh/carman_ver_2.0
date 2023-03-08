@@ -8,17 +8,14 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
-import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogSettingCarnameBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.NumberTextWatcher;
 
-import java.text.DecimalFormat;
+public class SettingEditDialog extends DialogFragment {
 
-public class SettingPrefDialog extends DialogFragment {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefDialog.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingEditDialog.class);
 
     private DialogSettingCarnameBinding binding;
     private NumberTextWatcher numberTextWatcher;
@@ -27,7 +24,7 @@ public class SettingPrefDialog extends DialogFragment {
     private final int inputType;
 
 
-    public SettingPrefDialog(String title, String summary, int inputType) {
+    public SettingEditDialog(String title, String summary, int inputType) {
         this.title = title;
         this.summary = summary;
         this.inputType = inputType;
@@ -54,14 +51,13 @@ public class SettingPrefDialog extends DialogFragment {
 
         binding.tvTitle.setText(title);
         binding.etPrefValue.setText(summary);
+        binding.etPrefValue.setSelection(summary.length() - 6);
 
         if(inputType == InputType.TYPE_CLASS_NUMBER) {
-            log.i("number decimal: %s", summary);
             binding.etPrefValue.setInputType(InputType.TYPE_CLASS_NUMBER);
             binding.etPrefValue.setSelection(binding.etPrefValue.length());
             binding.etPrefValue.setOnClickListener(v -> binding.etPrefValue.setText(""));
             binding.etPrefValue.addTextChangedListener(new NumberTextWatcher(binding.etPrefValue));
-
         }
 
         binding.etPrefValue.setOnClickListener(view -> binding.etPrefValue.getText().clear());

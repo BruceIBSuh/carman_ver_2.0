@@ -27,7 +27,6 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.PreferenceManager;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -65,7 +64,7 @@ import java.util.Objects;
 
 public class SettingActivity extends BaseActivity implements
         AdapterView.OnItemSelectedListener,
-        SettingPrefFragment.AutoNameChangeListener,
+        SettingPrefFragment.PreferenceChangeListener,
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
         SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -236,7 +235,7 @@ public class SettingActivity extends BaseActivity implements
                 entity.autoId = position;
                 entity.autoName = aVoid;
                 entity.autoInfo = aVoid;
-                entity.fuelType = "B027";
+                entity.fuelType = getString(R.string.general_spinner_gasoline);
                 entity.totalMileage = "5,000";
                 entity.avgMileage = "5,000";
                 mRoom.settingPreferenceModel().insertAuto(entity);
@@ -252,10 +251,7 @@ public class SettingActivity extends BaseActivity implements
 
         this.autoId = position;
         binding.frameSetting.removeAllViews();
-        mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, prefs -> {
-            log.i("new auto in activity: %s, %s", prefs.autoName, prefs.totalMileage);
-            addSettingFragment(prefs);
-        });
+        mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, this::addSettingFragment);
 
     }
 
@@ -286,14 +282,9 @@ public class SettingActivity extends BaseActivity implements
             if(childFragment instanceof SettingPrefFragment) {
                 //int spinnerPos = binding.spinner.getSelectedItemPosition();
                 log.i("current auto id: %s", autoId);
-                mSettings.edit().putInt("defaultAuto", autoId).apply();
+                mSettings.edit().putInt("autoId", autoId).apply();
                 resultIntent.putExtra("autoId", autoId);
                 setResult(requestCode, resultIntent);
-
-                SettingPreferenceEntity entity = settingFragment.getPreferenceEntity();
-                log.i("new auto update: %s, %s", autoId, entity.autoName);
-                mRoom.settingPreferenceModel().updatePreference(entity);
-
                 finish();
                 return true;
 
@@ -358,13 +349,24 @@ public class SettingActivity extends BaseActivity implements
         return true;
     }
 
-    // Implement the callback which is defined in SettingPrefFragment.AutoNameChangeListener to update
+    // Implement the callback which is defined in SettingPrefFragment.PreferenceChangeListener to update
     // preference values, which should be stored in the room by the car autoId.
     @Override
-    public void onAutoNameChanged(final String autoName) {
-        log.i("auto id: %s", autoId);
-        nameList.set(autoId, autoName);
-        spinnerAdapter.notifyDataSetChanged();
+    public void onPreferenceChanged(Preference preference, String value) {
+        switch(preference.getKey()) {
+            case "carman_pref_carname":
+                nameList.set(autoId, value);
+                spinnerAdapter.notifyDataSetChanged();
+                mRoom.settingPreferenceModel().updateAutoName(autoId, value);
+                break;
+            case "totalMileage":mRoom.settingPreferenceModel().updateTotalMileage(autoId, value);break;
+            case "avgMileage":mRoom.settingPreferenceModel().updateAvgMileage(autoId, value);break;
+            case "engineType":
+                String fuelName = Objects.requireNonNull(preference.getSummary()).toString();
+                mRoom.settingPreferenceModel().updateFuelType(autoId, fuelName);
+                resultIntent.putExtra("gasCode", value);
+                break;
+        }
     }
 
     // Implement the api callback defined in SharedPreferences.OnSharedPreferenceChangeListener,
@@ -373,32 +375,10 @@ public class SettingActivity extends BaseActivity implements
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         switch(key) {
             case PREF_USERNAME:
-                log.i("user name changed");
                 String userName = sharedPreferences.getString(key, null);
-                if(!TextUtils.isEmpty(userName)) {
-                    resultIntent.putExtra("userName", userName);
-                }
-                break;
-            /*
-            case PREF_AUTODATA:
-                String jsonAutoData = sharedPreferences.getString(PREF_AUTODATA, null);
-                log.i("autodata changed: %s", jsonAutoData);
-                // Auto data should be saved both in SharedPreferences and Firestore for a statistical
-                // use.
-                if(jsonAutoData != null && !jsonAutoData.isEmpty()) {
-                    resultIntent.putExtra("autodata", jsonAutoData);
-                    //final DocumentReference docref = mDB.collection("users").document(userId);
-                    docRef.update("auto_data", jsonAutoData)
-                            .addOnFailureListener(Throwable::printStackTrace);
-                }
+                if(!TextUtils.isEmpty(userName)) resultIntent.putExtra("userName", userName);
                 break;
 
-            case PREF_FUELTYPE:
-                String gasCode = sharedPreferences.getString(key, null);
-                log.i("gas code: %s", gasCode);
-                resultIntent.putExtra("gasCode", gasCode);
-                break;
-            */
             case PREF_DISTRICT:
                 try {
                     log.i("district changed");
