@@ -8,6 +8,7 @@ import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.view.Menu;
 
+import androidx.annotation.Keep;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
@@ -73,8 +74,10 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // either in SettingAutoFragment or SettingPrefFragment.
     void queryAutoMaker(String automaker) {
         autoRef.document(automaker).get().addOnSuccessListener(snapshot -> {
-            if(snapshot.exists()) queryAutoMakerSnapshot(snapshot);
-        }).addOnFailureListener(e -> log.e("No automaker queried:%s", e.getMessage()));
+                    if(snapshot.exists()) {
+                        queryAutoMakerSnapshot(snapshot);
+                    }
+                }).addOnFailureListener(Throwable::printStackTrace);
     }
 
     // Once the automaker queyr completes, continue to query the automodel if an model name is given.
@@ -85,7 +88,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         autoRef.document(automaker).collection("automodels").document(modelName).get()
                 .addOnSuccessListener(snapshot -> {
                     if(snapshot.exists()) queryAutoModelSnapshot(snapshot);
-                });
+                }).addOnFailureListener(Throwable::printStackTrace);
     }
 
 
@@ -135,22 +138,25 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     // POJO in order to typecast any Firestore array field to List. Use the annotation "@Keep"
     // so proguard will not delete any methods from this class.
-    static class ObjectAutoData {
+    @Keep
+    protected static class ObjectAutoData {
         @PropertyName("auto_type")
         private Map<String, Integer> autoTypeMap;
         @PropertyName("engine_type")
         private Map<String, Integer> engineTypeMap;
-
         public ObjectAutoData() {
             // Must have a public no-argument constructor
         }
         // Initialize all fields
+        /*
         public ObjectAutoData(Map<String, Integer> autoTypeMap, Map<String, Integer> engineTypeMap) {
             //this.autoTypeList = autoTypeList;
             //this.engineTypeList = engineTypeList;
             this.autoTypeMap = autoTypeMap;
             this.engineTypeMap = engineTypeMap;
         }
+
+         */
 
         @PropertyName("auto_type")
         public Map<String, Integer> getAutoTypeMap() {

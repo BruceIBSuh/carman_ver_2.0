@@ -15,6 +15,7 @@ import com.silverback.carman.utils.CustomPostingObject;
 public class SettingPreferenceEntity  {
 
    @PrimaryKey
+   @ColumnInfo(name="auto_id")
    public int autoId;
 
    @ColumnInfo(name="auto_name")
@@ -31,47 +32,7 @@ public class SettingPreferenceEntity  {
 
    @ColumnInfo(name="avg_mileage")
    public String avgMileage;
-   /*
-   @ColumnInfo(name="dist_sido")
-   public String sido;
 
-   @ColumnInfo(name="dist_sigun")
-   public String sigun;
-
-   @ColumnInfo(name="radius_gas")
-   public int radiusGas;
-
-   @ColumnInfo(name="radius_elec")
-   public int radiusElec;
-
-   @Ignore
-   @ColumnInfo(name="radius_hydro")
-   public int radiusHydro;
-
-   @ColumnInfo(name="fav_gas")
-   public String favGas;
-
-   @ColumnInfo(name="fav_svc")
-   public String favSvc;
-
-   @ColumnInfo(name="geofence")
-   public boolean isGeofence;
-
-   @ColumnInfo(name="svc_check_opt")
-   public String svcCheckOpt;
-
-   @ColumnInfo(name="svc_check_item")
-   public String svcCheckItem;
-
-   @ColumnInfo(name="btn_service")
-   public boolean btnService;
-
-   @ColumnInfo(name="btn_elec")
-   public boolean btnElec;
-
-   @ColumnInfo(name="btn_hydro")
-   public boolean btnHydro;
-   */
    public SettingPreferenceEntity(int autoId) {
       this.autoId = autoId;
    }

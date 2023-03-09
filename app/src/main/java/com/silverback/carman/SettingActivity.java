@@ -97,7 +97,7 @@ public class SettingActivity extends BaseActivity implements
     private Intent resultIntent; //back results to MainActivity
     private FirebaseFirestore firestore;
     private SettingPreferenceEntity entity;
-    private SettingPreferenceDao.SettingPreference preferences;
+    private SettingPreferenceDao.SettingPreference parcel;
     private DocumentReference docRef;
     private SettingPrefFragment settingFragment;
     private GasPriceTask gasPriceTask;
@@ -120,6 +120,7 @@ public class SettingActivity extends BaseActivity implements
     private Observer<List<String>> autoNameListObserver;
     private int autoId;
     private boolean isPreferenceUpdated;
+    private String notSet;
 
 
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
@@ -157,12 +158,14 @@ public class SettingActivity extends BaseActivity implements
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle(getString(R.string.setting_toolbar_title));
 
+
         // Instantiate objects
         FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
-        jsonDistArray = getDefaultDistrict();
         String userId = getUserIdFromStorage(this);
         resultIntent = new Intent();
-
+        jsonDistArray = getDefaultDistrict();
+        notSet = getString(R.string.pref_entry_void);
+        entity = new SettingPreferenceEntity(autoId);
         firestore = FirebaseFirestore.getInstance();
         docRef = firestore.collection("users").document(userId);
 
@@ -170,12 +173,12 @@ public class SettingActivity extends BaseActivity implements
         nameList = new ArrayList<>();
         autoNameListObserver = this::setSpinnerItems;
         mRoom.settingPreferenceModel().loadAutoNames().observe(this, autoNameListObserver);
-        mRoom.settingPreferenceModel().loadAutoNames().removeObserver(autoNameListObserver);
+        //mRoom.settingPreferenceModel().loadAutoNames().removeObserver(autoNameListObserver);
 
         // Query the current auto preferences.
         settingFragmentObserver = this::addSettingFragment;
         mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, settingFragmentObserver);
-        mRoom.settingPreferenceModel().loadPreference(autoId).removeObserver(settingFragmentObserver);
+
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -207,8 +210,9 @@ public class SettingActivity extends BaseActivity implements
     public void onPause() {
         super.onPause();
         mRoom.settingPreferenceModel().loadAutoNames().removeObserver(autoNameListObserver);
-
+        mRoom.settingPreferenceModel().loadPreference(autoId).removeObserver(settingFragmentObserver);
         mSettings.unregisterOnSharedPreferenceChangeListener(this);
+
         if(gasPriceTask != null) gasPriceTask = null;
     }
 
@@ -227,26 +231,15 @@ public class SettingActivity extends BaseActivity implements
                 binding.spinner.setSelection(0, true);
                 return;
             } else {
-                final String aVoid = getString(R.string.pref_entry_void);
-                nameList.add(spinnerAdapter.getCount() - 1, aVoid);
+
+                nameList.add(spinnerAdapter.getCount() - 1, notSet);
                 spinnerAdapter.clear();
                 spinnerAdapter.addAll(nameList);
                 spinnerAdapter.notifyDataSetChanged();
 
-                entity = new SettingPreferenceEntity(position);
-                entity.autoId = position;
-                entity.autoName = aVoid;
-                entity.autoInfo = aVoid;
-                entity.fuelType = getString(R.string.general_spinner_gasoline);
-                entity.totalMileage = "5,000";
-                entity.avgMileage = "5,000";
-                mRoom.settingPreferenceModel().insertAuto(entity);
-
-                Map < String, Object > updateNum = new HashMap<>();
-                updateNum.put("num_cars", FieldValue.increment(1));
-                docRef.update(updateNum).addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) log.i("car number increased");
-                });
+                // Create a new entity with preferences set default.
+                log.i("register a new car w/ defaults reset");
+                resetPreference(position);
             }
         }
 
@@ -286,6 +279,10 @@ public class SettingActivity extends BaseActivity implements
                 mSettings.edit().putInt("autoId", autoId).apply();
                 resultIntent.putExtra("autoId", autoId);
                 setResult(requestCode, resultIntent);
+
+                // Update the auto data if any preference change has been made to the parcelized
+                // value of SettingPreference in the dao.
+                updatePreference();
                 finish();
                 return true;
 
@@ -352,24 +349,27 @@ public class SettingActivity extends BaseActivity implements
     // Implement the callback which is defined in SettingPrefFragment.PreferenceChangeListener to update
     // preference values, which should be stored in the room by the car autoId.
     @Override
-    public void onPreferenceChanged(Preference preference, String value) {
+    public void onAutoPreferenceChanged(Preference preference, String value) {
         switch(preference.getKey()) {
             case "carman_pref_carname":
                 nameList.set(autoId, value);
                 spinnerAdapter.notifyDataSetChanged();
-                mRoom.settingPreferenceModel().updateAutoName(autoId, value);
+                parcel.autoName = value;
                 break;
             case "totalMileage":
-                mRoom.settingPreferenceModel().updateTotalMileage(autoId, value);
+                parcel.totalMileage = value;
                 break;
             case "avgMileage":
-                mRoom.settingPreferenceModel().updateAvgMileage(autoId, value);
+                parcel.avgMileage = value;
                 break;
             case "engineType":
-                String fuelName = Objects.requireNonNull(preference.getSummary()).toString();
-                mRoom.settingPreferenceModel().updateFuelType(autoId, fuelName);
+                parcel.fuelType = value;
                 resultIntent.putExtra("gasCode", value);
                 break;
+            case "carman_pref_autodata":
+                parcel.autoInfo = value;
+                break;
+            default:break;
         }
     }
 
@@ -610,7 +610,6 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void setSpinnerItems(List<String> autoNames) {
-        log.i("query the default car registered");
         nameList.addAll(autoNames);
         nameList.add(getString(R.string.def_auto_add));
         spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, nameList);
@@ -624,6 +623,8 @@ public class SettingActivity extends BaseActivity implements
 
     private void addSettingFragment(SettingPreferenceDao.SettingPreference parcel) {
         //log.i("parcelized prefs: %s, %s, %s", parcel.autoName, parcel.fuelType, parcel.autoInfo);
+        this.parcel = parcel;
+
         settingFragment = new SettingPrefFragment(this);
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
@@ -636,9 +637,32 @@ public class SettingActivity extends BaseActivity implements
     }
 
 
+    private void updatePreference() {
+        SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
+        entity.autoName = parcel.autoName;
+        entity.totalMileage = parcel.totalMileage;
+        entity.avgMileage = parcel.avgMileage;
+        entity.fuelType = parcel.fuelType;
+        entity.autoInfo = parcel.autoInfo;
+        mRoom.settingPreferenceModel().updatePreference(entity);
+    }
 
+    private void resetPreference(int position) {
+        entity = new SettingPreferenceEntity(position);
+        entity.autoId = position;
+        entity.autoName = notSet;
+        entity.autoInfo = notSet;
+        entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
+        entity.totalMileage = "5,000";
+        entity.avgMileage = "5,000";
+        mRoom.settingPreferenceModel().insertAuto(entity);
 
-
+        Map < String, Object > updateNum = new HashMap<>();
+        updateNum.put("num_cars", FieldValue.increment(1));
+        docRef.update(updateNum).addOnCompleteListener(task -> {
+            if (task.isSuccessful()) log.i("car number increased");
+        });
+    }
 
     // Upload the cropped user image, the uri of which is saved in the internal storage, to Firebase
     // storage, then move on to get the download url. The url, in turn, is uploaded to "user" collection

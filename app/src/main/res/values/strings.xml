@@ -297,7 +297,7 @@
     <string name="pref_category_auto_info">차량정보</string>
     <string name="pref_title_username">사용자 별명</string>
     <string name="pref_title_autoname">등록 차량</string>
-    <string name="pref_title_autodata">차량 정보(브랜드, 모델명)</string>
+    <string name="pref_title_autodata">차량 정보(제조사, 모델명)</string>
     <string name="pref_title_engine">엔진 타입(연료)</string>
     <string name="pref_title_totalMileage">누적 총 주행거리</string>
     <string name="pref_title_avgMileage">연간 평균 주행거리</string>

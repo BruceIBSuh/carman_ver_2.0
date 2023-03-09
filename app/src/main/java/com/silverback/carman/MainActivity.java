@@ -191,6 +191,7 @@ public class MainActivity extends BaseActivity implements
         //userRef = FirebaseFirestore.getInstance().collection("users").document(userId);
         // Set initial values to fields
         defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)
+        log.i("default fuel: %s", defaultParams[0]);
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
 
         // MainContent recyclerView adapter to display main content feeds
@@ -881,7 +882,6 @@ public class MainActivity extends BaseActivity implements
 
     // Implement ActivityResultCallback<Intent> defined as a param in registerForActivityResult.
     private void getActivityResult(ActivityResult result) {
-        // Initialize the activity w/ the content in the foreground.
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
         binding.fab.setVisibility(View.GONE);
         binding.viewFlipper.setDisplayedChild(0);
@@ -904,11 +904,8 @@ public class MainActivity extends BaseActivity implements
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
-                log.i("Setting General: %s", resultIntent.getIntExtra("autoId", 0));
                 this.autoId = resultIntent.getIntExtra("autoId", 0);
-                log.i("autoId: %s", autoId);
                 mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
-                    log.i("preference: %s, %s", pref.autoName, pref.fuelType);
                     updateSettingResult(pref, result);
                 });
                 break;
@@ -929,8 +926,9 @@ public class MainActivity extends BaseActivity implements
 
         String userName = resultIntent.getStringExtra("userName");
         String district = resultIntent.getStringExtra("distCode");
-        String oilCode = resultIntent.getStringExtra("gasCode");
+        String gasCode = resultIntent.getStringExtra("gasCode");
         String searchRadius = resultIntent.getStringExtra("searchRadius");
+        log.i("fuel type: %s", gasCode);
 
         // Update the user name
         if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);
@@ -938,9 +936,9 @@ public class MainActivity extends BaseActivity implements
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, district);
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
-                    if(!TextUtils.isEmpty(oilCode)) {
-                        this.gasCode = oilCode;
-                        setGasSpinnerSelection(oilCode);
+                    if(!TextUtils.isEmpty(gasCode)) {
+                        this.gasCode = gasCode;
+                        setGasSpinnerSelection(gasCode);
                     }
 
                     createGasInfoBar();
@@ -949,10 +947,10 @@ public class MainActivity extends BaseActivity implements
             });
         }
 
-        if(!TextUtils.isEmpty(oilCode)) {
-            this.gasCode = oilCode;
-            setGasSpinnerSelection(oilCode);
-            defaultParams[0] = oilCode;
+        if(!TextUtils.isEmpty(gasCode)) {
+            this.gasCode = gasCode;
+            setGasSpinnerSelection(gasCode);
+            defaultParams[0] = gasCode;
             mainPricePagerAdapter.notifyItemChanged(0, gasCode);
         }
 
@@ -1032,7 +1030,7 @@ public class MainActivity extends BaseActivity implements
         defaultParams[0] = mRoom.settingPreferenceModel().queryFuelType(autoId);
         defaultParams[1] = mSettings.getString(Constants.SEARCHING_RADIUS, "2500");
         defaultParams[2] = mSettings.getString(Constants.ORDER, "2");
-
+        log.i("defaults: %s", defaultParams[0]);
         return defaultParams;
     }
 }

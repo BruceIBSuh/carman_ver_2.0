@@ -129,7 +129,7 @@ public class IntroActivity extends BaseActivity  {
 
                 SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
                 entity.autoName = getString(R.string.def_autoname);
-                entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
+                entity.fuelType = "B027";
                 entity.autoInfo = getString(R.string.pref_entry_void);
                 entity.avgMileage = "5,000";
                 entity.totalMileage = "5,000";

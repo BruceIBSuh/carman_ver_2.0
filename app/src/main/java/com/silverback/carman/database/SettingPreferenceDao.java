@@ -29,29 +29,30 @@ public abstract class SettingPreferenceDao {
     @Query("SELECT auto_name FROM SettingPreferenceEntity")
     public abstract LiveData<List<String>> loadAutoNames();
 
-    @Query("SELECT * FROM SettingPreferenceEntity WHERE autoId = :autoId")
+    @Query("SELECT * FROM SettingPreferenceEntity WHERE auto_id = :autoId")
     public abstract SettingPreference getPreferences(int autoId);
 
-    @Query("SELECT * FROM SettingPreferenceEntity WHERE autoId =:autoId")
+    @Query("SELECT auto_name, auto_info, fuel_type, total_mileage, avg_mileage " +
+            "FROM SettingPreferenceEntity WHERE auto_id =:autoId")
     public abstract LiveData<SettingPreference> loadPreference(int autoId);
 
-    @Query("SELECT fuel_type FROM SettingPreferenceEntity WHERE autoId=:autoId")
+    @Query("SELECT fuel_type FROM SettingPreferenceEntity WHERE auto_id=:autoId")
     public abstract String queryFuelType(int autoId);
 
     // Update an field separately.
-    @Query("UPDATE SettingPreferenceEntity SET auto_name=:autoName WHERE autoId=:autoId")
+    @Query("UPDATE SettingPreferenceEntity SET auto_name=:autoName WHERE auto_id=:autoId")
     public abstract void updateAutoName(int autoId, String autoName);
 
-    @Query("UPDATE SettingPreferenceEntity SET auto_info=:autoInfo WHERE autoId=:autoId")
+    @Query("UPDATE SettingPreferenceEntity SET auto_info=:autoInfo WHERE auto_id=:autoId")
     public abstract void updateAutoInfo(int autoId, String autoInfo);
 
-    @Query("UPDATE SettingPreferenceEntity SET fuel_type=:fuelType WHERE autoId=:autoId")
+    @Query("UPDATE SettingPreferenceEntity SET fuel_type=:fuelType WHERE auto_id=:autoId")
     public abstract void updateFuelType(int autoId, String fuelType);
 
-    @Query("UPDATE SettingPreferenceEntity SET total_mileage=:totalMileage WHERE autoId=:autoId")
+    @Query("UPDATE SettingPreferenceEntity SET total_mileage=:totalMileage WHERE auto_id=:autoId")
     public abstract void updateTotalMileage(int autoId, String totalMileage);
 
-    @Query("UPDATE SettingPreferenceEntity SET avg_mileage=:avgMileage WHERE autoId=:autoId")
+    @Query("UPDATE SettingPreferenceEntity SET avg_mileage=:avgMileage WHERE auto_id=:autoId")
     public abstract void updateAvgMileage(int autoId, String avgMileage);
 
     @Insert(onConflict=OnConflictStrategy.REPLACE)
@@ -81,7 +82,7 @@ public abstract class SettingPreferenceDao {
         public SettingPreference() {}
         protected SettingPreference(Parcel in) {
             autoName = in.readString();
-            autoInfo = in.readString();//JSON String
+            autoInfo = in.readString();
             fuelType = in.readString();
             totalMileage = in.readString();
             avgMileage = in.readString();

@@ -3,6 +3,7 @@ package com.silverback.carman.dialogs;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.text.InputType;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -43,27 +44,25 @@ public class SettingEditDialog extends DialogFragment {
         binding = DialogSettingPreferenceBinding.inflate(getLayoutInflater());
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         AlertDialog alertDialog = builder.setView(binding.getRoot()).create();
-
-
-        if(inputType == InputType.TYPE_CLASS_NUMBER) {
-            binding.etPrefValue.setInputType(InputType.TYPE_CLASS_NUMBER);
-            binding.etPrefValue.addTextChangedListener(new NumberTextWatcher(binding.etPrefValue));
-        }
+        alertDialog.show();
 
         binding.tvTitle.setText(title);
         binding.etPrefValue.setText(summary);
         binding.etPrefValue.requestFocus();
         binding.etPrefValue.setSelection(summary.length());
-        binding.etPrefValue.setOnClickListener(view -> binding.etPrefValue.setText(""));
+        binding.etPrefValue.setOnClickListener(view -> binding.etPrefValue.getText().clear());
         binding.btnConfirm.setOnClickListener(btn -> updatePreference());
-        alertDialog.show();
 
+        if(inputType == InputType.TYPE_CLASS_NUMBER) {
+            binding.etPrefValue.setInputType(InputType.TYPE_CLASS_NUMBER);
+            binding.etPrefValue.addTextChangedListener(new NumberTextWatcher(binding.etPrefValue));
+        }
         return alertDialog;
     }
 
     private void updatePreference() {
         Bundle result = new Bundle();
-        result.putString("value", binding.etPrefValue.getText().toString().trim());
+        result.putString("summary", binding.etPrefValue.getText().toString().trim());
         getParentFragmentManager().setFragmentResult("preference", result);
         dismiss();
     }
