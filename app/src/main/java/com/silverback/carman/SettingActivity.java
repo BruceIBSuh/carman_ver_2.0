@@ -120,7 +120,8 @@ public class SettingActivity extends BaseActivity implements
     private Observer<List<String>> autoNameListObserver;
     private int autoId;
     private boolean isPreferenceUpdated;
-    private String notSet;
+    private String noset;
+
 
 
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
@@ -153,18 +154,16 @@ public class SettingActivity extends BaseActivity implements
             autoId = getIntent().getIntExtra("autoId", 0);
         }
 
-        //frameLayout = binding.frameSetting;
         setSupportActionBar(binding.settingToolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle(getString(R.string.setting_toolbar_title));
-
 
         // Instantiate objects
         FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
         String userId = getUserIdFromStorage(this);
         resultIntent = new Intent();
         jsonDistArray = getDefaultDistrict();
-        notSet = getString(R.string.pref_entry_void);
+        noset = getString(R.string.pref_entry_void);
         entity = new SettingPreferenceEntity(autoId);
         firestore = FirebaseFirestore.getInstance();
         docRef = firestore.collection("users").document(userId);
@@ -178,7 +177,6 @@ public class SettingActivity extends BaseActivity implements
         // Query the current auto preferences.
         settingFragmentObserver = this::addSettingFragment;
         mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, settingFragmentObserver);
-
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -231,20 +229,18 @@ public class SettingActivity extends BaseActivity implements
                 binding.spinner.setSelection(0, true);
                 return;
             } else {
-
-                nameList.add(spinnerAdapter.getCount() - 1, notSet);
+                // Reset the spinner
+                nameList.add(spinnerAdapter.getCount() - 1, noset);
                 spinnerAdapter.clear();
                 spinnerAdapter.addAll(nameList);
                 spinnerAdapter.notifyDataSetChanged();
 
                 // Create a new entity with preferences set default.
-                log.i("register a new car w/ defaults reset");
-                resetPreference(position);
+                registerNewAuto(position);
             }
         }
 
         this.autoId = position;
-        binding.frameSetting.removeAllViews();
         mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, this::addSettingFragment);
 
     }
@@ -266,7 +262,6 @@ public class SettingActivity extends BaseActivity implements
      */
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-
         // Check which fragment the parent activity contains, then if the fragment is SettingPrefFragment,
         // send back to MainActivity an intent holding preference changes when clicking the Up button.
         // Otherwise, if the parent activity contains any fragment other than SettingPrefFragment,
@@ -622,7 +617,7 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void addSettingFragment(SettingPreferenceDao.SettingPreference parcel) {
-        //log.i("parcelized prefs: %s, %s, %s", parcel.autoName, parcel.fuelType, parcel.autoInfo);
+        if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
         this.parcel = parcel;
 
         settingFragment = new SettingPrefFragment(this);
@@ -647,11 +642,13 @@ public class SettingActivity extends BaseActivity implements
         mRoom.settingPreferenceModel().updatePreference(entity);
     }
 
-    private void resetPreference(int position) {
+    // Create SettingPreferenceEntity and insert it in the db w/ defaults. At the same time, update
+    // the number of registered cars in Firestore.
+    private void registerNewAuto(int position) {
         entity = new SettingPreferenceEntity(position);
         entity.autoId = position;
-        entity.autoName = notSet;
-        entity.autoInfo = notSet;
+        entity.autoName = noset;
+        entity.autoInfo = noset;
         entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
         entity.totalMileage = "5,000";
         entity.avgMileage = "5,000";
@@ -659,9 +656,7 @@ public class SettingActivity extends BaseActivity implements
 
         Map < String, Object > updateNum = new HashMap<>();
         updateNum.put("num_cars", FieldValue.increment(1));
-        docRef.update(updateNum).addOnCompleteListener(task -> {
-            if (task.isSuccessful()) log.i("car number increased");
-        });
+        docRef.update(updateNum).addOnFailureListener(Throwable::printStackTrace);
     }
 
     // Upload the cropped user image, the uri of which is saved in the internal storage, to Firebase

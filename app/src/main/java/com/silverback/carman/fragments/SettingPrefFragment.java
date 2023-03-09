@@ -108,7 +108,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private Preference userNamePref, autoNamePref;
     private UserImagePreference userImagePref;
     private AutoDataPreference autoInfoPref;
-    private SettingEditDialog prefDlg;
+    private SettingEditDialog settingEditDialog;
     private SettingListDialog settingListDialog;
     private Preference spinnerPref;
     private Preference favorite;
@@ -120,7 +120,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private String regMakerNum;
     private String userId;
     private int autoId;
-    private String aVoid, unitKM;
+    private String noset, unitKM;
     private String[] arrFuelCode, arrFuelName;
     private Uri photoUri;
 
@@ -160,8 +160,9 @@ public class SettingPrefFragment extends SettingBaseFragment {
         autoId = requireArguments().getInt("autoId");
         parcel = requireArguments().getParcelable("preference");
         assert parcel != null;
+        log.i("parcel: %s,%s,%s", parcel.autoName, parcel.autoInfo, parcel.fuelType);
 
-        this.aVoid = getString(R.string.pref_entry_void);
+        this.noset = getString(R.string.pref_entry_void);
         this.unitKM = getString(R.string.unit_km);
         this.arrFuelCode = getResources().getStringArray(R.array.spinner_fuel_code);
         this.arrFuelName = getResources().getStringArray(R.array.spinner_fuel_name);
@@ -172,7 +173,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         entity = new SettingPreferenceEntity(autoId);
         firestore = FirebaseFirestore.getInstance();
-        CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         storage = FirebaseStorage.getInstance();
         userRef = firestore.collection("users").document(userId);
@@ -194,9 +194,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         Objects.requireNonNull(userImgPref).setOnPreferenceClickListener(pref -> {
             DialogFragment fragment = new ImageChooserFragment();
             getChildFragmentManager().setFragmentResultListener("requestMedia", fragment, (req, res) -> {
-                if(req.matches("requestMedia")) {
-                    selectImageMedia(res.getInt("mediaType"));
-                }
+                if(req.matches("requestMedia")) selectImageMedia(res.getInt("mediaType"));
             });
             fragment.show(getChildFragmentManager(), fragment.getTag());
             return true;
@@ -206,6 +204,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         userNamePref = findPreference(PREF_USERNAME);
         String userName = mSettings.getString(PREF_USERNAME, getString(R.string.pref_entry_void));
         userNamePref.setSummary(userName);
+
         userNamePref.setOnPreferenceClickListener(view -> {
             SettingUserNameDialog userNameDialog = new SettingUserNameDialog(userName, userId);
             getChildFragmentManager().setFragmentResultListener("reqUserName", this, (req, res) -> {
@@ -222,26 +221,22 @@ public class SettingPrefFragment extends SettingBaseFragment {
         assert autoNamePref != null;
         autoNamePref.setSummary(parcel.autoName);
         autoNamePref.setOnPreferenceClickListener(preference -> {
-            updateRoomPreference(autoNamePref, InputType.TYPE_CLASS_TEXT);
+            setRoomPreferenceSummary(autoNamePref, InputType.TYPE_CLASS_TEXT);
             return true;
         });
 
 
         // Auto data stored in Room. makerName and model name defined in SettingBaseFragment
         autoInfoPref = findPreference(PREF_AUTODATA);
+        assert autoInfoPref != null;
         String autoInfo = parcel.autoInfo;
-        log.i("auto info: %s", autoInfo);
-        if(autoInfo.equals(aVoid)) autoInfoPref.setSummary(aVoid);
+        if(autoInfo.equals(noset)) autoInfoPref.setSummary(noset);
         else parseAutoData(autoInfo);
         log.i("maker and model: %s, %s", makerName, modelName);
-        //makerName = mSettings.getString(PREF_AUTOMAKER, null);
-        //modelName = mSettings.getString(PREF_AUTOMODEL, null);
         if(!TextUtils.isEmpty(makerName)) {
             autoInfoPref.showProgressBar(true);
             queryAutoMaker(makerName);
-        } else autoInfoPref.setSummary(aVoid);
-
-
+        } //else autoInfoPref.setSummary(noset);
 
         // EngineType(FuelType) custom list preference
         Preference engineTypePref = findPreference("engineType");
@@ -271,7 +266,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         totalMileagePref.setSummary(String.format("%s%4s", parcel.totalMileage, unitKM));
 
         totalMileagePref.setOnPreferenceClickListener(preference -> {
-            updateRoomPreference(totalMileagePref, InputType.TYPE_CLASS_NUMBER);
+            setRoomPreferenceSummary(totalMileagePref, InputType.TYPE_CLASS_NUMBER);
             return true;
         });
 
@@ -280,7 +275,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         avgMileagePref.setSummary(String.format("%s%4s", parcel.avgMileage, unitKM));
 
         avgMileagePref.setOnPreferenceClickListener(preference -> {
-            updateRoomPreference(avgMileagePref, InputType.TYPE_CLASS_NUMBER);
+            setRoomPreferenceSummary(avgMileagePref, InputType.TYPE_CLASS_NUMBER);
             return true;
         });
 
@@ -364,7 +359,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 autoInfoPref.setSummaryProvider(preference -> "Loading...");
                 queryAutoMaker(makerName);
                 autoInfoPref.showProgressBar(true);
-            } else autoInfoPref.setSummaryProvider(pref -> aVoid);
+            } else autoInfoPref.setSummaryProvider(pref -> noset);
         });
 
         // Observe whether the district has changed in the custom spinner list view. If any change
@@ -491,9 +486,9 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 .circleCrop()
                 .into(new CustomTarget<Drawable>() {
                     @Override
-                    public void onResourceReady(@NonNull Drawable resource,
+                    public void onResourceReady(@NonNull Drawable res,
                                                 @Nullable Transition<? super Drawable> transition) {
-                        userInfo.setIcon(resource);
+                        userInfo.setIcon(res);
                     }
                     @Override
                     public void onLoadCleared(@Nullable Drawable placeholder) {}
@@ -599,10 +594,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
         }
     }
 
-    private void updateRoomPreference(Preference preference, int inputType) {
+    private void setRoomPreferenceSummary(Preference preference, int inputType) {
         String title = Objects.requireNonNull(preference.getTitle()).toString();
         String summary = Objects.requireNonNull(preference.getSummary()).toString();
-        prefDlg = new SettingEditDialog(title, summary, inputType);
+
+        settingEditDialog = new SettingEditDialog(title, summary, inputType);
         getChildFragmentManager().setFragmentResultListener("preference", this, (req, res) -> {
             final String result = res.getString("summary");
             switch(preference.getKey()){
@@ -610,31 +606,18 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     preference.setSummary(result);
                     break;
                 case "totalMileage":
-                    log.i("total mileage");
-                    preference.setSummary(String.format("%s%4s", result, "km"));
-                    break;
-
                 case "avgMileage":
-                    log.i("average mileage");
                     preference.setSummary(String.format("%s%4s", result, "km"));
                     break;
-
-                case "carman_pref_autodata":
-                    log.i("autodata: %s", result);
+                //case "carman_pref_autodata":break;
                 default:break;
             }
 
             prefCallback.onAutoPreferenceChanged(preference, result);
             //getChildFragmentManager().beginTransaction().remove(prefDlg);
         });
-        prefDlg.show(getChildFragmentManager(), prefDlg.getTag());
+        settingEditDialog.show(getChildFragmentManager(), settingEditDialog.getTag());
     }
-
-    public SettingPreferenceEntity getSettingPreferenceEntity() {
-        return entity;
-    }
-
-
     /*
     private boolean checkLocationPermission() {
         boolean isGranted = false;
