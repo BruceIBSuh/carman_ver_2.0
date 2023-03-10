@@ -47,9 +47,9 @@ public class ThreadManager {
     //static final int DOWNLOAD_CURRENT_STATION = 102;
     //static final int FIRESTORE_STATION_GET_COMPLETED = 103;
     //static final int FIRESTORE_STATION_SET_COMPLETED = 104;
-    static final int DISTCODE_COMPLETED = 105;
-    static final int UPLOAD_BITMAP_COMPLETED = 106;
-    static final int UPLOAD_BITMAP_FAILED = -106;
+    //static final int DISTCODE_COMPLETED = 105;
+    //static final int UPLOAD_BITMAP_COMPLETED = 106;
+    //static final int UPLOAD_BITMAP_FAILED = -106;
 
     static final int FETCH_LOCATION_FAILED = -100;
     static final int DOWNLOAD_STATION_FAILED = -101;
@@ -225,8 +225,6 @@ public class ThreadManager {
 
 
 
-    // Download the district code from Opinet, which is fulfilled only once when the app runs first
-    // time.
     public static DistrictDownloadTask saveDistrictCodeTask(Context context, OpinetViewModel model) {
         DistrictDownloadTask districtTask = (DistrictDownloadTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
         if(districtTask == null) districtTask = new DistrictDownloadTask(context, model);

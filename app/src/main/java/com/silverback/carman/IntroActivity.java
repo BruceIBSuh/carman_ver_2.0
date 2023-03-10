@@ -17,8 +17,6 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadTask;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.ThreadManager;
@@ -37,7 +35,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class IntroActivity extends BaseActivity  {
-    private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
+    //private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
 
     // Objects
     private ActivityIntroBinding binding;
@@ -97,6 +95,7 @@ public class IntroActivity extends BaseActivity  {
                 if(mAuth.getCurrentUser() == null || mAuth.getUid() == null) return;
                 isFirstInit = true;
                 final String userId = mAuth.getUid();
+                final int autoId = 0;
 
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());
@@ -113,26 +112,25 @@ public class IntroActivity extends BaseActivity  {
                 });
 
                 // Put the default district(sido, sigun, code) into the setting.
+                // Refactor required to be converted to Enum type.
                 JSONArray jsonDistArray = new JSONArray(Arrays.asList(
                         getResources().getStringArray(R.array.default_district)));
                 mSettings.edit().putString(Constants.DISTRICT, jsonDistArray.toString()).apply();
 
                 // Retrive the default service items as JSONArray and save them in SharedPreferences.
                 // It may be also replaced by downloading from the server
+                // Refactor required to opt to get items either here or download from Firiebase.
                 JSONArray jsonServiceItemArray = setDefaultServiceItems();
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
                 mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
 
-                // Create the initial user(auto) data in the room
-                //String[] nicknames = getResources().getStringArray(R.array.spinner_user_names);
-                int autoId = 0;
-
+                // Create the default the auto data entity in the room
                 SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
                 entity.autoName = getString(R.string.def_autoname);
-                entity.fuelType = "B027";
                 entity.autoInfo = getString(R.string.pref_entry_void);
-                entity.avgMileage = "5,000";
-                entity.totalMileage = "5,000";
+                entity.fuelType = "B027";
+                entity.avgMileage = 5000;
+                entity.totalMileage = 5000;
                 mRoom.settingPreferenceModel().insertAuto(entity);
 
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
@@ -159,7 +157,7 @@ public class IntroActivity extends BaseActivity  {
     // retrieved from the Room database.
     private void regularInitProcess() {
         Intent mainIntent = new Intent(this, MainActivity.class);
-        final int autoId = mSettings.getInt("defaultAuto", 0);
+        final int autoId = mSettings.getInt("autoId", 0);
         mainIntent.putExtra("isFirstInit", isFirstInit);
         mainIntent.putExtra("autoId", autoId);
 
@@ -171,14 +169,14 @@ public class IntroActivity extends BaseActivity  {
             // Download the current gas prices and save them in the cache.
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
-                startActivity(mainIntent);
                 binding.pbIntro.setVisibility(View.GONE);
+                startActivity(mainIntent);
                 finish();
             });
 
         } else {
-            startActivity(mainIntent);
             binding.pbIntro.setVisibility(View.GONE);
+            startActivity(mainIntent);
             finish();
         }
     }

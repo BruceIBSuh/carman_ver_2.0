@@ -41,7 +41,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
 import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
@@ -85,7 +84,6 @@ import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -178,6 +176,8 @@ public class MainActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        autoId = mSettings.getInt("autoId", 0);
+        log.i("autoId: %s", autoId);
 
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
@@ -196,6 +196,7 @@ public class MainActivity extends BaseActivity implements
 
         // MainContent recyclerView adapter to display main content feeds
         mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
+        mainContentFeedAdapter.setAutoId(autoId);
         final int divColor = getColor(R.color.recyclerDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
         RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIVIDER_HEIGHT_STN, 0, divColor);
@@ -264,7 +265,6 @@ public class MainActivity extends BaseActivity implements
     public void onResume() {
         super.onResume();
         // Set the user name and image, if any.
-        autoId = mSettings.getInt("autoId", 0);
         String userName = mSettings.getString(PREF_USERNAME, "Carman");
         actionBar.setTitle(userName);
 
@@ -314,7 +314,8 @@ public class MainActivity extends BaseActivity implements
             // The reason ActivityResultLauncher is used is that any expense put in ExepsneActivity
             // should update the monthly expense feed in MainActivity.
             Intent expenseIntent = new Intent(this, ExpenseActivity.class);
-            expenseIntent.putExtra("userId", userId);
+            //expenseIntent.putExtra("userId", userId);
+            expenseIntent.putExtra("autoId", autoId);
             expenseIntent.putExtra("caller", Constants.REQUEST_MAIN_EXPENSE_TOTAL);
             activityResultLauncher.launch(expenseIntent);
 
@@ -923,12 +924,13 @@ public class MainActivity extends BaseActivity implements
     private void updateSettingResult(SettingPreferenceDao.SettingPreference pref, ActivityResult result) {
         final Intent resultIntent = result.getData();
         if(resultIntent == null) return;
-
+        this.autoId = resultIntent.getIntExtra("autoId", 0);
         String userName = resultIntent.getStringExtra("userName");
         String district = resultIntent.getStringExtra("distCode");
         String gasCode = resultIntent.getStringExtra("gasCode");
         String searchRadius = resultIntent.getStringExtra("searchRadius");
-        log.i("fuel type: %s", gasCode);
+        int totalMileage = resultIntent.getIntExtra("totalMileage", -1);
+        log.i("main resultIntent: %s, %s, %s, %s, %s", userName, district, gasCode, searchRadius, totalMileage);
 
         // Update the user name
         if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);
@@ -1027,6 +1029,7 @@ public class MainActivity extends BaseActivity implements
 
     private String[] getDefaultParams() {
         String[] defaultParams = new String[3];
+        log.i("autoId: %s", autoId);
         defaultParams[0] = mRoom.settingPreferenceModel().queryFuelType(autoId);
         defaultParams[1] = mSettings.getString(Constants.SEARCHING_RADIUS, "2500");
         defaultParams[2] = mSettings.getString(Constants.ORDER, "2");

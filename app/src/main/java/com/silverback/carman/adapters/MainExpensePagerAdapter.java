@@ -1,5 +1,7 @@
 package com.silverback.carman.adapters;
 
+import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
@@ -18,10 +20,14 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
     private static final LoggingHelper log = LoggingHelperFactory.create(MainExpensePagerAdapter.class);
 
     private static final int NUM_PAGES = 2;
+    private int autoId;
 
-    private MainExpensePagerFragment targetFragment;
-     public MainExpensePagerAdapter(FragmentManager fm, Lifecycle lifecycle) {
+    public MainExpensePagerAdapter(FragmentManager fm, Lifecycle lifecycle) {
         super(fm, lifecycle);
+    }
+
+    public void setAutoId(int autoId) {
+        this.autoId = autoId;
     }
 
     @Override
@@ -32,7 +38,8 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        return targetFragment = MainExpensePagerFragment.newInstance(position);
+        return MainExpensePagerFragment.newInstance(position,autoId);
+
     }
 
 

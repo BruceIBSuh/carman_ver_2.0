@@ -48,15 +48,17 @@ public class MainExpensePagerFragment extends Fragment {
     private DecimalFormat df;
     private CarmanDatabase mRoom;
     private int position;
+    private int autoId;
 
     private MainExpensePagerFragment() {
         // Required empty public constructor
     }
 
-    public static MainExpensePagerFragment newInstance(int position) {
+    public static MainExpensePagerFragment newInstance(int position, int autoId) {
         MainExpensePagerFragment fragment = new MainExpensePagerFragment();
         Bundle args = new Bundle();
         args.putInt("position", position);
+        args.putInt("autoId", autoId);
         fragment.setArguments(args);
         return fragment;
     }
@@ -64,7 +66,10 @@ public class MainExpensePagerFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) position = getArguments().getInt("position");
+        if (getArguments() != null) {
+            position = getArguments().getInt("position");
+            autoId = getArguments().getInt("autoId");
+        }
 
         expensePage = ExpensePage.values()[position];
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
@@ -191,7 +196,7 @@ public class MainExpensePagerFragment extends Fragment {
         }
 
         LiveData<List<ExpenseBaseDao.ExpenseByMonth>> queryMonthlyExpense(long start, long end) {
-            return mRoom.expenseBaseModel().loadTotalExpenseByMonth(start, end);
+            return mRoom.expenseBaseModel().loadTotalExpenseByMonth(autoId, start, end);
         }
 
         // Retrieve the total expense of this month, putting it in the array for the graph and

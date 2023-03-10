@@ -24,9 +24,6 @@ import com.silverback.carman.viewmodels.FragmentSharedModel;
 import java.text.DecimalFormat;
 import java.util.List;
 
-/**
- * This fragment displays last gas/service expenses in the ViewPager2.
- */
 public class ExpensePagerFragment extends Fragment {
 
     // Logging
@@ -41,6 +38,7 @@ public class ExpensePagerFragment extends Fragment {
     private List<ServiceManagerDao.RecentServiceData> serviceList;
 
     // Fields
+    private int autoId;
     private int page, category;
     private String lastInfo;
 
@@ -62,10 +60,11 @@ public class ExpensePagerFragment extends Fragment {
 
     // Instantiate Singleton of ExpensePagerFragment using Eager Initialization. Other type of
     // initialization should cause an error.
-    public static ExpensePagerFragment getInstance(int pageNumber) {
+    public static ExpensePagerFragment getInstance(int pageNumber, int autoId) {
         ExpensePagerFragment instance = new ExpensePagerFragment();
         Bundle args = new Bundle();
         args.putInt("page", pageNumber);
+        args.putInt("autoId", autoId);
         instance.setArguments(args);
         return instance;
     }
@@ -73,7 +72,10 @@ public class ExpensePagerFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if(getArguments() != null) page = getArguments().getInt("page");
+        if(getArguments() != null) {
+            this.page = getArguments().getInt("page");
+            this.autoId = getArguments().getInt("autoId");
+        }
         // Instantiate CarmanDatabase as a type of singleton instance
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -110,13 +112,13 @@ public class ExpensePagerFragment extends Fragment {
         // Query the recent data as the type of LiveData using Room(query on worker thread)
         this.category = category;
         if(category == Constants.GAS) {
-            mRoom.gasManagerModel().loadRecentGasData().observe(getViewLifecycleOwner(), data -> {
+            mRoom.gasManagerModel().loadRecentGasData(autoId).observe(getViewLifecycleOwner(), data -> {
                 gasDataList = data;
                 lastInfo = (data.size() > page)? displayLastInfo(page): getString(R.string.toast_expense_no_data);
                 binding.tvLastInfo.setText(lastInfo);
             });
         } else if(category == Constants.SVC) {
-            mRoom.serviceManagerModel().loadRecentServiceData().observe(getViewLifecycleOwner(), data -> {
+            mRoom.serviceManagerModel().loadRecentServiceData(autoId).observe(getViewLifecycleOwner(), data -> {
                 serviceList = data;
                 lastInfo = (data.size() > page)?displayLastInfo(page):getString(R.string.toast_expense_no_data);
                 binding.tvLastInfo.setText(lastInfo);

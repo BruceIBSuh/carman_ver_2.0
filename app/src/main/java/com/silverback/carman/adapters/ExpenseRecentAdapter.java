@@ -14,6 +14,10 @@ import com.silverback.carman.utils.Constants;
 
 import java.util.List;
 
+/**
+ * Viewpager2 apdater to show the previous expenses
+ */
+
 public class ExpenseRecentAdapter extends FragmentStateAdapter{
 
     // Logging
@@ -21,15 +25,19 @@ public class ExpenseRecentAdapter extends FragmentStateAdapter{
 
     private ExpensePagerFragment expensePagerFragment;
     private int index;
+    private int autoId;
 
     public ExpenseRecentAdapter(FragmentManager fm, Lifecycle lifecycle) {
         super(fm, lifecycle);
+    }
+    public void setAutoId(int autoId) {
+        this.autoId = autoId;
     }
 
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        expensePagerFragment = ExpensePagerFragment.getInstance(position);
+        expensePagerFragment = ExpensePagerFragment.getInstance(position, autoId);
         return expensePagerFragment;
     }
 

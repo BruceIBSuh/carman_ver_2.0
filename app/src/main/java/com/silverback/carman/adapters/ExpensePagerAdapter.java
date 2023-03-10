@@ -2,6 +2,8 @@ package com.silverback.carman.adapters;
 
 import static androidx.recyclerview.widget.RecyclerView.NO_ID;
 
+import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
@@ -24,6 +26,8 @@ import java.lang.ref.WeakReference;
 public class ExpensePagerAdapter extends FragmentStateAdapter {
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpensePagerAdapter.class);
 
+    private int autoId;
+
     private final Fragment[] fragments = new Fragment[]{
             new ExpenseGasFragment(),
             new ExpenseServiceFragment(),
@@ -33,10 +37,16 @@ public class ExpensePagerAdapter extends FragmentStateAdapter {
     public ExpensePagerAdapter(FragmentManager fm, Lifecycle lifecycle) {
         super(fm, lifecycle);
     }
+    public void setAutoId(int autoId) {
+        this.autoId = autoId;
+    }
 
     @NonNull
     @Override
     public Fragment createFragment(int position) {
+        Bundle bundle = new Bundle();
+        bundle.putInt("autoId", autoId);
+        fragments[position].setArguments(bundle);
         return fragments[position];
     }
 

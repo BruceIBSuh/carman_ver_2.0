@@ -15,7 +15,7 @@ public abstract class ServicedItemDao {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ServicedItemDao.class);
 
-    @Query("SELECT item_id FROM ServicedItemEntity WHERE item_name = :name")
+    @Query("SELECT rowid FROM ServicedItemEntity WHERE item_name = :name")
     public abstract int queryServicedItemByName(String name);
 
     @Query("SELECT item_name FROM ServicedItemEntity WHERE svc_id = :id")

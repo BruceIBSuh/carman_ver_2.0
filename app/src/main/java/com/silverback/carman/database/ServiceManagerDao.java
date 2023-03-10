@@ -21,16 +21,18 @@ public abstract class ServiceManagerDao {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(ServiceManagerDao.class);
 
-    @Query("SELECT service_id, date_time, mileage, total_expense, service_center, service_addrs FROM ServiceManagerEntity " +
-            "INNER JOIN ExpenseBaseEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowId " +
-            "ORDER BY service_id DESC LIMIT " + Constants.NUM_RECENT_PAGES)
+    @Query("SELECT date_time, mileage, total_expense, service_center, service_addrs " +
+            "FROM ServiceManagerEntity " +
+            "INNER JOIN ExpenseBaseEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowid " +
+            "WHERE ExpenseBaseEntity.autoId=:autoId ORDER BY rowid DESC " +
+            "LIMIT " + Constants.NUM_RECENT_PAGES)
     @SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
-    public abstract LiveData<List<RecentServiceData>> loadRecentServiceData();
+    public abstract LiveData<List<RecentServiceData>> loadRecentServiceData(int autoId);
 
     // Query the last service history for each item with item name as keyword in ServicedItemEntity
     @Query("SELECT /*item_name,*/ date_time, mileage FROM ServicedItemEntity " +
-            "INNER JOIN ServiceManagerEntity ON ServiceManagerEntity.service_id = ServicedItemEntity.svc_id " +
-            "INNER JOIN ExpenseBaseEntity ON ExpenseBaseEntity.rowId = ServiceManagerEntity.base_id " +
+            "INNER JOIN ServiceManagerEntity ON ServiceManagerEntity.rowid = ServicedItemEntity.svc_id " +
+            "INNER JOIN ExpenseBaseEntity ON ExpenseBaseEntity.rowid = ServiceManagerEntity.base_id " +
             "WHERE item_name = :itemName ORDER BY date_time DESC LIMIT 1")
     //@SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
     public abstract LiveData<LatestServiceData> loadServiceData(String itemName);
@@ -69,8 +71,10 @@ public abstract class ServiceManagerDao {
 
     // Static nested class for returning subsets of columns with the joined tables.
     public static class RecentServiceData {
+        /*
         @ColumnInfo(name = "service_id")
         public int svcId;
+        */
         @ColumnInfo(name = "date_time")
         public long dateTime;
         @ColumnInfo(name = "mileage")

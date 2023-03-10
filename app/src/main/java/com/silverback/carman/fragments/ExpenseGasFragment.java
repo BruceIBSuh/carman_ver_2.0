@@ -72,9 +72,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * This fragment provides the form to fill in the gas expense.
- */
+
 public class ExpenseGasFragment extends Fragment {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGasFragment.class);
@@ -112,6 +110,7 @@ public class ExpenseGasFragment extends Fragment {
     private int geoPrice;
     private boolean isGeofenceIntent, isFavoriteGas;
     private int category;
+    private int autoId;
 
     // Constructor
     public ExpenseGasFragment() {
@@ -132,6 +131,9 @@ public class ExpenseGasFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        this.autoId = requireArguments().getInt("autoId");
+        log.i("autoId in GasFragment: %s", autoId);
         // The parent activity gets started by tabbing the Geofence notification w/ the pendingintent
         // that contains the station id, name, geofencing time, and category. The data will fill out
         // the gas or service form acoording to the transferred category.
@@ -178,9 +180,11 @@ public class ExpenseGasFragment extends Fragment {
         if(isGeofenceIntent && category == Constants.GAS) getGeofenceIntentAction();
 
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
+        int totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
         binding.tvGasDatetime.setText(sdf.format(visitTime));
-        binding.tvGasMileage.setText(mSettings.getString(PREF_ODOMETER, "0"));
-        binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
+        //binding.tvGasMileage.setText(mSettings.getString(PREF_ODOMETER, "0"));
+        binding.tvGasMileage.setText(df.format(totalMileage));
+        //binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
 
         // Attach the event listener
         binding.btnGasFavorite.setOnClickListener(imgbtn -> setGasFavorite());
@@ -434,17 +438,18 @@ public class ExpenseGasFragment extends Fragment {
     // Not only save the form data in the Room, but also upload the station rating and comment data
     // to Firestor. The local db and Firestore should be refactored to sync as long as the user gets
     // logged in.
-    public void saveGasData(String userId) {
+    public void saveGasData(String userId, int autoId) {
         if(!doEmptyCheck()) return;
 
+        log.i("saveGasData param: autoId: %s", autoId);
         ExpenseBaseEntity baseEntity = new ExpenseBaseEntity();
         GasManagerEntity gasEntity = new GasManagerEntity();
 
+        baseEntity.autoId = autoId;
         baseEntity.dateTime = calendar.getTimeInMillis();
         baseEntity.category = Constants.GAS;
         gasEntity.stnName = binding.tvStationName.getText().toString();
         gasEntity.stnId = stnId;
-        log.i("station id: %s", stnId);
 
         baseEntity.mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replaceAll(",", ""));
         gasEntity.gasPayment = Integer.parseInt(binding.tvGasPayment.getText().toString().replaceAll(",", ""));

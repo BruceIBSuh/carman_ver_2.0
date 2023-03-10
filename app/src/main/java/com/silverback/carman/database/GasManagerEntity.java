@@ -3,16 +3,18 @@ package com.silverback.carman.database;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
+import androidx.room.Fts4;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+//@Fts4 -> indices not allowed in FTS Entity
 @Entity(foreignKeys = @ForeignKey(
-        entity = ExpenseBaseEntity.class, parentColumns = "rowId", childColumns = "base_id"),
+        entity = ExpenseBaseEntity.class, parentColumns = "rowid", childColumns = "base_id"),
         indices = @Index("base_id"))
 
 public class GasManagerEntity {
     @PrimaryKey(autoGenerate = true)
-    @ColumnInfo(name = "gas_id")
+    @ColumnInfo(name = "rowid")
     public int gasId;
 
     @ColumnInfo(name = "base_id")
@@ -38,9 +40,6 @@ public class GasManagerEntity {
 
     @ColumnInfo(name = "wash_payment")
     public int washPayment;
-
-//    @ColumnInfo(name = "extra_expense")
-//    public String extraExpense;
 
     @ColumnInfo(name = "extra_payment")
     public int extraPayment;

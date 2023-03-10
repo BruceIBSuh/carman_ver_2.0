@@ -89,6 +89,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     //private float svcRating;
     private long geoTime;
     private int category;
+    private int autoId;
     //private Location mPrevLocation;
 
 
@@ -111,6 +112,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         locationModel = new ViewModelProvider(requireActivity()).get(LocationViewModel.class);
 
+        this.autoId = requireArguments().getInt("autoId");
         // Geofence notification initiates the activity
         String action = requireActivity().getIntent().getAction();
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
@@ -435,7 +437,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
     }
 
-    public void saveServiceData() {
+    public void saveServiceData(int autoId) {
         if(!doEmptyCheck()) return;
 
         ExpenseBaseEntity baseEntity = new ExpenseBaseEntity();
@@ -443,6 +445,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         ServicedItemEntity checkedItem;
         List<ServicedItemEntity> itemEntityList = new ArrayList<>();
 
+        baseEntity.autoId = autoId;
         baseEntity.dateTime = calendar.getTimeInMillis();
         baseEntity.mileage = Integer.parseInt(binding.tvSvcMileage.getText().toString().replaceAll(",", ""));;
         baseEntity.category = Constants.SVC;

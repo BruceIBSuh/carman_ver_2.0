@@ -344,25 +344,26 @@ public class SettingActivity extends BaseActivity implements
     // Implement the callback which is defined in SettingPrefFragment.PreferenceChangeListener to update
     // preference values, which should be stored in the room by the car autoId.
     @Override
-    public void onAutoPreferenceChanged(Preference preference, String value) {
+    public void onAutoPreferenceChanged(Preference preference, Object value) {
         switch(preference.getKey()) {
             case "carman_pref_carname":
-                nameList.set(autoId, value);
+                nameList.set(autoId, (String)value);
                 spinnerAdapter.notifyDataSetChanged();
-                parcel.autoName = value;
+                parcel.autoName = (String)value;
                 break;
             case "totalMileage":
-                parcel.totalMileage = value;
+                parcel.totalMileage = (int)value;
+                resultIntent.putExtra("totalMileage", (int)value);
                 break;
             case "avgMileage":
-                parcel.avgMileage = value;
+                parcel.avgMileage = (int)value;
                 break;
             case "engineType":
-                parcel.fuelType = value;
-                resultIntent.putExtra("gasCode", value);
+                parcel.fuelType = (String)value;
+                resultIntent.putExtra("gasCode", (String)value);
                 break;
             case "carman_pref_autodata":
-                parcel.autoInfo = value;
+                parcel.autoInfo = (String)value;
                 break;
             default:break;
         }
@@ -650,8 +651,8 @@ public class SettingActivity extends BaseActivity implements
         entity.autoName = noset;
         entity.autoInfo = noset;
         entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
-        entity.totalMileage = "5,000";
-        entity.avgMileage = "5,000";
+        entity.totalMileage = 5000;
+        entity.avgMileage = 5000;
         mRoom.settingPreferenceModel().insertAuto(entity);
 
         Map < String, Object > updateNum = new HashMap<>();

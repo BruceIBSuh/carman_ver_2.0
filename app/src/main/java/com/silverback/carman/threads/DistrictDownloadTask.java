@@ -45,14 +45,14 @@ public class DistrictDownloadTask extends ThreadTask
 
     @Override
     public void handleDistCodeTask(int state) {
-        int outstate = -1;
+        int outstate = 0;
         switch(state) {
             case DistrictDownloadRunnable.TASK_COMPLETE:
-                outstate = ThreadManager.DISTCODE_COMPLETED;
+                outstate = sThreadManager.TASK_COMPLETE;
                 break;
 
             case DistrictDownloadRunnable.TASK_FAIL:
-                outstate = ThreadManager.DISTCODE_FAILED;
+                outstate = sThreadManager.TASK_FAIL;
                 break;
         }
 

@@ -39,7 +39,7 @@ import retrofit2.http.Query;
 public class DistrictDownloadRunnable implements Runnable {
 
     // Logging
-    private final LoggingHelper log = LoggingHelperFactory.create(DistrictDownloadRunnable.class);
+    //private final LoggingHelper log = LoggingHelperFactory.create(DistrictDownloadRunnable.class);
 
     static final int TASK_COMPLETE = 1;
     static final int TASK_FAIL = -1;
@@ -48,7 +48,6 @@ public class DistrictDownloadRunnable implements Runnable {
     // Objects
     private final Context context;
     private final OpinetDistCodeMethods mTask;
-
     private int index;
 
     // Interface
@@ -56,49 +55,6 @@ public class DistrictDownloadRunnable implements Runnable {
         void setDistCodeDownloadThread(Thread currentThread);
         void hasDistCodeSaved(boolean b);
         void handleDistCodeTask(int state);
-    }
-
-    // Constructor
-    DistrictDownloadRunnable(Context context, OpinetDistCodeMethods task) {
-        this.context = context;
-        mTask = task;
-
-    }
-
-    @Override
-    public void run() {
-        mTask.setDistCodeDownloadThread(Thread.currentThread());
-        android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
-
-        final String[] arrSido = context.getResources().getStringArray(R.array.sido_code);
-        List<Area> areaList = new ArrayList<>();
-        index = 0;
-        for(String sidocode : arrSido) {
-            Call<AreaCodeModel> call = RetrofitClient.getIntance()
-                    .getRetrofitApi()
-                    .getAreaCodeModel("F186170711", sidocode, "json");
-
-            call.enqueue(new Callback<AreaCodeModel>() {
-                @Override
-                public void onResponse(@NonNull Call<AreaCodeModel> call,
-                                       @NonNull Response<AreaCodeModel> response) {
-                   AreaCodeModel model = response.body();
-                   assert model != null;
-
-                   areaList.addAll(model.result.areaList);
-                   if(index == arrSido.length - 1) {
-                       boolean isSaved = saveDistCode(areaList);
-                       mTask.hasDistCodeSaved(isSaved);
-                   }
-                   index++;
-                }
-
-                @Override
-                public void onFailure(@NonNull Call<AreaCodeModel> call, @NonNull Throwable t) {
-                    log.e("Area code failed to fetch");
-                }
-            });
-        }
     }
 
     // Retrofit API.
@@ -114,6 +70,53 @@ public class DistrictDownloadRunnable implements Runnable {
                 @Query("out") String out
         );
 
+    }
+
+    // Constructor
+    DistrictDownloadRunnable(Context context, OpinetDistCodeMethods task) {
+        this.context = context;
+        mTask = task;
+
+    }
+
+    @Override
+    public void run() {
+        mTask.setDistCodeDownloadThread(Thread.currentThread());
+        android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+
+        final String[] arrSido = context.getResources().getStringArray(R.array.sido_code);
+        final String opinetKey = "F186170711";
+        List<Area> areaList = new ArrayList<>();
+        index = 0;
+        for(String sidocode : arrSido) {
+
+            Call<AreaCodeModel> call = RetrofitClient.getIntance()
+                    .getRetrofitApi()
+                    .getAreaCodeModel(opinetKey, sidocode, "json");
+
+            call.enqueue(new Callback<AreaCodeModel>() {
+                @Override
+                public void onResponse(@NonNull Call<AreaCodeModel> call,
+                                       @NonNull Response<AreaCodeModel> response) {
+                   AreaCodeModel model = response.body();
+                   assert model != null;
+
+                   areaList.addAll(model.result.areaList);
+                   if(index == arrSido.length - 1) {
+                       boolean isSaved = saveDistCode(areaList);
+                       mTask.hasDistCodeSaved(isSaved);
+                       mTask.handleDistCodeTask(TASK_COMPLETE);
+                   }
+                   index++;
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<AreaCodeModel> call, @NonNull Throwable t) {
+                    t.printStackTrace();
+                    mTask.handleDistCodeTask(TASK_FAIL);
+                }
+            });
+        }
     }
 
     private static class RetrofitClient {
@@ -170,6 +173,7 @@ public class DistrictDownloadRunnable implements Runnable {
             oos.writeObject(list);
             return true;
         } catch (IOException e) { e.printStackTrace();}
+
         return false;
     }
 

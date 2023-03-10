@@ -38,6 +38,7 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
     private CarmanDatabase mRoom;
     private ExpenseStmtsAdapter mAdapter;
     private FragmentSharedModel fragmentModel;
+    private int autoId;
 
     public ExpenseStmtsFragment() {
         // Required empty public constructor
@@ -48,6 +49,8 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         super.onCreate(savedInstanceState);
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+
+        this.autoId = requireArguments().getInt("autoId", 0);
     }
 
     @Override
@@ -74,7 +77,7 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         binding.spinnerExpense.setSelection(TotalExpense);
 
         // Initial invoke: REFACTOR required!!!
-        queryExpenseByCategory(Constants.GAS, Constants.SVC);
+        queryExpenseByCategory(autoId, Constants.GAS, Constants.SVC);
         fragmentModel.getExpenseCategory().setValue(TotalExpense);
 
         return binding.getRoot();
@@ -93,9 +96,9 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
         switch(position) {
-            case TotalExpense: queryExpenseByCategory(Constants.GAS, Constants.SVC); break;
-            case GasExpense: queryExpenseByCategory(Constants.GAS, -1); break;
-            case SvcExpense: queryExpenseByCategory(-1,  Constants.SVC); break;
+            case TotalExpense: queryExpenseByCategory(autoId, Constants.GAS, Constants.SVC); break;
+            case GasExpense: queryExpenseByCategory(autoId, Constants.GAS, -1); break;
+            case SvcExpense: queryExpenseByCategory(autoId, -1,  Constants.SVC); break;
         }
 
         // A spinner-selected category should be shared with StatGraphFragmeht to redraw the graph
@@ -107,8 +110,8 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
     public void onNothingSelected(AdapterView<?> parent) {}
 
 
-    public void queryExpenseByCategory(int category1, int category2) {
-        mRoom.expenseBaseModel().loadExpenseByCategory(category1, category2).observe(
+    public void queryExpenseByCategory(int autoId, int category1, int category2) {
+        mRoom.expenseBaseModel().loadExpenseByCategory(autoId, category1, category2).observe(
                 getViewLifecycleOwner(), data -> mAdapter.submitList(data));
     }
 

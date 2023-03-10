@@ -6,16 +6,17 @@ import android.os.Parcelable;
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Fts4;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 import com.silverback.carman.utils.CustomPostingObject;
 
+//@Fts4
 @Entity
 public class SettingPreferenceEntity  {
-
    @PrimaryKey
-   @ColumnInfo(name="auto_id")
+   @ColumnInfo(name="rowid")
    public int autoId;
 
    @ColumnInfo(name="auto_name")
@@ -28,10 +29,10 @@ public class SettingPreferenceEntity  {
    public String fuelType;
 
    @ColumnInfo(name="total_mileage")
-   public String totalMileage;
+   public int totalMileage;
 
    @ColumnInfo(name="avg_mileage")
-   public String avgMileage;
+   public int avgMileage;
 
    public SettingPreferenceEntity(int autoId) {
       this.autoId = autoId;

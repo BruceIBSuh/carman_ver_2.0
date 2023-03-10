@@ -18,14 +18,15 @@ public interface ExpenseBaseDao {
     // Retrieve the expense by category, which is used in ExpenseStmtsFragment. To fetch the gas expense,
     // the service category is to be -1 to exclude the service expense. The service expense can be
     // likewise fetched.
-    @Query("SELECT rowId, category, date_time, mileage, total_expense, stn_name, service_center FROM ExpenseBaseEntity " +
-            "LEFT JOIN GasManagerEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowId " +
-            "LEFT JOIN ServiceManagerEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowId " +
-            "WHERE category = :category1 OR category = :category2 ORDER BY date_time DESC")
-    LiveData<List<ExpenseStatement>> loadExpenseByCategory(int category1, int category2);
+    @Query("SELECT category, date_time, mileage, total_expense, stn_name, service_center FROM ExpenseBaseEntity " +
+            "LEFT JOIN GasManagerEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
+            "LEFT JOIN ServiceManagerEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowid " +
+            "WHERE autoId=:autoId AND category = :category1 OR category = :category2 ORDER BY date_time DESC")
+    LiveData<List<ExpenseStatement>> loadExpenseByCategory(int autoId, int category1, int category2);
 
-    @Query("SELECT date_time, total_expense FROM ExpenseBaseEntity WHERE date_time BETWEEN :start AND :end")
-    LiveData<List<ExpenseByMonth>> loadTotalExpenseByMonth(long start, long end);
+    @Query("SELECT date_time, total_expense FROM ExpenseBaseEntity WHERE autoId=:autoId " +
+            "AND date_time BETWEEN :start AND :end")
+    LiveData<List<ExpenseByMonth>> loadTotalExpenseByMonth(int autoId, long start, long end);
 
     // Get the total expense of gas used in this month.
     @Query("SELECT category, total_expense FROM ExpenseBaseEntity WHERE date_time BETWEEN :start AND :end ")
@@ -42,9 +43,10 @@ public interface ExpenseBaseDao {
 
     // Subset of columns to return from loaddExpenseByCategory, which is used in ExpenseStmtsFragment
     class ExpenseStatement {
-        @ColumnInfo(name = "rowId")
-        public int _id;
-
+        /*
+        @ColumnInfo(name = "rowid")
+        public int baseId;
+        */
         @ColumnInfo(name = "category")
         public int category;
 

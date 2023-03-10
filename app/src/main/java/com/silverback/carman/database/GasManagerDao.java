@@ -21,23 +21,23 @@ public abstract class GasManagerDao {
     private static final LoggingHelper log = LoggingHelperFactory.create(GasManagerDao.class);
 
     @Query("SELECT date_time, mileage, stn_name, gas_payment, gas_amount FROM GasManagerEntity  " +
-            "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowId " +
-            "ORDER BY gas_id DESC LIMIT " + Constants.NUM_RECENT_PAGES)
-    public abstract LiveData<List<RecentGasData>> loadRecentGasData();
+            "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
+            "WHERE ExpenseBaseEntity.autoId=:autoId ORDER BY rowId DESC LIMIT " + Constants.NUM_RECENT_PAGES)
+    public abstract LiveData<List<RecentGasData>> loadRecentGasData(int autoId);
 
     @Query("SELECT date_time, mileage, stn_name, gas_payment, gas_amount FROM GasManagerEntity  " +
-            "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowId " +
-            "ORDER BY gas_id DESC LIMIT 1")
+            "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
+            "ORDER BY rowId DESC LIMIT 1")
     public abstract LiveData<RecentGasData> loadLatestGasData();
 
 
     @Query("SELECT date_time, mileage, stn_name, wash_payment FROM GasManagerEntity " +
-            "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowId " +
+            "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "WHERE date_time >= :from AND date_time <= :to")
     public abstract LiveData<List<CarWashData>> loadCarWashData(long from, long to);
 
     @Query("SELECT wash_payment, extra_payment FROM GasManagerEntity " +
-            "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowId " +
+            "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "WHERE date_time >= :from AND date_time <= :to")
     public abstract LiveData<List<MiscExpense>> queryMiscExpense(long from, long to);
 
@@ -48,7 +48,7 @@ public abstract class GasManagerDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     public int insertTotalExpense(ExpenseBaseEntity totalExpense) {
-        return totalExpense._id;
+        return totalExpense.baseId;
     }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -61,15 +61,21 @@ public abstract class GasManagerDao {
     }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract long insertParent(ExpenseBaseEntity basicEntity);
+    abstract long insertParent(ExpenseBaseEntity baseEntity);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract long insert(GasManagerEntity gasManagerEntity);
 
     @Transaction
-    public long insertBoth(ExpenseBaseEntity baseEneity, GasManagerEntity gasEntity) {
-        gasEntity.baseId = (int)insertParent(baseEneity);
-        return insert(gasEntity);
+    public long insertBoth(ExpenseBaseEntity baseEntity, GasManagerEntity gasEntity) {
+
+        /*
+        int id = (int)insertParent(baseEntity);
+        log.i("GasManagerEntity base id: 5s", gasEntity.baseId);
+        gasEntity.baseId = id;
+
+         */
+        return insertParent(baseEntity);
     }
 
 

@@ -60,6 +60,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     private MainContentFooterBinding footerBinding;
     private final MainExpensePagerAdapter mainExpPagerAdapter;
 
+    private int autoId;
+
 
     // Interface to notify the parent activity of any event
     public interface MainContentAdapterListener {
@@ -75,13 +77,16 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         mainExpPagerAdapter = new MainExpensePagerAdapter(fa.getSupportFragmentManager(), fa.getLifecycle());
     }
 
+    public void setAutoId(int autoId) {
+        this.autoId = autoId;
+    }
+
     private static class ViewHolder extends RecyclerView.ViewHolder {
         public ViewHolder(View itemView) {
             super(itemView);
             ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(itemView.getLayoutParams());
             params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_MAIN);
             itemView.setLayoutParams(params);
-
 
         }
     }

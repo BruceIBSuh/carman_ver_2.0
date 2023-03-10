@@ -94,6 +94,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     // Fields
     private int geofenceCategory;
     private int currentPage;
+    private String userId;
+    private int autoId;
 
     //private String userName;
 
@@ -111,6 +113,10 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         setSupportActionBar(binding.toolbarExpense);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         pageTitle = getString(R.string.exp_title_gas);
+        if(getIntent() != null) {
+            autoId = getIntent().getIntExtra("autoId", 0);
+            log.i("autoId in ExpenseActivity: %s", autoId);
+        }
 
         //pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
         //recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
@@ -183,7 +189,6 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             } else finish();
 
             return true;
-
         } else if(item.getItemId() == R.id.save_expense) {
             saveExpenseData();
             return true;
@@ -277,6 +282,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
         binding.pagerTabFragment.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
         //binding.pagerTabFragment.setOffscreenPageLimit(1);
+        pagerAdapter.setAutoId(autoId);
         binding.pagerTabFragment.setAdapter(pagerAdapter);
         binding.pagerTabFragment.registerOnPageChangeCallback(addPageChangeCallback());
 
@@ -302,6 +308,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         recentExpensePager = new ViewPager2(this);
         ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(
                 getSupportFragmentManager(), getLifecycle());
+        recentAdapter.setAutoId(autoId);
         recentExpensePager.setAdapter(recentAdapter);
         new TabLayoutMediator(binding.topframePage, recentExpensePager, true, true,
                 (tab, pos) -> {}).attach();
@@ -425,9 +432,9 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
         //String userId = getUserIdFromStorage(this);
         if(fragment instanceof ExpenseGasFragment) {
-            ((ExpenseGasFragment)fragment).saveGasData(userId);
+            ((ExpenseGasFragment)fragment).saveGasData(userId, autoId);
         } else if(fragment instanceof ExpenseServiceFragment) {
-            ((ExpenseServiceFragment)fragment).saveServiceData();
+            ((ExpenseServiceFragment)fragment).saveServiceData(autoId);
         }
     }
 }

@@ -109,7 +109,7 @@ public class Constants {
     public static final String MODEL = "carman_pref_et_model";
     //public static final String ODOMETER = "carman_pref_odometer";
     public static final String AVERAGE = "carman_pref_avg_mileage";
-    public static final String PAYMENT = "carman_pref_payment";
+    //public static final String PAYMENT = "carman_pref_payment";
     public static final String FAVORITE = "carman_pref_favorite_provider";
     public static final String FAVORITE_GAS = "carman_pref_favorite_gas";
     public static final String FAVORITE_SVC = "carman_pref_favorite_svc";
