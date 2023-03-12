@@ -288,7 +288,9 @@ public class ExpenseGasFragment extends Fragment {
         super.onResume();
         // To sync the fragment w/ the viewpager in the top frame.
         fragmentModel.getCurrentFragment().setValue(Constants.GAS);
-        if(!isGeofenceIntent) binding.tvGasDatetime.setText(sdf.format(System.currentTimeMillis()));
+        if(!isGeofenceIntent) {
+            binding.tvGasDatetime.setText(sdf.format(System.currentTimeMillis()));
+        }
     }
 
     @Override
@@ -448,10 +450,10 @@ public class ExpenseGasFragment extends Fragment {
         baseEntity.autoId = autoId;
         baseEntity.dateTime = calendar.getTimeInMillis();
         baseEntity.category = Constants.GAS;
+        baseEntity.mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replaceAll(",", ""));
+
         gasEntity.stnName = binding.tvStationName.getText().toString();
         gasEntity.stnId = stnId;
-
-        baseEntity.mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replaceAll(",", ""));
         gasEntity.gasPayment = Integer.parseInt(binding.tvGasPayment.getText().toString().replaceAll(",", ""));
         gasEntity.gasAmount = Integer.parseInt(binding.tvGasAmount.getText().toString().replaceAll(",", ""));
         gasEntity.unitPrice = Integer.parseInt(binding.etGasUnitPrice.getText().toString().replaceAll(",", ""));

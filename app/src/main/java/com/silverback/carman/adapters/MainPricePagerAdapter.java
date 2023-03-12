@@ -54,10 +54,12 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     }
 
     @Override
-    public void onBindViewHolder(@NonNull FragmentViewHolder holder, int position, @NonNull List<Object> payloads){
+    public void onBindViewHolder(@NonNull FragmentViewHolder holder, int position,
+                                 @NonNull List<Object> payloads){
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
+            log.i("update gas price: %s", payloads.get(0));
             if(position == 0) districtFragment.loadGasPrice(0, (String)payloads.get(0));
             else if(position == 1) {
                 favStationFragment.loadGasPrice(1, (String)payloads.get(0));

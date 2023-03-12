@@ -31,11 +31,11 @@ import java.util.Locale;
 
 /**
  * A simple {@link Fragment} subclass.
- * Use the {@link MainExpensePagerFragment#newInstance} factory method to
+ * Use the {@link MainFeedPagerFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class MainExpensePagerFragment extends Fragment {
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainExpensePagerFragment.class);
+public class MainFeedPagerFragment extends Fragment {
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainFeedPagerFragment.class);
 
     private static final int NumOfPrevMonths = 3;
     private enum ExpensePage { TotalExpense, ConfigExpense }
@@ -50,12 +50,12 @@ public class MainExpensePagerFragment extends Fragment {
     private int position;
     private int autoId;
 
-    private MainExpensePagerFragment() {
+    private MainFeedPagerFragment() {
         // Required empty public constructor
     }
 
-    public static MainExpensePagerFragment newInstance(int position, int autoId) {
-        MainExpensePagerFragment fragment = new MainExpensePagerFragment();
+    public static MainFeedPagerFragment newInstance(int position, int autoId) {
+        MainFeedPagerFragment fragment = new MainFeedPagerFragment();
         Bundle args = new Bundle();
         args.putInt("position", position);
         args.putInt("autoId", autoId);
@@ -223,8 +223,7 @@ public class MainExpensePagerFragment extends Fragment {
                 final int index = i;
                 long start = setPreviousMonth(true);
                 long end = setPreviousMonth(false);
-                queryMonthlyExpense(start, end).observe(this.lifeCycleOwner,
-                        data -> calcPrevExpense(index, data));
+                queryMonthlyExpense(start, end).observe(this.lifeCycleOwner, data -> calcPrevExpense(index, data));
             }
         }
 
@@ -249,7 +248,7 @@ public class MainExpensePagerFragment extends Fragment {
 
             // First, query the gas and serviee expense in the current month from ExpenseBaseEntity, then
             // retrieve the wash expense from GasManagerEntity.
-            mRoom.expenseBaseModel().queryExpenseConfig(start, end).observe(getViewLifecycleOwner(), configs -> {
+            mRoom.expenseBaseModel().queryExpenseConfig(autoId, start, end).observe(getViewLifecycleOwner(), configs -> {
                 gasTotal = 0;
                 svcTotal = 0;
                 for(ExpenseBaseDao.ExpenseConfig config : configs) {

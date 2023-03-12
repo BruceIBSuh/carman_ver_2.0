@@ -46,7 +46,7 @@ public class GasPriceRunnable implements Runnable {
 
     // constants
     private static final String API_KEY = "F186170711";
-    private static final String OPINET = "https://www.opinet.co.kr/api/";
+    private static final String BASE_URL = "https://www.opinet.co.kr/api/";
 
     static final int AVG = 0;
     static final int SIDO = 1;
@@ -119,7 +119,7 @@ public class GasPriceRunnable implements Runnable {
         private RetrofitClient() {
             Gson gson = new GsonBuilder().setLenient().create(); //make it less strict
             Retrofit retrofit = new Retrofit.Builder()
-                    .baseUrl(OPINET)
+                    .baseUrl(BASE_URL)
                     .addConverterFactory(GsonConverterFactory.create(gson))
                     .build();
 

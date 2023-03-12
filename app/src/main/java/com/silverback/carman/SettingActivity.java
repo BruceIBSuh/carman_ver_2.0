@@ -23,6 +23,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.Preference;
@@ -70,8 +71,8 @@ public class SettingActivity extends BaseActivity implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingActivity.class);
 
-    public static final String PREF_USERNAME = "carman_pref_nickname";
-    public static final String PREF_AUTONAME = "carman_pref_carname";
+    public static final String PREF_USERNAME = "carman_pref_username";
+    public static final String PREF_AUTONAME = "carman_pref_autoname";
     public static final String PREF_AUTODATA = "carman_pref_autodata";
     public static final String PREF_AUTOMODEL = "carman_pref_automodel";
     public static final String PREF_AUTOMAKER = "carman_pref_automaker";
@@ -116,32 +117,32 @@ public class SettingActivity extends BaseActivity implements
     private int requestCode;
     private String rationale;
 
-    private Observer<SettingPreferenceDao.SettingPreference> settingFragmentObserver;
-    private Observer<List<String>> autoNameListObserver;
+    private LiveData<SettingPreferenceDao.SettingPreference> prefLiveData;
+    private Observer<SettingPreferenceDao.SettingPreference> prefObserver;
+    private LiveData<List<String>> autoNameLiveData;
+    private Observer<List<String>> autoNameObserver;
     private int autoId;
     private boolean isPreferenceUpdated;
     private String noset;
 
-
-
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
+            new ActivityResultContracts.RequestPermission(), this::reqPermCallback);
 
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private final ActivityResultLauncher<String> singleLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), this::requestSinglePermCallback);
+            new ActivityResultContracts.RequestPermission(), this::reqSinglePermCallback);
 
     @RequiresApi(api= Build.VERSION_CODES.S)
     private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestMultiplePermissions(), this::requestMultiPermCallback);
+            new ActivityResultContracts.RequestMultiplePermissions(), this::reqMultiPermCallback);
 
     @RequiresApi(api= Build.VERSION_CODES.Q)
     private final ActivityResultLauncher<String> backgroundLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), this::requestBackgroundPermCallback);
+            new ActivityResultContracts.RequestPermission(), this::reqBgPermCallback);
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private final ActivityResultLauncher<String> postLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), this::requestPostPermCallback);
+            new ActivityResultContracts.RequestPermission(), this::reqNotiPermCallback);
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -152,15 +153,17 @@ public class SettingActivity extends BaseActivity implements
         if(getIntent() != null) {
             requestCode = getIntent().getIntExtra("caller", -1);
             autoId = getIntent().getIntExtra("autoId", 0);
+            log.i("user and auto id: %s, %s", userId, autoId);
+
         }
 
+        log.i("id check: %s, %s", userId, autoId);
         setSupportActionBar(binding.settingToolbar);
-        Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
+        assert getSupportActionBar() != null;
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle(getString(R.string.setting_toolbar_title));
 
-        // Instantiate objects
-        FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
-        String userId = getUserIdFromStorage(this);
+        //String userId = getUserIdFromStorage(this);
         resultIntent = new Intent();
         jsonDistArray = getDefaultDistrict();
         noset = getString(R.string.pref_entry_void);
@@ -170,17 +173,15 @@ public class SettingActivity extends BaseActivity implements
 
         // Query the registered auto names
         nameList = new ArrayList<>();
-        autoNameListObserver = this::setSpinnerItems;
-        mRoom.settingPreferenceModel().loadAutoNames().observe(this, autoNameListObserver);
-        //mRoom.settingPreferenceModel().loadAutoNames().removeObserver(autoNameListObserver);
 
-        // Query the current auto preferences.
-        settingFragmentObserver = this::addSettingFragment;
-        mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, settingFragmentObserver);
+        // Query the current auto preferences and names of registered cars.
+        observeAutoNameLiveData();
+        observePrefLiveData(autoId);
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
         // if positive or show the message to tell the camera is disabled.
+        FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
         fragmentModel.getPermission().observe(this, isPermitted -> {
             if(isPermitted) {
                 final String cameraPerm = Manifest.permission.CAMERA;
@@ -188,6 +189,30 @@ public class SettingActivity extends BaseActivity implements
             } else {
                 final String msg = getString(R.string.perm_msg_camera);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void observePrefLiveData(int autoId) {
+        prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
+        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
+            @Override
+            public void onChanged(SettingPreferenceDao.SettingPreference settingPreference) {
+                addSettingFragment(settingPreference);
+                //prefObserver = this;
+                prefLiveData.removeObserver(this);
+            }
+        });
+    }
+
+    private void observeAutoNameLiveData() {
+        autoNameLiveData = mRoom.settingPreferenceModel().loadAutoNames();
+        autoNameLiveData.observe(this, new Observer<List<String>>() {
+            @Override
+            public void onChanged(List<String> strings) {
+                setSpinnerItems(strings);
+                //autoNameObserver = this;
+                autoNameLiveData.removeObserver(this);
             }
         });
     }
@@ -207,8 +232,6 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public void onPause() {
         super.onPause();
-        mRoom.settingPreferenceModel().loadAutoNames().removeObserver(autoNameListObserver);
-        mRoom.settingPreferenceModel().loadPreference(autoId).removeObserver(settingFragmentObserver);
         mSettings.unregisterOnSharedPreferenceChangeListener(this);
 
         if(gasPriceTask != null) gasPriceTask = null;
@@ -240,9 +263,10 @@ public class SettingActivity extends BaseActivity implements
             }
         }
 
+        // Change the autoId as another automobile's selected.
         this.autoId = position;
-        mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, this::addSettingFragment);
-
+        resultIntent.putExtra("autoId", autoId);
+        observePrefLiveData(autoId);
     }
 
     @Override
@@ -277,7 +301,7 @@ public class SettingActivity extends BaseActivity implements
 
                 // Update the auto data if any preference change has been made to the parcelized
                 // value of SettingPreference in the dao.
-                updatePreference();
+                updateRoomPreference();
                 finish();
                 return true;
 
@@ -346,10 +370,11 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public void onAutoPreferenceChanged(Preference preference, Object value) {
         switch(preference.getKey()) {
-            case "carman_pref_carname":
+            case PREF_AUTONAME:
                 nameList.set(autoId, (String)value);
                 spinnerAdapter.notifyDataSetChanged();
                 parcel.autoName = (String)value;
+                log.i("autoname changed: %s", parcel.autoName);
                 break;
             case "totalMileage":
                 parcel.totalMileage = (int)value;
@@ -359,6 +384,7 @@ public class SettingActivity extends BaseActivity implements
                 parcel.avgMileage = (int)value;
                 break;
             case "engineType":
+                log.i("engine type changed: %s", value);
                 parcel.fuelType = (String)value;
                 resultIntent.putExtra("gasCode", (String)value);
                 break;
@@ -491,7 +517,7 @@ public class SettingActivity extends BaseActivity implements
     }
 
     // Callback for locationLauncher which should be applied to Android 9(API Level 28) or below.
-    private void requestPermCallback(Boolean isGranted) {
+    private void reqPermCallback(Boolean isGranted) {
         switchCompat.setChecked(isGranted);
         if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
     }
@@ -499,7 +525,7 @@ public class SettingActivity extends BaseActivity implements
     // Callback for singleLauncher applied to Android 10(API Level 29) which requires Background
     // Location permission.
     @RequiresApi(api = Build.VERSION_CODES.Q)
-    private void requestSinglePermCallback(Boolean isGranted) {
+    private void reqSinglePermCallback(Boolean isGranted) {
         log.i("request single permission callback");
         //switchCompat.setChecked(isGranted);
         if(isGranted) {
@@ -511,7 +537,7 @@ public class SettingActivity extends BaseActivity implements
     // Callback for multiLauncher applied to Android 12(API Level 31) which required fine location
     // and coarse location permission selectively.
     @RequiresApi(api = Build.VERSION_CODES.S)
-    private void requestMultiPermCallback(Map<String, Boolean> result) {
+    private void reqMultiPermCallback(Map<String, Boolean> result) {
         log.i("request multi permission callback");
         boolean isGranted = false;
         for(Boolean b : result.values()) isGranted = b;
@@ -524,7 +550,7 @@ public class SettingActivity extends BaseActivity implements
 
     // Callback for backgroundLauncher
     @RequiresApi(api = Build.VERSION_CODES.Q)
-    private void requestBackgroundPermCallback(Boolean isGranted) {
+    private void reqBgPermCallback(Boolean isGranted) {
         log.i("request background permission callback: %s", isGranted);
         switchCompat.setChecked(isGranted);
 
@@ -540,7 +566,7 @@ public class SettingActivity extends BaseActivity implements
 
     // Callback for postLauncher
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
-    private void requestPostPermCallback(Boolean isGranted) {
+    private void reqNotiPermCallback(Boolean isGranted) {
         log.i("request post notification callback: %s", isGranted);
         switchCompat.setChecked(isGranted);
 
@@ -618,9 +644,10 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void addSettingFragment(SettingPreferenceDao.SettingPreference parcel) {
+        log.i("addPreference Test in option menu");
         if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
-        this.parcel = parcel;
 
+        this.parcel = parcel;
         settingFragment = new SettingPrefFragment(this);
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
@@ -633,7 +660,7 @@ public class SettingActivity extends BaseActivity implements
     }
 
 
-    private void updatePreference() {
+    private void updateRoomPreference() {
         SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
         entity.autoName = parcel.autoName;
         entity.totalMileage = parcel.totalMileage;
@@ -658,6 +685,9 @@ public class SettingActivity extends BaseActivity implements
         Map < String, Object > updateNum = new HashMap<>();
         updateNum.put("num_cars", FieldValue.increment(1));
         docRef.update(updateNum).addOnFailureListener(Throwable::printStackTrace);
+
+        observeAutoNameLiveData();
+
     }
 
     // Upload the cropped user image, the uri of which is saved in the internal storage, to Firebase

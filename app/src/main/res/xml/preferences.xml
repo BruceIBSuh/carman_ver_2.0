@@ -8,15 +8,9 @@
         app:title="@string/pref_category_userinfo"
         app:icon="@drawable/ic_user_blank_white" >
         <Preference
-            app:key="carman_pref_nickname"
+            app:key="carman_pref_username"
             app:title="@string/pref_title_username"
             app:defaultValue="@string/default_no_set" />
-        <!--
-        <com.silverback.carman.views.UserPreferenceCategory
-            app:key="carman_pref_userpic"
-            app:title="@string/pref_app_userImage"
-            app:layout="@layout/setting_pref_userimg"/>
-        -->
         <Preference
             app:key="userImage"
             app:title="@string/pref_app_userImage" />
@@ -29,7 +23,7 @@
         app:icon="@drawable/settings_category_info" >
 
         <Preference
-            app:key="carman_pref_carname"
+            app:key="carman_pref_autoname"
             app:title="@string/pref_title_autoname"
             app:defaultValue="Carman" />
 

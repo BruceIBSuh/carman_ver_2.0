@@ -27,6 +27,7 @@ public class Constants {
 
     public static final long OPINET_UPDATE_INTERVAL = 1000 * 60 * 60;
 
+    public static final int NUM_FEED_EXPENSE = 2;
     public static final int MAX_REGIT_AUTO = 5;
 
     // Geofences
@@ -94,7 +95,7 @@ public class Constants {
 
 
     // SharedPreferences key name, which is the key name of each preference.xml
-    public static final String USER_NAME = "carman_pref_nickname";
+    public static final String USER_NAME = "carman_pref_username";
     public static final String USER_IMAGE = "carman_pref_user_image";
     //public static final String AUTO_DATA = "carman_pref_autodata";
     //public static final String AUTO_MAKER = "carman_pref_automaker";

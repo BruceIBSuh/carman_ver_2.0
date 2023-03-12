@@ -5,12 +5,12 @@ import androidx.room.Entity;
 import androidx.room.Fts4;
 import androidx.room.PrimaryKey;
 
-@Fts4
+//@Fts4
 @Entity
 public class ExpenseBaseEntity {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "rowid")
-    public int baseId;
+    public long baseId;
 
     @ColumnInfo(name="autoId")
     public int autoId;

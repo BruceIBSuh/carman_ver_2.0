@@ -12,11 +12,14 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.ads.MobileAds;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadTask;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.ThreadManager;
@@ -27,6 +30,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -35,7 +39,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class IntroActivity extends BaseActivity  {
-    //private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
 
     // Objects
     private ActivityIntroBinding binding;
@@ -58,6 +62,7 @@ public class IntroActivity extends BaseActivity  {
         firestore = FirebaseFirestore.getInstance();
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         defaultDistrict = getResources().getStringArray(R.array.default_district);
+
 
         // On clicking the start button, fork the process into the first launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
@@ -92,16 +97,18 @@ public class IntroActivity extends BaseActivity  {
     private void firstInitProcess() {
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
-                if(mAuth.getCurrentUser() == null || mAuth.getUid() == null) return;
+                FirebaseUser firebaseUser = mAuth.getCurrentUser();
+                if(firebaseUser == null || mAuth.getUid() == null) return;
+
                 isFirstInit = true;
                 final String userId = mAuth.getUid();
                 final int autoId = 0;
 
+                // Upload basic data to Firestore and save the user id
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());
                 userData.put("device", Arrays.asList(Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT));
                 userData.put("num_cars", 1);
-
                 final DocumentReference docRef = firestore.collection("users").document(userId);
                 docRef.set(userData).addOnSuccessListener(aVoid -> {
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
@@ -145,7 +152,6 @@ public class IntroActivity extends BaseActivity  {
                         } else throw new FileNotFoundException();
                     } catch(FileNotFoundException e) { e.printStackTrace();}
                 });
-
             } else Toast.makeText(this, R.string.login_failed, Toast.LENGTH_SHORT).show();
         });
 
@@ -156,9 +162,10 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
+        /*
         Intent mainIntent = new Intent(this, MainActivity.class);
-        final int autoId = mSettings.getInt("autoId", 0);
         mainIntent.putExtra("isFirstInit", isFirstInit);
+        mainIntent.putExtra("userId", userId);
         mainIntent.putExtra("autoId", autoId);
 
         if(checkPriceUpdate()) {
@@ -166,19 +173,48 @@ public class IntroActivity extends BaseActivity  {
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
 
+            File file = new File(getFilesDir(), Constants.FILE_DISTRICT_CODE);
+            if(!file.exists()) {
+                log.i("District Code file not exists");
+                distCodeTask = ThreadManager.saveDistrictCodeTask(this, opinetModel);
+                opinetModel.districtPriceDone().observe(this, isDone -> {
+                    mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
+
+                    startActivity(mainIntent);
+                    binding.pbIntro.setVisibility(View.GONE);
+                    finish();
+                });
+            }
+        }//else {
+
+        startActivity(mainIntent);
+        binding.pbIntro.setVisibility(View.GONE);
+        finish();
+        //}
+
+         */
+        if(checkPriceUpdate()) {
+            JSONArray json = getDefaultDistrict();
+            String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
+            gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
             // Download the current gas prices and save them in the cache.
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
-                binding.pbIntro.setVisibility(View.GONE);
+                Intent mainIntent = new Intent(this, MainActivity.class);
+                mainIntent.putExtra("isFirstInit", isFirstInit);
                 startActivity(mainIntent);
+                binding.pbIntro.setVisibility(View.GONE);
                 finish();
             });
 
         } else {
+            startActivity(new Intent(this, MainActivity.class));
             binding.pbIntro.setVisibility(View.GONE);
-            startActivity(mainIntent);
             finish();
         }
+
+       
+
     }
 
     private JSONArray setDefaultServiceItems() {

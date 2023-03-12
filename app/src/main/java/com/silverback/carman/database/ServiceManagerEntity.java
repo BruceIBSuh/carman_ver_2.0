@@ -14,7 +14,7 @@ import androidx.room.PrimaryKey;
 // parentColumns: column name in the parent entity
 // childColumn: column name in this entity.
 
-//@Fts4  -> indices not allowed in FTS Entity
+//@Fts4 // -> indices not allowed in FTS Entity
 @Entity(foreignKeys = @ForeignKey(
         entity = ExpenseBaseEntity.class, parentColumns = "rowid", childColumns = "base_id"),
         indices = @Index("base_id"))
@@ -22,7 +22,7 @@ import androidx.room.PrimaryKey;
 public class ServiceManagerEntity {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "rowid")
-    public int serviceId;
+    public long serviceId;
 
     @ColumnInfo(name = "base_id")
     public int baseId;

@@ -7,7 +7,7 @@ import androidx.room.Fts4;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-//@Fts4 -> indices not allowed in FTS Entity
+//@Fts4// -> indices not allowed in FTS Entity
 @Entity(foreignKeys = @ForeignKey(
         entity = ServiceManagerEntity.class, parentColumns = "rowid", childColumns = "svc_id"),
         indices = @Index("svc_id"))

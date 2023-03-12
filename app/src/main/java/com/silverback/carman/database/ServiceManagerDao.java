@@ -24,7 +24,7 @@ public abstract class ServiceManagerDao {
     @Query("SELECT date_time, mileage, total_expense, service_center, service_addrs " +
             "FROM ServiceManagerEntity " +
             "INNER JOIN ExpenseBaseEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowid " +
-            "WHERE ExpenseBaseEntity.autoId=:autoId ORDER BY rowid DESC " +
+            "WHERE ExpenseBaseEntity.autoId=:autoId ORDER BY base_id DESC " +
             "LIMIT " + Constants.NUM_RECENT_PAGES)
     @SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
     public abstract LiveData<List<RecentServiceData>> loadRecentServiceData(int autoId);

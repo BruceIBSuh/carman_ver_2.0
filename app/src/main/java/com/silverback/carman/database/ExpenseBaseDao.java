@@ -29,8 +29,9 @@ public interface ExpenseBaseDao {
     LiveData<List<ExpenseByMonth>> loadTotalExpenseByMonth(int autoId, long start, long end);
 
     // Get the total expense of gas used in this month.
-    @Query("SELECT category, total_expense FROM ExpenseBaseEntity WHERE date_time BETWEEN :start AND :end ")
-    LiveData<List<ExpenseConfig>> queryExpenseConfig(long start, long end);
+    @Query("SELECT category, total_expense FROM ExpenseBaseEntity WHERE autoId = :autoId " +
+            "AND date_time BETWEEN :start AND :end ")
+    LiveData<List<ExpenseConfig>> queryExpenseConfig(int autoId, long start, long end);
 
     // Subset of columns to return from loadMonthlyExpense, which is used in ExpenseGraphFragment.
     class ExpenseByMonth {

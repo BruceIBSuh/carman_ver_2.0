@@ -70,15 +70,21 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     }
 
     // Constructor
-    public MainContentFeedAdapter(FragmentActivity fa, MainContentAdapterListener callback) {
+    // The reason to typecase to FragmentActivity as param is that content feeds may have nested
+    // framents, which requires
+    public MainContentFeedAdapter(FragmentActivity activity, MainContentAdapterListener callback) {
         super();
         this.mCallback = callback;
         firestore = FirebaseFirestore.getInstance();
-        mainExpPagerAdapter = new MainExpensePagerAdapter(fa.getSupportFragmentManager(), fa.getLifecycle());
+        mainExpPagerAdapter = new MainExpensePagerAdapter(
+                activity.getSupportFragmentManager(),
+                activity.getLifecycle());
     }
 
     public void setAutoId(int autoId) {
         this.autoId = autoId;
+        mainExpPagerAdapter.setAutoId(autoId);
+        log.i("autoId in MainContentFeedAdapter: %s", autoId);
     }
 
     private static class ViewHolder extends RecyclerView.ViewHolder {
@@ -87,7 +93,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(itemView.getLayoutParams());
             params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_MAIN);
             itemView.setLayoutParams(params);
-
         }
     }
 
@@ -234,12 +239,12 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     }
 
     @Override
-    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder,
-                                 int position, @NonNull List<Object> payloads) {
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
+                                 @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
-            if(position ==ContentType.values()[position].ordinal()) {
+            if(position == ContentType.values()[position].ordinal()) {
                 if((Integer)payloads.get(0) > 0) {
                     expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                     //final int total = (Integer)obj;
@@ -257,25 +262,12 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     @Override
     public int getItemViewType(int position) {
         return ContentType.values()[position].ordinal();
-        /*
-        switch(position) {
-            case 0: return NOTIFICATION;
-            case 1: return BANNER_AD_1;
-            case 2: return VIEWPAGER_EXPENSE;
-            case 3: return CARLIFE;
-            case 4: return BANNER_AD_2;
-            case 5: return COMPANY_INFO;
-            default: return -1;
-        }
-
-         */
     }
 
     private void attachThumbnailIcon(DocumentSnapshot snapshot, ImageView imgview) {
         if(snapshot.get("post_images") != null) {
             List<?> imageList = (List<?>)snapshot.get("post_images");
             assert imageList != null;
-
             Uri imgUri = Uri.parse((String)imageList.get(0));
             Glide.with(context).load(imgUri).fitCenter().into(imgview);
         }

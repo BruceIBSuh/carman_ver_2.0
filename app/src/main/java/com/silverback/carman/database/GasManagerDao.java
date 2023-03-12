@@ -22,12 +22,13 @@ public abstract class GasManagerDao {
 
     @Query("SELECT date_time, mileage, stn_name, gas_payment, gas_amount FROM GasManagerEntity  " +
             "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
-            "WHERE ExpenseBaseEntity.autoId=:autoId ORDER BY rowId DESC LIMIT " + Constants.NUM_RECENT_PAGES)
+            "WHERE ExpenseBaseEntity.autoId=:autoId ORDER BY base_id " +
+            "DESC LIMIT " + Constants.NUM_RECENT_PAGES)
     public abstract LiveData<List<RecentGasData>> loadRecentGasData(int autoId);
 
     @Query("SELECT date_time, mileage, stn_name, gas_payment, gas_amount FROM GasManagerEntity  " +
             "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
-            "ORDER BY rowId DESC LIMIT 1")
+            "ORDER BY base_id DESC LIMIT 1")
     public abstract LiveData<RecentGasData> loadLatestGasData();
 
 
@@ -47,7 +48,7 @@ public abstract class GasManagerDao {
 
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    public int insertTotalExpense(ExpenseBaseEntity totalExpense) {
+    public long insertTotalExpense(ExpenseBaseEntity totalExpense) {
         return totalExpense.baseId;
     }
 
@@ -61,23 +62,16 @@ public abstract class GasManagerDao {
     }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract long insertParent(ExpenseBaseEntity baseEntity);
+    public abstract long insertParent(ExpenseBaseEntity baseEntity);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract long insert(GasManagerEntity gasManagerEntity);
+    public abstract long insert(GasManagerEntity gasManagerEntity);
 
     @Transaction
     public long insertBoth(ExpenseBaseEntity baseEntity, GasManagerEntity gasEntity) {
-
-        /*
-        int id = (int)insertParent(baseEntity);
-        log.i("GasManagerEntity base id: 5s", gasEntity.baseId);
-        gasEntity.baseId = id;
-
-         */
-        return insertParent(baseEntity);
+        gasEntity.baseId = insertParent(baseEntity);
+        return insert(gasEntity);
     }
-
 
     @Delete
     abstract void deleteGasRecord(GasManagerEntity gasManger);

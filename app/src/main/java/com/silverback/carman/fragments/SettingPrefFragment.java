@@ -73,7 +73,6 @@ import org.json.JSONException;
 
 import java.io.File;
 import java.text.DecimalFormat;
-import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -229,7 +228,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         assert autoNamePref != null;
         autoNamePref.setSummary(parcel.autoName);
         autoNamePref.setOnPreferenceClickListener(preference -> {
-            setRoomPreferenceSummary(autoNamePref, InputType.TYPE_CLASS_TEXT);
+            updateSummary(autoNamePref, InputType.TYPE_CLASS_TEXT);
             return true;
         });
 
@@ -274,7 +273,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         assert totalMileagePref != null;
         totalMileagePref.setSummary(String.format("%s%4s", df.format(parcel.totalMileage), unitKM));
         totalMileagePref.setOnPreferenceClickListener(preference -> {
-            setRoomPreferenceSummary(totalMileagePref, InputType.TYPE_CLASS_NUMBER);
+            updateSummary(totalMileagePref, InputType.TYPE_CLASS_NUMBER);
             return true;
         });
 
@@ -282,7 +281,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         assert avgMileagePref != null;
         avgMileagePref.setSummary(String.format("%s%4s", df.format(parcel.avgMileage), unitKM));
         avgMileagePref.setOnPreferenceClickListener(preference -> {
-            setRoomPreferenceSummary(avgMileagePref, InputType.TYPE_CLASS_NUMBER);
+            updateSummary(avgMileagePref, InputType.TYPE_CLASS_NUMBER);
             return true;
         });
 
@@ -601,7 +600,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         }
     }
 
-    private void setRoomPreferenceSummary(Preference preference, int inputType) {
+    private void updateSummary(Preference preference, int inputType) {
         String title = Objects.requireNonNull(preference.getTitle()).toString();
         String summary = Objects.requireNonNull(preference.getSummary()).toString();
 
@@ -609,7 +608,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         getChildFragmentManager().setFragmentResultListener("preference", this, (req, res) -> {
             final String result = res.getString("summary");
             switch(preference.getKey()){
-                case "carman_pref_carname":
+                case "carman_pref_autoname":
                     preference.setSummary(result);
                     prefCallback.onAutoPreferenceChanged(preference, result);
                     break;
@@ -622,9 +621,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     break;
                 default:break;
             }
-
-
-            //getChildFragmentManager().beginTransaction().remove(prefDlg);
+            getChildFragmentManager().beginTransaction().remove(settingEditDialog);
         });
         settingEditDialog.show(getChildFragmentManager(), settingEditDialog.getTag());
     }

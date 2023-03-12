@@ -1,25 +1,23 @@
 package com.silverback.carman.adapters;
 
-import android.os.Bundle;
-
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.adapter.FragmentViewHolder;
 
-import com.silverback.carman.fragments.MainExpensePagerFragment;
+import com.silverback.carman.fragments.MainFeedPagerFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.utils.Constants;
 
 import java.util.List;
 
 public class MainExpensePagerAdapter extends FragmentStateAdapter {
     private static final LoggingHelper log = LoggingHelperFactory.create(MainExpensePagerAdapter.class);
 
-    private static final int NUM_PAGES = 2;
+    private static final int NUM_PAGES = Constants.NUM_FEED_EXPENSE;
     private int autoId;
 
     public MainExpensePagerAdapter(FragmentManager fm, Lifecycle lifecycle) {
@@ -38,13 +36,13 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        return MainExpensePagerFragment.newInstance(position,autoId);
+        return MainFeedPagerFragment.newInstance(position, autoId);
 
     }
 
-
     @Override
-    public void onBindViewHolder(@NonNull FragmentViewHolder holder, int position, @NonNull List<Object> payloads) {
+    public void onBindViewHolder(@NonNull FragmentViewHolder holder, int position,
+                                 @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         }

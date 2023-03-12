@@ -70,13 +70,12 @@ public abstract class BaseActivity extends AppCompatActivity {
     };
 
     protected PermissionCheckUtil permCheckUtil;
-    protected String userId;
-    //protected int autoId;
     protected SharedPreferences mSettings;
     protected CarmanDatabase mRoom;
     protected static DecimalFormat df;
 
-    // Fields
+    protected String userId;
+    protected int autoId;
     protected String rationale;
     protected boolean isNetworkConnected;
 
@@ -94,7 +93,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         mRoom = CarmanDatabase.getDatabaseInstance(this);
         userId = getUserIdFromStorage(this);
-        //autoId = mSettings.getInt("defaultAuto", 0);
+        autoId = mSettings.getInt("autoId", 0);
         permCheckUtil = PermissionCheckUtil.getInstance();
         isNetworkConnected = checkNetworkConnected(this);
     }
@@ -264,8 +263,7 @@ public abstract class BaseActivity extends AppCompatActivity {
                 sb.append(line);
                 line = br.readLine();
             }
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch(IOException e) {e.printStackTrace();
         } finally {userId = sb.toString();}
 
         return userId;

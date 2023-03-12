@@ -7,7 +7,7 @@ import androidx.room.Fts4;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-//@Fts4 -> indices not allowed in FTS Entity
+//@Fts4 //-> indices not allowed in FTS Entity
 @Entity(foreignKeys = @ForeignKey(
         entity = ExpenseBaseEntity.class, parentColumns = "rowid", childColumns = "base_id"),
         indices = @Index("base_id"))
@@ -15,10 +15,10 @@ import androidx.room.PrimaryKey;
 public class GasManagerEntity {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "rowid")
-    public int gasId;
+    public long gasId;
 
     @ColumnInfo(name = "base_id")
-    public int baseId;
+    public long baseId;
 
     @ColumnInfo(name = "stn_name")
     public String stnName;

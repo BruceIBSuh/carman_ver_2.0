@@ -1,21 +1,13 @@
 package com.silverback.carman.threads;
-
-import static com.silverback.carman.threads.DistrictDownloadRunnable.RetrofitApi.BASE_URL;
-
 import android.content.Context;
 import android.os.Build;
 import android.os.Process;
-
 import androidx.annotation.NonNull;
-
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.R;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -23,7 +15,6 @@ import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -40,10 +31,13 @@ public class DistrictDownloadRunnable implements Runnable {
 
     // Logging
     //private final LoggingHelper log = LoggingHelperFactory.create(DistrictDownloadRunnable.class);
-
     static final int TASK_COMPLETE = 1;
     static final int TASK_FAIL = -1;
 
+    // Constants. API 29 and higher requires http to be https.
+    private static final String BASE_URL = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+            ? "https://www.opinet.co.kr/api/"
+            : "http://www.opinet.co.kr/api/";
 
     // Objects
     private final Context context;
@@ -59,17 +53,12 @@ public class DistrictDownloadRunnable implements Runnable {
 
     // Retrofit API.
     public interface RetrofitApi {
-        // Constants. API 29 and higher requires http to be https.
-        String BASE_URL = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-                ? "https://www.opinet.co.kr/api/"
-                : "http://www.opinet.co.kr/api/";
         @GET("areaCode.do")
         Call<AreaCodeModel> getAreaCodeModel (
                 @Query("code") String code,
                 @Query("area") String area,
                 @Query("out") String out
         );
-
     }
 
     // Constructor

@@ -163,6 +163,7 @@ public class MainPricePagerFragment extends Fragment {
     }
 
     public void loadGasPrice(int position, String fuelCode) {
+        log.i("loadGasPrice");
         if(position == 0 && distBinding != null) {
             distBinding.sidoPriceView.addPriceView(fuelCode);
             distBinding.sigunPriceView.addPriceView(fuelCode);
