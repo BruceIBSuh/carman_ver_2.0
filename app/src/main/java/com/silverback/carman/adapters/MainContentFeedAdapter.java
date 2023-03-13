@@ -248,8 +248,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 if((Integer)payloads.get(0) > 0) {
                     log.i("payload autoId: %s", payloads.get(0));
                     mainExpPagerAdapter.setAutoId((int)payloads.get(0));
-                    //expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                     mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount());
+                    //expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                     //final int total = (Integer)obj;
                     //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), total);
                 }
