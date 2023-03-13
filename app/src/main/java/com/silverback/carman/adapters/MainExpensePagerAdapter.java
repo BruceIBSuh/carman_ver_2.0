@@ -26,6 +26,7 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
 
     public void setAutoId(int autoId) {
         this.autoId = autoId;
+        log.i("autoId passed in MainExpensePagerAdapter: %s", autoId);
     }
 
     @Override

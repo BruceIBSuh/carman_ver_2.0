@@ -36,6 +36,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
@@ -136,7 +137,6 @@ public class MainActivity extends BaseActivity implements
     private String[] arrGasCode, defaultParams;
     private String gasCode;
     private File tempFile;
-    private int autoId;
     private boolean isFirst;
 
     private boolean bStnOrder = false; //false: distance true:price
@@ -177,13 +177,6 @@ public class MainActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
-        /*
-        if(getIntent() != null) {
-            userId = getIntent().getStringExtra("userId");
-            autoId = getIntent().getIntExtra("autoId", 0);
-        }
-         */
 
         // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
         // methods.
@@ -267,7 +260,6 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onResume() {
         super.onResume();
-
         log.i("autoId in resume: %s", autoId);
         // Set the user name and image, if any.
         String userName = mSettings.getString(PREF_USERNAME, "Carman");
@@ -327,8 +319,8 @@ public class MainActivity extends BaseActivity implements
         } else if(item.getItemId() == R.id.action_setting) {
             Intent settingIntent = new Intent(this, SettingActivity.class);
             settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
-            settingIntent.putExtra("userId", userId);
-            settingIntent.putExtra("autoId", autoId);
+            //settingIntent.putExtra("userId", userId);
+            //settingIntent.putExtra("autoId", autoId);
             activityResultLauncher.launch(settingIntent);
         }
 
@@ -898,11 +890,10 @@ public class MainActivity extends BaseActivity implements
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
-                updateSettingResult(result);
+                updateSettingResult(resultIntent);
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_RADIUS:
-                log.i("Radius reset: %s", resultIntent.getStringExtra("searchRadius"));
                 defaultParams[1] = resultIntent.getStringExtra("searchRadius");
                 break;
 
@@ -911,92 +902,43 @@ public class MainActivity extends BaseActivity implements
     }
 
     // Implement ActivityResult callback, the oil of which is sent from SettingPrefActivity.
-    private void updateSettingResult(ActivityResult result) {
-        final Intent resultIntent = result.getData();
-        if(resultIntent == null) return;
-
+    private void updateSettingResult(Intent resultIntent) {
         int autoId = resultIntent.getIntExtra("autoId", -1);
-        this.autoId = autoId;
-        log.i("autoId in result: %s", autoId);
-
-        String userName = resultIntent.getStringExtra("userName");
-        String district = resultIntent.getStringExtra("distCode");
-        String oilCode = resultIntent.getStringExtra("gasCode");
-        String searchRadius = resultIntent.getStringExtra("searchRadius");
-
-        // Update the user name
-        if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);
-        if(!TextUtils.isEmpty(district)) {
-            gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, district);
-            opinetModel.districtPriceDone().observe(this, isDone -> {
-                if(isDone) {
-                    if(!TextUtils.isEmpty(oilCode)) {
-                        this.gasCode = oilCode;
-                        setGasSpinnerSelection(oilCode);
-                    }
-
-                    createGasInfoBar();
-                    mainPricePagerAdapter.notifyItemChanged(0, gasCode);
-                }
-            });
-        }
-
-        if(!TextUtils.isEmpty(oilCode)) {
-            this.gasCode = oilCode;
-            setGasSpinnerSelection(oilCode);
-            defaultParams[0] = oilCode;
-            mainPricePagerAdapter.notifyItemChanged(0, gasCode);
-        }
-
-        // Reset the searching radius for near gas stations.
-        if(!TextUtils.isEmpty(searchRadius)) {
-            defaultParams[1] = searchRadius;
-        }
-        /*
-        int autoId = resultIntent.getIntExtra("autoId", 0);
-        String userName = resultIntent.getStringExtra("userName");
-        String district = resultIntent.getStringExtra("distCode");
-        String gasCode = resultIntent.getStringExtra("gasCode");
-        String searchRadius = resultIntent.getStringExtra("searchRadius");
-
-        if(autoId > 0) {
+        if(autoId > -1) {
+            mSettings.edit().putInt("autoId", autoId).apply();
             this.autoId = autoId;
+
             mainContentFeedAdapter.setAutoId(autoId);
-            int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-            mainContentFeedAdapter.notifyItemChanged(content, 0);
+            int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
+            mainContentFeedAdapter.notifyItemChanged(position, autoId);
         }
 
+        String userName = resultIntent.getStringExtra("userName");
+        String district = resultIntent.getStringExtra("distCode");
+        String searchRadius = resultIntent.getStringExtra("searchRadius");
+
         if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);
+        if(!TextUtils.isEmpty(searchRadius)) defaultParams[1] = searchRadius;
+
+        String fuelType = mRoom.settingPreferenceModel().queryFuelType(autoId);
+        if(!TextUtils.isEmpty(fuelType)) {
+            this.gasCode = fuelType;
+            defaultParams[0] = fuelType;
+            mainPricePagerAdapter.setFuelCode(gasCode);
+            mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
+            setGasSpinnerSelection(gasCode);
+        }
 
         if(!TextUtils.isEmpty(district)) {
-            log.i("district changed: %s", district);
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, district);
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
-                    if(!TextUtils.isEmpty(gasCode)) {
-                        this.gasCode = gasCode;
-                        setGasSpinnerSelection(gasCode);
-                    }
-
+                    setGasSpinnerSelection(gasCode);
                     createGasInfoBar();
                     mainPricePagerAdapter.notifyItemChanged(0, gasCode);
                 }
             });
         }
-
-        if(!TextUtils.isEmpty(gasCode)) {
-            this.gasCode = gasCode;
-            setGasSpinnerSelection(gasCode);
-            defaultParams[0] = gasCode;
-            mainPricePagerAdapter.notifyItemChanged(0, gasCode);
-        }
-
-        // Reset the searching radius for near gas stations.
-        if(!TextUtils.isEmpty(searchRadius)) {
-            defaultParams[1] = searchRadius;
-        }
-
-         */
     }
 
     // Pop up the dialog to show the permission guide or the footer items

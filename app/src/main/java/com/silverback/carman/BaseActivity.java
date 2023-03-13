@@ -94,6 +94,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         mRoom = CarmanDatabase.getDatabaseInstance(this);
         userId = getUserIdFromStorage(this);
         autoId = mSettings.getInt("autoId", 0);
+        log.i("autoId in BaseActivity: %s", autoId);
         permCheckUtil = PermissionCheckUtil.getInstance();
         isNetworkConnected = checkNetworkConnected(this);
     }
