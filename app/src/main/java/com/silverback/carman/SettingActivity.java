@@ -96,7 +96,6 @@ public class SettingActivity extends BaseActivity implements
 
     // Objects
     private Intent resultIntent; //back results to MainActivity
-    private FirebaseFirestore firestore;
     private SettingPreferenceEntity entity;
     private SettingPreferenceDao.SettingPreference parcel;
     private DocumentReference docRef;
@@ -168,8 +167,7 @@ public class SettingActivity extends BaseActivity implements
         jsonDistArray = getDefaultDistrict();
         noset = getString(R.string.pref_entry_void);
         entity = new SettingPreferenceEntity(autoId);
-        firestore = FirebaseFirestore.getInstance();
-        docRef = firestore.collection("users").document(userId);
+        docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
         // Query the registered auto names
         nameList = new ArrayList<>();
@@ -277,7 +275,7 @@ public class SettingActivity extends BaseActivity implements
 
                 // Update the auto data if any preference change has been made to the parcelized
                 // value of SettingPreference in the dao.
-                updateRoomPreference();
+                //updateRoomPreference();
                 finish();
                 return true;
 
@@ -349,28 +347,29 @@ public class SettingActivity extends BaseActivity implements
             case PREF_AUTONAME:
                 nameList.set(autoId, (String)value);
                 spinnerAdapter.notifyDataSetChanged();
-                parcel.autoName = (String)value;
-                //mRoom.settingPreferenceModel().updateAutoName(autoId, (String)value);
+
+                //parcel.autoName = (String)value;
+                mRoom.settingPreferenceModel().updateAutoName(autoId, (String)value);
                 log.i("autoname changed: %s", parcel.autoName);
                 break;
             case "totalMileage":
-                parcel.totalMileage = (int)value;
+                //parcel.totalMileage = (int)value;
                 resultIntent.putExtra("totalMileage", (int)value);
-                //mRoom.settingPreferenceModel().updateTotalMileage(autoId, (int)value);
+                mRoom.settingPreferenceModel().updateTotalMileage(autoId, (int)value);
                 break;
             case "avgMileage":
-                parcel.avgMileage = (int)value;
-                //mRoom.settingPreferenceModel().updateAvgMileage(autoId, (int)value);
+                //parcel.avgMileage = (int)value;
+                mRoom.settingPreferenceModel().updateAvgMileage(autoId, (int)value);
                 break;
             case "engineType":
                 log.i("engine type changed: %s", value);
-                parcel.fuelType = (String)value;
+                //parcel.fuelType = (String)value;
                 resultIntent.putExtra("gasCode", (String)value);
-                //mRoom.settingPreferenceModel().updateFuelType(autoId, (String)value);
+                mRoom.settingPreferenceModel().updateFuelType(autoId, (String)value);
                 break;
             case "carman_pref_autodata":
-                parcel.autoInfo = (String)value;
-                //mRoom.settingPreferenceModel().updateAutoInfo(autoId, (String)value);
+                //parcel.autoInfo = (String)value;
+                mRoom.settingPreferenceModel().updateAutoInfo(autoId, (String)value);
                 break;
             default:break;
         }
@@ -447,6 +446,34 @@ public class SettingActivity extends BaseActivity implements
         });
     }
 
+    private void addSettingFragment(SettingPreferenceDao.SettingPreference parcel) {
+        if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
+
+        this.parcel = parcel;
+        settingFragment = new SettingPrefFragment(this);
+        Bundle bundle = new Bundle();
+        bundle.putString("userId", userId);
+        bundle.putInt("autoId", autoId);
+        bundle.putString("district", jsonDistArray.toString());
+        bundle.putParcelable("preference", parcel);
+        settingFragment.setArguments(bundle);
+
+        addPreferenceFragment(getSupportFragmentManager(), settingFragment);
+    }
+
+
+    private void setSpinnerItems(List<String> autoNames, int autoId) {
+        nameList.addAll(autoNames);
+        nameList.add(getString(R.string.def_auto_add));
+        spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, nameList);
+        spinnerAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
+        //nameList.removeAll(Collections.singleton(null));
+        //spinnerAdapter.addAll(nameList);
+        binding.spinner.setAdapter(spinnerAdapter);
+        binding.spinner.setSelection(autoId);
+        binding.spinner.setOnItemSelectedListener(this);
+    }
+
     // Create SettingPreferenceEntity and insert it in the db w/ defaults. At the same time, update
     // the number of registered cars in Firestore.
     private void registerNewAuto(int position) {
@@ -506,32 +533,8 @@ public class SettingActivity extends BaseActivity implements
             }}, false);
     }
 
-    private void addSettingFragment(SettingPreferenceDao.SettingPreference parcel) {
-        if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
 
-        this.parcel = parcel;
-        settingFragment = new SettingPrefFragment(this);
-        Bundle bundle = new Bundle();
-        bundle.putString("userId", userId);
-        bundle.putInt("autoId", autoId);
-        bundle.putString("district", jsonDistArray.toString());
-        bundle.putParcelable("preference", parcel);
-        settingFragment.setArguments(bundle);
 
-        addPreferenceFragment(getSupportFragmentManager(), settingFragment);
-    }
-
-    private void setSpinnerItems(List<String> autoNames, int autoId) {
-        nameList.addAll(autoNames);
-        nameList.add(getString(R.string.def_auto_add));
-        spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, nameList);
-        spinnerAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
-        //nameList.removeAll(Collections.singleton(null));
-        //spinnerAdapter.addAll(nameList);
-        binding.spinner.setAdapter(spinnerAdapter);
-        binding.spinner.setSelection(autoId);
-        binding.spinner.setOnItemSelectedListener(this);
-    }
 
 
 

@@ -290,6 +290,14 @@ public class MainActivity extends BaseActivity implements
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_options_main, menu);
+        MenuItem menuItem = menu.findItem(R.id.action_switch_car);
+
+        CharSequence title = menuItem.getTitle();
+        mRoom.settingPreferenceModel().loadAutoNames().observe(this, autoNames -> {
+            log.i("autoName title: %s", String.format("%s-%4s", title, autoNames.get(autoId)));
+            menuItem.setTitle(String.format("%s-%4s", title, autoNames.get(autoId)));
+        });
+
         return super.onCreateOptionsMenu(menu);
     }
 
@@ -322,6 +330,9 @@ public class MainActivity extends BaseActivity implements
             //settingIntent.putExtra("userId", userId);
             //settingIntent.putExtra("autoId", autoId);
             activityResultLauncher.launch(settingIntent);
+
+        } else if(item.getItemId() == R.id.action_switch_car) {
+            log.i("Curret Car in management");
         }
 
         return true;
@@ -920,7 +931,8 @@ public class MainActivity extends BaseActivity implements
         if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);
         if(!TextUtils.isEmpty(searchRadius)) defaultParams[1] = searchRadius;
 
-        String fuelType = mRoom.settingPreferenceModel().queryFuelType(autoId);
+        //String fuelType = mRoom.settingPreferenceModel().queryFuelType(autoId);
+        String fuelType = resultIntent.getStringExtra("gasCode");
         if(!TextUtils.isEmpty(fuelType)) {
             this.gasCode = fuelType;
             defaultParams[0] = fuelType;
