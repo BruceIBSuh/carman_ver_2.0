@@ -81,6 +81,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 activity.getLifecycle());
     }
 
+
     public void setAutoId(int autoId) {
         this.autoId = autoId;
         mainExpPagerAdapter.setAutoId(autoId);
@@ -245,11 +246,10 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             super.onBindViewHolder(holder, position, payloads);
         } else {
             if(position == ContentType.values()[position].ordinal()) {
-                if((Integer)payloads.get(0) > 0) {
+                if((Integer)payloads.get(0) >= 0) {
                     log.i("payload autoId: %s", payloads.get(0));
-                    mainExpPagerAdapter.setAutoId((int)payloads.get(0));
-                    mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount());
-                    //expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                    mainExpPagerAdapter.setAutoId(autoId);
+                    expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                     //final int total = (Integer)obj;
                     //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), total);
                 }

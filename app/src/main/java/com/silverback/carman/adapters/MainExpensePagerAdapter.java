@@ -38,6 +38,7 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
     @Override
     public Fragment createFragment(int position) {
         return MainFeedPagerFragment.newInstance(position, autoId);
+        //return MainFeedPagerFragment.newInstance(position);
 
     }
 

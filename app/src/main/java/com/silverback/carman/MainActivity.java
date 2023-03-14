@@ -137,6 +137,7 @@ public class MainActivity extends BaseActivity implements
     private String[] arrGasCode, defaultParams;
     private String gasCode;
     private File tempFile;
+    private MenuItem autoNameItem;
     private boolean isFirst;
 
     private boolean bStnOrder = false; //false: distance true:price
@@ -290,14 +291,10 @@ public class MainActivity extends BaseActivity implements
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_options_main, menu);
-        MenuItem menuItem = menu.findItem(R.id.action_switch_car);
-
-        CharSequence title = menuItem.getTitle();
+        autoNameItem = menu.findItem(R.id.action_switch_car);
         mRoom.settingPreferenceModel().loadAutoNames().observe(this, autoNames -> {
-            log.i("autoName title: %s", String.format("%s-%4s", title, autoNames.get(autoId)));
-            menuItem.setTitle(String.format("%s-%4s", title, autoNames.get(autoId)));
+            autoNameItem.setTitle(autoNames.get(autoId));
         });
-
         return super.onCreateOptionsMenu(menu);
     }
 
@@ -345,6 +342,7 @@ public class MainActivity extends BaseActivity implements
         // Update the average price and the district price in the viewpager when the gas type changes
         gasCode = (defaultParams[0].matches(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
         log.i("gas code in onItemSelected: %s", gasCode);
+
         binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
         mainPricePagerAdapter.setFuelCode(gasCode);
         mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
@@ -471,8 +469,6 @@ public class MainActivity extends BaseActivity implements
         prevEvPos = position;
         prevEvCount = count;
     }
-
-
 
     // Implement MainContentFeedAdapter.MainContentAdapterListener for clicking the buttons defined in
     // the notification and the postings feed.
@@ -895,9 +891,9 @@ public class MainActivity extends BaseActivity implements
 
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL: // ExpenseActivity oil
-                int total = resultIntent.getIntExtra("expense", 0);
+                //int total = resultIntent.getIntExtra("expense", 0);
                 int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-                mainContentFeedAdapter.notifyItemChanged(content, total);
+                mainContentFeedAdapter.notifyItemChanged(content, autoId);
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
@@ -919,28 +915,29 @@ public class MainActivity extends BaseActivity implements
             mSettings.edit().putInt("autoId", autoId).apply();
             this.autoId = autoId;
 
+            mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
+                this.gasCode = pref.fuelType;
+                //defaultParams[0] = pref.fuelType;
+                mainPricePagerAdapter.setFuelCode(gasCode);
+                mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
+                setGasSpinnerSelection(gasCode);
+
+                autoNameItem.setTitle(pref.autoName);
+
+            });
+
+
+            int total = 500;
+            int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
             mainContentFeedAdapter.setAutoId(autoId);
-            int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-            mainContentFeedAdapter.notifyItemChanged(position, autoId);
+            mainContentFeedAdapter.notifyItemChanged(content, autoId);
         }
 
         String userName = resultIntent.getStringExtra("userName");
         String district = resultIntent.getStringExtra("distCode");
         String searchRadius = resultIntent.getStringExtra("searchRadius");
-
         if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);
         if(!TextUtils.isEmpty(searchRadius)) defaultParams[1] = searchRadius;
-
-        //String fuelType = mRoom.settingPreferenceModel().queryFuelType(autoId);
-        String fuelType = resultIntent.getStringExtra("gasCode");
-        if(!TextUtils.isEmpty(fuelType)) {
-            this.gasCode = fuelType;
-            defaultParams[0] = fuelType;
-            mainPricePagerAdapter.setFuelCode(gasCode);
-            mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
-            setGasSpinnerSelection(gasCode);
-        }
-
         if(!TextUtils.isEmpty(district)) {
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, district);
             opinetModel.districtPriceDone().observe(this, isDone -> {
@@ -951,6 +948,21 @@ public class MainActivity extends BaseActivity implements
                 }
             });
         }
+
+        //String fuelType = mRoom.settingPreferenceModel().queryFuelType(autoId);
+        /*
+        String fuelType = resultIntent.getStringExtra("gasCode");
+        if(!TextUtils.isEmpty(fuelType)) {
+            this.gasCode = fuelType;
+            defaultParams[0] = fuelType;
+            mainPricePagerAdapter.setFuelCode(gasCode);
+            mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
+            setGasSpinnerSelection(gasCode);
+        }
+
+         */
+
+
     }
 
     // Pop up the dialog to show the permission guide or the footer items

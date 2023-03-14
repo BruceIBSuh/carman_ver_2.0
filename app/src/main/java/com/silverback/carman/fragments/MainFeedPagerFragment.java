@@ -76,8 +76,7 @@ public class MainFeedPagerFragment extends Fragment {
         calendar = Calendar.getInstance(Locale.getDefault());
         //SimpleDateFormat sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         //SimpleDateFormat sdf2 = new SimpleDateFormat(getString(R.string.date_format_6), Locale.getDefault());
-        df = (DecimalFormat)NumberFormat.getInstance();
-        df.applyPattern("#,###");
+        df = new DecimalFormat("#,###");
     }
 
 

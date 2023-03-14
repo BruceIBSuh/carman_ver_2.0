@@ -111,6 +111,7 @@ public class ExpenseGasFragment extends Fragment {
     private boolean isGeofenceIntent, isFavoriteGas;
     private int category;
     private int autoId;
+    private int totalMileage;
 
     // Constructor
     public ExpenseGasFragment() {
@@ -174,15 +175,14 @@ public class ExpenseGasFragment extends Fragment {
         // Check if it's possible to change the soft input mode on the fragment basis. Seems not work.
         requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
 
-
         // In case the activity and this fragment get started by tabbing the geofence notification,
         // the pendingintent passes the name, id, time.
         if(isGeofenceIntent && category == Constants.GAS) getGeofenceIntentAction();
 
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
-        int totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
         binding.tvGasDatetime.setText(sdf.format(visitTime));
-        //binding.tvGasMileage.setText(mSettings.getString(PREF_ODOMETER, "0"));
+
+        totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
         binding.tvGasMileage.setText(df.format(totalMileage));
         //binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
 
@@ -466,7 +466,11 @@ public class ExpenseGasFragment extends Fragment {
         long rowId = mRoom.gasManagerModel().insertBoth(baseEntity, gasEntity);
         if(rowId > 0) {
             log.i("save in the room");
-            mSettings.edit().putString(PREF_ODOMETER, binding.tvGasMileage.getText().toString()).apply();
+
+            //mSettings.edit().putString(PREF_ODOMETER, binding.tvGasMileage.getText().toString()).apply();
+            int mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replace(",", ""));
+            if(mileage > totalMileage) mRoom.settingPreferenceModel().updateTotalMileage(autoId, mileage);
+
             fragmentModel.getTotalExpenseByCategory().setValue(baseEntity.totalExpense);
             uploadComment(userId);
         }

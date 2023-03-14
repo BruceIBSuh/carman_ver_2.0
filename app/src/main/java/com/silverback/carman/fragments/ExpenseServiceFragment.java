@@ -90,6 +90,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private long geoTime;
     private int category;
     private int autoId;
+    private int totalMileage;
     //private Location mPrevLocation;
 
 
@@ -142,7 +143,10 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         binding.tvServiceDate.setText(sdf.format(visitTime));
         binding.tvSvcPayment.setText("0");
-        binding.tvSvcMileage.setText(mSettings.getString(PREF_ODOMETER, "0"));
+        //binding.tvSvcMileage.setText(mSettings.getString(PREF_ODOMETER, "0"));
+        totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
+        binding.tvSvcMileage.setText(df.format(totalMileage));
+
         binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
         binding.radioMileage.setChecked(option == 0);
         binding.radioMonth.setChecked(option == 1);
@@ -469,10 +473,15 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         if(rowId > 0) {
             // Update the odometer mileage as long as a new mileage is larger than the previous one
             // to prevent the mileage update when inputting the past data w/ the past mileage
+
+            int mileage = Integer.parseInt(binding.tvSvcMileage.getText().toString().replace(",", ""));
+            if(mileage > totalMileage) mRoom.settingPreferenceModel().updateTotalMileage(autoId, mileage);
+            /*
             String odometer = Objects.requireNonNull(mSettings.getString(PREF_ODOMETER, null)).replace(",", "");
             if(baseEntity.mileage > Integer.parseInt(odometer)) {
                 mSettings.edit().putString(PREF_ODOMETER, binding.tvSvcMileage.getText().toString()).apply();
             }
+             */
 
             fragmentModel.getTotalExpenseByCategory().setValue(serviceTotal);
         }
