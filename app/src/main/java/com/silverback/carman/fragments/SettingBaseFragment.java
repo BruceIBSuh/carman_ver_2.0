@@ -124,7 +124,6 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
             typeName = (jsonArray.isNull(2))? null : jsonArray.optString(2);
             engineName = jsonArray.optString(3);
             yearName = (jsonArray.isNull(4))? null : jsonArray.optString(3);
-            log.i("AutoData parsed: %s, %s, %s, %s, %s", makerName, modelName, typeName, engineName, yearName);
 
         } catch(JSONException e) {e.printStackTrace();}
 

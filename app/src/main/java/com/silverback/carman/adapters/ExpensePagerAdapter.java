@@ -27,6 +27,7 @@ public class ExpensePagerAdapter extends FragmentStateAdapter {
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpensePagerAdapter.class);
 
     private int autoId;
+    private int totalMileage;
 
     private final Fragment[] fragments = new Fragment[]{
             new ExpenseGasFragment(),
@@ -37,8 +38,9 @@ public class ExpensePagerAdapter extends FragmentStateAdapter {
     public ExpensePagerAdapter(FragmentManager fm, Lifecycle lifecycle) {
         super(fm, lifecycle);
     }
-    public void setAutoId(int autoId) {
+    public void setAutoParams(int autoId, int totalMileage) {
         this.autoId = autoId;
+        this.totalMileage = totalMileage;
     }
 
     @NonNull
@@ -46,6 +48,7 @@ public class ExpensePagerAdapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         Bundle bundle = new Bundle();
         bundle.putInt("autoId", autoId);
+        bundle.putInt("totalMileage", totalMileage);
         fragments[position].setArguments(bundle);
         return fragments[position];
     }
@@ -67,7 +70,6 @@ public class ExpensePagerAdapter extends FragmentStateAdapter {
         return itemId != fragments[2].hashCode();
     }
      */
-
 
     public Fragment getCurrentFragment(int position) {
         return fragments[position];

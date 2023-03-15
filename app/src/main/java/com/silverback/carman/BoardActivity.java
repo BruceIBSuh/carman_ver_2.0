@@ -148,6 +148,7 @@ public class BoardActivity extends BaseActivity implements
     private boolean isLocked;
     private int postingPage;
     private Uri photoUri;
+    //private int autoId;
 
     // Getting preference values from SettingActivity
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
@@ -174,8 +175,9 @@ public class BoardActivity extends BaseActivity implements
         actionBar.setTitle(getString(R.string.board_general_title));
         actionBar.setDisplayHomeAsUpEnabled(true);
 
-        firestore = FirebaseFirestore.getInstance();
 
+
+        firestore = FirebaseFirestore.getInstance();
         // chkboxList is created by whether the autodata is set. cbAutoFilter is created
         // by whether each checkbox item is checked.
         chkboxList = new ArrayList<>();
@@ -184,8 +186,15 @@ public class BoardActivity extends BaseActivity implements
 
         // Create the autofilter checkbox if the user's auto data is set. If null, it catches the
         // exception that calls setNoAutofilterText().
-        jsonAutoFilter = mSettings.getString(PREF_AUTODATA, null);
-        createAutofilter(jsonAutoFilter, binding.autofilter);
+        log.i("autoId in BoardActivity: %s", autoId);
+        if(autoId > -1) {
+            mRoom.settingPreferenceModel().loadAutoData(autoId).observe(this, autoData -> {
+                log.i("auto data: %s", autoData);
+                jsonAutoFilter = autoData;
+                createAutofilter(jsonAutoFilter, binding.autofilter);
+            });
+        }
+
 
         // ViewPager2
         pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), userId, cbAutoFilter);
@@ -196,6 +205,8 @@ public class BoardActivity extends BaseActivity implements
         binding.boardPager.setAdapter(pagerAdapter);
         binding.boardPager.setVisibility(View.GONE);//show progressbar unitl the query completes.
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
+
+
 
 
         int page = getIntent().getIntExtra("category", 0);

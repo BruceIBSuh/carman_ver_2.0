@@ -134,6 +134,7 @@ public class ExpenseGasFragment extends Fragment {
         super.onCreate(savedInstanceState);
 
         this.autoId = requireArguments().getInt("autoId");
+        this.totalMileage = requireArguments().getInt("totalMileage");
         log.i("autoId in GasFragment: %s", autoId);
         // The parent activity gets started by tabbing the Geofence notification w/ the pendingintent
         // that contains the station id, name, geofencing time, and category. The data will fill out
@@ -182,7 +183,7 @@ public class ExpenseGasFragment extends Fragment {
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvGasDatetime.setText(sdf.format(visitTime));
 
-        totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
+        //totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
         binding.tvGasMileage.setText(df.format(totalMileage));
         //binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
 

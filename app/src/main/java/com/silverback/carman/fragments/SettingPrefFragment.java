@@ -190,7 +190,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
             permUtil.setPermissionLauncher(singleLauncher, multiLauncher);
         } else permUtil.setPermissionLauncher(singleLauncher, null);
 
-
         // UserInfo preference category, setting the user image using Glide
         userInfo = findPreference("category_userinfo");
         String uri = mSettings.getString(PREF_USER_IMAGE, null);
@@ -237,9 +236,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
         autoInfoPref = findPreference(PREF_AUTODATA);
         assert autoInfoPref != null;
 
+        log.i("autoInfo in parcel: %s", parcel.autoInfo);
         String autoInfo = parcel.autoInfo;
-        if(autoInfo.equals(noset)) autoInfoPref.setSummary(noset);
-        else parseAutoData(autoInfo);
+        try {
+            JSONArray jsonAutoArray = new JSONArray(autoInfo);
+            if(jsonAutoArray.isNull(0)) autoInfoPref.setSummary(noset);
+            else parseAutoData(autoInfo);
+        } catch (JSONException e) {e.printStackTrace();}
+
 
         if(!TextUtils.isEmpty(makerName)) {
             autoInfoPref.showProgressBar(true);

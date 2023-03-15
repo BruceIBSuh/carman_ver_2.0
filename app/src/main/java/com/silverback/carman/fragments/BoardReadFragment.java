@@ -472,12 +472,17 @@ public class BoardReadFragment extends DialogFragment implements
         int mCurrentState = STATE_IDLE;
         @Override
         public final void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
+            log.i("offset changed: %s", verticalOffset);
             if (verticalOffset == 0) {
-                if (mCurrentState != STATE_EXPANDED) onStateChanged(appBarLayout, STATE_EXPANDED);
+                if (mCurrentState != STATE_EXPANDED) {
+                    onStateChanged(appBarLayout, STATE_EXPANDED);
+                }
                 mCurrentState = STATE_EXPANDED;
 
             } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
-                if (mCurrentState != STATE_COLLAPSED) onStateChanged(appBarLayout, STATE_COLLAPSED);
+                if (mCurrentState != STATE_COLLAPSED) {
+                    onStateChanged(appBarLayout, STATE_COLLAPSED);
+                }
                 mCurrentState = STATE_COLLAPSED;
 
             } else {

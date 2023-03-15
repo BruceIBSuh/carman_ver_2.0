@@ -36,12 +36,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
-import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
-import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
@@ -50,7 +48,6 @@ import com.silverback.carman.adapters.StationEvAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.database.SettingPreferenceDao;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishAppDialogFragment;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
@@ -98,11 +95,10 @@ public class MainActivity extends BaseActivity implements
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
 
-    public enum Station { GAS, SERVICE, EV, HYDRO }
+    public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
 
     private FullSizeDialogUtil fullSizeDialog;
-    private DocumentReference userRef;
     private StorageReference storageRef;
 
     private ActivityMainBinding binding;
@@ -138,7 +134,7 @@ public class MainActivity extends BaseActivity implements
     private String gasCode;
     private File tempFile;
     private MenuItem autoNameItem;
-    private boolean isFirst;
+    //private boolean isFirst;
 
     private boolean bStnOrder = false; //false: distance true:price
     private int infoBoard = 0;
@@ -186,6 +182,7 @@ public class MainActivity extends BaseActivity implements
         actionBar = getSupportActionBar();
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
+        //actionBar.setIcon(R.drawable.ic_user_blank_gray);
 
         // Set initial values to fields
         defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)
@@ -261,7 +258,6 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onResume() {
         super.onResume();
-        log.i("autoId in resume: %s", autoId);
         // Set the user name and image, if any.
         String userName = mSettings.getString(PREF_USERNAME, "Carman");
         actionBar.setTitle(userName);
@@ -292,9 +288,8 @@ public class MainActivity extends BaseActivity implements
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_options_main, menu);
         autoNameItem = menu.findItem(R.id.action_switch_car);
-        mRoom.settingPreferenceModel().loadAutoNames().observe(this, autoNames -> {
-            autoNameItem.setTitle(autoNames.get(autoId));
-        });
+        mRoom.settingPreferenceModel().loadAutoNames().observe(this, autoNames ->
+            autoNameItem.setTitle(autoNames.get(autoId)));
         return super.onCreateOptionsMenu(menu);
     }
 
@@ -307,15 +302,20 @@ public class MainActivity extends BaseActivity implements
             // should update the monthly expense feed in MainActivity.
             Intent expenseIntent = new Intent(this, ExpenseActivity.class);
             //expenseIntent.putExtra("userId", userId);
-            expenseIntent.putExtra("autoId", autoId);
             expenseIntent.putExtra("caller", Constants.REQUEST_MAIN_EXPENSE_TOTAL);
-            activityResultLauncher.launch(expenseIntent);
+            expenseIntent.putExtra("autoId", autoId);
+            mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
+                expenseIntent.putExtra("autoName", pref.autoName);
+                expenseIntent.putExtra("totalMileage", pref.totalMileage);
+                activityResultLauncher.launch(expenseIntent);
+            });
 
         } else if(item.getItemId() == R.id.action_board) {
             // The reason ActivityResultLauncher is used is that any post uploaded in BoardActivity
             // should be updated in the Noti and AutoLife feed in MainActivity.
             Intent boardIntent = new Intent(this, BoardActivity.class);
             boardIntent.putExtra("caller", Constants.REQUEST_MAIN_BOARD_GENERAL);
+            boardIntent.putExtra("autoIid", autoId);
             activityResultLauncher.launch(boardIntent);
 
         } else if(item.getItemId() == R.id.action_login) {
@@ -379,6 +379,7 @@ public class MainActivity extends BaseActivity implements
                 finishAffinity();
             }
         });
+
         finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
     }
 
@@ -388,7 +389,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onGasItemClicked(int pos) {
         Intent gasIntent = new Intent(this, StationMapActivity.class);
-        gasIntent.putExtra("station", Station.GAS.ordinal());
+        gasIntent.putExtra("station", FuelStation.GAS.ordinal());
         gasIntent.putExtra("gasInfo", gasStationList.get(pos));
         startActivity(gasIntent);
     }
@@ -396,7 +397,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onEvItemClicked(int position) {
         Intent evIntent = new Intent(this, StationMapActivity.class);
-        evIntent.putExtra("station", Station.EV.ordinal());
+        evIntent.putExtra("station", FuelStation.EV.ordinal());
 
         Bundle evExtra = new Bundle();
         StationEvRunnable.Item evItem = evSimpleList.get(position).getItem();
@@ -420,7 +421,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onHydroItemClicked(int position) {
         Intent hydroIntent = new Intent(this, StationMapActivity.class);
-        hydroIntent.putExtra("station", Station.HYDRO.ordinal());
+        hydroIntent.putExtra("station", FuelStation.HYDRO.ordinal());
 
         Bundle hydroBundle = new Bundle();
         StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
@@ -481,14 +482,7 @@ public class MainActivity extends BaseActivity implements
 
 
     @Override
-    public void onClickFooterItem(int item) {
-        //if(footerDialog == null) footerDialog = new FullSizeDialogUtil();
-        /*
-        if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
-        StorageReference childRef;
-        StringBuffer sb = new StringBuffer();
-        */
-        FooterItem footerItem = FooterItem.values()[item];
+    public void onClickFooterItem(FooterItem footerItem) {
         switch(footerItem) {
             case TERMS:
                 String title = getString(R.string.main_footer_terms);
@@ -562,7 +556,7 @@ public class MainActivity extends BaseActivity implements
         progbtnList.get(buttonId).setProgress();
         if(locationTask == null) locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         locationObserver = location -> {
-            final Station station = Station.values()[buttonId];
+            final FuelStation station = FuelStation.values()[buttonId];
             switch(station) {
                 case GAS: locateGasStations(location);break;
                 case SERVICE: locateSvcStations(location); break;
@@ -613,7 +607,7 @@ public class MainActivity extends BaseActivity implements
         }
 
         stationModel.getNearStationList().observe(this, stnList -> {
-            progbtnList.get(Station.GAS.ordinal()).stopProgress();
+            progbtnList.get(FuelStation.GAS.ordinal()).stopProgress();
             if (stnList != null && stnList.size() > 0) {
                 binding.viewFlipper.setDisplayedChild(1);
                 gasStationList = stnList;
@@ -644,7 +638,7 @@ public class MainActivity extends BaseActivity implements
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
             prevBtnId = -1;
-            progbtnList.get(Station.GAS.ordinal()).resetProgress();
+            progbtnList.get(FuelStation.GAS.ordinal()).resetProgress();
         });
     }
 
@@ -707,7 +701,7 @@ public class MainActivity extends BaseActivity implements
 
             infoBoard = 1;
             binding.appbar.setExpanded(true, true);
-            progbtnList.get(Station.EV.ordinal()).stopProgress();
+            progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
         });
 
         stationModel.getEvExceptionMessage().observe(this, err -> {
@@ -715,7 +709,7 @@ public class MainActivity extends BaseActivity implements
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
             prevBtnId = -1;
-            progbtnList.get(Station.EV.ordinal()).resetProgress();
+            progbtnList.get(FuelStation.EV.ordinal()).resetProgress();
         });
     }
 
@@ -739,7 +733,7 @@ public class MainActivity extends BaseActivity implements
 
             infoBoard = 0;
             binding.appbar.setExpanded(true, true);
-            progbtnList.get(Station.HYDRO.ordinal()).stopProgress();
+            progbtnList.get(FuelStation.HYDRO.ordinal()).stopProgress();
         });
 
         stationModel.getHydroExceptionMessage().observe(this, err -> {
@@ -747,7 +741,7 @@ public class MainActivity extends BaseActivity implements
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
             prevBtnId = -1;
-            progbtnList.get(Station.HYDRO.ordinal()).resetProgress();
+            progbtnList.get(FuelStation.HYDRO.ordinal()).resetProgress();
         });
     }
 
@@ -910,11 +904,14 @@ public class MainActivity extends BaseActivity implements
 
     // Implement ActivityResult callback, the oil of which is sent from SettingPrefActivity.
     private void updateSettingResult(Intent resultIntent) {
+        // If the current automobile in care has changed.
         int autoId = resultIntent.getIntExtra("autoId", -1);
         if(autoId > -1) {
             mSettings.edit().putInt("autoId", autoId).apply();
             this.autoId = autoId;
 
+            // Query the auto data of the switched automobile and notify the feed adapter of
+            // the maintenance history.
             mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
                 this.gasCode = pref.fuelType;
                 //defaultParams[0] = pref.fuelType;
@@ -922,21 +919,21 @@ public class MainActivity extends BaseActivity implements
                 mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
                 setGasSpinnerSelection(gasCode);
 
+                // Refactor required.
                 autoNameItem.setTitle(pref.autoName);
 
             });
 
-
-            int total = 500;
             int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
             mainContentFeedAdapter.setAutoId(autoId);
             mainContentFeedAdapter.notifyItemChanged(content, autoId);
         }
 
-        String userName = resultIntent.getStringExtra("userName");
+        // Update the general setting variables.
+        //String userName = resultIntent.getStringExtra("userName");
         String district = resultIntent.getStringExtra("distCode");
         String searchRadius = resultIntent.getStringExtra("searchRadius");
-        if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);
+        //if(!TextUtils.isEmpty(userName)) actionBar.setTitle(userName);
         if(!TextUtils.isEmpty(searchRadius)) defaultParams[1] = searchRadius;
         if(!TextUtils.isEmpty(district)) {
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, district);
@@ -948,21 +945,6 @@ public class MainActivity extends BaseActivity implements
                 }
             });
         }
-
-        //String fuelType = mRoom.settingPreferenceModel().queryFuelType(autoId);
-        /*
-        String fuelType = resultIntent.getStringExtra("gasCode");
-        if(!TextUtils.isEmpty(fuelType)) {
-            this.gasCode = fuelType;
-            defaultParams[0] = fuelType;
-            mainPricePagerAdapter.setFuelCode(gasCode);
-            mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
-            setGasSpinnerSelection(gasCode);
-        }
-
-         */
-
-
     }
 
     // Pop up the dialog to show the permission guide or the footer items

@@ -114,6 +114,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         locationModel = new ViewModelProvider(requireActivity()).get(LocationViewModel.class);
 
         this.autoId = requireArguments().getInt("autoId");
+        this.totalMileage = requireArguments().getInt("totalMileage");
         // Geofence notification initiates the activity
         String action = requireActivity().getIntent().getAction();
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
@@ -144,7 +145,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.tvServiceDate.setText(sdf.format(visitTime));
         binding.tvSvcPayment.setText("0");
         //binding.tvSvcMileage.setText(mSettings.getString(PREF_ODOMETER, "0"));
-        totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
+        //totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
         binding.tvSvcMileage.setText(df.format(totalMileage));
 
         binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);

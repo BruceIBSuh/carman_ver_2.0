@@ -1,15 +1,12 @@
 package com.silverback.carman;
 
-import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Menu;
@@ -20,7 +17,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -40,7 +36,6 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationGasTask;
-import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.DatePickerFragment;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -73,12 +68,18 @@ import java.util.Objects;
  * may be null.
  */
 
-public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffsetChangedListener {
+public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnOffsetChangedListener {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
 
     public enum Category { GAS, SVC, STAT }
     public enum ExpenseEnum { TotalExpense, GasExpense, SvcExpense }
+
+    private enum AppbarState { Collapsed, Expanded, Idle }
+
+    private static final int STATE_COLLAPSED = 0;
+    private static final int STATE_EXPANDED = 1;
+    private static final int STATE_IDLE = 2;
 
     private ActivityExpenseBinding binding;
     private ExpensePagerAdapter pagerAdapter;
@@ -92,14 +93,16 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     private LocationViewModel locationModel;
 
     // Fields
+    private int appbarOffset;
     private int geofenceCategory;
     private int currentPage;
     private String userId;
-    private int autoId;
+    //private int autoId;
 
     //private String userName;
-
-    private String pageTitle;
+    private String title, autoName, pageTitle;
+    private int totalMileage;
+    private String fuelType;
     private boolean isGeofencing;
     private boolean isCollapsed;
     private int prevHeight = 0;
@@ -112,17 +115,27 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
 
         setSupportActionBar(binding.toolbarExpense);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
+
+        title = getString(R.string.exp_toolbar_title);
         pageTitle = getString(R.string.exp_title_gas);
+        log.i("autoId in ExpenseActivity: %s", autoId);
         if(getIntent() != null) {
-            autoId = getIntent().getIntExtra("autoId", 0);
-            log.i("autoId in ExpenseActivity: %s", autoId);
+            //autoId = getIntent().getIntExtra("autoId", 0);
+            autoName = getIntent().getStringExtra("autoName");
+            totalMileage = getIntent().getIntExtra("totalMileage", -1);
         }
 
         //pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
         //recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
         createTabLayout();
         createExpenseViewPager();
-        binding.appbar.addOnOffsetChangedListener(this);
+        //binding.appbar.addOnOffsetChangedListener(this);
+        binding.appbar.addOnOffsetChangedListener(new AppBarStateChangeListener() {
+            @Override
+            public void onStateChanged(AppBarLayout appBarLayout, AppbarState state) {
+                setToolbarTitleIcon(state);
+            }
+        });
 
         expenseGraphFragment = new ExpenseGraphFragment();
         numPad = new NumberPadFragment();
@@ -187,8 +200,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 mainIntent.putExtra("isGeofencing", true);
                 startActivity(mainIntent);
             } else finish();
-
             return true;
+
         } else if(item.getItemId() == R.id.save_expense) {
             saveExpenseData();
             return true;
@@ -197,14 +210,19 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
     }
 
     // Implement AppBarLayout.OnOffsetChangeListener
+    /*
     @Override
     public void onOffsetChanged(AppBarLayout appBarLayout, int scroll) {
+        log.i("scroll: %s", scroll);
         binding.appbar.post(() -> {
-            if(Math.abs(scroll) == 0) {
-                Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.exp_toolbar_title));
+            if(isCollapsed && Math.abs(scroll) == 0) {
+                binding.toolbarExpense.setTitle(title);
+                binding.toolbarExpense.setSubtitle(autoName);
+                //Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.exp_toolbar_title));
                 isCollapsed = false;
             } else if(Math.abs(scroll) == binding.appbar.getTotalScrollRange()) {
-                Objects.requireNonNull(getSupportActionBar()).setTitle(pageTitle);
+                //Objects.requireNonNull(getSupportActionBar()).setTitle(pageTitle);
+                binding.toolbarExpense.setTitle(pageTitle);
                 isCollapsed = true;
             }
         });
@@ -216,6 +234,44 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
             binding.topFrame.setAlpha(bgAlpha);
         }
     }
+     */
+
+    private abstract class AppBarStateChangeListener implements AppBarLayout.OnOffsetChangedListener {
+        abstract void onStateChanged(AppBarLayout appBarLayout, AppbarState state);
+        AppbarState mCurrentState = AppbarState.Idle;
+
+        @Override
+        public final void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
+            binding.appbar.post(() -> {
+                if (verticalOffset == 0) {
+                    if(mCurrentState != AppbarState.Expanded) onStateChanged(appBarLayout, AppbarState.Expanded);
+                    mCurrentState = AppbarState.Expanded;
+
+                } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
+                    if (mCurrentState != AppbarState.Collapsed) onStateChanged(appBarLayout, AppbarState.Collapsed);
+                    mCurrentState = AppbarState.Collapsed;
+
+                } else {
+                    if(mCurrentState != AppbarState.Idle) onStateChanged(appBarLayout, AppbarState.Idle);
+                    mCurrentState = AppbarState.Idle;
+                }
+            });
+        }
+    }
+
+    private void setToolbarTitleIcon(AppbarState state) {
+        switch(state) {
+            case Expanded:
+                binding.toolbarExpense.setTitle(title);
+                binding.toolbarExpense.setSubtitle(autoName);
+                break;
+            case Collapsed:
+                binding.toolbarExpense.setTitle(pageTitle);
+                break;
+        }
+
+    }
+
 
     // ViewPager2 contains OnPageChangeCallback as an abstract class. OnPageChangeCallback of
     // ViewPager was interface which is required to implement onPageSelected, onPageScrollStateChanged,
@@ -237,7 +293,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 if(binding.topframeExpense.getChildCount() > 0){
                     binding.topframeExpense.removeAllViews();
                 }
-                // Invoke onPrepareOptionsMenu(Menu)
+
                 invalidateOptionsMenu();
                 binding.topframePage.setVisibility(View.VISIBLE);
 
@@ -273,7 +329,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                         break;
                 }
 
-                if(isCollapsed) binding.appbar.setExpanded(true, true);
+                binding.appbar.setExpanded(true, true);
             }
         };
     }
@@ -282,7 +338,7 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
         pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
         binding.pagerTabFragment.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
         //binding.pagerTabFragment.setOffscreenPageLimit(1);
-        pagerAdapter.setAutoId(autoId);
+        pagerAdapter.setAutoParams(autoId, totalMileage);
         binding.pagerTabFragment.setAdapter(pagerAdapter);
         binding.pagerTabFragment.registerOnPageChangeCallback(addPageChangeCallback());
 
@@ -335,6 +391,8 @@ public class ExpenseActivity extends BaseActivity implements AppBarLayout.OnOffs
                 if(isGeofencing && geofenceCategory == Constants.SVC) {
                     binding.pagerTabFragment.setCurrentItem(geofenceCategory);
                 }
+
+
 
                 // Check if the location permission is granted first then fetch the current location.
                 /*

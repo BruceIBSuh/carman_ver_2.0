@@ -24,15 +24,7 @@ public abstract class SettingPreferenceDao {
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingPreferenceDao.class);
 
     @Query("SELECT auto_name FROM SettingPreferenceEntity")
-    public abstract List<String> getAutoNames();
-
-    @Query("SELECT auto_name FROM SettingPreferenceEntity")
     public abstract LiveData<List<String>> loadAutoNames();
-
-    /*
-    @Query("SELECT * FROM SettingPreferenceEntity WHERE auto_id = :autoId")
-    public abstract SettingPreference getPreferences(int autoId);
-    */
 
     @Query("SELECT auto_name, auto_info, fuel_type, total_mileage, avg_mileage " +
             "FROM SettingPreferenceEntity WHERE rowid=:autoId")
@@ -43,6 +35,9 @@ public abstract class SettingPreferenceDao {
 
     @Query("SELECT total_mileage FROM SettingPreferenceEntity WHERE rowid=:autoId")
     public abstract int queryTotalMileage(int autoId);
+
+    @Query("SELECT auto_info FROM SettingPreferenceEntity WHERE rowid=:autoId")
+    public abstract LiveData<String> loadAutoData(int autoId);
 
     // Update an field separately.
     @Query("UPDATE SettingPreferenceEntity SET auto_name=:autoName WHERE rowid=:autoId")

@@ -66,7 +66,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     // Interface to notify the parent activity of any event
     public interface MainContentAdapterListener {
         void onClickPostingIcon(int category);
-        void onClickFooterItem(int item);
+        void onClickFooterItem(MainActivity.FooterItem item);
     }
 
     // Constructor
@@ -85,7 +85,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     public void setAutoId(int autoId) {
         this.autoId = autoId;
         mainExpPagerAdapter.setAutoId(autoId);
-        log.i("autoId in MainContentFeedAdapter: %s", autoId);
     }
 
     private static class ViewHolder extends RecyclerView.ViewHolder {
@@ -108,7 +107,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             case NOTIFICATION:
                 notiBinding = MainContentNotificationBinding.inflate(inflater, parent, false);
                 notiBinding.imgbtnNotification.setOnClickListener(view ->
-                    mCallback.onClickPostingIcon(3)
+                    mCallback.onClickPostingIcon(Constants.BOARD_NOTIFICATION)
                 );
 
                 return new ViewHolder(notiBinding.getRoot());
@@ -120,7 +119,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             case CARLIFE:
                 carlifeBinding = MainContentCarlifeBinding.inflate(inflater, parent, false);
                 carlifeBinding.imgbtnCarlife.setOnClickListener(view ->
-                    mCallback.onClickPostingIcon(0)
+                    mCallback.onClickPostingIcon(Constants.BOARD_RECENT)
                 );
                 return new ViewHolder(carlifeBinding.getRoot());
 
@@ -150,7 +149,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         switch(contentType) {
             case NOTIFICATION:
                 firestore.collection("admin_post").orderBy("timestamp", Query.Direction.DESCENDING)
-                        .limit(3)
+                        .limit(Constants.MAIN_NOTI_POST_NUM)
                         .addSnapshotListener((querySanpshots, e) -> {
                             if(e != null || querySanpshots == null) return;
                             RecentPostAdapter adapter = new RecentPostAdapter(querySanpshots);
@@ -171,7 +170,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case CARLIFE:
                 firestore.collection("user_post").orderBy("timestamp", Query.Direction.DESCENDING)
-                        .limit(3)
+                        .limit(Constants.MAIN_RECENT_POST_NUM)
                         .addSnapshotListener((querySnapshots, e) -> {
                             if(e != null || querySnapshots == null) return;
                             RecentPostAdapter adapter = new RecentPostAdapter(querySnapshots);
@@ -225,15 +224,15 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case FOOTER:
                 footerBinding.tvTerms.setOnClickListener(view -> {
-                    mCallback.onClickFooterItem(MainActivity.FooterItem.TERMS.ordinal());
+                    mCallback.onClickFooterItem(MainActivity.FooterItem.TERMS);
                 });
 
                 footerBinding.tvPrivacy.setOnClickListener(view -> {
-                    mCallback.onClickFooterItem(MainActivity.FooterItem.POLICY.ordinal());
+                    mCallback.onClickFooterItem(MainActivity.FooterItem.POLICY);
                 });
 
                 footerBinding.tvGuide.setOnClickListener(view -> {
-                    mCallback.onClickFooterItem(MainActivity.FooterItem.MENUTREE.ordinal());
+                    mCallback.onClickFooterItem(MainActivity.FooterItem.MENUTREE);
                 });
                 break;
         }
@@ -245,14 +244,13 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
-            if(position == ContentType.values()[position].ordinal()) {
-                if((Integer)payloads.get(0) >= 0) {
-                    log.i("payload autoId: %s", payloads.get(0));
-                    mainExpPagerAdapter.setAutoId(autoId);
-                    expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
-                    //final int total = (Integer)obj;
-                    //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), total);
-                }
+            if(ContentType.values()[position] == ContentType.VIEWPAGER_EXPENSE) {
+                //if((Integer)payloads.get(0) >= 0) {
+                mainExpPagerAdapter.setAutoId((int)payloads.get(0));
+                expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                //final int total = (Integer)obj;
+                //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), autoId);
+                //}
             }
         }
     }
