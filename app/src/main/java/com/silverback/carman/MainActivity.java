@@ -288,8 +288,12 @@ public class MainActivity extends BaseActivity implements
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_options_main, menu);
         autoNameItem = menu.findItem(R.id.action_switch_car);
+        /*
         mRoom.settingPreferenceModel().loadAutoNames().observe(this, autoNames ->
             autoNameItem.setTitle(autoNames.get(autoId)));
+
+         */
+        autoNameItem.setTitle(R.string.option_main_switch);
         return super.onCreateOptionsMenu(menu);
     }
 

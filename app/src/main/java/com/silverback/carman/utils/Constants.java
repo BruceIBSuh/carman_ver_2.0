@@ -83,6 +83,9 @@ public class Constants {
     public static final int BOARD_NOTIFICATION = 3;
     public static final int MAX_IMAGE_NUMS = 5;
 
+    // Setting
+    public static final int SETTING_SINCE_YEAR = 20;
+
 
     // File names for FileProvider
     public static final String FILE_CACHED_AVG_PRICE = "com.silverback.carman.AVG_PRICE";

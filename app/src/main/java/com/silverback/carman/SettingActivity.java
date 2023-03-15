@@ -4,15 +4,18 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -119,10 +122,7 @@ public class SettingActivity extends BaseActivity implements
     private LiveData<SettingPreferenceDao.SettingPreference> prefLiveData;
     private Observer<SettingPreferenceDao.SettingPreference> prefObserver;
     private LiveData<List<String>> autoNameLiveData;
-    private Observer<List<String>> autoNameObserver;
-    //private int autoId;
-    private boolean isPreferenceUpdated;
-    private String noset;
+    private String empty;
 
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::reqPermCallback);
@@ -151,12 +151,8 @@ public class SettingActivity extends BaseActivity implements
 
         if(getIntent() != null) {
             requestCode = getIntent().getIntExtra("caller", -1);
-            //autoId = getIntent().getIntExtra("autoId", 0);
-            log.i("user and auto id: %s, %s", userId, autoId);
-
         }
 
-        log.i("id check: %s, %s", userId, autoId);
         setSupportActionBar(binding.settingToolbar);
         assert getSupportActionBar() != null;
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -165,16 +161,14 @@ public class SettingActivity extends BaseActivity implements
         //String userId = getUserIdFromStorage(this);
         resultIntent = new Intent();
         jsonDistArray = getDefaultDistrict();
-        noset = getString(R.string.pref_entry_void);
         entity = new SettingPreferenceEntity(autoId);
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
-        // Query the registered auto names
-        nameList = new ArrayList<>();
-
-        // Query the current auto preferences and names of registered cars.
         observeAutoNameLiveData(autoId);
         observePrefLiveData(autoId);
+
+        nameList = new ArrayList<>();
+        empty = getString(R.string.pref_entry_void);
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -200,7 +194,6 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void onResume(){
-        log.i("onResume");
         super.onResume();
         mSettings.registerOnSharedPreferenceChangeListener(this);
     }
@@ -209,7 +202,6 @@ public class SettingActivity extends BaseActivity implements
     public void onPause() {
         super.onPause();
         mSettings.unregisterOnSharedPreferenceChangeListener(this);
-
         if(gasPriceTask != null) gasPriceTask = null;
     }
 
@@ -229,7 +221,7 @@ public class SettingActivity extends BaseActivity implements
                 return;
             } else {
                 // Reset the spinner
-                nameList.add(spinnerAdapter.getCount() - 1, noset);
+                nameList.add(spinnerAdapter.getCount() - 1, empty);
                 spinnerAdapter.clear();
                 spinnerAdapter.addAll(nameList);
                 spinnerAdapter.notifyDataSetChanged();
@@ -428,8 +420,9 @@ public class SettingActivity extends BaseActivity implements
         prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
-            public void onChanged(SettingPreferenceDao.SettingPreference settingPreference) {
-                addSettingFragment(settingPreference);
+            public void onChanged(SettingPreferenceDao.SettingPreference preference) {
+                log.i("preference autoInfo: %s", preference.autoInfo);
+                addSettingFragment(preference);
                 prefLiveData.removeObserver(this);
             }
         });
@@ -440,7 +433,7 @@ public class SettingActivity extends BaseActivity implements
         autoNameLiveData.observe(this, new Observer<List<String>>() {
             @Override
             public void onChanged(List<String> strings) {
-                setSpinnerItems(strings, autoId);
+                createAutoNameSpinner(strings, autoId);
                 autoNameLiveData.removeObserver(this);
             }
         });
@@ -462,10 +455,30 @@ public class SettingActivity extends BaseActivity implements
     }
 
 
-    private void setSpinnerItems(List<String> autoNames, int autoId) {
+    private void createAutoNameSpinner(List<String> autoNames, int autoId) {
         nameList.addAll(autoNames);
         nameList.add(getString(R.string.def_auto_add));
-        spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, nameList);
+        spinnerAdapter = new ArrayAdapter<String>(this, R.layout.spinner_setting_user, nameList) {
+            @Override
+            public boolean isEnabled(int position) {
+                if(spinnerAdapter.getCount() -1 == Constants.MAX_REGIT_AUTO) {
+                    return position != spinnerAdapter.getCount() - 1;
+                }
+                return true;
+            }
+
+            @Override
+            public View getDropDownView(int position, View convertView, @NonNull ViewGroup parent) {
+                View view = super.getDropDownView(position, convertView, parent);
+                if(spinnerAdapter.getCount() - 1 == Constants.MAX_REGIT_AUTO) {
+                    if(position == spinnerAdapter.getCount() - 1) {
+                        ((TextView)view).setTextColor(Color.DKGRAY);
+                    }
+                } else ((TextView)view).setTextColor(Color.WHITE);
+                return view;
+            }
+        };
+
         spinnerAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
         //nameList.removeAll(Collections.singleton(null));
         //spinnerAdapter.addAll(nameList);
@@ -479,8 +492,8 @@ public class SettingActivity extends BaseActivity implements
     private void registerNewAuto(int position) {
         entity = new SettingPreferenceEntity(position);
         entity.autoId = position;
-        entity.autoName = noset;
-        entity.autoInfo = noset;
+        entity.autoName = empty;
+        entity.autoInfo = empty;
         entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
         entity.totalMileage = 5000;
         entity.avgMileage = 5000;

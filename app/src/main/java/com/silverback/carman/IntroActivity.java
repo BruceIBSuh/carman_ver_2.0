@@ -212,9 +212,6 @@ public class IntroActivity extends BaseActivity  {
             binding.pbIntro.setVisibility(View.GONE);
             finish();
         }
-
-       
-
     }
 
     private JSONArray setDefaultServiceItems() {

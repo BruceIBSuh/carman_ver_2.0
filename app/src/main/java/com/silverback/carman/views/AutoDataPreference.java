@@ -14,7 +14,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 public class AutoDataPreference extends Preference {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(AutoDataPreference.class);
-    private boolean mShowIndicator;
+
     /*
     public AutoDataPreference(Context context) {
         super(context);
@@ -35,7 +35,7 @@ public class AutoDataPreference extends Preference {
     protected void getAttributes(Context context, AttributeSet attrs) {
         TypedArray ta = context.obtainStyledAttributes(attrs, R.styleable.AutoDataPreference, 0, 0);
         try {
-            mShowIndicator = ta.getBoolean(R.styleable.AutoDataPreference_showIndicator, false);
+            boolean mShowIndicator = ta.getBoolean(R.styleable.AutoDataPreference_showIndicator, false);
         } finally { ta.recycle();}
     }
 
