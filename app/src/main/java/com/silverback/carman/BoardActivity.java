@@ -15,8 +15,6 @@
  */
 package com.silverback.carman;
 
-import static com.silverback.carman.SettingActivity.PREF_AUTODATA;
-
 import android.Manifest;
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
@@ -188,7 +186,7 @@ public class BoardActivity extends BaseActivity implements
         // exception that calls setNoAutofilterText().
         log.i("autoId in BoardActivity: %s", autoId);
         if(autoId > -1) {
-            mRoom.settingPreferenceModel().loadAutoData(autoId).observe(this, autoData -> {
+            mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
                 log.i("auto data: %s", autoData);
                 jsonAutoFilter = autoData;
                 createAutofilter(jsonAutoFilter, binding.autofilter);

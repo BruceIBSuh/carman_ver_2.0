@@ -37,7 +37,10 @@ public abstract class SettingPreferenceDao {
     public abstract int queryTotalMileage(int autoId);
 
     @Query("SELECT auto_info FROM SettingPreferenceEntity WHERE rowid=:autoId")
-    public abstract LiveData<String> loadAutoData(int autoId);
+    public abstract String getAutoInfo(int autoId);
+
+    @Query("SELECT auto_info FROM SettingPreferenceEntity WHERE rowid=:autoId")
+    public abstract LiveData<String> loadAutoInfo(int autoId);
 
     // Update an field separately.
     @Query("UPDATE SettingPreferenceEntity SET auto_name=:autoName WHERE rowid=:autoId")

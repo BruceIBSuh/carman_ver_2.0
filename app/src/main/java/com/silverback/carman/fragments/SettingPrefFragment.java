@@ -233,13 +233,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
         autoInfoPref = findPreference(PREF_AUTODATA);
         assert autoInfoPref != null;
 
-        autoInfoPref.setFragment(SettingAutoFragment.class.getName());
-
-        if(parcel.autoInfo.matches(empty)) autoInfoPref.setSummary(empty);
+        if(parcel.autoInfo.equals(empty)) autoInfoPref.setSummary(empty);
         else parseAutoData(parcel.autoInfo);
-
-        log.i("makerName: %s", makerName);
-        if(!TextUtils.isEmpty(makerName)) {
+        log.i("parse makerName: %s", makerName);
+        if(!TextUtils.isEmpty(makerName) && !Objects.equals(makerName, empty)) {
             autoInfoPref.showProgressBar(true);
             queryAutoMaker(makerName);
         }
@@ -349,12 +346,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Observe whether the auto data in SettingAutoFragment has changed.
         fragmentModel.getAutoData().observe(getViewLifecycleOwner(), jsonAutoDataArray -> {
             log.i("result: jsonAutoData: %s", jsonAutoDataArray);
-            /*
-            log.i("auto data preference: %s, %s", autoInfoPref, jsonAutoDataArray);
             prefCallback.onAutoPreferenceChanged(autoInfoPref, jsonAutoDataArray.toString());
-            makerName = (jsonAutoDataArray.isNull(0))? null : jsonAutoDataArray.optString(0);
-            modelName = (jsonAutoDataArray.isNull(1))? null : jsonAutoDataArray.optString(1);
-
+            //makerName = (jsonAutoDataArray.isNull(0))? null : jsonAutoDataArray.optString(0);
+            //modelName = (jsonAutoDataArray.isNull(1))? null : jsonAutoDataArray.optString(1);
+            makerName = jsonAutoDataArray.optString(0);
 
             // The null value that JSONObject returns seems different than that of other regular
             // object. Thus, JSONObject.isNull(int) should be checked, then set the null value to it
@@ -362,11 +357,13 @@ public class SettingPrefFragment extends SettingBaseFragment {
             //if(!TextUtils.isEmpty(makerName)) {
             if(makerName.equals(empty)) autoInfoPref.setSummaryProvider(pref -> empty);
             else {
-                autoInfoPref.setSummaryProvider(preference -> "Loading...");
-                queryAutoMaker(makerName);
+                log.i("maker name: %s", makerName);
+                //autoInfoPref.setSummary(makerName);
+                //autoInfoPref.setSummaryProvider(preference -> "Loading...");
                 autoInfoPref.showProgressBar(true);
-            } //else autoInfoPref.setSummaryProvider(pref -> empty);
-            */
+                queryAutoMaker(makerName);
+            }
+
         });
 
         // Observe whether the district has changed in the custom spinner list view. If any change
@@ -388,15 +385,15 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Upon completion of querying the auto maker, seqduentially re-query the auto model
         // with the auto make id from the snapshot.
         regMakerNum = String.valueOf(makershot.getLong("reg_maker"));
-        String summary = String.format("%s (%s)", makerName, regMakerNum);
-        setSpannedAutoSummary(autoInfoPref, summary);
-        // Hide the progressbar in the preference
-        autoInfoPref.showProgressBar(false);
-
         // If the automodel exisits, keep querying the model registration number. If not, hide the
         // progressbar when the automaker queries the number.
         if(!TextUtils.isEmpty(modelName)) queryAutoModel(makershot.getId(), modelName);
-        else autoInfoPref.showProgressBar(false);
+        else {
+            String summary = String.format("%s (%s)", makerName, regMakerNum);
+            setSpannedAutoSummary(autoInfoPref, summary);
+            autoInfoPref.showProgressBar(false);
+        }
+
 
     }
     // queryAutoModel() defined in the parent fragment(SettingBaseFragment) queries the auto model,
@@ -407,12 +404,9 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // The auto preference summary depends on whether the model name is set because
         // queryAutoModel() would notify null to the listener w/o the model name.
         if(modelshot != null && modelshot.exists()) {
-            log.i("query model");
             String num = String.valueOf(modelshot.getLong("reg_model"));
             String summary = String.format("%s(%s)  %s(%s)", makerName, regMakerNum, modelName, num);
             setSpannedAutoSummary(autoInfoPref, summary);
-            // Hide the progressbar in the autodata preference when the auto data are succeessfully
-            // retrieved.
             autoInfoPref.showProgressBar(false);
         }
     }

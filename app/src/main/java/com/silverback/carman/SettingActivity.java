@@ -161,11 +161,21 @@ public class SettingActivity extends BaseActivity implements
         entity = new SettingPreferenceEntity(autoId);
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
-        setAutoNameLiveData(autoId);
-        setPreferenceLiveData(autoId);
-
         nameList = new ArrayList<>();
         empty = getString(R.string.pref_entry_void);
+
+        //autoNameLiveData = mRoom.settingPreferenceModel().loadAutoNames();
+        mRoom.settingPreferenceModel().loadAutoNames().observe(this, strings ->
+                createAutoNameSpinner(strings, autoId));
+
+        prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
+        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
+            @Override
+            public void onChanged(SettingPreferenceDao.SettingPreference preference) {
+                addSettingFragment(preference);
+                prefLiveData.removeObserver(this);
+            }
+        });
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -227,11 +237,17 @@ public class SettingActivity extends BaseActivity implements
                 registerNewAuto(position);
             }
         }
-
         // Change the autoId as another automobile's selected.
         this.autoId = position;
         resultIntent.putExtra("autoId", autoId);
-        setPreferenceLiveData(autoId);
+        prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
+        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
+            @Override
+            public void onChanged(SettingPreferenceDao.SettingPreference preference) {
+                addSettingFragment(preference);
+                prefLiveData.removeObserver(this);
+            }
+        });
     }
 
     @Override
@@ -309,8 +325,8 @@ public class SettingActivity extends BaseActivity implements
                 title = getString(R.string.pref_favorite_svc);
                 break;
             case PREF_AUTODATA:
-                log.i("onPreferenceStartFragment");
                 title = getString(R.string.pref_auto_title);
+                log.i("onPreferenceStartFragment: %s", settingPreference.autoInfo);
                 args.putInt("autoId", autoId);
                 args.putString("autoInfo", settingPreference.autoInfo);
                 break;
@@ -331,8 +347,8 @@ public class SettingActivity extends BaseActivity implements
         return true;
     }
 
-    // Implement the callback which is defined in SettingPrefFragment.PreferenceChangeListener to update
-    // preference values, which should be stored in the room by the car autoId.
+    // Implement the callback which is defined in SettingPrefFragment.PreferenceChangeListener to
+    // updatepreference values, which should be stored in the room with the autoId.
     @Override
     public void onAutoPreferenceChanged(Preference preference, Object value) {
         switch(preference.getKey()) {
@@ -360,6 +376,8 @@ public class SettingActivity extends BaseActivity implements
                 break;
             case "carman_pref_autodata":
                 //parcel.autoInfo = (String)value;
+                log.i("auto data changed: %s", value);
+                settingPreference.autoInfo = (String)value;
                 mRoom.settingPreferenceModel().updateAutoInfo(autoId, (String)value);
                 break;
             default:break;
@@ -415,28 +433,6 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
-    private void setPreferenceLiveData(int autoId) {
-        prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
-        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
-            @Override
-            public void onChanged(SettingPreferenceDao.SettingPreference preference) {
-                addSettingFragment(preference);
-                prefLiveData.removeObserver(this);
-            }
-        });
-    }
-
-    private void setAutoNameLiveData(int autoId) {
-        autoNameLiveData = mRoom.settingPreferenceModel().loadAutoNames();
-        autoNameLiveData.observe(this, new Observer<List<String>>() {
-            @Override
-            public void onChanged(List<String> strings) {
-                createAutoNameSpinner(strings, autoId);
-                autoNameLiveData.removeObserver(this);
-            }
-        });
-    }
-
     private void addSettingFragment(SettingPreferenceDao.SettingPreference preference) {
         if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
 
@@ -454,10 +450,10 @@ public class SettingActivity extends BaseActivity implements
 
 
     private void createAutoNameSpinner(List<String> autoNames, int autoId) {
+        nameList.clear();
         nameList.addAll(autoNames);
         nameList.add(getString(R.string.def_auto_add));
         spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, nameList);
-
         /*
         spinnerAdapter = new ArrayAdapter<String>(this, R.layout.spinner_setting_user, nameList) {
             @Override
@@ -504,8 +500,6 @@ public class SettingActivity extends BaseActivity implements
         Map < String, Object > updateNum = new HashMap<>();
         updateNum.put("num_cars", FieldValue.increment(1));
         docRef.update(updateNum).addOnFailureListener(Throwable::printStackTrace);
-
-        //observeAutoNameLiveData(position);
     }
 
     // Update fields in SettingPreferenceEntity when preference values has changed.

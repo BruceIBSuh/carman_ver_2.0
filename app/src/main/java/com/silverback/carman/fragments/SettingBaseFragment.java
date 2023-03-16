@@ -110,11 +110,11 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     // ObjectAutoData is saved in SharedPreferences as JSON String which should be parsed into List<String>
     // Each names are inherited to the child views of SettingPrefFragment and SettiingAutoFragment.
-    List<String> parseAutoData(String jsonString) {
-        List<String> autoDataList = new ArrayList<>();
+    void parseAutoData(String jsonString) {
+        //List<String> autoDataList = new ArrayList<>();
         try {
             JSONArray jsonArray = new JSONArray(jsonString);
-            for(int i = 0; i < jsonArray.length(); i++) autoDataList.add(jsonArray.optString(i));
+            //for(int i = 0; i < jsonArray.length(); i++) autoDataList.add(jsonArray.optString(i));
 
             // The null value that JSONObject returns seems different than that of other regular objects.
             // Thus, JSONObject.isNull(int) should be checked, then, if true,  set the null value to it .
@@ -127,7 +127,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
         } catch(JSONException e) {e.printStackTrace();}
 
-        return autoDataList;
+        //return autoDataList;
     }
 
     // Abstract methods which should be implemented both in SettingPrefFragment and
