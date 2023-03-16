@@ -233,6 +233,8 @@ public class SettingPrefFragment extends SettingBaseFragment {
         autoInfoPref = findPreference(PREF_AUTODATA);
         assert autoInfoPref != null;
 
+        autoInfoPref.setFragment(SettingAutoFragment.class.getName());
+
         if(parcel.autoInfo.matches(empty)) autoInfoPref.setSummary(empty);
         else parseAutoData(parcel.autoInfo);
 
@@ -346,6 +348,8 @@ public class SettingPrefFragment extends SettingBaseFragment {
         */
         // Observe whether the auto data in SettingAutoFragment has changed.
         fragmentModel.getAutoData().observe(getViewLifecycleOwner(), jsonAutoDataArray -> {
+            log.i("result: jsonAutoData: %s", jsonAutoDataArray);
+            /*
             log.i("auto data preference: %s, %s", autoInfoPref, jsonAutoDataArray);
             prefCallback.onAutoPreferenceChanged(autoInfoPref, jsonAutoDataArray.toString());
             makerName = (jsonAutoDataArray.isNull(0))? null : jsonAutoDataArray.optString(0);
@@ -355,11 +359,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
             // The null value that JSONObject returns seems different than that of other regular
             // object. Thus, JSONObject.isNull(int) should be checked, then set the null value to it
             // if it is true. This is firmly at bug issue.
-            if(!TextUtils.isEmpty(makerName)) {
+            //if(!TextUtils.isEmpty(makerName)) {
+            if(makerName.equals(empty)) autoInfoPref.setSummaryProvider(pref -> empty);
+            else {
                 autoInfoPref.setSummaryProvider(preference -> "Loading...");
                 queryAutoMaker(makerName);
                 autoInfoPref.showProgressBar(true);
-            } else autoInfoPref.setSummaryProvider(pref -> empty);
+            } //else autoInfoPref.setSummaryProvider(pref -> empty);
+            */
         });
 
         // Observe whether the district has changed in the custom spinner list view. If any change

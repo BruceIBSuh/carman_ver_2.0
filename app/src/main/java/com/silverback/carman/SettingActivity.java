@@ -4,18 +4,15 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -77,11 +74,11 @@ public class SettingActivity extends BaseActivity implements
     public static final String PREF_USERNAME = "carman_pref_username";
     public static final String PREF_AUTONAME = "carman_pref_autoname";
     public static final String PREF_AUTODATA = "carman_pref_autodata";
-    public static final String PREF_AUTOMODEL = "carman_pref_automodel";
-    public static final String PREF_AUTOMAKER = "carman_pref_automaker";
-    public static final String PREF_AUTOTYPE = "carman_pref_autotype";
-    public static final String PREF_AUTOYEAR = "carman_pref_autoyear";
-    public static final String PREF_ENGINETYPE = "carman_pref_enginetype";
+    //public static final String PREF_AUTOMODEL = "carman_pref_automodel";
+    //public static final String PREF_AUTOMAKER = "carman_pref_automaker";
+    //public static final String PREF_AUTOTYPE = "carman_pref_autotype";
+    //public static final String PREF_AUTOYEAR = "carman_pref_autoyear";
+    //public static final String PREF_ENGINETYPE = "carman_pref_enginetype";
     public static final String PREF_ODOMETER = "carman_pref_odometer";
     public static final String PREF_MILEAGE_YEAR = "carman_pref_avg_mileage";
     public static final String PREF_DISTRICT ="carman_pref_district";
@@ -100,7 +97,7 @@ public class SettingActivity extends BaseActivity implements
     // Objects
     private Intent resultIntent; //back results to MainActivity
     private SettingPreferenceEntity entity;
-    private SettingPreferenceDao.SettingPreference parcel;
+    private SettingPreferenceDao.SettingPreference settingPreference;
     private DocumentReference docRef;
     private SettingPrefFragment settingFragment;
     private GasPriceTask gasPriceTask;
@@ -164,8 +161,8 @@ public class SettingActivity extends BaseActivity implements
         entity = new SettingPreferenceEntity(autoId);
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
-        observeAutoNameLiveData(autoId);
-        observePrefLiveData(autoId);
+        setAutoNameLiveData(autoId);
+        setPreferenceLiveData(autoId);
 
         nameList = new ArrayList<>();
         empty = getString(R.string.pref_entry_void);
@@ -234,7 +231,7 @@ public class SettingActivity extends BaseActivity implements
         // Change the autoId as another automobile's selected.
         this.autoId = position;
         resultIntent.putExtra("autoId", autoId);
-        observePrefLiveData(autoId);
+        setPreferenceLiveData(autoId);
     }
 
     @Override
@@ -312,8 +309,10 @@ public class SettingActivity extends BaseActivity implements
                 title = getString(R.string.pref_favorite_svc);
                 break;
             case PREF_AUTODATA:
+                log.i("onPreferenceStartFragment");
                 title = getString(R.string.pref_auto_title);
-
+                args.putInt("autoId", autoId);
+                args.putString("autoInfo", settingPreference.autoInfo);
                 break;
             case PREF_SVC_ITEMS:
                 title = getString(R.string.pref_service_chklist);
@@ -340,10 +339,9 @@ public class SettingActivity extends BaseActivity implements
             case PREF_AUTONAME:
                 nameList.set(autoId, (String)value);
                 spinnerAdapter.notifyDataSetChanged();
-
                 //parcel.autoName = (String)value;
                 mRoom.settingPreferenceModel().updateAutoName(autoId, (String)value);
-                log.i("autoname changed: %s", parcel.autoName);
+                log.i("autoname changed: %s", settingPreference.autoName);
                 break;
             case "totalMileage":
                 //parcel.totalMileage = (int)value;
@@ -417,19 +415,18 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
-    private void observePrefLiveData(int autoId) {
+    private void setPreferenceLiveData(int autoId) {
         prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
             public void onChanged(SettingPreferenceDao.SettingPreference preference) {
-                log.i("preference autoInfo: %s", preference.autoInfo);
                 addSettingFragment(preference);
                 prefLiveData.removeObserver(this);
             }
         });
     }
 
-    private void observeAutoNameLiveData(int autoId) {
+    private void setAutoNameLiveData(int autoId) {
         autoNameLiveData = mRoom.settingPreferenceModel().loadAutoNames();
         autoNameLiveData.observe(this, new Observer<List<String>>() {
             @Override
@@ -440,16 +437,16 @@ public class SettingActivity extends BaseActivity implements
         });
     }
 
-    private void addSettingFragment(SettingPreferenceDao.SettingPreference parcel) {
+    private void addSettingFragment(SettingPreferenceDao.SettingPreference preference) {
         if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
 
-        this.parcel = parcel;
+        this.settingPreference = preference;
         settingFragment = new SettingPrefFragment(this);
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putInt("autoId", autoId);
         bundle.putString("district", jsonDistArray.toString());
-        bundle.putParcelable("preference", parcel);
+        bundle.putParcelable("preference", settingPreference);
         settingFragment.setArguments(bundle);
 
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
@@ -459,6 +456,9 @@ public class SettingActivity extends BaseActivity implements
     private void createAutoNameSpinner(List<String> autoNames, int autoId) {
         nameList.addAll(autoNames);
         nameList.add(getString(R.string.def_auto_add));
+        spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, nameList);
+
+        /*
         spinnerAdapter = new ArrayAdapter<String>(this, R.layout.spinner_setting_user, nameList) {
             @Override
             public boolean isEnabled(int position) {
@@ -479,6 +479,7 @@ public class SettingActivity extends BaseActivity implements
                 return view;
             }
         };
+         */
 
         spinnerAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
         //nameList.removeAll(Collections.singleton(null));
@@ -504,18 +505,17 @@ public class SettingActivity extends BaseActivity implements
         updateNum.put("num_cars", FieldValue.increment(1));
         docRef.update(updateNum).addOnFailureListener(Throwable::printStackTrace);
 
-        observeAutoNameLiveData(position);
-
+        //observeAutoNameLiveData(position);
     }
 
     // Update fields in SettingPreferenceEntity when preference values has changed.
     private void updateRoomPreference() {
         SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
-        entity.autoName = parcel.autoName;
-        entity.totalMileage = parcel.totalMileage;
-        entity.avgMileage = parcel.avgMileage;
-        entity.fuelType = parcel.fuelType;
-        entity.autoInfo = parcel.autoInfo;
+        entity.autoName = settingPreference.autoName;
+        entity.totalMileage = settingPreference.totalMileage;
+        entity.avgMileage = settingPreference.avgMileage;
+        entity.fuelType = settingPreference.fuelType;
+        entity.autoInfo = settingPreference.autoInfo;
         mRoom.settingPreferenceModel().updatePreference(entity);
     }
 

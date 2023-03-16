@@ -6,34 +6,31 @@ either XML or the setSummary method in Java.
 -->
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto" >
     <ListPreference
-        app:key="carman_pref_automaker"
+        app:key="automaker"
         app:title="@string/pref_auto_maker"
         app:summary="@string/pref_entry_void"
-        app:useSimpleSummaryProvider="true"/>
+        app:useSimpleSummaryProvider="false"/>
     <ListPreference
-        app:key="carman_pref_autotype"
+        app:key="autotype"
         app:enabled="false"
         app:title="@string/pref_auto_type"
          />
     <ListPreference
-        app:key="carman_pref_enginetype"
+        app:key="enginetype"
         app:enabled="false"
         app:title="@string/pref_engine_type"
          />
     <ListPreference
-        app:key="carman_pref_automodel"
+        app:key="automodel"
         app:enabled="false"
-        app:title="@string/pref_auto_model"
-         />
+        app:title="@string/pref_auto_model" />
     <ListPreference
-        app:key="carman_pref_autoyear"
+        app:key="autoyear"
         app:enabled="false"
-        app:title="@string/pref_auto_year"
-         />
+        app:title="@string/pref_auto_year" />
 </PreferenceScreen>
 <!--
 Setting a summary with a String formatting marker is no longer supported.
 You should use a SummaryProvider instead.
-
 app:summary="%s" means that summary reads the selected value.
 -->
