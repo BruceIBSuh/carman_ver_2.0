@@ -28,10 +28,9 @@
             app:defaultValue="Carman" />
 
         <com.silverback.carman.views.AutoDataPreference
-            app:fragment="com.silverback.carman.fragments.SettingAutoFragment"
             app:key="carman_pref_autodata"
             app:title="@string/pref_title_autodata" />
-
+        <!--app:fragment="com.silverback.carman.fragments.SettingAutoFragment"-->
         <Preference
             app:key="engineType"
             app:title="@string/pref_title_engine"

@@ -313,6 +313,7 @@ public class SettingActivity extends BaseActivity implements
                 break;
             case PREF_AUTODATA:
                 title = getString(R.string.pref_auto_title);
+
                 break;
             case PREF_SVC_ITEMS:
                 title = getString(R.string.pref_service_chklist);
