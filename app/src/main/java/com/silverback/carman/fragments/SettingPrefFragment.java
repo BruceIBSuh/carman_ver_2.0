@@ -92,7 +92,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
 
     // Objects
-    private final PreferenceChangeListener prefCallback;
+    private final PreferenceChangeListener preferenceCallback;
     private PermissionCheckUtil permUtil;
     private CarmanDatabase mRoom;
     private SettingPreferenceEntity entity;
@@ -144,7 +144,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     // Interface for passing preference value changed to the parent activity, which replace the
     // onSharedPreferenceChanged.
     public SettingPrefFragment(PreferenceChangeListener callback) {
-        this.prefCallback = callback;
+        this.preferenceCallback = callback;
     }
 
     @NonNull
@@ -233,30 +233,29 @@ public class SettingPrefFragment extends SettingBaseFragment {
         autoInfoPref = findPreference(PREF_AUTODATA);
         assert autoInfoPref != null;
 
-        if(parcel.autoInfo.equals(empty)) autoInfoPref.setSummary(empty);
-        else parseAutoData(parcel.autoInfo);
-        log.i("parse makerName: %s", makerName);
-        if(!TextUtils.isEmpty(makerName) && !Objects.equals(makerName, empty)) {
+        if(!TextUtils.isEmpty(parcel.autoInfo)) parseAutoData(parcel.autoInfo);
+        else autoInfoPref.setSummary(empty);
+        if(!TextUtils.isEmpty(makerName)) {
             autoInfoPref.showProgressBar(true);
             queryAutoMaker(makerName);
         }
 
-        // EngineType(FuelType) custom list preference
-        Preference engineTypePref = findPreference("engineType");
-        assert engineTypePref != null;
+        // FuelType custom list preference
+        Preference fuelPreference = findPreference("fuelType");
+        assert fuelPreference != null;
         for(int i = 0; i < arrFuelCode.length; i++) {
             if(arrFuelCode[i].equals(parcel.fuelType)) {
-                engineTypePref.setSummary(arrFuelName[i]);
+                fuelPreference.setSummary(arrFuelName[i]);
                 break;
             }
         }
-        engineTypePref.setOnPreferenceClickListener(preference -> {
-            settingListDialog = new SettingListDialog(engineTypePref);
+        fuelPreference.setOnPreferenceClickListener(preference -> {
+            settingListDialog = new SettingListDialog(fuelPreference);
             getChildFragmentManager().setFragmentResultListener("preference", this, (req, res) -> {
                 final String fuelName = res.getString("fuelName");
                 final String fuelCode = res.getString("fuelCode");
-                engineTypePref.setSummary(fuelName);
-                prefCallback.onAutoPreferenceChanged(engineTypePref, fuelCode);
+                fuelPreference.setSummary(fuelName);
+                preferenceCallback.onAutoPreferenceChanged(fuelPreference, fuelCode);
                 getChildFragmentManager().beginTransaction().remove(settingListDialog);
             });
             settingListDialog.show(getChildFragmentManager(), settingListDialog.getTag());
@@ -344,12 +343,13 @@ public class SettingPrefFragment extends SettingBaseFragment {
         });
         */
         // Observe whether the auto data in SettingAutoFragment has changed.
-        fragmentModel.getAutoData().observe(getViewLifecycleOwner(), jsonAutoDataArray -> {
-            log.i("result: jsonAutoData: %s", jsonAutoDataArray);
-            prefCallback.onAutoPreferenceChanged(autoInfoPref, jsonAutoDataArray.toString());
+        fragmentModel.getAutoData().observe(getViewLifecycleOwner(), jsonArray -> {
+            log.i("result: jsonAutoData: %s", jsonArray);
+            preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray.toString());
             //makerName = (jsonAutoDataArray.isNull(0))? null : jsonAutoDataArray.optString(0);
             //modelName = (jsonAutoDataArray.isNull(1))? null : jsonAutoDataArray.optString(1);
-            makerName = jsonAutoDataArray.optString(0);
+            makerName = jsonArray.optString(0);
+            modelName = jsonArray.optString(1);
 
             // The null value that JSONObject returns seems different than that of other regular
             // object. Thus, JSONObject.isNull(int) should be checked, then set the null value to it
@@ -363,7 +363,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 autoInfoPref.showProgressBar(true);
                 queryAutoMaker(makerName);
             }
-
         });
 
         // Observe whether the district has changed in the custom spinner list view. If any change
@@ -389,7 +388,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // progressbar when the automaker queries the number.
         if(!TextUtils.isEmpty(modelName)) queryAutoModel(makershot.getId(), modelName);
         else {
-            String summary = String.format("%s (%s)", makerName, regMakerNum);
+            String summary = String.format("%s [%s]", makerName, regMakerNum);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);
         }
@@ -605,14 +604,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
             switch(preference.getKey()){
                 case "carman_pref_autoname":
                     preference.setSummary(result);
-                    prefCallback.onAutoPreferenceChanged(preference, result);
+                    preferenceCallback.onAutoPreferenceChanged(preference, result);
                     break;
                 case "totalMileage":
                 case "avgMileage":
                     preference.setSummary(String.format("%s%4s", result, "km"));
                     assert result != null;
                     int mileage = Integer.parseInt(result.replace(",",""));
-                    prefCallback.onAutoPreferenceChanged(preference, mileage);
+                    preferenceCallback.onAutoPreferenceChanged(preference, mileage);
                     break;
                 default:break;
             }

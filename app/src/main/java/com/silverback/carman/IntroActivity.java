@@ -134,7 +134,8 @@ public class IntroActivity extends BaseActivity  {
                 // Create the default the auto data entity in the room
                 SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
                 entity.autoName = getString(R.string.def_autoname);
-                entity.autoInfo = getString(R.string.pref_entry_void);
+                //entity.autoInfo = getString(R.string.pref_entry_void);
+                entity.autoInfo = null;
                 entity.fuelType = "B027";
                 entity.avgMileage = 5000;
                 entity.totalMileage = 5000;

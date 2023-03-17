@@ -33,7 +33,7 @@
             app:title="@string/pref_title_autodata" />
         <!---->
         <Preference
-            app:key="engineType"
+            app:key="fuelType"
             app:title="@string/pref_title_engine"
             app:defaultValue="@string/default_fuel_code" />
 

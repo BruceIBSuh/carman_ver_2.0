@@ -72,7 +72,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // Query an auto maker with a name selected by the automaker preference. The query oil is
     // passed as param to queryAutoMakerSnapshot(), an abstract method which should be implemented
     // either in SettingAutoFragment or SettingPrefFragment.
-    void queryAutoMaker(String automaker) {
+    protected void queryAutoMaker(String automaker) {
         autoRef.document(automaker).get().addOnSuccessListener(snapshot -> {
                     if(snapshot.exists()) {
                         queryAutoMakerSnapshot(snapshot);
@@ -84,12 +84,17 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // As like the automaker, the query oil is passed as param to queryAutoModelSnapshot() an
     // abstract method which should be implemented either in SettingAutoFragment or in SettingPreference
     // Fragment.
-    void queryAutoModel(String automaker, String modelName) {
+    protected void queryAutoModel(String automaker, String modelName) {
         autoRef.document(automaker).collection("automodels").document(modelName).get()
                 .addOnSuccessListener(snapshot -> {
                     if(snapshot.exists()) queryAutoModelSnapshot(snapshot);
                 }).addOnFailureListener(Throwable::printStackTrace);
     }
+
+    // Abstract methods which should be implemented both in SettingPrefFragment and
+    // SettingBaseFragment.
+    protected abstract void queryAutoMakerSnapshot(DocumentSnapshot makershot);
+    protected abstract void queryAutoModelSnapshot(DocumentSnapshot modelshot);
 
 
 
@@ -97,7 +102,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // You should use a SummaryProvider instead.
     void setSpannedAutoSummary(Preference pref, String summary) {
         SpannableString sb = new SpannableString(summary);
-        String reg = "\\(\\d+\\)";
+        String reg = "\\[\\d+\\]";
         Matcher m = Pattern.compile(reg).matcher(summary);
         while(m.find()) {
             sb.setSpan(new ForegroundColorSpan(Color.BLUE), m.start(), m.end(),
@@ -110,7 +115,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     // ObjectAutoData is saved in SharedPreferences as JSON String which should be parsed into List<String>
     // Each names are inherited to the child views of SettingPrefFragment and SettiingAutoFragment.
-    void parseAutoData(String jsonString) {
+    protected void parseAutoData(String jsonString) {
         //List<String> autoDataList = new ArrayList<>();
         try {
             JSONArray jsonArray = new JSONArray(jsonString);
@@ -123,31 +128,30 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
             modelName = (jsonArray.isNull(1))? null : jsonArray.optString(1);
             typeName = (jsonArray.isNull(2))? null : jsonArray.optString(2);
             engineName = jsonArray.optString(3);
-            yearName = (jsonArray.isNull(4))? null : jsonArray.optString(3);
+            yearName = (jsonArray.isNull(4))? null : jsonArray.optString(4);
 
         } catch(JSONException e) {e.printStackTrace();}
 
         //return autoDataList;
     }
 
-    // Abstract methods which should be implemented both in SettingPrefFragment and
-    // SettingBaseFragment.
-    protected abstract void queryAutoMakerSnapshot(DocumentSnapshot makershot);
-    protected abstract void queryAutoModelSnapshot(DocumentSnapshot modelshot);
+
 
     // POJO in order to typecast any Firestore array field to List. Use the annotation "@Keep"
-    // so proguard will not delete any methods from this class.
+    // so ProGuard will not delete any methods from this class.
     @Keep
     protected static class ObjectAutoData {
         @PropertyName("auto_type")
-        private Map<String, Integer> autoTypeMap;
+        public Map<String, Integer> autoTypeMap;
+
         @PropertyName("engine_type")
-        private Map<String, Integer> engineTypeMap;
+        public Map<String, Integer> engineTypeMap;
+
+        // Default empty constructor
         public ObjectAutoData() {
             // Must have a public no-argument constructor
         }
         // Initialize all fields
-        /*
         public ObjectAutoData(Map<String, Integer> autoTypeMap, Map<String, Integer> engineTypeMap) {
             //this.autoTypeList = autoTypeList;
             //this.engineTypeList = engineTypeList;
@@ -155,8 +159,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
             this.engineTypeMap = engineTypeMap;
         }
 
-         */
-
+        /*
         @PropertyName("auto_type")
         public Map<String, Integer> getAutoTypeMap() {
             return autoTypeMap;
@@ -166,7 +169,6 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
             return engineTypeMap;
         }
 
-        /*
         @PropertyName("auto_type")
         public void setAutoTypeMap(Map<String, Integer> autoTypeMap) {
             this.autoTypeMap = autoTypeMap;
@@ -178,7 +180,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
          */
     }
 
-    static class ArrayAutoData {
+    protected static class ArrayAutoData {
         @PropertyName("model_engine")
         private List<String> enginetypeList;
         public ArrayAutoData(){

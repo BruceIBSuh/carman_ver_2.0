@@ -97,7 +97,7 @@ public class SettingActivity extends BaseActivity implements
     // Objects
     private Intent resultIntent; //back results to MainActivity
     private SettingPreferenceEntity entity;
-    private SettingPreferenceDao.SettingPreference settingPreference;
+    private SettingPreferenceDao.SettingPreference preference;
     private DocumentReference docRef;
     private SettingPrefFragment settingFragment;
     private GasPriceTask gasPriceTask;
@@ -217,41 +217,7 @@ public class SettingActivity extends BaseActivity implements
         log.i("onBackPressed in the parent activity");
     }
 
-    @Override
-    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        if(position == autoId)  return;
 
-        if(position == spinnerAdapter.getCount() - 1) {
-            if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
-                Toast.makeText(this, "No more car can be added", Toast.LENGTH_SHORT).show();
-                binding.spinner.setSelection(0, true);
-                return;
-            } else {
-                // Reset the spinner
-                nameList.add(spinnerAdapter.getCount() - 1, empty);
-                spinnerAdapter.clear();
-                spinnerAdapter.addAll(nameList);
-                spinnerAdapter.notifyDataSetChanged();
-
-                // Create a new entity with preferences set default.
-                registerNewAuto(position);
-            }
-        }
-        // Change the autoId as another automobile's selected.
-        this.autoId = position;
-        resultIntent.putExtra("autoId", autoId);
-        prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
-        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
-            @Override
-            public void onChanged(SettingPreferenceDao.SettingPreference preference) {
-                addSettingFragment(preference);
-                prefLiveData.removeObserver(this);
-            }
-        });
-    }
-
-    @Override
-    public void onNothingSelected(AdapterView<?> parent) {log.i("onNonthingSelected");}
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -299,6 +265,42 @@ public class SettingActivity extends BaseActivity implements
 
     }
 
+    @Override
+    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+        if(position == autoId)  return;
+
+        if(position == spinnerAdapter.getCount() - 1) {
+            if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
+                Toast.makeText(this, "No more car can be added", Toast.LENGTH_SHORT).show();
+                binding.spinner.setSelection(0, true);
+                return;
+            } else {
+                // Reset the spinner
+                nameList.add(spinnerAdapter.getCount() - 1, empty);
+                spinnerAdapter.clear();
+                spinnerAdapter.addAll(nameList);
+                spinnerAdapter.notifyDataSetChanged();
+
+                // Create a new entity with preferences set default.
+                registerNewAuto(position);
+            }
+        }
+        // Change the autoId as another automobile's selected.
+        this.autoId = position;
+        resultIntent.putExtra("autoId", autoId);
+        prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
+        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
+            @Override
+            public void onChanged(SettingPreferenceDao.SettingPreference preference) {
+                addSettingFragment(preference);
+                prefLiveData.removeObserver(this);
+            }
+        });
+    }
+
+    @Override
+    public void onNothingSelected(AdapterView<?> parent) {log.i("onNonthingSelected");}
+
     /*
      * Invoked when a preference which has an associated custom (dialog)fragment is tapped. If you do not
      * implement onPreferenceStartFragment(), a fallback implementation is used instead. While this works
@@ -326,9 +328,9 @@ public class SettingActivity extends BaseActivity implements
                 break;
             case PREF_AUTODATA:
                 title = getString(R.string.pref_auto_title);
-                log.i("onPreferenceStartFragment: %s", settingPreference.autoInfo);
+                log.i("onPreferenceStartFragment: %s", preference.autoInfo);
                 args.putInt("autoId", autoId);
-                args.putString("autoInfo", settingPreference.autoInfo);
+                args.putString("autoInfo", preference.autoInfo);
                 break;
             case PREF_SVC_ITEMS:
                 title = getString(R.string.pref_service_chklist);
@@ -357,7 +359,7 @@ public class SettingActivity extends BaseActivity implements
                 spinnerAdapter.notifyDataSetChanged();
                 //parcel.autoName = (String)value;
                 mRoom.settingPreferenceModel().updateAutoName(autoId, (String)value);
-                log.i("autoname changed: %s", settingPreference.autoName);
+                log.i("autoname changed: %s", this.preference.autoName);
                 break;
             case "totalMileage":
                 //parcel.totalMileage = (int)value;
@@ -377,7 +379,7 @@ public class SettingActivity extends BaseActivity implements
             case "carman_pref_autodata":
                 //parcel.autoInfo = (String)value;
                 log.i("auto data changed: %s", value);
-                settingPreference.autoInfo = (String)value;
+                this.preference.autoInfo = (String)value;
                 mRoom.settingPreferenceModel().updateAutoInfo(autoId, (String)value);
                 break;
             default:break;
@@ -436,13 +438,13 @@ public class SettingActivity extends BaseActivity implements
     private void addSettingFragment(SettingPreferenceDao.SettingPreference preference) {
         if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
 
-        this.settingPreference = preference;
+        this.preference = preference;
         settingFragment = new SettingPrefFragment(this);
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putInt("autoId", autoId);
         bundle.putString("district", jsonDistArray.toString());
-        bundle.putParcelable("preference", settingPreference);
+        bundle.putParcelable("preference", this.preference);
         settingFragment.setArguments(bundle);
 
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
@@ -491,7 +493,7 @@ public class SettingActivity extends BaseActivity implements
         entity = new SettingPreferenceEntity(position);
         entity.autoId = position;
         entity.autoName = empty;
-        entity.autoInfo = empty;
+        entity.autoInfo = null;
         entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
         entity.totalMileage = 5000;
         entity.avgMileage = 5000;
@@ -505,11 +507,11 @@ public class SettingActivity extends BaseActivity implements
     // Update fields in SettingPreferenceEntity when preference values has changed.
     private void updateRoomPreference() {
         SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
-        entity.autoName = settingPreference.autoName;
-        entity.totalMileage = settingPreference.totalMileage;
-        entity.avgMileage = settingPreference.avgMileage;
-        entity.fuelType = settingPreference.fuelType;
-        entity.autoInfo = settingPreference.autoInfo;
+        entity.autoName = preference.autoName;
+        entity.totalMileage = preference.totalMileage;
+        entity.avgMileage = preference.avgMileage;
+        entity.fuelType = preference.fuelType;
+        entity.autoInfo = preference.autoInfo;
         mRoom.settingPreferenceModel().updatePreference(entity);
     }
 
