@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.view.Menu;
 
@@ -87,7 +88,11 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected void queryAutoModel(String automaker, String modelName) {
         autoRef.document(automaker).collection("automodels").document(modelName).get()
                 .addOnSuccessListener(snapshot -> {
-                    if(snapshot.exists()) queryAutoModelSnapshot(snapshot);
+                    if(snapshot.exists()) {
+                        log.i("model name: %s", snapshot.getString("model_type"));
+                        queryAutoModelSnapshot(snapshot);
+                    }
+
                 }).addOnFailureListener(Throwable::printStackTrace);
     }
 
@@ -116,7 +121,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // ObjectAutoData is saved in SharedPreferences as JSON String which should be parsed into List<String>
     // Each names are inherited to the child views of SettingPrefFragment and SettiingAutoFragment.
     protected void parseAutoData(String jsonString) {
-        //List<String> autoDataList = new ArrayList<>();
+        if(TextUtils.isEmpty(jsonString)) return;
         try {
             JSONArray jsonArray = new JSONArray(jsonString);
             //for(int i = 0; i < jsonArray.length(); i++) autoDataList.add(jsonArray.optString(i));
@@ -129,10 +134,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
             typeName = (jsonArray.isNull(2))? null : jsonArray.optString(2);
             engineName = jsonArray.optString(3);
             yearName = (jsonArray.isNull(4))? null : jsonArray.optString(4);
-
         } catch(JSONException e) {e.printStackTrace();}
-
-        //return autoDataList;
     }
 
 
@@ -142,10 +144,10 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     @Keep
     protected static class ObjectAutoData {
         @PropertyName("auto_type")
-        public Map<String, Integer> autoTypeMap;
+        private Map<String, Integer> autoTypeMap;
 
         @PropertyName("engine_type")
-        public Map<String, Integer> engineTypeMap;
+        private Map<String, Integer> engineTypeMap;
 
         // Default empty constructor
         public ObjectAutoData() {
@@ -159,7 +161,6 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
             this.engineTypeMap = engineTypeMap;
         }
 
-        /*
         @PropertyName("auto_type")
         public Map<String, Integer> getAutoTypeMap() {
             return autoTypeMap;
@@ -169,6 +170,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
             return engineTypeMap;
         }
 
+        /*
         @PropertyName("auto_type")
         public void setAutoTypeMap(Map<String, Integer> autoTypeMap) {
             this.autoTypeMap = autoTypeMap;
@@ -177,24 +179,27 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         public void setEngineTypeMap(Map<String, Integer> engineTypeMap) {
             this.engineTypeMap = engineTypeMap;
         }
+
          */
     }
 
     protected static class ArrayAutoData {
         @PropertyName("model_engine")
-        private List<String> enginetypeList;
+        public List<String> enginetypeList;
+
         public ArrayAutoData(){
             //must have a public no-argument contructor;
         }
         public ArrayAutoData(List<String> enginetypeList) {
             this.enginetypeList = enginetypeList;
         }
-        @PropertyName("model_engine")
+
         public List<String> getEngineTypeList() {return enginetypeList;}
-        @PropertyName("model_engine")
+        /*
         public void setEngineTypeList(List<String> enginetypeList) {
             this.enginetypeList = enginetypeList;
         }
 
+         */
     }
 }

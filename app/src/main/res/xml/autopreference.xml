@@ -7,26 +7,18 @@ either XML or the setSummary method in Java.
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto" >
     <ListPreference
         app:key="automaker"
-        app:title="@string/pref_auto_maker"
-        app:summary="@string/pref_entry_void"
-        app:useSimpleSummaryProvider="false"/>
+        app:title="@string/pref_auto_maker" />
     <ListPreference
         app:key="autotype"
-        app:enabled="false"
-        app:title="@string/pref_auto_type"
-         />
+        app:title="@string/pref_auto_type" />
     <ListPreference
         app:key="enginetype"
-        app:enabled="false"
-        app:title="@string/pref_engine_type"
-         />
+        app:title="@string/pref_engine_type" />
     <ListPreference
         app:key="automodel"
-        app:enabled="false"
         app:title="@string/pref_auto_model" />
     <ListPreference
         app:key="autoyear"
-        app:enabled="false"
         app:title="@string/pref_auto_year" />
 </PreferenceScreen>
 <!--

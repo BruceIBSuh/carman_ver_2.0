@@ -70,7 +70,7 @@ public class FragmentSharedModel extends ViewModel {
     // PermissionDialogFragment and GeneralFragment to pass the dialog click event.
     private MutableLiveData<Boolean> permission;
 
-    private MutableLiveData<String> engineType;
+    //private MutableLiveData<String> engineType;
 
     // Communicate b/w ExpensePagerFragment and a fragment contained in the tab viewpager
     public MutableLiveData<Integer> getCurrentFragment() {
@@ -260,8 +260,11 @@ public class FragmentSharedModel extends ViewModel {
     }
 
     // SetttingAutoFragment and EngineDialogFragment defined as static inner class
+    /*
     public MutableLiveData<String> getEngineSelected() {
         if(engineType == null) engineType = new MutableLiveData<>();
         return engineType;
     }
+
+     */
 }

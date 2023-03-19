@@ -234,8 +234,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
         assert autoInfoPref != null;
 
         if(!TextUtils.isEmpty(parcel.autoInfo)) parseAutoData(parcel.autoInfo);
-        else autoInfoPref.setSummary(empty);
+        else autoInfoPref.setSummaryProvider(pref -> empty);
+
         if(!TextUtils.isEmpty(makerName)) {
+            log.i("query makerName");
             autoInfoPref.showProgressBar(true);
             queryAutoMaker(makerName);
         }
@@ -333,28 +335,30 @@ public class SettingPrefFragment extends SettingBaseFragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // update the room local db for the user(car) nickname field,  which has been changed in
-        // SettingUserNameDialog and notify the parent activity of the change to update the new name
-        // in the spinner.
-        /*
-        fragmentModel.getUserName().observe(getViewLifecycleOwner(), userName -> {
-            //mSettings.edit().putString(PREF_USERNAME, userName).apply();
-            //userNamePref.setSummary(userName);
-        });
-        */
         // Observe whether the auto data in SettingAutoFragment has changed.
         fragmentModel.getAutoData().observe(getViewLifecycleOwner(), jsonArray -> {
             log.i("result: jsonAutoData: %s", jsonArray);
-            preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray.toString());
+            if(jsonArray.optString(0) == null) {
+                autoInfoPref.setSummaryProvider((pref -> empty));
+                jsonArray = null;
+            } else {
+                log.i("autoinfo: %s, %s", jsonArray.optString(0), jsonArray.optString(1));
+                makerName = jsonArray.optString(0);
+                modelName = jsonArray.optString(1);
+                autoInfoPref.showProgressBar(true);
+                queryAutoMaker(makerName);
+            }
+
+            preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray);
             //makerName = (jsonAutoDataArray.isNull(0))? null : jsonAutoDataArray.optString(0);
             //modelName = (jsonAutoDataArray.isNull(1))? null : jsonAutoDataArray.optString(1);
-            makerName = jsonArray.optString(0);
-            modelName = jsonArray.optString(1);
+
 
             // The null value that JSONObject returns seems different than that of other regular
             // object. Thus, JSONObject.isNull(int) should be checked, then set the null value to it
             // if it is true. This is firmly at bug issue.
             //if(!TextUtils.isEmpty(makerName)) {
+            /*
             if(makerName.equals(empty)) autoInfoPref.setSummaryProvider(pref -> empty);
             else {
                 log.i("maker name: %s", makerName);
@@ -363,6 +367,8 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 autoInfoPref.showProgressBar(true);
                 queryAutoMaker(makerName);
             }
+
+             */
         });
 
         // Observe whether the district has changed in the custom spinner list view. If any change
@@ -384,6 +390,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Upon completion of querying the auto maker, seqduentially re-query the auto model
         // with the auto make id from the snapshot.
         regMakerNum = String.valueOf(makershot.getLong("reg_maker"));
+        log.i("reg maker: %s, %s", regMakerNum, modelName);
         // If the automodel exisits, keep querying the model registration number. If not, hide the
         // progressbar when the automaker queries the number.
         if(!TextUtils.isEmpty(modelName)) queryAutoModel(makershot.getId(), modelName);
@@ -404,7 +411,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // queryAutoModel() would notify null to the listener w/o the model name.
         if(modelshot != null && modelshot.exists()) {
             String num = String.valueOf(modelshot.getLong("reg_model"));
-            String summary = String.format("%s(%s)  %s(%s)", makerName, regMakerNum, modelName, num);
+            String summary = String.format("%s[%s]  %s[%s]", makerName, regMakerNum, modelName, num);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);
         }

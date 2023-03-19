@@ -379,8 +379,9 @@ public class SettingActivity extends BaseActivity implements
             case "carman_pref_autodata":
                 //parcel.autoInfo = (String)value;
                 log.i("auto data changed: %s", value);
-                this.preference.autoInfo = (String)value;
-                mRoom.settingPreferenceModel().updateAutoInfo(autoId, (String)value);
+                JSONArray jsonArray = (JSONArray)value;
+                String autoInfo = (jsonArray == null) ? null : jsonArray.toString();
+                mRoom.settingPreferenceModel().updateAutoInfo(autoId, autoInfo);
                 break;
             default:break;
         }
@@ -442,9 +443,10 @@ public class SettingActivity extends BaseActivity implements
         settingFragment = new SettingPrefFragment(this);
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
-        bundle.putInt("autoId", autoId);
+        //bundle.putInt("autoId", autoId);
         bundle.putString("district", jsonDistArray.toString());
         bundle.putParcelable("preference", this.preference);
+        log.i("preference: %s", preference.autoInfo);
         settingFragment.setArguments(bundle);
 
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
