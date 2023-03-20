@@ -42,7 +42,7 @@ public class AutoDataPreference extends Preference {
     public void showProgressBar(boolean isVisible) {
         this.setEnabled(!isVisible);
         // Set a wdiget at the right side of an preference
-        setWidgetLayoutResource(isVisible? R.layout.view_pref_autodata : 0);
+        setWidgetLayoutResource(isVisible? R.layout.view_setting_autodata : 0);
         notifyChanged();
     }
 }

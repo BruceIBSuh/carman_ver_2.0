@@ -194,6 +194,7 @@ public class SettingActivity extends BaseActivity implements
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             }
         });
+
     }
 
 
@@ -272,7 +273,7 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
         if(position == autoId)  return;
-
+        // if the add item is selected
         if(position == spinnerAdapter.getCount() - 1) {
             if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
                 Toast.makeText(this, "No more car can be added", Toast.LENGTH_SHORT).show();
@@ -362,10 +363,12 @@ public class SettingActivity extends BaseActivity implements
     // updatepreference values, which should be stored in the room with the autoId.
     @Override
     public void onAutoPreferenceChanged(Preference preference, Object value) {
+
         switch(preference.getKey()) {
             case PREF_AUTONAME:
                 nameList.set(autoId, (String)value);
                 spinnerAdapter.notifyDataSetChanged();
+                resultIntent.putExtra("autoName", (String)value);
                 mRoom.settingPreferenceModel().updateAutoName(autoId, (String)value);
                 break;
             case "totalMileage":
@@ -375,19 +378,20 @@ public class SettingActivity extends BaseActivity implements
             case "avgMileage":
                 mRoom.settingPreferenceModel().updateAvgMileage(autoId, (int)value);
                 break;
-            case "engineType":
-                log.i("engine type changed: %s", value);
+            case "fuelType":
+                log.i("fuel type changed: %s", value);
                 resultIntent.putExtra("gasCode", (String)value);
                 mRoom.settingPreferenceModel().updateFuelType(autoId, (String)value);
                 break;
             case "carman_pref_autodata":
-                //parcel.autoInfo = (String)value;
                 log.i("auto data changed: %s, %s", autoId, value);
                 String autoInfo = (String)value;
                 mRoom.settingPreferenceModel().updateAutoInfo(autoId, autoInfo);
                 break;
             default:break;
         }
+
+        resultIntent.putExtra("autoId", autoId);
     }
 
     // Implement the api callback defined in SharedPreferences.OnSharedPreferenceChangeListener,
@@ -453,6 +457,7 @@ public class SettingActivity extends BaseActivity implements
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
             public void onChanged(SettingPreferenceDao.SettingPreference preference) {
+                log.i("auto data: %s", preference.autoInfo);
                 bundle.putParcelable("autoData", preference);
                 settingFragment.setArguments(bundle);
                 addPreferenceFragment(getSupportFragmentManager(), settingFragment);

@@ -233,31 +233,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
         autoInfoPref = findPreference(PREF_AUTODATA);
         assert autoInfoPref != null;
         if(!TextUtils.isEmpty(autoData.autoInfo)) {
-            try {
-                JSONArray jsonArray = new JSONArray(autoData.autoInfo);
-                log.i("maker name: %s", jsonArray.optString(0));
-                makerName = jsonArray.optString(0);
-                modelName = jsonArray.optString(1);
-                typeName = jsonArray.optString(2);
-                engineName = jsonArray.optString(3);
-                yearName = jsonArray.optString(4);
-                //parseAutoData(autoData.autoInfo);
-                autoInfoPref.showProgressBar(true);
-                queryAutoMaker(makerName);
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-
-
-        } else autoInfoPref.setSummary(empty);
-        /*
-        if(!TextUtils.isEmpty(makerName)) {
             log.i("query makerName");
+            parseAutoData(autoData.autoInfo);
             autoInfoPref.showProgressBar(true);
             queryAutoMaker(makerName);
-        }
-
-         */
+        } else autoInfoPref.setSummaryProvider(pref -> empty);
 
         // FuelType custom list preference
         Preference fuelPreference = findPreference("fuelType");
@@ -268,16 +248,18 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 break;
             }
         }
-
         fuelPreference.setOnPreferenceClickListener(preference -> {
             settingListDialog = new SettingListDialog(fuelPreference);
             getChildFragmentManager().setFragmentResultListener("preference", this, (req, res) -> {
                 final String fuelName = res.getString("fuelName");
                 final String fuelCode = res.getString("fuelCode");
+
                 fuelPreference.setSummary(fuelName);
                 preferenceCallback.onAutoPreferenceChanged(fuelPreference, fuelCode);
+
                 getChildFragmentManager().beginTransaction().remove(settingListDialog);
             });
+
             settingListDialog.show(getChildFragmentManager(), settingListDialog.getTag());
             return true;
         });

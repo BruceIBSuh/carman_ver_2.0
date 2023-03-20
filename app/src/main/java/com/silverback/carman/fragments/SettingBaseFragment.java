@@ -19,6 +19,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
+import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -46,9 +47,9 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // Package-private objects
     //ListenerRegistration autoListener;
     //Source source;
-    SharedPreferences mSettings;
-    CollectionReference autoRef;
-    String makerName, modelName, typeName, engineName, yearName;
+    protected SharedPreferences mSettings;
+    protected CollectionReference autoRef;
+    protected String makerName, modelName, typeName, engineName, yearName;
 
     // Constructor
     public SettingBaseFragment() {
@@ -161,56 +162,13 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         public ObjectAutoData() {
             // Must have a public no-argument constructor
         }
-
-        /*
-        // Initialize all fields
-        public ObjectAutoData(Map<String, Integer> autoTypeMap, Map<String, Integer> engineTypeMap) {
-            //this.autoTypeList = autoTypeList;
-            //this.engineTypeList = engineTypeList;
-            this.autoTypeMap = autoTypeMap;
-            this.engineTypeMap = engineTypeMap;
-        }
-
-        public String getAutoEmblem() { return autoEmblem; }
-        public Map<String, Integer> getAutoTypeMap() {
-            return autoTypeMap;
-        }
-        public Map<String, Integer> getEngineTypeMap() {
-            return engineTypeMap;
-        }
-
-         */
-
-        /*
-        @PropertyName("auto_type")
-        public void setAutoTypeMap(Map<String, Integer> autoTypeMap) {
-            this.autoTypeMap = autoTypeMap;
-        }
-        @PropertyName("engine_type")
-        public void setEngineTypeMap(Map<String, Integer> engineTypeMap) {
-            this.engineTypeMap = engineTypeMap;
-        }
-
-         */
     }
 
     protected static class ArrayAutoData {
         @PropertyName("model_engine")
         public List<String> enginetypeList;
-
         public ArrayAutoData(){
             //must have a public no-argument contructor;
         }
-        public ArrayAutoData(List<String> enginetypeList) {
-            this.enginetypeList = enginetypeList;
-        }
-
-        public List<String> getEngineTypeList() {return enginetypeList;}
-        /*
-        public void setEngineTypeList(List<String> enginetypeList) {
-            this.enginetypeList = enginetypeList;
-        }
-
-         */
     }
 }

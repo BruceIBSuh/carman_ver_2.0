@@ -909,7 +909,9 @@ public class MainActivity extends BaseActivity implements
     // Implement ActivityResult callback, the oil of which is sent from SettingPrefActivity.
     private void updateSettingResult(Intent resultIntent) {
         // If the current automobile in care has changed.
+        log.i("check if the auto id changed: %s, %s", autoId, resultIntent.getIntExtra("autoId", -1));
         int autoId = resultIntent.getIntExtra("autoId", -1);
+
         if(autoId > -1) {
             mSettings.edit().putInt("autoId", autoId).apply();
             this.autoId = autoId;
@@ -917,6 +919,7 @@ public class MainActivity extends BaseActivity implements
             // Query the auto data of the switched automobile and notify the feed adapter of
             // the maintenance history.
             mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
+                log.i("new gas code: %s", pref.fuelType);
                 this.gasCode = pref.fuelType;
                 //defaultParams[0] = pref.fuelType;
                 mainPricePagerAdapter.setFuelCode(gasCode);
@@ -925,7 +928,6 @@ public class MainActivity extends BaseActivity implements
 
                 // Refactor required.
                 autoNameItem.setTitle(pref.autoName);
-
             });
 
             int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
