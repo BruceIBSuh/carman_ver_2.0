@@ -97,7 +97,7 @@ public class SettingActivity extends BaseActivity implements
     // Objects
     private Intent resultIntent; //back results to MainActivity
     private SettingPreferenceEntity entity;
-    private SettingPreferenceDao.SettingPreference preference;
+    //private SettingPreferenceDao.SettingPreference settingPref;
     private DocumentReference docRef;
     private SettingPrefFragment settingFragment;
     private GasPriceTask gasPriceTask;
@@ -168,6 +168,8 @@ public class SettingActivity extends BaseActivity implements
         mRoom.settingPreferenceModel().loadAutoNames().observe(this, strings ->
                 createAutoNameSpinner(strings, autoId));
 
+        createSettingFragment();
+        /*
         prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
@@ -176,6 +178,8 @@ public class SettingActivity extends BaseActivity implements
                 prefLiveData.removeObserver(this);
             }
         });
+
+         */
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -280,7 +284,6 @@ public class SettingActivity extends BaseActivity implements
                 spinnerAdapter.clear();
                 spinnerAdapter.addAll(nameList);
                 spinnerAdapter.notifyDataSetChanged();
-
                 // Create a new entity with preferences set default.
                 registerNewAuto(position);
             }
@@ -288,6 +291,8 @@ public class SettingActivity extends BaseActivity implements
         // Change the autoId as another automobile's selected.
         this.autoId = position;
         resultIntent.putExtra("autoId", autoId);
+        createSettingFragment();
+        /*
         prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
@@ -296,6 +301,8 @@ public class SettingActivity extends BaseActivity implements
                 prefLiveData.removeObserver(this);
             }
         });
+
+         */
     }
 
     @Override
@@ -328,9 +335,11 @@ public class SettingActivity extends BaseActivity implements
                 break;
             case PREF_AUTODATA:
                 title = getString(R.string.pref_auto_title);
-                log.i("onPreferenceStartFragment: %s", preference.autoInfo);
+                String autoInfo = mRoom.settingPreferenceModel().getAutoInfo(autoId);
+                log.i("auto info: %s, %s", autoId, autoInfo);
                 args.putInt("autoId", autoId);
-                args.putString("autoInfo", preference.autoInfo);
+                args.putString("autoInfo", autoInfo);
+
                 break;
             case PREF_SVC_ITEMS:
                 title = getString(R.string.pref_service_chklist);
@@ -357,30 +366,24 @@ public class SettingActivity extends BaseActivity implements
             case PREF_AUTONAME:
                 nameList.set(autoId, (String)value);
                 spinnerAdapter.notifyDataSetChanged();
-                //parcel.autoName = (String)value;
                 mRoom.settingPreferenceModel().updateAutoName(autoId, (String)value);
-                log.i("autoname changed: %s", this.preference.autoName);
                 break;
             case "totalMileage":
-                //parcel.totalMileage = (int)value;
                 resultIntent.putExtra("totalMileage", (int)value);
                 mRoom.settingPreferenceModel().updateTotalMileage(autoId, (int)value);
                 break;
             case "avgMileage":
-                //parcel.avgMileage = (int)value;
                 mRoom.settingPreferenceModel().updateAvgMileage(autoId, (int)value);
                 break;
             case "engineType":
                 log.i("engine type changed: %s", value);
-                //parcel.fuelType = (String)value;
                 resultIntent.putExtra("gasCode", (String)value);
                 mRoom.settingPreferenceModel().updateFuelType(autoId, (String)value);
                 break;
             case "carman_pref_autodata":
                 //parcel.autoInfo = (String)value;
-                log.i("auto data changed: %s", value);
-                JSONArray jsonArray = (JSONArray)value;
-                String autoInfo = (jsonArray == null) ? null : jsonArray.toString();
+                log.i("auto data changed: %s, %s", autoId, value);
+                String autoInfo = (String)value;
                 mRoom.settingPreferenceModel().updateAutoInfo(autoId, autoInfo);
                 break;
             default:break;
@@ -436,20 +439,26 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
-    private void addSettingFragment(SettingPreferenceDao.SettingPreference preference) {
+    //private void addSettingFragment(SettingPreferenceDao.SettingPreference preference) {
+    private void createSettingFragment() {
         if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
 
-        this.preference = preference;
         settingFragment = new SettingPrefFragment(this);
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
-        //bundle.putInt("autoId", autoId);
+        bundle.putInt("autoId", autoId);
         bundle.putString("district", jsonDistArray.toString());
-        bundle.putParcelable("preference", this.preference);
-        log.i("preference: %s", preference.autoInfo);
-        settingFragment.setArguments(bundle);
-
-        addPreferenceFragment(getSupportFragmentManager(), settingFragment);
+        //bundle.putParcelable("autoData", preference);
+        prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
+        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
+            @Override
+            public void onChanged(SettingPreferenceDao.SettingPreference preference) {
+                bundle.putParcelable("autoData", preference);
+                settingFragment.setArguments(bundle);
+                addPreferenceFragment(getSupportFragmentManager(), settingFragment);
+                prefLiveData.removeObserver(this);
+            }
+        });
     }
 
 
@@ -507,15 +516,18 @@ public class SettingActivity extends BaseActivity implements
     }
 
     // Update fields in SettingPreferenceEntity when preference values has changed.
+    /*
     private void updateRoomPreference() {
         SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
-        entity.autoName = preference.autoName;
-        entity.totalMileage = preference.totalMileage;
-        entity.avgMileage = preference.avgMileage;
-        entity.fuelType = preference.fuelType;
-        entity.autoInfo = preference.autoInfo;
+        entity.autoName = settingPref.autoName;
+        entity.totalMileage = settingPref.totalMileage;
+        entity.avgMileage = settingPref.avgMileage;
+        entity.fuelType = settingPref.fuelType;
+        entity.autoInfo = settingPref.autoInfo;
         mRoom.settingPreferenceModel().updatePreference(entity);
     }
+
+     */
 
 
     // Add the setting fragmnet and register the fragment lifecycle listener.

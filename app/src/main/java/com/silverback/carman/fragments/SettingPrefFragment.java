@@ -109,7 +109,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private Preference spinnerPref;
     private Preference favorite;
     private FragmentSharedModel fragmentModel;
-    private SettingPreferenceDao.SettingPreference parcel;
+    private SettingPreferenceDao.SettingPreference autoData;
     private View parentView;
     private JSONArray jsonDistrict;
     private String sigunCode;
@@ -161,8 +161,8 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         userId = requireArguments().getString("userId");
         autoId = requireArguments().getInt("autoId");
-        parcel = requireArguments().getParcelable("preference");
-        assert parcel != null;
+        autoData = requireArguments().getParcelable("autoData");
+        assert autoData != null;
 
         this.empty = getString(R.string.pref_entry_void);
         this.unitKM = getString(R.string.unit_km);
@@ -221,7 +221,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         autoNamePref = findPreference(PREF_AUTONAME);
         assert autoNamePref != null;
-        autoNamePref.setSummary(parcel.autoName);
+        autoNamePref.setSummary(autoData.autoName);
         autoNamePref.setOnPreferenceClickListener(preference -> {
             updatePreferenceSummary(autoNamePref, InputType.TYPE_CLASS_TEXT);
             return true;
@@ -232,25 +232,43 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // defined in SettingBaseFragment
         autoInfoPref = findPreference(PREF_AUTODATA);
         assert autoInfoPref != null;
+        if(!TextUtils.isEmpty(autoData.autoInfo)) {
+            try {
+                JSONArray jsonArray = new JSONArray(autoData.autoInfo);
+                log.i("maker name: %s", jsonArray.optString(0));
+                makerName = jsonArray.optString(0);
+                modelName = jsonArray.optString(1);
+                typeName = jsonArray.optString(2);
+                engineName = jsonArray.optString(3);
+                yearName = jsonArray.optString(4);
+                //parseAutoData(autoData.autoInfo);
+                autoInfoPref.showProgressBar(true);
+                queryAutoMaker(makerName);
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
 
-        if(!TextUtils.isEmpty(parcel.autoInfo)) parseAutoData(parcel.autoInfo);
-        else autoInfoPref.setSummaryProvider(pref -> empty);
 
+        } else autoInfoPref.setSummary(empty);
+        /*
         if(!TextUtils.isEmpty(makerName)) {
             log.i("query makerName");
             autoInfoPref.showProgressBar(true);
             queryAutoMaker(makerName);
         }
 
+         */
+
         // FuelType custom list preference
         Preference fuelPreference = findPreference("fuelType");
         assert fuelPreference != null;
         for(int i = 0; i < arrFuelCode.length; i++) {
-            if(arrFuelCode[i].equals(parcel.fuelType)) {
+            if(arrFuelCode[i].equals(autoData.fuelType)) {
                 fuelPreference.setSummary(arrFuelName[i]);
                 break;
             }
         }
+
         fuelPreference.setOnPreferenceClickListener(preference -> {
             settingListDialog = new SettingListDialog(fuelPreference);
             getChildFragmentManager().setFragmentResultListener("preference", this, (req, res) -> {
@@ -267,7 +285,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Total Mileage preference
         Preference totalMileagePref = findPreference("totalMileage");
         assert totalMileagePref != null;
-        totalMileagePref.setSummary(String.format("%s%4s", df.format(parcel.totalMileage), unitKM));
+        totalMileagePref.setSummary(String.format("%s%4s", df.format(autoData.totalMileage), unitKM));
         totalMileagePref.setOnPreferenceClickListener(preference -> {
             updatePreferenceSummary(totalMileagePref, InputType.TYPE_CLASS_NUMBER);
             return true;
@@ -275,7 +293,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         Preference avgMileagePref = findPreference("avgMileage");
         assert avgMileagePref != null;
-        avgMileagePref.setSummary(String.format("%s%4s", df.format(parcel.avgMileage), unitKM));
+        avgMileagePref.setSummary(String.format("%s%4s", df.format(autoData.avgMileage), unitKM));
         avgMileagePref.setOnPreferenceClickListener(preference -> {
             updatePreferenceSummary(avgMileagePref, InputType.TYPE_CLASS_NUMBER);
             return true;
@@ -337,38 +355,18 @@ public class SettingPrefFragment extends SettingBaseFragment {
         super.onViewCreated(view, savedInstanceState);
         // Observe whether the auto data in SettingAutoFragment has changed.
         fragmentModel.getAutoData().observe(getViewLifecycleOwner(), jsonArray -> {
-            log.i("result: jsonAutoData: %s", jsonArray);
-            if(jsonArray.optString(0) == null) {
-                autoInfoPref.setSummaryProvider((pref -> empty));
-                jsonArray = null;
+            log.i("result: jsonAutoData: %s, %s", autoId, jsonArray);
+            if(jsonArray.isNull(0)) {
+                autoInfoPref.setSummaryProvider(pref -> empty);
+                preferenceCallback.onAutoPreferenceChanged(autoInfoPref, null);
             } else {
                 log.i("autoinfo: %s, %s", jsonArray.optString(0), jsonArray.optString(1));
                 makerName = jsonArray.optString(0);
                 modelName = jsonArray.optString(1);
                 autoInfoPref.showProgressBar(true);
+                preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray.toString());
                 queryAutoMaker(makerName);
             }
-
-            preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray);
-            //makerName = (jsonAutoDataArray.isNull(0))? null : jsonAutoDataArray.optString(0);
-            //modelName = (jsonAutoDataArray.isNull(1))? null : jsonAutoDataArray.optString(1);
-
-
-            // The null value that JSONObject returns seems different than that of other regular
-            // object. Thus, JSONObject.isNull(int) should be checked, then set the null value to it
-            // if it is true. This is firmly at bug issue.
-            //if(!TextUtils.isEmpty(makerName)) {
-            /*
-            if(makerName.equals(empty)) autoInfoPref.setSummaryProvider(pref -> empty);
-            else {
-                log.i("maker name: %s", makerName);
-                //autoInfoPref.setSummary(makerName);
-                //autoInfoPref.setSummaryProvider(preference -> "Loading...");
-                autoInfoPref.showProgressBar(true);
-                queryAutoMaker(makerName);
-            }
-
-             */
         });
 
         // Observe whether the district has changed in the custom spinner list view. If any change
@@ -399,8 +397,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);
         }
-
-
     }
     // queryAutoModel() defined in the parent fragment(SettingBaseFragment) queries the auto model,
     // the oil of which implement the method to have the registration number of the auto model,
@@ -411,7 +407,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // queryAutoModel() would notify null to the listener w/o the model name.
         if(modelshot != null && modelshot.exists()) {
             String num = String.valueOf(modelshot.getLong("reg_model"));
-            String summary = String.format("%s[%s]  %s[%s]", makerName, regMakerNum, modelName, num);
+            String summary = String.format("%s [%s] %7s [%s]", makerName, regMakerNum, modelName, num);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);
         }

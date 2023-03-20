@@ -12,6 +12,7 @@ import android.view.Menu;
 import androidx.annotation.Keep;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.room.Ignore;
 
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
@@ -125,7 +126,6 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         try {
             JSONArray jsonArray = new JSONArray(jsonString);
             //for(int i = 0; i < jsonArray.length(); i++) autoDataList.add(jsonArray.optString(i));
-
             // The null value that JSONObject returns seems different than that of other regular objects.
             // Thus, JSONObject.isNull(int) should be checked, then, if true,  set the null value to it .
             // This is firmly at bug issue.
@@ -143,16 +143,26 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // so ProGuard will not delete any methods from this class.
     @Keep
     protected static class ObjectAutoData {
+        @Ignore
+        @PropertyName("auto_emblem")
+        public String autoEmblem;
+
         @PropertyName("auto_type")
-        private Map<String, Integer> autoTypeMap;
+        public Map<String, Integer> autoTypeMap;
 
         @PropertyName("engine_type")
-        private Map<String, Integer> engineTypeMap;
+        public Map<String, Integer> engineTypeMap;
+
+        @Ignore
+        @PropertyName("reg_maker")
+        public long regMaker;
 
         // Default empty constructor
         public ObjectAutoData() {
             // Must have a public no-argument constructor
         }
+
+        /*
         // Initialize all fields
         public ObjectAutoData(Map<String, Integer> autoTypeMap, Map<String, Integer> engineTypeMap) {
             //this.autoTypeList = autoTypeList;
@@ -161,14 +171,15 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
             this.engineTypeMap = engineTypeMap;
         }
 
-        @PropertyName("auto_type")
+        public String getAutoEmblem() { return autoEmblem; }
         public Map<String, Integer> getAutoTypeMap() {
             return autoTypeMap;
         }
-        @PropertyName("engine_type")
         public Map<String, Integer> getEngineTypeMap() {
             return engineTypeMap;
         }
+
+         */
 
         /*
         @PropertyName("auto_type")
