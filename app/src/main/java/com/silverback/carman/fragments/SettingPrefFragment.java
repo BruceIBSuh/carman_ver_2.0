@@ -76,6 +76,7 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -162,15 +163,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
         userId = requireArguments().getString("userId");
         autoId = requireArguments().getInt("autoId");
         autoData = requireArguments().getParcelable("autoData");
+        try {jsonDistrict = new JSONArray(requireArguments().getString("district"));}
+        catch(JSONException e) {e.printStackTrace();}
         assert autoData != null;
 
         this.empty = getString(R.string.pref_entry_void);
         this.unitKM = getString(R.string.unit_km);
         this.arrFuelCode = getResources().getStringArray(R.array.spinner_fuel_code);
         this.arrFuelName = getResources().getStringArray(R.array.spinner_fuel_name);
-
-        try {jsonDistrict = new JSONArray(requireArguments().getString("district"));}
-        catch(JSONException e) {e.printStackTrace();}
 
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         entity = new SettingPreferenceEntity(autoId);
@@ -207,7 +207,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         userNamePref = findPreference(PREF_USERNAME);
         String userName = mSettings.getString(PREF_USERNAME, getString(R.string.pref_entry_void));
         userNamePref.setSummary(userName);
-
         userNamePref.setOnPreferenceClickListener(view -> {
             SettingUserNameDialog userNameDialog = new SettingUserNameDialog(userName, userId);
             getChildFragmentManager().setFragmentResultListener("reqUserName", this, (req, res) -> {
@@ -229,14 +228,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
 
         // Auto data stored in Room. makerName and model name parsed by parseAutoData which is
-        // defined in SettingBaseFragment
+        // defined in SettingBaseFragment. The initial default should be
         autoInfoPref = findPreference(PREF_AUTODATA);
         assert autoInfoPref != null;
         if(!TextUtils.isEmpty(autoData.autoInfo)) {
-            log.i("query makerName");
-            parseAutoData(autoData.autoInfo);
+            List<String> autoInfo = parseAutoData(autoData.autoInfo);
+            log.i("query makerName: %s", maker);
             autoInfoPref.showProgressBar(true);
-            queryAutoMaker(makerName);
+            queryAutoMaker(autoInfo.get(0));
         } else autoInfoPref.setSummaryProvider(pref -> empty);
 
         // FuelType custom list preference
@@ -338,16 +337,16 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Observe whether the auto data in SettingAutoFragment has changed.
         fragmentModel.getAutoData().observe(getViewLifecycleOwner(), jsonArray -> {
             log.i("result: jsonAutoData: %s, %s", autoId, jsonArray);
-            if(jsonArray.isNull(0)) {
+            if(jsonArray == null || jsonArray.isNull(0)) {
                 autoInfoPref.setSummaryProvider(pref -> empty);
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, null);
             } else {
                 log.i("autoinfo: %s, %s", jsonArray.optString(0), jsonArray.optString(1));
-                makerName = jsonArray.optString(0);
-                modelName = jsonArray.optString(1);
+                maker = jsonArray.optString(0);
+                model = jsonArray.optString(1);
                 autoInfoPref.showProgressBar(true);
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray.toString());
-                queryAutoMaker(makerName);
+                queryAutoMaker(maker);
             }
         });
 
@@ -370,12 +369,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // Upon completion of querying the auto maker, seqduentially re-query the auto model
         // with the auto make id from the snapshot.
         regMakerNum = String.valueOf(makershot.getLong("reg_maker"));
-        log.i("reg maker: %s, %s", regMakerNum, modelName);
         // If the automodel exisits, keep querying the model registration number. If not, hide the
         // progressbar when the automaker queries the number.
-        if(!TextUtils.isEmpty(modelName)) queryAutoModel(makershot.getId(), modelName);
+        if(!TextUtils.isEmpty(model)) queryAutoModel(makershot.getId(), model);
         else {
-            String summary = String.format("%s [%s]", makerName, regMakerNum);
+            String summary = String.format("%s [%s]", maker, regMakerNum);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);
         }
@@ -389,7 +387,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // queryAutoModel() would notify null to the listener w/o the model name.
         if(modelshot != null && modelshot.exists()) {
             String num = String.valueOf(modelshot.getLong("reg_model"));
-            String summary = String.format("%s [%s] %7s [%s]", makerName, regMakerNum, modelName, num);
+            String summary = String.format("%s [%s] %7s [%s]", maker, regMakerNum, model, num);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);
         }

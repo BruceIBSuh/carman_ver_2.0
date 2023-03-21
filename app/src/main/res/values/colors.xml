@@ -84,4 +84,7 @@
     <color name="light_blue_A400">#FF00B0FF</color>
     <color name="black_overlay">#66000000</color>
 
+    <!--Setting -->
+    <color name="regit_num">#3399FF</color>
+
 </resources>

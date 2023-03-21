@@ -70,6 +70,8 @@ public abstract class SettingPreferenceDao {
     @Delete
     public abstract void deleteUser(SettingPreferenceEntity car);
 
+
+
     public static class SettingPreference implements Parcelable {
         @ColumnInfo(name = "auto_name")
         public String autoName;

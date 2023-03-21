@@ -115,6 +115,7 @@ public class SettingActivity extends BaseActivity implements
 
     private int requestCode;
     private String rationale;
+    private String autoInfo;
 
     private LiveData<SettingPreferenceDao.SettingPreference> prefLiveData;
     private Observer<SettingPreferenceDao.SettingPreference> prefObserver;
@@ -336,8 +337,9 @@ public class SettingActivity extends BaseActivity implements
                 break;
             case PREF_AUTODATA:
                 title = getString(R.string.pref_auto_title);
-                String autoInfo = mRoom.settingPreferenceModel().getAutoInfo(autoId);
+                //String autoInfo = mRoom.settingPreferenceModel().getAutoInfo(autoId);
                 log.i("auto info: %s, %s", autoId, autoInfo);
+                // autoInfo should be passed when SettingPrefFragment is created.
                 args.putInt("autoId", autoId);
                 args.putString("autoInfo", autoInfo);
 
@@ -385,7 +387,7 @@ public class SettingActivity extends BaseActivity implements
                 break;
             case "carman_pref_autodata":
                 log.i("auto data changed: %s, %s", autoId, value);
-                String autoInfo = (String)value;
+                this.autoInfo = (String)value;
                 mRoom.settingPreferenceModel().updateAutoInfo(autoId, autoInfo);
                 break;
             default:break;
@@ -452,20 +454,19 @@ public class SettingActivity extends BaseActivity implements
         bundle.putString("userId", userId);
         bundle.putInt("autoId", autoId);
         bundle.putString("district", jsonDistArray.toString());
-        //bundle.putParcelable("autoData", preference);
         prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
             public void onChanged(SettingPreferenceDao.SettingPreference preference) {
-                log.i("auto data: %s", preference.autoInfo);
+                SettingActivity.this.autoInfo = preference.autoInfo;
                 bundle.putParcelable("autoData", preference);
                 settingFragment.setArguments(bundle);
-                addPreferenceFragment(getSupportFragmentManager(), settingFragment);
                 prefLiveData.removeObserver(this);
+
+                addPreferenceFragment(getSupportFragmentManager(), settingFragment);
             }
         });
     }
-
 
     private void createAutoNameSpinner(List<String> autoNames, int autoId) {
         nameList.clear();

@@ -1,21 +1,20 @@
 package com.silverback.carman.fragments;
 
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
-import android.view.Menu;
 
 import androidx.annotation.Keep;
+import androidx.core.content.ContextCompat;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.room.Ignore;
 
 import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
@@ -25,7 +24,6 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 
 import org.json.JSONArray;
 import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +38,9 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingBaseFragment.class);
+
+    public enum AutoInfo { Maker, Model, Type, Engine, Year }
+
     // Objects
     //private QueryDocumentSnapshot makershot, modelshot;
     //private OnCompleteAutoQueryListener mListener;
@@ -49,7 +50,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     //Source source;
     protected SharedPreferences mSettings;
     protected CollectionReference autoRef;
-    protected String makerName, modelName, typeName, engineName, yearName;
+    protected String maker, model, type, engine, year;
 
     // Constructor
     public SettingBaseFragment() {
@@ -112,7 +113,8 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         String reg = "\\[\\d+\\]";
         Matcher m = Pattern.compile(reg).matcher(summary);
         while(m.find()) {
-            sb.setSpan(new ForegroundColorSpan(Color.BLUE), m.start(), m.end(),
+            int color = ContextCompat.getColor(requireContext(), R.color.regit_num);
+            sb.setSpan(new ForegroundColorSpan(color), m.start(), m.end(),
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
 
@@ -122,20 +124,30 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     // ObjectAutoData is saved in SharedPreferences as JSON String which should be parsed into List<String>
     // Each names are inherited to the child views of SettingPrefFragment and SettiingAutoFragment.
-    protected void parseAutoData(String jsonString) {
-        if(TextUtils.isEmpty(jsonString)) return;
+    protected List<String> parseAutoData(String jsonString) {
+        if(TextUtils.isEmpty(jsonString)) return null;
         try {
+            List<String> autoList = new ArrayList<>(5);
             JSONArray jsonArray = new JSONArray(jsonString);
+            for(int i = 0; i < jsonArray.length(); i++) {
+                autoList.add(i, jsonArray.isNull(i)? null : jsonArray.optString(0));
+            }
+
+            return autoList;
+            /*
             //for(int i = 0; i < jsonArray.length(); i++) autoDataList.add(jsonArray.optString(i));
             // The null value that JSONObject returns seems different than that of other regular objects.
             // Thus, JSONObject.isNull(int) should be checked, then, if true,  set the null value to it .
             // This is firmly at bug issue.
-            makerName = (jsonArray.isNull(0))? null : jsonArray.optString(0);
-            modelName = (jsonArray.isNull(1))? null : jsonArray.optString(1);
-            typeName = (jsonArray.isNull(2))? null : jsonArray.optString(2);
-            engineName = jsonArray.optString(3);
-            yearName = (jsonArray.isNull(4))? null : jsonArray.optString(4);
+            maker = jsonArray.isNull(0)? null : jsonArray.optString(0);
+            model = jsonArray.isNull(1)? null : jsonArray.optString(1);
+            type = jsonArray.isNull(2)? null : jsonArray.optString(2);
+            engine = jsonArray.isNull(3)? null : jsonArray.optString(3);
+            year = (jsonArray.isNull(4))? null : jsonArray.optString(4);
+            */
         } catch(JSONException e) {e.printStackTrace();}
+
+        return null;
     }
 
 
