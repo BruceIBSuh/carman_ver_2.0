@@ -4,12 +4,10 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
-import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 
 import androidx.annotation.Keep;
 import androidx.core.content.ContextCompat;
-import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.room.Ignore;
@@ -80,7 +78,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected void queryAutoMaker(String automaker) {
         autoRef.document(automaker).get().addOnSuccessListener(snapshot -> {
                     if(snapshot.exists()) {
-                        queryAutoMakerSnapshot(snapshot);
+                        setAutoMakerSnapshot(snapshot);
                     }
                 }).addOnFailureListener(Throwable::printStackTrace);
     }
@@ -94,7 +92,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
                 .addOnSuccessListener(snapshot -> {
                     if(snapshot.exists()) {
                         log.i("model name: %s", snapshot.getString("model_type"));
-                        queryAutoModelSnapshot(snapshot);
+                        setAutoModelSnapshot(snapshot);
                     }
 
                 }).addOnFailureListener(Throwable::printStackTrace);
@@ -102,8 +100,8 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     // Abstract methods which should be implemented both in SettingPrefFragment and
     // SettingBaseFragment.
-    protected abstract void queryAutoMakerSnapshot(DocumentSnapshot makershot);
-    protected abstract void queryAutoModelSnapshot(DocumentSnapshot modelshot);
+    protected abstract void setAutoMakerSnapshot(DocumentSnapshot makershot);
+    protected abstract void setAutoModelSnapshot(DocumentSnapshot modelshot);
 
 
 
@@ -126,25 +124,13 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // ObjectAutoData is saved in SharedPreferences as JSON String which should be parsed into List<String>
     // Each names are inherited to the child views of SettingPrefFragment and SettiingAutoFragment.
     protected void parseAutoData(String jsonString) {
-        autoInfoList = new ArrayList<>();
-        if(TextUtils.isEmpty(jsonString)) return;
         try {
+            autoInfoList = new ArrayList<>();
             JSONArray jsonArray = new JSONArray(jsonString);
             for(int i = 0; i < jsonArray.length(); i++) {
-                String value = jsonArray.isNull(i)? null : jsonArray.optString(i);
+                String value = jsonArray.isNull(i)?getString(R.string.pref_entry_void):jsonArray.optString(i);
                 autoInfoList.add(i, value);
             }
-            /*
-            //for(int i = 0; i < jsonArray.length(); i++) autoDataList.add(jsonArray.optString(i));
-            // The null value that JSONObject returns seems different than that of other regular objects.
-            // Thus, JSONObject.isNull(int) should be checked, then, if true,  set the null value to it .
-            // This is firmly at bug issue.
-            maker = jsonArray.isNull(0)? null : jsonArray.optString(0);
-            model = jsonArray.isNull(1)? null : jsonArray.optString(1);
-            type = jsonArray.isNull(2)? null : jsonArray.optString(2);
-            engine = jsonArray.isNull(3)? null : jsonArray.optString(3);
-            year = (jsonArray.isNull(4))? null : jsonArray.optString(4);
-            */
         } catch(JSONException e) {e.printStackTrace();}
     }
 

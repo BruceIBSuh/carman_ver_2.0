@@ -367,7 +367,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     // maker and continues to call queryAutoModel() if an auto model exists. Otherwise, ends with
     // setting the summary.
     @Override
-    public void queryAutoMakerSnapshot(DocumentSnapshot makershot) {
+    public void setAutoMakerSnapshot(DocumentSnapshot makershot) {
         // Upon completion of querying the auto maker, seqduentially re-query the auto model
         // with the auto make id from the snapshot.
         regMakerNum = String.valueOf(makershot.getLong("reg_maker"));
@@ -386,7 +386,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     // the oil of which implement the method to have the registration number of the auto model,
     // then set the summary.
     @Override
-    public void queryAutoModelSnapshot(DocumentSnapshot modelshot) {
+    public void setAutoModelSnapshot(DocumentSnapshot modelshot) {
         // The auto preference summary depends on whether the model name is set because
         // queryAutoModel() would notify null to the listener w/o the model name.
         if(modelshot != null && modelshot.exists()) {

@@ -245,7 +245,6 @@ public class SettingActivity extends BaseActivity implements
                 //int spinnerPos = binding.spinner.getSelectedItemPosition();
                 log.i("current auto id: %s", autoId);
                 setResult(requestCode, resultIntent);
-
                 // Update the auto data if any preference change has been made to the parcelized
                 // value of SettingPreference in the dao.
                 //updateRoomPreference();
