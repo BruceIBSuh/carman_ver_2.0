@@ -169,18 +169,14 @@ public class SettingActivity extends BaseActivity implements
         mRoom.settingPreferenceModel().loadAutoNames().observe(this, strings ->
                 createAutoNameSpinner(strings, autoId));
 
-        createSettingFragment();
-        /*
         prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
             public void onChanged(SettingPreferenceDao.SettingPreference preference) {
-                addSettingFragment(preference);
+                createSettingFragment(preference);
                 prefLiveData.removeObserver(this);
             }
         });
-
-         */
 
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -293,18 +289,16 @@ public class SettingActivity extends BaseActivity implements
         // Change the autoId as another automobile's selected.
         this.autoId = position;
         resultIntent.putExtra("autoId", autoId);
-        createSettingFragment();
-        /*
+
         prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
             public void onChanged(SettingPreferenceDao.SettingPreference preference) {
-                addSettingFragment(preference);
+                createSettingFragment(preference);
                 prefLiveData.removeObserver(this);
             }
         });
 
-         */
     }
 
     @Override
@@ -445,27 +439,20 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
-    //private void addSettingFragment(SettingPreferenceDao.SettingPreference preference) {
-    private void createSettingFragment() {
+    private void createSettingFragment(SettingPreferenceDao.SettingPreference preference) {
+    //private void createSettingFragment() {
         if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
 
         settingFragment = new SettingPrefFragment(this);
+        this.autoInfo = preference.autoInfo;
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putInt("autoId", autoId);
         bundle.putString("district", jsonDistArray.toString());
-        prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
-        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
-            @Override
-            public void onChanged(SettingPreferenceDao.SettingPreference preference) {
-                SettingActivity.this.autoInfo = preference.autoInfo;
-                bundle.putParcelable("autoData", preference);
-                settingFragment.setArguments(bundle);
-                prefLiveData.removeObserver(this);
+        bundle.putParcelable("autoData", preference);
+        settingFragment.setArguments(bundle);
 
-                addPreferenceFragment(getSupportFragmentManager(), settingFragment);
-            }
-        });
+        addPreferenceFragment(getSupportFragmentManager(), settingFragment);
     }
 
     private void createAutoNameSpinner(List<String> autoNames, int autoId) {

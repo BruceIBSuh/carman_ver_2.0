@@ -50,7 +50,8 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     //Source source;
     protected SharedPreferences mSettings;
     protected CollectionReference autoRef;
-    protected String maker, model, type, engine, year;
+    //protected String maker, model, type, engine, year;
+    protected List<String> autoInfoList;
 
     // Constructor
     public SettingBaseFragment() {
@@ -124,16 +125,15 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     // ObjectAutoData is saved in SharedPreferences as JSON String which should be parsed into List<String>
     // Each names are inherited to the child views of SettingPrefFragment and SettiingAutoFragment.
-    protected List<String> parseAutoData(String jsonString) {
-        if(TextUtils.isEmpty(jsonString)) return null;
+    protected void parseAutoData(String jsonString) {
+        autoInfoList = new ArrayList<>();
+        if(TextUtils.isEmpty(jsonString)) return;
         try {
-            List<String> autoList = new ArrayList<>(5);
             JSONArray jsonArray = new JSONArray(jsonString);
             for(int i = 0; i < jsonArray.length(); i++) {
-                autoList.add(i, jsonArray.isNull(i)? null : jsonArray.optString(0));
+                String value = jsonArray.isNull(i)? null : jsonArray.optString(i);
+                autoInfoList.add(i, value);
             }
-
-            return autoList;
             /*
             //for(int i = 0; i < jsonArray.length(); i++) autoDataList.add(jsonArray.optString(i));
             // The null value that JSONObject returns seems different than that of other regular objects.
@@ -146,8 +146,6 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
             year = (jsonArray.isNull(4))? null : jsonArray.optString(4);
             */
         } catch(JSONException e) {e.printStackTrace();}
-
-        return null;
     }
 
 
