@@ -293,7 +293,8 @@ public class SettingActivity extends BaseActivity implements
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
             public void onChanged(SettingPreferenceDao.SettingPreference preference) {
-                createSettingFragment(preference);
+                log.i("change auto and update setting");
+                updateSettingFragment(preference);
                 prefLiveData.removeObserver(this);
             }
         });
@@ -439,8 +440,7 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void createSettingFragment(SettingPreferenceDao.SettingPreference preference) {
-    //private void createSettingFragment() {
-        if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
+        //if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
 
         settingFragment = new SettingPrefFragment(this);
         this.autoInfo = preference.autoInfo;
@@ -452,6 +452,11 @@ public class SettingActivity extends BaseActivity implements
         settingFragment.setArguments(bundle);
 
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
+    }
+
+    private void updateSettingFragment(SettingPreferenceDao.SettingPreference preference) {
+        this.autoInfo = preference.autoInfo;
+        settingFragment.updateAutoInfo(preference);
     }
 
     private void createAutoNameSpinner(List<String> autoNames, int autoId) {

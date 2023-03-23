@@ -9,7 +9,7 @@
     <string name="def_sigun">종로구</string>
     <string name="def_code">0101</string>
     <string name="def_autoname">Carman</string>
-    <string name="def_auto_add">차량추가</string>
+    <string name="def_auto_add">차량등록</string>
 
     <string name="tab_gas">gas</string>
     <string name="tab_service">service</string>
@@ -296,7 +296,7 @@
     <string name="pref_category_userinfo">사용자정보</string>
     <string name="pref_category_auto_info">차량정보</string>
     <string name="pref_title_username">사용자 별명</string>
-    <string name="pref_title_autoname">등록 차량</string>
+    <string name="pref_title_autoname">관리 차량</string>
     <string name="pref_title_autodata">차량 정보(제조사, 모델명)</string>
     <string name="pref_title_engine">엔진 타입(연료)</string>
     <string name="pref_title_totalMileage">누적 총 주행거리</string>
