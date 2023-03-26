@@ -1,5 +1,9 @@
 package com.silverback.carman.threads;
 
+import static com.silverback.carman.threads.GasPriceTask.GAS_PRICE_COMPLETE;
+import static com.silverback.carman.threads.GasPriceTask.GAS_PRICE_FAIL;
+import static com.silverback.carman.threads.GasPriceTask.INTERRUPTED;
+
 import android.content.Context;
 import android.os.Process;
 
@@ -44,17 +48,14 @@ public class GasPriceRunnable implements Runnable {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(GasPriceRunnable.class);
 
-    // constants
     private static final String API_KEY = "F186170711";
+    // API 29 and higher requires http to be https.
     private static final String BASE_URL = "https://www.opinet.co.kr/api/";
 
     static final int AVG = 0;
     static final int SIDO = 1;
     static final int SIGUN = 2;
     //static final int STATION = 3;
-
-    static final int DOWNLOAD_PRICE_COMPLETE = 1;
-    static final int DOWNLOAD_PRICE_FAILED = -1;
 
     // Objects
     private final Context context;
@@ -90,7 +91,6 @@ public class GasPriceRunnable implements Runnable {
 
     // Retrofit API.
     public interface RetrofitApi {
-        // Constants. API 29 and higher requires http to be https.
         @GET("avgAllPrice.do")
         Call<AvgPriceModel> getAvgPriceModel (
                 @Query("code") String code,
@@ -111,7 +111,6 @@ public class GasPriceRunnable implements Runnable {
                 @Query("sido") String sido,
                 @Query("sigun") String sigun
         );
-
     }
 
     private static class RetrofitClient {
@@ -125,7 +124,8 @@ public class GasPriceRunnable implements Runnable {
 
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
-        // Bill-Pugh Singleton instance
+
+        // Cosntructor: Bill-Pugh Singleton instance (Thread-safe)
         private static class LazyHolder {
             private static final RetrofitClient sInstance = new RetrofitClient();
         }
@@ -159,11 +159,11 @@ public class GasPriceRunnable implements Runnable {
                             AvgPriceModel avgModel = response.body();
                             assert avgModel != null;
                             List<AvgPrice> avgPriceList = new ArrayList<>(avgModel.result.avgPriceList);
-                            log.i("avg pricelist: %s", avgPriceList.size());
+
                             if(!avgPriceList.isEmpty()) {
                                 avgPriceList.remove(avgPriceList.get(3)); // Exclude Kerotene
                                 savePriceInfo(avgPriceList, Constants.FILE_CACHED_AVG_PRICE);
-                                task.handlePriceTaskState(DOWNLOAD_PRICE_COMPLETE);
+                                task.handlePriceTaskState(GAS_PRICE_COMPLETE);
                             }
 
                         }
@@ -171,6 +171,7 @@ public class GasPriceRunnable implements Runnable {
                         @Override
                         public void onFailure(@NonNull Call<AvgPriceModel> call, @NonNull Throwable t) {
                             log.e("Average price retrofit failed");
+                            task.handlePriceTaskState(GAS_PRICE_FAIL);
                         }
                     });
 
@@ -208,13 +209,14 @@ public class GasPriceRunnable implements Runnable {
                             log.i("sido pricelist: %s", sidoPriceList.size());
                             if(!sidoPriceList.isEmpty()) {
                                 savePriceInfo(sidoPriceList, Constants.FILE_CACHED_SIDO_PRICE);
-                                task.handlePriceTaskState(DOWNLOAD_PRICE_COMPLETE);
+                                task.handlePriceTaskState(GAS_PRICE_COMPLETE);
                             }
                         }
 
                         @Override
                         public void onFailure(@NonNull Call<SidoPriceModel> call, @NonNull Throwable t) {
                             log.e("SidoPrice reftrofit failed");
+                            task.handlePriceTaskState(GAS_PRICE_FAIL);
                         }
                     });
                     /*
@@ -251,20 +253,23 @@ public class GasPriceRunnable implements Runnable {
                             log.i("sigun pricelist: %s", sigunPriceList.size());
                             if(!sigunPriceList.isEmpty()) {
                                 savePriceInfo(sigunPriceList, Constants.FILE_CACHED_SIGUN_PRICE);
-                                task.handlePriceTaskState(DOWNLOAD_PRICE_COMPLETE);
+                                task.handlePriceTaskState(GAS_PRICE_COMPLETE);
                             }
                         }
 
                         @Override
-                        public void onFailure(@NonNull Call<SigunPriceModel> call,
-                                              @NonNull Throwable t) {
+                        public void onFailure(@NonNull Call<SigunPriceModel> call, @NonNull Throwable t) {
                             log.e("sigun price retrofit failed");
+                            task.handlePriceTaskState(GAS_PRICE_FAIL);
                         }
                     });
                     break;
             }
 
-        } catch (InterruptedException e) { e.printStackTrace();}
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+            task.handlePriceTaskState(INTERRUPTED);
+        }
     }
 
     private static class AvgPriceModel {

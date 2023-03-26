@@ -442,8 +442,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
     }
 
-    public void saveServiceData(int autoId) {
-        if(!doEmptyCheck()) return;
+    public int saveServiceData(int autoId) {
+        if(!doEmptyCheck()) return 0;
 
         ExpenseBaseEntity baseEntity = new ExpenseBaseEntity();
         ServiceManagerEntity serviceEntity = new ServiceManagerEntity();
@@ -484,8 +484,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             }
              */
 
-            fragmentModel.getTotalExpenseByCategory().setValue(serviceTotal);
-        }
+            //fragmentModel.getTotalExpenseByCategory().setValue(serviceTotal);
+            return baseEntity.totalExpense;
+        } else return 0;
     }
 
     private boolean doEmptyCheck() {

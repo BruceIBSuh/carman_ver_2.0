@@ -1,8 +1,10 @@
 package com.silverback.carman.threads;
 
+import static com.silverback.carman.threads.StationGasTask.DOWNLOAD_CURRENT_STATION;
+import static com.silverback.carman.threads.StationGasTask.DOWNLOAD_CURRENT_STATION_FAIL;
+import static com.silverback.carman.threads.StationGasTask.DOWNLOAD_NEAR_STATIONS;
 import static com.silverback.carman.threads.StationGasTask.DOWNLOAD_NEAR_STATIONS_FAIL;
 
-import android.content.Context;
 import android.location.Location;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -20,11 +22,6 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.Serializable;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -109,12 +106,21 @@ public class StationGasRunnable implements Runnable{
                 if(itemList.size() > 0) {
                     if (radius.matches(String.valueOf(Constants.GEOFENCE_RADIUS))) {
                         mTask.setCurrentStation(itemList.get(0));
-                        mTask.handleTaskState(StationGasTask.DOWNLOAD_CURRENT_STATION);
+                        mTask.handleTaskState(DOWNLOAD_CURRENT_STATION);
                     } else {
                         mTask.setNearStationList(itemList);
-                        mTask.handleTaskState(StationGasTask.DOWNLOAD_NEAR_STATIONS);
+                        mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS);
                     }
-                } //else mTask.setNearStationList(itemList);
+                } else {
+                    log.i("no item fetched");
+                    if (radius.matches(String.valueOf(Constants.GEOFENCE_RADIUS))) {
+                        mTask.setCurrentStation(null);
+                        mTask.handleTaskState(DOWNLOAD_CURRENT_STATION_FAIL);
+                    } else {
+                        mTask.setNearStationList(null);
+                        mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS_FAIL);
+                    }
+                }
 
             }
 

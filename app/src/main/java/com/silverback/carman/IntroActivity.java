@@ -8,6 +8,7 @@ import android.text.TextUtils;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.ads.MobileAds;
@@ -45,10 +46,10 @@ public class IntroActivity extends BaseActivity  {
     private ActivityIntroBinding binding;
     private FirebaseAuth mAuth;
     private FirebaseFirestore firestore;
-    private GasPriceTask gasPriceTask;
+    //private GasPriceTask gasPriceTask;
     private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
-    private String[] defaultDistrict;
+    //private String[] defaultDistrict;
     private boolean isFirstInit;
 
     @Override
@@ -61,14 +62,14 @@ public class IntroActivity extends BaseActivity  {
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
-        defaultDistrict = getResources().getStringArray(R.array.default_district);
-
+        //defaultDistrict = getResources().getStringArray(R.array.default_district);
 
         // On clicking the start button, fork the process into the first launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
             binding.pbIntro.setVisibility(View.VISIBLE);
             binding.viewStarterOn.setVisibility(View.VISIBLE);
+
             MobileAds.initialize(this, initializationStatus -> {
                 if(TextUtils.isEmpty(userId)) firstInitProcess();
                 else regularInitProcess();
@@ -88,13 +89,14 @@ public class IntroActivity extends BaseActivity  {
     public void onPause() {
         super.onPause();
         if(distCodeTask != null) distCodeTask = null;
-        if(gasPriceTask != null) gasPriceTask = null;
+        //if(gasPriceTask != null) gasPriceTask = null;
     }
 
     // Refactor requried: JSONArray as to the sido code and the service items currently defined as
     // resources and saved in SharedPreferences should be refactored to download directly from the server.
     // mAuth.getCurrentUser().getUid() / mAuth.getUid() what's difference?**/
     private void firstInitProcess() {
+        log.i("first ini: %s", isFirstInit);
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 FirebaseUser firebaseUser = mAuth.getCurrentUser();
@@ -131,10 +133,10 @@ public class IntroActivity extends BaseActivity  {
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
                 mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
 
-                // Create the default the auto data entity in the room
+                // Create the default the auto data entity in the room as far as the android api is
+                // equal or lower to the api 28
                 SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
                 entity.autoName = getString(R.string.def_autoname);
-                //entity.autoInfo = getString(R.string.pref_entry_void);
                 entity.autoInfo = null;
                 entity.fuelType = "B027";
                 entity.avgMileage = 5000;
@@ -153,6 +155,7 @@ public class IntroActivity extends BaseActivity  {
                         } else throw new FileNotFoundException();
                     } catch(FileNotFoundException e) { e.printStackTrace();}
                 });
+
             } else Toast.makeText(this, R.string.login_failed, Toast.LENGTH_SHORT).show();
         });
 
@@ -163,56 +166,37 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
-        /*
+        log.i("launcher regular process");
         Intent mainIntent = new Intent(this, MainActivity.class);
         mainIntent.putExtra("isFirstInit", isFirstInit);
         mainIntent.putExtra("userId", userId);
         mainIntent.putExtra("autoId", autoId);
 
-        if(checkPriceUpdate()) {
-            JSONArray json = getDefaultDistrict();
-            String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
-            gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
-
-            File file = new File(getFilesDir(), Constants.FILE_DISTRICT_CODE);
-            if(!file.exists()) {
-                log.i("District Code file not exists");
-                distCodeTask = ThreadManager.saveDistrictCodeTask(this, opinetModel);
-                opinetModel.districtPriceDone().observe(this, isDone -> {
-                    mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
-
-                    startActivity(mainIntent);
-                    binding.pbIntro.setVisibility(View.GONE);
-                    finish();
-                });
-            }
-        }//else {
-
         startActivity(mainIntent);
         binding.pbIntro.setVisibility(View.GONE);
         finish();
-        //}
-
-         */
+       /*
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
-            // Download the current gas prices and save them in the cache.
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
-                Intent mainIntent = new Intent(this, MainActivity.class);
-                mainIntent.putExtra("isFirstInit", isFirstInit);
+                //Intent mainIntent = new Intent(this, MainActivity.class);
+                //mainIntent.putExtra("isFirstInit", isFirstInit);
                 startActivity(mainIntent);
                 binding.pbIntro.setVisibility(View.GONE);
                 finish();
             });
 
         } else {
-            startActivity(new Intent(this, MainActivity.class));
+            //startActivity(new Intent(this, MainActivity.class));
+            startActivity(mainIntent);
             binding.pbIntro.setVisibility(View.GONE);
             finish();
         }
+
+        */
     }
 
     private JSONArray setDefaultServiceItems() {

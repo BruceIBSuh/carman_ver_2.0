@@ -177,7 +177,7 @@ public class SettingActivity extends BaseActivity implements
                 prefLiveData.removeObserver(this);
             }
         });
-
+        
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
         // if positive or show the message to tell the camera is disabled.
@@ -420,7 +420,8 @@ public class SettingActivity extends BaseActivity implements
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
 
                 geofenceHelper = new FavoriteGeofenceHelper(this);
-                favList = CarmanDatabase.getDatabaseInstance(this).favoriteModel().loadAllFavProviders();
+                //favList = CarmanDatabase.getDatabaseInstance(this).favoriteModel().loadAllFavProviders();
+                favList = mRoom.favoriteModel().loadAllFavProviders();
 
                 if(switchValue) {
                     setLocationPermissionByVersion();
@@ -441,7 +442,7 @@ public class SettingActivity extends BaseActivity implements
 
     private void createSettingFragment(SettingPreferenceDao.SettingPreference preference) {
         //if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
-
+        log.i("SettingPreference: %s", preference);
         settingFragment = new SettingPrefFragment(this);
         this.autoInfo = preference.autoInfo;
         Bundle bundle = new Bundle();

@@ -146,8 +146,6 @@ public class MainPricePagerFragment extends Fragment {
         });
     }
 
-
-
     private void updateStationPrice(StationFavRunnable.Info info) {
         FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(
                 firstFav.favoriteName, firstFav.providerId);

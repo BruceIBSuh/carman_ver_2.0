@@ -36,6 +36,7 @@ import com.google.firebase.firestore.WriteBatch;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.silverback.carman.BaseActivity;
+import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.coords.GeoPoint;
@@ -183,7 +184,7 @@ public class ExpenseGasFragment extends Fragment {
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvGasDatetime.setText(sdf.format(visitTime));
 
-        //totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
+        totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
         binding.tvGasMileage.setText(df.format(totalMileage));
         //binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
 
@@ -222,14 +223,23 @@ public class ExpenseGasFragment extends Fragment {
             log.i("locaiton fetched");
             if(isGeofenceIntent) return;
             if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
-                String[] defaultParams = ((BaseActivity)requireActivity()).getNearStationParams();
+                String[] defaultParams = ((ExpenseActivity)requireActivity()).getNearStationParams();
                 //defaultParams[1] = Constants.MIN_RADIUS;
                 defaultParams[1] = String.valueOf(Constants.GEOFENCE_RADIUS);
                 mPrevLocation = location;
 
                 // Fetch the station within the radius.
+                log.i("near station price fetching");
                 stnListTask = ThreadManager.startGasStationTask(stnListModel, location, defaultParams);
-                stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), info -> this.stnInfo = info);
+                stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), info -> {
+                    log.i("current station info: %s", info);
+                    if(info != null) this.stnInfo = info;
+                    else {
+                        binding.pbSearchStation.setVisibility(View.GONE);
+                        binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
+                    }
+                });
+
                 stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
                     this.favInfo = info;
                     setCurrentStation(stnInfo);
@@ -260,7 +270,7 @@ public class ExpenseGasFragment extends Fragment {
         // station picked out of FavoriteListFragment using FragmentSharedModel. With the station id,
         // StationFavTask gets started to have the gas price.
         fragmentModel.getFavoriteGasEntity().observe(getViewLifecycleOwner(), entity -> {
-            binding.tvStationName.setText(entity.stationName);
+            binding.etStationName.setText(entity.stationName);
             binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
             stnId = entity.stationId;
             isFavoriteGas = true;
@@ -312,12 +322,13 @@ public class ExpenseGasFragment extends Fragment {
     }
      */
 
+
     private void setCurrentStation(StationGasRunnable.Item info) {
         if(info != null) {
             this.stnInfo = info;
             stnName = info.stnName;
             stnId = info.stnId;
-            binding.tvStationName.setText(stnName);
+            binding.etStationName.setText(stnName);
             binding.etGasUnitPrice.setText(String.valueOf(info.gasPrice));
             binding.etGasUnitPrice.setCursorVisible(false);
 
@@ -441,8 +452,8 @@ public class ExpenseGasFragment extends Fragment {
     // Not only save the form data in the Room, but also upload the station rating and comment data
     // to Firestor. The local db and Firestore should be refactored to sync as long as the user gets
     // logged in.
-    public void saveGasData(String userId, int autoId) {
-        if(!doEmptyCheck()) return;
+    public int saveGasData(String userId, int autoId) {
+        if(!doEmptyCheck()) return 0;
 
         log.i("saveGasData param: autoId: %s", autoId);
         ExpenseBaseEntity baseEntity = new ExpenseBaseEntity();
@@ -453,7 +464,7 @@ public class ExpenseGasFragment extends Fragment {
         baseEntity.category = Constants.GAS;
         baseEntity.mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replaceAll(",", ""));
 
-        gasEntity.stnName = binding.tvStationName.getText().toString();
+        gasEntity.stnName = binding.etStationName.getText().toString();
         gasEntity.stnId = stnId;
         gasEntity.gasPayment = Integer.parseInt(binding.tvGasPayment.getText().toString().replaceAll(",", ""));
         gasEntity.gasAmount = Integer.parseInt(binding.tvGasAmount.getText().toString().replaceAll(",", ""));
@@ -467,14 +478,15 @@ public class ExpenseGasFragment extends Fragment {
         long rowId = mRoom.gasManagerModel().insertBoth(baseEntity, gasEntity);
         if(rowId > 0) {
             log.i("save in the room");
-
             //mSettings.edit().putString(PREF_ODOMETER, binding.tvGasMileage.getText().toString()).apply();
             int mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replace(",", ""));
             if(mileage > totalMileage) mRoom.settingPreferenceModel().updateTotalMileage(autoId, mileage);
 
-            fragmentModel.getTotalExpenseByCategory().setValue(baseEntity.totalExpense);
+            //fragmentModel.getTotalExpenseByCategory().postValue(baseEntity.totalExpense);
             uploadComment(userId);
-        }
+            return baseEntity.totalExpense;
+
+        } else return 0;
 
     }
 
@@ -519,7 +531,7 @@ public class ExpenseGasFragment extends Fragment {
     // checked.
     private boolean doEmptyCheck() {
         // Check if the gas station name is empty
-        if(TextUtils.isEmpty(binding.tvStationName.getText())) {
+        if(TextUtils.isEmpty(binding.etStationName.getText())) {
             String msg = getResources().getString(R.string.toast_station_name);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             return false;
@@ -567,7 +579,7 @@ public class ExpenseGasFragment extends Fragment {
 
     // The parent activity is started by GeofenceIntent notification.
     private void getGeofenceIntentAction() {
-        binding.tvStationName.setText(geoStnName);
+        binding.etStationName.setText(geoStnName);
         binding.etGasUnitPrice.setText(df.format(geoPrice));
         stnId = geoStnId;
         isFavoriteGas = true;

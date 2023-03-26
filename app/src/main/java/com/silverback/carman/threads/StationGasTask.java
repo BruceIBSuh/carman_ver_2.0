@@ -104,7 +104,7 @@ public class StationGasTask extends ThreadTask implements
 
     @Override
     public void setCurrentStation(StationGasRunnable.Item station) {
-        this.stationId = station.stnId;
+        if(station != null) this.stationId = station.stnId;
         viewModel.getCurrentStation().postValue(station);
     }
 
@@ -161,7 +161,7 @@ public class StationGasTask extends ThreadTask implements
 
             case DOWNLOAD_CURRENT_STATION_FAIL:
                 //viewModel.getCurrentStation().postValue(null);
-                outState = ThreadManager.DOWNLOAD_STATION_FAILED;
+                //outState = ThreadManager.DOWNLOAD_STATION_FAILED;
                 break;
 
             default: break;

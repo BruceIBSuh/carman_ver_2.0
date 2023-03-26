@@ -23,6 +23,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
@@ -98,6 +99,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     private int currentPage;
     private String userId;
     //private int autoId;
+    private boolean isSaved;
 
     //private String userName;
     private String title, autoName, pageTitle;
@@ -119,16 +121,28 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         title = getString(R.string.exp_toolbar_title);
         pageTitle = getString(R.string.exp_title_gas);
         log.i("autoId in ExpenseActivity: %s", autoId);
+
+        /*
         if(getIntent() != null) {
             //autoId = getIntent().getIntExtra("autoId", 0);
             autoName = getIntent().getStringExtra("autoName");
             totalMileage = getIntent().getIntExtra("totalMileage", -1);
         }
+         */
+        autoName = mRoom.settingPreferenceModel().getAutoName(autoId);
+        totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
 
+        /*
+        mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
+            autoName = pref.autoName;
+            totalMileage = pref.totalMileage;
+        });
+        */
         //pagerAdapter = new ExpensePagerAdapter(getSupportFragmentManager(), getLifecycle());
         //recentAdapter = new ExpenseRecentAdapter(getSupportFragmentManager(), getLifecycle());
         createTabLayout();
         createExpenseViewPager();
+
         //binding.appbar.addOnOffsetChangedListener(this);
         binding.appbar.addOnOffsetChangedListener(new AppBarStateChangeListener() {
             @Override
@@ -140,9 +154,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         expenseGraphFragment = new ExpenseGraphFragment();
         numPad = new NumberPadFragment();
         memoPad = new MemoPadFragment();
-
         locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
-        FragmentSharedModel fragmentModel = new ViewModelProvider(this).get(FragmentSharedModel.class);
 
         // Check if the activity gets started by clicking the notification.
         String action = getIntent().getAction();
@@ -150,14 +162,6 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
             isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
             geofenceCategory = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
         } //else locationTask = ThreadManager.fetchLocationTask(this, locationModel);
-
-        // Upon saving and uploading the expense data, back to MainActivity w/ a total expense
-        fragmentModel.getTotalExpenseByCategory().observe(this, totalExpense -> {
-            Intent resultIntent = new Intent();
-            resultIntent.putExtra("expense", totalExpense);
-            setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
-            finish();
-        });
     }
 
     @Override
@@ -199,12 +203,20 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
                 Intent mainIntent = new Intent(this, IntroActivity.class);
                 mainIntent.putExtra("isGeofencing", true);
                 startActivity(mainIntent);
+
             } else finish();
-            return true;
+            /*
+            {
+                if(isSaved) finish();
+                else Snackbar.make(binding.getRoot(), "not saved?", Snackbar.LENGTH_SHORT).show();
+            }
+
+             */
+            return false;
 
         } else if(item.getItemId() == R.id.save_expense) {
             saveExpenseData();
-            return true;
+            return false;
 
         } else return super.onOptionsItemSelected(item);
     }
@@ -288,8 +300,10 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
              */
             @Override
             public void onPageSelected(int position) {
+                log.i("onPageSelected");
                 super.onPageSelected(position);
                 currentPage = position;
+
                 if(binding.topframeExpense.getChildCount() > 0){
                     binding.topframeExpense.removeAllViews();
                 }
@@ -329,7 +343,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
                         break;
                 }
 
-                binding.appbar.setExpanded(true, true);
+                //binding.appbar.setExpanded(true, true);
             }
         };
     }
@@ -391,9 +405,6 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
                 if(isGeofencing && geofenceCategory == Constants.SVC) {
                     binding.pagerTabFragment.setCurrentItem(geofenceCategory);
                 }
-
-
-
                 // Check if the location permission is granted first then fetch the current location.
                 /*
                 final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
@@ -401,8 +412,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
                 if(permGranted == PackageManager.PERMISSION_GRANTED) {
                     locationTask = ThreadManager.fetchLocationTask(ExpenseActivity.this, locationModel);
                 }
-
-                 */
+                */
 
                 // Fetch the current loaction and visiting gas station based on it only after this
                 // animation ends to lessen the main thread load.
@@ -432,6 +442,16 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
             binding.topframeExpense.setLayoutParams(params);
 
         });
+    }
+
+    // DefaultParams: fuelCode, radius to locate, sorting radius
+    public final String[] getNearStationParams() {
+        String[] defaultParams = new String[3];
+        defaultParams[0] = mSettings.getString(Constants.FUEL, "B027");
+        defaultParams[1] = mSettings.getString(Constants.SEARCHING_RADIUS, "2500");
+        defaultParams[2] = mSettings.getString(Constants.ORDER, "2");
+
+        return defaultParams;
     }
 
     // Once a current location is fetched, get the current gas station based on it. This method
@@ -487,12 +507,22 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     // should be uploaded to Firestore at the same time only if the user is logged in. The method
     // to save data is defined in each fragment.
     private void saveExpenseData() {
+        int totalExpense = 0;
+        isSaved = true;
         Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
-        //String userId = getUserIdFromStorage(this);
         if(fragment instanceof ExpenseGasFragment) {
-            ((ExpenseGasFragment)fragment).saveGasData(userId, autoId);
+            totalExpense = ((ExpenseGasFragment)fragment).saveGasData(userId, autoId);
         } else if(fragment instanceof ExpenseServiceFragment) {
-            ((ExpenseServiceFragment)fragment).saveServiceData(autoId);
+            totalExpense = ((ExpenseServiceFragment)fragment).saveServiceData(autoId);
         }
+
+        log.i("total expense: %s", totalExpense);
+        if(totalExpense > 0) {
+            Intent resultIntent = new Intent();
+            resultIntent.putExtra("expense", totalExpense);
+            setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
+        }
+
+        finish();
     }
 }

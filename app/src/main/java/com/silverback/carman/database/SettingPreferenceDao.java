@@ -30,14 +30,17 @@ public abstract class SettingPreferenceDao {
             "FROM SettingPreferenceEntity WHERE rowid=:autoId")
     public abstract LiveData<SettingPreference> loadPreference(int autoId);
 
+    @Query("SELECT * FROM SettingPreferenceEntity WHERE rowid=:autoId")
+    public abstract SettingPreference getAutoPreference(int autoId);
+
+    @Query("SELECT auto_name FROM SettingPreferenceEntity WHERE rowid=:autoId")
+    public abstract String getAutoName(int autoId);
+
     @Query("SELECT fuel_type FROM SettingPreferenceEntity WHERE rowid=:autoId")
     public abstract String queryFuelType(int autoId);
 
     @Query("SELECT total_mileage FROM SettingPreferenceEntity WHERE rowid=:autoId")
     public abstract int queryTotalMileage(int autoId);
-
-    @Query("SELECT auto_info FROM SettingPreferenceEntity WHERE rowid=:autoId")
-    public abstract String getAutoInfo(int autoId);
 
     @Query("SELECT auto_info FROM SettingPreferenceEntity WHERE rowid=:autoId")
     public abstract LiveData<String> loadAutoInfo(int autoId);

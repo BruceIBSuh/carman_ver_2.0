@@ -94,9 +94,8 @@ public abstract class BaseActivity extends AppCompatActivity {
         mRoom = CarmanDatabase.getDatabaseInstance(this);
         userId = getUserIdFromStorage(this);
         autoId = mSettings.getInt("autoId", 0);
-        log.i("autoId in BaseActivity: %s", autoId);
         permCheckUtil = PermissionCheckUtil.getInstance();
-        isNetworkConnected = checkNetworkConnected(this);
+        //isNetworkConnected = checkNetworkConnected(this);
     }
 
     // Clear focus out of any EditText, no matter what is in any child fragments. MotionEvent.ACTION_
@@ -120,6 +119,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     // Check a state of the network
+    /*
     public static boolean checkNetworkConnected(Context context) {
         ConnectivityManager connManager = (ConnectivityManager)context
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -128,6 +128,8 @@ public abstract class BaseActivity extends AppCompatActivity {
         //return connManager.isActiveNetworkMetered
         // ();
     }
+
+     */
 
     /*
     public WorkRequest requestNetworkConnectedWork() {
@@ -158,15 +160,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         }
     }
 
-    // DefaultParams: fuelCode, radius to locate, sorting radius
-    public final String[] getNearStationParams() {
-        String[] defaultParams = new String[3];
-        defaultParams[0] = mSettings.getString(Constants.FUEL, "B027");
-        defaultParams[1] = mSettings.getString(Constants.SEARCHING_RADIUS, "2500");
-        defaultParams[2] = mSettings.getString(Constants.ORDER, "2");
 
-        return defaultParams;
-    }
 
     public DecimalFormat getDecimalFormat() {
         DecimalFormat df = (DecimalFormat)NumberFormat.getInstance(Locale.getDefault());
@@ -206,17 +200,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         return -1;
     }
 
-    // Check the time interval between the current time and the last update time saved in
-    // SharedPreferences under the name of "Constants.OPINET_UPDATE_TIME", and the extra boolean
-    // value passed from SettingsActivity that is true when the DistCode has changed,
-    // then decide whether to newly update for the opinet price list or not
-    // Big Bug here
-    public boolean checkPriceUpdate() {
-        long currentTime = System.currentTimeMillis();
-        long lastUpdate = mSettings.getLong(Constants.OPINET_LAST_UPDATE, 0L);
-        //return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
-        return (currentTime - lastUpdate) > 1000;
-    }
+
 
     // Measures the size of an android attribute based on ?attr/actionBarSize
     public float getActionbarHeight() {
@@ -264,6 +248,7 @@ public abstract class BaseActivity extends AppCompatActivity {
                 sb.append(line);
                 line = br.readLine();
             }
+
         } catch(IOException e) {e.printStackTrace();
         } finally {userId = sb.toString();}
 

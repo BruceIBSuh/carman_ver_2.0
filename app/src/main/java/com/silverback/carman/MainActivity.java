@@ -73,6 +73,8 @@ import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
 import com.silverback.carman.views.ProgressButton;
 
+import org.json.JSONArray;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -134,7 +136,6 @@ public class MainActivity extends BaseActivity implements
     private String gasCode;
     private File tempFile;
     private MenuItem autoNameItem;
-    //private boolean isFirst;
 
     private boolean bStnOrder = false; //false: distance true:price
     private int infoBoard = 0;
@@ -175,34 +176,64 @@ public class MainActivity extends BaseActivity implements
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Set the toolbar with icon, titile. The OptionsMenu are defined below to override
-        // methods.
+        // Set initial values to fields
+        boolean isFirstInit = getIntent().getBooleanExtra("isFirstInit", true);
+        arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
+        defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)
+        for(String param : defaultParams) log.i("initial default params: %s", param);
+
+        // Pop up the dialog for showing the permission guide only when the app starts first time.
+        if(isFirstInit) {
+            // Required the external storage permisssion as for Android 10 or above
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                log.i("reguired to have the external storage perm");
+            }
+            final String title = getString(R.string.dlg_main_permguide);
+            downloadDialogContent(title, "admin_docs/test.txt", false);
+        } else defaultParams[0] = "B027";
+
+
         setSupportActionBar(binding.toolbar);
         assert getSupportActionBar() != null;
         actionBar = getSupportActionBar();
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
-        //actionBar.setIcon(R.drawable.ic_user_blank_gray);
 
-        // Set initial values to fields
-        defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)
-        arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
-
-        // MainContent recyclerView adapter to display main content feeds
-        mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
-        mainContentFeedAdapter.setAutoId(autoId);
         final int divColor = getColor(R.color.recyclerDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
         RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIVIDER_HEIGHT_STN, 0, divColor);
+
+        // MainContent recyclerView adapter to display main content feeds
+        /*
+        new Thread(() -> {
+            log.i("feed spinner adapter created in the worker thread");
+            mainContentFeedAdapter = new MainContentFeedAdapter(
+                    MainActivity.this,  MainActivity.this);
+            mainContentFeedAdapter.setAutoId(autoId);
+            binding.recyclerContents.setAdapter(mainContentFeedAdapter);
+            binding.recyclerContents.addItemDecoration(divider);
+
+            // AdapterView(Spinner) to select a gas type.
+            ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
+                    MainActivity.this, R.array.spinner_fuel_name, R.layout.main_spinner_gas);
+            spinnerAdapter.setDropDownViewResource(R.layout.main_spinner_dropdown);
+            binding.mainTopFrame.spinnerGas.setAdapter(spinnerAdapter);
+            runOnUiThread(() -> setGasSpinnerSelection(defaultParams[0]));
+        }).start();
+        */
+
+        mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
+        mainContentFeedAdapter.setAutoId(autoId);
         binding.recyclerContents.setAdapter(mainContentFeedAdapter);
         binding.recyclerContents.addItemDecoration(divider);
 
         // AdapterView(Spinner) to select a gas type.
         ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
-                this, R.array.spinner_fuel_name, R.layout.main_spinner_gas);
+                MainActivity.this, R.array.spinner_fuel_name, R.layout.main_spinner_gas);
         spinnerAdapter.setDropDownViewResource(R.layout.main_spinner_dropdown);
         binding.mainTopFrame.spinnerGas.setAdapter(spinnerAdapter);
         setGasSpinnerSelection(defaultParams[0]);
+
 
         // Create MainPricePagerAdapter which displays the sido and sigun gas price on the first
         // page and the favorite station price on the second page.
@@ -247,12 +278,6 @@ public class MainActivity extends BaseActivity implements
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
-
-        // Pop up the dialog for showing the permission guide only when the app starts first time.
-        if(getIntent().getBooleanExtra("isFirstInit", false)) {
-            final String title = getString(R.string.dlg_main_permguide);
-            downloadDialogContent(title, "admin_docs/test.txt", false);
-        }
     }
 
     @Override
@@ -288,11 +313,6 @@ public class MainActivity extends BaseActivity implements
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_options_main, menu);
         autoNameItem = menu.findItem(R.id.action_switch_car);
-        /*
-        mRoom.settingPreferenceModel().loadAutoNames().observe(this, autoNames ->
-            autoNameItem.setTitle(autoNames.get(autoId)));
-
-         */
         autoNameItem.setTitle(R.string.option_main_switch);
         return super.onCreateOptionsMenu(menu);
     }
@@ -308,11 +328,15 @@ public class MainActivity extends BaseActivity implements
             //expenseIntent.putExtra("userId", userId);
             expenseIntent.putExtra("caller", Constants.REQUEST_MAIN_EXPENSE_TOTAL);
             expenseIntent.putExtra("autoId", autoId);
+            activityResultLauncher.launch(expenseIntent);
+
+            /*
             mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
                 expenseIntent.putExtra("autoName", pref.autoName);
                 expenseIntent.putExtra("totalMileage", pref.totalMileage);
                 activityResultLauncher.launch(expenseIntent);
             });
+             */
 
         } else if(item.getItemId() == R.id.action_board) {
             // The reason ActivityResultLauncher is used is that any post uploaded in BoardActivity
@@ -343,13 +367,39 @@ public class MainActivity extends BaseActivity implements
     // interact with the price viewpager, gas station recyclerview and info bar all at once.
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
+        log.i("onItemSelected: %s", pos);
         // Update the average price and the district price in the viewpager when the gas type changes
-        gasCode = (defaultParams[0].matches(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
+        gasCode = (defaultParams[0].equals(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
         log.i("gas code in onItemSelected: %s", gasCode);
+        //gasCode = arrGasCode[pos];
 
-        binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
-        mainPricePagerAdapter.setFuelCode(gasCode);
-        mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
+        if(checkPriceUpdate()) {
+            log.i("price update done");
+            JSONArray json = getDefaultDistrict();
+            String[] defaultDistrict = getResources().getStringArray(R.array.default_district);
+            String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
+            gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
+            opinetModel.districtPriceDone().observe(this, isDone -> {
+                if(!isDone) {
+                    log.i("failed to save the gas price from opinet");
+                    return;
+                }
+                binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
+                mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
+                createGasInfoBar();
+            });
+
+        } else {
+            log.i("price saved in the storage");
+            binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
+            mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
+            createGasInfoBar();
+
+        }
+
+        //binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
+        //mainPricePagerAdapter.setFuelCode(gasCode);
+        //mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
 
         // With the near-station recyclerview in the foreground, update the price info with a new gas
         // type selected.
@@ -361,7 +411,8 @@ public class MainActivity extends BaseActivity implements
             stnGasTask = ThreadManager.startGasStationTask(stationModel, mLastLocation, defaultParams);
         }
         // Update the multi-info bar with a new oil code.
-        createGasInfoBar();
+        //createGasInfoBar();
+        binding.appbar.setExpanded(true, true);
     }
 
     @Override
@@ -505,10 +556,22 @@ public class MainActivity extends BaseActivity implements
 
     }
 
+    // Check the time interval between the current time and the last update time saved in
+    // SharedPreferences under the name of "Constants.OPINET_UPDATE_TIME", and the extra boolean
+    // value passed from SettingsActivity that is true when the DistCode has changed,
+    // then decide whether to newly update for the opinet price list or not
+    // Big Bug here
+    public boolean checkPriceUpdate() {
+        long currentTime = System.currentTimeMillis();
+        long lastUpdate = mSettings.getLong(Constants.OPINET_LAST_UPDATE, 0L);
+        //return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
+        return (currentTime - lastUpdate) > 1000;
+    }
+
     // Reset the default fuel code by changing the fuel spinner
     private void setGasSpinnerSelection(String gasCode) {
         for(int i = 0; i < arrGasCode.length; i++) {
-            if(arrGasCode[i].matches(gasCode)) {
+            if(arrGasCode[i].equals(gasCode)) {
                 binding.mainTopFrame.spinnerGas.setSelection(i);
                 this.gasCode = arrGasCode[i];
                 break;
@@ -638,11 +701,13 @@ public class MainActivity extends BaseActivity implements
         );
 
         stationModel.getGasExceptionMessage().observe(this, err -> {
+            log.i("near station failed:%s", err);
             stnGasTask = null;
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
-            prevBtnId = -1;
-            progbtnList.get(FuelStation.GAS.ordinal()).resetProgress();
+            progbtnList.get(FuelStation.GAS.ordinal()).stopProgress();
+            //prevBtnId = -1;
+            //progbtnList.get(FuelStation.GAS.ordinal()).resetProgress();
         });
     }
 
@@ -712,8 +777,9 @@ public class MainActivity extends BaseActivity implements
             stnEvTask = null;
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
-            prevBtnId = -1;
-            progbtnList.get(FuelStation.EV.ordinal()).resetProgress();
+            progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
+            //prevBtnId = -1;
+            //progbtnList.get(FuelStation.EV.ordinal()).resetProgress();
         });
     }
 
@@ -744,8 +810,9 @@ public class MainActivity extends BaseActivity implements
             stnHydroTask = null;
             binding.tvEmptyview.setText(err);
             binding.viewFlipper.setDisplayedChild(2);
-            prevBtnId = -1;
-            progbtnList.get(FuelStation.HYDRO.ordinal()).resetProgress();
+            progbtnList.get(FuelStation.HYDRO.ordinal()).stopProgress();
+            //prevBtnId = -1;
+            //progbtnList.get(FuelStation.HYDRO.ordinal()).resetProgress();
         });
     }
 
@@ -889,7 +956,8 @@ public class MainActivity extends BaseActivity implements
 
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL: // ExpenseActivity oil
-                //int total = resultIntent.getIntExtra("expense", 0);
+                log.i("notify maincontent expense feed");
+                int total = resultIntent.getIntExtra("expense", 0);
                 int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
                 mainContentFeedAdapter.notifyItemChanged(content, autoId);
                 break;
@@ -921,7 +989,6 @@ public class MainActivity extends BaseActivity implements
             mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
                 log.i("new gas code: %s", pref.fuelType);
                 this.gasCode = pref.fuelType;
-                //defaultParams[0] = pref.fuelType;
                 mainPricePagerAdapter.setFuelCode(gasCode);
                 mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
                 setGasSpinnerSelection(gasCode);

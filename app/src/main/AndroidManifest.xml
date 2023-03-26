@@ -4,7 +4,8 @@
     package="com.silverback.carman">
 
     <uses-feature android:name="android.hardware,camera" android:required="false" />
-
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android:permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- ACCESS_BACKGROUND_LOCATION is required for Android 10(API 29) or above -->
@@ -30,8 +31,12 @@
         android:usesCleartextTraffic="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+        android:requestLegacyExternalStorage="true"
         tools:ignore="GoogleAppIndexingWarning">
+        <!--rfor Android 10 you place the following line in your AndroidManifest.xml tag -->
+        <!--requestLegacyExternalStorage should be for Android 10(Api 29)-->
         <!-- usesCleartextTraffic: 한국환경공단 전기자동차 충전소 접속시 필요 -->
+
         <receiver
             android:name=".geofence.GeofenceRebootReceiver"
             android:enabled="true"

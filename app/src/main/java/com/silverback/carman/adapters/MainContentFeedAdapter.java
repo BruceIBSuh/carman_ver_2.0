@@ -51,6 +51,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     // Objects
     private Context context;
+    private ContentType contentType;
     private final MainContentAdapterListener mCallback;
     private final FirebaseFirestore firestore;
     private MainContentNotificationBinding notiBinding;
@@ -100,7 +101,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        ContentType contentType = ContentType.values()[viewType];
+        contentType = ContentType.values()[viewType];
         this.context = parent.getContext();
 
         switch(contentType) {
@@ -145,7 +146,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        ContentType contentType = ContentType.values()[position];
+        contentType = ContentType.values()[position];
         switch(contentType) {
             case NOTIFICATION:
                 firestore.collection("admin_post").orderBy("timestamp", Query.Direction.DESCENDING)
@@ -244,7 +245,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
-            if(ContentType.values()[position] == ContentType.VIEWPAGER_EXPENSE) {
+            contentType = ContentType.values()[position];
+            if(contentType == ContentType.VIEWPAGER_EXPENSE) {
                 //if((Integer)payloads.get(0) >= 0) {
                 mainExpPagerAdapter.setAutoId((int)payloads.get(0));
                 expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
@@ -273,8 +275,4 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             Glide.with(context).load(imgUri).fitCenter().into(imgview);
         }
     }
-
-
-
-
 }

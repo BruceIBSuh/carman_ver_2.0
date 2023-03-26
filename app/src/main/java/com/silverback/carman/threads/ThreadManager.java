@@ -171,13 +171,10 @@ public class ThreadManager {
                             ((StationEvTask)task).getEvStnListRunnable()
                     );
                 //}
-
-
                 break;
 
             case EV_ADDRS_FAIL:
                 break;
-
 
             case TASK_COMPLETE:
                 if(task instanceof StationEvTask) {
@@ -187,10 +184,13 @@ public class ThreadManager {
                     log.i("service item progressbar");
                     Message svcProgressMessage = mMainHandler.obtainMessage(state, task);
                     svcProgressMessage.sendToTarget();
+                } else {
+                    log.i("task complete!!!");
                 }
                 break;
             case TASK_FAIL:
                 if(task instanceof StationEvTask) msg.sendToTarget();
+                else log.i("task failed!!!");
                 break;
 
             default: msg.sendToTarget();

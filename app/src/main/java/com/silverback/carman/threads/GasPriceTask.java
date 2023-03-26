@@ -15,6 +15,9 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(GasPriceTask.class);
+    static final int GAS_PRICE_COMPLETE = 100;
+    static final int GAS_PRICE_FAIL = -100;
+    static final int INTERRUPTED = -101;
 
     private OpinetViewModel viewModel;
     private final Runnable mAvgPriceRunnable, mSidoPriceRunnable, mSigunPriceRunnable;
@@ -26,7 +29,6 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
         mAvgPriceRunnable = new GasPriceRunnable(context, this, GasPriceRunnable.AVG);
         mSidoPriceRunnable = new GasPriceRunnable(context, this, GasPriceRunnable.SIDO);
         mSigunPriceRunnable = new GasPriceRunnable(context, this, GasPriceRunnable.SIGUN);
-
     }
 
     void initPriceTask(OpinetViewModel viewModel, String distCode) {
@@ -51,7 +53,6 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
         setCurrentThread(currentThread);
     }
 
-
     @Override
     public String getDistrictCode() {
         return distCode;
@@ -60,19 +61,25 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
     // Separate the gas price by category and handle it with corresponding viewmodel
     @Override
     public void handlePriceTaskState(int state) {
-        int outstate = -1;
+        int outstate = 0;
+        boolean isSaved;
         index++;
         if(index == 3) {
-            viewModel.districtPriceDone().postValue(true);
             switch (state) {
-                case GasPriceRunnable.DOWNLOAD_PRICE_COMPLETE:
+                case GAS_PRICE_COMPLETE:
                     outstate = sThreadManager.TASK_COMPLETE;
+                    isSaved = true;
                     break;
-                case GasPriceRunnable.DOWNLOAD_PRICE_FAILED:
+
+                case GAS_PRICE_FAIL:
                     outstate = sThreadManager.TASK_FAIL;
+                    isSaved = false;
                     break;
+
+                default: isSaved = true; break;
             }
 
+            viewModel.districtPriceDone().postValue(isSaved);
             sThreadManager.handleState(this, outstate);
         }
     }

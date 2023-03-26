@@ -225,12 +225,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // defined in SettingBaseFragment. The initial default should be
         autoInfoPref = findPreference(PREF_AUTODATA);
         assert autoInfoPref != null;
-        log.i("autoInfo: %s", autoData.autoInfo);
         if(!TextUtils.isEmpty(autoData.autoInfo)) {
             // Create List<String> autoInfoList defined in SettingBaseFragment
             parseAutoData(autoData.autoInfo);
-            autoInfoPref.showProgressBar(true);
-            queryAutoMaker(autoInfoList.get(AutoInfo.Maker.ordinal()));
+            //queryAutoMaker(autoInfoList.get(AutoInfo.Maker.ordinal()));
+            if(autoInfoList.size() > 0) {
+                queryAutoMaker(autoInfoList.get(0));
+                autoInfoPref.showProgressBar(true);
+            }
         } else autoInfoPref.setSummaryProvider(pref -> empty);
 
         // FuelType custom list preference
@@ -369,10 +371,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // If the automodel exisits, keep querying the model registration number. If not, hide the
         // progressbar when the automaker queries the number.
         String modelValue = autoInfoList.get(AutoInfo.Model.ordinal());
-        if(!TextUtils.isEmpty(modelValue)) {
+        log.i("model value: %s", modelValue);
+        if(!TextUtils.isEmpty(modelValue) && !modelValue.equals(empty)) {
             queryAutoModel(makershot.getId(), modelValue);
         } else {
-            String summary = String.format("%s [%s]", makershot.getId(), regMakerNum);
+            String summary = String.format("%s [ %s ]", makershot.getId(), regMakerNum);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);
         }
@@ -386,7 +389,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // queryAutoModel() would notify null to the listener w/o the model name.
         if(modelshot != null && modelshot.exists()) {
             String num = String.valueOf(modelshot.getLong("reg_model"));
-            String summary = String.format("%s [%s] %7s [%s]",
+            String summary = String.format("%s [ %s ] %7s [ %s ]",
                     autoInfoList.get(AutoInfo.Maker.ordinal()), regMakerNum, modelshot.getId(), num);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);

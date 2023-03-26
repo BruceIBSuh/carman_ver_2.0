@@ -7,11 +7,13 @@ import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 
 import androidx.annotation.Keep;
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.room.Ignore;
 
+import com.google.android.gms.tasks.OnFailureListener;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -46,15 +48,16 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // Package-private objects
     //ListenerRegistration autoListener;
     //Source source;
-    protected SharedPreferences mSettings;
-    protected CollectionReference autoRef;
+    public SharedPreferences mSettings;
+    public CollectionReference autoRef;
     //protected String maker, model, type, engine, year;
-    protected List<String> autoInfoList;
+    public List<String> autoInfoList;
 
     // Constructor
     public SettingBaseFragment() {
         super();
         autoRef = FirebaseFirestore.getInstance().collection("autodata");
+        autoInfoList = new ArrayList<>();
         // Attach the sanpshot listener to the basic collection, which initially downloades all
         // the auto data from Firestore, then manage the data with Firestore cache framework
         // once the listener is removed.
@@ -76,10 +79,9 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // passed as param to queryAutoMakerSnapshot(), an abstract method which should be implemented
     // either in SettingAutoFragment or SettingPrefFragment.
     protected void queryAutoMaker(String automaker) {
-        autoRef.document(automaker).get().addOnSuccessListener(snapshot -> {
-                    if(snapshot.exists()) {
-                        setAutoMakerSnapshot(snapshot);
-                    }
+        autoRef.document(automaker).get()
+                .addOnSuccessListener(snapshot -> {
+                    if(snapshot.exists()) setAutoMakerSnapshot(snapshot);
                 }).addOnFailureListener(Throwable::printStackTrace);
     }
 
@@ -90,11 +92,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected void queryAutoModel(String automaker, String modelName) {
         autoRef.document(automaker).collection("automodels").document(modelName).get()
                 .addOnSuccessListener(snapshot -> {
-                    if(snapshot.exists()) {
-                        log.i("model name: %s", snapshot.getString("model_type"));
-                        setAutoModelSnapshot(snapshot);
-                    }
-
+                    if(snapshot.exists()) setAutoModelSnapshot(snapshot);
                 }).addOnFailureListener(Throwable::printStackTrace);
     }
 
@@ -109,7 +107,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // You should use a SummaryProvider instead.
     void setSpannedAutoSummary(Preference pref, String summary) {
         SpannableString sb = new SpannableString(summary);
-        String reg = "\\[\\d+\\]";
+        String reg = "\\[ \\d+ ]";
         Matcher m = Pattern.compile(reg).matcher(summary);
         while(m.find()) {
             int color = ContextCompat.getColor(requireContext(), R.color.regit_num);
@@ -125,7 +123,6 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     // Each names are inherited to the child views of SettingPrefFragment and SettiingAutoFragment.
     protected void parseAutoData(String jsonString) {
         try {
-            autoInfoList = new ArrayList<>();
             JSONArray jsonArray = new JSONArray(jsonString);
             for(int i = 0; i < jsonArray.length(); i++) {
                 String value = jsonArray.isNull(i)?getString(R.string.pref_entry_void):jsonArray.optString(i);
