@@ -53,7 +53,6 @@ public class IntroActivity extends BaseActivity  {
     private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
     //private String[] defaultDistrict;
-    private AnimatorSet animatorSet;
     private boolean isFirstInit;
 
     @Override
@@ -72,9 +71,8 @@ public class IntroActivity extends BaseActivity  {
         // On clicking the start button, fork the process into the first launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
-            // Fork the process by whether to initiate the app first or not.
-            //if(TextUtils.isEmpty(userId)) firstInitProcess();
-            //else regularInitProcess();
+            binding.pbIntro.setVisibility(View.VISIBLE);
+            binding.viewStarterOn.setVisibility(View.VISIBLE);
             MobileAds.initialize(this, initializationStatus -> {
                 if(TextUtils.isEmpty(userId)) firstInitProcess();
                 else regularInitProcess();
@@ -85,7 +83,7 @@ public class IntroActivity extends BaseActivity  {
         // The activity is restarted by ExpenseActivity as it is initiated by clicking the Geofence
         // notification.
         if(getIntent().getBooleanExtra("isGeofencing", false)) {
-            //binding.pbIntro.setVisibility(View.VISIBLE);
+            binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
         }
     }
@@ -102,12 +100,6 @@ public class IntroActivity extends BaseActivity  {
     // mAuth.getCurrentUser().getUid() / mAuth.getUid() what's difference?**/
     private void firstInitProcess() {
         isFirstInit = true;
-        binding.imgviewLoading.setVisibility(View.VISIBLE);
-        binding.viewStarterOn.setVisibility(View.VISIBLE);
-        AnimatorSet animSet = (AnimatorSet)AnimatorInflater.loadAnimator(this, R.animator.loading_animator);
-        animSet.setTarget(binding.imgviewLoading);
-        animSet.start();
-
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 FirebaseUser firebaseUser = mAuth.getCurrentUser();
@@ -177,16 +169,14 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
-        log.i("launcher regular process");
-        binding.viewStarterOn.setVisibility(View.VISIBLE);
         Intent mainIntent = new Intent(this, MainActivity.class);
         mainIntent.putExtra("isFirstInit", isFirstInit);
         mainIntent.putExtra("userId", userId);
         mainIntent.putExtra("autoId", autoId);
 
         startActivity(mainIntent);
-        //binding.pbIntro.setVisibility(View.GONE);
-        //animatorSet.cancel();
+        binding.pbIntro.setVisibility(View.GONE);
+
         finish();
        /*
         if(checkPriceUpdate()) {

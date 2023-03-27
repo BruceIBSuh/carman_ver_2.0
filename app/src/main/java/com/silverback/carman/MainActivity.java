@@ -685,6 +685,7 @@ public class MainActivity extends BaseActivity implements
                 binding.recyclerStations.setAdapter(gasListAdapter);
 
             } else {
+                log.i("station list null");
                 binding.viewFlipper.setDisplayedChild(2);
                 SpannableString spannableMsg = getNoStationMessage();
                 binding.tvEmptyview.setText(spannableMsg);

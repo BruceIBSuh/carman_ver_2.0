@@ -89,8 +89,11 @@ public class StationGasTask extends ThreadTask implements
 
     @Override
     public void setNearStationList(List<StationGasRunnable.Item> stationList) {
-        mStationList = stationList;
-        count = mStationList.size();
+        if(stationList != null) {
+            mStationList = stationList;
+            count = mStationList.size();
+        }
+
         viewModel.getNearStationList().postValue(mStationList);
     }
 
