@@ -20,14 +20,13 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <ProgressBar
-        android:id="@+id/pb_intro"
+    <ImageView
+        android:id="@+id/imgview_loading"
         android:visibility="invisible"
-        android:layout_width="90dp"
-        android:layout_height="90dp"
-        android:background="@drawable/progbar_circle_bg"
-        android:indeterminateDrawable="@drawable/progbar_circle"
-        android:indeterminateOnly="true"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:contentDescription="@null"
+        android:background="@drawable/loading_background"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -35,8 +34,8 @@
 
     <ImageButton
         android:id="@+id/btn_start"
-        android:layout_width="70dp"
-        android:layout_height="70dp"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
         android:contentDescription="@null"
         android:background="@drawable/btn_start"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -48,12 +47,13 @@
         android:id="@+id/view_starter_on"
         android:layout_width="12dp"
         android:layout_height="4dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginBottom="40dp"
         android:background="@android:color/holo_red_light"
-        android:visibility="invisible"
-        app:layout_constraintEnd_toEndOf="@+id/btn_start"
-        app:layout_constraintStart_toStartOf="@+id/btn_start"
-        app:layout_constraintTop_toTopOf="@+id/btn_start" />
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView
         android:id="@+id/imgview_title_sub"

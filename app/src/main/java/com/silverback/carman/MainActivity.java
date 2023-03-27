@@ -177,7 +177,7 @@ public class MainActivity extends BaseActivity implements
         setContentView(binding.getRoot());
 
         // Set initial values to fields
-        boolean isFirstInit = getIntent().getBooleanExtra("isFirstInit", true);
+        boolean isFirstInit = getIntent().getBooleanExtra("isFirstInit", false);
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
         defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)
         for(String param : defaultParams) log.i("initial default params: %s", param);
@@ -185,9 +185,7 @@ public class MainActivity extends BaseActivity implements
         // Pop up the dialog for showing the permission guide only when the app starts first time.
         if(isFirstInit) {
             // Required the external storage permisssion as for Android 10 or above
-            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                log.i("reguired to have the external storage perm");
-            }
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) log.i("external storage perm?");
             final String title = getString(R.string.dlg_main_permguide);
             downloadDialogContent(title, "admin_docs/test.txt", false);
         } else defaultParams[0] = "B027";

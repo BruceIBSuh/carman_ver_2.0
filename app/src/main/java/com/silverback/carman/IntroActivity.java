@@ -1,11 +1,14 @@
 package com.silverback.carman;
 
+import android.animation.AnimatorInflater;
+import android.animation.AnimatorSet;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -50,6 +53,7 @@ public class IntroActivity extends BaseActivity  {
     private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
     //private String[] defaultDistrict;
+    private AnimatorSet animatorSet;
     private boolean isFirstInit;
 
     @Override
@@ -62,14 +66,15 @@ public class IntroActivity extends BaseActivity  {
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
+        isFirstInit = false;
         //defaultDistrict = getResources().getStringArray(R.array.default_district);
 
         // On clicking the start button, fork the process into the first launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
-            binding.pbIntro.setVisibility(View.VISIBLE);
-            binding.viewStarterOn.setVisibility(View.VISIBLE);
-
+            // Fork the process by whether to initiate the app first or not.
+            //if(TextUtils.isEmpty(userId)) firstInitProcess();
+            //else regularInitProcess();
             MobileAds.initialize(this, initializationStatus -> {
                 if(TextUtils.isEmpty(userId)) firstInitProcess();
                 else regularInitProcess();
@@ -80,7 +85,7 @@ public class IntroActivity extends BaseActivity  {
         // The activity is restarted by ExpenseActivity as it is initiated by clicking the Geofence
         // notification.
         if(getIntent().getBooleanExtra("isGeofencing", false)) {
-            binding.pbIntro.setVisibility(View.VISIBLE);
+            //binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
         }
     }
@@ -88,7 +93,7 @@ public class IntroActivity extends BaseActivity  {
     @Override
     public void onPause() {
         super.onPause();
-        if(distCodeTask != null) distCodeTask = null;
+        //if(distCodeTask != null) distCodeTask = null;
         //if(gasPriceTask != null) gasPriceTask = null;
     }
 
@@ -96,7 +101,13 @@ public class IntroActivity extends BaseActivity  {
     // resources and saved in SharedPreferences should be refactored to download directly from the server.
     // mAuth.getCurrentUser().getUid() / mAuth.getUid() what's difference?**/
     private void firstInitProcess() {
-        log.i("first ini: %s", isFirstInit);
+        isFirstInit = true;
+        binding.imgviewLoading.setVisibility(View.VISIBLE);
+        binding.viewStarterOn.setVisibility(View.VISIBLE);
+        AnimatorSet animSet = (AnimatorSet)AnimatorInflater.loadAnimator(this, R.animator.loading_animator);
+        animSet.setTarget(binding.imgviewLoading);
+        animSet.start();
+
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 FirebaseUser firebaseUser = mAuth.getCurrentUser();
@@ -150,7 +161,7 @@ public class IntroActivity extends BaseActivity  {
                 opinetModel.distCodeComplete().observe(this, isComplete -> {
                     try {
                         if (isComplete) {
-                            binding.pbIntro.setVisibility(View.INVISIBLE);
+                            //binding.pbIntro.setVisibility(View.INVISIBLE);
                             regularInitProcess();
                         } else throw new FileNotFoundException();
                     } catch(FileNotFoundException e) { e.printStackTrace();}
@@ -167,13 +178,15 @@ public class IntroActivity extends BaseActivity  {
     // retrieved from the Room database.
     private void regularInitProcess() {
         log.i("launcher regular process");
+        binding.viewStarterOn.setVisibility(View.VISIBLE);
         Intent mainIntent = new Intent(this, MainActivity.class);
         mainIntent.putExtra("isFirstInit", isFirstInit);
         mainIntent.putExtra("userId", userId);
         mainIntent.putExtra("autoId", autoId);
 
         startActivity(mainIntent);
-        binding.pbIntro.setVisibility(View.GONE);
+        //binding.pbIntro.setVisibility(View.GONE);
+        //animatorSet.cancel();
         finish();
        /*
         if(checkPriceUpdate()) {
