@@ -40,6 +40,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
+import com.google.android.gms.ads.MobileAds;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
@@ -204,7 +205,6 @@ public class MainActivity extends BaseActivity implements
         // MainContent recyclerView adapter to display main content feeds
         /*
         new Thread(() -> {
-            log.i("feed spinner adapter created in the worker thread");
             mainContentFeedAdapter = new MainContentFeedAdapter(
                     MainActivity.this,  MainActivity.this);
             mainContentFeedAdapter.setAutoId(autoId);

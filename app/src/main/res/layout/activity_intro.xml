@@ -8,7 +8,6 @@
     android:background="@color/primaryColor"
     tools:context=".IntroActivity">
 
-
     <ImageView
         android:id="@+id/imgview_title_main"
         android:layout_width="80dp"
@@ -20,7 +19,21 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+    <!--
+    <ImageView
+        android:id="@+id/pb_intro"
 
+        android:layout_width="90dp"
+        android:layout_height="90dp"
+        android:background="@drawable/loading_background"
+        android:indeterminateDrawable="@drawable/progbar_circle"
+        android:indeterminateOnly="true"
+        android:contentDescription="@null"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+    -->
     <ProgressBar
         android:id="@+id/pb_intro"
         android:visibility="invisible"

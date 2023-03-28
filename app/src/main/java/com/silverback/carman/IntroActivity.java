@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.ImageView;
@@ -73,11 +74,18 @@ public class IntroActivity extends BaseActivity  {
         binding.btnStart.setOnClickListener(view -> {
             binding.pbIntro.setVisibility(View.VISIBLE);
             binding.viewStarterOn.setVisibility(View.VISIBLE);
+
+            new Thread(() -> MobileAds.initialize(IntroActivity.this));
+
+            if(TextUtils.isEmpty(userId)) firstInitProcess();
+            else regularInitProcess();
+            /*
             MobileAds.initialize(this, initializationStatus -> {
+                log.i("MoblieAds thread: %s", Thread.currentThread());
                 if(TextUtils.isEmpty(userId)) firstInitProcess();
                 else regularInitProcess();
             });
-
+            */
         });
 
         // The activity is restarted by ExpenseActivity as it is initiated by clicking the Geofence
@@ -145,6 +153,7 @@ public class IntroActivity extends BaseActivity  {
                 entity.avgMileage = 5000;
                 entity.totalMileage = 5000;
                 mRoom.settingPreferenceModel().insertAuto(entity);
+                log.i("SettingPreference");
 
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
                 // them in the internal storage. It may be replaced by downloading it from the server
@@ -169,15 +178,19 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
+        binding.pbIntro.setVisibility(View.GONE);
         Intent mainIntent = new Intent(this, MainActivity.class);
         mainIntent.putExtra("isFirstInit", isFirstInit);
         mainIntent.putExtra("userId", userId);
         mainIntent.putExtra("autoId", autoId);
 
-        startActivity(mainIntent);
-        binding.pbIntro.setVisibility(View.GONE);
 
-        finish();
+        MobileAds.initialize(this, initializationStatus -> {
+            startActivity(mainIntent);
+            finish();
+        });
+
+        //binding.pbIntro.setVisibility(View.GONE);
        /*
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();

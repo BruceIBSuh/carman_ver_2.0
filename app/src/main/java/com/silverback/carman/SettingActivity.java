@@ -444,7 +444,7 @@ public class SettingActivity extends BaseActivity implements
         //if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
         log.i("SettingPreference: %s", preference);
         settingFragment = new SettingPrefFragment(this);
-        this.autoInfo = preference.autoInfo;
+        if(preference != null) this.autoInfo = preference.autoInfo;
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putInt("autoId", autoId);
