@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.widget.TextView;
 
 import com.silverback.carman.R;
+import com.silverback.carman.databinding.ViewSidoPriceBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -24,6 +25,7 @@ public class OpinetSidoPriceView extends OpinetPriceView {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(OpinetSidoPriceView.class);
     // Objects
+    private ViewSidoPriceBinding sidoBinding;
     private TextView tvSidoName, tvSidoPrice;
     private float price, diff;
     private String sidoName;
@@ -43,9 +45,10 @@ public class OpinetSidoPriceView extends OpinetPriceView {
     protected void getAttributes(Context context, AttributeSet attrs) {
         //LayoutInflater inflater = (LayoutInflater)getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         //linearLayout = (LinearLayout)inflater.inflate(R.layout.view_avg_price, this, true);
-        LayoutInflater.from(context).inflate(R.layout.view_sido_price, this, true);
-        tvSidoName = findViewById(R.id.tv_sido_name);
-        tvSidoPrice = findViewById(R.id.tv_sido_price);
+        //LayoutInflater.from(context).inflate(R.layout.view_sido_price, this, true);
+        sidoBinding = ViewSidoPriceBinding.inflate(LayoutInflater.from(context), this, true);
+        //tvSidoName = findViewById(R.id.tv_sido_name);
+        //tvSidoPrice = findViewById(R.id.tv_sido_price);
 
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.OpinetSidoPriceView);
         try {
@@ -73,8 +76,8 @@ public class OpinetSidoPriceView extends OpinetPriceView {
                     sidoName = sidoPrice.sidoName;
                     price = Float.parseFloat(sidoPrice.price);
                     diff = Float.parseFloat(sidoPrice.diff);
-                    tvSidoName.setText(sidoName);
-                    setColoredTextView(tvSidoPrice, price, diff);
+                    sidoBinding.tvSidoName.setText(sidoName);
+                    setColoredTextView(sidoBinding.tvSidoPrice, price, diff);
                 }
             }
         } catch(IOException | ClassNotFoundException e) { e.printStackTrace();}

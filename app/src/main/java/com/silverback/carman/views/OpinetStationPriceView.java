@@ -93,7 +93,6 @@ public class OpinetStationPriceView extends OpinetPriceView {
             binding.tvFavName.setText(R.string.main_pricepager_no_favorite);
             binding.tvFavPrice.setText("");
         }
-
     }
 
 }

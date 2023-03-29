@@ -9,13 +9,13 @@
         android:id="@+id/tv_sido_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="@dimen/mediumText" />
+        android:textSize="15sp" />
 
     <TextView
         android:id="@+id/tv_sido_price"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="5dp"
-        android:textSize="@dimen/smallText" />
+        android:textSize="14sp" />
 
 </LinearLayout>

@@ -1,18 +1,13 @@
 package com.silverback.carman;
 
-import android.animation.AnimatorInflater;
-import android.animation.AnimatorSet;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
 import android.text.TextUtils;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.ads.MobileAds;
@@ -35,7 +30,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -50,10 +44,10 @@ public class IntroActivity extends BaseActivity  {
     private ActivityIntroBinding binding;
     private FirebaseAuth mAuth;
     private FirebaseFirestore firestore;
-    //private GasPriceTask gasPriceTask;
+    private GasPriceTask gasPriceTask;
     private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
-    //private String[] defaultDistrict;
+    private String[] defaultDistrict;
     private boolean isFirstInit;
 
     @Override
@@ -67,7 +61,8 @@ public class IntroActivity extends BaseActivity  {
         firestore = FirebaseFirestore.getInstance();
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         isFirstInit = false;
-        //defaultDistrict = getResources().getStringArray(R.array.default_district);
+        defaultDistrict = getResources().getStringArray(R.array.default_district);
+        new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
 
         // On clicking the start button, fork the process into the first launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
@@ -75,17 +70,8 @@ public class IntroActivity extends BaseActivity  {
             binding.pbIntro.setVisibility(View.VISIBLE);
             binding.viewStarterOn.setVisibility(View.VISIBLE);
 
-            new Thread(() -> MobileAds.initialize(IntroActivity.this));
-
             if(TextUtils.isEmpty(userId)) firstInitProcess();
             else regularInitProcess();
-            /*
-            MobileAds.initialize(this, initializationStatus -> {
-                log.i("MoblieAds thread: %s", Thread.currentThread());
-                if(TextUtils.isEmpty(userId)) firstInitProcess();
-                else regularInitProcess();
-            });
-            */
         });
 
         // The activity is restarted by ExpenseActivity as it is initiated by clicking the Geofence
@@ -99,8 +85,8 @@ public class IntroActivity extends BaseActivity  {
     @Override
     public void onPause() {
         super.onPause();
-        //if(distCodeTask != null) distCodeTask = null;
-        //if(gasPriceTask != null) gasPriceTask = null;
+        if(distCodeTask != null) distCodeTask = null;
+        if(gasPriceTask != null) gasPriceTask = null;
     }
 
     // Refactor requried: JSONArray as to the sido code and the service items currently defined as
@@ -131,29 +117,32 @@ public class IntroActivity extends BaseActivity  {
                     } catch (IOException | SecurityException e) { e.printStackTrace();}
                 });
 
-                // Put the default district(sido, sigun, code) into the setting.
-                // Refactor required to be converted to Enum type.
-                JSONArray jsonDistArray = new JSONArray(Arrays.asList(
-                        getResources().getStringArray(R.array.default_district)));
-                mSettings.edit().putString(Constants.DISTRICT, jsonDistArray.toString()).apply();
 
-                // Retrive the default service items as JSONArray and save them in SharedPreferences.
-                // It may be also replaced by downloading from the server
-                // Refactor required to opt to get items either here or download from Firiebase.
-                JSONArray jsonServiceItemArray = setDefaultServiceItems();
-                mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
-                mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
+                new Thread((Runnable) () -> {
+                    // Put the default district(sido, sigun, code) into the setting.
+                    // Refactor required to be converted to Enum type.
+                    JSONArray jsonDistArray = new JSONArray(Arrays.asList(
+                            getResources().getStringArray(R.array.default_district)));
+                    mSettings.edit().putString(Constants.DISTRICT, jsonDistArray.toString()).apply();
 
-                // Create the default the auto data entity in the room as far as the android api is
-                // equal or lower to the api 28
-                SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
-                entity.autoName = getString(R.string.def_autoname);
-                entity.autoInfo = null;
-                entity.fuelType = "B027";
-                entity.avgMileage = 5000;
-                entity.totalMileage = 5000;
-                mRoom.settingPreferenceModel().insertAuto(entity);
-                log.i("SettingPreference");
+                    // Retrive the default service items as JSONArray and save them in SharedPreferences.
+                    // It may be also replaced by downloading from the server
+                    // Refactor required to opt to get items either here or download from Firiebase.
+                    JSONArray jsonServiceItemArray = setDefaultServiceItems();
+                    mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
+                    mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
+
+                    // Create the default the auto data entity in the room as far as the android api is
+                    // equal or lower to the api 28
+                    SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
+                    entity.autoName = getString(R.string.def_autoname);
+                    entity.autoInfo = null;
+                    entity.fuelType = "B027";
+                    entity.avgMileage = 5000;
+                    entity.totalMileage = 5000;
+                    mRoom.settingPreferenceModel().insertAuto(entity);
+
+                }).start();
 
                 // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
                 // them in the internal storage. It may be replaced by downloading it from the server
@@ -161,10 +150,8 @@ public class IntroActivity extends BaseActivity  {
                 distCodeTask = ThreadManager.saveDistrictCodeTask(this, opinetModel);
                 opinetModel.distCodeComplete().observe(this, isComplete -> {
                     try {
-                        if (isComplete) {
-                            //binding.pbIntro.setVisibility(View.INVISIBLE);
-                            regularInitProcess();
-                        } else throw new FileNotFoundException();
+                        if(isComplete) regularInitProcess();
+                        else throw new FileNotFoundException();
                     } catch(FileNotFoundException e) { e.printStackTrace();}
                 });
 
@@ -178,41 +165,31 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
-        binding.pbIntro.setVisibility(View.GONE);
         Intent mainIntent = new Intent(this, MainActivity.class);
         mainIntent.putExtra("isFirstInit", isFirstInit);
         mainIntent.putExtra("userId", userId);
         mainIntent.putExtra("autoId", autoId);
 
-
-        MobileAds.initialize(this, initializationStatus -> {
-            startActivity(mainIntent);
-            finish();
-        });
-
-        //binding.pbIntro.setVisibility(View.GONE);
-       /*
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
+
+            // Download the current gas prices and save them in the cache.
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
             opinetModel.districtPriceDone().observe(this, isDone -> {
-                mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
-                //Intent mainIntent = new Intent(this, MainActivity.class);
-                //mainIntent.putExtra("isFirstInit", isFirstInit);
+                if(isDone) {
+                    mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
+                } else {
+                    Toast.makeText(IntroActivity.this, "Failed to save the price", Toast.LENGTH_SHORT).show();
+                }
                 startActivity(mainIntent);
-                binding.pbIntro.setVisibility(View.GONE);
                 finish();
             });
 
         } else {
-            //startActivity(new Intent(this, MainActivity.class));
             startActivity(mainIntent);
-            binding.pbIntro.setVisibility(View.GONE);
             finish();
         }
-
-        */
     }
 
     private JSONArray setDefaultServiceItems() {
@@ -243,6 +220,18 @@ public class IntroActivity extends BaseActivity  {
         jsonObject.put("month", month);
 
         return jsonObject;
+    }
+
+    // Check the time interval between the current time and the last update time saved in
+    // SharedPreferences under the name of "Constants.OPINET_UPDATE_TIME", and the extra boolean
+    // value passed from SettingsActivity that is true when the DistCode has changed,
+    // then decide whether to newly update for the opinet price list or not
+    // Big Bug here
+    public boolean checkPriceUpdate() {
+        long currentTime = System.currentTimeMillis();
+        long lastUpdate = mSettings.getLong(Constants.OPINET_LAST_UPDATE, 0L);
+        //return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
+        return (currentTime - lastUpdate) > 1000;
     }
 
 }
