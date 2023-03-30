@@ -190,7 +190,6 @@ public class MainActivity extends BaseActivity implements
             downloadDialogContent(title, "admin_docs/test.txt", false);
         } //else defaultParams[0] = "B027";
 
-
         setSupportActionBar(binding.toolbar);
         assert getSupportActionBar() != null;
         actionBar = getSupportActionBar();
@@ -201,12 +200,10 @@ public class MainActivity extends BaseActivity implements
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
         RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIVIDER_HEIGHT_STN, 0, divColor);
 
-
         mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
         mainContentFeedAdapter.setAutoId(autoId);
         binding.recyclerContents.addItemDecoration(divider);
         binding.recyclerContents.setAdapter(mainContentFeedAdapter);
-
         /*
         new Thread(() -> {
             mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
@@ -215,6 +212,7 @@ public class MainActivity extends BaseActivity implements
             runOnUiThread(() -> binding.recyclerContents.setAdapter(mainContentFeedAdapter));
         }).start();
         */
+
         // AdapterView(Spinner) to select a gas type.
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
