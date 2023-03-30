@@ -87,4 +87,7 @@
     <!--Setting -->
     <color name="regit_num">#3399FF</color>
 
+    <!-- MainActivity -->
+    <color name="main_fav_price">#FFB266</color>
+
 </resources>

@@ -31,11 +31,12 @@
     <ImageButton
         android:id="@+id/imgbtn_notification"
         android:layout_width="wrap_content"
-        android:layout_height="20dp"
-        android:background="@null"
+        android:layout_height="wrap_content"
         android:contentDescription="@null"
+        android:background="@null"
+        app:layout_constraintBottom_toBottomOf="@+id/textView"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/textView"
         app:srcCompat="@drawable/btn_board" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -60,7 +61,6 @@
         android:layout_width="0dp"
         android:layout_height="70dp"
         android:layout_marginTop="8dp"
-        android:background="@android:color/holo_green_light"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         app:layout_constraintBottom_toBottomOf="parent"

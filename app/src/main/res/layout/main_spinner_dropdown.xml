@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#E0E0E0"
+    android:background="@android:color/white"
     android:gravity="start|center_vertical"
-    android:padding="3dp"
-    android:textSize="@dimen/smallText"/>
+    android:padding="5dp"
+    android:textSize="15sp"/>

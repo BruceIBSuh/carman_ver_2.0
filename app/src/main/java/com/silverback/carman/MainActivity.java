@@ -177,6 +177,8 @@ public class MainActivity extends BaseActivity implements
 
         // Set initial values to fields
         boolean isFirstInit = getIntent().getBooleanExtra("isFirstInit", false);
+        boolean isGasPrice = getIntent().getBooleanExtra("isGasPrice", false);
+
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
         defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)
 
@@ -199,19 +201,20 @@ public class MainActivity extends BaseActivity implements
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
         RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIVIDER_HEIGHT_STN, 0, divColor);
 
-        /*
+
         mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
         mainContentFeedAdapter.setAutoId(autoId);
         binding.recyclerContents.addItemDecoration(divider);
         binding.recyclerContents.setAdapter(mainContentFeedAdapter);
-        */
+
+        /*
         new Thread(() -> {
             mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
             mainContentFeedAdapter.setAutoId(autoId);
             binding.recyclerContents.addItemDecoration(divider);
             runOnUiThread(() -> binding.recyclerContents.setAdapter(mainContentFeedAdapter));
         }).start();
-
+        */
         // AdapterView(Spinner) to select a gas type.
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
@@ -234,8 +237,14 @@ public class MainActivity extends BaseActivity implements
         binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
          */
         new Thread(() -> {
+            /*
+            if(!isGasPrice) {
+                log.i("required to handle an exception in downloading the current gas price");
+                return;
+            }
+             */
             binding.mainTopFrame.viewpagerPrice.setOffscreenPageLimit(1);
-            binding.mainTopFrame.viewpagerPrice.setPageTransformer((page, pos) -> page.setTranslationX(pos * -20));
+            binding.mainTopFrame.viewpagerPrice.setPageTransformer((page, pos) -> page.setTranslationX(pos * -10));
             mainPricePagerAdapter = new MainPricePagerAdapter(this);
             mainPricePagerAdapter.setFuelCode(defaultParams[0]);
             runOnUiThread(() -> binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter));
@@ -250,7 +259,6 @@ public class MainActivity extends BaseActivity implements
             binding.appbar.addOnOffsetChangedListener((appbar, offset) -> showMultiInfoBar(offset, infoBoard));
             binding.mainTopFrame.spinnerGas.setOnItemSelectedListener(this);
             //binding.recyclerStations.addOnScrollListener(scrollListener);
-
         }).start();
 
         // Create the station list of gas, ev, hydro.

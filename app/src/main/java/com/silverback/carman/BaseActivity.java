@@ -149,7 +149,8 @@ public abstract class BaseActivity extends AppCompatActivity {
      */
 
     // Get the district name and code from SharedPreferences which saves them as type of JSONString
-    // because it cannot contain any array generics.
+    // because it cannot contain any array generics. Referrenced in IntroActivity and SettingActivity
+    // as well.
     public JSONArray getDefaultDistrict() {
         try {
             return new JSONArray(mSettings.getString(Constants.DISTRICT,

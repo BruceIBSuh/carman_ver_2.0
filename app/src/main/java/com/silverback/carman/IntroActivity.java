@@ -55,21 +55,25 @@ public class IntroActivity extends BaseActivity  {
         super.onCreate(savedInstanceState);
         binding = ActivityIntroBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        // Initialize Admob on worker thread
+        new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
 
         // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
+
         isFirstInit = false;
         defaultDistrict = getResources().getStringArray(R.array.default_district);
-        new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
 
         // On clicking the start button, fork the process into the first launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
             binding.pbIntro.setVisibility(View.VISIBLE);
             binding.viewStarterOn.setVisibility(View.VISIBLE);
-
+            // When using the external storage for saving the app data, the user id would
+            // reamin in the internal storage even if the app is removed. This is the case
+            // particularly for Android 10(Q)(API 29)
             if(TextUtils.isEmpty(userId)) firstInitProcess();
             else regularInitProcess();
         });
@@ -91,7 +95,6 @@ public class IntroActivity extends BaseActivity  {
 
     // Refactor requried: JSONArray as to the sido code and the service items currently defined as
     // resources and saved in SharedPreferences should be refactored to download directly from the server.
-    // mAuth.getCurrentUser().getUid() / mAuth.getUid() what's difference?**/
     private void firstInitProcess() {
         isFirstInit = true;
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
@@ -99,7 +102,7 @@ public class IntroActivity extends BaseActivity  {
                 FirebaseUser firebaseUser = mAuth.getCurrentUser();
                 if(firebaseUser == null || mAuth.getUid() == null) return;
 
-                isFirstInit = true;
+                // mAuth.getCurrentUser().getUid() / mAuth.getUid() what's difference?
                 final String userId = mAuth.getUid();
                 final int autoId = 0;
 
@@ -118,7 +121,7 @@ public class IntroActivity extends BaseActivity  {
                 });
 
 
-                new Thread((Runnable) () -> {
+                new Thread(() -> {
                     // Put the default district(sido, sigun, code) into the setting.
                     // Refactor required to be converted to Enum type.
                     JSONArray jsonDistArray = new JSONArray(Arrays.asList(
@@ -132,8 +135,10 @@ public class IntroActivity extends BaseActivity  {
                     mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
                     mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
 
-                    // Create the default the auto data entity in the room as far as the android api is
-                    // equal or lower to the api 28
+                    // Create the default auto data entity in the room as far as the android api is
+                    // equal or lower to the api 28, which does not need the external storage permission.
+                    // The higher version requires the permission but, temporarily apply the exception
+                    // defined in the manifest file as requestLegacyExternalStorage.
                     SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
                     entity.autoName = getString(R.string.def_autoname);
                     entity.autoInfo = null;
@@ -144,15 +149,16 @@ public class IntroActivity extends BaseActivity  {
 
                 }).start();
 
-                // Initiate DistrictCodeTask to get the district codes provided by Opinet and save
-                // them in the internal storage. It may be replaced by downloading it from the server
-                // every time the app starts for decreasing the app size
+                // Download the district codes provided by Opinet and save them in the internal storage.
                 distCodeTask = ThreadManager.saveDistrictCodeTask(this, opinetModel);
                 opinetModel.distCodeComplete().observe(this, isComplete -> {
                     try {
                         if(isComplete) regularInitProcess();
                         else throw new FileNotFoundException();
-                    } catch(FileNotFoundException e) { e.printStackTrace();}
+                    } catch(FileNotFoundException e) {
+                        e.printStackTrace();
+                        Toast.makeText(this, R.string.err_intro_distcode, Toast.LENGTH_SHORT).show();
+                    }
                 });
 
             } else Toast.makeText(this, R.string.login_failed, Toast.LENGTH_SHORT).show();
@@ -177,16 +183,16 @@ public class IntroActivity extends BaseActivity  {
             // Download the current gas prices and save them in the cache.
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
             opinetModel.districtPriceDone().observe(this, isDone -> {
-                if(isDone) {
-                    mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
-                } else {
-                    Toast.makeText(IntroActivity.this, "Failed to save the price", Toast.LENGTH_SHORT).show();
-                }
+                if(isDone) mSettings.edit().putLong(Constants.OPINET_LAST_UPDATE, System.currentTimeMillis()).apply();
+                else Toast.makeText(IntroActivity.this, "Failed to save the price", Toast.LENGTH_SHORT).show();
+
+                mainIntent.putExtra("isGasPrice", isDone);
                 startActivity(mainIntent);
                 finish();
             });
 
         } else {
+            mainIntent.putExtra("isGasPrice", true);
             startActivity(mainIntent);
             finish();
         }

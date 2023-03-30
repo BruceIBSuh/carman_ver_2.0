@@ -64,7 +64,6 @@ public class RecentPostAdapter extends RecyclerView.Adapter<RecentPostAdapter.Vi
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, final int position) {
-        //log.i("position:%d, %s", position, titleList.get(position));
         DocumentSnapshot snapshot = querySnapshot.getDocuments().get(position);
         holder.getTitleView().setText(snapshot.getString("post_title"));
         if(snapshot.get("post_images") != null) {

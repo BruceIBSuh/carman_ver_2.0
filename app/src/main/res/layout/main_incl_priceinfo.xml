@@ -10,7 +10,7 @@
     tools:showIn="@layout/activity_main">
     <com.silverback.carman.views.OpinetAvgPriceView
         android:id="@+id/avgPriceView"
-        android:layout_width="130dp"
+        android:layout_width="120dp"
         android:layout_height="0dp"
         android:background="#A5D6A7"
         app:avgPriceDown="@color/priceDown"
@@ -36,23 +36,26 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:text="@string/general_subtitle_region"
-        android:textStyle="bold"
         android:textColor="@android:color/white"
+        android:textSize="16sp"
+        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@+id/view_subtitle_spinner"
         app:layout_constraintStart_toStartOf="@+id/view_subtitle_spinner"
-        app:layout_constraintTop_toTopOf="@+id/view_subtitle_spinner" />
+        app:layout_constraintTop_toTopOf="@+id/view_subtitle_spinner"
+        tools:ignore="TextContrastCheck" />
 
     <Spinner
         android:id="@+id/spinner_gas"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:minWidth="48dp"
         android:layout_marginEnd="8dp"
         android:background="@drawable/spinner_main_fuel"
-        android:contentDescription="@string/gas_btn_change"
+        android:contentDescription="@null"
+        android:minWidth="48dp"
         app:layout_constraintBottom_toBottomOf="@+id/view_subtitle_spinner"
         app:layout_constraintEnd_toEndOf="@+id/view_subtitle_spinner"
-        app:layout_constraintTop_toTopOf="@+id/view_subtitle_spinner" />
+        app:layout_constraintTop_toTopOf="@+id/view_subtitle_spinner"
+        tools:ignore="TouchTargetSizeCheck" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewpager_price"

@@ -87,7 +87,7 @@
             layout="@layout/main_collapsed_pricebar" />
         <include
             android:id="@+id/evStatus"
-            layout="@layout/main_collapsed_state" />
+            layout="@layout/main_collapsed_ev_state" />
     </ViewSwitcher>
 
     <!--style="@style/Widget.AppCompat.Button.Borderless"-->

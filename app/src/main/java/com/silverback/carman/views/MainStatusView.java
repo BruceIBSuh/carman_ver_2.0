@@ -48,7 +48,7 @@ public class MainStatusView extends LinearLayout {
                 LayoutInflater.from(context).inflate(R.layout.main_collapsed_pricebar, this, true);
                 break;
             case "ev":
-                LayoutInflater.from(context).inflate(R.layout.main_collapsed_state, this, true);
+                LayoutInflater.from(context).inflate(R.layout.main_collapsed_ev_state, this, true);
                 break;
         }
     }

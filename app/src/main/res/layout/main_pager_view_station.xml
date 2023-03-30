@@ -8,13 +8,14 @@
         android:id="@+id/tv_fav_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="@dimen/mediumText" />
+        android:textStyle="bold"
+        android:textSize="15sp" />
 
     <TextView
         android:id="@+id/tv_fav_price"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="5dp"
-        android:textSize="@dimen/extraSmallText" />
+        android:textSize="15sp" />
 
 </LinearLayout>
