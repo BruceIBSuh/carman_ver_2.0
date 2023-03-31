@@ -30,7 +30,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:usesCleartextTraffic="true"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+        android:theme="@style/AppTheme"
         android:requestLegacyExternalStorage="true"
         tools:ignore="GoogleAppIndexingWarning">
         <!--rfor Android 10 you place the following line in your AndroidManifest.xml tag -->
@@ -69,7 +69,8 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".MainActivity" android:exported="false"/>
+        <activity android:name=".MainActivity" android:theme="@style/MainTheme" android:exported="false" />
+
         <activity
             android:name=".ExpenseActivity"
             android:exported="true"

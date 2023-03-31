@@ -18,24 +18,20 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.7" />
     -->
-    <TextView
+    <TextView style="@style/MainTitle"
         android:id="@+id/tv_avg_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/general_opinet_subtitle_avgPrice"
-        android:textSize="@dimen/title"
-        android:textStyle="bold"
-        android:textColor="@android:color/white"
         app:layout_constraintBottom_toTopOf="@+id/tv_avg_price"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
+    <TextView style="@style/MainMediumBody"
         android:id="@+id/tv_avg_price"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="16sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
