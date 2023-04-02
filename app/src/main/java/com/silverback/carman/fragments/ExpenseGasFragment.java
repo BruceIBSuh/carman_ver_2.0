@@ -210,7 +210,6 @@ public class ExpenseGasFragment extends Fragment {
             }
         });
 
-
         return binding.getRoot();
     }
 
@@ -321,7 +320,6 @@ public class ExpenseGasFragment extends Fragment {
         return true;
     }
      */
-
 
     private void setCurrentStation(StationGasRunnable.Item info) {
         if(info != null) {

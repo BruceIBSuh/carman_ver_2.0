@@ -1,6 +1,11 @@
 package com.silverback.carman.adapters;
 
+import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
+import android.app.ActionBar;
 import android.content.Context;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
@@ -21,6 +26,7 @@ import android.view.animation.Transformation;
 import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -147,14 +153,13 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             arrCheckedState[pos] = isChecked;
             if(isChecked) {
                 callback.setItemPosition(pos);
-                animSlideUpAndDown(holder.binding.layoutInputData, 0, 80);
+                animSlideUpAndDown(holder.binding.layoutInputData, 0, 85);
                 calcLayoutMargin(holder);
-
             } else {
                 callback.subtractCost(arrItemCost[pos]);
                 holder.binding.tvItemCost.setText("0");
                 holder.binding.tvItemMemo.setText("");
-                animSlideUpAndDown(holder.binding.layoutInputData, 80, 0);
+                animSlideUpAndDown(holder.binding.layoutInputData, 85, 0);
             }
         });
 
@@ -227,19 +232,30 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
         ViewGroup.LayoutParams params = target.getLayoutParams();
         ValueAnimator animSlide = ValueAnimator.ofInt(convStartValue, convEndValue);
+        animSlide.setDuration(500);
 
         animSlide.addUpdateListener(valueAnimator -> {
             params.height = (Integer)valueAnimator.getAnimatedValue();
             target.setLayoutParams(params);
         });
 
-        animSlide.setDuration(500);
+        animSlide.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(@NonNull Animator animation, boolean isReverse) {
+                super.onAnimationEnd(animation, isReverse);
+                if(endValue > 0) params.height = WRAP_CONTENT;
+                target.setLayoutParams(params);
+            }
+        });
+
+
         animSlide.start();
     }
 
     private void calcLayoutMargin(ViewHolder holder) {
         int height = holder.binding.layoutShowData.getMeasuredHeight();
-        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) holder.binding.layoutInputData.getLayoutParams();
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams)
+                holder.binding.layoutInputData.getLayoutParams();
         params.topMargin = height;
     }
 

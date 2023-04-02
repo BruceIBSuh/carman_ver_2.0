@@ -30,6 +30,7 @@ public class ExpenseRecentAdapter extends FragmentStateAdapter{
     public ExpenseRecentAdapter(FragmentManager fm, Lifecycle lifecycle) {
         super(fm, lifecycle);
     }
+
     public void setAutoId(int autoId) {
         this.autoId = autoId;
     }
@@ -37,16 +38,22 @@ public class ExpenseRecentAdapter extends FragmentStateAdapter{
     @NonNull
     @Override
     public Fragment createFragment(int position) {
+        log.i("createFragment: %s", position);
         expensePagerFragment = ExpensePagerFragment.getInstance(position, autoId);
         return expensePagerFragment;
     }
 
     @Override
-    public void onBindViewHolder(
-            @NonNull FragmentViewHolder holder, int position, @NonNull List<Object> payloads) {
+    public void onBindViewHolder(@NonNull FragmentViewHolder holder, int position,
+                                 @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
-        } else expensePagerFragment.dispRecentExpensePager(index, position);
+        } else log.i("ExpenseRecentAdapter payloads: %s", payloads);
+
+        //else {
+            //log.i("ExpenseRecentAdapter payloads: %s", payloads);
+            //expensePagerFragment.dispRecentExpensePager(index, position);
+        //}
     }
 
     @Override
@@ -54,7 +61,7 @@ public class ExpenseRecentAdapter extends FragmentStateAdapter{
         return Constants.NUM_RECENT_PAGES;
     }
 
-    public void setCurrentFragment(int index) {
+    public void setCurrentFragsment(int index) {
         this.index = index;
     }
 

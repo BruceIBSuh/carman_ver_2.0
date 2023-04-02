@@ -3,15 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="300dp"
+    android:layout_height="wrap_content"
     android:padding="8dp"
     tools:context=".fragments.ExpensePagerFragment">
 
     <TextView
         android:id="@+id/tv_lastInfo"
+        style="@style/MainMediumBody"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textSize="@dimen/contentNormal"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

@@ -7,7 +7,7 @@
     android:paddingTop="24dp"
     android:paddingBottom="12dp">
 
-    <TextView
+    <TextView style="@style/MainSubTitle"
         android:id="@+id/tv_terms"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -21,7 +21,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
+    <TextView style="@style/MainSubTitle"
         android:id="@+id/tv_privacy"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -35,7 +35,7 @@
         app:layout_constraintStart_toEndOf="@+id/tv_terms"
         app:layout_constraintTop_toTopOf="@+id/tv_terms" />
 
-    <TextView
+    <TextView style="@style/MainSubTitle"
         android:id="@+id/tv_guide"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -47,7 +47,7 @@
         app:layout_constraintStart_toEndOf="@+id/tv_privacy"
         app:layout_constraintTop_toTopOf="@+id/tv_privacy" />
 
-    <TextView
+    <TextView style="@style/MainTitle"
         android:id="@+id/tv_company_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

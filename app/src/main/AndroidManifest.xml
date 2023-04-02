@@ -73,6 +73,7 @@
 
         <activity
             android:name=".ExpenseActivity"
+            android:theme="@style/ExpenseTheme"
             android:exported="true"
             android:parentActivityName=".MainActivity"
             android:windowSoftInputMode="adjustPan">

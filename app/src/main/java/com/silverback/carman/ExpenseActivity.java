@@ -1,5 +1,8 @@
 package com.silverback.carman;
 
+import static com.silverback.carman.utils.Constants.GAS;
+import static com.silverback.carman.utils.Constants.SVC;
+
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -73,7 +76,14 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseActivity.class);
 
-    public enum Category { GAS, SVC, STAT }
+    // height: the top viewpager height of eaach bottm viewpager page.
+    public enum Category {
+        GAS(130), SVC(110), STAT(190);
+        final int height;
+        Category(int height) {this.height = height;}
+        int getHeight() {return height;}
+    }
+
     public enum ExpenseEnum { TotalExpense, GasExpense, SvcExpense }
 
     private enum AppbarState { Collapsed, Expanded, Idle }
@@ -300,50 +310,55 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
              */
             @Override
             public void onPageSelected(int position) {
-                log.i("onPageSelected");
                 super.onPageSelected(position);
                 currentPage = position;
-
                 if(binding.topframeExpense.getChildCount() > 0){
                     binding.topframeExpense.removeAllViews();
                 }
 
                 invalidateOptionsMenu();
+                binding.appbar.setExpanded(true, true);
                 binding.topframePage.setVisibility(View.VISIBLE);
 
                 Category category = Category.values()[position];
                 switch (category) {
                     case GAS:
                         pageTitle = getString(R.string.exp_title_gas);
+                        // set the top viewpager page to the first each time the bottom viewpager
+                        // changes
                         recentExpensePager.setCurrentItem(0);
+                        pagerAdapter.notifyItemChanged(GAS);
+
                         binding.topframeExpense.addView(recentExpensePager);
-                        animSlideTopFrame(prevHeight, 120);
-                        prevHeight = 120;
+                        animSlideTopFrame(prevHeight, category.getHeight());
+                        prevHeight = category.getHeight();
                         break;
 
                     case SVC:
                         pageTitle = getString(R.string.exp_title_service);
+
                         recentExpensePager.setCurrentItem(0);
                         binding.topframeExpense.addView(recentExpensePager);
-                        animSlideTopFrame(prevHeight, 100);
-                        prevHeight = 100;
+                        pagerAdapter.notifyItemChanged(SVC);
+
+                        animSlideTopFrame(prevHeight, category.getHeight());
+                        prevHeight = category.getHeight();
                         break;
 
                     case STAT:
                         pageTitle = getString(R.string.exp_title_stat);
                         menuSave.setVisible(false);
                         binding.topframePage.setVisibility(View.GONE);
+
                         expenseGraphFragment = new ExpenseGraphFragment();
                         getSupportFragmentManager().beginTransaction()
                                 .replace(R.id.topframe_expense, expenseGraphFragment)
                                 .commit();
 
-                        animSlideTopFrame(prevHeight, 190);
-                        prevHeight = 190;
+                        animSlideTopFrame(prevHeight, category.getHeight());
+                        prevHeight = category.getHeight();
                         break;
                 }
-
-                //binding.appbar.setExpanded(true, true);
             }
         };
     }
@@ -377,7 +392,8 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     private void createExpenseViewPager() {
         recentExpensePager = new ViewPager2(this);
         ExpenseRecentAdapter recentAdapter = new ExpenseRecentAdapter(
-                getSupportFragmentManager(), getLifecycle());
+                getSupportFragmentManager(), getLifecycle()
+        );
         recentAdapter.setAutoId(autoId);
         recentExpensePager.setAdapter(recentAdapter);
         new TabLayoutMediator(binding.topframePage, recentExpensePager, true, true,
@@ -402,7 +418,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         animSet.addListener(new AnimatorListenerAdapter(){
             public void onAnimationEnd(Animator animator) {
                 super.onAnimationEnd(animator);
-                if(isGeofencing && geofenceCategory == Constants.SVC) {
+                if(isGeofencing && geofenceCategory == SVC) {
                     binding.pagerTabFragment.setCurrentItem(geofenceCategory);
                 }
                 // Check if the location permission is granted first then fetch the current location.

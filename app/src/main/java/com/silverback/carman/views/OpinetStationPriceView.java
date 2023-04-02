@@ -7,7 +7,7 @@ import android.view.LayoutInflater;
 
 import com.silverback.carman.R;
 import com.silverback.carman.database.FavProviderDao;
-import com.silverback.carman.databinding.MainPagerViewStationBinding;
+import com.silverback.carman.databinding.ViewStationPriceBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavRunnable;
@@ -23,7 +23,7 @@ public class OpinetStationPriceView extends OpinetPriceView {
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(OpinetStationPriceView.class);
 
-    private MainPagerViewStationBinding binding;
+    private ViewStationPriceBinding binding;
     private List<StationFavRunnable.OilPrice> savedPriceList;
     //private CarmanDatabase mRoom;
     //private FavProviderDao.FirstSetFavorite firstFav;
@@ -48,7 +48,7 @@ public class OpinetStationPriceView extends OpinetPriceView {
 
     protected void getAttributes(Context context, AttributeSet attrs) {
         //LayoutInflater.from(context).inflate(R.layout.main_pager_view_station, this, true);
-        binding = MainPagerViewStationBinding.inflate(LayoutInflater.from(context), this, true);
+        binding = ViewStationPriceBinding.inflate(LayoutInflater.from(context), this, true);
         //this.tvStnName = findViewById(R.id.tv_fav_name);
         //this.tvStnPrice = findViewById(R.id.tv_fav_price);
 

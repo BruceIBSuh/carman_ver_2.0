@@ -25,7 +25,7 @@
             android:orientation="vertical"
             app:layout_constraintGuide_percent="0.2" />
 
-        <TextView
+        <TextView style="@style/MainSubTitle"
             android:id="@+id/tv_subtitle_gas"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -33,8 +33,6 @@
             android:gravity="start|center"
             android:padding="0dp"
             android:text="@string/gas_subtitle_expense"
-            android:textSize="@dimen/subtitle"
-            android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -49,23 +47,20 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tv_subtitle_gas" />
 
-        <TextView
+        <TextView style="@style/ExpenseLabel"
             android:id="@+id/tv_label_date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/gas_label_date"
-            android:textSize="@dimen/label"
-            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/view_underline" />
 
-        <TextView
+        <TextView style="@style/MainMediumBody"
             android:id="@+id/tv_gas_datetime"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="100dp"
-            android:textSize="@dimen/contentNormal"
             app:layout_constraintStart_toStartOf="@id/guideline5"
             app:layout_constraintBottom_toBottomOf="@+id/tv_label_date"
             app:layout_constraintTop_toTopOf="@+id/tv_label_date" />
@@ -85,15 +80,13 @@
             app:layout_constraintStart_toEndOf="@+id/tv_gas_datetime"
             app:layout_constraintTop_toTopOf="@+id/tv_gas_datetime" />
 
-        <TextView
+        <TextView style="@style/ExpenseLabel"
             android:id="@+id/tv_label_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:labelFor="@id/et_station_name"
             android:text="@string/gas_label_station"
-            android:textSize="@dimen/label"
-            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="@+id/tv_label_date"
             app:layout_constraintTop_toBottomOf="@+id/tv_label_date" />
 
@@ -109,7 +102,7 @@
             app:layout_constraintStart_toEndOf="@id/tv_label_name"
             app:layout_constraintTop_toTopOf="@id/tv_label_name" />
 
-        <EditText
+        <EditText style="@style/MainMediumBody"
             android:id="@+id/et_station_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -118,7 +111,6 @@
             android:background="@drawable/state_view_focus"
             android:labelFor="@id/tv_label_name"
             android:inputType="text"
-            android:textSize="@dimen/contentNormal"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_name"
             app:layout_constraintEnd_toStartOf="@id/et_gas_unit_price"
             app:layout_constraintStart_toStartOf="@id/tv_gas_datetime"
@@ -148,7 +140,7 @@
             app:layout_constraintTop_toTopOf="@+id/et_station_name"
             app:srcCompat="@android:drawable/ic_menu_search" />
 
-        <EditText
+        <EditText style="@style/MainMediumBody"
             android:id="@+id/et_gas_unit_price"
             android:layout_width="60dp"
             android:layout_height="wrap_content"
@@ -157,32 +149,28 @@
             android:inputType="number"
             android:padding="5dp"
             android:textAlignment="viewEnd"
-            android:textSize="@dimen/contentNormal"
             app:layout_constraintBottom_toBottomOf="@id/et_station_name"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/et_station_name"
             tools:ignore="Autofill" />
 
-        <TextView
+        <TextView style="@style/ExpenseLabel"
             android:id="@+id/tv_label_mileage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:labelFor="@id/tv_gas_mileage"
             android:text="@string/exp_label_odometer"
-            android:textSize="@dimen/label"
-            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="@id/tv_label_name"
             app:layout_constraintTop_toBottomOf="@id/tv_label_name" />
 
-        <TextView
+        <TextView style="@style/MainMediumBody"
             android:id="@+id/tv_gas_mileage"
             android:layout_width="80dp"
             android:layout_height="wrap_content"
             android:background="@drawable/state_view_focus"
             android:gravity="end|center_vertical"
             android:padding="5dp"
-            android:textSize="@dimen/contentNormal"
             android:onClick="showNumPad"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_mileage"
             app:layout_constraintStart_toStartOf="@id/et_station_name"
@@ -199,19 +187,17 @@
             app:layout_constraintStart_toEndOf="@id/tv_gas_mileage"
             app:layout_constraintTop_toBottomOf="@id/tv_label_name" />
 
-        <TextView
+        <TextView style="@style/ExpenseLabel"
             android:id="@+id/tv_label_payment"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:labelFor="@id/tv_gas_payment"
             android:text="@string/gas_label_expense"
-            android:textSize="@dimen/label"
-            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="@+id/tv_label_mileage"
             app:layout_constraintTop_toBottomOf="@+id/tv_label_mileage" />
 
-        <TextView
+        <TextView style="@style/MainMediumBody"
             android:id="@+id/tv_gas_payment"
             android:layout_width="80dp"
             android:layout_height="wrap_content"
@@ -219,7 +205,6 @@
             android:gravity="end|center_vertical"
             android:hint="@string/gas_value_null"
             android:padding="5dp"
-            android:textSize="@dimen/contentNormal"
             android:onClick="showNumPad"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_payment"
             app:layout_constraintStart_toStartOf="@id/tv_gas_mileage"
@@ -235,19 +220,17 @@
             app:layout_constraintStart_toEndOf="@id/tv_gas_payment"
             app:layout_constraintTop_toTopOf="@id/tv_gas_payment" />
 
-        <TextView
+        <TextView style="@style/ExpenseLabel"
             android:id="@+id/tv_label_amount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:labelFor="@id/tv_gas_amount"
             android:text="@string/gas_label_amount"
-            android:textSize="@dimen/label"
-            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="@id/tv_label_payment"
             app:layout_constraintTop_toBottomOf="@id/tv_label_payment" />
 
-        <TextView
+        <TextView style="@style/MainMediumBody"
             android:id="@+id/tv_gas_amount"
             android:layout_width="80dp"
             android:layout_height="wrap_content"
@@ -255,7 +238,6 @@
             android:gravity="end|center_vertical"
             android:hint="@string/gas_value_null"
             android:padding="5dp"
-            android:textSize="@dimen/contentNormal"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_amount"
             app:layout_constraintStart_toStartOf="@id/tv_gas_payment"
             app:layout_constraintTop_toTopOf="@id/tv_label_amount" />
@@ -280,15 +262,13 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tv_label_amount" />
 
-        <TextView
+        <TextView style="@style/MainSubTitle"
             android:id="@+id/tv_subtitle_extra"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:gravity="start|center_vertical"
             android:text="@string/gas_subtitle_extra_expense"
-            android:textSize="@dimen/subtitle"
-            android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/view8" />
@@ -303,15 +283,13 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tv_subtitle_extra" />
 
-        <TextView
+        <TextView style="@style/ExpenseLabel"
             android:id="@+id/tv_label_carwash"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:labelFor="@id/tv_carwash"
             android:text="@string/gas_label_expense_wash"
-            android:textSize="@dimen/label"
-            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/view2" />
 
@@ -340,15 +318,14 @@
             app:layout_constraintStart_toEndOf="@id/tv_carwash"
             app:layout_constraintTop_toTopOf="@id/tv_carwash" />
 
-        <TextView
+        <TextView style="@style/ExpenseLabel"
             android:id="@+id/tv_label_extra"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:labelFor="@id/tv_extra_payment"
             android:text="@string/gas_label_expense_misc"
-            android:textSize="@dimen/label"
-            android:textStyle="bold"
+
             app:layout_constraintStart_toStartOf="@id/tv_label_carwash"
             app:layout_constraintTop_toBottomOf="@id/tv_label_carwash" />
 
@@ -403,15 +380,13 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/et_extra_expense" />
 
-        <TextView
+        <TextView style="@style/MainSubTitle"
             android:id="@+id/tv_subtitle_evaluation"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:padding="5dp"
             android:text="@string/gas_subtitle_evaluation"
-            android:textSize="@dimen/subtitle"
-            android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/view9" />
@@ -426,14 +401,12 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tv_subtitle_evaluation" />
 
-        <TextView
+        <TextView style="@style/ExpenseLabel"
             android:id="@+id/tv_label_rating"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/gas_label_evaluation"
-            android:textSize="@dimen/label"
-            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/view3" />
 
@@ -468,7 +441,7 @@
             app:layout_constraintStart_toEndOf="@id/rb_gas_station"
             app:layout_constraintTop_toTopOf="@id/rb_gas_station" />
 
-        <TextView
+        <TextView style="@style/ExpenseLabel"
             android:id="@+id/tv_gas_comment"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -476,8 +449,6 @@
             android:layout_marginBottom="8dp"
             android:labelFor="@id/et_gas_comment"
             android:text="@string/tv_label_comment"
-            android:textSize="@dimen/label"
-            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="@id/tv_label_rating"
             app:layout_constraintTop_toBottomOf="@id/tv_label_rating" />
 

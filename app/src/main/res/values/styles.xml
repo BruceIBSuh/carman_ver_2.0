@@ -1,44 +1,104 @@
 <resources>
-    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
-        <item name="android:windowBackground">@android:color/white</item>
-    </style>
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar" />
 
     <style name="MainTheme" parent="AppTheme">
         <item name="colorPrimary">@color/mainPrimary</item>
         <item name="buttonStyle">@style/Widget.AppCompat.Button.Borderless</item>
         <item name="textAppearanceTitleMedium">@style/MainTitle</item>
+        <item name="textAppearanceSubtitle1">@style/MainSubTitle</item>
+        <item name="textAppearanceLabelMedium">@style/MainLabel</item>
         <item name="textAppearanceBodyMedium">@style/MainMediumBody</item>
+        <item name="textAppearanceDisplayMedium">@style/MainDisplay</item>
     </style>
 
-    <style name="MainTitle" parent="TextAppearance.AppCompat">
-        <item name="android:textSize">20sp</item>
+    <style name="MainTitle" parent="MainTheme">
+        <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@android:color/white</item>
     </style>
 
-    <style name="MainMediumBody" parent="TextAppearance.AppCompat.Body1">
+    <style name="MainSubTitle" parent="MainTheme">
         <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">normal</item>
+        <!--<item name="android:textColor">?android:textColorPrimary</item>-->
+    </style>
+
+    <style name="MainDisplay" parent="MainTheme">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">normal</item>
+        <!--<item name="android:textColor">?android:textColorPrimary</item>-->
+    </style>
+
+    <style name="MainLabel" parent="MainTheme">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="MainMediumBody" parent="MainTheme">
+        <item name="android:textSize">15sp</item>
         <item name="android:textStyle">normal</item>
     </style>
 
 
+    <style name="ExpenseTheme" parent="MainTheme" />
+    <style name="ExpenseLabel" parent="ExpenseTheme">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="ExpenseInput" parent="ExpenseTheme">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">30dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:padding">3dp</item>
+    </style>
+    <style name="ExpenseServiceItem" parent="ExpenseTheme">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@android:color/holo_blue_dark</item>
+    </style>
+    <style name="ExpenseServicePeriod" parent="ExpenseTheme">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!--
+        <item name="textAppearanceTitleMedium">@style/ExpenseTitle</item>
+        <item name="textAppearanceSubtitle1">@style/ExpenseSubTitle</item>
+        <item name="textAppearanceLabelMedium">@style/ExpenseLabel</item>
+        <item name="textAppearanceBodyMedium">@style/ExpenseMediumBody</item>
+    </style>
+    <style name="ExpenseTitle" parent="TextAppearance.AppCompat">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="ExpenseSubTitle" parent="TextAppearance.AppCompat">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:color">@color/bgToolbar</item>
+    </style>
+    <style name="ExpenseLabel" parent="TextAppearance.AppCompat">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="ExpenseMediumBody" parent="TextAppearance.AppCompat">
+        <item name="android:textSize">16sp</item>
+    </style>
+    -->
+
     <!-- Base application theme. -->
+    <!--
     <style name="CarmanAppTheme" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
-        <!-- Customize your theme here. -->
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
     </style>
+    -->
 
     <style name="CustomToolbarStyle" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
         <item name="android:textColorSecondary">@android:color/white</item>
         <item name="android:itemBackground">@android:color/white</item>
         <item name="android:textColor">@android:color/black</item>
     </style>
-
+    <!--
     <style name="CarmanActionBarTheme" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="android:background">#FF9900</item>
@@ -46,7 +106,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">12sp</item>
     </style>
-
+    -->
 
     <style name="CustomTabText" parent="TextAppearance.Design.Tab">
         <item name="android:textSize">@dimen/boardTab</item>
@@ -60,12 +120,14 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="CarmanRatingBar" parent="android:style/Widget.Material.RatingBar.Small" />
+    <!--<style name="CarmanRatingBar" parent="android:style/Widget.Material.RatingBar.Small" />-->
 
+    <!--
     <style name="Widget.Theme.AppCompat.Light.NoActionBar.ButtonBar.Fullscreen" parent="">
         <item name="android:background">@color/black_overlay</item>
         <item name="android:buttonBarStyle">?android:attr/buttonBarStyle</item>
     </style>
+    -->
 
     <!-- Toolbar Action Button in the autoclub of BoardActivity -->
     <!--
@@ -81,10 +143,9 @@
         <item name="android:drawable">@drawable/emblem_hyundai</item>
         <item name="android:padding">0dp</item>
         <item name="android:scaleType">fitXY</item>
-
     </style>
     -->
-
+    <!--
     <style name="CarmanPopupMenu" parent="Widget.AppCompat.PopupMenu">
         <item name="android:layout_width">100dp</item>
         <item name="android:layout_height">wrap_content</item>
@@ -94,7 +155,7 @@
         <item name="android:listPreferredItemPaddingLeft">5dp</item>
         <item name="android:listPreferredItemPaddingRight">5dp</item>
     </style>
-
+    -->
     <style name="BoardSwitchCompat" parent="Theme.AppCompat.Light">
         <!-- active thumb & track color (30% transparency) -->
         <item name="colorControlActivated">@android:color/holo_red_light</item>

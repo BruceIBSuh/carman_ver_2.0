@@ -1024,6 +1024,8 @@ public class MainActivity extends BaseActivity implements
     // listener makes the recyclerview scroll up to the top and expand the appbar.
     private void showFooterItem(String title, String content) {
         if(fullSizeDialog == null) fullSizeDialog = FullSizeDialogUtil.getInstance(title, content);
+        else fullSizeDialog.dismiss();
+
         getSupportFragmentManager().setFragmentResultListener("fullSizeDialog", this, (req, res) -> {
             if(res.getBoolean("confirm")) {
                 binding.recyclerContents.smoothScrollToPosition(0);

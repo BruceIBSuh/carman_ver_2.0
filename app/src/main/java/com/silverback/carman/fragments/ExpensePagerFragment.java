@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.silverback.carman.BaseActivity;
+import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.GasManagerDao;
@@ -91,8 +92,8 @@ public class ExpensePagerFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // FragmentSharedModel observes if the fragment in the bottom viewpager changes b/w
-        // ExpenseGasFragment and ExpenseServiceFragment.
+        // Observe if the fragment in the bottom viewpager changes b/w ExpenseGasFragment and
+        // ExpenseServiceFragment.
         fragmentModel.getCurrentFragment().observe(getViewLifecycleOwner(), category -> {
             this.category = category;
             dispRecentExpensePager(category, page);
@@ -108,12 +109,15 @@ public class ExpensePagerFragment extends Fragment {
     }
      */
 
+    // @param:category - current page of the bottom viewpager
+    // @param:page - current page of the top viewpager
     public void dispRecentExpensePager(int category, int page) {
         // Query the recent data as the type of LiveData using Room(query on worker thread)
         this.category = category;
         if(category == Constants.GAS) {
             mRoom.gasManagerModel().loadRecentGasData(autoId).observe(getViewLifecycleOwner(), data -> {
                 gasDataList = data;
+                log.i("data list: %s", gasDataList.size());
                 lastInfo = (data.size() > page)? displayLastInfo(page): getString(R.string.toast_expense_no_data);
                 binding.tvLastInfo.setText(lastInfo);
             });

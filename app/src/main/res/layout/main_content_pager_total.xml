@@ -8,30 +8,26 @@
     android:layout_height="wrap_content"
     android:background="@android:color/white">
 
-    <TextView
+    <TextView style="@style/MainTitle"
         android:id="@+id/tv_subtitle_month"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:textColor="@android:color/holo_blue_light"
-        android:textSize="@dimen/extraLarge"
-        android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
+    <TextView style="@style/MainTitle"
         android:id="@+id/textView4"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="3dp"
         android:text="@string/main_subtitle_expense"
-        android:textSize="@dimen/subtitle"
-        android:textStyle="bold"
+        android:textStyle="normal"
         app:layout_constraintBottom_toBottomOf="@+id/tv_subtitle_month"
         app:layout_constraintStart_toEndOf="@+id/tv_subtitle_month"
         app:layout_constraintTop_toTopOf="@+id/tv_subtitle_month" />
-
 
     <ImageView
         android:id="@+id/imageView5"
@@ -65,15 +61,14 @@
         android:id="@+id/textView20"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:layout_marginTop="3dp"
-        android:layout_marginStart="16dp"
+        android:layout_marginTop="24dp"
         android:layout_marginEnd="32dp"
+        android:layout_marginBottom="24dp"
         android:text="@string/unit_won"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_total_expense"
+        android:textSize="22sp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/guideline2"
-        app:layout_constraintTop_toTopOf="@+id/tv_total_expense"
-        app:layout_constraintVertical_bias="0.0" />
+        app:layout_constraintTop_toBottomOf="@+id/textView4" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/guideline2"

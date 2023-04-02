@@ -9,15 +9,13 @@
     android:layout_height="wrap_content"
     android:background="@android:color/white" >
 
-    <TextView
+    <TextView style="@style/MainSubTitle"
         android:id="@+id/tv_subtitle_exp_config"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:text="@string/main_subtitle_exp_config"
-        android:textSize="@dimen/subtitle"
-        android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -43,17 +41,14 @@
         app:layout_constraintEnd_toStartOf="@+id/guideline4"
         app:layout_constraintTop_toTopOf="@+id/tv_label_svc" />
 
-    <TextView
+    <TextView style="@style/MainLabel"
         android:id="@+id/tv_label_gas"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="@string/main_feed_pager_gas"
-        android:textSize="@dimen/content"
         app:layout_constraintStart_toStartOf="@+id/guideline9"
         app:layout_constraintTop_toTopOf="parent" />
-
-
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/guideline9"
@@ -69,23 +64,21 @@
         android:orientation="vertical"
         app:layout_constraintGuide_percent="0.55" />
 
-    <TextView
+    <TextView style="@style/MainLabel"
         android:id="@+id/tv_label_svc"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/main_feed_pager_svc"
-        android:textSize="@dimen/content"
         app:layout_constraintStart_toStartOf="@+id/guideline9"
         app:layout_constraintTop_toBottomOf="@+id/tv_label_gas" />
 
-    <TextView
+    <TextView style="@style/MainLabel"
         android:id="@+id/tv_label_wash"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/main_feed_pager_wash"
-        android:textSize="@dimen/content"
         app:layout_constraintStart_toStartOf="@+id/guideline9"
         app:layout_constraintTop_toBottomOf="@+id/tv_label_svc" />
 
@@ -100,14 +93,13 @@
         app:layout_constraintEnd_toStartOf="@+id/guideline4"
         app:layout_constraintTop_toTopOf="@+id/tv_label_gas" />
 
-    <TextView
+    <TextView style="@style/MainLabel"
         android:id="@+id/tv_label_misc"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="8dp"
         android:text="@string/main_feed_pager_misc"
-        android:textSize="@dimen/content"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="@+id/guideline9"
         app:layout_constraintTop_toBottomOf="@+id/tv_label_wash" />

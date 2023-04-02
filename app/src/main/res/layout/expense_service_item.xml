@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -11,29 +10,29 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:paddingStart="3dp"
-        android:paddingEnd="3dp"
         android:paddingTop="16dp"
+        android:paddingEnd="3dp"
         android:paddingBottom="16dp"
-        app:layout_dodgeInsetEdges="top">
+        app:layout_dodgeInsetEdges="top"
+        tools:visibility="gone">
 
         <TextView
             android:id="@+id/tv_item_name"
+            style="@style/ExpenseServiceItem"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="100dp"
-            android:textSize="@dimen/label"
-            android:textColor="@android:color/holo_blue_dark"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/tv_last_service"
+            style="@style/ExpenseServicePeriod"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
-            android:textSize="@dimen/contentNormal"
-            app:layout_constraintEnd_toStartOf="@+id/chkbox"
             app:layout_constraintBottom_toBottomOf="@+id/tv_item_name"
+            app:layout_constraintEnd_toStartOf="@+id/chkbox"
             app:layout_constraintTop_toTopOf="@+id/tv_item_name" />
 
         <CheckBox
@@ -46,38 +45,37 @@
 
         <TextView
             android:id="@+id/tv_label_period"
+            style="@style/ExpenseServicePeriod"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/svc_label_period"
-            android:textSize="@dimen/contentNormal"
-            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="@+id/tv_item_name"
             app:layout_constraintTop_toBottomOf="@+id/tv_item_name" />
 
         <TextView
             android:id="@+id/tv_default_period"
+            style="@style/ExpenseServicePeriod"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minWidth="100dp"
             android:layout_marginStart="5dp"
-            android:textSize="@dimen/contentSmall"
-            app:layout_constraintTop_toTopOf="@+id/tv_label_period"
+            android:minWidth="100dp"
             app:layout_constraintBottom_toBottomOf="@+id/tv_label_period"
-            app:layout_constraintStart_toEndOf="@+id/tv_label_period" />
+            app:layout_constraintStart_toEndOf="@+id/tv_label_period"
+            app:layout_constraintTop_toTopOf="@+id/tv_label_period" />
 
         <ProgressBar
-            style="?android:attr/progressBarStyleHorizontal"
             android:id="@+id/progbar"
+            style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="0dp"
             android:layout_height="3dp"
             android:layout_marginStart="15dp"
             android:layout_marginEnd="5dp"
             android:progressDrawable="@drawable/bg_progressbar"
-            app:layout_constraintTop_toTopOf="@+id/tv_label_period"
             app:layout_constraintBottom_toBottomOf="@+id/tv_label_period"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/tv_default_period"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintTop_toTopOf="@+id/tv_label_period" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -85,33 +83,31 @@
         android:id="@+id/layout_input_data"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="80dp"
         android:background="@drawable/bg_outline_service"
-        android:layout_marginBottom="8dp"
-        android:padding="8dp" >
+        android:padding="8dp"
+        android:visibility="visible">
 
         <TextView
             android:id="@+id/tv_label_cost"
+            style="@style/ExpenseLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="8dp"
             android:text="@string/svc_label_cost"
-            android:textSize="@dimen/contentNormal"
-            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/tv_item_cost"
+            style="@style/ExpenseInput"
             android:layout_width="100dp"
-            android:layout_height="25dp"
+            android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:background="@drawable/state_view_focus"
-            android:ems="10"
-            android:padding="3dp"
+            android:onClick="showNumPad"
             android:text="@string/value_zero"
             android:textAlignment="viewEnd"
-            android:textSize="@dimen/smallText"
-            android:onClick="showNumPad"
             app:layout_constraintBottom_toBottomOf="@+id/tv_label_cost"
             app:layout_constraintStart_toEndOf="@+id/tv_label_cost"
             app:layout_constraintTop_toTopOf="@+id/tv_label_cost" />
@@ -129,31 +125,30 @@
 
         <TextView
             android:id="@+id/tv_label_memo"
+            style="@style/ExpenseLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
             android:labelFor="@id/tv_item_memo"
             android:text="@string/svc_label_info"
-            android:textSize="@dimen/contentNormal"
-            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@+id/tv_item_memo"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tv_label_cost" />
+            app:layout_constraintTop_toTopOf="@+id/tv_item_memo" />
 
         <TextView
             android:id="@+id/tv_item_memo"
+            style="@style/ExpenseInput"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:minHeight="25dp"
             android:layout_marginStart="16dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
             android:background="@drawable/state_view_focus"
-            android:ems="10"
-            android:padding="3dp"
-            android:textSize="@dimen/contentSmall"
             android:onClick="showServiceItemMemo"
-            app:layout_constraintBottom_toBottomOf="@+id/tv_label_memo"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/tv_label_memo"
-            app:layout_constraintTop_toTopOf="@+id/tv_label_memo"
+            app:layout_constraintTop_toBottomOf="@+id/tv_item_cost"
             tools:ignore="Autofill" />
     </androidx.constraintlayout.widget.ConstraintLayout>
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
