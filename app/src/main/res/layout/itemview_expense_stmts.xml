@@ -4,60 +4,53 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp"
+    android:padding="3dp"
     android:background="@android:color/white">
 
-    <TextView
+    <TextView style="@style/MainMediumBody"
         android:id="@+id/tv_stmts_date"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintHorizontal_chainStyle="spread"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/tv_stmts_mileage"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintHorizontal_chainStyle="spread_inside"
-        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
+    <TextView style="@style/MainMediumBody"
         android:id="@+id/tv_stmts_mileage"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:textSize="@dimen/smallText"
+        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintBottom_toBottomOf="@+id/tv_stmts_date"
         app:layout_constraintEnd_toStartOf="@+id/tv_stmts_expense"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@+id/tv_stmts_date"
         app:layout_constraintTop_toTopOf="@+id/tv_stmts_date" />
 
-    <TextView
+    <TextView style="@style/MainMediumBody"
         android:id="@+id/tv_stmts_expense"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:textSize="@dimen/smallText"
+        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintBottom_toBottomOf="@+id/tv_stmts_mileage"
         app:layout_constraintEnd_toStartOf="@+id/tv_stmts_provider"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@+id/tv_stmts_mileage"
         app:layout_constraintTop_toTopOf="@+id/tv_stmts_mileage" />
 
-    <TextView
+    <TextView style="@style/MainMediumBody"
         android:id="@+id/tv_stmts_provider"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
         android:gravity="center"
-        android:textSize="@dimen/smallText"
+        android:ellipsize="end"
+        android:maxLines="1"
+        app:layout_constraintHorizontal_weight="3"
         app:layout_constraintBottom_toBottomOf="@+id/tv_stmts_expense"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintHorizontal_weight="3"
         app:layout_constraintStart_toEndOf="@+id/tv_stmts_expense"
         app:layout_constraintTop_toTopOf="@+id/tv_stmts_expense" />
 

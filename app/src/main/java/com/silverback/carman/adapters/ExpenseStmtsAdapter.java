@@ -15,7 +15,8 @@ import com.google.common.collect.Lists;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.ExpenseBaseDao;
-import com.silverback.carman.databinding.RecyclerExpenseStmtsBinding;
+import com.silverback.carman.databinding.ItemviewExpenseStmtsBinding;
+import com.silverback.carman.dialogs.ExpenseStmtsDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -26,8 +27,13 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsAdapter.class);
 
-    // Objects
-    private final Context context;
+    public interface ParentFragmentCallback {
+        void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts);
+    }
+
+    //private final Context context;
+    private ParentFragmentCallback callback;
+
     private final AsyncListDiffer<ExpenseBaseDao.ExpenseStatement> mDiffer;
 
     private List<ExpenseBaseDao.ExpenseStatement> stmtList;
@@ -42,11 +48,12 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
 
      */
 
-    public ExpenseStmtsAdapter(Context context){
+    public ExpenseStmtsAdapter(ParentFragmentCallback callback){
         super();
-        this.context = context;
+        //this.context = context;
+        this.callback = callback;
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
-        dateFormat = context.getResources().getString(R.string.date_format_8);
+
     }
 
 
@@ -55,10 +62,10 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        RecyclerExpenseStmtsBinding binding;
+        ItemviewExpenseStmtsBinding binding;
         public ViewHolder(View view) {
             super(view);
-            binding = RecyclerExpenseStmtsBinding.bind(view);
+            binding = ItemviewExpenseStmtsBinding.bind(view);
         }
 
         TextView getStmtsDateView() { return binding.tvStmtsDate;}
@@ -71,13 +78,17 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater inflater = LayoutInflater.from(context);
-        //LayoutInflater inflater = (LayoutInflater)context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        View view = inflater.inflate(R.layout.recycler_expense_stmts, parent, false);
+        //LayoutInflater inflater = LayoutInflater.from(context);
+        LayoutInflater inflater = (LayoutInflater)parent.getContext()
+                .getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+        View view = inflater.inflate(R.layout.itemview_expense_stmts, parent, false);
 
         ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(view.getLayoutParams());
         params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_EXPENSE);
         view.setLayoutParams(params);
+
+        dateFormat = parent.getContext().getResources().getString(R.string.date_format_8);
+
 
         return new ViewHolder(view);
     }
@@ -96,6 +107,11 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
         holder.getMileageView().setText(mileage);
         holder.getStmtsExpenseView().setText(total);
         holder.getProviderView().setText(name);
+
+        holder.binding.getRoot().setOnClickListener(view -> {
+            callback.onExpenseStmtClcked(position, stmt);
+        });
+
 
     }
 

@@ -1,4 +1,4 @@
-package com.silverback.carman.fragments;
+package com.silverback.carman.dialogs;
 
 
 import android.app.Dialog;
@@ -10,11 +10,13 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 
 import com.silverback.carman.R;
+import com.silverback.carman.databinding.DialogServiceMemoBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -22,17 +24,14 @@ import com.silverback.carman.viewmodels.FragmentSharedModel;
 /**
  * A simple {@link Fragment} subclass.
  */
-public class MemoPadFragment extends DialogFragment {
+public class MemoPadDialog extends DialogFragment {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(MemoPadFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(MemoPadDialog.class);
 
-    // Objects
-    private FragmentSharedModel fragmentModel;
     private int viewId;
+    private String title, memo;
 
-
-    public MemoPadFragment() {
+    public MemoPadDialog() {
         // Required empty public constructor
     }
 
@@ -40,10 +39,9 @@ public class MemoPadFragment extends DialogFragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if(getArguments() != null) {
-            viewId = getArguments().getInt("viewId");
-
+            this.memo = getArguments().getString("memo");
+            this.title = getArguments().getString("title");
         }
-        fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
     }
 
     @NonNull
@@ -51,31 +49,29 @@ public class MemoPadFragment extends DialogFragment {
     public Dialog onCreateDialog(Bundle bundle) {
         //View localView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_service_memo, null);
         View localView = View.inflate(getContext(), R.layout.dialog_service_memo, null);
-
         // Prevent this dialog from closing by clicking outside of the dialog
         setCancelable(false);
 
-        // Set the dialog style: no title
-        //if(getDialog().getWindow() != null) getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
-        final String itemName = requireArguments().getString("itemLabel");
-        final int viewId = requireArguments().getInt("viewId");
-
         TextView tvItemName = localView.findViewById(R.id.tv_memo_title);
+        tvItemName.setText(title);
+
         EditText etMemo = localView.findViewById(R.id.et_item_memo);
+        etMemo.setText(memo);
+        etMemo.setSelection(memo.length());
         etMemo.requestFocus();
-        tvItemName.setText(itemName);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setView(localView)
                 .setPositiveButton(R.string.dialog_btn_confirm, (dialog, which) -> {
                     String memo = etMemo.getText().toString();
-                    fragmentModel.setMemoPadValue(viewId, memo);
+                    Bundle result = new Bundle();
+                    result.putInt("viewId", viewId);
+                    result.putString("memo", memo);
+                    getParentFragmentManager().setFragmentResult("requestMemo", result);
                     dismiss();
-                })
-                .setNegativeButton(R.string.dialog_btn_cancel, (dialog, which) -> dismiss());
+                }).setNegativeButton(R.string.dialog_btn_cancel, (dialog, which) -> dismiss());
 
         return builder.create();
-
     }
 
 }

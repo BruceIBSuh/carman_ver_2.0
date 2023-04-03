@@ -11,6 +11,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -28,6 +29,7 @@ import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.ExpenseSvcItemAdapter;
+import com.silverback.carman.dialogs.MemoPadDialog;
 import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
@@ -66,6 +68,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private FirebaseFirestore firestore;
     private Calendar calendar;
 
+    private MemoPadDialog memoPad;
     private RegisterDialogFragment registerDialogFragment;
 
     private FragmentSharedModel fragmentModel;
@@ -108,6 +111,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         calendar = Calendar.getInstance(Locale.getDefault());
         sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         df = BaseActivity.getDecimalFormatInstance();
+        memoPad = new MemoPadDialog();
 
         // ViewModels
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -227,10 +231,13 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             }
         });
 
-        // Share a value b/w fragments w/ MemoPadFragment
+        // Share a value b/w fragments w/ MemoPadDialog
+        /*
         fragmentModel.getMemoPadValue().observe(getViewLifecycleOwner(), data -> {
             mAdapter.notifyItemChanged(itemPos, data);
         });
+
+         */
 
         // Get the favorite station data when selecing an favorite one in FavoriteListFragment.
         fragmentModel.getFavoriteSvcEntity().observe(getViewLifecycleOwner(), entity -> {
@@ -274,6 +281,39 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     public long getInitTime() {
         return mSettings.getLong("install_time", System.currentTimeMillis());
     }
+
+    @Override
+    public void setItemMemoTitle(String itemName, String memo) {
+        log.i("Memo Dialog: %s", itemName);
+        Bundle args = new Bundle();
+        args.putString("title", itemName);
+        args.putString("memo", memo);
+        //args.putInt("viewId", view.getId());
+        memoPad.setArguments(args);
+
+        getChildFragmentManager().setFragmentResultListener("requestMemo", this, (req, res) -> {
+            log.i("fragment result: %s, %s", itemPos, res.getString("memo"));
+            mAdapter.notifyItemChanged(itemPos, res.getString("memo"));
+
+        });
+
+        memoPad.show(getChildFragmentManager(), memoPad.getTag());
+
+    }
+
+    /*
+    public void showServiceItemMemo(View itemView) {
+        if(memoPad.isAdded()) return;
+        Bundle args = new Bundle();
+        String value = ((TextView)itemView).getText().toString();
+        args.putInt("viewId", itemView.getId());
+        args.putString("memo", value);
+        memoPad.setArguments(args);
+        memoPad.show(getSupportFragmentManager(), "memoPad");
+    }
+
+     */
+
 
     @Override
     public void subtractCost(int value) {

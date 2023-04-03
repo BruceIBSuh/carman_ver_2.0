@@ -143,12 +143,13 @@
             android:layout_marginTop="16dp"
             android:layout_marginBottom="8dp"
             android:background="@drawable/state_view_focus"
-            android:onClick="showServiceItemMemo"
+
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/tv_label_memo"
             app:layout_constraintTop_toBottomOf="@+id/tv_item_cost"
             tools:ignore="Autofill" />
+        <!-- android:onClick="showServiceItemMemo" -->
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

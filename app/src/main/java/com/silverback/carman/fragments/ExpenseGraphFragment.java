@@ -29,6 +29,7 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGraphFragment.class);
+    public enum ExpenseEnum { GasExpense, SvcExpense, TotalExpense }
 
     // Object References
     private FragmentStatGraphBinding binding;
@@ -103,18 +104,18 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         // Get the selected item position of the spinner defined in ExpenseStmtsFragment for querying
         // the expense by category
         fragmentSharedModel.getExpenseCategory().observe(getViewLifecycleOwner(), category -> {
-            switch(ExpenseActivity.ExpenseEnum.values()[category]) {
+            switch(ExpenseEnum.values()[category]) {
                 case TotalExpense: // all
-                    gasCategory = Constants.GAS;
-                    svcCategory = Constants.SVC;
+                    gasCategory = ExpenseEnum.GasExpense.ordinal();//Constants.GAS;
+                    svcCategory = ExpenseEnum.SvcExpense.ordinal();//Constants.SVC;
                     break;
                 case GasExpense: // gas
-                    gasCategory = Constants.GAS;
+                    gasCategory = ExpenseEnum.GasExpense.ordinal();//Constants.GAS;
                     svcCategory = -1;
                     break;
                 case SvcExpense: // service
                     gasCategory = -1;
-                    svcCategory = Constants.SVC;
+                    svcCategory = ExpenseEnum.SvcExpense.ordinal();//Constants.SVC;
                     break;
             }
 

@@ -1,5 +1,9 @@
 package com.silverback.carman.database;
 
+import android.os.Parcel;
+import android.os.Parcelable;
+
+import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
@@ -43,7 +47,7 @@ public interface ExpenseBaseDao {
     }
 
     // Subset of columns to return from loaddExpenseByCategory, which is used in ExpenseStmtsFragment
-    class ExpenseStatement {
+    class ExpenseStatement implements Parcelable {
         /*
         @ColumnInfo(name = "rowid")
         public int baseId;
@@ -65,6 +69,44 @@ public interface ExpenseBaseDao {
 
         @ColumnInfo(name="service_center")
         public String serviceCenter;
+
+        public ExpenseStatement() {};
+
+        public ExpenseStatement(Parcel in) {
+            category = in.readInt();
+            dateTime = in.readLong();
+            mileage = in.readInt();
+            totalExpense = in.readInt();
+            stnName = in.readString();
+            serviceCenter = in.readString();
+        }
+
+        public static final Creator<ExpenseStatement> CREATOR = new Creator<ExpenseStatement>() {
+            @Override
+            public ExpenseStatement createFromParcel(Parcel in) {
+                return new ExpenseStatement(in);
+            }
+
+            @Override
+            public ExpenseStatement[] newArray(int size) {
+                return new ExpenseStatement[size];
+            }
+        };
+
+        @Override
+        public int describeContents() {
+            return 0;
+        }
+
+        @Override
+        public void writeToParcel(@NonNull Parcel parcel, int i) {
+            parcel.writeInt(category);
+            parcel.writeLong(dateTime);
+            parcel.writeInt(mileage);
+            parcel.writeInt(totalExpense);
+            parcel.writeString(stnName);
+            parcel.writeString(serviceCenter);
+        }
     }
 
     class ExpenseConfig {

@@ -5,7 +5,6 @@ import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
-import android.app.ActionBar;
 import android.content.Context;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
@@ -13,7 +12,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
-import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.util.SparseArray;
 import android.util.SparseIntArray;
@@ -26,14 +24,13 @@ import android.view.animation.Transformation;
 import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
-import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.ServiceManagerDao;
-import com.silverback.carman.databinding.ExpenseServiceItemBinding;
+import com.silverback.carman.databinding.ItemviewExpenseSvcitemBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.ServiceProgressTask;
@@ -54,9 +51,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     private enum ServicePeriod { MILEAGE, MONTH }
 
-    private Context context;
     private final OnParentFragmentListener callback;
-    private ServicePeriod period;
     private ServiceProgressTask progressTask;
     private final JSONArray jsonArray;
     private final DecimalFormat df;
@@ -85,6 +80,8 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         void subtractCost(int value);
         int getCurrentMileage();
         long getInitTime();
+        void setItemMemoTitle(String itemName, String memo);
+
     }
 
     // Constructor
@@ -93,7 +90,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         super();
 
         this.callback = callback;
-        this.context = context;
         this.jsonArray = jsonArray;
         this.option = option;
         //this.period = ServicePeriod.values()[option];
@@ -117,8 +113,8 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        ExpenseServiceItemBinding binding;
-        ViewHolder(ExpenseServiceItemBinding binding){
+        ItemviewExpenseSvcitemBinding binding;
+        ViewHolder(ItemviewExpenseSvcitemBinding binding){
             super(binding.getRoot());
             this.binding = binding;
         }
@@ -132,7 +128,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        ExpenseServiceItemBinding binding = ExpenseServiceItemBinding.inflate(inflater, parent, false);
+        ItemviewExpenseSvcitemBinding binding = ItemviewExpenseSvcitemBinding.inflate(inflater, parent, false);
 
         // Must take the divider consideration into calculating the height.
         ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(binding.getRoot().getLayoutParams());
@@ -144,22 +140,30 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        final String name = jsonArray.optJSONObject(position).optString("name");
-        holder.binding.tvItemName.setText(name);
+        final String itemName = jsonArray.optJSONObject(position).optString("name");
+        holder.binding.tvItemName.setText(itemName);
         holder.binding.chkbox.setChecked(arrCheckedState[position]);
 
         holder.binding.chkbox.setOnCheckedChangeListener((chkbox, isChecked) -> {
             final int pos = holder.getBindingAdapterPosition();
             arrCheckedState[pos] = isChecked;
             if(isChecked) {
-                callback.setItemPosition(pos);
+
                 animSlideUpAndDown(holder.binding.layoutInputData, 0, 85);
                 calcLayoutMargin(holder);
+
+                // Get the item name and pass it to the fragment for setting the memo didalog title
+                callback.setItemPosition(pos);
+                holder.binding.tvItemMemo.setOnClickListener(view -> {
+                    callback.setItemMemoTitle(itemName, holder.binding.tvItemMemo.getText().toString());
+                });
+
             } else {
                 callback.subtractCost(arrItemCost[pos]);
                 holder.binding.tvItemCost.setText("0");
                 holder.binding.tvItemMemo.setText("");
                 animSlideUpAndDown(holder.binding.layoutInputData, 85, 0);
+                holder.binding.tvItemMemo.setText(null);
             }
         });
 
@@ -190,15 +194,17 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         else {
             for(Object payload: payloads) {
                 if(payload instanceof SparseIntArray) {
-                    SparseIntArray data = (SparseIntArray)payload;
+                    SparseIntArray data = (SparseIntArray) payload;
                     holder.binding.tvItemCost.setText(df.format(data.valueAt(0)));
                     arrItemCost[position] = data.valueAt(0);
-
-                } else if(payload instanceof SparseArray<?>) {
-                    SparseArray<?> data = (SparseArray<?>)payload;
-                    holder.binding.tvItemMemo.setText(data.valueAt(0).toString());
-                    arrItemMemo[position] = data.valueAt(0).toString();
-
+                } else if(payload instanceof String) {
+                    String serviceMemo = (String) payload;
+                //} else if(payload instanceof SparseArray<?>) {
+                    //SparseArray<?> data = (SparseArray<?>)payload;
+                    //holder.binding.tvItemMemo.setText(data.valueAt(0).toString());
+                    //arrItemMemo[position] = data.valueAt(0).toString();
+                    holder.binding.tvItemMemo.setText(serviceMemo);
+                    arrItemMemo[position] = serviceMemo;
                 } else if(payload instanceof ServiceManagerDao.LatestServiceData) {
                     ServiceManagerDao.LatestServiceData data = (ServiceManagerDao.LatestServiceData)payload;
                     lastMileage = data.mileage;
@@ -241,10 +247,14 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
         animSlide.addListener(new AnimatorListenerAdapter() {
             @Override
-            public void onAnimationEnd(@NonNull Animator animation, boolean isReverse) {
-                super.onAnimationEnd(animation, isReverse);
-                if(endValue > 0) params.height = WRAP_CONTENT;
-                target.setLayoutParams(params);
+            public void onAnimationEnd(@NonNull Animator animation) {
+                super.onAnimationEnd(animation);
+                log.i("ValueAnimator.onAnimationEnd: %s", endValue);
+                if(endValue > 0) {
+                    params.height = WRAP_CONTENT;
+                    target.setLayoutParams(params);
+                    //target.requestLayout();
+                }
             }
         });
 
@@ -370,6 +380,8 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             progbar.setProgress((int)value);
         }
     }
+
+
 
 
 }

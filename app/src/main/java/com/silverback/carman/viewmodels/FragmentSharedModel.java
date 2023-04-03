@@ -95,15 +95,19 @@ public class FragmentSharedModel extends ViewModel {
     
 
 
-    // Pass a String value in MemoPadFragment to ExpenseServiceFragment
+    // Pass a String value in MemoPadDialog to ExpenseServiceFragment
     public void setMemoPadValue(int key, String value) {
         SparseArray<String> sparseArray = new SparseArray<>(1);
         sparseArray.put(key, value);
         memopadValue.setValue(sparseArray);
     }
+
+    /*
     public LiveData<SparseArray<String>> getMemoPadValue() {
         return memopadValue;
     }
+
+     */
 
 
     // Communicate b/w SettingServiceItemFragment and SettingSvcItemDlgFragment to modify the

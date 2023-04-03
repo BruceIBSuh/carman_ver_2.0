@@ -18,7 +18,9 @@ import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.ExpenseStmtsAdapter;
 import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.databinding.FragmentExpenseStmtsBinding;
+import com.silverback.carman.dialogs.ExpenseStmtsDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -26,7 +28,9 @@ import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 
-public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItemSelectedListener{
+public class ExpenseStmtsFragment extends Fragment implements
+        AdapterView.OnItemSelectedListener,
+        ExpenseStmtsAdapter.ParentFragmentCallback {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsFragment.class);
 
@@ -38,6 +42,7 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
     private CarmanDatabase mRoom;
     private ExpenseStmtsAdapter mAdapter;
     private FragmentSharedModel fragmentModel;
+    private ExpenseStmtsDialog expenseDialog;
     private int autoId;
 
     public ExpenseStmtsFragment() {
@@ -49,7 +54,7 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         super.onCreate(savedInstanceState);
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
-
+        expenseDialog = new ExpenseStmtsDialog();
         this.autoId = requireArguments().getInt("autoId", 0);
     }
 
@@ -65,7 +70,7 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_EXPENSE, 0,
                 ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
         binding.recyclerStats.addItemDecoration(divider);
-        mAdapter = new ExpenseStmtsAdapter(requireContext());
+        mAdapter = new ExpenseStmtsAdapter(this);
         binding.recyclerStats.setAdapter(mAdapter);
 
         // Create the spinner for selecting an expense category.
@@ -106,14 +111,30 @@ public class ExpenseStmtsFragment extends Fragment implements AdapterView.OnItem
         fragmentModel.getExpenseCategory().setValue(position);
 
     }
+
     @Override
     public void onNothingSelected(AdapterView<?> parent) {}
+
+    @Override
+    public void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts) {
+        log.i("expense statement clicked");
+        if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
+        Bundle args = new Bundle();
+        args.putInt("position", position);
+        args.putParcelable("expense", stmts);
+        expenseDialog.setArguments(args);
+        getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
+            log.i("expense dialog result");
+        });
+        expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
+    }
 
 
     public void queryExpenseByCategory(int autoId, int category1, int category2) {
         mRoom.expenseBaseModel().loadExpenseByCategory(autoId, category1, category2).observe(
                 getViewLifecycleOwner(), data -> mAdapter.submitList(data));
     }
+
 
 
 }

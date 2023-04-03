@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     tools:context=".fragments.ExpenseStmtsFragment">
 
-    <TextView
+    <TextView style="@style/MainSubTitle"
         android:id="@+id/tv_subtitle_stats"
         android:layout_width="0dp"
         android:layout_height="30dp"
@@ -17,7 +17,6 @@
         android:background="@drawable/bg_stat_subtitle"
         android:padding="5dp"
         android:text="@string/stat_subtitle"
-        android:textSize="@dimen/subtitle"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -39,58 +38,41 @@
         android:layout_marginEnd="1dp"
         android:background="@color/statThemeColor"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_subtitle_stats" />
 
-    <TextView
-        android:id="@+id/expense_tv_label_date" style="@style/TableHeader"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
+    <TextView style="@style/ExpenseStmtLabel"
+        android:id="@+id/expense_tv_label_date"
         android:text="@string/stat_header_date"
-        android:textSize="@dimen/label"
-        app:layout_constraintBottom_toBottomOf="@+id/view_labels"
-        app:layout_constraintEnd_toStartOf="@+id/expense_tv_label_mileage"
         app:layout_constraintHorizontal_chainStyle="spread"
         app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintBottom_toBottomOf="@+id/view_labels"
+        app:layout_constraintEnd_toStartOf="@+id/expense_tv_label_mileage"
         app:layout_constraintStart_toEndOf="@+id/view_labels"
         app:layout_constraintStart_toStartOf="@+id/view_labels"
         app:layout_constraintTop_toTopOf="@+id/view_labels" />
 
-    <TextView
-        android:id="@+id/expense_tv_label_mileage" style="@style/TableHeader"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
+    <TextView style="@style/ExpenseStmtLabel"
+        android:id="@+id/expense_tv_label_mileage"
         android:text="@string/stat_header_milegae"
-        android:textSize="@dimen/label"
         app:layout_constraintBottom_toBottomOf="@+id/expense_tv_label_date"
         app:layout_constraintEnd_toStartOf="@+id/tv_label_expense"
         app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@+id/expense_tv_label_date"
         app:layout_constraintTop_toTopOf="@+id/expense_tv_label_date" />
 
-    <TextView
-        android:id="@+id/tv_label_expense" style="@style/TableHeader"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
+    <TextView style="@style/ExpenseStmtLabel"
+        android:id="@+id/tv_label_expense"
         android:text="@string/stat_header_payment"
-        android:textSize="@dimen/label"
         app:layout_constraintBottom_toBottomOf="@+id/expense_tv_label_mileage"
         app:layout_constraintEnd_toStartOf="@+id/tv_label_location"
         app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@+id/expense_tv_label_mileage"
         app:layout_constraintTop_toTopOf="@+id/expense_tv_label_mileage" />
 
-    <TextView
-        android:id="@+id/tv_label_location" style="@style/TableHeader"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
+    <TextView style="@style/ExpenseStmtLabel"
+        android:id="@+id/tv_label_location"
         android:text="@string/stat_header_provider"
-        android:textSize="@dimen/label"
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_expense"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_weight="3.0"

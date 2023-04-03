@@ -177,7 +177,7 @@ public class MainActivity extends BaseActivity implements
 
         // Set initial values to fields
         boolean isFirstInit = getIntent().getBooleanExtra("isFirstInit", false);
-        boolean isGasPrice = getIntent().getBooleanExtra("isGasPrice", false);
+        //boolean isGasPrice = getIntent().getBooleanExtra("isGasPrice", false);
 
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
         defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)

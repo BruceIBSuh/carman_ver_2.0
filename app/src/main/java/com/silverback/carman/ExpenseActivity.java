@@ -1,6 +1,5 @@
 package com.silverback.carman;
 
-import static com.silverback.carman.utils.Constants.GAS;
 import static com.silverback.carman.utils.Constants.SVC;
 
 import android.animation.Animator;
@@ -26,7 +25,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.appbar.AppBarLayout;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
@@ -34,7 +32,7 @@ import com.silverback.carman.databinding.ActivityExpenseBinding;
 import com.silverback.carman.fragments.ExpenseGasFragment;
 import com.silverback.carman.fragments.ExpenseGraphFragment;
 import com.silverback.carman.fragments.ExpenseServiceFragment;
-import com.silverback.carman.fragments.MemoPadFragment;
+import com.silverback.carman.dialogs.MemoPadDialog;
 import com.silverback.carman.fragments.NumberPadFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -42,7 +40,6 @@ import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.DatePickerFragment;
-import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 
 import java.util.Objects;
@@ -84,19 +81,19 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         int getHeight() {return height;}
     }
 
-    public enum ExpenseEnum { TotalExpense, GasExpense, SvcExpense }
+    //public enum ExpenseEnum { TotalExpense, GasExpense, SvcExpense }
 
     private enum AppbarState { Collapsed, Expanded, Idle }
 
-    private static final int STATE_COLLAPSED = 0;
-    private static final int STATE_EXPANDED = 1;
-    private static final int STATE_IDLE = 2;
+    //private static final int STATE_COLLAPSED = 0;
+    //private static final int STATE_EXPANDED = 1;
+    //private static final int STATE_IDLE = 2;
 
     private ActivityExpenseBinding binding;
     private ExpensePagerAdapter pagerAdapter;
     private ExpenseGraphFragment expenseGraphFragment;
     private NumberPadFragment numPad;
-    private MemoPadFragment memoPad;
+
     private ViewPager2 recentExpensePager;
     private MenuItem menuSave;
     private LocationTask locationTask;
@@ -163,7 +160,6 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
 
         expenseGraphFragment = new ExpenseGraphFragment();
         numPad = new NumberPadFragment();
-        memoPad = new MemoPadFragment();
         locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
 
         // Check if the activity gets started by clicking the notification.
@@ -323,11 +319,12 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
                 Category category = Category.values()[position];
                 switch (category) {
                     case GAS:
+                        log.i("page change callback");
                         pageTitle = getString(R.string.exp_title_gas);
                         // set the top viewpager page to the first each time the bottom viewpager
                         // changes
                         recentExpensePager.setCurrentItem(0);
-                        pagerAdapter.notifyItemChanged(GAS);
+                        //pagerAdapter.notifyItemChanged(GAS);
 
                         binding.topframeExpense.addView(recentExpensePager);
                         animSlideTopFrame(prevHeight, category.getHeight());
@@ -339,13 +336,16 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
 
                         recentExpensePager.setCurrentItem(0);
                         binding.topframeExpense.addView(recentExpensePager);
-                        pagerAdapter.notifyItemChanged(SVC);
+                        //pagerAdapter.notifyItemChanged(SVC);
 
                         animSlideTopFrame(prevHeight, category.getHeight());
                         prevHeight = category.getHeight();
                         break;
 
                     case STAT:
+                        // requestLayout() improperly called by android.widget.FrameLayout
+                        // {cf1ae53 V.E...... ......ID 0,0-1080,0 #7f09032e app:id/topframe_expense}
+                        // during layout: running second layout pass
                         pageTitle = getString(R.string.exp_title_stat);
                         menuSave.setVisible(false);
                         binding.topframePage.setVisibility(View.GONE);
@@ -509,15 +509,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         numPad.show(getSupportFragmentManager(), "numberPad");
     }
 
-    public void showServiceItemMemo(View view) {
-        if(memoPad.isAdded()) return;
-        Bundle args = new Bundle();
-        String value = ((TextView)view).getText().toString();
-        args.putInt("viewId", view.getId());
-        args.putString("memo", value);
-        memoPad.setArguments(args);
-        memoPad.show(getSupportFragmentManager(), "memoPad");
-    }
+
 
     // Save the expense data in the Room based on which framgnet the activity contains. The data
     // should be uploaded to Firestore at the same time only if the user is logged in. The method

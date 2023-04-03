@@ -200,6 +200,7 @@
     <string name="svc_msg_add_favorite">즐겨찾는 서비스센터에 추가되었습니다</string>
 
     <string name="service_dialog_label_memo">메 모:</string>
+    <string name="svc_memo_title">정비상세내역</string>
     <string name="svc_msg_empty_name">서비스센터 이름을 입력해 주세요</string>
     <string name="svc_msg_registration">서비스센터를 먼저 등록해 주세요</string>
     <string name="svc_msg_already_registered">이미 등록된 서비스센터입니다</string>
