@@ -33,9 +33,7 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
 
     //private final Context context;
     private ParentFragmentCallback callback;
-
     private final AsyncListDiffer<ExpenseBaseDao.ExpenseStatement> mDiffer;
-
     private List<ExpenseBaseDao.ExpenseStatement> stmtList;
     private String dateFormat;
 
@@ -109,6 +107,7 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
         holder.getProviderView().setText(name);
 
         holder.binding.getRoot().setOnClickListener(view -> {
+            log.i("stmt: %s", stmt.category);
             callback.onExpenseStmtClcked(position, stmt);
         });
 

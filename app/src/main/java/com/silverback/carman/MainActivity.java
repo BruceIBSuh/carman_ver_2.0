@@ -374,7 +374,9 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
         log.i("onItemSelected: %s", pos);
+        //if(Objects.equals(defaultParams[0], arrGasCode[pos])) return;
         // Update the average price and the district price in the viewpager when the gas type changes
+        // Bugs around here.
         gasCode = (defaultParams[0].equals(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
         binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
         mainPricePagerAdapter.setFuelCode(gasCode);

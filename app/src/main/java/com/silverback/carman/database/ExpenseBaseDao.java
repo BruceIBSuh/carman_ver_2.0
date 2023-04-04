@@ -22,7 +22,7 @@ public interface ExpenseBaseDao {
     // Retrieve the expense by category, which is used in ExpenseStmtsFragment. To fetch the gas expense,
     // the service category is to be -1 to exclude the service expense. The service expense can be
     // likewise fetched.
-    @Query("SELECT category, date_time, mileage, total_expense, stn_name, service_center FROM ExpenseBaseEntity " +
+    @Query("SELECT * FROM ExpenseBaseEntity " +
             "LEFT JOIN GasManagerEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "LEFT JOIN ServiceManagerEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "WHERE autoId=:autoId AND category = :category1 OR category = :category2 ORDER BY date_time DESC")
@@ -48,10 +48,6 @@ public interface ExpenseBaseDao {
 
     // Subset of columns to return from loaddExpenseByCategory, which is used in ExpenseStmtsFragment
     class ExpenseStatement implements Parcelable {
-        /*
-        @ColumnInfo(name = "rowid")
-        public int baseId;
-        */
         @ColumnInfo(name = "category")
         public int category;
 
@@ -70,7 +66,7 @@ public interface ExpenseBaseDao {
         @ColumnInfo(name="service_center")
         public String serviceCenter;
 
-        public ExpenseStatement() {};
+        public ExpenseStatement(){}
 
         public ExpenseStatement(Parcel in) {
             category = in.readInt();
@@ -99,13 +95,13 @@ public interface ExpenseBaseDao {
         }
 
         @Override
-        public void writeToParcel(@NonNull Parcel parcel, int i) {
-            parcel.writeInt(category);
-            parcel.writeLong(dateTime);
-            parcel.writeInt(mileage);
-            parcel.writeInt(totalExpense);
-            parcel.writeString(stnName);
-            parcel.writeString(serviceCenter);
+        public void writeToParcel(@NonNull Parcel out, int i) {
+            out.writeInt(category);
+            out.writeLong(dateTime);
+            out.writeInt(mileage);
+            out.writeInt(totalExpense);
+            out.writeString(stnName);
+            out.writeString(serviceCenter);
         }
     }
 

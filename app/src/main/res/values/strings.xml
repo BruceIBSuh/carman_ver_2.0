@@ -227,6 +227,7 @@
     <string name="stat_spinner_all">전체</string>
     <string name="stat_spinner_gas">주유비</string>
     <string name="stat_spinner_service">서비스</string>
+    <string name="stat_dig_title">지출내역 상세</string>
 
     <!--BoardActivity-->
     <string name="board_general_title">카르맨 라운지</string>

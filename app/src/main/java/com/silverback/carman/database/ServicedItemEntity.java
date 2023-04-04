@@ -11,6 +11,7 @@ import androidx.room.PrimaryKey;
 @Entity(foreignKeys = @ForeignKey(
         entity = ServiceManagerEntity.class, parentColumns = "rowid", childColumns = "svc_id"),
         indices = @Index("svc_id"))
+
 public class ServicedItemEntity {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "rowid")

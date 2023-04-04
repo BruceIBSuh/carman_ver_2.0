@@ -459,7 +459,7 @@ public class ExpenseGasFragment extends Fragment {
 
         baseEntity.autoId = autoId;
         baseEntity.dateTime = calendar.getTimeInMillis();
-        baseEntity.category = Constants.GAS;
+        baseEntity.category = 0;
         baseEntity.mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replaceAll(",", ""));
 
         gasEntity.stnName = binding.etStationName.getText().toString();

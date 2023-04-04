@@ -38,6 +38,7 @@ public class ExpenseStmtsFragment extends Fragment implements
     private static final int GasExpense = 1;
     private static final int SvcExpense = 2;
 
+
     // Objects
     private CarmanDatabase mRoom;
     private ExpenseStmtsAdapter mAdapter;
@@ -117,16 +118,17 @@ public class ExpenseStmtsFragment extends Fragment implements
 
     @Override
     public void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts) {
-        log.i("expense statement clicked");
+        log.i("expense statement clicked: %s", stmts);
         if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
         Bundle args = new Bundle();
         args.putInt("position", position);
-        args.putParcelable("expense", stmts);
+        args.putParcelable("stmts", stmts);
         expenseDialog.setArguments(args);
+        expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
+
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
             log.i("expense dialog result");
         });
-        expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
     }
 
 
@@ -134,7 +136,4 @@ public class ExpenseStmtsFragment extends Fragment implements
         mRoom.expenseBaseModel().loadExpenseByCategory(autoId, category1, category2).observe(
                 getViewLifecycleOwner(), data -> mAdapter.submitList(data));
     }
-
-
-
 }
