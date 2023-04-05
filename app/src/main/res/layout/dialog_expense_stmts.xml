@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="400dp"
     android:padding="0dp"
     tools:context=".fragments.CustomDialogFragment">
 
@@ -21,62 +21,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
-        android:id="@+id/dlg_date"
-        style="@style/ExpenseLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:text="@string/stat_header_date"
-        app:layout_constraintBottom_toTopOf="@+id/dlg_mileage"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/title" />
-
-    <TextView
-        android:id="@+id/dlg_mileage"
-        style="@style/ExpenseLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/stat_header_milegae"
-        app:layout_constraintBottom_toTopOf="@+id/dlg_payment"
-        app:layout_constraintStart_toStartOf="@+id/dlg_date"
-        app:layout_constraintTop_toBottomOf="@+id/dlg_date" />
-
-    <TextView
-        android:id="@+id/dlg_payment"
-        style="@style/ExpenseLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/stat_header_payment"
-        app:layout_constraintBottom_toTopOf="@+id/dlg_stn_name"
-        app:layout_constraintStart_toStartOf="@+id/dlg_mileage"
-        app:layout_constraintTop_toBottomOf="@+id/dlg_mileage" />
-
-    <TextView
-        android:id="@+id/dlg_stn_name"
-        style="@style/ExpenseLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/stat_header_provider"
-        app:layout_constraintBottom_toTopOf="@+id/dlg_memo"
-        app:layout_constraintStart_toStartOf="@+id/dlg_payment"
-        app:layout_constraintTop_toBottomOf="@+id/dlg_payment" />
-
-    <TextView
-        android:id="@+id/dlg_memo"
-        style="@style/ExpenseLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/svc_label_info"
-        app:layout_constraintBottom_toTopOf="@+id/et_memo"
-        app:layout_constraintStart_toStartOf="@+id/dlg_stn_name"
-        app:layout_constraintTop_toBottomOf="@+id/dlg_stn_name" />
-
     <ImageButton
         android:id="@+id/imgbtn_trash"
         android:layout_width="39dp"
@@ -84,69 +28,196 @@
         android:layout_marginEnd="8dp"
         android:background="@drawable/ic_delete_trash"
         android:contentDescription="@null"
+        app:layout_constraintBottom_toBottomOf="@+id/title"
         app:layout_constraintEnd_toEndOf="@+id/title"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:src="@tools:sample/avatars" />
+        app:layout_constraintTop_toTopOf="@+id/title" />
 
-    <EditText
-        android:id="@+id/et_memo"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="8dp"
-        android:background="@null"
-        android:ems="10"
-        android:inputType="text"
-        android:minHeight="36dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/dlg_memo"
-        app:layout_constraintTop_toBottomOf="@+id/dlg_memo" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline11"
+    <TextView
+        android:id="@+id/label_stn_name"
+        style="@style/ExpenseLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_begin="100dp" />
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="16dp"
+        android:labelFor="@id/et_station"
+        android:text="@null"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/title" />
 
-    <EditText style="@style/ExpenseInput"
-        android:id="@+id/et_datetime"
-        android:layout_marginEnd="8dp"
-        android:background="@null"
-        android:inputType="textPersonName"
-        app:layout_constraintBottom_toBottomOf="@+id/dlg_date"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/guideline11"
-        app:layout_constraintTop_toTopOf="@+id/dlg_date" />
-
-    <EditText style="@style/ExpenseInput"
-        android:id="@+id/et_mileage"
-        android:layout_marginEnd="8dp"
+    <EditText
+        android:id="@+id/et_station"
+        style="@style/ExpenseInput"
+        android:layout_marginStart="3dp"
+        android:autofillHints="@null"
         android:background="@null"
         android:inputType="text"
-        app:layout_constraintBottom_toBottomOf="@+id/dlg_mileage"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/guideline11"
-        app:layout_constraintTop_toTopOf="@+id/dlg_mileage" />
+        app:layout_constraintBottom_toBottomOf="@+id/label_stn_name"
+        app:layout_constraintStart_toEndOf="@+id/label_stn_name"
+        app:layout_constraintTop_toTopOf="@+id/label_stn_name" />
 
-    <EditText style="@style/ExpenseInput"
+    <TextView
+        android:id="@+id/label_datetime"
+        style="@style/ExpenseLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:labelFor="@id/tv_datetime"
+        android:text="@string/stat_dlg_date"
+        app:layout_constraintStart_toStartOf="@+id/label_stn_name"
+        app:layout_constraintTop_toBottomOf="@+id/label_stn_name" />
+
+    <TextView
+        android:id="@+id/tv_datetime"
+        style="@style/ExpenseInput"
+        android:layout_marginStart="3dp"
+        app:layout_constraintBottom_toBottomOf="@+id/label_datetime"
+        app:layout_constraintStart_toEndOf="@+id/label_datetime"
+        app:layout_constraintTop_toTopOf="@+id/label_datetime" />
+
+    <TextView
+        android:id="@+id/label_mileage"
+        style="@style/ExpenseLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:labelFor="@id/et_odometer"
+        android:text="@string/stat_dlg_mileage"
+        app:layout_constraintStart_toStartOf="@+id/label_datetime"
+        app:layout_constraintTop_toBottomOf="@+id/label_datetime" />
+
+    <EditText
+        android:id="@+id/et_odometer"
+        style="@style/ExpenseInput"
+        android:layout_marginStart="3dp"
+        android:autofillHints="@null"
+        android:background="@null"
+        android:inputType="numberDecimal"
+        app:layout_constraintBottom_toBottomOf="@+id/label_mileage"
+        app:layout_constraintStart_toEndOf="@+id/label_mileage"
+        app:layout_constraintTop_toTopOf="@+id/label_mileage" />
+
+    <TextView
+        android:id="@+id/label_payment"
+        style="@style/ExpenseLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:labelFor="@id/et_payment"
+        android:text="@string/stat_dlg_payment"
+        app:layout_constraintBottom_toBottomOf="@+id/label_mileage"
+        app:layout_constraintStart_toEndOf="@+id/et_odometer"
+        app:layout_constraintTop_toTopOf="@+id/label_mileage"
+        app:layout_constraintVertical_bias="1.0" />
+
+    <EditText
         android:id="@+id/et_payment"
-        android:layout_marginEnd="8dp"
+        style="@style/ExpenseInput"
+        android:layout_marginStart="3dp"
+        android:autofillHints="@null"
         android:background="@null"
-        android:inputType="text"
-        app:layout_constraintBottom_toBottomOf="@+id/dlg_payment"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/guideline11"
-        app:layout_constraintTop_toTopOf="@+id/dlg_payment" />
+        android:inputType="numberDecimal"
+        app:layout_constraintBottom_toBottomOf="@+id/label_payment"
+        app:layout_constraintStart_toEndOf="@+id/label_payment"
+        app:layout_constraintTop_toTopOf="@+id/label_payment" />
 
-    <EditText style="@style/ExpenseInput"
-        android:id="@+id/et_stn"
-        android:layout_marginEnd="8dp"
-        android:background="@null"
-        android:inputType="text"
-        app:layout_constraintBottom_toBottomOf="@+id/dlg_stn_name"
+    <TextView
+        android:id="@+id/label_detail"
+        style="@style/ExpenseLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/stat_dlg_detail"
+        app:layout_constraintStart_toStartOf="@+id/label_mileage"
+        app:layout_constraintTop_toBottomOf="@+id/label_mileage" />
+
+    <RelativeLayout
+        android:id="@+id/layout_gas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:orientation="vertical"
+        android:padding="8dp"
+        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/guideline11"
-        app:layout_constraintTop_toTopOf="@+id/dlg_stn_name" />
+        app:layout_constraintStart_toStartOf="@+id/label_detail"
+        app:layout_constraintTop_toBottomOf="@+id/label_detail">
+
+        <TextView
+            android:id="@+id/tv_gas_payment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:labelFor="@id/et_gas_payment"
+            android:text="@string/stat_dlg_exp_gas" />
+
+        <EditText
+            android:id="@+id/et_gas_payment"
+            style="@style/ExpenseInput"
+            android:layout_alignBaseline="@id/tv_gas_payment"
+            android:layout_toEndOf="@id/tv_gas_payment"
+            android:background="@null"
+            android:inputType="numberDecimal"
+            tools:ignore="Autofill" />
+
+        <TextView
+            android:id="@+id/tv_carwash_payment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignBaseline="@id/tv_gas_payment"
+            android:layout_marginStart="8dp"
+            android:layout_toEndOf="@id/et_gas_payment"
+            android:labelFor="@id/et_carwash_payment"
+            android:text="@string/stat_dlg_exp_wash" />
+
+        <EditText
+            android:id="@+id/et_carwash_payment"
+            style="@style/ExpenseInput"
+            android:layout_alignBaseline="@id/tv_carwash_payment"
+            android:layout_toEndOf="@id/tv_carwash_payment"
+            android:background="@null"
+            android:inputType="numberDecimal"
+            tools:ignore="Autofill" />
+
+        <TextView
+            android:id="@+id/tv_misc_payment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignBaseline="@id/tv_gas_payment"
+            android:layout_marginStart="8dp"
+            android:layout_toEndOf="@id/et_carwash_payment"
+            android:text="@string/stat_dlg_exp_misc" />
+
+        <EditText
+            android:id="@+id/et_misc_payment"
+            style="@style/ExpenseInput"
+            android:layout_alignBaseline="@id/tv_misc_payment"
+            android:layout_toEndOf="@id/tv_misc_payment"
+
+            android:background="@null"
+            android:inputType="numberDecimal"
+            tools:ignore="Autofill" />
+
+        <EditText
+            android:id="@+id/et_misc_detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/tv_gas_payment"
+            android:layout_alignParentStart="true"
+            android:background="@drawable/bg_colored_border"
+            android:inputType="text"
+            tools:ignore="Autofill" />
+
+    </RelativeLayout>
+
+    <ListView
+        android:id="@+id/listview_serviced_item"
+        android:visibility="gone"
+        android:layout_width="0dp"
+        android:layout_height="86dp"
+        android:layout_marginEnd="8dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/label_detail"
+        app:layout_constraintTop_toBottomOf="@+id/label_detail" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

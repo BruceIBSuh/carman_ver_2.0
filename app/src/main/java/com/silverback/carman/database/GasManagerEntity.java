@@ -43,5 +43,8 @@ public class GasManagerEntity {
 
     @ColumnInfo(name = "extra_payment")
     public int extraPayment;
+
+    @ColumnInfo(name = "extra_detail")
+    public String extraDetail;
 }
 

@@ -120,6 +120,7 @@ public class ExpenseStmtsFragment extends Fragment implements
     public void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts) {
         log.i("expense statement clicked: %s", stmts);
         if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
+
         Bundle args = new Bundle();
         args.putInt("position", position);
         args.putParcelable("stmts", stmts);

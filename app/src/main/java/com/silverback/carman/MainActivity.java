@@ -377,6 +377,7 @@ public class MainActivity extends BaseActivity implements
         //if(Objects.equals(defaultParams[0], arrGasCode[pos])) return;
         // Update the average price and the district price in the viewpager when the gas type changes
         // Bugs around here.
+        log.i("GasCode: %s", defaultParams[0]);
         gasCode = (defaultParams[0].equals(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
         binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
         mainPricePagerAdapter.setFuelCode(gasCode);

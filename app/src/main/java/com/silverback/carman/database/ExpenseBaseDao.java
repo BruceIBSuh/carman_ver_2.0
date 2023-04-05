@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
+import androidx.room.PrimaryKey;
 import androidx.room.Query;
 
 import java.util.List;
@@ -48,6 +49,9 @@ public interface ExpenseBaseDao {
 
     // Subset of columns to return from loaddExpenseByCategory, which is used in ExpenseStmtsFragment
     class ExpenseStatement implements Parcelable {
+        @ColumnInfo(name = "rowid")
+        public int serviceId;
+
         @ColumnInfo(name = "category")
         public int category;
 
@@ -66,15 +70,32 @@ public interface ExpenseBaseDao {
         @ColumnInfo(name="service_center")
         public String serviceCenter;
 
+        @ColumnInfo(name="gas_payment")
+        public int gasPayment;
+
+        @ColumnInfo(name="wash_payment")
+        public int washPayment;
+
+        @ColumnInfo(name="extra_payment")
+        public int extraPayment;
+
+        @ColumnInfo(name="extra_detail")
+        public String extraDetail;
+
         public ExpenseStatement(){}
 
         public ExpenseStatement(Parcel in) {
+            serviceId = in.readInt();
             category = in.readInt();
             dateTime = in.readLong();
             mileage = in.readInt();
             totalExpense = in.readInt();
             stnName = in.readString();
             serviceCenter = in.readString();
+            gasPayment = in.readInt();
+            washPayment = in.readInt();
+            extraPayment = in.readInt();
+            extraDetail = in.readString();
         }
 
         public static final Creator<ExpenseStatement> CREATOR = new Creator<ExpenseStatement>() {
@@ -96,12 +117,17 @@ public interface ExpenseBaseDao {
 
         @Override
         public void writeToParcel(@NonNull Parcel out, int i) {
+            out.writeInt(serviceId);
             out.writeInt(category);
             out.writeLong(dateTime);
             out.writeInt(mileage);
             out.writeInt(totalExpense);
             out.writeString(stnName);
             out.writeString(serviceCenter);
+            out.writeInt(gasPayment);
+            out.writeInt(washPayment);
+            out.writeInt(extraPayment);
+            out.writeString(extraDetail);
         }
     }
 
