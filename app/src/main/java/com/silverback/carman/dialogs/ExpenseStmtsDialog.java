@@ -67,13 +67,14 @@ public class ExpenseStmtsDialog extends DialogFragment {
         binding.tvDatetime.setText(sdf.format(stmts.dateTime));
 
         DecimalFormat df = (DecimalFormat) NumberFormat.getInstance();
-        binding.etOdometer.setText(String.format("%s%4s", df.format(stmts.mileage), km));
-        binding.etPayment.setText(String.format("%s%2s", df.format(stmts.totalExpense), won));
+        binding.etOdometer.setText(df.format(stmts.mileage));
+        binding.etPayment.setText(df.format(stmts.totalExpense));
 
 
         if(stmts.category == 0) {
             binding.layoutGas.setVisibility(View.VISIBLE);
             binding.listviewServicedItem.setVisibility(View.GONE);
+
             binding.labelStnName.setText(getString(R.string.stat_dlg_stn_gas));
             binding.etStation.setText(stmts.stnName);
             binding.etGasPayment.setText(String.format("%s%2s", df.format(stmts.gasPayment), won));
@@ -94,7 +95,12 @@ public class ExpenseStmtsDialog extends DialogFragment {
         }
 
         binding.imgbtnTrash.setOnClickListener(v -> {
-            Snackbar.make(v, "Data will be lost. Proceed?", Snackbar.LENGTH_LONG).show();
+            Snackbar snackbar = Snackbar.make(v, "Data will be lost. Proceed?", Snackbar.LENGTH_LONG);
+            snackbar.setAction(R.string.confirm, view -> {
+                dismiss();
+            });
+            snackbar.show();
+
         });
 
 

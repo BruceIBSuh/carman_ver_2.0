@@ -229,11 +229,11 @@
     <string name="stat_spinner_service">서비스</string>
 
     <string name="stat_dig_title">지출내역</string>
-    <string name="stat_dlg_stn_gas">주유소:</string>
-    <string name="stat_dlg_stn_svc">서비스센터:</string>
-    <string name="stat_dlg_date">지출날짜:</string>
-    <string name="stat_dlg_mileage">주행거리:</string>
-    <string name="stat_dlg_payment">지출금액:</string>
+    <string name="stat_dlg_stn_gas">주유소</string>
+    <string name="stat_dlg_stn_svc">서비스센터</string>
+    <string name="stat_dlg_date">지출날짜</string>
+    <string name="stat_dlg_mileage">주행거리</string>
+    <string name="stat_dlg_payment">지출금액</string>
     <string name="stat_dlg_detail">상세내역</string>
     <string name="stat_dlg_change_date">수정</string>
     <string name="stat_dlg_exp_gas">주유</string>
