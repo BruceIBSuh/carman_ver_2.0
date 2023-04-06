@@ -510,7 +510,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         // Insert data into both ExpenseBaseEntity and ServiceManagerEntity at the same time
         // using @Transaction in ServiceManagerDao.
-        int rowId = mRoom.serviceManagerModel().insertAll(baseEntity, serviceEntity, itemEntityList);
+        long rowId = mRoom.serviceManagerModel().insertAll(baseEntity, serviceEntity, itemEntityList);
         if(rowId > 0) {
             // Update the odometer mileage as long as a new mileage is larger than the previous one
             // to prevent the mileage update when inputting the past data w/ the past mileage

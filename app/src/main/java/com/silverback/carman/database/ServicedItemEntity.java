@@ -15,10 +15,10 @@ import androidx.room.PrimaryKey;
 public class ServicedItemEntity {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "rowid")
-    public int itemId;
+    public long itemId;
 
     @ColumnInfo(name = "svc_id")
-    public int svcId;
+    public long svcId;
 
     @ColumnInfo(name = "item_name")
     public String itemName;

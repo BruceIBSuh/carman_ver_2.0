@@ -126,6 +126,7 @@
         android:id="@+id/label_detail"
         style="@style/ExpenseLabel.Colored"
         android:layout_marginTop="24dp"
+        android:layout_marginBottom="16dp"
         android:text="@string/stat_dlg_detail"
         app:layout_constraintStart_toStartOf="@+id/label_mileage"
         app:layout_constraintTop_toBottomOf="@+id/label_mileage" />
@@ -159,12 +160,20 @@
             tools:ignore="Autofill" />
 
         <TextView
+            android:id="@+id/tv_gas_won"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignBaseline="@id/et_gas_payment"
+            android:layout_toEndOf="@id/et_gas_payment"
+            android:text="@string/unit_won" />
+
+        <TextView
             android:id="@+id/tv_carwash_payment"
             style="@style/ExpenseLabel"
-            android:layout_alignBaseline="@id/tv_gas_payment"
             android:layout_marginStart="8dp"
-            android:layout_toEndOf="@id/et_gas_payment"
             android:labelFor="@id/et_carwash_payment"
+            android:layout_alignBaseline="@id/tv_gas_payment"
+            android:layout_toEndOf="@id/tv_gas_won"
             android:text="@string/stat_dlg_exp_wash" />
 
         <EditText
@@ -177,31 +186,57 @@
             tools:ignore="Autofill" />
 
         <TextView
+            android:id="@+id/tv_wash_won"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignBaseline="@id/et_carwash_payment"
+            android:layout_toEndOf="@id/et_carwash_payment"
+            android:text="@string/unit_won" />
+
+        <TextView
             android:id="@+id/tv_misc_payment"
             style="@style/ExpenseLabel"
             android:layout_alignBaseline="@id/tv_gas_payment"
-            android:layout_marginStart="8dp"
             android:layout_toEndOf="@id/et_carwash_payment"
+            android:layout_marginStart="8dp"
             android:text="@string/stat_dlg_exp_misc" />
 
         <EditText
             android:id="@+id/et_misc_payment"
             style="@style/ExpenseInput"
             android:layout_alignBaseline="@id/tv_misc_payment"
-            android:layout_alignParentEnd="true"
             android:layout_toEndOf="@id/tv_misc_payment"
             android:background="@null"
             android:inputType="numberDecimal"
             tools:ignore="Autofill" />
 
-        <EditText
-            android:id="@+id/et_misc_detail"
-            style="@style/ExpenseInput.Outline"
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/tv_misc_won"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignBaseline="@id/et_misc_payment"
+            android:layout_toEndOf="@id/et_misc_payment"
+            android:layout_marginStart="8dp"
+            android:text="@string/unit_won" />
+
+        <TextView
+            android:id="@+id/label_memo"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/tv_gas_payment"
             android:layout_alignParentStart="true"
             android:layout_marginTop="8dp"
+            android:text="@string/stat_dlg_label_memo"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_misc_detail"
+            style="@style/ExpenseInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_toEndOf="@id/label_memo"
+            android:layout_alignBaseline="@id/label_memo"
+            android:layout_marginStart="8dp"
             android:inputType="text"
             tools:ignore="Autofill" />
 
@@ -211,10 +246,11 @@
         android:id="@+id/listview_serviced_item"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:visibility="gone"
+        android:visibility="visible"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/label_detail"
         app:layout_constraintTop_toBottomOf="@+id/label_detail" />
+
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

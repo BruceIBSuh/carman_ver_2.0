@@ -3,41 +3,64 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content" >
+    android:layout_height="30dp" >
+    <!--android:minHeight="?android:attr/listPreferredItemHeight">-->
 
     <TextView
         android:id="@+id/tv_serviced_name"
+        style="@style/ExpenseLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="16dp"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
-        android:id="@+id/tv_serviced_price"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+    <EditText
+        android:id="@+id/et_serviced_price"
+        style="@style/ExpenseInput"
         android:layout_marginStart="8dp"
+        android:autofillHints="@null"
+        android:hint="@null"
+        android:inputType="numberDecimal"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
         app:layout_constraintStart_toEndOf="@+id/tv_serviced_name"
         app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
 
     <TextView
-        android:id="@+id/tv_servcied_memo"
+        android:id="@+id/tv_unit_won"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_price"
-        app:layout_constraintStart_toEndOf="@+id/tv_serviced_price"
-        app:layout_constraintTop_toTopOf="@+id/tv_serviced_price" />
+        android:layout_marginStart="1dp"
+        android:text="@string/unit_won"
+        android:textSize="14sp"
+        app:layout_constraintStart_toEndOf="@+id/et_serviced_price"
+        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
 
-    <Button
-        android:id="@+id/btn_del_item"
-        android:layout_width="50dp"
-        android:layout_height="40dp"
+    <EditText
+        android:id="@+id/et_servcied_memo"
+        style="@style/ExpenseInput"
         android:layout_marginStart="8dp"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_servcied_memo"
-        app:layout_constraintStart_toEndOf="@+id/tv_servcied_memo"
-        app:layout_constraintTop_toTopOf="@+id/tv_servcied_memo" />
+        android:autofillHints="@null"
+        android:hint="@null"
+        android:inputType="text"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
+        app:layout_constraintStart_toEndOf="@+id/tv_unit_won"
+        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
+
+    <ImageButton
+        android:id="@+id/btn_del_item"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@null"
+        android:src="@drawable/btn_delete"
+        android:background="@null"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
+        app:layout_constraintStart_toEndOf="@+id/et_servcied_memo"
+        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
+
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

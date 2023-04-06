@@ -20,7 +20,7 @@ public abstract class ServicedItemDao {
     public abstract int queryServicedItemByName(String name);
 
     @Query("SELECT item_name, item_price, item_memo FROM ServicedItemEntity WHERE svc_id=:id")
-    public abstract LiveData<List<ServicedItem>> queryServicedItemById(int id);
+    public abstract LiveData<List<ServicedItem>> queryServicedItemById(long id);
 
     public static class ServicedItem {
         @ColumnInfo(name = "item_name")

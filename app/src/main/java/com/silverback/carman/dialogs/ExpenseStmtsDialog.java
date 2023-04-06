@@ -6,9 +6,8 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.BaseAdapter;
-import android.widget.TextView;
+import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -19,7 +18,6 @@ import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.database.ServicedItemDao;
-import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.DialogExpenseStmtsBinding;
 import com.silverback.carman.databinding.DialogExpenseStmtsListviewBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -28,7 +26,6 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -39,6 +36,7 @@ public class ExpenseStmtsDialog extends DialogFragment {
     private DialogExpenseStmtsBinding binding;
     private ExpenseBaseDao.ExpenseStatement stmts;
     private Context context;
+    private DecimalFormat df;
     private int position;
 
     public ExpenseStmtsDialog() {}
@@ -50,7 +48,7 @@ public class ExpenseStmtsDialog extends DialogFragment {
         this.context = getContext();
         this.position = requireArguments().getInt("position");
         this.stmts = requireArguments().getParcelable("stmts");
-        log.i("service id: %s", stmts.serviceId);
+        log.i("service id: %s", stmts.baseId);
     }
 
     @NonNull
@@ -66,7 +64,7 @@ public class ExpenseStmtsDialog extends DialogFragment {
         SimpleDateFormat sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         binding.tvDatetime.setText(sdf.format(stmts.dateTime));
 
-        DecimalFormat df = (DecimalFormat) NumberFormat.getInstance();
+        df = (DecimalFormat) NumberFormat.getInstance();
         binding.etOdometer.setText(df.format(stmts.mileage));
         binding.etPayment.setText(df.format(stmts.totalExpense));
 
@@ -77,9 +75,9 @@ public class ExpenseStmtsDialog extends DialogFragment {
 
             binding.labelStnName.setText(getString(R.string.stat_dlg_stn_gas));
             binding.etStation.setText(stmts.stnName);
-            binding.etGasPayment.setText(String.format("%s%2s", df.format(stmts.gasPayment), won));
-            binding.etCarwashPayment.setText(String.format("%s%2s", df.format(stmts.washPayment), won));
-            binding.etMiscPayment.setText(String.format("%s%2s", df.format(stmts.extraPayment), won));
+            binding.etGasPayment.setText(df.format(stmts.gasPayment));
+            binding.etCarwashPayment.setText(df.format(stmts.washPayment));
+            binding.etMiscPayment.setText(df.format(stmts.extraPayment));
             binding.etMiscDetail.setText(stmts.extraDetail);
 
         } else if(stmts.category == 1) {
@@ -87,16 +85,21 @@ public class ExpenseStmtsDialog extends DialogFragment {
             binding.listviewServicedItem.setVisibility(View.VISIBLE);
             binding.labelStnName.setText(getString(R.string.stat_dlg_stn_svc));
             binding.etStation.setText(stmts.serviceCenter);
-            mRoom.servicedItemModel().queryServicedItemById(stmts.serviceId).observe(this, items -> {
-                ListViewAdapter adapter = new ListViewAdapter(context, items);
+            mRoom.servicedItemModel().queryServicedItemById(stmts.baseId).observe(this, items -> {
+                ListViewAdapter adapter = new ListViewAdapter(context, df, binding.etPayment, items);
                 binding.listviewServicedItem.setAdapter(adapter);
             });
 
         }
 
         binding.imgbtnTrash.setOnClickListener(v -> {
+            // Remove the serviced item
             Snackbar snackbar = Snackbar.make(v, "Data will be lost. Proceed?", Snackbar.LENGTH_LONG);
             snackbar.setAction(R.string.confirm, view -> {
+                Bundle result = new Bundle();
+                result.putInt("position", position);
+                result.putLong("baseId", stmts.baseId);
+                getParentFragmentManager().setFragmentResult("requestExpense", result);
                 dismiss();
             });
             snackbar.show();
@@ -118,13 +121,22 @@ public class ExpenseStmtsDialog extends DialogFragment {
         return builder.create();
     }
 
-    static class ListViewAdapter extends BaseAdapter {
+    private View getTotalPaymentView() {
+        return binding.etPayment;
+    }
+
+    private static class ListViewAdapter extends BaseAdapter {
         private final List<ServicedItemDao.ServicedItem> itemList;
         private final Context context;
+        private final EditText etTotal;
+        private final DecimalFormat df;
 
-        public ListViewAdapter(Context context, List<ServicedItemDao.ServicedItem> itemList) {
+        public ListViewAdapter(Context context, DecimalFormat df, EditText totalPayment,
+                               List<ServicedItemDao.ServicedItem> itemList) {
             this.context = context;
+            this.etTotal = totalPayment;
             this.itemList = itemList;
+            this.df = df;
         }
 
 
@@ -150,13 +162,27 @@ public class ExpenseStmtsDialog extends DialogFragment {
                         .inflate(LayoutInflater.from(context), parent, false);
 
                 binding.tvServicedName.setText(itemList.get(pos).itemName);
-                binding.tvServicedPrice.setText(String.valueOf(itemList.get(pos).itemPrice));
-                binding.tvServciedMemo.setText(itemList.get(pos).itemMemo);
+                binding.etServicedPrice.setText(df.format(itemList.get(pos).itemPrice));
+                binding.etServciedMemo.setText(itemList.get(pos).itemMemo);
+                binding.btnDelItem.setOnClickListener(view -> {
+                    itemList.remove(pos);
+                    int total = calcRemovedItem(etTotal.getText(), binding.etServicedPrice.getText());
+                    etTotal.setText(df.format(total));
+                    notifyDataSetChanged();
+                });
 
                 convertView = binding.getRoot();
             }
 
             return convertView;
         }
+
+        private int calcRemovedItem(CharSequence total, CharSequence sub) {
+            int totalPayment = Integer.parseInt(total.toString().replaceAll(",", ""));
+            int subPayment = Integer.parseInt(sub.toString().replaceAll(",", ""));
+            return totalPayment - subPayment;
+        }
     }
+
+
 }

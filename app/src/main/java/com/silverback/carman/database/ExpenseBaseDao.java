@@ -1,5 +1,7 @@
 package com.silverback.carman.database;
 
+import static com.silverback.carman.graph.RecentExpenseView.log;
+
 import android.os.Parcel;
 import android.os.Parcelable;
 
@@ -7,18 +9,22 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
-import androidx.room.PrimaryKey;
 import androidx.room.Query;
+import androidx.room.Transaction;
+
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 
 @Dao
-public interface ExpenseBaseDao {
+public abstract class ExpenseBaseDao {
+    private static LoggingHelper log = LoggingHelperFactory.create(ExpenseBaseDao.class);
     // Retrieve monthly total expense used in gas and service as well, which is used in ExpenseGraphFragment.
     @Query("SELECT date_time, total_expense FROM ExpenseBaseEntity " +
             "WHERE (category = :category1 OR category = :category2) " +
             "AND date_time BETWEEN :start AND :end")
-    LiveData<List<ExpenseByMonth>> loadMonthlyExpense(int category1, int category2, long start, long end);
+    public abstract LiveData<List<ExpenseByMonth>> loadMonthlyExpense(int category1, int category2, long start, long end);
 
     // Retrieve the expense by category, which is used in ExpenseStmtsFragment. To fetch the gas expense,
     // the service category is to be -1 to exclude the service expense. The service expense can be
@@ -27,19 +33,48 @@ public interface ExpenseBaseDao {
             "LEFT JOIN GasManagerEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "LEFT JOIN ServiceManagerEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "WHERE autoId=:autoId AND category = :category1 OR category = :category2 ORDER BY date_time DESC")
-    LiveData<List<ExpenseStatement>> loadExpenseByCategory(int autoId, int category1, int category2);
+    public abstract LiveData<List<ExpenseStatement>> loadExpenseByCategory(int autoId, int category1, int category2);
 
     @Query("SELECT date_time, total_expense FROM ExpenseBaseEntity WHERE autoId=:autoId " +
             "AND date_time BETWEEN :start AND :end")
-    LiveData<List<ExpenseByMonth>> loadTotalExpenseByMonth(int autoId, long start, long end);
+    public abstract LiveData<List<ExpenseByMonth>> loadTotalExpenseByMonth(int autoId, long start, long end);
 
     // Get the total expense of gas used in this month.
     @Query("SELECT category, total_expense FROM ExpenseBaseEntity WHERE autoId = :autoId " +
             "AND date_time BETWEEN :start AND :end ")
-    LiveData<List<ExpenseConfig>> queryExpenseConfig(int autoId, long start, long end);
+    public abstract LiveData<List<ExpenseConfig>> queryExpenseConfig(int autoId, long start, long end);
+
+    @Query("DELETE FROM ExpenseBaseEntity WHERE rowid = :baseId")
+    abstract void deleteExpenseBase(long baseId);
+
+    @Query("DELETE FROM GasManagerEntity WHERE base_id = :baseId")
+    abstract void deleteGasExpense(long baseId);
+
+    @Query("DELETE FROM ServiceManagerEntity WHERE base_id = :baseId")
+    abstract void deleteSvcExpense(long baseId);
+
+    @Query("SELECT rowid FROM ServiceManagerEntity WHERE base_id = :baseId")
+    abstract long getServiceExpenseId(long baseId);
+    @Query("DELETE FROM ServicedItemEntity WHERE svc_id = :serviceId")
+    abstract void deleteSvcItems(long serviceId);
+
+
+    @Transaction
+    public void deleteExpense(int category, long baseId) {
+        log.i("delete expense: %s, %s", category, baseId);
+        if(category == 0) {
+            deleteGasExpense(baseId);
+        } else if(category == 1) {
+            long serviceId = getServiceExpenseId(baseId);
+            deleteSvcItems(serviceId);
+            deleteSvcExpense(baseId);
+        }
+
+        deleteExpenseBase(baseId);
+    }
 
     // Subset of columns to return from loadMonthlyExpense, which is used in ExpenseGraphFragment.
-    class ExpenseByMonth {
+    public static class ExpenseByMonth {
         @ColumnInfo(name = "date_time")
         public long dateTime;
 
@@ -48,9 +83,9 @@ public interface ExpenseBaseDao {
     }
 
     // Subset of columns to return from loaddExpenseByCategory, which is used in ExpenseStmtsFragment
-    class ExpenseStatement implements Parcelable {
+    public static class ExpenseStatement implements Parcelable {
         @ColumnInfo(name = "rowid")
-        public int serviceId;
+        public long baseId;
 
         @ColumnInfo(name = "category")
         public int category;
@@ -85,7 +120,7 @@ public interface ExpenseBaseDao {
         public ExpenseStatement(){}
 
         public ExpenseStatement(Parcel in) {
-            serviceId = in.readInt();
+            baseId = in.readLong();
             category = in.readInt();
             dateTime = in.readLong();
             mileage = in.readInt();
@@ -117,7 +152,7 @@ public interface ExpenseBaseDao {
 
         @Override
         public void writeToParcel(@NonNull Parcel out, int i) {
-            out.writeInt(serviceId);
+            out.writeLong(baseId);
             out.writeInt(category);
             out.writeLong(dateTime);
             out.writeInt(mileage);
@@ -131,7 +166,7 @@ public interface ExpenseBaseDao {
         }
     }
 
-    class ExpenseConfig {
+    public static class ExpenseConfig {
         @ColumnInfo(name = "category")
         public int category;
         @ColumnInfo(name = "total_expense")

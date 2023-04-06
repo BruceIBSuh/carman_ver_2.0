@@ -37,7 +37,6 @@ public abstract class ServiceManagerDao {
     //@SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
     public abstract LiveData<LatestServiceData> loadServiceData(String itemName);
 
-
     // Insert
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract long insertBasics(ExpenseBaseEntity basicEntity);
@@ -49,13 +48,12 @@ public abstract class ServiceManagerDao {
     abstract void insertServicedItem(ServicedItemEntity itemEntity);
 
     @Transaction
-    public int insertAll(ExpenseBaseEntity basicEntity,
+    public long insertAll(ExpenseBaseEntity baseEntity,
                          ServiceManagerEntity svcEntity,
                          List<ServicedItemEntity> itemEntityList) {
 
-        long basicId = insertBasics(basicEntity);
-        svcEntity.baseId = (int)basicId;
-        final int serviceId = (int)insertService(svcEntity);
+        svcEntity.baseId = insertBasics(baseEntity);
+        final long serviceId = insertService(svcEntity);
 
         for(int i = 0; i < itemEntityList.size(); i++) {
             itemEntityList.get(i).svcId = serviceId;

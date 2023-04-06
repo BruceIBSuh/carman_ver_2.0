@@ -239,6 +239,7 @@
     <string name="stat_dlg_exp_gas">주유</string>
     <string name="stat_dlg_exp_wash">세차</string>
     <string name="stat_dlg_exp_misc">기타</string>
+    <string name="stat_dlg_label_memo">[메 모]</string>
 
 
     <!--BoardActivity-->
@@ -454,7 +455,7 @@
     <string name="date_format_6">MM월dd일(E) HH시mm분</string>
     <string name="date_format_7">yy/MM/dd(E)HH:mm</string>
     <string name="date_format_8">yy.MM.dd</string>
-    <!--<string name="time_format_1">%d시%d분</string>-->
+    <!--<string name="time_format_1">%d시%d분</string>-->제
     <string name="filename_attached_image">yyMMddHHmmss</string>
 
     <!--Miscellany-->

@@ -22,10 +22,10 @@ import androidx.room.PrimaryKey;
 public class ServiceManagerEntity {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "rowid")
-    public int serviceId;
+    public long serviceId;
 
     @ColumnInfo(name = "base_id")
-    public int baseId;
+    public long baseId;
 
     @ColumnInfo(name = "service_center")
     public String serviceCenter;

@@ -27,6 +27,9 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
+import java.util.ArrayList;
+import java.util.List;
+
 
 public class ExpenseStmtsFragment extends Fragment implements
         AdapterView.OnItemSelectedListener,
@@ -41,6 +44,7 @@ public class ExpenseStmtsFragment extends Fragment implements
 
     // Objects
     private CarmanDatabase mRoom;
+    private List<ExpenseBaseDao.ExpenseStatement> expenseStatementList;
     private ExpenseStmtsAdapter mAdapter;
     private FragmentSharedModel fragmentModel;
     private ExpenseStmtsDialog expenseDialog;
@@ -54,6 +58,7 @@ public class ExpenseStmtsFragment extends Fragment implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
+        expenseStatementList = new ArrayList<>();
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         expenseDialog = new ExpenseStmtsDialog();
         this.autoId = requireArguments().getInt("autoId", 0);
@@ -101,6 +106,7 @@ public class ExpenseStmtsFragment extends Fragment implements
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+        expenseStatementList.clear();
         switch(position) {
             case TotalExpense: queryExpenseByCategory(autoId, Constants.GAS, Constants.SVC); break;
             case GasExpense: queryExpenseByCategory(autoId, Constants.GAS, -1); break;
@@ -128,13 +134,20 @@ public class ExpenseStmtsFragment extends Fragment implements
         expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
 
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
-            log.i("expense dialog result");
+            log.i("expense dialog result: %s, %s", res.getInt("position"), res.getLong("baseId"));
+            //mAdapter.notifyItemRemoved(res.getInt("position"));
+            expenseStatementList.remove(position);
+            mAdapter.submitList(expenseStatementList);
+            mRoom.expenseBaseModel().deleteExpense(stmts.category, stmts.baseId);
         });
     }
 
 
     public void queryExpenseByCategory(int autoId, int category1, int category2) {
         mRoom.expenseBaseModel().loadExpenseByCategory(autoId, category1, category2).observe(
-                getViewLifecycleOwner(), data -> mAdapter.submitList(data));
+                getViewLifecycleOwner(), data -> {
+                    expenseStatementList.addAll(data);
+                    mAdapter.submitList(data);
+                });
     }
 }
