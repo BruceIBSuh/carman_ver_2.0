@@ -48,7 +48,7 @@ public class ExpenseStmtsDialog extends DialogFragment {
         this.context = getContext();
         this.position = requireArguments().getInt("position");
         this.stmts = requireArguments().getParcelable("stmts");
-        log.i("service id: %s", stmts.baseId);
+        log.i("service id: %s", stmts.gasId);
     }
 
     @NonNull
@@ -85,7 +85,7 @@ public class ExpenseStmtsDialog extends DialogFragment {
             binding.listviewServicedItem.setVisibility(View.VISIBLE);
             binding.labelStnName.setText(getString(R.string.stat_dlg_stn_svc));
             binding.etStation.setText(stmts.serviceCenter);
-            mRoom.servicedItemModel().queryServicedItemById(stmts.baseId).observe(this, items -> {
+            mRoom.servicedItemModel().queryServicedItemById(stmts.gasId).observe(this, items -> {
                 ListViewAdapter adapter = new ListViewAdapter(context, df, binding.etPayment, items);
                 binding.listviewServicedItem.setAdapter(adapter);
             });
@@ -98,7 +98,7 @@ public class ExpenseStmtsDialog extends DialogFragment {
             snackbar.setAction(R.string.confirm, view -> {
                 Bundle result = new Bundle();
                 result.putInt("position", position);
-                result.putLong("baseId", stmts.baseId);
+                result.putLong("baseId", stmts.gasId);
                 getParentFragmentManager().setFragmentResult("requestExpense", result);
                 dismiss();
             });

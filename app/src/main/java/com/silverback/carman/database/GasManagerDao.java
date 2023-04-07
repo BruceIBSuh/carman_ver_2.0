@@ -3,7 +3,6 @@ package com.silverback.carman.database;
 import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
-import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
@@ -43,23 +42,8 @@ public abstract class GasManagerDao {
     public abstract LiveData<List<MiscExpense>> queryMiscExpense(long from, long to);
 
 
-    @Query("SELECT * FROM GasManagerEntity WHERE stn_name = :stnName or stn_id = :stnId")
-    public abstract GasManagerEntity findGasManagerByNameOrId(String stnName, String stnId);
-
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    public long insertTotalExpense(ExpenseBaseEntity totalExpense) {
-        return totalExpense.baseId;
-    }
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    public abstract void insertGasExpense(GasManagerEntity gasExpense);
-
-    @Transaction
-    public void insertTotalAndGasExpense(ExpenseBaseEntity baseEntity, GasManagerEntity gasEntity){
-        gasEntity.baseId = insertTotalExpense(baseEntity);
-        insertGasExpense(gasEntity);
-    }
+    public abstract long insertGasExpense(GasManagerEntity gasExpense);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     public abstract long insertParent(ExpenseBaseEntity baseEntity);
@@ -69,14 +53,9 @@ public abstract class GasManagerDao {
 
     @Transaction
     public long insertBoth(ExpenseBaseEntity baseEntity, GasManagerEntity gasEntity) {
-        gasEntity.baseId = insertParent(baseEntity);
-        return insert(gasEntity);
+        baseEntity.rowId = insertParent(baseEntity);
+        return insertGasExpense(gasEntity);
     }
-
-    @Delete
-    abstract void deleteGasRecord(GasManagerEntity gasManger);
-    @Query("DELETE FROM GasManagerEntity WHERE stn_name = :stnName OR stn_id = :stnId")
-    abstract int deleteGasManager(String stnName, String stnId);
 
 
     // Static nested class for returning subsets of columns with the joined tables.

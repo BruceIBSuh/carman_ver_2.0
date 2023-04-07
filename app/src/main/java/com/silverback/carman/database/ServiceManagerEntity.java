@@ -21,7 +21,7 @@ import androidx.room.PrimaryKey;
 
 public class ServiceManagerEntity {
     @PrimaryKey(autoGenerate = true)
-    @ColumnInfo(name = "rowid")
+    @ColumnInfo(name = "service_id")
     public long serviceId;
 
     @ColumnInfo(name = "base_id")

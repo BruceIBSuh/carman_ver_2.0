@@ -138,7 +138,7 @@ public class ExpenseStmtsFragment extends Fragment implements
             //mAdapter.notifyItemRemoved(res.getInt("position"));
             expenseStatementList.remove(position);
             mAdapter.submitList(expenseStatementList);
-            mRoom.expenseBaseModel().deleteExpense(stmts.category, stmts.baseId);
+            mRoom.expenseBaseModel().deleteExpense(stmts.category, stmts.gasId);
         });
     }
 

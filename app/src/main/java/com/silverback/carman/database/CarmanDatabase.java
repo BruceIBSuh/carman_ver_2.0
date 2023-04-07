@@ -23,8 +23,8 @@ import java.util.Objects;
         GasManagerEntity.class,
         ServiceManagerEntity.class,
         ServicedItemEntity.class,
-        FavProviderEntity.class, SettingPreferenceEntity.class },
-        version = 1, exportSchema = false)
+        FavProviderEntity.class,
+        SettingPreferenceEntity.class}, version = 1, exportSchema = false)
 
 // The DB class musb be an abstract class and due to its high cost, it should be created in a
 // singleton instance.

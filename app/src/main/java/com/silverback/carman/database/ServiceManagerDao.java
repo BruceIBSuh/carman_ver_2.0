@@ -39,10 +39,10 @@ public abstract class ServiceManagerDao {
 
     // Insert
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract long insertBasics(ExpenseBaseEntity basicEntity);
+    abstract long insertExpenseBase(ExpenseBaseEntity basicEntity);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract long insertService(ServiceManagerEntity svcEntity);
+    abstract void insertServiceExpense(ServiceManagerEntity svcEntity);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract void insertServicedItem(ServicedItemEntity itemEntity);
@@ -51,7 +51,16 @@ public abstract class ServiceManagerDao {
     public long insertAll(ExpenseBaseEntity baseEntity,
                          ServiceManagerEntity svcEntity,
                          List<ServicedItemEntity> itemEntityList) {
+        baseEntity.rowId = insertExpenseBase(baseEntity);
+        log.i("ExpenseBase rowId: %s", baseEntity.rowId);
+        insertServiceExpense(svcEntity);
+        for(ServicedItemEntity entity : itemEntityList) {
+            insertServicedItem(entity);
+            log.i("Serviced Item id: %s", entity.itemId);
+        }
 
+        return baseEntity.rowId;
+        /*
         svcEntity.baseId = insertBasics(baseEntity);
         final long serviceId = insertService(svcEntity);
 
@@ -61,6 +70,8 @@ public abstract class ServiceManagerDao {
         }
 
         return serviceId;
+
+         */
     }
 
     /*

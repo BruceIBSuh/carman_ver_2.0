@@ -9,6 +9,8 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Transaction;
 
@@ -44,8 +46,14 @@ public abstract class ExpenseBaseDao {
             "AND date_time BETWEEN :start AND :end ")
     public abstract LiveData<List<ExpenseConfig>> queryExpenseConfig(int autoId, long start, long end);
 
-    @Query("DELETE FROM ExpenseBaseEntity WHERE rowid = :baseId")
-    abstract void deleteExpenseBase(long baseId);
+    @Query("SELECT gas_id FROM GasManagerEntity WHERE base_id = :baseId")
+    abstract long getGasManagerId(long baseId);
+
+    @Query("SELECT service_id FROM ServiceManagerEntity WHERE base_id = :baseId")
+    abstract long getServiceManagerId(long baseId);
+
+    @Query("SELECT item_id FROM ServicedItemEntity WHERE svc_id = :serviceId")
+    abstract long getServicedItemId(long serviceId);
 
     @Query("DELETE FROM GasManagerEntity WHERE base_id = :baseId")
     abstract void deleteGasExpense(long baseId);
@@ -53,24 +61,25 @@ public abstract class ExpenseBaseDao {
     @Query("DELETE FROM ServiceManagerEntity WHERE base_id = :baseId")
     abstract void deleteSvcExpense(long baseId);
 
-    @Query("SELECT rowid FROM ServiceManagerEntity WHERE base_id = :baseId")
-    abstract long getServiceExpenseId(long baseId);
     @Query("DELETE FROM ServicedItemEntity WHERE svc_id = :serviceId")
     abstract void deleteSvcItems(long serviceId);
 
+    @Query("DELETE FROM ExpenseBaseEntity WHERE rowid = :rowId")
+    abstract void deleteExpenseBase(long rowId);
 
     @Transaction
-    public void deleteExpense(int category, long baseId) {
-        log.i("delete expense: %s, %s", category, baseId);
+    public void deleteExpense(int category, long rowId) {
         if(category == 0) {
-            deleteGasExpense(baseId);
+            long gasId = getGasManagerId(rowId);
+            deleteGasExpense(gasId);
         } else if(category == 1) {
-            long serviceId = getServiceExpenseId(baseId);
-            deleteSvcItems(serviceId);
-            deleteSvcExpense(baseId);
+            long serviceId = getServiceManagerId(rowId);
+            long itemId = getServicedItemId(serviceId);
+            deleteSvcItems(itemId);
+            deleteSvcExpense(serviceId);
         }
 
-        deleteExpenseBase(baseId);
+        deleteExpenseBase(rowId);
     }
 
     // Subset of columns to return from loadMonthlyExpense, which is used in ExpenseGraphFragment.
@@ -85,7 +94,7 @@ public abstract class ExpenseBaseDao {
     // Subset of columns to return from loaddExpenseByCategory, which is used in ExpenseStmtsFragment
     public static class ExpenseStatement implements Parcelable {
         @ColumnInfo(name = "rowid")
-        public long baseId;
+        public long gasId;
 
         @ColumnInfo(name = "category")
         public int category;
@@ -120,7 +129,7 @@ public abstract class ExpenseBaseDao {
         public ExpenseStatement(){}
 
         public ExpenseStatement(Parcel in) {
-            baseId = in.readLong();
+            gasId = in.readLong();
             category = in.readInt();
             dateTime = in.readLong();
             mileage = in.readInt();
@@ -152,7 +161,7 @@ public abstract class ExpenseBaseDao {
 
         @Override
         public void writeToParcel(@NonNull Parcel out, int i) {
-            out.writeLong(baseId);
+            out.writeLong(gasId);
             out.writeInt(category);
             out.writeLong(dateTime);
             out.writeInt(mileage);
