@@ -473,11 +473,8 @@ public class ExpenseGasFragment extends Fragment {
         baseEntity.totalExpense = gasEntity.gasPayment + gasEntity.washPayment + gasEntity.extraPayment;
 
         // Insert the data to the db.
-        baseEntity.rowId = mRoom.gasManagerModel().insertBoth(baseEntity, gasEntity);
-        log.i("ExpenseBase rowId: %s", baseEntity.rowId);
-
-        if(baseEntity.rowId >= 0) {
-            log.i("save in the room");
+        long rowId = mRoom.gasManagerModel().insertBoth(baseEntity, gasEntity);
+        if(rowId >= 0) {
             //mSettings.edit().putString(PREF_ODOMETER, binding.tvGasMileage.getText().toString()).apply();
             int mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replace(",", ""));
             if(mileage > totalMileage) mRoom.settingPreferenceModel().updateTotalMileage(autoId, mileage);

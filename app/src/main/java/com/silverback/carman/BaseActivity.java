@@ -102,7 +102,6 @@ public abstract class BaseActivity extends AppCompatActivity {
     // BUTTON_PRESS should be excluded for scrolling.
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
-        //if(event.getAction() != MotionEvent.ACTION_BUTTON_PRESS)
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
             View view = getCurrentFocus();
             if (view instanceof EditText) {

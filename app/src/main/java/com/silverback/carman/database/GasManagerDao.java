@@ -3,6 +3,7 @@ package com.silverback.carman.database;
 import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
@@ -42,20 +43,42 @@ public abstract class GasManagerDao {
     public abstract LiveData<List<MiscExpense>> queryMiscExpense(long from, long to);
 
 
+    @Query("SELECT * FROM GasManagerEntity WHERE stn_name = :stnName or stn_id = :stnId")
+    public abstract GasManagerEntity findGasManagerByNameOrId(String stnName, String stnId);
+
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    public abstract long insertGasExpense(GasManagerEntity gasExpense);
+    public long insertTotalExpense(ExpenseBaseEntity totalExpense) {
+        return totalExpense.rowId;
+    }
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    public abstract void insertGasExpense(GasManagerEntity gasExpense);
+
+    @Transaction
+    public void insertTotalAndGasExpense(ExpenseBaseEntity baseEntity, GasManagerEntity gasEntity){
+        gasEntity.baseId = insertTotalExpense(baseEntity);
+        insertGasExpense(gasEntity);
+    }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     public abstract long insertParent(ExpenseBaseEntity baseEntity);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    public abstract long insert(GasManagerEntity gasManagerEntity);
+    public abstract long insertGas(GasManagerEntity gasManagerEntity);
 
     @Transaction
     public long insertBoth(ExpenseBaseEntity baseEntity, GasManagerEntity gasEntity) {
-        baseEntity.rowId = insertParent(baseEntity);
-        return insertGasExpense(gasEntity);
+        // Put the base id to the foreign value in GasManagerEntity
+        gasEntity.baseId = insertParent(baseEntity);
+        log.i("ExpenseBaseEntity primary key: %s", gasEntity.baseId);
+        return insertGas(gasEntity);
     }
+
+    @Delete
+    abstract void deleteGasRecord(GasManagerEntity gasManger);
+    @Query("DELETE FROM GasManagerEntity WHERE stn_name = :stnName OR stn_id = :stnId")
+    abstract int deleteGasManager(String stnName, String stnId);
 
 
     // Static nested class for returning subsets of columns with the joined tables.

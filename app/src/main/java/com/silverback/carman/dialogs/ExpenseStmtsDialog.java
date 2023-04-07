@@ -1,11 +1,15 @@
 package com.silverback.carman.dialogs;
 
+import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 
@@ -48,18 +52,15 @@ public class ExpenseStmtsDialog extends DialogFragment {
         this.context = getContext();
         this.position = requireArguments().getInt("position");
         this.stmts = requireArguments().getParcelable("stmts");
-        log.i("service id: %s", stmts.gasId);
     }
 
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle bundle) {
         super.onCreateDialog(bundle);
-
+        setCancelable(false);
         //View localView = View.inflate(getContext(), R.layout.dialog_expense_stmts, null);
         binding = DialogExpenseStmtsBinding.inflate(getLayoutInflater());
-        final String won = getString(R.string.unit_won);
-        final String km = getString(R.string.unit_km);
 
         SimpleDateFormat sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         binding.tvDatetime.setText(sdf.format(stmts.dateTime));
@@ -71,6 +72,7 @@ public class ExpenseStmtsDialog extends DialogFragment {
 
         if(stmts.category == 0) {
             binding.layoutGas.setVisibility(View.VISIBLE);
+            binding.layoutMemo.setVisibility(View.VISIBLE);
             binding.listviewServicedItem.setVisibility(View.GONE);
 
             binding.labelStnName.setText(getString(R.string.stat_dlg_stn_gas));
@@ -82,10 +84,16 @@ public class ExpenseStmtsDialog extends DialogFragment {
 
         } else if(stmts.category == 1) {
             binding.layoutGas.setVisibility(View.GONE);
+            binding.layoutMemo.setVisibility(View.GONE);
             binding.listviewServicedItem.setVisibility(View.VISIBLE);
+
             binding.labelStnName.setText(getString(R.string.stat_dlg_stn_svc));
             binding.etStation.setText(stmts.serviceCenter);
-            mRoom.servicedItemModel().queryServicedItemById(stmts.gasId).observe(this, items -> {
+
+            // Query serviced items which should get the primary key of the service manager entity.
+            // then query the SerivedItemEntity with the key as foreign key.
+            long serviceId = mRoom.expenseBaseModel().getServiceExpenseId(stmts.rowId);
+            mRoom.servicedItemModel().queryServicedItemById(serviceId).observe(this, items -> {
                 ListViewAdapter adapter = new ListViewAdapter(context, df, binding.etPayment, items);
                 binding.listviewServicedItem.setAdapter(adapter);
             });
@@ -94,11 +102,15 @@ public class ExpenseStmtsDialog extends DialogFragment {
 
         binding.imgbtnTrash.setOnClickListener(v -> {
             // Remove the serviced item
-            Snackbar snackbar = Snackbar.make(v, "Data will be lost. Proceed?", Snackbar.LENGTH_LONG);
+            String category = (stmts.category == 0)?
+                    getString(R.string.stat_dlg_exp_gas) :
+                    getString(R.string.stat_spinner_service);
+            String msgWarning = String.format(getString(R.string.stat_dlg_delete_data), category);
+            Snackbar snackbar = Snackbar.make(v, msgWarning, Snackbar.LENGTH_LONG);
             snackbar.setAction(R.string.confirm, view -> {
                 Bundle result = new Bundle();
                 result.putInt("position", position);
-                result.putLong("baseId", stmts.gasId);
+                result.putLong("baseId", stmts.rowId);
                 getParentFragmentManager().setFragmentResult("requestExpense", result);
                 dismiss();
             });
@@ -107,23 +119,37 @@ public class ExpenseStmtsDialog extends DialogFragment {
         });
 
 
+
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setCancelable(false);
         builder.setView(binding.getRoot())
                 .setCancelable(false)
                 .setPositiveButton(R.string.dialog_btn_confirm, (dialog, which) -> {
-                    Bundle result = new Bundle();
-                    result.putString("result", "Hello World");
-                    getParentFragmentManager().setFragmentResult("requestExpense", result);
                     dismiss();
                 }).setNegativeButton(R.string.dialog_btn_cancel, (dialog, which) -> dismiss());
 
         return builder.create();
     }
 
-    private View getTotalPaymentView() {
-        return binding.etPayment;
+    /*
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            View view = getCurrentFocus();
+            if (view instanceof EditText) {
+                Rect outRect = new Rect();
+                view.getGlobalVisibleRect(outRect);
+                if (!outRect.contains((int) event.getRawX(), (int) event.getRawY())) {
+                    view.clearFocus();
+                    InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                    imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+                }
+            }
+        }
+        return super.dispatchTouchEvent(event);
     }
+
+     */
+
 
     private static class ListViewAdapter extends BaseAdapter {
         private final List<ServicedItemDao.ServicedItem> itemList;

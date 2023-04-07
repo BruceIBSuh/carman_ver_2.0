@@ -40,6 +40,8 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
+import com.google.firebase.firestore.FieldValue;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
@@ -411,6 +413,10 @@ public class MainActivity extends BaseActivity implements
                         if(file.delete()) log.i("file deleted: %s", file.getPath());
                     }
                 }
+
+                // Update the logout time in the server when leaving the app.
+                FirebaseFirestore.getInstance().collection("users").document(userId)
+                        .update("last_logout", FieldValue.serverTimestamp());
 
                 if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
                 finishAffinity();

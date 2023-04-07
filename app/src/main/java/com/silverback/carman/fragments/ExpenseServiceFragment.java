@@ -510,9 +510,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         // Insert data into both ExpenseBaseEntity and ServiceManagerEntity at the same time
         // using @Transaction in ServiceManagerDao.
-        baseEntity.rowId = mRoom.serviceManagerModel().insertAll(baseEntity, serviceEntity, itemEntityList);
-        log.i("rowId: %s", baseEntity.rowId);
-        if(baseEntity.rowId >= 0) {
+        long rowId = mRoom.serviceManagerModel().insertAll(baseEntity, serviceEntity, itemEntityList);
+        log.i("rowId: %s", rowId);
+        if(rowId >= 0) {
             // Update the odometer mileage as long as a new mileage is larger than the previous one
             // to prevent the mileage update when inputting the past data w/ the past mileage
             int mileage = Integer.parseInt(binding.tvSvcMileage.getText().toString().replace(",", ""));
@@ -523,6 +523,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 mSettings.edit().putString(PREF_ODOMETER, binding.tvSvcMileage.getText().toString()).apply();
             }
              */
+
             //fragmentModel.getTotalExpenseByCategory().setValue(serviceTotal);
             return baseEntity.totalExpense;
         } else return 0;
@@ -544,6 +545,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         if(binding.tvSvcPayment.getText().toString().equals("0")) {
             Snackbar.make(binding.getRoot(), R.string.svc_snackbar_cost, Snackbar.LENGTH_SHORT).show();
+
         }
 
         return true;

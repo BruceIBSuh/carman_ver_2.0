@@ -103,7 +103,7 @@ public class IntroActivity extends BaseActivity  {
                 if(firebaseUser == null || mAuth.getUid() == null) return;
 
                 // mAuth.getCurrentUser().getUid() / mAuth.getUid() what's difference?
-                final String userId = mAuth.getUid();
+                this.userId = mAuth.getUid();
                 final int autoId = 0;
 
                 // Upload basic data to Firestore and save the user id
@@ -111,6 +111,8 @@ public class IntroActivity extends BaseActivity  {
                 userData.put("install", FieldValue.serverTimestamp());
                 userData.put("device", Arrays.asList(Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT));
                 userData.put("num_cars", 1);
+                userData.put("last_login", null);
+                userData.put("last_logout", null);
                 final DocumentReference docRef = firestore.collection("users").document(userId);
                 docRef.set(userData).addOnSuccessListener(aVoid -> {
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
@@ -171,6 +173,10 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
+        // Update the login time in the server
+        DocumentReference userRef = firestore.collection("users").document(userId);
+        userRef.update("last_login",  FieldValue.serverTimestamp());
+
         Intent mainIntent = new Intent(this, MainActivity.class);
         mainIntent.putExtra("isFirstInit", isFirstInit);
         mainIntent.putExtra("userId", userId);

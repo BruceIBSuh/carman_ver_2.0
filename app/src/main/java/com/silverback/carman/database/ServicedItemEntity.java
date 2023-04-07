@@ -13,7 +13,7 @@ import androidx.room.PrimaryKey;
         indices = @Index("svc_id"))
 
 public class ServicedItemEntity {
-    @PrimaryKey/*(autoGenerate = true)*/
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "item_id")
     public long itemId;
 
