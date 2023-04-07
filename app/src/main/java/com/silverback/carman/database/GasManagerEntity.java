@@ -14,7 +14,7 @@ import androidx.room.PrimaryKey;
 
 public class GasManagerEntity {
     @PrimaryKey(autoGenerate = true)
-    @ColumnInfo(name = "rowid")
+    @ColumnInfo(name = "gas_id")
     public long gasId;
 
     @ColumnInfo(name = "base_id")

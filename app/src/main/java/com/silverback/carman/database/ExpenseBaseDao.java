@@ -10,6 +10,7 @@ import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
 import androidx.room.Query;
+import androidx.room.RewriteQueriesToDropUnusedColumns;
 import androidx.room.Transaction;
 
 import com.silverback.carman.logs.LoggingHelper;
@@ -19,7 +20,6 @@ import java.util.List;
 
 @Dao
 public abstract class ExpenseBaseDao {
-    private static LoggingHelper log = LoggingHelperFactory.create(ExpenseBaseDao.class);
     // Retrieve monthly total expense used in gas and service as well, which is used in ExpenseGraphFragment.
     @Query("SELECT date_time, total_expense FROM ExpenseBaseEntity " +
             "WHERE (category = :category1 OR category = :category2) " +
@@ -29,7 +29,8 @@ public abstract class ExpenseBaseDao {
     // Retrieve the expense by category, which is used in ExpenseStmtsFragment. To fetch the gas expense,
     // the service category is to be -1 to exclude the service expense. The service expense can be
     // likewise fetched.
-    @Query("SELECT * FROM ExpenseBaseEntity " +
+    @RewriteQueriesToDropUnusedColumns
+    @Query("SELECT *  FROM ExpenseBaseEntity " +
             "LEFT JOIN GasManagerEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "LEFT JOIN ServiceManagerEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "WHERE autoId=:autoId AND category = :category1 OR category = :category2 ORDER BY date_time DESC")
@@ -44,27 +45,27 @@ public abstract class ExpenseBaseDao {
             "AND date_time BETWEEN :start AND :end ")
     public abstract LiveData<List<ExpenseConfig>> queryExpenseConfig(int autoId, long start, long end);
 
+    @Query("SELECT service_id FROM ServiceManagerEntity WHERE base_id = :baseId")
+    public abstract long getServiceExpenseId(long baseId);
+
+
+    // To delete an expense entity for joined tables, by category, removes the child entities
+    // from either GasManagerEntity or ServiceManagerEntity with the primary key matching foreign key.
+    // Likewise, serviced item entities are deleted by applying the primary key of the parent service
+    // entity table to the foreign key of it. Finally, delete the parent entity.
     @Query("DELETE FROM ExpenseBaseEntity WHERE rowid = :baseId")
     abstract void deleteExpenseBase(long baseId);
-
     @Query("DELETE FROM GasManagerEntity WHERE base_id = :baseId")
     abstract void deleteGasExpense(long baseId);
-
     @Query("DELETE FROM ServiceManagerEntity WHERE base_id = :baseId")
     abstract void deleteSvcExpense(long baseId);
 
-    @Query("SELECT rowid FROM ServiceManagerEntity WHERE base_id = :baseId")
-    abstract long getServiceExpenseId(long baseId);
     @Query("DELETE FROM ServicedItemEntity WHERE svc_id = :serviceId")
     abstract void deleteSvcItems(long serviceId);
-
-
     @Transaction
     public void deleteExpense(int category, long baseId) {
-        log.i("delete expense: %s, %s", category, baseId);
-        if(category == 0) {
-            deleteGasExpense(baseId);
-        } else if(category == 1) {
+        if(category == 0) deleteGasExpense(baseId);
+        else if(category == 1) {
             long serviceId = getServiceExpenseId(baseId);
             deleteSvcItems(serviceId);
             deleteSvcExpense(baseId);
@@ -85,7 +86,7 @@ public abstract class ExpenseBaseDao {
     // Subset of columns to return from loaddExpenseByCategory, which is used in ExpenseStmtsFragment
     public static class ExpenseStatement implements Parcelable {
         @ColumnInfo(name = "rowid")
-        public long baseId;
+        public long rowId;
 
         @ColumnInfo(name = "category")
         public int category;
@@ -120,7 +121,7 @@ public abstract class ExpenseBaseDao {
         public ExpenseStatement(){}
 
         public ExpenseStatement(Parcel in) {
-            baseId = in.readLong();
+            rowId = in.readLong();
             category = in.readInt();
             dateTime = in.readLong();
             mileage = in.readInt();
@@ -152,7 +153,7 @@ public abstract class ExpenseBaseDao {
 
         @Override
         public void writeToParcel(@NonNull Parcel out, int i) {
-            out.writeLong(baseId);
+            out.writeLong(rowId);
             out.writeInt(category);
             out.writeLong(dateTime);
             out.writeInt(mileage);

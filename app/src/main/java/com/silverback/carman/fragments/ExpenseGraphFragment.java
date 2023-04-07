@@ -10,7 +10,6 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
@@ -29,11 +28,11 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGraphFragment.class);
-    public enum ExpenseEnum { GasExpense, SvcExpense, TotalExpense }
+    public enum ExpenseEnum { TotalExpense,  GasExpense, SvcExpense }
 
     // Object References
     private FragmentStatGraphBinding binding;
-    private CarmanDatabase mDB;
+    private CarmanDatabase mRoom;
     private FragmentSharedModel fragmentSharedModel;
     private Calendar calendar;
     private SimpleDateFormat sdf;
@@ -59,7 +58,7 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
     @Override
     public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
-        mDB = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         calendar = Calendar.getInstance(Locale.getDefault());
         sdf = new SimpleDateFormat("MM", Locale.getDefault());
@@ -106,16 +105,16 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         fragmentSharedModel.getExpenseCategory().observe(getViewLifecycleOwner(), category -> {
             switch(ExpenseEnum.values()[category]) {
                 case TotalExpense: // all
-                    gasCategory = ExpenseEnum.GasExpense.ordinal();//Constants.GAS;
-                    svcCategory = ExpenseEnum.SvcExpense.ordinal();//Constants.SVC;
+                    gasCategory = Constants.GAS;
+                    svcCategory = Constants.SVC;
                     break;
                 case GasExpense: // gas
-                    gasCategory = ExpenseEnum.GasExpense.ordinal();//Constants.GAS;
+                    gasCategory = Constants.GAS;
                     svcCategory = -1;
                     break;
                 case SvcExpense: // service
                     gasCategory = -1;
-                    svcCategory = ExpenseEnum.SvcExpense.ordinal();//Constants.SVC;
+                    svcCategory = Constants.SVC;
                     break;
             }
 
@@ -147,10 +146,10 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         calendar.set(year, 11, 31, 23, 59, 59);
         long end = calendar.getTimeInMillis();
 
-        mDB.expenseBaseModel().loadMonthlyExpense(gas, service, start, end).observe(
-                getViewLifecycleOwner(), data -> {
-                    binding.graphView.setGraphData(calcMonthlyExpense(data));
-                });
+        mRoom.expenseBaseModel().loadMonthlyExpense(gas, service, start, end)
+                .observe(getViewLifecycleOwner(), data ->
+                    binding.graphView.setGraphData(calcMonthlyExpense(data))
+                );
     }
 
     private int[] calcMonthlyExpense(List<ExpenseBaseDao.ExpenseByMonth> data) {

@@ -106,7 +106,7 @@ public class ExpenseStmtsFragment extends Fragment implements
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        expenseStatementList.clear();
+        //expenseStatementList.clear();
         switch(position) {
             case TotalExpense: queryExpenseByCategory(autoId, Constants.GAS, Constants.SVC); break;
             case GasExpense: queryExpenseByCategory(autoId, Constants.GAS, -1); break;
@@ -124,7 +124,7 @@ public class ExpenseStmtsFragment extends Fragment implements
 
     @Override
     public void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts) {
-        log.i("expense statement clicked: %s", stmts);
+        log.i("expense statement clicked: %s", stmts.rowId);
         if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
 
         Bundle args = new Bundle();
@@ -134,11 +134,10 @@ public class ExpenseStmtsFragment extends Fragment implements
         expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
 
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
-            log.i("expense dialog result: %s, %s", res.getInt("position"), res.getLong("baseId"));
             //mAdapter.notifyItemRemoved(res.getInt("position"));
             expenseStatementList.remove(position);
             mAdapter.submitList(expenseStatementList);
-            mRoom.expenseBaseModel().deleteExpense(stmts.category, stmts.baseId);
+            mRoom.expenseBaseModel().deleteExpense(stmts.category, stmts.rowId);
         });
     }
 

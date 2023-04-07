@@ -39,7 +39,7 @@ public abstract class ServiceManagerDao {
 
     // Insert
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract long insertBasics(ExpenseBaseEntity basicEntity);
+    abstract long insertParent(ExpenseBaseEntity basicEntity);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract long insertService(ServiceManagerEntity svcEntity);
@@ -52,12 +52,14 @@ public abstract class ServiceManagerDao {
                          ServiceManagerEntity svcEntity,
                          List<ServicedItemEntity> itemEntityList) {
 
-        svcEntity.baseId = insertBasics(baseEntity);
+        svcEntity.baseId = insertParent(baseEntity);
         final long serviceId = insertService(svcEntity);
+        log.i("parent and service id: %s, %s", svcEntity.baseId, serviceId);
 
-        for(int i = 0; i < itemEntityList.size(); i++) {
-            itemEntityList.get(i).svcId = serviceId;
-            insertServicedItem(itemEntityList.get(i));
+        for(ServicedItemEntity itemEntity : itemEntityList) {
+            // Put the foreigh key value in ServicedItemEntty first, then insert the entity.
+            itemEntity.svcId = serviceId;
+            insertServicedItem(itemEntity);
         }
 
         return serviceId;

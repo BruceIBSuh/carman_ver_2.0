@@ -10,7 +10,7 @@ import androidx.room.PrimaryKey;
 public class ExpenseBaseEntity {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "rowid")
-    public long baseId;
+    public long rowId;
 
     @ColumnInfo(name="autoId")
     public int autoId;

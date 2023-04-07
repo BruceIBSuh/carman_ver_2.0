@@ -9,12 +9,12 @@ import androidx.room.PrimaryKey;
 
 //@Fts4// -> indices not allowed in FTS Entity
 @Entity(foreignKeys = @ForeignKey(
-        entity = ServiceManagerEntity.class, parentColumns = "rowid", childColumns = "svc_id"),
+        entity = ServiceManagerEntity.class, parentColumns = "service_id", childColumns = "svc_id"),
         indices = @Index("svc_id"))
 
 public class ServicedItemEntity {
     @PrimaryKey(autoGenerate = true)
-    @ColumnInfo(name = "rowid")
+    @ColumnInfo(name = "item_id")
     public long itemId;
 
     @ColumnInfo(name = "svc_id")

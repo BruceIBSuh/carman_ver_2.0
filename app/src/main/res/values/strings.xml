@@ -227,7 +227,6 @@
     <string name="stat_spinner_all">전체</string>
     <string name="stat_spinner_gas">주유비</string>
     <string name="stat_spinner_service">서비스</string>
-
     <string name="stat_dig_title">지출내역</string>
     <string name="stat_dlg_stn_gas">주유소</string>
     <string name="stat_dlg_stn_svc">서비스센터</string>
@@ -240,6 +239,7 @@
     <string name="stat_dlg_exp_wash">세차</string>
     <string name="stat_dlg_exp_misc">기타</string>
     <string name="stat_dlg_label_memo">[메 모]</string>
+    <string name="stat_dlg_delete_data">%s 데이터를 삭제합니다</string>
 
 
     <!--BoardActivity-->
@@ -431,7 +431,7 @@
     <string name="dialog_btn_cancel">취소</string>
     <string name="dialog_btn_verify">인증</string>
 
-
+스
 
     <!--GeofenceTransitionService-->
     <string name="noti_geofence_title_gas">주유정보:</string>
@@ -447,7 +447,7 @@
     <string name="option_main_switch">차량 전환</string>
 
     <!--Time Formatter-->
-    <string name="date_format_1">yy년 MM월dd일(E) HH시 mm분</string>
+    <string name="date_format_1">yyyy년 MM월dd일(E) HH시 mm분</string>
     <string name="date_format_2">yy/MM/dd(E)HH:mm</string>
     <!--<string name="date_format_3">%d년%d월%d일(%s)</string>-->
     <string name="date_format_4">yy년MM월dd일</string>

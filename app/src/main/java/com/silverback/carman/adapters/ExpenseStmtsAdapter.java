@@ -107,7 +107,7 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
         holder.getProviderView().setText(name);
 
         holder.binding.getRoot().setOnClickListener(view -> {
-            log.i("stmt: %s", stmt.category);
+            log.i("stmt: %s, %s", stmt.category, stmt.rowId);
             callback.onExpenseStmtClcked(position, stmt);
         });
 

@@ -49,7 +49,7 @@ public abstract class GasManagerDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     public long insertTotalExpense(ExpenseBaseEntity totalExpense) {
-        return totalExpense.baseId;
+        return totalExpense.rowId;
     }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -65,12 +65,14 @@ public abstract class GasManagerDao {
     public abstract long insertParent(ExpenseBaseEntity baseEntity);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    public abstract long insert(GasManagerEntity gasManagerEntity);
+    public abstract long insertGas(GasManagerEntity gasManagerEntity);
 
     @Transaction
     public long insertBoth(ExpenseBaseEntity baseEntity, GasManagerEntity gasEntity) {
+        // Put the base id to the foreign value in GasManagerEntity
         gasEntity.baseId = insertParent(baseEntity);
-        return insert(gasEntity);
+        log.i("ExpenseBaseEntity primary key: %s", gasEntity.baseId);
+        return insertGas(gasEntity);
     }
 
     @Delete
