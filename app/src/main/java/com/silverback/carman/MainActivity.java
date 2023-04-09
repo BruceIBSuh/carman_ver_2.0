@@ -27,6 +27,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
@@ -137,6 +138,7 @@ public class MainActivity extends BaseActivity implements
     private File tempFile;
     private MenuItem autoNameItem;
 
+    private boolean isGasPriceFetched;
     private boolean bStnOrder = false; //false: distance true:price
     private int infoBoard = 0;
     private int prevBtnId = -1;
@@ -179,18 +181,19 @@ public class MainActivity extends BaseActivity implements
 
         // Set initial values to fields
         boolean isFirstInit = getIntent().getBooleanExtra("isFirstInit", false);
-        //boolean isGasPrice = getIntent().getBooleanExtra("isGasPrice", false);
+        //isGasPriceFetched = getIntent().getBooleanExtra("isGasPrice", false);
+        isGasPriceFetched = checkNetworkConnected(this);
 
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
         defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)
 
-        // Pop up the dialog for showing the permission guide only when the app starts first time.
+        // Pop up the dialog for showing the perm guide only when the app starts first time.
         if(isFirstInit) {
             // Required the external storage permisssion as for Android 10 or above
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) log.i("external storage perm?");
             final String title = getString(R.string.dlg_main_permguide);
             downloadDialogContent(title, "admin_docs/test.txt", false);
-        } //else defaultParams[0] = "B027";
+        }
 
         setSupportActionBar(binding.toolbar);
         assert getSupportActionBar() != null;
@@ -202,18 +205,25 @@ public class MainActivity extends BaseActivity implements
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
         RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIVIDER_HEIGHT_STN, 0, divColor);
 
+
+        // Refactor required for using multi worker thread by using ThreadPool because this way of
+        // threading code may create a single worker thread, which is no difference than using the
+        // main thread.
+        /*
         mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
         mainContentFeedAdapter.setAutoId(autoId);
         binding.recyclerContents.addItemDecoration(divider);
         binding.recyclerContents.setAdapter(mainContentFeedAdapter);
-        /*
+        */
         new Thread(() -> {
             mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
             mainContentFeedAdapter.setAutoId(autoId);
             binding.recyclerContents.addItemDecoration(divider);
-            runOnUiThread(() -> binding.recyclerContents.setAdapter(mainContentFeedAdapter));
+            runOnUiThread(() -> {
+                log.i("Content Feed thread: %s", Thread.currentThread());
+                binding.recyclerContents.setAdapter(mainContentFeedAdapter);
+            });
         }).start();
-        */
 
         // AdapterView(Spinner) to select a gas type.
         new Thread(() -> {
@@ -221,6 +231,7 @@ public class MainActivity extends BaseActivity implements
                     MainActivity.this, R.array.spinner_fuel_name, R.layout.main_spinner_gas);
             spinnerAdapter.setDropDownViewResource(R.layout.main_spinner_dropdown);
             runOnUiThread(() -> {
+                log.i("Spinner Thread: %s", Thread.currentThread());
                 binding.mainTopFrame.spinnerGas.setAdapter(spinnerAdapter);
                 setGasSpinnerSelection(defaultParams[0]);
             });
@@ -237,28 +248,26 @@ public class MainActivity extends BaseActivity implements
         binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
          */
         new Thread(() -> {
-            /*
-            if(!isGasPrice) {
-                log.i("required to handle an exception in downloading the current gas price");
-                return;
-            }
-             */
             binding.mainTopFrame.viewpagerPrice.setOffscreenPageLimit(1);
-            binding.mainTopFrame.viewpagerPrice.setPageTransformer((page, pos) -> page.setTranslationX(pos * -10));
+            binding.mainTopFrame.viewpagerPrice.setPageTransformer(
+                    (page, position) -> page.setTranslationX(position * -10));
             mainPricePagerAdapter = new MainPricePagerAdapter(this);
             mainPricePagerAdapter.setFuelCode(defaultParams[0]);
-            runOnUiThread(() -> binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter));
+            runOnUiThread(() -> {
+                log.i("Top price frame thread: %s", Thread.currentThread());
+                //if(!isGasPriceFetched) {
+                    //log.i("required to handle an exception in downloading the current gas price");
+                //} else {
+                    binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
+                //}
+            });
         }).start();
 
         new Thread(() -> {
+            log.i("recycle stations thead: %s", Thread.currentThread());
             binding.recyclerStations.setHasFixedSize(true);
             binding.recyclerStations.addItemDecoration(divider2);
             binding.recyclerStations.setItemAnimator(new DefaultItemAnimator());
-
-            // Event Handlers
-            binding.appbar.addOnOffsetChangedListener((appbar, offset) -> showMultiInfoBar(offset, infoBoard));
-            binding.mainTopFrame.spinnerGas.setOnItemSelectedListener(this);
-            //binding.recyclerStations.addOnScrollListener(scrollListener);
         }).start();
 
         // Create the station list of gas, ev, hydro.
@@ -280,6 +289,11 @@ public class MainActivity extends BaseActivity implements
         stationModel = new ViewModelProvider(this).get(StationViewModel.class);
         imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
+
+        // Event Handlers
+        binding.appbar.addOnOffsetChangedListener((appbar, offset) -> showMultiInfoBar(offset, infoBoard));
+        binding.mainTopFrame.spinnerGas.setOnItemSelectedListener(this);
+        //binding.recyclerStations.addOnScrollListener(scrollListener);
 
         // If the location is granted, fetch the current location in advance.
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
@@ -375,15 +389,28 @@ public class MainActivity extends BaseActivity implements
     // interact with the price viewpager, gas station recyclerview and info bar all at once.
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
-        log.i("onItemSelected: %s", pos);
+        log.i("onItemSelected: %s, %s", pos, isGasPriceFetched);
         //if(Objects.equals(defaultParams[0], arrGasCode[pos])) return;
         // Update the average price and the district price in the viewpager when the gas type changes
         // Bugs around here.
         log.i("GasCode: %s", defaultParams[0]);
         gasCode = (defaultParams[0].equals(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
-        binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
-        mainPricePagerAdapter.setFuelCode(gasCode);
-        mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
+
+        // When successfully fetching the gas prices, they should be changed as the gas code(spinner
+        // value) changes.
+        //if(isGasPriceFetched) {
+        if(checkNetworkConnected(this)) {
+            binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
+            mainPricePagerAdapter.setFuelCode(gasCode);
+            mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
+            createGasInfoBar();
+        } else {
+            log.i("gas price not fetched");
+            binding.mainTopFrame.avgPriceView.addEmptyView();
+            mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), false);
+        }
+
+
 
         // With the near-station recyclerview in the foreground, update the price info with a new gas
         // type selected.
@@ -395,7 +422,7 @@ public class MainActivity extends BaseActivity implements
             stnGasTask = ThreadManager.startGasStationTask(stationModel, mLastLocation, defaultParams);
         }
         // Update the multi-info bar with a new oil code.
-        createGasInfoBar();
+
         binding.appbar.setExpanded(true, true);
     }
 

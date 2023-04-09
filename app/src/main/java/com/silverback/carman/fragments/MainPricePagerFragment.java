@@ -170,4 +170,10 @@ public class MainPricePagerFragment extends Fragment {
                     firstFav -> stnBinding.stnPriceView.addPriceView(fuelCode, firstFav));
         }
     }
+
+    public void showErrorMessage() {
+        distBinding.sidoPriceView.setVisibility(View.GONE);
+        distBinding.sigunPriceView.setVisibility(View.GONE);
+        distBinding.tvNoNetwork.setVisibility(View.VISIBLE);
+    }
 }

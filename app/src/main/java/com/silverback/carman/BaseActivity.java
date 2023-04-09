@@ -31,12 +31,22 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.Observer;
 import androidx.preference.PreferenceManager;
 import androidx.room.Room;
+import androidx.work.BackoffPolicy;
+import androidx.work.Constraints;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
+import androidx.work.WorkRequest;
 
 import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.geofence.NetworkStateWorker;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -58,6 +68,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 public abstract class BaseActivity extends AppCompatActivity {
 
@@ -95,7 +106,21 @@ public abstract class BaseActivity extends AppCompatActivity {
         userId = getUserIdFromStorage(this);
         autoId = mSettings.getInt("autoId", 0);
         permCheckUtil = PermissionCheckUtil.getInstance();
+
         //isNetworkConnected = checkNetworkConnected(this);
+        if(!isNetworkConnected) {
+            log.i("Network disconnected");
+            /*
+            WorkManager workManager = WorkManager.getInstance(this);
+            workManager.enqueue(requestNetworkConnectedWork());
+            workManager.getWorkInfoByIdLiveData(requestNetworkConnectedWork().getId())
+                    .observe(this, workInfo -> {
+                        log.i("Work Info: %s", workInfo.getOutputData().getBoolean("network", false));
+                        isNetworkConnected = workInfo.getOutputData().getBoolean("network", false);
+                    });
+
+             */
+        }
     }
 
     // Clear focus out of any EditText, no matter what is in any child fragments. MotionEvent.ACTION_
@@ -117,9 +142,9 @@ public abstract class BaseActivity extends AppCompatActivity {
         return super.dispatchTouchEvent(event);
     }
 
-    // Check a state of the network
-    /*
-    public static boolean checkNetworkConnected(Context context) {
+    // Check a state of the network: refactor -> WorkManager here to keep checking the connectivity
+    // until it is connected, then procced to the next step.
+    public boolean checkNetworkConnected(Context context) {
         ConnectivityManager connManager = (ConnectivityManager)context
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo networkInfo = connManager.getActiveNetworkInfo();
@@ -128,9 +153,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         // ();
     }
 
-     */
-
-    /*
     public WorkRequest requestNetworkConnectedWork() {
         // WorkManager to check the network connectivity before querying posts from Firestore.
         Constraints constraints = new Constraints.Builder()
@@ -142,18 +164,17 @@ public abstract class BaseActivity extends AppCompatActivity {
                         BackoffPolicy.LINEAR, //BackoffPolicy.Exponential.
                         OneTimeWorkRequest.DEFAULT_BACKOFF_DELAY_MILLIS, // 10 seconds
                         TimeUnit.MILLISECONDS)
-                .addTag("postingQuery")
+                .addTag("networkConnectivity")
                 .build();
     }
-     */
 
     // Get the district name and code from SharedPreferences which saves them as type of JSONString
     // because it cannot contain any array generics. Referrenced in IntroActivity and SettingActivity
     // as well.
     public JSONArray getDefaultDistrict() {
         try {
-            return new JSONArray(mSettings.getString(Constants.DISTRICT,
-                    Arrays.asList(getResources().getStringArray(R.array.default_district)).toString()));
+            return new JSONArray(mSettings.getString(Constants.DISTRICT, Arrays.asList(
+                    getResources().getStringArray(R.array.default_district)).toString()));
         } catch(JSONException e) {
             e.printStackTrace();
             return null;

@@ -20,7 +20,6 @@ import com.silverback.carman.logs.LoggingHelperFactory;
  * 4. Google Play services is cleared.
  * 5. GEOFENCE_NOT_AVAILABLE alert, which typically happens after NLP(Nestwork Location Provider)
  *    is disabled.
- *
  */
 
 

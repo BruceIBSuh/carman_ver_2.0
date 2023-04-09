@@ -65,23 +65,21 @@ public class OpinetSidoPriceView extends OpinetPriceView {
     public void addPriceView(String fuelCode) {
         File sidoFile = new File(getContext().getCacheDir(), Constants.FILE_CACHED_SIDO_PRICE);
         Uri uriSido = Uri.fromFile(sidoFile);
-
         try(InputStream is = getContext().getContentResolver().openInputStream(uriSido);
             ObjectInputStream ois = new ObjectInputStream(is)){
             Object obj = ois.readObject();
             Iterable<?> itr = (Iterable<?>)obj;
             for(Object sido : itr) {
                 GasPriceRunnable.SidoPrice sidoPrice = (GasPriceRunnable.SidoPrice) sido;
+                sidoName = sidoPrice.sidoName;
+                sidoBinding.tvSidoName.setText(sidoName);
                 if(sidoPrice.prodCd.matches(fuelCode)) {
-                    sidoName = sidoPrice.sidoName;
                     price = Float.parseFloat(sidoPrice.price);
                     diff = Float.parseFloat(sidoPrice.diff);
-                    sidoBinding.tvSidoName.setText(sidoName);
                     setColoredTextView(sidoBinding.tvSidoPrice, price, diff);
                 }
             }
         } catch(IOException | ClassNotFoundException e) { e.printStackTrace();}
-
     }
 
     /*
@@ -91,7 +89,6 @@ public class OpinetSidoPriceView extends OpinetPriceView {
     public String getSidoName() {
         return this.sidoName;
     }
-
      */
 
 }

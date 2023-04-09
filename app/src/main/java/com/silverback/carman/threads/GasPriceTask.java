@@ -6,6 +6,11 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.OpinetViewModel;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * Ths class is to retrieve the gas prices respectively by average, sido, sigun and the first
  * favorite gas station.
@@ -15,13 +20,14 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
 
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(GasPriceTask.class);
-    static final int GAS_PRICE_COMPLETE = 100;
-    static final int GAS_PRICE_FAIL = -100;
-    static final int INTERRUPTED = -101;
+
+    static final int TASK_COMPLETE = 1;
+    static final int TASK_FAIL = -1;
 
     private OpinetViewModel viewModel;
     private final Runnable mAvgPriceRunnable, mSidoPriceRunnable, mSigunPriceRunnable;
-    private String distCode, stnId;
+    private List<String> errMessageList;
+    private String distCode;
     private int index = 0;
 
     GasPriceTask(Context context) {
@@ -29,11 +35,13 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
         mAvgPriceRunnable = new GasPriceRunnable(context, this, GasPriceRunnable.AVG);
         mSidoPriceRunnable = new GasPriceRunnable(context, this, GasPriceRunnable.SIDO);
         mSigunPriceRunnable = new GasPriceRunnable(context, this, GasPriceRunnable.SIGUN);
+
+        errMessageList = new ArrayList<>();
     }
 
     void initPriceTask(OpinetViewModel viewModel, String distCode) {
-        this.distCode = distCode;
         this.viewModel = viewModel;
+        this.distCode = distCode;
     }
 
     // Getter for the Runnable invoked by startGasPriceTask() in ThreadManager
@@ -54,6 +62,11 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
     }
 
     @Override
+    public void setErrorMessage(String errorMsg) {
+        errMessageList.add(errorMsg);
+    }
+
+    @Override
     public String getDistrictCode() {
         return distCode;
     }
@@ -66,18 +79,21 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
         index++;
         if(index == 3) {
             switch (state) {
-                case GAS_PRICE_COMPLETE:
+                case TASK_COMPLETE:
                     outstate = sThreadManager.TASK_COMPLETE;
                     isSaved = true;
                     break;
 
-                case GAS_PRICE_FAIL:
+                case TASK_FAIL:
                     outstate = sThreadManager.TASK_FAIL;
                     isSaved = false;
                     break;
 
-                default: isSaved = true; break;
+                default: isSaved = true;break;
             }
+
+            // Send a boolean value of whether the opinet prices are safely saved in the cache.
+            // Otherwise, post error messages to the caller.
 
             viewModel.districtPriceDone().postValue(isSaved);
             sThreadManager.handleState(this, outstate);

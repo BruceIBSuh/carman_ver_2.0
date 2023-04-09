@@ -16,7 +16,7 @@ public class NetworkStateWorker extends Worker {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(NetworkStateWorker.class);
 
-    private Context context;
+    private final Context context;
 
     public NetworkStateWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
@@ -29,9 +29,10 @@ public class NetworkStateWorker extends Worker {
         ConnectivityManager cm = (ConnectivityManager)context.getSystemService(Context.CONNECTIVITY_SERVICE);
         // Deprecated as of Android 10(API 29)
         NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
+        if(activeNetwork!= null) log.i("Network Info: %s", activeNetwork.getState());
         boolean isConnected = activeNetwork != null && activeNetwork.isConnectedOrConnecting();
         if(isConnected) {
-            Data outputData = new Data.Builder().putBoolean("network", isConnected).build();
+            Data outputData = new Data.Builder().putBoolean("network", true).build();
             return Result.success(outputData);
         } else return Result.failure();
     }

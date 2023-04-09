@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layout_gravity="center_vertical"
     android:padding="3dp"
+    android:visibility="visible"
     tools:showIn="@layout/activity_main">
+
     <com.silverback.carman.views.OpinetAvgPriceView
         android:id="@+id/avgPriceView"
         android:layout_width="120dp"
@@ -17,8 +18,7 @@
         app:avgPriceUp="@color/priceUp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-    </com.silverback.carman.views.OpinetAvgPriceView>
+        app:layout_constraintTop_toTopOf="parent"></com.silverback.carman.views.OpinetAvgPriceView>
     <!-- android:background="#A5D6A7" -->
     <View
         android:id="@+id/view_subtitle_spinner"
@@ -30,8 +30,9 @@
         app:layout_constraintStart_toEndOf="@+id/avgPriceView"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView style="@style/MainSubTitle"
+    <TextView
         android:id="@+id/textView6"
+        style="@style/MainSubTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
@@ -67,4 +68,6 @@
         app:layout_constraintStart_toStartOf="@+id/view_subtitle_spinner"
         app:layout_constraintTop_toBottomOf="@+id/view_subtitle_spinner" />
     <!--android:background="#C5E1A5" -->
+
+
 </androidx.constraintlayout.widget.ConstraintLayout>
