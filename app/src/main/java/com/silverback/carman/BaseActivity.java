@@ -107,7 +107,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         autoId = mSettings.getInt("autoId", 0);
         permCheckUtil = PermissionCheckUtil.getInstance();
 
-        //isNetworkConnected = checkNetworkConnected(this);
+        isNetworkConnected = checkNetworkConnected(this);
         if(!isNetworkConnected) {
             log.i("Network disconnected");
             /*

@@ -94,6 +94,7 @@ public class IntroActivity extends BaseActivity  {
                     binding.viewStarterOn.setVisibility(View.GONE);
                 });
 
+
             } else {
                 new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
                 // When using the external storage for saving the app data, the user id would
@@ -102,8 +103,6 @@ public class IntroActivity extends BaseActivity  {
                 if(TextUtils.isEmpty(userId)) firstInitProcess();
                 else regularInitProcess();
             }
-
-
         });
 
         // The activity is restarted by ExpenseActivity as it is initiated by clicking the Geofence
@@ -155,8 +154,6 @@ public class IntroActivity extends BaseActivity  {
                         fos.write(userId.getBytes());
                     } catch (IOException | SecurityException e) { e.printStackTrace();}
                 });
-
-
 
 
                 // Put the default district(sido, sigun, code) into the setting.
@@ -235,6 +232,7 @@ public class IntroActivity extends BaseActivity  {
             // Download the current gas prices and save them in the cache.
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
             opinetModel.districtPriceDone().observe(this, isSaved -> {
+                // Successfully download the gas price info from the Opinet server
                 if(isSaved) {
                     mSettings.edit().putLong(Constants.OPINET_UPDATE, System.currentTimeMillis()).apply();
                 }

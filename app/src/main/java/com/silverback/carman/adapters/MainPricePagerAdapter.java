@@ -65,9 +65,6 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
             else if(position == 1) {
                 favStationFragment.loadGasPrice(1, (String)payloads.get(0));
             }
-        } else if(payloads.get(0) instanceof Boolean){
-            log.i("error occurred when getting the gas price");
-            districtFragment.showErrorMessage();
         }
     }
 

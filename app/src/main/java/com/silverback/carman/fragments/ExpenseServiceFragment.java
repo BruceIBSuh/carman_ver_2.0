@@ -1,8 +1,6 @@
 package com.silverback.carman.fragments;
 
 
-import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
-
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
@@ -11,7 +9,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RadioGroup;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -69,7 +66,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private Calendar calendar;
 
     private MemoPadDialog memoPad;
-    private RegisterDialogFragment registerDialogFragment;
+    private ServiceRegisterDialog serviceRegisterDialog;
 
     private FragmentSharedModel fragmentModel;
     private LocationViewModel locationModel;
@@ -200,7 +197,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         super.onPause();
         // When clicking the save button, prevent the observer from invoking the method, which
         // occasionally
-        if(registerDialogFragment != null) registerDialogFragment = null;
+        if(serviceRegisterDialog != null) serviceRegisterDialog = null;
         fragmentModel.getCurrentFragment().removeObservers(this);
     }
 
@@ -249,7 +246,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             isSvcFavorite = true;
         });
 
-        // Get FavProviderEntity data from RegisterDialogFragment
+        // Get FavProviderEntity data from ServiceRegisterDialog
         fragmentModel.getRegisteredSvcEntity().observe(getViewLifecycleOwner(), data -> {
             this.svcEntity = data;
             this.svcEntity.category = Constants.SVC;
@@ -391,8 +388,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             try {
                 JSONArray jsonArray = new JSONArray(district);
                 String distCode = (String)jsonArray.get(2);
-                registerDialogFragment = RegisterDialogFragment.newInstance(svcName, distCode);
-                registerDialogFragment.show(getChildFragmentManager(), null);
+                serviceRegisterDialog = ServiceRegisterDialog.newInstance(svcName, distCode);
+                serviceRegisterDialog.show(getChildFragmentManager(), null);
             } catch(JSONException e) { e.printStackTrace(); }
         }
     }
@@ -434,7 +431,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             }).show();
 
         // Add the service center with the favorite list and geofence as far as it has been
-        // already registered in RegisterDialogFragment.
+        // already registered in ServiceRegisterDialog.
         } else {
             if (TextUtils.isEmpty(svcId)) {
                 binding.etServiceProvider.clearFocus();

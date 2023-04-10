@@ -10,6 +10,8 @@ import com.silverback.carman.viewmodels.LocationViewModel;
 public class GeocoderReverseTask extends ThreadTask implements GeocoderReverseRunnable.GeocoderMethods {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(GeocoderReverseTask.class);
+    static final int GEOCODER_REVERSE_SUCCESS = 1;
+    static final int GEOCODER_REVERSE_FAIL = -1;
 
     // Objects
     private Context context;
@@ -49,15 +51,20 @@ public class GeocoderReverseTask extends ThreadTask implements GeocoderReverseRu
     }
 
     @Override
+    public void setExceptionMsg(String msg) {
+        model.getGeocoderException().postValue(msg);
+    }
+
+    @Override
     public void handleGeocoderReverseTask(int state) {
-        int outstate = -1;
+        int outstate = 0;
         switch(state) {
-            case GeocoderReverseRunnable.GEOCODER_REVERSE_SUCCESS:
-                //outstate = ThreadManager.GEOCODER_REVERSE_TASK_COMPLETED;
+            case GEOCODER_REVERSE_SUCCESS:
+                outstate = sThreadManager.TASK_COMPLETE;
                 break;
 
-            case GeocoderReverseRunnable.GEOCODER_REVERSE_FAIL:
-                //outstate = ThreadManager.GEOCODER_REVERSE_TASK_FAILED;
+            case GEOCODER_REVERSE_FAIL:
+                outstate = sThreadManager.TASK_FAIL;
                 break;
         }
 

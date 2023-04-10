@@ -37,6 +37,11 @@ public class GeocoderTask extends ThreadTask implements GeocoderRunnable.Geocode
     }
 
     @Override
+    public void setGeocoderException(String msg) {
+        model.getLocationException().postValue(msg);
+    }
+
+    @Override
     public String getGeocoderAddress() {
         return addrs;
     }

@@ -27,7 +27,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
@@ -96,8 +95,8 @@ public class MainActivity extends BaseActivity implements
         AdapterView.OnItemSelectedListener {
 
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
-    public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
 
+    public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
 
@@ -138,7 +137,7 @@ public class MainActivity extends BaseActivity implements
     private File tempFile;
     private MenuItem autoNameItem;
 
-    private boolean isGasPriceFetched;
+    private boolean isGasPrice;
     private boolean bStnOrder = false; //false: distance true:price
     private int infoBoard = 0;
     private int prevBtnId = -1;
@@ -182,7 +181,7 @@ public class MainActivity extends BaseActivity implements
         // Set initial values to fields
         boolean isFirstInit = getIntent().getBooleanExtra("isFirstInit", false);
         //isGasPriceFetched = getIntent().getBooleanExtra("isGasPrice", false);
-        isGasPriceFetched = checkNetworkConnected(this);
+        isGasPrice = checkNetworkConnected(this);
 
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
         defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)
@@ -204,7 +203,6 @@ public class MainActivity extends BaseActivity implements
         final int divColor = getColor(R.color.recyclerDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
         RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIVIDER_HEIGHT_STN, 0, divColor);
-
 
         // Refactor required for using multi worker thread by using ThreadPool because this way of
         // threading code may create a single worker thread, which is no difference than using the
@@ -389,28 +387,18 @@ public class MainActivity extends BaseActivity implements
     // interact with the price viewpager, gas station recyclerview and info bar all at once.
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
-        log.i("onItemSelected: %s, %s", pos, isGasPriceFetched);
+        log.i("onItemSelected: %s, %s", pos, isGasPrice);
         //if(Objects.equals(defaultParams[0], arrGasCode[pos])) return;
         // Update the average price and the district price in the viewpager when the gas type changes
         // Bugs around here.
-        log.i("GasCode: %s", defaultParams[0]);
         gasCode = (defaultParams[0].equals(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
 
         // When successfully fetching the gas prices, they should be changed as the gas code(spinner
         // value) changes.
-        //if(isGasPriceFetched) {
-        if(checkNetworkConnected(this)) {
-            binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
-            mainPricePagerAdapter.setFuelCode(gasCode);
-            mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
-            createGasInfoBar();
-        } else {
-            log.i("gas price not fetched");
-            binding.mainTopFrame.avgPriceView.addEmptyView();
-            mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), false);
-        }
-
-
+        binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
+        mainPricePagerAdapter.setFuelCode(gasCode);
+        mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
+        createGasInfoBar();
 
         // With the near-station recyclerview in the foreground, update the price info with a new gas
         // type selected.

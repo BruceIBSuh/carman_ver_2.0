@@ -1,5 +1,8 @@
 package com.silverback.carman.threads;
 
+import static com.silverback.carman.threads.GeocoderReverseTask.GEOCODER_REVERSE_FAIL;
+import static com.silverback.carman.threads.GeocoderReverseTask.GEOCODER_REVERSE_SUCCESS;
+
 import android.content.Context;
 import android.location.Address;
 import android.location.Geocoder;
@@ -17,9 +20,6 @@ public class GeocoderReverseRunnable implements Runnable {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(GeocoderReverseRunnable.class);
 
-    static final int GEOCODER_REVERSE_SUCCESS = 1;
-    static final int GEOCODER_REVERSE_FAIL = -1;
-
     // Objects
     private final Context context;
     private final GeocoderMethods geocoderTask;
@@ -28,6 +28,7 @@ public class GeocoderReverseRunnable implements Runnable {
         Location getLocation();
         void setGeocoderThread(Thread thread);
         void setAddress(String addrs);
+        void setExceptionMsg(String msg);
         void handleGeocoderReverseTask(int state);
     }
 
@@ -45,14 +46,20 @@ public class GeocoderReverseRunnable implements Runnable {
         List<Address> addressList;
         try {
             addressList = geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3);
+            if(addressList == null || addressList.size() == 0) return;
             for(Address addrs : addressList) {
+                log.i("reverse geocoder: %s", addrs);
                 if(addrs != null) {
                     String address = addrs.getAddressLine(0).substring(5);
                     geocoderTask.setAddress(address);
+                    geocoderTask.handleGeocoderReverseTask(GEOCODER_REVERSE_SUCCESS);
                     break;
                 }
             }
-        } catch(IOException  | IllegalArgumentException e) { e.printStackTrace(); }
+        } catch(IOException  | IllegalArgumentException e) {
+            geocoderTask.setExceptionMsg(e.getMessage());
+            geocoderTask.handleGeocoderReverseTask(GEOCODER_REVERSE_FAIL);
+        }
 
     }
 }

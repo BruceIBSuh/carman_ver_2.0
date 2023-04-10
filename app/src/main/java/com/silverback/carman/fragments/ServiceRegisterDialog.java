@@ -60,10 +60,10 @@ import java.util.Map;
 /**
  * A simple {@link Fragment} subclass.
  */
-public class RegisterDialogFragment extends DialogFragment implements
+public class ServiceRegisterDialog extends DialogFragment implements
         AdapterView.OnItemSelectedListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(RegisterDialogFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(ServiceRegisterDialog.class);
 
     private DialogRegisterProviderBinding binding;
     private SharedPreferences mSettings;
@@ -101,13 +101,13 @@ public class RegisterDialogFragment extends DialogFragment implements
 
 
     // Default constructor
-    private RegisterDialogFragment() {
+    private ServiceRegisterDialog() {
         // Required empty public constructor
     }
 
     // Instantiate DialogFragment as a SingleTon which passes args to onCreate() as Bundle
-    public static RegisterDialogFragment newInstance(String name, String distCode) {
-        RegisterDialogFragment dialogFragment = new RegisterDialogFragment();
+    public static ServiceRegisterDialog newInstance(String name, String distCode) {
+        ServiceRegisterDialog dialogFragment = new ServiceRegisterDialog();
         Bundle args = new Bundle();
         args.putString("provider", name);
         args.putString("distCode", distCode);
@@ -207,6 +207,7 @@ public class RegisterDialogFragment extends DialogFragment implements
     public void onNothingSelected(AdapterView<?> parent) {}
 
     // Create ProgressBar when clicking the confirm button on the Dialog.
+    /*
     private void setRegisterProgressBar() {
         progressBar = new ProgressBar(getContext(), null, android.R.attr.progressBarStyleSmall);
         progressBar.setIndeterminate(true);
@@ -219,6 +220,8 @@ public class RegisterDialogFragment extends DialogFragment implements
         params.verticalBias = 0.5f;
         binding.rootviewRegister.addView(progressBar, params);
     }
+
+     */
 
     // Create the spinners which display the sido, sigun and company names respectively. The sigun
     // name list depend on which sido to select, which works on a worker thread.
@@ -251,12 +254,19 @@ public class RegisterDialogFragment extends DialogFragment implements
     // Make te reverse geocoding process to get the official address of an service station based on
     // the current geo-location (latitude and longitude)
     private void setReverseGeocoderAddrs() {
-        setRegisterProgressBar();
+        //setRegisterProgressBar();
+        binding.progbarLocation.setVisibility(View.VISIBLE);
         locationTask = ThreadManager.fetchLocationTask(getContext(), locationModel);
         locationModel.getLocation().observe(this, location -> {
             isLocationFetched = true;
             mLocation = location;
             geoReverseTask = ThreadManager.startReverseGeocoderTask(getContext(), locationModel, location);
+        });
+
+        locationModel.getLocationException().observe(this, msg -> {
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).show();
+            isLocationFetched = false;
+            binding.progbarLocation.setVisibility(View.GONE);
         });
 
         // Fetch the current address and split it for inputting sido and sigun name respectively into
@@ -277,17 +287,24 @@ public class RegisterDialogFragment extends DialogFragment implements
             binding.tvSido.setText(arrAddrs[0]);
             binding.tvSigun.setText(arrAddrs[1]);
             binding.etAddrsDetail.setText(strbldr.toString());
+
+            binding.progbarLocation.setVisibility(View.GONE);
         });
+
+        locationModel.getGeocoderException().observe(this, msg -> {
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).show();
+        });
+
 
 
     }
 
     // Make the geocoding process to get a location based on the address.
+    // Address should be translated into location latitude and longitude.
     private void setGeocoderLocation() {
-        setRegisterProgressBar();
-        if(isLocationFetched && mLocation != null && mAddress != null) {
-            registerService();
-        } else {
+        //setRegisterProgressBar();
+        if(isLocationFetched && mLocation != null && mAddress != null) registerService();
+        else {
             mAddress = binding.spinnerSido.getSelectedItem() + " "
                     + sigunAdapter.getItem(tmpSigunPos).getAreaName() + " "
                     + binding.etAddrsDetail.getText();
@@ -303,6 +320,10 @@ public class RegisterDialogFragment extends DialogFragment implements
                 // using FragmentSharedModel which enables Fragments to communicate each other.
                 log.i("Geocoder Location: %s, %s", mLocation, mAddress);
                 registerService();
+            });
+
+            locationModel.getGeocoderException().observe(this, msg -> {
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).show();
             });
 
         }
@@ -410,7 +431,6 @@ public class RegisterDialogFragment extends DialogFragment implements
 
     // Invoked when the gas station find button initially clicks for granting the locaiton permission.
     private void checkPermission() {
-
         if(permUtil == null) permUtil = PermissionCheckUtil.getInstance();
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             PermissionCheckUtil.getInstance().setPermissionLauncher(permLauncher, permLauncher2);

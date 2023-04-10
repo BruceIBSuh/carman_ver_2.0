@@ -41,7 +41,7 @@ public class OpinetViewModel extends ViewModel {
         return favoritePriceData;
     }
 
-    // DistSpinnerTask notifies RegisterDialogFragment or SettingSpinnerDlgFragment of receiving
+    // DistSpinnerTask notifies ServiceRegisterDialog or SettingSpinnerDlgFragment of receiving
     // the district code list from the internal storage.
     public MutableLiveData<List<DistrictDownloadRunnable.Area>> getSpinnerDataList() {
         if(spinnerList == null) spinnerList = new MutableLiveData<>();

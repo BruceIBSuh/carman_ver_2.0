@@ -15,6 +15,7 @@ public class LocationViewModel extends ViewModel {
     private MutableLiveData<String> address;
     private MutableLiveData<Location> geocoderLocation;
     private MutableLiveData<String> locationException;
+    private MutableLiveData<String> geocoderException;
 
     public MutableLiveData<Location> getLocation() {
         if(location == null) location = new MutableLiveData<>();
@@ -35,5 +36,12 @@ public class LocationViewModel extends ViewModel {
         if(geocoderLocation == null) geocoderLocation = new MutableLiveData<>();
         return geocoderLocation;
     }
+
+    public MutableLiveData<String> getGeocoderException() {
+        if(geocoderException == null) geocoderException = new MutableLiveData<>();
+        return geocoderException;
+    }
+
+
 
 }

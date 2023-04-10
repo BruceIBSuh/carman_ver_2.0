@@ -8,10 +8,12 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewTreeObserver;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -69,7 +71,8 @@ public class StationMapActivity extends AppCompatActivity implements
     private NaverMap naverMap;
     private MapFragment mapFragment;
     private StationCommentAdapter commentAdapter;
-    private AppBarLayout.LayoutParams params;
+    private AppBarLayout.LayoutParams toobarParams;
+    private CoordinatorLayout.LayoutParams appbarParams;
     private List<MultiTypeCommentItem> multiTypeCommentList;
     private Query queryComment;
     private QuerySnapshot queryCommentShot;
@@ -111,7 +114,9 @@ public class StationMapActivity extends AppCompatActivity implements
         actionBar.setDisplayHomeAsUpEnabled(true);
         binding.appBar.addOnOffsetChangedListener(this);
         mCurrentState = State.IDLE;
-        params = (AppBarLayout.LayoutParams)binding.collapsingToolbar.getLayoutParams();
+
+        appbarParams = (CoordinatorLayout.LayoutParams)binding.appBar.getLayoutParams();
+        toobarParams = (AppBarLayout.LayoutParams) binding.collapsingToolbar.getLayoutParams();
 
         firestore = FirebaseFirestore.getInstance();
         locationManager = (LocationManager)getSystemService(LOCATION_SERVICE);
@@ -154,8 +159,8 @@ public class StationMapActivity extends AppCompatActivity implements
                 case EV:
                     actionBar.setTitle(getString(R.string.map_title_ev));
                     Bundle evBundle = getIntent().getExtras();
-                    if(evBundle != null) showEvStationInfo(evBundle);
                     binding.inclEv.getRoot().setVisibility(View.VISIBLE);
+                    if(evBundle != null) showEvStationInfo(evBundle);
                     mapScale = Constants.MAP_EV_SCALE;
                     break;
 
@@ -177,6 +182,7 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public void onResume() {
         super.onResume();
+
     }
 
     @Override
@@ -337,6 +343,19 @@ public class StationMapActivity extends AppCompatActivity implements
         this.lng = item.x;
         this.lat = item.y;
 
+        appbarParams.setMargins(0, 0, 0, 250);
+
+        /*
+        binding.recyclerComments.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            log.i("ev info height: %s", binding.inclEv.relativeStation.getMeasuredHeight());
+            int height = binding.inclHydro.rootHydro.getMeasuredHeight();
+            if(height == 0) appbarParams.setMargins(0, 0, 0, 250);
+            else appbarParams.setMargins(0, 0, 0, height);
+        });
+
+         */
+
+
         // Add the recyclerview header that shows the station info to MultiTypeCommentItem
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
@@ -365,8 +384,8 @@ public class StationMapActivity extends AppCompatActivity implements
     // Display the Ev station info instead of the comment recclerview.
     private void showEvStationInfo(Bundle extras) {
         // Disable the collapsingtoolbar scrolling
-        params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
-        binding.collapsingToolbar.setLayoutParams(params);
+        toobarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
+        binding.collapsingToolbar.setLayoutParams(toobarParams);
 
         // Translate into the katec coordinates which Naver map requires.
         convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
@@ -399,18 +418,34 @@ public class StationMapActivity extends AppCompatActivity implements
         //if(TextUtils.isEmpty(chgrSite) || extras.getString("site") == null) {
             binding.inclEv.tvChgrLocation.setText(getString(R.string.map_ev_void));
         } else binding.inclEv.tvChgrLocation.setText(chgrSite);
+
+        binding.inclEv.relativeStation.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            log.i("ev info height: %s", binding.inclEv.relativeStation.getMeasuredHeight());
+            int height = binding.inclEv.relativeStation.getMeasuredHeight();
+            if(height == 0) appbarParams.setMargins(0, 0, 0, 360);
+            else appbarParams.setMargins(0, 0, 0, height);
+        });
+
+
     }
 
     private void showHydroStationInfo(Bundle extras) {
         // Disable the collapsingtoolbar scrolling
-        params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
-        binding.collapsingToolbar.setLayoutParams(params);
+        toobarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
+        binding.collapsingToolbar.setLayoutParams(toobarParams);
 
         convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
 
         binding.inclHydro.tvHydroName.setText(extras.getString("name"));
         binding.inclHydro.tvHydroAddrs.setText(extras.getString("addrs"));
         binding.inclHydro.tvHydroBizhour.setText(extras.getString("bizhour"));
+
+        binding.inclHydro.rootHydro.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+            log.i("ev info height: %s", binding.inclEv.relativeStation.getMeasuredHeight());
+            int height = binding.inclHydro.rootHydro.getMeasuredHeight();
+            if(height == 0) appbarParams.setMargins(0, 0, 0, 250);
+            else appbarParams.setMargins(0, 0, 0, height);
+        });
     }
 
     // Translate GeoPoint into the katec coordinates which Naver map requires.

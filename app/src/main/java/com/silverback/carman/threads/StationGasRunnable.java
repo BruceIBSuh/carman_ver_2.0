@@ -104,7 +104,7 @@ public class StationGasRunnable implements Runnable{
                 List<Item> itemList = model.result.oilList;
 
                 if(itemList.size() > 0) {
-                    if (radius.matches(String.valueOf(Constants.GEOFENCE_RADIUS))) {
+                    if (radius.equals(String.valueOf(Constants.GEOFENCE_RADIUS))) {
                         mTask.setCurrentStation(itemList.get(0));
                         mTask.handleTaskState(DOWNLOAD_CURRENT_STATION);
                     } else {
@@ -113,7 +113,7 @@ public class StationGasRunnable implements Runnable{
                     }
                 } else {
                     log.i("no item fetched");
-                    if (radius.matches(String.valueOf(Constants.GEOFENCE_RADIUS))) {
+                    if (radius.equals(String.valueOf(Constants.GEOFENCE_RADIUS))) {
                         mTask.setCurrentStation(null);
                         mTask.handleTaskState(DOWNLOAD_CURRENT_STATION_FAIL);
                     } else {
@@ -127,10 +127,9 @@ public class StationGasRunnable implements Runnable{
             @Override
             public void onFailure(@NonNull Call<StationAroundModel> call, @NonNull Throwable t) {
                 log.e("retrofit failed: %s, %s", call, t);
-                Thread.currentThread().interrupt();
                 mTask.notifyException(t.getMessage());
                 mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS_FAIL);
-
+                Thread.currentThread().interrupt();
             }
         });
     }
@@ -151,8 +150,8 @@ public class StationGasRunnable implements Runnable{
     }
 
     private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
             .build();
 
     private static class RetrofitClient {

@@ -80,10 +80,6 @@ public class OpinetAvgPriceView extends OpinetPriceView {
         } catch(IOException | ClassNotFoundException e) { e. printStackTrace();}
     }
 
-    public void addEmptyView() {
-        avgBinding.tvAvgPrice.setText("n/a");
-    }
-
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);

@@ -1,5 +1,8 @@
 package com.silverback.carman.threads;
 
+import static com.silverback.carman.threads.LocationTask.LOCATION_TASK_COMPLETE;
+import static com.silverback.carman.threads.LocationTask.LOCATION_TASK_FAIL;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.IntentSender;
@@ -35,8 +38,8 @@ public class LocationRunnable implements Runnable,
 
     // Constants
     private static final int REQUEST_CHECK_LOCATION_SETTINGS = 1000;
-    static final int LOCATION_TASK_COMPLETE = 1;
-    static final int LOCATION_TASK_FAIL = -1;
+    //static final int LOCATION_TASK_COMPLETE = 1;
+    //static final int LOCATION_TASK_FAIL = -1;
 
     // Objects and Fields
     private final Context context;
@@ -132,9 +135,11 @@ public class LocationRunnable implements Runnable,
                 final CancellationToken token = new CancellationTokenSource().getToken();
                 mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
                     if(location != null) {
+                        log.i("location successfully fetched");
                         task.setCurrentLocation(location);
                         task.handleLocationTask(LOCATION_TASK_COMPLETE);
                     } else {
+                        log.i("Fused Location failed");
                         task.notifyLocationException(context.getString(R.string.location_null));
                         Thread.currentThread().interrupt();
                         task.handleLocationTask(LOCATION_TASK_FAIL);
@@ -142,6 +147,7 @@ public class LocationRunnable implements Runnable,
                 });
 
             } catch (SecurityException e) {
+                log.i("Fused Location failed for a security reason");
                 task.notifyLocationException(context.getString(R.string.location_exception_security));
                 task.handleLocationTask(LOCATION_TASK_FAIL);
             }
@@ -151,6 +157,7 @@ public class LocationRunnable implements Runnable,
     @Override
     public void onFailure(@NonNull Exception e) {
         if (e instanceof ResolvableApiException) {
+            log.i("Location Setting failed");
             // Location Settings are not satisfied, but this can be fixed by showing the user a dialog
             // Show the dialog by calling startResolutionForResult() and check the oil in onActivityResult
             try {

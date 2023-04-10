@@ -198,6 +198,7 @@
     <string name="svc_snackbar_alert_remove_favorite">즐겨찾는 서비스센터에서 제외합니다</string>
     <string name="svc_snackbar_favorite_removed">즐겨찾는 서비스센터에서 제외되었습니다</string>
     <string name="svc_msg_add_favorite">즐겨찾는 서비스센터에 추가되었습니다</string>
+    <string name="svc_err_geocode">위치 데이터를 찾을 수 없습니다</string>
 
     <string name="service_dialog_label_memo">메 모:</string>
     <string name="svc_memo_title">정비상세내역</string>
@@ -209,7 +210,7 @@
     <string name="svc_radiobtn_period">기간</string>
     <string name="svc_radiobtn_mileage">거리</string>
 
-    <!--ExpenseActivity$RegisterDialogFragment-->
+    <!--ExpenseActivity$ServiceRegisterDialog-->
     <string name="dialog_label_location">현재위치</string>
     <string name="dialog_label_district">지 역</string>
     <string name="dialog_label_addrs">상세주소</string>

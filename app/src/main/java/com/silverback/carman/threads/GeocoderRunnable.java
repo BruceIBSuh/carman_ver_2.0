@@ -6,6 +6,7 @@ import android.location.Geocoder;
 import android.location.Location;
 import android.os.Process;
 
+import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -24,6 +25,7 @@ public class GeocoderRunnable implements Runnable {
     interface GeocoderMethods {
         void setGeocoderThread(Thread thread);
         void setGeocoderLocation(Location location);
+        void setGeocoderException(String msg);
         String getGeocoderAddress();
     }
 
@@ -46,20 +48,22 @@ public class GeocoderRunnable implements Runnable {
 
         try {
             List<Address> addrsList = geocoder.getFromLocationName(locationName, 2);
-            log.i("Geocoder addrs List: %s", addrsList.size());
+            if(addrsList == null || addrsList.size() == 0) return;
+
             for(Address addrs : addrsList) {
                 log.i("Geocoder Address: %s", addrs);
                 if(addrs.hasLatitude() && addrs.hasLongitude()) {
                     geocoderLocation.setLatitude(addrs.getLatitude());
                     geocoderLocation.setLongitude(addrs.getLongitude());
+                    log.i("Geocoder Location: %s", geocoderLocation);
+                    geocoderTask.setGeocoderLocation(geocoderLocation);
+                    break;
                 }
-
-                log.i("Geocoder Location: %s", geocoderLocation);
-                geocoderTask.setGeocoderLocation(geocoderLocation);
-
             }
+
         } catch(IOException e) {
             log.e("Geocoder IOException: %s", e.getMessage());
+            geocoderTask.setGeocoderException(e.getMessage());
         }
 
 

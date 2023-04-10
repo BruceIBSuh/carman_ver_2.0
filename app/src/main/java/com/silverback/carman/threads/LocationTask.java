@@ -12,6 +12,10 @@ import java.lang.ref.WeakReference;
 public class LocationTask extends ThreadTask implements LocationRunnable.LocationMethods {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(LocationTask.class);
+
+    static final int LOCATION_TASK_COMPLETE = 1;
+    static final int LOCATION_TASK_FAIL = -1;
+
     private LocationViewModel viewModel;
     private final Runnable mLocationRunnable;
 
@@ -50,10 +54,10 @@ public class LocationTask extends ThreadTask implements LocationRunnable.Locatio
     public void handleLocationTask(int state) {
         int outstate = 0;
         switch(state){
-            case LocationRunnable.LOCATION_TASK_COMPLETE:
+            case LOCATION_TASK_COMPLETE:
                 outstate = sThreadManager.TASK_COMPLETE;
                 break;
-            case LocationRunnable.LOCATION_TASK_FAIL:
+            case LOCATION_TASK_FAIL:
                 outstate = sThreadManager.TASK_FAIL;
                 break;
         }

@@ -27,7 +27,7 @@ public class FragmentSharedModel extends ViewModel {
     private final MutableLiveData<Boolean> alertGasResult = new MutableLiveData<>();
     private final MutableLiveData<Boolean> alertSvcResult = new MutableLiveData<>();
 
-    // ExpenseServiceFragment and RegisterDialogFragment
+    // ExpenseServiceFragment and ServiceRegisterDialog
     private MutableLiveData<SparseArray<Object>> serviceLocation;
 
 
@@ -124,7 +124,7 @@ public class FragmentSharedModel extends ViewModel {
 
 
 
-    // Commmunicate b/w RegisterDialogFragment and ExpenseServiceFragment
+    // Commmunicate b/w ServiceRegisterDialog and ExpenseServiceFragment
     public void setServiceLocation(SparseArray<Object> sparseArray) {
         svcLocation.setValue(sparseArray);
     }

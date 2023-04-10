@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * This apdater extends BaseAdapter that implements not only ListAdapter for ListView but also
- * SpinnerPreferenceAdapter for Spinner, used in RegisterDialogFragment and SettingSpinnerDlgFragment as well
+ * SpinnerPreferenceAdapter for Spinner, used in ServiceRegisterDialog and SettingSpinnerDlgFragment as well
  * in order to enlist Sigun names based on a selected Sido.
  */
 public class SigunSpinnerAdapter extends BaseAdapter {
@@ -82,7 +82,7 @@ public class SigunSpinnerAdapter extends BaseAdapter {
     }
 
     // The following methods are invoked by the parent fragment of SettingSpinnerDlgFragment or
-    // RegisterDialogFragment as well.
+    // ServiceRegisterDialog as well.
     public void addSigunList(List<DistrictDownloadRunnable.Area> sigunList) {
         mDistCodeList = sigunList;
     }

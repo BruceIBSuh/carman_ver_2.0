@@ -221,7 +221,10 @@ public class ExpenseGasFragment extends Fragment {
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
             log.i("locaiton fetched");
             if(isGeofenceIntent) return;
-            if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
+
+            // mPrevLocation is used for preventing frequent request for location. Location requests
+            // should be allowed out of the given distance.
+            //if(mPrevLocation == null || location.distanceTo(mPrevLocation) > Constants.UPDATE_DISTANCE) {
                 String[] defaultParams = ((ExpenseActivity)requireActivity()).getNearStationParams();
                 //defaultParams[1] = Constants.MIN_RADIUS;
                 defaultParams[1] = String.valueOf(Constants.GEOFENCE_RADIUS);
@@ -231,7 +234,7 @@ public class ExpenseGasFragment extends Fragment {
                 log.i("near station price fetching");
                 stnListTask = ThreadManager.startGasStationTask(stnListModel, location, defaultParams);
                 stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), info -> {
-                    log.i("current station info: %s", info);
+                    // Check if any station is found within the geofence radius of the current location
                     if(info != null) this.stnInfo = info;
                     else {
                         binding.pbSearchStation.setVisibility(View.GONE);
@@ -239,15 +242,32 @@ public class ExpenseGasFragment extends Fragment {
                     }
                 });
 
+                // Exception handling when the retrofit2 failed becuase of a network problem.
+                stnListModel.getGasExceptionMessage().observe(getViewLifecycleOwner(), msg -> {
+                    log.e("retrofit failed: %s", msg);
+                    binding.pbSearchStation.setVisibility(View.GONE);
+                    binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
+                    String err = getString(R.string.err_no_server);
+                    Snackbar snackbar = Snackbar.make(binding.getRoot(), err, Snackbar.LENGTH_INDEFINITE);
+                    snackbar.setAction(R.string.btn_confirm, v -> {});
+                    snackbar.show();
+                });
+
                 stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
                     this.favInfo = info;
                     setCurrentStation(stnInfo);
                 });
 
-            } else {
-                binding.pbSearchStation.setVisibility(View.GONE);
-                binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
-            }
+            //} else {
+                //binding.pbSearchStation.setVisibility(View.GONE);
+                //binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
+            //}
+        });
+
+        locationModel.getLocationException().observe(getViewLifecycleOwner(), msg -> {
+            Toast.makeText(getContext(), msg, Toast.LENGTH_LONG).show();
+            binding.pbSearchStation.setVisibility(View.GONE);
+            binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
         });
 
         fragmentModel.getNumpadValue().observe(getViewLifecycleOwner(), data -> {
