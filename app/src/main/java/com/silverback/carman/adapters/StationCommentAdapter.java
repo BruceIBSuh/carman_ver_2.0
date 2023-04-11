@@ -106,8 +106,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             case AD:
                 View adView = inflater.inflate(R.layout.board_itemview_ad, parent, false);
                 return new AdViewHolder(adView);
-            case COMMENT:
-            default:
+            case COMMENT: default:
                 View commentView = inflater.inflate(R.layout.map_gas_comment, parent, false);
                 return new CommentViewHolder(commentView);
         }
@@ -117,8 +116,8 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         int viewType = mDiffer.getCurrentList().get(position).getViewType();
-        ItemType itemType = ItemType.values()[viewType];
         StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(position);
+        ItemType itemType = ItemType.values()[viewType];
 
         switch(itemType) {
             case HEADER_STN_INFO:

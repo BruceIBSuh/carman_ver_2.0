@@ -1,37 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/map_gas_info"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:padding="8dp"
     android:background="@android:color/white"
-    app:layout_behavior="@string/appbar_scrolling_view_behavior" >
+    app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
     <TextView
         android:id="@+id/tv_stn_name"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textSize="@dimen/subtitle"
+        android:text="Hello World"
+        android:maxLines="1"
+        android:ellipsize="end"
         android:textColor="#0080FF"
+        android:textSize="@dimen/subtitle"
         android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@+id/guideline13"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
     <TextView
         android:id="@+id/tv_stn_addrs"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="@dimen/contentNormal"
         android:layout_marginTop="8dp"
+        android:textSize="@dimen/contentNormal"
         app:layout_constraintStart_toStartOf="@+id/tv_stn_name"
         app:layout_constraintTop_toBottomOf="@+id/tv_stn_name" />
+
     <TextView
         android:id="@+id/textView14"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/map_cardview_wash"
-        android:textSize="@dimen/contentNormal"
         android:textColor="#0080FF"
+        android:textSize="@dimen/contentNormal"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="@+id/tv_stn_addrs"
@@ -53,8 +61,8 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:text="@string/map_cardview_service"
-        android:textSize="@dimen/contentNormal"
         android:textColor="#0080FF"
+        android:textSize="@dimen/contentNormal"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@+id/tv_wash"
         app:layout_constraintStart_toEndOf="@+id/tv_wash"
@@ -76,8 +84,8 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:text="@string/map_cardview_cvs"
-        android:textSize="@dimen/contentNormal"
         android:textColor="#0080FF"
+        android:textSize="@dimen/contentNormal"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@+id/tv_service"
         app:layout_constraintStart_toEndOf="@+id/tv_service"
@@ -87,20 +95,30 @@
         android:id="@+id/tv_cvs"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="@dimen/contentNormal"
         android:layout_marginStart="3dp"
+        android:textSize="@dimen/contentNormal"
         app:layout_constraintBottom_toBottomOf="@+id/textView18"
         app:layout_constraintStart_toEndOf="@+id/textView18"
         app:layout_constraintTop_toTopOf="@+id/textView18" />
 
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline13"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.7" />
+
     <ImageView
         android:id="@+id/img_station"
-        android:layout_width="120dp"
-        android:layout_height="80dp"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:contentDescription="@null"
+        android:scaleType="fitXY"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/guideline13"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/test_station" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

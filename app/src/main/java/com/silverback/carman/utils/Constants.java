@@ -68,6 +68,7 @@ public class Constants {
     public static final int MAP_GAS_SCALE = 14;
     public static final int MAP_EV_SCALE = 15;
     public static final int MAP_HYDRO_SCALE = 10;
+    public static final int MAP_COMMENT_NUM = 10;
 
     // MainActivity
     public static final int MAIN_NOTI_POST_NUM = 3;

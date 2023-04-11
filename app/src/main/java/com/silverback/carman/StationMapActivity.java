@@ -6,6 +6,7 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -38,6 +39,7 @@ import com.silverback.carman.adapters.StationCommentAdapter;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
+import com.silverback.carman.databinding.MapGasInfoBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationGasRunnable;
@@ -59,10 +61,16 @@ public class StationMapActivity extends AppCompatActivity implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
-    public enum Station { GAS, SVC, EV, HYDRO }
+    enum Station {
+        GAS(Constants.MAP_GAS_SCALE), SVC(10), EV(Constants.MAP_EV_SCALE), HYDRO(Constants.MAP_HYDRO_SCALE);
+        final int scale;
+        Station(int scale) {this.scale = scale;}
+        int getScale() {return scale;}
+    }
     public enum ItemType { STATION_INFO, COMMENT, AD }
     public enum State { EXPANDED, COLLAPSED, IDLE }
-    private static final int PAGINATION = 10;
+
+    private static final int PAGINATION = Constants.MAP_COMMENT_NUM;
 
     private ActivityStationMapBinding binding;
     private LocationManager locationManager;
@@ -71,7 +79,8 @@ public class StationMapActivity extends AppCompatActivity implements
     private NaverMap naverMap;
     private MapFragment mapFragment;
     private StationCommentAdapter commentAdapter;
-    private AppBarLayout.LayoutParams toobarParams;
+    private ViewTreeObserver vto;
+    private AppBarLayout.LayoutParams toolbarParams;
     private CoordinatorLayout.LayoutParams appbarParams;
     private List<MultiTypeCommentItem> multiTypeCommentList;
     private Query queryComment;
@@ -116,26 +125,11 @@ public class StationMapActivity extends AppCompatActivity implements
         mCurrentState = State.IDLE;
 
         appbarParams = (CoordinatorLayout.LayoutParams)binding.appBar.getLayoutParams();
-        toobarParams = (AppBarLayout.LayoutParams) binding.collapsingToolbar.getLayoutParams();
+        toolbarParams = (AppBarLayout.LayoutParams) binding.collapsingToolbar.getLayoutParams();
 
         firestore = FirebaseFirestore.getInstance();
         locationManager = (LocationManager)getSystemService(LOCATION_SERVICE);
         multiTypeCommentList = new ArrayList<>();
-
-        commentAdapter = new StationCommentAdapter();
-        binding.recyclerComments.setAdapter(commentAdapter);
-        // Recyclerview for displaying the station info as Header, ADs and station comments.
-        LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
-        final int divColor = getColor(R.color.recyclerDivider);
-        binding.recyclerComments.setLayoutManager(layout);
-
-        RecyclerItemDecoUtil recyclerItemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, divColor, this);
-        binding.recyclerComments.addItemDecoration(recyclerItemDeco);
-        binding.recyclerComments.setHasFixedSize(false);
-        binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
-        binding.recyclerComments.setItemViewCacheSize(20);
-        binding.recyclerComments.setDrawingCacheEnabled(true);
-        binding.recyclerComments.addOnScrollListener(scrollListener);
 
         // Call NaverMap to MapFragment. Select alternatively either MapFragment or MapView.
         // When using MapView instead, the activity lifecycle should be considered.
@@ -146,22 +140,40 @@ public class StationMapActivity extends AppCompatActivity implements
             binding.recyclerComments.setVisibility(View.GONE);
             binding.inclEv.getRoot().setVisibility(View.GONE);
             binding.inclHydro.getRoot().setVisibility(View.GONE);
+            mapScale = stn.scale;
 
             switch(stn) {
                 case GAS:
                     actionBar.setTitle(getString(R.string.map_title_gas));
                     StationGasRunnable.Item gasItem = getIntent().getParcelableExtra("gasInfo");
                     binding.recyclerComments.setVisibility(View.VISIBLE);
-                    if(gasItem != null) showGasStationInfo(gasItem);
-                    mapScale = Constants.MAP_GAS_SCALE;
 
+                    commentAdapter = new StationCommentAdapter();
+                    binding.recyclerComments.setAdapter(commentAdapter);
+                    // Recyclerview for displaying the station info as Header, ADs and station comments.
+                    LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
+                    final int color = getColor(R.color.recyclerDivider);
+                    binding.recyclerComments.setLayoutManager(layout);
+
+                    RecyclerItemDecoUtil itemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, color, this);
+                    binding.recyclerComments.addItemDecoration(itemDeco);
+                    binding.recyclerComments.setHasFixedSize(false);
+                    binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
+                    binding.recyclerComments.setItemViewCacheSize(20);
+                    binding.recyclerComments.setDrawingCacheEnabled(true);
+                    binding.recyclerComments.addOnScrollListener(scrollListener);
+
+                    if(gasItem != null) showGasStationInfo(gasItem);
+                    //mapScale = Constants.MAP_GAS_SCALE;
+                    log.i("gas scale: %s", mapScale);
                     break;
                 case EV:
                     actionBar.setTitle(getString(R.string.map_title_ev));
                     Bundle evBundle = getIntent().getExtras();
                     binding.inclEv.getRoot().setVisibility(View.VISIBLE);
                     if(evBundle != null) showEvStationInfo(evBundle);
-                    mapScale = Constants.MAP_EV_SCALE;
+                    //mapScale = Constants.MAP_EV_SCALE;
+                    log.i("ev scale: %s", mapScale);
                     break;
 
                 case HYDRO:
@@ -169,20 +181,20 @@ public class StationMapActivity extends AppCompatActivity implements
                     Bundle hydroBundle = getIntent().getExtras();
                     if(hydroBundle != null) showHydroStationInfo(hydroBundle);
                     binding.inclHydro.getRoot().setVisibility(View.VISIBLE);
-                    mapScale = Constants.MAP_HYDRO_SCALE;
+                    //mapScale = Constants.MAP_HYDRO_SCALE;
+                    log.i("hydro scale: %s", mapScale);
                     break;
+
+                case SVC:break;
             }
 
-            createNaverMap();
+            //createNaverMap();
         }
-
-
     }
 
     @Override
     public void onResume() {
         super.onResume();
-
     }
 
     @Override
@@ -200,8 +212,13 @@ public class StationMapActivity extends AppCompatActivity implements
         // in the previous sesstion. This code is for just in case and should be removed when it
         // is safely performed.
         if (locationManager != null) {
-            try {locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, this);}
-            catch(SecurityException e) {e.printStackTrace();}
+            try {
+                // @param String provider
+                // @param float minTimeMs
+                // @param float minDistanceM
+                // @param LocationListener locationListener
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, this);
+            } catch(SecurityException e) {e.printStackTrace();}
         }
     }
 
@@ -217,7 +234,6 @@ public class StationMapActivity extends AppCompatActivity implements
             finish();
             return true;
         }
-
         return super.onOptionsItemSelected(item);
     }
 
@@ -226,9 +242,9 @@ public class StationMapActivity extends AppCompatActivity implements
         if (verticalOffset == 0) {
             if (mCurrentState != State.EXPANDED) onStateChanged(appBarLayout, State.EXPANDED);
             mCurrentState = State.EXPANDED;
+
         } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
-            if (mCurrentState != State.COLLAPSED) {
-                onStateChanged(appBarLayout, State.COLLAPSED);
+            if (mCurrentState != State.COLLAPSED) onStateChanged(appBarLayout, State.COLLAPSED);
                 // Better to remove the ad item from the recyclerview items to improve performance.
                 /*
                 int adPosition = Math.round((float)multiTypeCommentItemList.size() / 2);
@@ -236,8 +252,8 @@ public class StationMapActivity extends AppCompatActivity implements
                 multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
                 commentAdapter.submitPostList(multiTypeCommentItemList);
                  */
-            }
             mCurrentState = State.COLLAPSED;
+
         } else {
             if (mCurrentState != State.IDLE) onStateChanged(appBarLayout, State.IDLE);
             mCurrentState = State.IDLE;
@@ -245,7 +261,9 @@ public class StationMapActivity extends AppCompatActivity implements
 
     }
 
-    public void onStateChanged(AppBarLayout appBarLayout, State state) {}
+    public void onStateChanged(AppBarLayout appBarLayout, State state) {
+
+    }
 
     // Implement RecyclerItemDecoUtil.RecyclerStickyHeaderListener to display the header view
     // of the station comment recyclerview when collapsed.
@@ -257,6 +275,13 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public View getHeaderLayoutView(RecyclerView recyclerView, int position) {
         return commentAdapter.getHeaderView(recyclerView, position);
+    }
+
+    // Set the stick header height to give it to the app margin height when
+    @Override
+    public void setHeaderHeight(int height) {
+        appbarParams.setMargins(0, 0, 0, height);
+        createNaverMap();
     }
 
     // Instantiate the Naver map with the CUSTOM LocationSource to prevent the version conflict
@@ -271,7 +296,6 @@ public class StationMapActivity extends AppCompatActivity implements
         naverMap.setLocationSource(this);
         naverMap.setLocationTrackingMode(LocationTrackingMode.Face);
         displayMap(lng, lat);
-
     }
 
     @Override
@@ -286,7 +310,6 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public void deactivate() {
         if(locationManager == null) return;
-
         this.locationListener = null;
         locationManager.removeUpdates(this);
     }
@@ -343,19 +366,6 @@ public class StationMapActivity extends AppCompatActivity implements
         this.lng = item.x;
         this.lat = item.y;
 
-        appbarParams.setMargins(0, 0, 0, 250);
-
-        /*
-        binding.recyclerComments.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-            log.i("ev info height: %s", binding.inclEv.relativeStation.getMeasuredHeight());
-            int height = binding.inclHydro.rootHydro.getMeasuredHeight();
-            if(height == 0) appbarParams.setMargins(0, 0, 0, 250);
-            else appbarParams.setMargins(0, 0, 0, height);
-        });
-
-         */
-
-
         // Add the recyclerview header that shows the station info to MultiTypeCommentItem
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
@@ -367,7 +377,6 @@ public class StationMapActivity extends AppCompatActivity implements
             this.queryCommentShot = querySnapshot;
             final int commentItemType = ItemType.COMMENT.ordinal();
             for(DocumentSnapshot document : querySnapshot) {
-                log.i("commet list");
                 multiTypeCommentList.add(new MultiTypeCommentItem(document, commentItemType));
             }
             // Add the AD in the designated slot of MultiTypeCommentItem.
@@ -379,13 +388,16 @@ public class StationMapActivity extends AppCompatActivity implements
             commentAdapter.submitPostList(multiTypeCommentList);
 
         }).addOnFailureListener(e -> log.e("query comment failed: %s", e));
+
+
+
     }
 
     // Display the Ev station info instead of the comment recclerview.
     private void showEvStationInfo(Bundle extras) {
         // Disable the collapsingtoolbar scrolling
-        toobarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
-        binding.collapsingToolbar.setLayoutParams(toobarParams);
+        toolbarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
+        binding.collapsingToolbar.setLayoutParams(toolbarParams);
 
         // Translate into the katec coordinates which Naver map requires.
         convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
@@ -398,14 +410,10 @@ public class StationMapActivity extends AppCompatActivity implements
                 getString(R.string.map_ev_no_contact) : extras.getString("phone");
         binding.inclEv.tvEvBiz.setText(String.format("%s (%s)", extras.getString("company"), bizCall));
 
-        String access = (extras.getBoolean("limitYn"))?
-                extras.getString("limitDetail"):
-                getString(R.string.map_value_no);
+        String access = (extras.getBoolean("limitYn"))? extras.getString("limitDetail"): getString(R.string.map_value_no);
         binding.inclEv.tvAccessLimit.setText(access);
 
-        String parking = (extras.getBoolean("parkingFree"))?
-                getString(R.string.map_value_yes):
-                getString(R.string.map_value_no);
+        String parking = (extras.getBoolean("parkingFree"))? getString(R.string.map_value_yes): getString(R.string.map_value_no);
         binding.inclEv.tvParking.setText(parking);
 
         String useTime = extras.getString("useTime");
@@ -419,11 +427,18 @@ public class StationMapActivity extends AppCompatActivity implements
             binding.inclEv.tvChgrLocation.setText(getString(R.string.map_ev_void));
         } else binding.inclEv.tvChgrLocation.setText(chgrSite);
 
-        binding.inclEv.relativeStation.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-            log.i("ev info height: %s", binding.inclEv.relativeStation.getMeasuredHeight());
-            int height = binding.inclEv.relativeStation.getMeasuredHeight();
-            if(height == 0) appbarParams.setMargins(0, 0, 0, 360);
-            else appbarParams.setMargins(0, 0, 0, height);
+        vto = binding.inclEv.getRoot().getViewTreeObserver();
+        vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                int height = binding.inclEv.getRoot().getMeasuredHeight();
+                log.i("ev Height: %s", height);
+                if(height > 0) {
+                    appbarParams.setMargins(0, 0, 0, height);
+                    createNaverMap();
+                    binding.inclEv.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                }
+            }
         });
 
 
@@ -431,8 +446,8 @@ public class StationMapActivity extends AppCompatActivity implements
 
     private void showHydroStationInfo(Bundle extras) {
         // Disable the collapsingtoolbar scrolling
-        toobarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
-        binding.collapsingToolbar.setLayoutParams(toobarParams);
+        toolbarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
+        binding.collapsingToolbar.setLayoutParams(toolbarParams);
 
         convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
 
@@ -440,11 +455,18 @@ public class StationMapActivity extends AppCompatActivity implements
         binding.inclHydro.tvHydroAddrs.setText(extras.getString("addrs"));
         binding.inclHydro.tvHydroBizhour.setText(extras.getString("bizhour"));
 
-        binding.inclHydro.rootHydro.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-            log.i("ev info height: %s", binding.inclEv.relativeStation.getMeasuredHeight());
-            int height = binding.inclHydro.rootHydro.getMeasuredHeight();
-            if(height == 0) appbarParams.setMargins(0, 0, 0, 250);
-            else appbarParams.setMargins(0, 0, 0, height);
+        vto = binding.inclHydro.getRoot().getViewTreeObserver();
+        vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                int height = binding.inclHydro.getRoot().getMeasuredHeight();
+                log.i("ev Height: %s", height);
+                if(height > 0) {
+                    appbarParams.setMargins(0, 0, 0, height);
+                    createNaverMap();
+                    binding.inclHydro.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                }
+            }
         });
     }
 

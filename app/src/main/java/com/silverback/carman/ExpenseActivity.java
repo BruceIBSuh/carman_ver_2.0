@@ -18,6 +18,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
@@ -25,6 +26,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
@@ -98,7 +100,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     private MenuItem menuSave;
     private LocationTask locationTask;
     private StationGasTask stationGasTask;
-    private LocationViewModel locationModel;
+    //private LocationViewModel locationModel;
 
     // Fields
     private int appbarOffset;
@@ -160,7 +162,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
 
         expenseGraphFragment = new ExpenseGraphFragment();
         numPad = new NumberPadFragment();
-        locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
+        //locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
 
         // Check if the activity gets started by clicking the notification.
         String action = getIntent().getAction();
@@ -205,23 +207,27 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if(item.getItemId() == android.R.id.home) {
-            if(isGeofencing) {
+            if(!isSaved) {
+                log.i("save the data!!");
+                String msg = "save the data first";
+                Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_INDEFINITE);
+                snackbar.setAction(getString(R.string.btn_confirm), v -> {});
+                snackbar.show();
+
+                return true;
+
+            } else if(isGeofencing) {
                 Intent mainIntent = new Intent(this, IntroActivity.class);
                 mainIntent.putExtra("isGeofencing", true);
                 startActivity(mainIntent);
 
-            } else finish();
-            /*
-            {
-                if(isSaved) finish();
-                else Snackbar.make(binding.getRoot(), "not saved?", Snackbar.LENGTH_SHORT).show();
-            }
+            } //else finish();
 
-             */
             return false;
 
         } else if(item.getItemId() == R.id.save_expense) {
             saveExpenseData();
+            isSaved = true;
             return false;
 
         } else return super.onOptionsItemSelected(item);
@@ -524,7 +530,6 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
             totalExpense = ((ExpenseServiceFragment)fragment).saveServiceData(autoId);
         }
 
-        log.i("total expense: %s", totalExpense);
         if(totalExpense > 0) {
             Intent resultIntent = new Intent();
             resultIntent.putExtra("expense", totalExpense);

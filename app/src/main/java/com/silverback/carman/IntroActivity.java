@@ -111,8 +111,6 @@ public class IntroActivity extends BaseActivity  {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
         }
-
-
     }
 
     @Override

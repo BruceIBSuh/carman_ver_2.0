@@ -11,7 +11,7 @@
         android:id="@+id/appBar"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-
+        android:layout_marginBottom="200dp"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar">
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/collapsingToolbar"
@@ -40,6 +40,7 @@
         android:id="@+id/frame_station"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_colored_border"
         app:layout_insetEdge="bottom"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
         <!--android:measureAllChildren="false"-->
@@ -47,7 +48,6 @@
             android:id="@+id/recycler_comments"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="8dp"
             app:layout_insetEdge="bottom" />
             <!--app:layout_behavior="@string/appbar_scrolling_view_behavior"/>-->
 
