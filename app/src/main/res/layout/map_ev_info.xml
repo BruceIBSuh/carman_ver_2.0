@@ -1,4 +1,167 @@
 <?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/map_ev_info"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="8dp"
+    android:background="@android:color/white"
+    app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+    <ImageView
+        android:id="@+id/imgview_elec"
+        android:layout_width="25dp"
+        android:layout_height="25dp"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/ic_elec_station"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:srcCompat="@tools:sample/avatars" />
+
+    <TextView
+        android:id="@+id/tv_ev_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="3dp"
+        android:textColor="#0080FF"
+        android:textSize="@dimen/subtitle"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/imgview_elec"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/imgview_elec"
+        app:layout_constraintTop_toTopOf="@+id/imgview_elec" />
+
+    <TextView
+        android:id="@+id/tv_ev_addrs"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imgview_elec" />
+
+    <TextView
+        android:id="@+id/label_company"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:text="@string/map_ev_company"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@+id/tv_ev_addrs"
+        app:layout_constraintTop_toBottomOf="@+id/tv_ev_addrs" />
+
+    <TextView
+        android:id="@+id/tv_ev_biz"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:textSize="@dimen/smallText"
+        app:layout_constraintBottom_toBottomOf="@+id/label_company"
+        app:layout_constraintStart_toEndOf="@+id/label_company"
+        app:layout_constraintTop_toTopOf="@+id/label_company"
+        app:layout_constraintVertical_bias="0.0" />
+
+    <TextView
+        android:id="@+id/label_access_limit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:text="@string/map_ev_access_limt"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@+id/tv_access_limit"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintHorizontal_chainStyle="spread_inside"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/label_company" />
+
+    <TextView
+        android:id="@+id/tv_access_limit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/smallText"
+        app:layout_constraintBottom_toBottomOf="@+id/label_access_limit"
+        app:layout_constraintEnd_toStartOf="@+id/label_parking"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/label_access_limit"
+        app:layout_constraintTop_toTopOf="@+id/label_access_limit" />
+
+    <TextView
+        android:id="@+id/label_parking"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:text="@string/map_ev_parking"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_access_limit"
+        app:layout_constraintEnd_toStartOf="@+id/tv_parking"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/tv_access_limit"
+        app:layout_constraintTop_toTopOf="@+id/tv_access_limit" />
+
+    <TextView
+        android:id="@+id/tv_parking"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/smallText"
+        app:layout_constraintBottom_toBottomOf="@+id/label_parking"
+        app:layout_constraintEnd_toStartOf="@+id/label_usetime"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/label_parking"
+        app:layout_constraintTop_toTopOf="@+id/label_parking" />
+
+    <TextView
+        android:id="@+id/label_usetime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:text="@string/map_ev_usetime"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_parking"
+        app:layout_constraintEnd_toStartOf="@+id/tv_usetime"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/tv_parking"
+        app:layout_constraintTop_toTopOf="@+id/tv_parking"
+        app:layout_constraintVertical_bias="0.0" />
+
+    <TextView
+        android:id="@+id/tv_usetime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/smallText"
+        app:layout_constraintBottom_toBottomOf="@+id/label_usetime"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/label_usetime"
+        app:layout_constraintTop_toTopOf="@+id/label_usetime" />
+
+    <TextView
+        android:id="@+id/label_location"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:text="@string/map_ev_location"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@+id/label_access_limit"
+        app:layout_constraintTop_toBottomOf="@+id/label_access_limit" />
+
+    <TextView
+        android:id="@+id/tv_chgr_location"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:textSize="@dimen/smallText"
+        app:layout_constraintBottom_toBottomOf="@+id/label_location"
+        app:layout_constraintStart_toEndOf="@+id/label_location"
+        app:layout_constraintTop_toBottomOf="@+id/label_access_limit" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+<!--
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -7,13 +170,25 @@
     android:layout_height="wrap_content"
     android:padding="8dp"
     android:background="@android:color/white" >
-    <!--app:layout_behavior="@string/appbar_scrolling_view_behavior">-->
+    app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+    <ImageView
+        android:id="@+id/imgview_elec"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_elec_station"
+        android:scaleType="fitXY" />
+
     <TextView
         android:id="@+id/tv_ev_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentStart="true"
+        android:layout_toEndOf="@id/imgview_elec"
+        android:layout_alignTop="@id/imgview_elec"
+        android:layout_alignBottom="@id/imgview_elec"
         android:textColor="#0080FF"
         android:textSize="@dimen/subtitle"
         android:textStyle="bold" />
@@ -115,7 +290,8 @@
         android:layout_alignBaseline="@id/label_location"
         android:layout_marginStart="8dp"
         android:textSize="@dimen/smallText" />
-    <!--
+
+
     <ImageView
         android:id="@+id/img_station"
         android:layout_width="80dp"
@@ -124,6 +300,7 @@
         android:layout_alignParentEnd="true"
         android:contentDescription="@null"
         app:srcCompat="@drawable/test_station" />
-    -->
+
 
 </RelativeLayout>
+-->

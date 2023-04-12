@@ -1,6 +1,7 @@
 package com.silverback.carman;
 
 
+import android.graphics.Color;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -15,6 +16,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -152,7 +154,8 @@ public class StationMapActivity extends AppCompatActivity implements
                     binding.recyclerComments.setAdapter(commentAdapter);
                     // Recyclerview for displaying the station info as Header, ADs and station comments.
                     LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
-                    final int color = getColor(R.color.recyclerDivider);
+                    //int color = ContextCompat.getColor(this, android.R.color.white);
+                    int color = ContextCompat.getColor(this, R.color.recyclerDivider);
                     binding.recyclerComments.setLayoutManager(layout);
 
                     RecyclerItemDecoUtil itemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, color, this);

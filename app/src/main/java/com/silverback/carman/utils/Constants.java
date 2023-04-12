@@ -61,8 +61,8 @@ public class Constants {
     public static final int DIV_HEIGHT_MAIN = 8;
     public static final int DIV_HEIGHT_EXPENSE = 3;
     public static final int DIV_HEIGHT_POST = 3;
-    public static final int DIV_HEIGHT_MAP = 16;
-    public static final int DIVIDER_HEIGHT_STN = 8;
+    public static final int DIV_HEIGHT_MAP = 8;
+    public static final int DIV_MAIN_STN_HEIGT = 8;
 
     // Naver Map scale in StationMapActivity
     public static final int MAP_GAS_SCALE = 14;

@@ -523,6 +523,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     private void saveExpenseData() {
         int totalExpense = 0;
         isSaved = true;
+
         Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
         if(fragment instanceof ExpenseGasFragment) {
             totalExpense = ((ExpenseGasFragment)fragment).saveGasData(userId, autoId);
@@ -534,8 +535,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
             Intent resultIntent = new Intent();
             resultIntent.putExtra("expense", totalExpense);
             setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
+            finish();
         }
-
-        finish();
     }
 }

@@ -370,6 +370,7 @@ public class ExpenseGasFragment extends Fragment {
 
     public void setGasFavorite() {
         if(isGeofenceIntent) return;
+
         if(TextUtils.isEmpty(stnName)) {
             FavoriteListFragment.newInstance(getString(R.string.exp_title_fav_gas), Constants.GAS)
                     .show(requireActivity().getSupportFragmentManager(), null);
@@ -470,10 +471,10 @@ public class ExpenseGasFragment extends Fragment {
     // Not only save the form data in the Room, but also upload the station rating and comment data
     // to Firestor. The local db and Firestore should be refactored to sync as long as the user gets
     // logged in.
+    // @return value: total expense which is passed to MainActivity to show in the content feed.
     public int saveGasData(String userId, int autoId) {
         if(!doEmptyCheck()) return 0;
 
-        log.i("saveGasData param: autoId: %s", autoId);
         ExpenseBaseEntity baseEntity = new ExpenseBaseEntity();
         GasManagerEntity gasEntity = new GasManagerEntity();
 
@@ -547,6 +548,10 @@ public class ExpenseGasFragment extends Fragment {
     // those 2 values automatically fill the views. In this case, only the payment value will be
     // checked.
     private boolean doEmptyCheck() {
+        int gasPayment = Integer.parseInt(binding.tvGasPayment.getText().toString().replaceAll(",", ""));
+        int washPayment = Integer.parseInt(binding.tvCarwash.getText().toString().replaceAll(",", ""));
+        String stnName = binding.etStationName.getText().toString();
+
         // Check if the gas station name is empty
         if(TextUtils.isEmpty(binding.etStationName.getText())) {
             String msg = getResources().getString(R.string.toast_station_name);
@@ -563,7 +568,7 @@ public class ExpenseGasFragment extends Fragment {
         }
 
         // Check if the payment is empty.
-        if(binding.tvGasPayment.getText().toString().matches("0")) {
+        if(binding.tvGasPayment.getText().toString().equals("0")) {
             String msg = getResources().getString(R.string.toast_payment);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             return false;

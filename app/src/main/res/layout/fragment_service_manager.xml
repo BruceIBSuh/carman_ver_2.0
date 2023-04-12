@@ -70,12 +70,13 @@ ConstraintLayout is used as the root layout.
         android:id="@+id/btn_svc_favorite"
         android:layout_width="20dp"
         android:layout_height="20dp"
-        android:layout_alignBottom="@id/tv_label_provider"
-        android:layout_marginStart="3dp"
+        android:layout_alignTop="@id/tv_label_provider"
         android:layout_toEndOf="@id/tv_label_provider"
+        android:layout_marginStart="3dp"
         android:background="@android:color/transparent"
-        android:src="@drawable/btn_favorite"
-        android:contentDescription="@null" />
+        android:contentDescription="@null"
+        android:scaleType="center"
+        android:src="@drawable/btn_favorite" />
         <!--android:onClick="checkBackgroundLocationPermission"-->
 
     <EditText style="@style/ExpenseInput"

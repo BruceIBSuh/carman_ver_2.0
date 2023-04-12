@@ -1,4 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/map_hydro_info"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="8dp"
+    android:background="@android:color/white"
+    app:layout_behavior="@string/appbar_scrolling_view_behavior" >
+
+    <ImageView
+        android:id="@+id/imgview_hytdro"
+        android:layout_width="25dp"
+        android:layout_height="25dp"
+        android:contentDescription="@null"
+        android:src="@drawable/bg_hydrogen_station"
+        android:scaleType="fitXY"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:srcCompat="@tools:sample/avatars" />
+
+    <TextView
+        android:id="@+id/tv_hydro_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="3dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="#0080FF"
+        android:textSize="@dimen/subtitle"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/imgview_hytdro"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/imgview_hytdro"
+        app:layout_constraintTop_toTopOf="@+id/imgview_hytdro" />
+
+    <TextView
+        android:id="@+id/tv_hydro_addrs"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:textSize="14sp"
+        app:layout_constraintStart_toStartOf="@+id/imgview_hytdro"
+        app:layout_constraintTop_toBottomOf="@+id/imgview_hytdro" />
+
+    <TextView
+        android:id="@+id/label_bizhour"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:text="@string/map_hydro_bizhour"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@+id/tv_hydro_addrs"
+        app:layout_constraintTop_toBottomOf="@+id/tv_hydro_addrs" />
+
+    <TextView
+        android:id="@+id/tv_hydro_bizhour"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toBottomOf="@+id/label_bizhour"
+        app:layout_constraintStart_toEndOf="@+id/label_bizhour" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+<!--
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -46,3 +114,4 @@
 
 
 </RelativeLayout>
+-->

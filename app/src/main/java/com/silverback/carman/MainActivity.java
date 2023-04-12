@@ -202,7 +202,7 @@ public class MainActivity extends BaseActivity implements
 
         final int divColor = getColor(R.color.recyclerDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
-        RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIVIDER_HEIGHT_STN, 0, divColor);
+        RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIV_MAIN_STN_HEIGT, 0, divColor);
 
         // Refactor required for using multi worker thread by using ThreadPool because this way of
         // threading code may create a single worker thread, which is no difference than using the
