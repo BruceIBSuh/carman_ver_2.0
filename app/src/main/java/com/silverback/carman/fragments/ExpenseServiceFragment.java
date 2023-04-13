@@ -149,7 +149,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         //totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
         binding.tvSvcMileage.setText(df.format(totalMileage));
 
-        binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
+        binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_off);
         binding.radioMileage.setChecked(option == 0);
         binding.radioMonth.setChecked(option == 1);
 
@@ -242,7 +242,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             svcId = entity.stationId;
 
             binding.etServiceProvider.setText(svcName);
-            binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+            binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
             isSvcFavorite = true;
         });
 
@@ -348,7 +348,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 if(currentLocation.distanceTo(favLocation) < Constants.GEOFENCE_RADIUS) {
                     this.svcEntity = entity;
                     binding.etServiceProvider.setText(entity.stationName);
-                    binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+                    binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
                     isSvcFavorite = true;
                     break;
                 }
@@ -362,7 +362,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.etServiceProvider.clearFocus();
         isSvcFavorite = true;
 
-        binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+        binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
         binding.btnResetDatetime.setVisibility(View.GONE);
     }
 
@@ -390,6 +390,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 String distCode = (String)jsonArray.get(2);
                 serviceRegisterDialog = ServiceRegisterDialog.newInstance(svcName, distCode);
                 serviceRegisterDialog.show(getChildFragmentManager(), null);
+
             } catch(JSONException e) { e.printStackTrace(); }
         }
     }
@@ -425,7 +426,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
                 geofenceHelper.removeFavoriteGeofence(svcId);
 
-                binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite);
+                binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_off);
                 isSvcFavorite = false;
 
             }).show();
@@ -451,7 +452,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                     mRoom.favoriteModel().insertProvider(svcEntity);
 
                     isSvcFavorite = true;
-                    binding.btnSvcFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+                    binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
 
                     String msg = getString(R.string.svc_msg_add_favorite);
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
@@ -529,7 +530,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private boolean doEmptyCheck() {
         if(TextUtils.isEmpty(binding.etServiceProvider.getText())) {
             String msg = getString(R.string.svc_snackbar_stnname);
-            Toast.makeText(getActivity(), msg, Toast.LENGTH_SHORT).show();
+            //Toast.makeText(getActivity(), msg, Toast.LENGTH_SHORT).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).show();
             binding.etServiceProvider.requestFocus();
             return false;
         }

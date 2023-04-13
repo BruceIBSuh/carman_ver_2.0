@@ -1,4 +1,4 @@
-package com.silverback.carman.utils;
+package com.silverback.carman.dialogs;
 
 import android.app.DatePickerDialog;
 import android.app.Dialog;
@@ -19,9 +19,9 @@ import java.util.Calendar;
 import java.util.Locale;
 
 
-public class DatePickerFragment extends DialogFragment implements DatePickerDialog.OnDateSetListener {
+public class DateSetDialog extends DialogFragment implements DatePickerDialog.OnDateSetListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(DatePickerFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(DateSetDialog.class);
     private Calendar calendar;
     private FragmentSharedModel model;
 
@@ -61,7 +61,7 @@ public class DatePickerFragment extends DialogFragment implements DatePickerDial
 
         model.getCustomDateAndTime().setValue(calendar);
 
-        DialogFragment timePickerFragment = new TimePickerFragment();
+        DialogFragment timePickerFragment = new TimeSetDialog();
         timePickerFragment.show(requireActivity().getSupportFragmentManager(), "timePicker");
     }
 

@@ -290,13 +290,13 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         String date = sdf.format(dateTime);
         String mileage = df.format(miles);
         SpannableStringBuilder ssb = new SpannableStringBuilder();
-        ssb.append(date).append(" ").append(mileage).append("km");
+        ssb.append(date).append(String.format("%5s", "")).append(mileage).append("km");
         int flag = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE;
 
         switch(ServicePeriod.values()[option]) {
             case MILEAGE:
                 //ssb.setSpan(new ForegroundColorSpan(spanColor), date.length(), ssb.length(), flag);
-                ssb.setSpan(new StyleSpan(Typeface.BOLD), date.length(), ssb.length(), flag);
+                ssb.setSpan(new StyleSpan(Typeface.BOLD), date.length() + 5, ssb.length(), flag);
                 break;
             case MONTH:
                 //ssb.setSpan(new ForegroundColorSpan(spanColor), 0, date.length(), flag);

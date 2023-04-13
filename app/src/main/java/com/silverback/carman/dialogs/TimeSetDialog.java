@@ -1,4 +1,4 @@
-package com.silverback.carman.utils;
+package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.app.TimePickerDialog;
@@ -6,16 +6,12 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import android.text.format.DateFormat;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.TimePicker;
 
-import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -23,9 +19,9 @@ import com.silverback.carman.viewmodels.FragmentSharedModel;
 import java.util.Calendar;
 import java.util.Locale;
 
-public class TimePickerFragment extends DialogFragment implements TimePickerDialog.OnTimeSetListener {
+public class TimeSetDialog extends DialogFragment implements TimePickerDialog.OnTimeSetListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(TimePickerFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(TimeSetDialog.class);
     private Calendar calendar;
     private FragmentSharedModel model;
 

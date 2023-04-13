@@ -158,7 +158,7 @@
     <string name="gas_label_expense">주 유 비</string>
     <string name="gas_label_amount">주 유 량</string>
     <string name="gas_subtitle_extra_expense">세차 및 기타 지출</string>
-    <string name="gas_label_expense_wash">세차비</string>
+    <string name="gas_label_expense_wash">세 차 비</string>
     <string name="gas_label_expense_misc">기타지출</string>
     <string name="gas_subtitle_evaluation">주유소 평가하기</string>
     <string name="gas_label_evaluation">주유소 평점</string>

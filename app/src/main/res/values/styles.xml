@@ -62,7 +62,8 @@
         <item name="android:background">@null</item>
     </style>
     <style name="ExpenseInput.Outline">
-        <item name="android:background">@drawable/bg_view_infocus</item>
+        <item name="android:background">@drawable/state_view_focus</item>
+        <item name="android:textColor">@drawable/expense_dialog_edittext</item>
     </style>
     <style name="ExpenseServiceItem" parent="ExpenseTheme">
         <item name="android:textSize">15sp</item>
@@ -79,6 +80,10 @@
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">normal</item>
         <item name="android:textColor">@android:color/white</item>
+    </style>
+
+    <style name="ExpenseStmtEditText" parent="ExpenseTheme" >
+        <item name="android:textColor">@drawable/expense_dialog_edittext</item>
     </style>
 
     <!--

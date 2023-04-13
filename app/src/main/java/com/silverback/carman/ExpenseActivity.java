@@ -22,11 +22,9 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.appbar.AppBarLayout;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
@@ -34,15 +32,13 @@ import com.silverback.carman.databinding.ActivityExpenseBinding;
 import com.silverback.carman.fragments.ExpenseGasFragment;
 import com.silverback.carman.fragments.ExpenseGraphFragment;
 import com.silverback.carman.fragments.ExpenseServiceFragment;
-import com.silverback.carman.dialogs.MemoPadDialog;
 import com.silverback.carman.fragments.NumberPadFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.DatePickerFragment;
-import com.silverback.carman.viewmodels.LocationViewModel;
+import com.silverback.carman.dialogs.DateSetDialog;
 
 import java.util.Objects;
 
@@ -101,6 +97,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     private LocationTask locationTask;
     private StationGasTask stationGasTask;
     //private LocationViewModel locationModel;
+    private AlertDialog alertDialog;
 
     // Fields
     private int appbarOffset;
@@ -181,6 +178,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     public void onPause() {
         super.onPause();
         binding.pagerTabFragment.unregisterOnPageChangeCallback(addPageChangeCallback());
+        if(alertDialog != null) alertDialog.dismiss();
         if(locationTask != null) locationTask = null;
         if(stationGasTask != null) stationGasTask = null;
     }
@@ -207,23 +205,14 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if(item.getItemId() == android.R.id.home) {
-            if(!isSaved) {
-                log.i("save the data!!");
-                String msg = "save the data first";
-                Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_INDEFINITE);
-                snackbar.setAction(getString(R.string.btn_confirm), v -> {});
-                snackbar.show();
-
-                return true;
-
-            } else if(isGeofencing) {
-                Intent mainIntent = new Intent(this, IntroActivity.class);
-                mainIntent.putExtra("isGeofencing", true);
-                startActivity(mainIntent);
-
-            } //else finish();
-
-            return false;
+            log.i("save the data!!");
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setCancelable(false).setMessage("Do you want to save your data?")
+                    .setPositiveButton(R.string.btn_confirm, (dialog, which) -> saveExpenseData())
+                    .setNegativeButton(R.string.btn_cancel, (dialog, which) -> finish());
+            alertDialog = builder.create();
+            alertDialog.show();
+            return true;
 
         } else if(item.getItemId() == R.id.save_expense) {
             saveExpenseData();
@@ -496,7 +485,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
 
     // Implement change time button onClickListener
     public void setCustomTime(View view) {
-        DialogFragment datePickerFragment = new DatePickerFragment();
+        DialogFragment datePickerFragment = new DateSetDialog();
         datePickerFragment.show(getSupportFragmentManager(), "datePicker");
     }
 
@@ -522,7 +511,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     // to save data is defined in each fragment.
     private void saveExpenseData() {
         int totalExpense = 0;
-        isSaved = true;
+        //isSaved = true;
 
         Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
         if(fragment instanceof ExpenseGasFragment) {
@@ -532,9 +521,16 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         }
 
         if(totalExpense > 0) {
-            Intent resultIntent = new Intent();
-            resultIntent.putExtra("expense", totalExpense);
-            setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
+            if(isGeofencing) {
+                Intent mainIntent = new Intent(this, IntroActivity.class);
+                mainIntent.putExtra("isGeofencing", true);
+                startActivity(mainIntent);
+            } else {
+                Intent resultIntent = new Intent();
+                resultIntent.putExtra("expense", totalExpense);
+                setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
+            }
+
             finish();
         }
     }

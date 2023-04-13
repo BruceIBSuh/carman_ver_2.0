@@ -56,7 +56,7 @@ public class FragmentSharedModel extends ViewModel {
     private MutableLiveData<Integer> totalExpense;
     private MutableLiveData<Integer> expenseCategory;
 
-    // DatePicker, TimePickerFragment
+    // DatePicker, TimeSetDialog
     private MutableLiveData<Calendar> customDateAndTime;
 
     // Settings
@@ -257,7 +257,7 @@ public class FragmentSharedModel extends ViewModel {
     }
 
     // Communicate b/w ExpenseGasFragment/ExpenseServiceFragment and
-    // DatePickerFragment/TimePickerFragment
+    // DateSetDialog/TimeSetDialog
     public MutableLiveData<Calendar> getCustomDateAndTime() {
         if(customDateAndTime == null) customDateAndTime = new MutableLiveData<>();
         return customDateAndTime;

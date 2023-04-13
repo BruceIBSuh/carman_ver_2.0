@@ -1,6 +1,7 @@
 package com.silverback.carman.fragments;
 
 
+import static com.silverback.carman.SettingActivity.PREF_GEOFENCE_NOTI;
 import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
 import android.Manifest;
@@ -23,6 +24,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -149,7 +151,6 @@ public class ExpenseGasFragment extends Fragment {
             geoTime = requireActivity().getIntent().getLongExtra(Constants.GEO_TIME, -1);
             geoPrice = requireActivity().getIntent().getIntExtra(Constants.GEO_OILPRICE, 0);
             category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
-
         } else isGeofenceIntent = false;
 
         // Instantiate objects
@@ -184,6 +185,7 @@ public class ExpenseGasFragment extends Fragment {
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvGasDatetime.setText(sdf.format(visitTime));
 
+        binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_off);
         totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
         binding.tvGasMileage.setText(df.format(totalMileage));
         //binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
@@ -218,6 +220,7 @@ public class ExpenseGasFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         checkLocationPermByVersion();
+
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
             log.i("locaiton fetched");
             if(isGeofenceIntent) return;
@@ -239,6 +242,7 @@ public class ExpenseGasFragment extends Fragment {
                     else {
                         binding.pbSearchStation.setVisibility(View.GONE);
                         binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
+                        //binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_off);
                     }
                 });
 
@@ -290,12 +294,14 @@ public class ExpenseGasFragment extends Fragment {
         // StationFavTask gets started to have the gas price.
         fragmentModel.getFavoriteGasEntity().observe(getViewLifecycleOwner(), entity -> {
             binding.etStationName.setText(entity.stationName);
-            binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+            binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
             stnId = entity.stationId;
             isFavoriteGas = true;
 
             stnFavTask = ThreadManager.startFavTask(stnId, stnListModel);
             stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), data -> {
+                // Refactor required for the fuel based on the auto id.
+                //String fuelCode = mRoom.settingPreferenceModel().queryFuelType(autoId);
                 String fuelCode = mSettings.getString(Constants.FUEL, "B027");
                 //assert fuelCode != null;
 
@@ -356,10 +362,10 @@ public class ExpenseGasFragment extends Fragment {
                     getViewLifecycleOwner(), stnName -> {
                         if (TextUtils.isEmpty(stnName)) {
                             isFavoriteGas = false;
-                            binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
+                            binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_off);
                         } else {
                             isFavoriteGas = true;
-                            binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+                            binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
                         }
 
                     binding.pbSearchStation.setVisibility(View.GONE);
@@ -402,7 +408,7 @@ public class ExpenseGasFragment extends Fragment {
     private void removeFavStation() {
         FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(stnName, stnId);
         mRoom.favoriteModel().deleteProvider(entity);
-        binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite);
+        binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_off);
 
         // Dcrease the favorite_num field of Firestore
         firestore.collection("gas_eval").document(stnId).get().addOnSuccessListener(doc -> {
@@ -421,13 +427,14 @@ public class ExpenseGasFragment extends Fragment {
         mRoom.favoriteModel().insertProvider(entity);
 
         isFavoriteGas = true;
-        binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+        //binding.btnGasFavorite.setBackgroundResource(R.drawable.ic_favorite_on);
+        binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
         String msg = getString(R.string.gas_snackbar_favorite_added);
         Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
 
         // AS far as Geofence is allowed(Background location permission granted), add the
         // current station to Geofence.
-        boolean isGeofence = mSettings.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, false);
+        boolean isGeofence = mSettings.getBoolean(PREF_GEOFENCE_NOTI, false);
         if(isGeofence) {
             if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
             geofenceHelper.addFavoriteGeofence(entity);
@@ -473,7 +480,7 @@ public class ExpenseGasFragment extends Fragment {
     // logged in.
     // @return value: total expense which is passed to MainActivity to show in the content feed.
     public int saveGasData(String userId, int autoId) {
-        if(!doEmptyCheck()) return 0;
+        if(!doEmptyCheck()) return -1;
 
         ExpenseBaseEntity baseEntity = new ExpenseBaseEntity();
         GasManagerEntity gasEntity = new GasManagerEntity();
@@ -548,10 +555,7 @@ public class ExpenseGasFragment extends Fragment {
     // those 2 values automatically fill the views. In this case, only the payment value will be
     // checked.
     private boolean doEmptyCheck() {
-        int gasPayment = Integer.parseInt(binding.tvGasPayment.getText().toString().replaceAll(",", ""));
-        int washPayment = Integer.parseInt(binding.tvCarwash.getText().toString().replaceAll(",", ""));
-        String stnName = binding.etStationName.getText().toString();
-
+        log.i("Empty Check");
         // Check if the gas station name is empty
         if(TextUtils.isEmpty(binding.etStationName.getText())) {
             String msg = getResources().getString(R.string.toast_station_name);
@@ -568,6 +572,7 @@ public class ExpenseGasFragment extends Fragment {
         }
 
         // Check if the payment is empty.
+        log.i("payment: %s", binding.tvGasPayment.getText());
         if(binding.tvGasPayment.getText().toString().equals("0")) {
             String msg = getResources().getString(R.string.toast_payment);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
@@ -606,7 +611,7 @@ public class ExpenseGasFragment extends Fragment {
         stnId = geoStnId;
         isFavoriteGas = true;
 
-        binding.btnGasFavorite.setBackgroundResource(R.drawable.btn_favorite_selected);
+        binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
         binding.pbSearchStation.setVisibility(View.GONE);
         binding.btnGasDatetime.setVisibility(View.GONE);
         /*

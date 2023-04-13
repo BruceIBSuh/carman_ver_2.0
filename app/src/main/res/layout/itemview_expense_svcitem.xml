@@ -14,7 +14,7 @@
         android:paddingEnd="3dp"
         android:paddingBottom="16dp"
         app:layout_dodgeInsetEdges="top"
-        tools:visibility="gone">
+        tools:visibility="visible">
 
         <TextView
             android:id="@+id/tv_item_name"
@@ -30,19 +30,19 @@
             style="@style/ExpenseServicePeriod"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
             app:layout_constraintBottom_toBottomOf="@+id/tv_item_name"
-            app:layout_constraintEnd_toStartOf="@+id/chkbox"
+            app:layout_constraintStart_toStartOf="@+id/guideline12"
             app:layout_constraintTop_toTopOf="@+id/tv_item_name" />
 
         <CheckBox
             android:id="@+id/chkbox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="3dp"
             app:layout_constraintBottom_toBottomOf="@+id/tv_item_name"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@+id/tv_item_name" />
-
+        <!--
         <TextView
             android:id="@+id/tv_label_period"
             style="@style/ExpenseServicePeriod"
@@ -52,30 +52,39 @@
             android:text="@string/svc_label_period"
             app:layout_constraintStart_toStartOf="@+id/tv_item_name"
             app:layout_constraintTop_toBottomOf="@+id/tv_item_name" />
-
+        -->
         <TextView
             android:id="@+id/tv_default_period"
             style="@style/ExpenseServicePeriod"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
             android:minWidth="100dp"
+            android:layout_marginTop="8dp"
+            app:layout_constraintStart_toStartOf="@+id/tv_item_name"
+            app:layout_constraintTop_toBottomOf="@+id/tv_item_name" />
+        <!--
             app:layout_constraintBottom_toBottomOf="@+id/tv_label_period"
             app:layout_constraintStart_toEndOf="@+id/tv_label_period"
             app:layout_constraintTop_toTopOf="@+id/tv_label_period" />
-
+        -->
         <ProgressBar
             android:id="@+id/progbar"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="0dp"
             android:layout_height="3dp"
-            android:layout_marginStart="15dp"
             android:layout_marginEnd="5dp"
             android:progressDrawable="@drawable/bg_progressbar"
-            app:layout_constraintBottom_toBottomOf="@+id/tv_label_period"
+            app:layout_constraintTop_toTopOf="@id/tv_default_period"
+            app:layout_constraintBottom_toBottomOf="@id/tv_default_period"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/tv_default_period"
-            app:layout_constraintTop_toTopOf="@+id/tv_label_period" />
+            app:layout_constraintStart_toStartOf="@+id/guideline12" />
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guideline12"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_percent="0.4" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
