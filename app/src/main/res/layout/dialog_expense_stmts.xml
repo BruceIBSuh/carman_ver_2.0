@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="600dp"
     tools:context=".fragments.CustomDialogFragment">
 
     <androidx.constraintlayout.widget.Guideline
@@ -64,8 +64,8 @@
         style="@style/ExpenseInput.Outline"
         android:layout_width="0dp"
         android:layout_marginEnd="8dp"
-        android:inputType="text"
         android:autofillHints=""
+        android:inputType="text"
         app:layout_constraintBottom_toBottomOf="@+id/label_stn_name"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/guideline11"
@@ -85,9 +85,9 @@
         style="@style/ExpenseInput.Outline"
         android:layout_width="0dp"
         android:layout_marginEnd="8dp"
-        android:inputType="text"
-        android:focusable="false"
         android:autofillHints="@null"
+        android:focusable="false"
+        android:inputType="text"
         app:layout_constraintBottom_toBottomOf="@+id/label_datetime"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/guideline11"
@@ -114,6 +114,17 @@
         app:layout_constraintTop_toTopOf="@+id/label_mileage" />
 
     <TextView
+        android:id="@+id/textView12"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="1dp"
+        android:text="@string/unit_km"
+        app:layout_constraintBottom_toBottomOf="@+id/et_odometer"
+        app:layout_constraintStart_toEndOf="@+id/et_odometer"
+        app:layout_constraintTop_toTopOf="@+id/et_odometer" />
+
+
+    <TextView
         android:id="@+id/label_payment"
         style="@style/ExpenseLabel.Colored"
         android:labelFor="@id/et_payment"
@@ -138,6 +149,16 @@
         app:layout_constraintTop_toTopOf="@+id/label_payment" />
 
     <TextView
+        android:id="@+id/textView13"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:text="@string/unit_won"
+        app:layout_constraintBottom_toBottomOf="@+id/et_payment"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/et_payment" />
+
+    <TextView
         android:id="@+id/label_detail"
         style="@style/ExpenseLabel.Colored"
         android:layout_marginTop="24dp"
@@ -153,7 +174,8 @@
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/label_detail"
-        app:layout_constraintTop_toBottomOf="@+id/label_detail">
+        app:layout_constraintTop_toBottomOf="@+id/label_detail"
+        tools:visibility="gone">
 
         <TextView
             android:id="@+id/tv_gas_payment"
@@ -228,7 +250,8 @@
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/layout_gas">
+        app:layout_constraintTop_toBottomOf="@+id/layout_gas"
+        tools:visibility="gone">
 
         <TextView
             android:id="@+id/label_memo"
@@ -253,29 +276,28 @@
         android:id="@+id/listview_serviced_item"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:visibility="visible"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/label_detail"
         app:layout_constraintTop_toBottomOf="@+id/label_detail" />
 
-    <TextView
-        android:id="@+id/textView12"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="1dp"
-        android:text="@string/unit_km"
-        app:layout_constraintBottom_toBottomOf="@+id/et_odometer"
-        app:layout_constraintStart_toEndOf="@+id/et_odometer"
-        app:layout_constraintTop_toTopOf="@+id/et_odometer" />
+    <ImageButton
+        android:id="@+id/imgbtn_add_item"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/btn_add"
+        android:contentDescription="@null"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/listview_serviced_item"
+        tools:src="@tools:sample/avatars" />
 
-    <TextView
-        android:id="@+id/textView13"
+    <Spinner
+        android:id="@+id/spinner_add_item"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:text="@string/unit_won"
-        app:layout_constraintBottom_toBottomOf="@+id/et_payment"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/et_payment" />
+        app:layout_constraintBottom_toBottomOf="@+id/imgbtn_add_item"
+        app:layout_constraintStart_toEndOf="@+id/imgbtn_add_item"
+        app:layout_constraintTop_toTopOf="@+id/imgbtn_add_item" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

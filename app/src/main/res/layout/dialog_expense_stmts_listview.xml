@@ -39,7 +39,7 @@
         app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
 
     <EditText
-        android:id="@+id/et_servcied_memo"
+        android:id="@+id/et_serviced_memo"
         style="@style/ExpenseInput"
         android:layout_marginStart="8dp"
         android:autofillHints="@null"
@@ -52,13 +52,12 @@
 
     <ImageButton
         android:id="@+id/btn_del_item"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
         android:contentDescription="@null"
-        android:src="@drawable/btn_delete"
-        android:background="@null"
+        android:background="@drawable/btn_delete"
         app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
-        app:layout_constraintStart_toEndOf="@+id/et_servcied_memo"
+        app:layout_constraintStart_toEndOf="@+id/et_serviced_memo"
         app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
 
 
