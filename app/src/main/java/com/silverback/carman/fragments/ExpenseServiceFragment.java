@@ -216,7 +216,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             binding.tvServiceDate.setText(sdf.format(calendar.getTimeInMillis()));
         });
 
-        // Share a value b/w  fragments w/ NumberPadFragment
+        // Share a value b/w  fragments w/ NumberPadDialog
         fragmentModel.getNumpadValue().observe(getViewLifecycleOwner(), data -> {
             final int viewId = data.keyAt(0);
             final int value = data.valueAt(0);
@@ -310,7 +310,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     }
 
      */
-
 
     @Override
     public void subtractCost(int value) {

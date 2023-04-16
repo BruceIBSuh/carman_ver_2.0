@@ -1,6 +1,7 @@
 package com.silverback.carman.utils;
 
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.widget.EditText;
 
@@ -39,8 +40,9 @@ public class NumberTextWatcher implements TextWatcher {
     public void afterTextChanged(Editable editable) { // Editable edit = EditText.getText();
         editText.removeTextChangedListener(this);
 
-        int firstLength, lastLength;
         String text = editable.toString();
+        if(TextUtils.isEmpty(text)) return;
+        int firstLength, lastLength;
 
         try {
             firstLength = text.length();

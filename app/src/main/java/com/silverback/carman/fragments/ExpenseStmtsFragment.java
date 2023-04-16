@@ -3,12 +3,14 @@ package com.silverback.carman.fragments;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -132,16 +134,14 @@ public class ExpenseStmtsFragment extends Fragment implements
         args.putInt("position", position);
         args.putParcelable("stmts", stmts);
         expenseDialog.setArguments(args);
-        expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
-
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
             //mAdapter.notifyItemRemoved(res.getInt("position"));
             expenseStatementList.remove(position);
             mAdapter.submitList(expenseStatementList);
             mRoom.expenseBaseModel().deleteExpense(stmts.category, stmts.rowId);
         });
+        expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
     }
-
 
     public void queryExpenseByCategory(int autoId, int category1, int category2) {
         mRoom.expenseBaseModel().loadExpenseByCategory(autoId, category1, category2).observe(

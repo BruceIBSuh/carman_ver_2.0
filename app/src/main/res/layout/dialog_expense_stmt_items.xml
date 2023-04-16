@@ -3,30 +3,40 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="30dp" >
-    <!--android:minHeight="?android:attr/listPreferredItemHeight">-->
+    android:layout_height="wrap_content"
+    android:minHeight="?android:attr/listPreferredItemHeight">
 
     <TextView
         android:id="@+id/tv_serviced_name"
         style="@style/ExpenseLabel"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/guideline16"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline16"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.40" />
+
     <EditText
         android:id="@+id/et_serviced_price"
-        style="@style/ExpenseInput"
-        android:layout_marginStart="8dp"
+        style="@style/ExpenseDialog.Input.Decimal"
+        android:layout_width="60dp"
+        android:gravity="end|center"
         android:autofillHints="@null"
         android:hint="@null"
         android:inputType="numberDecimal"
         android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
-        app:layout_constraintStart_toEndOf="@+id/tv_serviced_name"
-        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
+        app:layout_constraintStart_toStartOf="@+id/guideline16"
+        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name"
+        app:layout_constraintVertical_bias="0.545" />
 
     <TextView
         android:id="@+id/tv_unit_won"
@@ -35,31 +45,40 @@
         android:layout_marginStart="1dp"
         android:text="@string/unit_won"
         android:textSize="14sp"
+        app:layout_constraintBottom_toBottomOf="@+id/et_serviced_price"
+        app:layout_constraintEnd_toStartOf="@+id/et_serviced_memo"
+        app:layout_constraintHorizontal_bias="0.49"
         app:layout_constraintStart_toEndOf="@+id/et_serviced_price"
-        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
+        app:layout_constraintTop_toTopOf="@+id/et_serviced_price" />
 
     <EditText
         android:id="@+id/et_serviced_memo"
-        style="@style/ExpenseInput"
+        style="@style/ExpenseDialog.Input"
+        android:layout_width="0dp"
         android:layout_marginStart="8dp"
+        android:gravity="start"
         android:autofillHints="@null"
         android:hint="@null"
         android:inputType="text"
         android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
+        app:layout_constraintEnd_toStartOf="@+id/btn_del_item"
+        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/tv_unit_won"
-        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
+        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name"
+        app:layout_constraintVertical_bias="0.454" />
 
     <ImageButton
         android:id="@+id/btn_del_item"
         android:layout_width="30dp"
         android:layout_height="30dp"
-        android:contentDescription="@null"
         android:background="@drawable/btn_delete"
+        android:contentDescription="@null"
         app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/et_serviced_memo"
-        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
-
-
+        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name"
+        app:layout_constraintVertical_bias="0.454" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

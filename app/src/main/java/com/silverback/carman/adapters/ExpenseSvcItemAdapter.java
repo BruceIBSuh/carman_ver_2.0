@@ -147,8 +147,8 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         holder.binding.chkbox.setOnCheckedChangeListener((chkbox, isChecked) -> {
             final int pos = holder.getBindingAdapterPosition();
             arrCheckedState[pos] = isChecked;
-            if(isChecked) {
 
+            if(isChecked) {
                 animSlideUpAndDown(holder.binding.layoutInputData, 0, 85);
                 calcLayoutMargin(holder);
 
@@ -173,7 +173,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             holder.binding.tvItemMemo.setText(arrItemMemo[position]);
         }
 
-        // Retain the last service history with the mileage and time when the service item is rebound
+        // Retain the last service history with the mileage and time when it is rebound
         if(sparseArray.get(position) != null) {
         //if(sparseArray.indexOfKey(position) > 0) {
             lastMileage = sparseArray.get(position).mileage;
@@ -197,6 +197,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
                     SparseIntArray data = (SparseIntArray) payload;
                     holder.binding.tvItemCost.setText(df.format(data.valueAt(0)));
                     arrItemCost[position] = data.valueAt(0);
+
                 } else if(payload instanceof String) {
                     String serviceMemo = (String) payload;
                 //} else if(payload instanceof SparseArray<?>) {
@@ -205,6 +206,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
                     //arrItemMemo[position] = data.valueAt(0).toString();
                     holder.binding.tvItemMemo.setText(serviceMemo);
                     arrItemMemo[position] = serviceMemo;
+
                 } else if(payload instanceof ServiceManagerDao.LatestServiceData) {
                     ServiceManagerDao.LatestServiceData data = (ServiceManagerDao.LatestServiceData)payload;
                     lastMileage = data.mileage;
@@ -290,13 +292,13 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         String date = sdf.format(dateTime);
         String mileage = df.format(miles);
         SpannableStringBuilder ssb = new SpannableStringBuilder();
-        ssb.append(date).append(String.format("%5s", "")).append(mileage).append("km");
+        ssb.append(date).append(String.format("%1s", "")).append(mileage).append("km");
         int flag = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE;
 
         switch(ServicePeriod.values()[option]) {
             case MILEAGE:
                 //ssb.setSpan(new ForegroundColorSpan(spanColor), date.length(), ssb.length(), flag);
-                ssb.setSpan(new StyleSpan(Typeface.BOLD), date.length() + 5, ssb.length(), flag);
+                ssb.setSpan(new StyleSpan(Typeface.BOLD), date.length() + 1, ssb.length(), flag);
                 break;
             case MONTH:
                 //ssb.setSpan(new ForegroundColorSpan(spanColor), 0, date.length(), flag);
@@ -380,8 +382,5 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             progbar.setProgress((int)value);
         }
     }
-
-
-
 
 }

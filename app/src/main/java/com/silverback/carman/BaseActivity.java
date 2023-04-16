@@ -34,6 +34,7 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.lifecycle.Observer;
 import androidx.preference.PreferenceManager;
 import androidx.room.Room;
@@ -139,6 +140,7 @@ public abstract class BaseActivity extends AppCompatActivity {
                 }
             }
         }
+
         return super.dispatchTouchEvent(event);
     }
 

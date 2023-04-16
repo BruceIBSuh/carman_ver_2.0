@@ -2,11 +2,16 @@ package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.InputType;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
@@ -15,6 +20,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -25,8 +31,8 @@ import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.database.ServicedItemDao;
+import com.silverback.carman.databinding.DialogExpenseStmtItemsBinding;
 import com.silverback.carman.databinding.DialogExpenseStmtsBinding;
-import com.silverback.carman.databinding.DialogExpenseStmtsListviewBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -38,24 +44,27 @@ import org.json.JSONException;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-public class ExpenseStmtsDialog extends DialogFragment {
+public class ExpenseStmtsDialog extends DialogFragment implements View.OnFocusChangeListener {
+
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsDialog.class);
+
     private enum Category { GasExpense, ServiceExpense }
 
     private Context context;
+    private Category category;
+    //private AlertDialog dialog;
     private CarmanDatabase mRoom;
     private SharedPreferences mSettings;
-    private List<ServicedItemDao.ServicedItem> itemList;;
+    private List<ServicedItemDao.ServicedItem> itemList;
     private DialogExpenseStmtsBinding binding;
     private ExpenseBaseDao.ExpenseStatement stmts;
     private FragmentSharedModel fragmentViewModel;
-    private Calendar calendar;
     private static DecimalFormat df;
     private List<Integer> etList;
     private List<String> spinnerList;
@@ -64,6 +73,7 @@ public class ExpenseStmtsDialog extends DialogFragment {
 
     private int position;
     private boolean isEditMode;
+    private String tempString;
 
     public ExpenseStmtsDialog() {}
 
@@ -71,6 +81,7 @@ public class ExpenseStmtsDialog extends DialogFragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         this.context = requireContext();
+
         mRoom = CarmanDatabase.getDatabaseInstance(context);
         mSettings = PreferenceManager.getDefaultSharedPreferences(context);
         fragmentViewModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -89,12 +100,7 @@ public class ExpenseStmtsDialog extends DialogFragment {
         //View localView = View.inflate(getContext(), R.layout.dialog_expense_stmts, null);
         binding = DialogExpenseStmtsBinding.inflate(getLayoutInflater());
 
-        SimpleDateFormat sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
-        binding.etDatetime.setText(sdf.format(stmts.dateTime));
-        binding.etOdometer.setText(df.format(stmts.mileage));
-        binding.etPayment.setText(df.format(stmts.totalExpense));
-
-        // Make the all the edittexts disabled in the read mode.
+        // Make all the edittexts the gas and service expense use in common disabled in the read mode.
         for(View view : binding.getRoot().getTouchables()) {
             if(view instanceof EditText) {
                 etList.add(view.getId());
@@ -102,8 +108,16 @@ public class ExpenseStmtsDialog extends DialogFragment {
             }
         }
 
-        Category expense = Category.values()[stmts.category];
-        switch(expense) {
+        SimpleDateFormat sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
+        binding.etDatetime.setText(sdf.format(stmts.dateTime));
+        binding.etOdometer.setText(df.format(stmts.mileage));
+        binding.tvPayment.setText(df.format(stmts.totalExpense));
+
+        // Add TextWatcher to have the decimal format when editing.
+        binding.etOdometer.addTextChangedListener(new NumberTextWatcher(binding.etOdometer));
+
+        category = Category.values()[stmts.category];
+        switch(category) {
             case GasExpense:
                 binding.layoutGas.setVisibility(View.VISIBLE);
                 binding.layoutMemo.setVisibility(View.VISIBLE);
@@ -117,6 +131,10 @@ public class ExpenseStmtsDialog extends DialogFragment {
                 binding.etCarwashPayment.setText(df.format(stmts.washPayment));
                 binding.etMiscPayment.setText(df.format(stmts.extraPayment));
                 binding.etMiscDetail.setText(stmts.extraDetail);
+
+                //binding.etGasPayment.addTextChangedListener(new NumberTextWatcher(binding.etGasPayment));
+                //binding.etCarwashPayment.addTextChangedListener(new NumberTextWatcher(binding.etCarwashPayment));
+                //binding.etMiscPayment.addTextChangedListener(new NumberTextWatcher(binding.etMiscPayment));
 
                 // The remaining edittexts is set to be disabled and save the ids in the list for
                 // resetting them to be enabled.
@@ -147,7 +165,7 @@ public class ExpenseStmtsDialog extends DialogFragment {
                 long serviceId = mRoom.expenseBaseModel().getServiceExpenseId(stmts.rowId);
                 mRoom.servicedItemModel().queryServicedItemById(serviceId).observe(this, items -> {
                     this.itemList = items;
-                    mAdapter = new ServicedItemListAdapter(context, binding.etPayment, itemList);
+                    mAdapter = new ServicedItemListAdapter(binding.tvPayment, itemList);
                     mAdapter.setViewEnabled(false);
                     binding.listviewServicedItem.setAdapter(mAdapter);
 
@@ -178,39 +196,39 @@ public class ExpenseStmtsDialog extends DialogFragment {
                     binding.spinnerAddItem.setSelection(0);
                 });
 
-
-
                 break;
         }
 
         binding.etDatetime.setOnClickListener(v -> {
             ((ExpenseActivity)requireActivity()).setCustomTime(binding.getRoot());
             fragmentViewModel.getCustomDateAndTime().observe(this, calendar -> {
-                this.calendar = calendar;
                 binding.etDatetime.setText(sdf.format(calendar.getTimeInMillis()));
             });
 
         });
 
-        // Add TextWatcher to have the decimal format when editing.
-        binding.etOdometer.addTextChangedListener(new NumberTextWatcher(binding.etOdometer));
-        binding.etPayment.addTextChangedListener(new NumberTextWatcher(binding.etPayment));
 
         // Make all the edittexts enabled in the edit mode
         binding.imgbtnEdit.setOnClickListener(v -> {
             for(int id : etList) {
                 View view = binding.getRoot().findViewById(id);
                 view.setEnabled(true);
+                view.setBackground(ContextCompat.getDrawable(context, R.drawable.state_view_focus));
+                view.setOnFocusChangeListener(this);
             }
 
-            // ServiceExpense set the delete button of the listview to be visible
-            if(mAdapter != null && expense == Category.ServiceExpense) {
-                binding.imgbtnAddItem.setEnabled(true);
-                binding.spinnerAddItem.setEnabled(true);
-
-                mAdapter.setViewEnabled(true);
-                binding.listviewServicedItem.setAdapter(mAdapter);
-
+            switch(category) {
+                case GasExpense:
+                    for(View view : binding.layoutGas.getTouchables()) {
+                        ((EditText)view).addTextChangedListener(new NumberTextWatcher(((EditText)view)));
+                    }
+                    break;
+                case ServiceExpense:
+                    binding.imgbtnAddItem.setEnabled(true);
+                    binding.spinnerAddItem.setEnabled(true);
+                    mAdapter.setViewEnabled(true);
+                    binding.listviewServicedItem.setAdapter(mAdapter);
+                    break;
             }
         });
 
@@ -231,38 +249,68 @@ public class ExpenseStmtsDialog extends DialogFragment {
             snackbar.show();
         });
 
+        // AlertDialog.Builder is not used in order to override dispatchTouchEvent.
+        AlertDialog dialog = new AlertDialog(requireActivity(), getTheme()) {
+            @Override
+            public boolean dispatchTouchEvent(@NonNull MotionEvent motionEvent) {
+                if(getCurrentFocus() != null) {
+                    View view = getCurrentFocus();
+                    if (view instanceof EditText) {
+                        view.clearFocus();
+                        InputMethodManager imm = (InputMethodManager)
+                                context.getSystemService(Context.INPUT_METHOD_SERVICE);
+                        imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+                    }
 
+                    return true;
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
-        builder.setCancelable(false);
-        builder.setView(binding.getRoot())
-                .setCancelable(false)
-                .setPositiveButton(R.string.dialog_btn_confirm, (dialog, which) -> {
-                    dismiss();
-                }).setNegativeButton(R.string.dialog_btn_cancel, (dialog, which) -> dismiss());
+                } else return super.dispatchTouchEvent(motionEvent);
+            }
+        };
 
-        return builder.create();
+        dialog.setCancelable(false);
+        dialog.setView(binding.getRoot());
+        dialog.setButton(DialogInterface.BUTTON_POSITIVE, "OK", (dlg, which) -> {
+
+        });
+
+        dialog.setButton(DialogInterface.BUTTON_NEGATIVE, "CANCEL", (dlg, which) ->{
+
+        });
+
+        return dialog;
     }
 
-    /*
-    public boolean dispatchTouchEvent(MotionEvent event) {
-        if (event.getAction() == MotionEvent.ACTION_DOWN) {
-            View view = getCurrentFocus();
-            if (view instanceof EditText) {
-                Rect outRect = new Rect();
-                view.getGlobalVisibleRect(outRect);
-                if (!outRect.contains((int) event.getRawX(), (int) event.getRawY())) {
-                    view.clearFocus();
-                    InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                    imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+
+    @Override
+    public void onFocusChange(View view, boolean hasFocus) {
+        if(view instanceof EditText) {
+            EditText et = (EditText)view;
+            if(hasFocus) {
+                tempString = et.getText().toString();
+                // In case the input type of an EditText is NumberDecimal, which means TYPE_CLASS_NUMBER
+                // or TYPE_NUMBER_FLAG_DECIMAL,
+                final int inputType = InputType.TYPE_NUMBER_FLAG_DECIMAL | InputType.TYPE_CLASS_NUMBER;
+                if(et.getInputType() == inputType) et.setText("0");
+                else et.getText().clear();
+
+            } else {
+                if(TextUtils.isEmpty(et.getText())) et.setText(tempString);
+                else {
+                    int total = 0;
+                    for(View v1 : binding.layoutGas.getTouchables()) {
+                        if(v1 instanceof EditText) {
+                            String number = ((EditText)v1).getText().toString().replaceAll(",", "");
+                            try {total += Integer.parseInt(number);}
+                            catch(NumberFormatException e) {e.printStackTrace();}
+                        }
+                    }
+                    binding.tvPayment.setText(df.format(total));
                 }
             }
-        }String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
-        JSONArray jsonArray = new JSONArray(jsonServiceItems);
-        return super.dispatchTouchEvent(event);
+        }
     }
 
-     */
 
     private void createServiceItemSpinner() throws JSONException {
         String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
@@ -281,59 +329,44 @@ public class ExpenseStmtsDialog extends DialogFragment {
 
 
     private static class ServicedItemListAdapter extends BaseAdapter {
-        private DialogExpenseStmtsListviewBinding itemBinding;
+        private DialogExpenseStmtItemsBinding itemBinding;
         private final List<ServicedItemDao.ServicedItem> itemList;
-        private final Context context;
-        private final EditText etTotal;
+        private final TextView tvPayment;
         private boolean isEnabled;
+        private String tempString;
 
-        public ServicedItemListAdapter(Context context, EditText totalPayment,
-                                       List<ServicedItemDao.ServicedItem> itemList) {
-            this.context = context;
-            this.etTotal = totalPayment;
+        public ServicedItemListAdapter(TextView tvPayment, List<ServicedItemDao.ServicedItem> itemList)
+        {
             this.itemList = itemList;
+            this.tvPayment = tvPayment;
         }
 
         void setViewEnabled(boolean isEnabled) {
             this.isEnabled = isEnabled;
-            notifyDataSetChanged();
-        }
-
-
-        @Override
-        public int getCount() {
-            return itemList.size();
+            //notifyDataSetChanged();
         }
 
         @Override
-        public Object getItem(int position) {
-            return itemList.get(position);
-        }
-
+        public int getCount() { return itemList.size();}
         @Override
-        public long getItemId(int position) {
-            return position;
-        }
+        public Object getItem(int position) { return itemList.get(position); }
+        @Override
+        public long getItemId(int position) { return position; }
 
         @Override
         public View getView(int pos, View convertView, ViewGroup parent) {
             ViewHolder holder;
+            Context context = parent.getContext();
             if(convertView == null) {
-                //itemBinding = DialogExpenseStmtsListviewBinding.inflate(LayoutInflater.from(context), parent, false);
-                convertView = LayoutInflater.from(context).inflate(R.layout.dialog_expense_stmts_listview, parent, false);
+                convertView = LayoutInflater.from(context).inflate(R.layout.dialog_expense_stmt_items, parent, false);
                 holder = new ViewHolder();
-                //convertView = itemBinding.getRoot();
-
                 holder.itemName = convertView.findViewById(R.id.tv_serviced_name);//itemBinding.tvServicedName;
                 holder.itemPrice = convertView.findViewById(R.id.et_serviced_price);//itemBinding.etServicedPrice;
                 holder.itemMemo = convertView.findViewById(R.id.et_serviced_memo);//itemBinding.etServciedMemo;
                 holder.imgbtnDel = convertView.findViewById(R.id.btn_del_item);//itemBinding.btnDelItem;
-
                 convertView.setTag(holder);
 
-            } else {
-                holder = (ViewHolder)convertView.getTag();
-            }
+            } else holder = (ViewHolder)convertView.getTag();
 
             holder.itemName.setText(itemList.get(pos).itemName);
             holder.itemPrice.setText(df.format(itemList.get(pos).itemPrice));
@@ -342,19 +375,50 @@ public class ExpenseStmtsDialog extends DialogFragment {
             holder.itemPrice.setEnabled(isEnabled);
             holder.itemMemo.setEnabled(isEnabled);
             holder.imgbtnDel.setEnabled(isEnabled);
+            //holder.itemPrice.addTextChangedListener(new NumberTextWatcher(holder.itemPrice));
+
+            // When clicking the edit button, set the edittexts to the outlined background, which
+            // is notified of
+            if(isEnabled) {
+                int outline = R.drawable.state_view_focus;
+                holder.itemPrice.setBackground(ContextCompat.getDrawable(context, outline));
+                holder.itemMemo.setBackground(ContextCompat.getDrawable(context, outline));
+            }
+
+            //holder.itemPrice.addTextChangedListener(new NumberTextWatcher(holder.itemPrice));
+            holder.itemPrice.setOnFocusChangeListener((v, hasFocus) -> {
+                EditText et = (EditText)v;
+                if(hasFocus) {
+                    tempString = et.getText().toString();
+                    et.getText().clear();
+                } else {
+                    if(TextUtils.isEmpty(et.getText())) et.setText(tempString);
+                    else {
+                        try {
+                            String price = holder.itemPrice.getText().toString().replaceAll(",", "");
+                            itemList.get(pos).itemPrice = Integer.parseInt(price);
+                            setTotalPayment();
+                        } catch (NumberFormatException e) { e.printStackTrace(); }
+                    }
+
+
+                }
+            });
 
             //listViewBinding.btnDelItem.setVisibility(View.VISIBLE);
             holder.imgbtnDel.setOnClickListener(view -> {
-                log.i("base adapter position: %s, %s", pos, itemList.get(pos).itemName);
                 itemList.remove(pos);
-                //int total = calcRemovedItem(etTotal.getText(), itemBinding.etServicedPrice.getText());
-                //etTotal.setText(df.format(total));
+                int total = calcRemovedItem(tvPayment.getText(), holder.itemPrice.getText());
+                tvPayment.setText(df.format(total));
                 notifyDataSetChanged();
-
-                // required to update the eliminated item to the spinner
             });
-
             return convertView;
+        }
+
+        private void setTotalPayment() {
+            int total = 0;
+            for(int i = 0; i < itemList.size(); i++ ) total += itemList.get(i).itemPrice;
+            tvPayment.setText(df.format(total));
         }
 
         private int calcRemovedItem(CharSequence total, CharSequence sub) {
@@ -370,7 +434,6 @@ public class ExpenseStmtsDialog extends DialogFragment {
             ImageButton imgbtnDel;
 
             public ViewHolder() {}
-
         }
     }
 

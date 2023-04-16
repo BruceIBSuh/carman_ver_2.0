@@ -1,4 +1,4 @@
-package com.silverback.carman.fragments;
+package com.silverback.carman.dialogs;
 
 
 import android.app.Dialog;
@@ -10,7 +10,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -31,10 +30,10 @@ import java.util.Objects;
  * This class subclasses DialogFragment to input numbers in a view of assocaited forms, no matter
  * what is currency or mileage, with params that receive a view title or unit name.
  */
-public class NumberPadFragment extends DialogFragment implements View.OnClickListener{
+public class NumberPadDialog extends DialogFragment implements View.OnClickListener{
 
     // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(NumberPadFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(NumberPadDialog.class);
 
     // Constants
     private final String[] arrNumber = { "100", "50", "10", "1"};

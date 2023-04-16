@@ -7,12 +7,14 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
+import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -29,10 +31,11 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
 import com.silverback.carman.databinding.ActivityExpenseBinding;
+import com.silverback.carman.dialogs.ExpenseStmtsDialog;
+import com.silverback.carman.dialogs.NumberPadDialog;
 import com.silverback.carman.fragments.ExpenseGasFragment;
 import com.silverback.carman.fragments.ExpenseGraphFragment;
 import com.silverback.carman.fragments.ExpenseServiceFragment;
-import com.silverback.carman.fragments.NumberPadFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.LocationTask;
@@ -90,14 +93,14 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     private ActivityExpenseBinding binding;
     private ExpensePagerAdapter pagerAdapter;
     private ExpenseGraphFragment expenseGraphFragment;
-    private NumberPadFragment numPad;
+    private NumberPadDialog numPad;
+    private AlertDialog alertDialog;
 
     private ViewPager2 recentExpensePager;
     private MenuItem menuSave;
     private LocationTask locationTask;
     private StationGasTask stationGasTask;
     //private LocationViewModel locationModel;
-    private AlertDialog alertDialog;
 
     // Fields
     private int appbarOffset;
@@ -137,7 +140,6 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
          */
         autoName = mRoom.settingPreferenceModel().getAutoName(autoId);
         totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
-
         /*
         mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
             autoName = pref.autoName;
@@ -158,7 +160,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         });
 
         expenseGraphFragment = new ExpenseGraphFragment();
-        numPad = new NumberPadFragment();
+        numPad = new NumberPadDialog();
         //locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
 
         // Check if the activity gets started by clicking the notification.
