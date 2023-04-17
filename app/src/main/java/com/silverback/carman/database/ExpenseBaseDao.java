@@ -12,6 +12,7 @@ import androidx.room.Dao;
 import androidx.room.Query;
 import androidx.room.RewriteQueriesToDropUnusedColumns;
 import androidx.room.Transaction;
+import androidx.room.Update;
 
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -61,7 +62,10 @@ public abstract class ExpenseBaseDao {
     abstract void deleteSvcExpense(long baseId);
 
     @Query("DELETE FROM ServicedItemEntity WHERE svc_id = :serviceId")
-    abstract void deleteSvcItems(long serviceId);
+    public abstract void deleteSvcItems(long serviceId);
+
+
+
     @Transaction
     public void deleteExpense(int category, long baseId) {
         if(category == 0) deleteGasExpense(baseId);
@@ -73,6 +77,21 @@ public abstract class ExpenseBaseDao {
 
         deleteExpenseBase(baseId);
     }
+
+
+    @Query("UPDATE ExpenseBaseEntity SET total_expense = :totalExpense, date_time = :dateTime, " +
+            "mileage = :mileage WHERE rowid = :baseId")
+    abstract public void updateExpenseBase(long baseId, int totalExpense, long dateTime, int mileage);
+
+    @Query("UPDATE GasManagerEntity SET stn_name = :stnName, gas_payment = :gas, " +
+            "wash_payment = :wash, " + "extra_payment = :extra, extra_detail = :memo WHERE base_id = :baseId")
+    abstract public void updateGasExpense(long baseId, String stnName, int gas, int wash, int extra, String memo);
+
+    @Query("UPDATE ServiceManagerEntity SET service_center = :serviceCenter WHERE base_id = :baseId")
+    abstract public void updateSvcExpense(long baseId, String serviceCenter);
+
+    @Query("UPDATE ServicedItemEntity SET item_price = :itemPrice, item_memo = :itemMemo WHERE svc_id = :serviceId")
+    abstract void updateSvcItems(long serviceId, int itemPrice, String itemMemo);
 
     // Subset of columns to return from loadMonthlyExpense, which is used in ExpenseGraphFragment.
     public static class ExpenseByMonth {

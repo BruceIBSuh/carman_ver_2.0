@@ -3,7 +3,9 @@ package com.silverback.carman.database;
 import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Query;
+import androidx.room.Update;
 
 import com.google.firebase.firestore.PropertyName;
 import com.silverback.carman.logs.LoggingHelper;

@@ -135,10 +135,33 @@ public class ExpenseStmtsFragment extends Fragment implements
         args.putParcelable("stmts", stmts);
         expenseDialog.setArguments(args);
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
+            log.i("result: %s", res.getString("mode"));
             //mAdapter.notifyItemRemoved(res.getInt("position"));
-            expenseStatementList.remove(position);
-            mAdapter.submitList(expenseStatementList);
-            mRoom.expenseBaseModel().deleteExpense(stmts.category, stmts.rowId);
+            String result = res.getString("mode");
+            assert result != null;
+            switch(result){
+                case "delete":
+                    expenseStatementList.remove(position);
+                    mAdapter.submitList(expenseStatementList);
+                    mRoom.expenseBaseModel().deleteExpense(stmts.category, stmts.rowId);
+                    break;
+                case "update":
+                    log.i("update mode: %s", stmts.category);
+                    ExpenseBaseDao.ExpenseStatement data = res.getParcelable("data");
+                    assert data != null;
+                    if(stmts.category == 0) {
+                        expenseStatementList.set(position, data);
+                        //mAdapter.submitList(expenseStatementList);
+                        mAdapter.notifyItemChanged(position);
+
+                    } else if(stmts.category == 1) {
+
+                    }
+                    break;
+
+                default:break;
+            }
+
         });
         expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
     }
