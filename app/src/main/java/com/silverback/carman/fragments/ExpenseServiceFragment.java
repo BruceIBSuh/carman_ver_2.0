@@ -501,6 +501,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 checkedItem.itemName = jsonServiceArray.optJSONObject(i).optString("name");
                 checkedItem.itemPrice = mAdapter.arrItemCost[i];
                 checkedItem.itemMemo = mAdapter.arrItemMemo[i];
+
                 itemEntityList.add(checkedItem);
             }
         }
@@ -508,7 +509,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // Insert data into both ExpenseBaseEntity and ServiceManagerEntity at the same time
         // using @Transaction in ServiceManagerDao.
         long rowId = mRoom.serviceManagerModel().insertAll(baseEntity, serviceEntity, itemEntityList);
-        log.i("rowId: %s", rowId);
         if(rowId >= 0) {
             // Update the odometer mileage as long as a new mileage is larger than the previous one
             // to prevent the mileage update when inputting the past data w/ the past mileage
@@ -523,6 +523,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
             //fragmentModel.getTotalExpenseByCategory().setValue(serviceTotal);
             return baseEntity.totalExpense;
+
         } else return 0;
     }
 

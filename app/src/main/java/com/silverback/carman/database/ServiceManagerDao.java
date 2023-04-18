@@ -51,13 +51,12 @@ public abstract class ServiceManagerDao {
     public long insertAll(ExpenseBaseEntity baseEntity,
                          ServiceManagerEntity svcEntity,
                          List<ServicedItemEntity> itemEntityList) {
-
         svcEntity.baseId = insertParent(baseEntity);
         final long serviceId = insertService(svcEntity);
         log.i("parent and service id: %s, %s", svcEntity.baseId, serviceId);
 
+        // Put the foreigh key value in ServicedItemEntty first, then insert the entity.
         for(ServicedItemEntity itemEntity : itemEntityList) {
-            // Put the foreigh key value in ServicedItemEntty first, then insert the entity.
             itemEntity.svcId = serviceId;
             insertServicedItem(itemEntity);
         }

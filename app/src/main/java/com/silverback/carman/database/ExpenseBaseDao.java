@@ -1,7 +1,5 @@
 package com.silverback.carman.database;
 
-import static com.silverback.carman.graph.RecentExpenseView.log;
-
 import android.os.Parcel;
 import android.os.Parcelable;
 
@@ -12,9 +10,6 @@ import androidx.room.Dao;
 import androidx.room.Query;
 import androidx.room.RewriteQueriesToDropUnusedColumns;
 import androidx.room.Transaction;
-
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 
@@ -46,7 +41,7 @@ public abstract class ExpenseBaseDao {
     public abstract LiveData<List<ExpenseConfig>> queryExpenseConfig(int autoId, long start, long end);
 
     @Query("SELECT service_id FROM ServiceManagerEntity WHERE base_id = :baseId")
-    public abstract long getServiceExpenseId(long baseId);
+    public abstract long getServicedItemId(long baseId);
 
 
     // To delete an expense entity for joined tables, by category, removes the child entities
@@ -59,20 +54,34 @@ public abstract class ExpenseBaseDao {
     abstract void deleteGasExpense(long baseId);
     @Query("DELETE FROM ServiceManagerEntity WHERE base_id = :baseId")
     abstract void deleteSvcExpense(long baseId);
-
     @Query("DELETE FROM ServicedItemEntity WHERE svc_id = :serviceId")
-    abstract void deleteSvcItems(long serviceId);
+    public abstract void deleteSvcItems(long serviceId);
     @Transaction
     public void deleteExpense(int category, long baseId) {
         if(category == 0) deleteGasExpense(baseId);
         else if(category == 1) {
-            long serviceId = getServiceExpenseId(baseId);
+            long serviceId = getServicedItemId(baseId);
             deleteSvcItems(serviceId);
             deleteSvcExpense(baseId);
         }
-
         deleteExpenseBase(baseId);
     }
+
+
+    @Query("UPDATE ExpenseBaseEntity SET total_expense = :totalExpense, date_time = :dateTime, " +
+            "mileage = :mileage WHERE rowid = :baseId")
+    abstract public void updateExpenseBase(long baseId, int totalExpense, long dateTime, int mileage);
+
+    @Query("UPDATE GasManagerEntity SET stn_name = :stnName, gas_payment = :gas, " +
+            "wash_payment = :wash, " + "extra_payment = :extra, extra_detail = :memo WHERE base_id = :baseId")
+    abstract public void updateGas(long baseId, String stnName, int gas, int wash, int extra, String memo);
+
+    @Query("UPDATE ServiceManagerEntity SET service_center = :serviceCenter WHERE base_id = :baseId")
+    abstract public void updateService(long baseId, String serviceCenter);
+
+    @Query("UPDATE ServicedItemEntity SET item_price = :itemPrice, item_memo = :itemMemo WHERE svc_id = :serviceId")
+    abstract void updateSvcItems(long serviceId, int itemPrice, String itemMemo);
+
 
     // Subset of columns to return from loadMonthlyExpense, which is used in ExpenseGraphFragment.
     public static class ExpenseByMonth {

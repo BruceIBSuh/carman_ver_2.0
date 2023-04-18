@@ -131,13 +131,13 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
                 @Override
                 public boolean areItemsTheSame(@NonNull ExpenseBaseDao.ExpenseStatement oldItem,
                                                @NonNull ExpenseBaseDao.ExpenseStatement newItem) {
-                    return oldItem.dateTime ==  newItem.dateTime;
+                    return oldItem.rowId ==  newItem.rowId;
                 }
 
                 @Override
                 public boolean areContentsTheSame(@NonNull ExpenseBaseDao.ExpenseStatement oldItem,
                                                   @NonNull ExpenseBaseDao.ExpenseStatement newItem) {
-                    return oldItem.dateTime ==  newItem.dateTime;
+                    return false; //oldItem.dateTime ==  newItem.dateTime;
                 }
             };
 
