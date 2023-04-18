@@ -24,6 +24,12 @@ public abstract class ServicedItemDao {
     @Query("SELECT item_name, item_price, item_memo FROM ServicedItemEntity WHERE svc_id=:id")
     public abstract LiveData<List<ServicedItem>> queryServicedItemById(long id);
 
+    @Query("DELETE FROM ServicedItemEntity WHERE item_name = :name")
+    public abstract void deleteServicedItem(String name);
+
+    @Query("UPDATE ServicedItemEntity SET item_price = :itemPrice, item_memo = :itemMemo WHERE svc_id = :id")
+    public abstract void uppdateServicedItem(long id, int itemPrice, String itemMemo);
+
     public static class ServicedItem {
         @ColumnInfo(name = "item_name")
         public String itemName;

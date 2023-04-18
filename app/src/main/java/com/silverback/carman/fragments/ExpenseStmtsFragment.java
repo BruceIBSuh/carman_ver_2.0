@@ -2,6 +2,7 @@ package com.silverback.carman.fragments;
 
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -45,6 +46,7 @@ public class ExpenseStmtsFragment extends Fragment implements
 
 
     // Objects
+    private FragmentExpenseStmtsBinding binding;
     private CarmanDatabase mRoom;
     private List<ExpenseBaseDao.ExpenseStatement> expenseStatementList;
     private ExpenseStmtsAdapter mAdapter;
@@ -70,7 +72,7 @@ public class ExpenseStmtsFragment extends Fragment implements
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
-        FragmentExpenseStmtsBinding binding = FragmentExpenseStmtsBinding.inflate(inflater);
+        binding = FragmentExpenseStmtsBinding.inflate(inflater);
 
         // Create the recyclerview to show the expense list sorted by category
         binding.recyclerStats.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -108,6 +110,7 @@ public class ExpenseStmtsFragment extends Fragment implements
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+        log.i("onItemSelected: %s", position);
         //expenseStatementList.clear();
         switch(position) {
             case TotalExpense: queryExpenseByCategory(autoId, Constants.GAS, Constants.SVC); break;
@@ -126,44 +129,39 @@ public class ExpenseStmtsFragment extends Fragment implements
 
     @Override
     public void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts) {
-        log.i("expense statement clicked: %s", stmts.rowId);
-        if(expenseDialog == null)  expenseDialog = new ExpenseStmtsDialog();
-        //else return;
+        log.i("onExpenseStmt clickekd");
+        if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
 
         Bundle args = new Bundle();
         args.putInt("position", position);
         args.putParcelable("stmts", stmts);
         expenseDialog.setArguments(args);
+        expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
+
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
             log.i("result: %s", res.getString("mode"));
-            //mAdapter.notifyItemRemoved(res.getInt("position"));
-            String result = res.getString("mode");
-            assert result != null;
-            switch(result){
+            String mode = res.getString("mode");
+            assert mode != null;
+
+            switch(mode){
                 case "delete":
-                    expenseStatementList.remove(position);
-                    mAdapter.submitList(expenseStatementList);
                     mRoom.expenseBaseModel().deleteExpense(stmts.category, stmts.rowId);
+                    expenseStatementList.remove(position);
                     break;
+
                 case "update":
-                    log.i("update mode: %s", stmts.category);
-                    ExpenseBaseDao.ExpenseStatement data = res.getParcelable("data");
-                    assert data != null;
-                    if(stmts.category == 0) {
-                        expenseStatementList.set(position, data);
-                        //mAdapter.submitList(expenseStatementList);
-                        mAdapter.notifyItemChanged(position);
-
-                    } else if(stmts.category == 1) {
-
-                    }
+                    ExpenseBaseDao.ExpenseStatement result = res.getParcelable("parcelable");
+                    assert result != null;
+                    expenseStatementList.set(position, result);
                     break;
 
                 default:break;
             }
+            mAdapter.submitList(expenseStatementList);
 
         });
-        expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
+
+
     }
 
     public void queryExpenseByCategory(int autoId, int category1, int category2) {

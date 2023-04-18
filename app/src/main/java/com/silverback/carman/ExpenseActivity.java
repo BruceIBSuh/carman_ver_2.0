@@ -207,14 +207,21 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if(item.getItemId() == android.R.id.home) {
-            log.i("save the data!!");
+            if(isGeofencing) {
+                Intent mainIntent = new Intent(this, IntroActivity.class);
+                mainIntent.putExtra("isGeofencing", true);
+                startActivity(mainIntent);
+            } else finish();
+
+            return true;
+            /*
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
             builder.setCancelable(false).setMessage("Do you want to save your data?")
                     .setPositiveButton(R.string.btn_confirm, (dialog, which) -> saveExpenseData())
                     .setNegativeButton(R.string.btn_cancel, (dialog, which) -> finish());
             alertDialog = builder.create();
             alertDialog.show();
-            return true;
+             */
 
         } else if(item.getItemId() == R.id.save_expense) {
             saveExpenseData();
