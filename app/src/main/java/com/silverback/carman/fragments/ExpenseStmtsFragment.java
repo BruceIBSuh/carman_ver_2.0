@@ -157,6 +157,7 @@ public class ExpenseStmtsFragment extends Fragment implements
 
                 default:break;
             }
+
             mAdapter.submitList(expenseStatementList);
 
         });
@@ -165,10 +166,11 @@ public class ExpenseStmtsFragment extends Fragment implements
     }
 
     public void queryExpenseByCategory(int autoId, int category1, int category2) {
-        mRoom.expenseBaseModel().loadExpenseByCategory(autoId, category1, category2).observe(
-                getViewLifecycleOwner(), data -> {
+        mRoom.expenseBaseModel().loadExpenseByCategory(autoId, category1, category2)
+                .observe(getViewLifecycleOwner(), data -> {
                     expenseStatementList.addAll(data);
                     mAdapter.submitList(data);
                 });
+
     }
 }

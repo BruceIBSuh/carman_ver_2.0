@@ -64,6 +64,14 @@ public abstract class ServiceManagerDao {
         return serviceId;
     }
 
+
+
+    @Query("SELECT service_id FROM ServiceManagerEntity WHERE base_id = :rowId")
+    public abstract long getServicedItemId(long rowId);
+
+
+
+
     /*
      * Subsets of Columns to return when finished to query.
      */

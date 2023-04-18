@@ -22,6 +22,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import java.util.List;
+import java.util.Objects;
 
 public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapter.ViewHolder> {
 
@@ -137,7 +138,8 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
                 @Override
                 public boolean areContentsTheSame(@NonNull ExpenseBaseDao.ExpenseStatement oldItem,
                                                   @NonNull ExpenseBaseDao.ExpenseStatement newItem) {
-                    return false; //oldItem.dateTime ==  newItem.dateTime;
+                    //return false; //oldItem.dateTime ==  newItem.dateTime;
+                    return Objects.equals(oldItem, newItem);
                 }
             };
 

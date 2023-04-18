@@ -24,8 +24,7 @@ public abstract class ExpenseBaseDao {
     // Retrieve the expense by category, which is used in ExpenseStmtsFragment. To fetch the gas expense,
     // the service category is to be -1 to exclude the service expense. The service expense can be
     // likewise fetched.
-    @RewriteQueriesToDropUnusedColumns
-    @Query("SELECT *  FROM ExpenseBaseEntity " +
+    @Query("SELECT rowid, category, date_time, mileage, total_expense, stn_name, service_center FROM ExpenseBaseEntity " +
             "LEFT JOIN GasManagerEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "LEFT JOIN ServiceManagerEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "WHERE autoId=:autoId AND category = :category1 OR category = :category2 ORDER BY date_time DESC")
@@ -82,16 +81,6 @@ public abstract class ExpenseBaseDao {
     @Query("UPDATE ServicedItemEntity SET item_price = :itemPrice, item_memo = :itemMemo WHERE svc_id = :serviceId")
     abstract void updateSvcItems(long serviceId, int itemPrice, String itemMemo);
 
-
-    // Subset of columns to return from loadMonthlyExpense, which is used in ExpenseGraphFragment.
-    public static class ExpenseByMonth {
-        @ColumnInfo(name = "date_time")
-        public long dateTime;
-
-        @ColumnInfo(name = "total_expense")
-        public int totalExpense;
-    }
-
     // Subset of columns to return from loaddExpenseByCategory, which is used in ExpenseStmtsFragment
     public static class ExpenseStatement implements Parcelable {
         @ColumnInfo(name = "rowid")
@@ -109,12 +98,15 @@ public abstract class ExpenseBaseDao {
         @ColumnInfo(name="total_expense")
         public int totalExpense;
 
+
         @ColumnInfo(name="stn_name")
         public String stnName;
 
         @ColumnInfo(name="service_center")
         public String serviceCenter;
 
+
+        /*
         @ColumnInfo(name="gas_payment")
         public int gasPayment;
 
@@ -126,6 +118,7 @@ public abstract class ExpenseBaseDao {
 
         @ColumnInfo(name="extra_detail")
         public String extraDetail;
+        */
 
         public ExpenseStatement(){}
 
@@ -137,10 +130,13 @@ public abstract class ExpenseBaseDao {
             totalExpense = in.readInt();
             stnName = in.readString();
             serviceCenter = in.readString();
+            /*
             gasPayment = in.readInt();
             washPayment = in.readInt();
             extraPayment = in.readInt();
             extraDetail = in.readString();
+
+             */
         }
 
         public static final Creator<ExpenseStatement> CREATOR = new Creator<ExpenseStatement>() {
@@ -169,11 +165,23 @@ public abstract class ExpenseBaseDao {
             out.writeInt(totalExpense);
             out.writeString(stnName);
             out.writeString(serviceCenter);
+            /*
             out.writeInt(gasPayment);
             out.writeInt(washPayment);
             out.writeInt(extraPayment);
             out.writeString(extraDetail);
+
+             */
         }
+    }
+
+    // Subset of columns to return from loadMonthlyExpense, which is used in ExpenseGraphFragment.
+    public static class ExpenseByMonth {
+        @ColumnInfo(name = "date_time")
+        public long dateTime;
+
+        @ColumnInfo(name = "total_expense")
+        public int totalExpense;
     }
 
     public static class ExpenseConfig {

@@ -80,6 +80,20 @@ public abstract class GasManagerDao {
     @Query("DELETE FROM GasManagerEntity WHERE stn_name = :stnName OR stn_id = :stnId")
     abstract int deleteGasManager(String stnName, String stnId);
 
+    @Query("SELECT gas_payment, wash_payment, extra_payment, extra_detail FROM GasManagerEntity " +
+            "WHERE base_id = :rowId")
+    public abstract LiveData<GasExpense> loadGasExpense(long rowId);
+
+    public static class GasExpense {
+        @ColumnInfo(name = "gas_payment")
+        public int gasPayment;
+        @ColumnInfo(name = "wash_payment")
+        public int washPayment;
+        @ColumnInfo(name = "extra_payment")
+        public int extraPayment;
+        @ColumnInfo(name = "extra_detail")
+        public String extraDetail;
+    }
 
     // Static nested class for returning subsets of columns with the joined tables.
     public static class RecentGasData {
