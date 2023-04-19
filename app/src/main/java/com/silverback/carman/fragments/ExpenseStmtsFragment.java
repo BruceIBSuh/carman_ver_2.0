@@ -129,7 +129,6 @@ public class ExpenseStmtsFragment extends Fragment implements
 
     @Override
     public void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts) {
-        log.i("onExpenseStmt clickekd");
         if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
 
         Bundle args = new Bundle();

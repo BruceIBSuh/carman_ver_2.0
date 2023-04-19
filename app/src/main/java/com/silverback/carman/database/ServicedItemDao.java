@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
 import androidx.room.Delete;
+import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
 
@@ -29,6 +30,7 @@ public abstract class ServicedItemDao {
 
     @Query("UPDATE ServicedItemEntity SET item_price = :itemPrice, item_memo = :itemMemo WHERE svc_id = :id")
     public abstract void uppdateServicedItem(long id, int itemPrice, String itemMemo);
+
 
     public static class ServicedItem {
         @ColumnInfo(name = "item_name")

@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
+import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.RewriteQueriesToDropUnusedColumns;
 import androidx.room.Transaction;
@@ -49,12 +50,16 @@ public abstract class ExpenseBaseDao {
     // entity table to the foreign key of it. Finally, delete the parent entity.
     @Query("DELETE FROM ExpenseBaseEntity WHERE rowid = :baseId")
     abstract void deleteExpenseBase(long baseId);
+
     @Query("DELETE FROM GasManagerEntity WHERE base_id = :baseId")
     abstract void deleteGasExpense(long baseId);
+
     @Query("DELETE FROM ServiceManagerEntity WHERE base_id = :baseId")
     abstract void deleteSvcExpense(long baseId);
+
     @Query("DELETE FROM ServicedItemEntity WHERE svc_id = :serviceId")
     public abstract void deleteSvcItems(long serviceId);
+
     @Transaction
     public void deleteExpense(int category, long baseId) {
         if(category == 0) deleteGasExpense(baseId);
@@ -80,6 +85,9 @@ public abstract class ExpenseBaseDao {
 
     @Query("UPDATE ServicedItemEntity SET item_price = :itemPrice, item_memo = :itemMemo WHERE svc_id = :serviceId")
     abstract void updateSvcItems(long serviceId, int itemPrice, String itemMemo);
+
+    @Insert
+    abstract public void insertServicedItem(ServicedItemEntity... entity);
 
     // Subset of columns to return from loaddExpenseByCategory, which is used in ExpenseStmtsFragment
     public static class ExpenseStatement implements Parcelable {
