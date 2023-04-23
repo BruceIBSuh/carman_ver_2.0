@@ -106,7 +106,6 @@ public abstract class ExpenseBaseDao {
         @ColumnInfo(name="total_expense")
         public int totalExpense;
 
-
         @ColumnInfo(name="stn_name")
         public String stnName;
 

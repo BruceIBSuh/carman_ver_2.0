@@ -77,10 +77,11 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     // from the service item recyclerview.
     public interface OnParentFragmentListener {
         void setItemPosition(int position);
+        void addItemCost(String itemName, View view);
         void subtractCost(int value);
         int getCurrentMileage();
         long getInitTime();
-        void setItemMemoTitle(String itemName, String memo);
+        void setItemMemoTitle(String itemName, View view);
 
     }
 
@@ -154,9 +155,8 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
                 // Get the item name and pass it to the fragment for setting the memo didalog title
                 callback.setItemPosition(pos);
-                holder.binding.tvItemMemo.setOnClickListener(view -> {
-                    callback.setItemMemoTitle(itemName, holder.binding.tvItemMemo.getText().toString());
-                });
+                holder.binding.tvItemCost.setOnClickListener(v -> callback.addItemCost(itemName, v));
+                holder.binding.tvItemMemo.setOnClickListener(v -> callback.setItemMemoTitle(itemName, v));
 
             } else {
                 callback.subtractCost(arrItemCost[pos]);

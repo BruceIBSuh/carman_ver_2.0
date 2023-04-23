@@ -110,7 +110,6 @@ public class ExpenseStmtsFragment extends Fragment implements
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        log.i("onItemSelected: %s", position);
         //expenseStatementList.clear();
         switch(position) {
             case TotalExpense: queryExpenseByCategory(autoId, Constants.GAS, Constants.SVC); break;
@@ -130,6 +129,7 @@ public class ExpenseStmtsFragment extends Fragment implements
     @Override
     public void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts) {
         if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
+        else if(expenseDialog.isAdded()) return;
 
         Bundle args = new Bundle();
         args.putInt("position", position);

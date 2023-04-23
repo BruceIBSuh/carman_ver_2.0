@@ -111,7 +111,8 @@
         android:minWidth="50dp"
         android:gravity="end"
         android:autofillHints="@null"
-        android:inputType="numberDecimal"
+        android:inputType="number"
+        android:focusable="false"
         app:layout_constraintBottom_toBottomOf="@+id/label_mileage"
         app:layout_constraintStart_toStartOf="@+id/guideline11"
         app:layout_constraintTop_toTopOf="@+id/label_mileage" />
@@ -292,7 +293,7 @@
             style="@style/ExpenseDialog.Input"
             android:minWidth="50dp"
             android:gravity="end"
-
+            android:focusable="false"
             android:background="@null"
             android:inputType="numberDecimal"
             tools:ignore="Autofill"/>
@@ -315,6 +316,7 @@
             style="@style/ExpenseDialog.Input"
             android:minWidth="50dp"
             android:gravity="end"
+            android:focusable="false"
             android:inputType="numberDecimal"
             tools:ignore="Autofill" />
 
@@ -335,7 +337,7 @@
             style="@style/ExpenseDialog.Input"
             android:minWidth="50dp"
             android:gravity="end"
-
+            android:focusable="false"
             android:inputType="numberDecimal"
             tools:ignore="Autofill" />
         <TextView
@@ -395,7 +397,7 @@
         tools:src="@tools:sample/avatars" />
 
     <Spinner
-        android:id="@+id/spinner_add_item"
+        android:id="@+id/spinner_svcitem"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="@+id/imgbtn_add_item"

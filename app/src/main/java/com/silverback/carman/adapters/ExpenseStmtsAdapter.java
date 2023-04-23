@@ -33,7 +33,7 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     }
 
     //private final Context context;
-    private ParentFragmentCallback callback;
+    private final ParentFragmentCallback callback;
     private final AsyncListDiffer<ExpenseBaseDao.ExpenseStatement> mDiffer;
     private List<ExpenseBaseDao.ExpenseStatement> stmtList;
     private String dateFormat;

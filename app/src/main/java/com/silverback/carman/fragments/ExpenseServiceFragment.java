@@ -8,11 +8,14 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -68,6 +71,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private MemoPadDialog memoPad;
     private ServiceRegisterDialog serviceRegisterDialog;
 
+    private FragmentManager fm;
     private FragmentSharedModel fragmentModel;
     private LocationViewModel locationModel;
     private FavoriteGeofenceHelper geofenceHelper;
@@ -109,6 +113,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         df = BaseActivity.getDecimalFormatInstance();
         memoPad = new MemoPadDialog();
+        fm = getParentFragmentManager();
 
         // ViewModels
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -177,6 +182,11 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         binding.radioGroupPeriod.setOnCheckedChangeListener(this::switchServiceSpanType);
         binding.btnSvcFavorite.setOnClickListener(v -> setServiceFavorite());
 
+
+        binding.tvSvcMileage.setOnClickListener(v -> ((ExpenseActivity)requireActivity())
+                .showNumberPad(fm, binding.tvSvcMileage, getString(R.string.stat_dlg_mileage), "distance")
+        );
+
         return binding.getRoot();
     }
 
@@ -220,12 +230,20 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         fragmentModel.getNumpadValue().observe(getViewLifecycleOwner(), data -> {
             final int viewId = data.keyAt(0);
             final int value = data.valueAt(0);
+            if(viewId == R.id.tv_item_cost) {
+                mAdapter.notifyItemChanged(itemPos, data);
+                serviceTotal += value;
+                binding.tvSvcPayment.setText(df.format(serviceTotal));
+            }
+
+            /*
             if(viewId == R.id.tv_svc_mileage) binding.tvSvcMileage.setText(df.format(value));
             else if(viewId == R.id.tv_item_cost) {
                 mAdapter.notifyItemChanged(itemPos, data);
                 serviceTotal += data.valueAt(0);
                 binding.tvSvcPayment.setText(df.format(serviceTotal));
             }
+             */
         });
 
         // Share a value b/w fragments w/ MemoPadDialog
@@ -254,12 +272,29 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         });
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
 
     // Implement ExpenseSvcItemAdapter.OnParentFragmentListener to pop up NumberPadFragmnet and
     // intput the amount of expense in each service item.
     @Override
     public void setItemPosition(int position) {
         itemPos = position;
+    }
+
+    @Override
+    public void addItemCost(String itemName, View v) {
+        ((ExpenseActivity)requireActivity()).showNumberPad(fm, v, itemName, "payment");
+    }
+
+    @Override
+    public void subtractCost(int value) {
+        serviceTotal -= value;
+        binding.tvSvcPayment.setText(df.format(serviceTotal));
     }
 
     @Override
@@ -280,24 +315,18 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     }
 
     @Override
-    public void setItemMemoTitle(String itemName, String memo) {
-        log.i("Memo Dialog: %s", itemName);
+    public void setItemMemoTitle(String itemName, View view) {
+        String memo = ((TextView)view).getText().toString();
         Bundle args = new Bundle();
         args.putString("title", itemName);
         args.putString("memo", memo);
         //args.putInt("viewId", view.getId());
         memoPad.setArguments(args);
-
-        getChildFragmentManager().setFragmentResultListener("requestMemo", this, (req, res) -> {
-            log.i("fragment result: %s, %s", itemPos, res.getString("memo"));
-            mAdapter.notifyItemChanged(itemPos, res.getString("memo"));
-
-        });
-
         memoPad.show(getChildFragmentManager(), memoPad.getTag());
-
+        getChildFragmentManager().setFragmentResultListener("requestMemo", this, (req, res) -> {
+            mAdapter.notifyItemChanged(itemPos, res.getString("memo"));
+        });
     }
-
     /*
     public void showServiceItemMemo(View itemView) {
         if(memoPad.isAdded()) return;
@@ -311,11 +340,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
      */
 
-    @Override
-    public void subtractCost(int value) {
-        serviceTotal -= value;
-        binding.tvSvcPayment.setText(df.format(serviceTotal));
-    }
+
 
     // Get the service item name saved in the settings, then query data w/ the name from the room,
     // passing it to the service item recyclerview adapter. Sync issue might occur.

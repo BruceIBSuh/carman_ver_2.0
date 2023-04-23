@@ -17,6 +17,7 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -24,6 +25,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.appbar.AppBarLayout;
@@ -160,7 +162,8 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         });
 
         expenseGraphFragment = new ExpenseGraphFragment();
-        numPad = new NumberPadDialog();
+        //numPad = new NumberPadDialog();
+        numPad = NumberPadDialog.getInstance();
         //locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
 
         // Check if the activity gets started by clicking the notification.
@@ -188,7 +191,10 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     @Override
     public void onStop(){
         super.onStop();
+        binding = null;
+        if(numPad != null) numPad = null;
     }
+
 
     @Override
     public boolean onCreateOptionsMenu(@NonNull Menu menu) {
@@ -500,6 +506,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
 
     // Pop up the number pad which is invoked in ExpenseGasFragment and ExpenseServiceFragment
     // in common and defined in each xml layou files as onClick.
+    /*
     public void showNumPad(View view) {
         // return true if the fragment is currently added to its activity, preventing the click event
         // from repeating.
@@ -511,6 +518,29 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         args.putString("initValue", value);
         numPad.setArguments(args);
         numPad.show(getSupportFragmentManager(), "numberPad");
+    }
+
+     */
+
+    int inputNumber;
+    public void showNumberPad(FragmentManager fm, View view, String title, String type) {
+        numPad = NumberPadDialog.getInstance();
+        if (numPad.isAdded()) return;
+
+        Bundle args = new Bundle();
+        String value =((TextView)view).getText().toString();
+        args.putInt("viewId", view.getId());
+        args.putString("initValue", value);
+        args.putString("title", title);
+        args.putString("type", type);
+        numPad.setArguments(args);
+
+        fm.setFragmentResultListener("reqNumPad", this, (req, res) -> {
+            inputNumber = res.getInt("number");
+            ((TextView)view).setText(df.format(inputNumber));
+        });
+
+        numPad.show(fm, numPad.getTag());
     }
 
 

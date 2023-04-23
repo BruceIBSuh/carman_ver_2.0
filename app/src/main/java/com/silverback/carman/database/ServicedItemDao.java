@@ -5,6 +5,7 @@ import androidx.room.ColumnInfo;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
 
@@ -25,11 +26,15 @@ public abstract class ServicedItemDao {
     @Query("SELECT item_name, item_price, item_memo FROM ServicedItemEntity WHERE svc_id=:id")
     public abstract LiveData<List<ServicedItem>> queryServicedItemById(long id);
 
-    @Query("DELETE FROM ServicedItemEntity WHERE item_name = :name")
-    public abstract void deleteServicedItem(String name);
 
     @Query("UPDATE ServicedItemEntity SET item_price = :itemPrice, item_memo = :itemMemo WHERE svc_id = :id")
     public abstract void uppdateServicedItem(long id, int itemPrice, String itemMemo);
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    public abstract void insertServicedItems(List<ServicedItemEntity> items);
+
+    @Query("DELETE FROM ServicedItemEntity WHERE svc_id = :svcId AND item_name = :name")
+    public abstract void deleteServicedItem(long svcId, String name);
 
 
     public static class ServicedItem {

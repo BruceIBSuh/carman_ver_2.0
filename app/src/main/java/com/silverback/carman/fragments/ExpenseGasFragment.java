@@ -16,6 +16,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,6 +27,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
@@ -76,11 +78,12 @@ import java.util.Map;
 import java.util.Objects;
 
 
-public class ExpenseGasFragment extends Fragment {
+public class ExpenseGasFragment extends Fragment implements View.OnClickListener {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGasFragment.class);
 
     //private static final int REQUEST_PERM_BACKGROUND_LOCATION = 1000;
+    private FragmentManager fm;
     private FragmentGasManagerBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
@@ -157,6 +160,7 @@ public class ExpenseGasFragment extends Fragment {
         firestore = FirebaseFirestore.getInstance();
         mRoom = CarmanDatabase.getDatabaseInstance(requireContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        fm = getParentFragmentManager();
 
         calendar = Calendar.getInstance(Locale.getDefault());
         df = ((BaseActivity)requireActivity()).getDecimalFormat();
@@ -196,6 +200,27 @@ public class ExpenseGasFragment extends Fragment {
         binding.btnResetRatingbar.setOnClickListener(view -> binding.rbGasStation.setRating(0f));
         binding.imgbtnGasSearch.setOnClickListener(view -> checkLocationPermByVersion());
 
+        binding.tvGasMileage.setOnClickListener(this);
+        binding.tvGasPayment.setOnClickListener(this);
+        binding.tvCarwash.setOnClickListener(this);
+        binding.tvExtraPayment.setOnClickListener(this);
+        // Set the click event which pops up the NumberPad dialog.
+        /*
+        FragmentManager fm = getParentFragmentManager();
+        binding.tvGasMileage.setOnClickListener(v -> {
+            binding.tvGasMileage.setFocusable(false);
+            ((ExpenseActivity)requireActivity()).showNumberPad
+                    (fm, binding.tvGasMileage, getString(R.string.stat_dlg_mileage), "distance");
+        });
+        binding.tvGasMileage.setOnClickListener(v -> ((ExpenseActivity)requireActivity()).
+                showNumberPad(fm, binding.tvGasMileage, getString(R.string.stat_dlg_mileage), "distance"));
+        binding.tvGasPayment.setOnClickListener(v -> ((ExpenseActivity)requireActivity()).
+                showNumberPad(fm, binding.tvGasPayment, getString(R.string.stat_spinner_gas), "payment"));
+        binding.tvCarwash.setOnClickListener(v -> ((ExpenseActivity)requireActivity()).
+                showNumberPad(fm, binding.tvCarwash, getString(R.string.main_feed_pager_wash), "payment"));
+        binding.tvExtraPayment.setOnClickListener(v -> ((ExpenseActivity)requireActivity()).
+                showNumberPad(fm, binding.tvExtraPayment, getString(R.string.gas_label_expense_misc), "payment"));
+        */
         // Manager the comment and the rating bar which should be allowed to make as long as the
         // nick name(vehicle name) has been created.
         binding.rbGasStation.setOnRatingBarChangeListener((rb, rating, user) -> {
@@ -274,6 +299,7 @@ public class ExpenseGasFragment extends Fragment {
             binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
         });
 
+        /*
         fragmentModel.getNumpadValue().observe(getViewLifecycleOwner(), data -> {
             targetView = binding.getRoot().findViewById(data.keyAt(0));
             if(targetView != null) {
@@ -281,6 +307,7 @@ public class ExpenseGasFragment extends Fragment {
                 calculateGasAmount();
             }
         });
+        */
 
         fragmentModel.getCustomDateAndTime().observe(getViewLifecycleOwner(), calendar -> {
             this.calendar = calendar;
@@ -339,6 +366,36 @@ public class ExpenseGasFragment extends Fragment {
         if(stnFavTask != null) stnFavTask = null;
         if(stnListTask != null) stnListTask = null;
     }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
+    @Override
+    public void onClick(View v) {
+        if(v instanceof EditText) v.setFocusable(false);
+        String title = null;
+        String type = null;
+
+        if(v == binding.tvGasMileage) {
+            title = getString(R.string.stat_dlg_mileage);
+            type = "distance";
+        } else if (v == binding.tvGasPayment) {
+            title = getString(R.string.stat_spinner_gas);
+            type = "payment";
+        } else if (v == binding.tvCarwash) {
+            title = getString(R.string.main_feed_pager_wash);
+            type = "payment";
+        } else if (v == binding.tvExtraPayment) {
+            title = getString(R.string.gas_label_expense_misc);
+            type = "payment";
+        }
+
+        ((ExpenseActivity)requireActivity()).showNumberPad(fm, v, title, type);
+    }
+
 
     /*
     @Override
@@ -708,6 +765,7 @@ public class ExpenseGasFragment extends Fragment {
         binding.pbSearchStation.setVisibility(View.VISIBLE);
         binding.imgbtnGasSearch.setVisibility(View.GONE);
     }
+
 
 
 }
