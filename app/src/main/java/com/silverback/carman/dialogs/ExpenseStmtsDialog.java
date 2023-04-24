@@ -72,8 +72,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     private ServicedItemListAdapter mAdapter;
     private ArrayAdapter<String> spinnerAdapter;
 
-    private NumberPadDialog numPad;
-
     private long serviceId;
     private int position;
     private boolean isEditMode;
@@ -105,7 +103,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
         binding = DialogExpenseStmtsBinding.inflate(getLayoutInflater());
 
-        // Make all the edittext views showing basic data disabled in the read mode.
+        // Initially, disable all the edittext views showing basic data in the read mode.
         for(View view : binding.getRoot().getTouchables()) {
             if(view instanceof EditText) {
                 etList.add(view.getId());
@@ -113,7 +111,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             }
         }
 
-        // Set initial basic data which Gas and Service use in common.
+        // Set initial values which Gas and Service use in common.
         sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         binding.etDatetime.setText(sdf.format(stmts.dateTime));
         binding.etOdometer.setText(df.format(stmts.mileage));
@@ -140,7 +138,8 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                     binding.etMiscDetail.setText(data.extraDetail);
                 });
 
-                // Make edittext views which shows gas data disabled and add them in the list.
+                // Disable the EditTexts which the gas expense value s are put in and add the view
+                // id's in the list.
                 for(View view : binding.layoutGas.getTouchables()) {
                     if(view instanceof EditText) {
                         //view.setEnabled(false);
@@ -164,16 +163,16 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 // Query serviced item data from ServicedItemEntity with the service id, which
                 // gets from ServiceManagerEntity with the rowId.
                 serviceId = mRoom.serviceManagerModel().getServicedItemId(stmts.rowId);
+                //mRoom.servicedItemModel().queryServicedItemById(serviceId).observe(this, items -> {
                 itemList = mRoom.servicedItemModel().queryServicedItemById(serviceId);
 
-                //mRoom.servicedItemModel().queryServicedItemById(serviceId).observe(this, items -> {
                 binding.imgbtnAddItem.setEnabled(false);
                 binding.spinnerSvcitem.setEnabled(false);
+
 
                 // Create BaseAdapter with serviced item data in it and disable the item listview
                 // until the edit button clicks.
                 //this.itemList = items;
-                log.i("ItemList: %s", itemList.size());
                 mAdapter = new ServicedItemListAdapter(itemList);
                 mAdapter.setViewEnabled(false);
                 binding.listviewServicedItem.setAdapter(mAdapter);
@@ -250,19 +249,23 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
                 // In case any serviced items are removed, delete the servicd item from ServicedItemEntity
                 // REFACTOR REQUIRED: update the service item in ExpenseServiceManager!!
-                for(String name : mAdapter.getRemovedItemList()) {
-                    log.i("Removed Item: %s", name);
-                    mRoom.servicedItemModel().deleteServicedItem(serviceId, name);
+                if(mAdapter.removedItemList.size() > 0) {
+                    for(String name : mAdapter.removedItemList) {
+                        log.i("delete item: %s", name);
+                        mRoom.servicedItemModel().deleteServicedItem(serviceId, name);
+                    }
                 }
 
                 if(addedItemList != null && addedItemList.size() > 0) {
+                    log.i("add item");
                     mRoom.servicedItemModel().insertServicedItems(addedItemList);
                 }
 
                 // Update the price and memo field of ServicedItemEntity
-                for(ServicedItemDao.ServicedItem item : mAdapter.getUpdateItemList()) {
+                //for(ServicedItemDao.ServicedItem item : mAdapter.getUpdateItemList()) {
+                for(ServicedItemDao.ServicedItem item : itemList) {
+                    log.i("update item");
                     long serviceId = mRoom.serviceManagerModel().getServicedItemId(stmts.rowId);
-                    log.i("item price and memo: %s, %s, %s", serviceId, item.itemPrice, item.itemMemo);
                     mRoom.servicedItemModel().uppdateServicedItem(serviceId, item.itemPrice, item.itemMemo);
                 }
             }
@@ -304,10 +307,13 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         if(v instanceof ImageButton) {
             if(v.getId() == R.id.imgbtn_edit) {
                 isEditMode = !isEditMode;
+                int res = (isEditMode)? R.drawable.ic_plus_on : R.drawable.ic_plus_off;
+                binding.imgbtnAddItem.setBackgroundResource(res);
+
                 for(int id : etList) {
                     EditText editText = binding.getRoot().findViewById(id);
                     editText.setEnabled(isEditMode);
-                    int bg = (isEditMode)?R.drawable.state_view_focus:android.R.color.transparent;
+                    int bg = (isEditMode)?R.drawable.bg_view_infocus:R.drawable.bg_view_outfocus;
                     editText.setBackground(ContextCompat.getDrawable(context, bg));
                     editText.setOnFocusChangeListener((view, hasFocus) -> {
                         if(hasFocus) {
@@ -350,24 +356,20 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
                 ServicedItemDao.ServicedItem item = new ServicedItemDao.ServicedItem();
                 item.itemName = binding.spinnerSvcitem.getSelectedItem().toString();
-                //item.itemPrice = 0;
-                //item.itemMemo = null;
-                // Update the item list
+                // Update the item list in the listview
                 if(!mAdapter.isEnabled) mAdapter.setViewEnabled(true);
-                mAdapter.addNewServicedItem(item);
-                //binding.listviewServicedItem.setAdapter(mAdapter);
+                mAdapter.addServicedItem(item);
 
+                // Create ServiceItemEntity w/ svcId and itemName
                 ServicedItemEntity entity = new ServicedItemEntity();
                 entity.svcId = serviceId;
                 entity.itemName = item.itemName;
                 addedItemList.add(entity);
 
-
                 // Remove the added item from the spinner and update the spinner.
                 spinnerList.remove(item.itemName);
                 spinnerAdapter.notifyDataSetChanged();
                 binding.spinnerSvcitem.setSelection(0);
-
             }
 
         } else if (v instanceof EditText) {
@@ -468,7 +470,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             notifyDataSetChanged();
         }
 
-        void addNewServicedItem(ServicedItemDao.ServicedItem item) {
+        void addServicedItem(ServicedItemDao.ServicedItem item) {
             itemList.add(item);
             notifyDataSetChanged();
         }
@@ -509,10 +511,11 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
             // When clicking the edit button, set the edittexts to the outlined background, which
             // is notified of
+            /*
             int bg = (isEnabled)?R.drawable.state_view_focus:android.R.color.transparent;
             holder.itemPrice.setBackground(ContextCompat.getDrawable(context, bg));
             holder.itemMemo.setBackground(ContextCompat.getDrawable(context, bg));
-
+            */
 
             // Set tags to indicate the current position in the convertView.
             //holder.itemPrice.setTag(pos);
@@ -570,10 +573,11 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                     int total = Integer.parseInt(tvTotalPayment.getText().toString().replace(",", ""));
                     tvTotalPayment.setText(df.format(total - removedPrice));
 
-                    // Add the removed service item from the spinner and update
+                    // Add the removed service item in the spinner and update it.
                     spinnerAdapter.add(itemName);
                     spinnerAdapter.notifyDataSetChanged();
 
+                    // Remove the item from the list and update the adapter.
                     itemList.remove(pos);
                     notifyDataSetChanged();
                 }

@@ -37,6 +37,7 @@ public abstract class ServicedItemDao {
     public abstract void deleteServicedItem(long svcId, String name);
 
 
+
     public static class ServicedItem {
         @ColumnInfo(name = "item_name")
         public String itemName;

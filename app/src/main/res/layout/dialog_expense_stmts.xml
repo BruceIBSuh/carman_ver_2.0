@@ -67,6 +67,7 @@
         android:layout_marginEnd="8dp"
         android:autofillHints=""
         android:inputType="text"
+        android:background="@drawable/bg_view_outfocus"
         app:layout_constraintBottom_toBottomOf="@+id/label_stn_name"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/guideline11"
@@ -91,6 +92,7 @@
         android:autofillHints="@null"
         android:focusable="false"
         android:inputType="text"
+        android:background="@drawable/bg_view_outfocus"
         app:layout_constraintBottom_toBottomOf="@+id/label_datetime"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/guideline11"
@@ -113,6 +115,7 @@
         android:autofillHints="@null"
         android:inputType="number"
         android:focusable="false"
+        android:background="@drawable/bg_view_outfocus"
         app:layout_constraintBottom_toBottomOf="@+id/label_mileage"
         app:layout_constraintStart_toStartOf="@+id/guideline11"
         app:layout_constraintTop_toTopOf="@+id/label_mileage" />
@@ -168,12 +171,15 @@
         android:text="@string/stat_dlg_detail"
         app:layout_constraintStart_toStartOf="@+id/label_mileage"
         app:layout_constraintTop_toBottomOf="@+id/label_mileage" />
+
     <!--
     <RelativeLayout
         android:id="@+id/layout_gas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:background="@android:color/darker_gray"
         app:layout_constraintStart_toStartOf="@+id/label_detail"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/label_detail"
@@ -185,14 +191,15 @@
             android:labelFor="@id/et_gas_payment"
             android:text="@string/stat_dlg_exp_gas"
             android:layout_alignParentStart="true"
-            android:layout_alignParentTop="true"/>
+            android:layout_alignParentTop="true"
+            android:layout_alignParentBottom="true"/>
 
         <EditText
             android:id="@+id/et_gas_payment"
             style="@style/ExpenseDialog.Input"
-            android:minWidth="60dp"
-            android:layout_alignTop="@id/tv_gas_payment"
-            android:layout_alignBottom="@id/tv_gas_payment"
+            android:minWidth="40dp"
+
+            android:layout_alignBaseline="@id/tv_gas_payment"
             android:layout_toEndOf="@id/tv_gas_payment"
             android:layout_marginStart="3dp"
             android:gravity="end"
@@ -214,14 +221,14 @@
             style="@style/ExpenseLabel"
             android:layout_alignBaseline="@id/tv_gas_payment"
             android:layout_toEndOf="@id/tv_gas_won"
-            android:layout_marginStart="3dp"
+            android:layout_marginStart="8dp"
             android:labelFor="@id/et_carwash_payment"
             android:text="@string/stat_dlg_exp_wash" />
 
         <EditText
             android:id="@+id/et_carwash_payment"
             style="@style/ExpenseDialog.Input"
-            android:minWidth="50dp"
+            android:minWidth="40dp"
             android:layout_alignTop="@id/tv_carwash_payment"
             android:layout_alignBottom="@id/tv_carwash_payment"
             android:layout_toEndOf="@id/tv_carwash_payment"
@@ -276,7 +283,8 @@
         android:id="@+id/layout_gas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_margin="8dp"
+        android:gravity="center"
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/label_detail"
@@ -291,10 +299,10 @@
         <EditText
             android:id="@+id/et_gas_payment"
             style="@style/ExpenseDialog.Input"
-            android:minWidth="50dp"
+            android:minWidth="60dp"
             android:gravity="end"
             android:focusable="false"
-            android:background="@null"
+            android:background="@drawable/bg_view_outfocus"
             android:inputType="numberDecimal"
             tools:ignore="Autofill"/>
 
@@ -314,9 +322,10 @@
         <EditText
             android:id="@+id/et_carwash_payment"
             style="@style/ExpenseDialog.Input"
-            android:minWidth="50dp"
+            android:minWidth="60dp"
             android:gravity="end"
             android:focusable="false"
+            android:background="@drawable/bg_view_outfocus"
             android:inputType="numberDecimal"
             tools:ignore="Autofill" />
 
@@ -335,9 +344,10 @@
         <EditText
             android:id="@+id/et_misc_payment"
             style="@style/ExpenseDialog.Input"
-            android:minWidth="50dp"
+            android:minWidth="60dp"
             android:gravity="end"
             android:focusable="false"
+            android:background="@drawable/bg_view_outfocus"
             android:inputType="numberDecimal"
             tools:ignore="Autofill" />
         <TextView
@@ -345,8 +355,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/unit_won" />
-
     </LinearLayout>
+
 
     <LinearLayout
         android:id="@+id/layout_memo"
@@ -372,6 +382,7 @@
             android:layout_width="match_parent"
             android:layout_marginStart="8dp"
             android:inputType="text"
+            android:background="@drawable/bg_view_outfocus"
             tools:ignore="Autofill" />
     </LinearLayout>
 
@@ -387,14 +398,14 @@
 
     <ImageButton
         android:id="@+id/imgbtn_add_item"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/btn_add"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_margin="8dp"
+        android:padding="8dp"
+        android:src="@drawable/ic_plus_off"
         android:contentDescription="@null"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/listview_serviced_item"
-        tools:src="@tools:sample/avatars" />
+        app:layout_constraintTop_toBottomOf="@+id/listview_serviced_item" />
 
     <Spinner
         android:id="@+id/spinner_svcitem"
