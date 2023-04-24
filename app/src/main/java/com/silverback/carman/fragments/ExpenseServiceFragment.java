@@ -8,7 +8,6 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
@@ -184,7 +183,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
 
         binding.tvSvcMileage.setOnClickListener(v -> ((ExpenseActivity)requireActivity())
-                .showNumberPad(fm, binding.tvSvcMileage, getString(R.string.stat_dlg_mileage), "distance")
+                .showNumberPad(this, fm, binding.tvSvcMileage, getString(R.string.stat_dlg_mileage), "distance")
         );
 
         return binding.getRoot();
@@ -224,26 +223,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         fragmentModel.getCustomDateAndTime().observe(getViewLifecycleOwner(), calendar -> {
             this.calendar = calendar;
             binding.tvServiceDate.setText(sdf.format(calendar.getTimeInMillis()));
-        });
-
-        // Share a value b/w  fragments w/ NumberPadDialog
-        fragmentModel.getNumpadValue().observe(getViewLifecycleOwner(), data -> {
-            final int viewId = data.keyAt(0);
-            final int value = data.valueAt(0);
-            if(viewId == R.id.tv_item_cost) {
-                mAdapter.notifyItemChanged(itemPos, data);
-                serviceTotal += value;
-                binding.tvSvcPayment.setText(df.format(serviceTotal));
-            }
-
-            /*
-            if(viewId == R.id.tv_svc_mileage) binding.tvSvcMileage.setText(df.format(value));
-            else if(viewId == R.id.tv_item_cost) {
-                mAdapter.notifyItemChanged(itemPos, data);
-                serviceTotal += data.valueAt(0);
-                binding.tvSvcPayment.setText(df.format(serviceTotal));
-            }
-             */
         });
 
         // Share a value b/w fragments w/ MemoPadDialog
@@ -288,7 +267,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
     @Override
     public void addItemCost(String itemName, View v) {
-        ((ExpenseActivity)requireActivity()).showNumberPad(fm, v, itemName, "payment");
+        ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, itemName, "payment");
     }
 
     @Override
@@ -340,7 +319,13 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
      */
 
+    public void setTotalServicePayment(int payment) {
+        log.i("service payment: %s", payment);
+        mAdapter.notifyItemChanged(itemPos, payment);
+        serviceTotal += payment;
+        binding.tvSvcPayment.setText(df.format(serviceTotal));
 
+    }
 
     // Get the service item name saved in the settings, then query data w/ the name from the room,
     // passing it to the service item recyclerview adapter. Sync issue might occur.

@@ -136,12 +136,10 @@ public class ExpenseStmtsFragment extends Fragment implements
         args.putParcelable("stmts", stmts);
         expenseDialog.setArguments(args);
         expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
-
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
             log.i("result: %s", res.getString("mode"));
             String mode = res.getString("mode");
             assert mode != null;
-
             switch(mode){
                 case "delete":
                     mRoom.expenseBaseModel().deleteExpense(stmts.category, stmts.rowId);

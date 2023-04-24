@@ -85,9 +85,7 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
         ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(view.getLayoutParams());
         params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_EXPENSE);
         view.setLayoutParams(params);
-
         dateFormat = parent.getContext().getResources().getString(R.string.date_format_8);
-
 
         return new ViewHolder(view);
     }

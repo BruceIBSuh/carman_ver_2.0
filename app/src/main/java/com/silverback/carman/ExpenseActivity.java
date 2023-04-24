@@ -7,17 +7,14 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
-import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -522,8 +519,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
 
      */
 
-    int inputNumber;
-    public void showNumberPad(FragmentManager fm, View view, String title, String type) {
+    public void showNumberPad(Object obj, FragmentManager fm, View view, String title, String type) {
         numPad = NumberPadDialog.getInstance();
         if (numPad.isAdded()) return;
 
@@ -536,8 +532,24 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         numPad.setArguments(args);
 
         fm.setFragmentResultListener("reqNumPad", this, (req, res) -> {
-            inputNumber = res.getInt("number");
-            ((TextView)view).setText(df.format(inputNumber));
+            int number = res.getInt("number");
+            ((TextView)view).setText(df.format(number));
+            if(Objects.equals(type, "distance")) return;
+
+            if(obj instanceof ExpenseGasFragment) {
+                ((ExpenseGasFragment)obj).calculateGasAmount();
+
+            } else if(obj instanceof ExpenseServiceFragment) {
+                ((ExpenseServiceFragment)obj).setTotalServicePayment(number);
+
+            } else if(obj instanceof ExpenseStmtsDialog) {
+                log.i("view id: %s", view.getId());
+                ((ExpenseStmtsDialog)obj).setGasTotalPayment(view, number);
+
+            } else if(obj instanceof ExpenseStmtsDialog.ServicedItemListAdapter) {
+                ((ExpenseStmtsDialog.ServicedItemListAdapter)obj).setSvcTotalPayment(title, number);
+            }
+
         });
 
         numPad.show(fm, numPad.getTag());

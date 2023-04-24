@@ -392,8 +392,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             title = getString(R.string.gas_label_expense_misc);
             type = "payment";
         }
-
-        ((ExpenseActivity)requireActivity()).showNumberPad(fm, v, title, type);
+        ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, title, type);
     }
 
 
@@ -642,7 +641,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     // Calculate an gas amount loaded with a given payment and unit price.  Unless a unit price is
     // given, toast a message to ask for inputting the price.
     //@SuppressWarnings("ConstantConditions")
-    private void calculateGasAmount() {
+    public void calculateGasAmount() {
         if(TextUtils.isEmpty(binding.etGasUnitPrice.getText())) {
             Toast.makeText(getActivity(), R.string.toast_unit_price, Toast.LENGTH_SHORT).show();
         } else if(!TextUtils.isEmpty(binding.etGasUnitPrice.getText()) &&

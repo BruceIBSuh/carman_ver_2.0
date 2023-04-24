@@ -193,11 +193,15 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
             for(Object payload: payloads) {
+                /*
                 if(payload instanceof SparseIntArray) {
                     SparseIntArray data = (SparseIntArray) payload;
                     holder.binding.tvItemCost.setText(df.format(data.valueAt(0)));
                     arrItemCost[position] = data.valueAt(0);
 
+                 */
+                if(payload instanceof Integer) {
+                    arrItemCost[position] = (Integer)payload;
                 } else if(payload instanceof String) {
                     String serviceMemo = (String) payload;
                 //} else if(payload instanceof SparseArray<?>) {

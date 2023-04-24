@@ -24,7 +24,7 @@ public abstract class ServicedItemDao {
     public abstract int queryServicedItemByName(String name);
 
     @Query("SELECT item_name, item_price, item_memo FROM ServicedItemEntity WHERE svc_id=:id")
-    public abstract LiveData<List<ServicedItem>> queryServicedItemById(long id);
+    public abstract List<ServicedItem> queryServicedItemById(long id);
 
 
     @Query("UPDATE ServicedItemEntity SET item_price = :itemPrice, item_memo = :itemMemo WHERE svc_id = :id")
