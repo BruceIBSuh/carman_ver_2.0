@@ -24,7 +24,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.25" />
+        app:layout_constraintGuide_percent="0.3" />
 
     <EditText
         android:id="@+id/et_serviced_price"
@@ -34,7 +34,7 @@
         android:autofillHints="@null"
         android:hint="@null"
         android:focusable="true"
-        android:background="@drawable/bg_view_outfocus"
+        android:background="@android:color/transparent"
         android:inputType="numberDecimal"
         android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
@@ -63,25 +63,23 @@
         android:layout_marginStart="8dp"
         android:gravity="start"
         android:autofillHints="@null"
-        android:hint="@null"
-        android:focusable="true"
-        android:background="@drawable/bg_view_outfocus"
-        android:inputType="textMultiLine"
-        android:maxLines="4"
+        android:hint="@string/service_dialog_label_memo"
+        android:inputType="text|textMultiLine"
+        android:maxLines="3"
         android:scrollbars="vertical"
         android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
         app:layout_constraintEnd_toStartOf="@+id/btn_del_item"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/tv_unit_won"
-        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name"
-        app:layout_constraintVertical_bias="0.454" />
+        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
 
     <ImageButton
         android:id="@+id/btn_del_item"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:background="@drawable/btn_delete"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:padding="8dp"
+        android:background="@drawable/btn_del_off"
         android:contentDescription="@null"
         app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
         app:layout_constraintEnd_toEndOf="parent"

@@ -56,6 +56,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     private enum Category { GasExpense, ServiceExpense }
 
     private Context context;
+    private AlertDialog dialog;
     private Category category;
     private CarmanDatabase mRoom;
     private SharedPreferences mSettings;
@@ -188,7 +189,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         }
 
         // AlertDialog.Builder shouldn't be used in order to override dispatchTouchEvent.
-        AlertDialog dialog = new AlertDialog(requireActivity(), getTheme()) {
+        dialog = new AlertDialog(requireActivity(), getTheme()) {
             @Override
             public boolean dispatchTouchEvent(@NonNull MotionEvent motionEvent) {
                 if(getCurrentFocus() != null) {
@@ -208,11 +209,11 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         dialog.setCancelable(false);
         dialog.setView(binding.getRoot());
 
+
         // Event Hanlder which should be placed after Dialog.setView(View)
         binding.imgbtnEdit.setOnClickListener(this);
         binding.imgbtnTrash.setOnClickListener(this);
         binding.etDatetime.setOnClickListener(this);
-
         binding.etOdometer.setOnClickListener(this);
         binding.etGasPayment.setOnClickListener(this);
         binding.etCarwashPayment.setOnClickListener(this);
@@ -226,7 +227,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             });
         });
 
-        // Dialog positive button which makes the statement updated or deleted by its category.
+        dialog.setButton(DialogInterface.BUTTON_NEGATIVE, getString(R.string.btn_cancel), (dlg, which) -> dialog.dismiss());
         dialog.setButton(DialogInterface.BUTTON_POSITIVE, getString(R.string.btn_confirm), (dlg, which) -> {
             stmts.mileage = Integer.parseInt(binding.etOdometer.getText().toString().replace(",", ""));
             stmts.totalExpense = Integer.parseInt(binding.tvPayment.getText().toString().replace(",", ""));
@@ -249,28 +250,29 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
                 // In case any serviced items are removed, delete the servicd item from ServicedItemEntity
                 // REFACTOR REQUIRED: update the service item in ExpenseServiceManager!!
+
+                // Delete servicedItems, if any.
                 if(mAdapter.removedItemList.size() > 0) {
                     for(String name : mAdapter.removedItemList) {
                         log.i("delete item: %s", name);
                         mRoom.servicedItemModel().deleteServicedItem(serviceId, name);
                     }
                 }
-
+                // Insert new serviced items
                 if(addedItemList != null && addedItemList.size() > 0) {
-                    log.i("add item");
                     mRoom.servicedItemModel().insertServicedItems(addedItemList);
                 }
 
                 // Update the price and memo field of ServicedItemEntity
                 //for(ServicedItemDao.ServicedItem item : mAdapter.getUpdateItemList()) {
                 for(ServicedItemDao.ServicedItem item : itemList) {
-                    log.i("update item");
                     long serviceId = mRoom.serviceManagerModel().getServicedItemId(stmts.rowId);
-                    mRoom.servicedItemModel().uppdateServicedItem(serviceId, item.itemPrice, item.itemMemo);
+                    log.i("update item: %s, %s, %s, %s", serviceId, item.itemName, item.itemPrice, item.itemMemo);
+                    mRoom.servicedItemModel().uppdateServicedItem(serviceId, item.itemName, item.itemPrice, item.itemMemo);
                 }
             }
 
-            // Update the station basic data(totalExpense, dateTime, mileage) by category.
+            // Update the station basic data(totalExpense, dateTime, mileage)
             mRoom.expenseBaseModel().updateExpenseBase(
                     stmts.rowId, stmts.totalExpense, stmts.dateTime, stmts.mileage
             );
@@ -284,13 +286,14 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             dialog.dismiss();
         });
 
-        dialog.setButton(DialogInterface.BUTTON_NEGATIVE, getString(R.string.btn_cancel),
-                (dlg, which) -> dialog.dismiss()
-        );
 
         return dialog;
+    }
 
-
+    @Override
+    public void onStart() {
+        super.onStart();
+        if(dialog != null) dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
     }
 
     // Fragments outlive their views. Make sure you clean up any references to the binding class
@@ -298,6 +301,8 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if(addedItemList != null) addedItemList.clear();
+        if(mAdapter != null) mAdapter = null;
         binding = null;
     }
 
@@ -307,13 +312,18 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         if(v instanceof ImageButton) {
             if(v.getId() == R.id.imgbtn_edit) {
                 isEditMode = !isEditMode;
-                int res = (isEditMode)? R.drawable.ic_plus_on : R.drawable.ic_plus_off;
-                binding.imgbtnAddItem.setBackgroundResource(res);
+
+                // Enable or disable the dialog positive button based on whether the dialog is of the edit
+                // mode or not.
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(isEditMode);
+
+                int bgAddItem = (isEditMode)? R.drawable.btn_add_on : R.drawable.btn_add_off;
+                binding.imgbtnAddItem.setBackgroundResource(bgAddItem);
 
                 for(int id : etList) {
                     EditText editText = binding.getRoot().findViewById(id);
                     editText.setEnabled(isEditMode);
-                    int bg = (isEditMode)?R.drawable.bg_view_infocus:R.drawable.bg_view_outfocus;
+                    int bg = (isEditMode)?R.drawable.state_view_focus:android.R.color.transparent;
                     editText.setBackground(ContextCompat.getDrawable(context, bg));
                     editText.setOnFocusChangeListener((view, hasFocus) -> {
                         if(hasFocus) {
@@ -325,6 +335,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
                 binding.spinnerSvcitem.setEnabled(isEditMode);
                 binding.imgbtnAddItem.setEnabled(isEditMode);
+
                 // Switch the edit mode and notify the lsit adapter of whther the swtich value is
                 // true or false.
                 if(mAdapter != null) {
@@ -354,13 +365,15 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 // time, create ServicedItemEntity to insert the data.
                 if(addedItemList == null) addedItemList = new ArrayList<>();
 
+                // Add a new item in the list.
                 ServicedItemDao.ServicedItem item = new ServicedItemDao.ServicedItem();
                 item.itemName = binding.spinnerSvcitem.getSelectedItem().toString();
-                // Update the item list in the listview
+                item.itemPrice = 0;
+                item.itemMemo = null;
                 if(!mAdapter.isEnabled) mAdapter.setViewEnabled(true);
                 mAdapter.addServicedItem(item);
 
-                // Create ServiceItemEntity w/ svcId and itemName
+                // Create a new ServiceItemEntity to insert in the db.
                 ServicedItemEntity entity = new ServicedItemEntity();
                 entity.svcId = serviceId;
                 entity.itemName = item.itemName;
@@ -373,11 +386,8 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             }
 
         } else if (v instanceof EditText) {
-            //if(v instanceof EditText) v.setFocusable(false);
-            String title = "";
-            String type = "";
-            int payment;
-
+            String title = null;
+            String type = null;
             if(v == binding.etOdometer) {
                 title = getString(R.string.exp_label_odometer);
                 type = "distance";
@@ -395,7 +405,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             // Calculate the total sum of the gas and other payments when any of them changes and
             // set it in the view.
             ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, title, type);
-
         }
     }
 
@@ -508,14 +517,14 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             holder.itemPrice.setEnabled(isEnabled);
             holder.itemMemo.setEnabled(isEnabled);
             holder.imgbtnDel.setEnabled(isEnabled);
+            int bgImgbtnDel = (isEnabled)?R.drawable.btn_del_on:R.drawable.btn_del_off;
+            holder.imgbtnDel.setBackgroundResource(bgImgbtnDel);
 
             // When clicking the edit button, set the edittexts to the outlined background, which
             // is notified of
-            /*
-            int bg = (isEnabled)?R.drawable.state_view_focus:android.R.color.transparent;
-            holder.itemPrice.setBackground(ContextCompat.getDrawable(context, bg));
-            holder.itemMemo.setBackground(ContextCompat.getDrawable(context, bg));
-            */
+            int bgOutline = (isEnabled)?R.drawable.state_view_focus:android.R.color.transparent;
+            holder.itemPrice.setBackgroundResource(bgOutline);
+            holder.itemMemo.setBackgroundResource(bgOutline);
 
             // Set tags to indicate the current position in the convertView.
             //holder.itemPrice.setTag(pos);
@@ -534,6 +543,8 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 String name = itemList.get(pos).itemName;
                 ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, name, "payment");
             });
+
+            /*
             holder.itemPrice.setOnFocusChangeListener((view, hasFocus) -> {
                 EditText editText = (EditText)view;
                 TextWatcher textWatcher = new NumberTextWatcher(editText);
@@ -553,15 +564,26 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 }
             });
 
+             */
+
+
             holder.itemMemo.setOnFocusChangeListener((view, hasFocus) -> {
+                log.i("focuschangelistener");
                 EditText et = (EditText)view;
+                tempString = et.getText().toString();
+
+                /*
                 if(hasFocus) {
-                    tempString = et.getText().toString();
-                    et.getText().clear();
+                    log.i("memo has focus");
+                    tempString = holder.itemMemo.getText().toString();
+                    holder.itemMemo.getText().clear();
                 } else {
-                    if(TextUtils.isEmpty(et.getText())) et.setText(tempString);
-                    else itemList.get(pos).itemMemo = et.getText().toString();
+                    log.i("memo loses focus");
+                    if(TextUtils.isEmpty(et.getText())) holder.itemMemo.setText(tempString);
+                    else itemList.get(pos).itemMemo = holder.itemMemo.getText().toString();
                 }
+
+                 */
             });
 
             holder.imgbtnDel.setOnClickListener(view -> {
@@ -606,20 +628,14 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             return this.itemList;
         }
 
-        public void setSvcTotalPayment(String itemName, int payment) {
+        public void setServicedItemPayment(String itemName, int payment) {
             int total = 0;
-            for(ServicedItemDao.ServicedItem item : itemList) {
-                if (item.itemName.equals(itemName)) item.itemPrice = payment;
-                total += item.itemPrice;
+            for(int i = 0; i < itemList.size(); i++) {
+                if (itemList.get(i).itemName.equals(itemName)) itemList.get(i).itemPrice = payment;
+                total += itemList.get(i).itemPrice;
             }
+
             this.tvTotalPayment.setText(df.format(total));
         }
-
-
-
     }
-
-
-
-
 }

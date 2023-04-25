@@ -9,7 +9,6 @@ import androidx.room.ColumnInfo;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
-import androidx.room.RewriteQueriesToDropUnusedColumns;
 import androidx.room.Transaction;
 
 import java.util.List;
@@ -61,13 +60,14 @@ public abstract class ExpenseBaseDao {
     public abstract void deleteSvcItems(long serviceId);
 
     @Transaction
-    public void deleteExpense(int category, long baseId) {
+    public void deleteExpenseStmts(int category, long baseId) {
         if(category == 0) deleteGasExpense(baseId);
         else if(category == 1) {
             long serviceId = getServicedItemId(baseId);
             deleteSvcItems(serviceId);
             deleteSvcExpense(baseId);
         }
+
         deleteExpenseBase(baseId);
     }
 

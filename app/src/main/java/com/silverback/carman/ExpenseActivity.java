@@ -547,7 +547,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
                 ((ExpenseStmtsDialog)obj).setGasTotalPayment(view, number);
 
             } else if(obj instanceof ExpenseStmtsDialog.ServicedItemListAdapter) {
-                ((ExpenseStmtsDialog.ServicedItemListAdapter)obj).setSvcTotalPayment(title, number);
+                ((ExpenseStmtsDialog.ServicedItemListAdapter)obj).setServicedItemPayment(title, number);
             }
 
         });

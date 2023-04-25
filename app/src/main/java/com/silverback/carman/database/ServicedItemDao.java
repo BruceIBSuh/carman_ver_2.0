@@ -26,16 +26,15 @@ public abstract class ServicedItemDao {
     @Query("SELECT item_name, item_price, item_memo FROM ServicedItemEntity WHERE svc_id=:id")
     public abstract List<ServicedItem> queryServicedItemById(long id);
 
-
-    @Query("UPDATE ServicedItemEntity SET item_price = :itemPrice, item_memo = :itemMemo WHERE svc_id = :id")
-    public abstract void uppdateServicedItem(long id, int itemPrice, String itemMemo);
+    @Query("UPDATE ServicedItemEntity SET item_price = :itemPrice, item_memo = :itemMemo " +
+            "WHERE svc_id = :id AND item_name = :itemName")
+    public abstract void uppdateServicedItem(long id, String itemName, int itemPrice, String itemMemo);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     public abstract void insertServicedItems(List<ServicedItemEntity> items);
 
     @Query("DELETE FROM ServicedItemEntity WHERE svc_id = :svcId AND item_name = :name")
     public abstract void deleteServicedItem(long svcId, String name);
-
 
 
     public static class ServicedItem {

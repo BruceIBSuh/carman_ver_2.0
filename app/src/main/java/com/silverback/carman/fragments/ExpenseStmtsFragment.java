@@ -2,9 +2,7 @@ package com.silverback.carman.fragments;
 
 
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -17,7 +15,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.ExpenseStmtsAdapter;
 import com.silverback.carman.database.CarmanDatabase;
@@ -131,18 +128,27 @@ public class ExpenseStmtsFragment extends Fragment implements
         if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
         else if(expenseDialog.isAdded()) return;
 
+        AlertDialog dialog = (AlertDialog)expenseDialog.getDialog();
+        log.i("didalog: %s", dialog);
+        if(dialog != null) {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+        }
+
         Bundle args = new Bundle();
         args.putInt("position", position);
         args.putParcelable("stmts", stmts);
         expenseDialog.setArguments(args);
+
         expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
+        // Disable the positive button unless the dialog is of the edit mode.
+
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
             log.i("result: %s", res.getString("mode"));
             String mode = res.getString("mode");
             assert mode != null;
             switch(mode){
                 case "delete":
-                    mRoom.expenseBaseModel().deleteExpense(stmts.category, stmts.rowId);
+                    mRoom.expenseBaseModel().deleteExpenseStmts(stmts.category, stmts.rowId);
                     expenseStatementList.remove(position);
                     break;
 
