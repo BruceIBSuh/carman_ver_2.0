@@ -29,11 +29,6 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link MainFeedPagerFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class MainFeedPagerFragment extends Fragment {
     private static final LoggingHelper log = LoggingHelperFactory.create(MainFeedPagerFragment.class);
 

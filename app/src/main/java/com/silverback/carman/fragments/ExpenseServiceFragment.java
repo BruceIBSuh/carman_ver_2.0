@@ -249,6 +249,13 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             this.svcEntity.category = Constants.SVC;
             this.svcId = data.stationId;
         });
+
+        // ExpenseSvcItemAdapter should be updated as items have been deleted or updated in
+        // ExpenseStmtsDialog
+        fragmentModel.getServicedItem().observe(getViewLifecycleOwner(), b -> {
+            log.i("serviced item changed");
+            if(b) mAdapter.notifyDataSetChanged();
+        });
     }
 
     @Override

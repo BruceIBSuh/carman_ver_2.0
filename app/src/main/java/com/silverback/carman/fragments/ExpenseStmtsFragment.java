@@ -2,6 +2,7 @@ package com.silverback.carman.fragments;
 
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -128,19 +129,11 @@ public class ExpenseStmtsFragment extends Fragment implements
         if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
         else if(expenseDialog.isAdded()) return;
 
-        AlertDialog dialog = (AlertDialog)expenseDialog.getDialog();
-        log.i("didalog: %s", dialog);
-        if(dialog != null) {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-        }
-
         Bundle args = new Bundle();
         args.putInt("position", position);
         args.putParcelable("stmts", stmts);
         expenseDialog.setArguments(args);
-
         expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
-        // Disable the positive button unless the dialog is of the edit mode.
 
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
             log.i("result: %s", res.getString("mode"));
@@ -153,6 +146,7 @@ public class ExpenseStmtsFragment extends Fragment implements
                     break;
 
                 case "update":
+                    log.i("category: %s", stmts.category);
                     ExpenseBaseDao.ExpenseStatement result = res.getParcelable("parcelable");
                     assert result != null;
                     expenseStatementList.set(position, result);
@@ -162,6 +156,7 @@ public class ExpenseStmtsFragment extends Fragment implements
             }
 
             mAdapter.submitList(expenseStatementList);
+            if(!TextUtils.isEmpty(mode)) fragmentModel.getServicedItem().setValue(true);
 
         });
 

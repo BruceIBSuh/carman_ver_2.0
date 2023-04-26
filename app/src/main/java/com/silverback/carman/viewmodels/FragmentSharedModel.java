@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.google.firebase.firestore.DocumentReference;
+import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.database.FavProviderEntity;
 
 import org.json.JSONArray;
@@ -27,9 +28,14 @@ public class FragmentSharedModel extends ViewModel {
     private final MutableLiveData<Boolean> alertGasResult = new MutableLiveData<>();
     private final MutableLiveData<Boolean> alertSvcResult = new MutableLiveData<>();
 
-    // ExpenseServiceFragment and ServiceRegisterDialog
+    // ExpenseServiceFragment
     private MutableLiveData<SparseArray<Object>> serviceLocation;
 
+    private MutableLiveData<Boolean> servicedItem;
+    public MutableLiveData<Boolean> getServicedItem() {
+        if(servicedItem == null) servicedItem = new MutableLiveData<>();
+        return servicedItem;
+    }
 
     // SettingSvcItemDlgFragment and SettingServiceItemFragment
     private MutableLiveData<JSONObject> jsonServiceItemObj;
@@ -262,6 +268,7 @@ public class FragmentSharedModel extends ViewModel {
         if(customDateAndTime == null) customDateAndTime = new MutableLiveData<>();
         return customDateAndTime;
     }
+
 
     // SetttingAutoFragment and EngineDialogFragment defined as static inner class
     /*

@@ -15,6 +15,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -26,6 +27,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
@@ -159,8 +161,8 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         });
 
         expenseGraphFragment = new ExpenseGraphFragment();
-        //numPad = new NumberPadDialog();
-        numPad = NumberPadDialog.getInstance();
+        numPad = new NumberPadDialog();
+        //numPad = NumberPadDialog.getInstance();
         //locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
 
         // Check if the activity gets started by clicking the notification.
@@ -520,7 +522,8 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
      */
 
     public void showNumberPad(Object obj, FragmentManager fm, View view, String title, String type) {
-        numPad = NumberPadDialog.getInstance();
+        //numPad = NumberPadDialog.getInstance();
+        numPad = new NumberPadDialog();
         if (numPad.isAdded()) return;
 
         Bundle args = new Bundle();
@@ -529,12 +532,13 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
         args.putString("initValue", value);
         args.putString("title", title);
         args.putString("type", type);
+
         numPad.setArguments(args);
 
         fm.setFragmentResultListener("reqNumPad", this, (req, res) -> {
             int number = res.getInt("number");
             ((TextView)view).setText(df.format(number));
-            if(Objects.equals(type, "distance")) return;
+            if(type.equals("distance")) return;
 
             if(obj instanceof ExpenseGasFragment) {
                 ((ExpenseGasFragment)obj).calculateGasAmount();
@@ -573,9 +577,9 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
 
         if(totalExpense > 0) {
             if(isGeofencing) {
-                Intent mainIntent = new Intent(this, IntroActivity.class);
-                mainIntent.putExtra("isGeofencing", true);
-                startActivity(mainIntent);
+                Intent restartIntent = new Intent(this, IntroActivity.class);
+                restartIntent.putExtra("isGeofencing", true);
+                startActivity(restartIntent);
             } else {
                 Intent resultIntent = new Intent();
                 resultIntent.putExtra("expense", totalExpense);

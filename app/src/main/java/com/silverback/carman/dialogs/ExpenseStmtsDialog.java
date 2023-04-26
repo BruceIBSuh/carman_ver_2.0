@@ -174,7 +174,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 // Create BaseAdapter with serviced item data in it and disable the item listview
                 // until the edit button clicks.
                 //this.itemList = items;
-                mAdapter = new ServicedItemListAdapter(itemList);
+                mAdapter = new ServicedItemListAdapter();
                 mAdapter.setViewEnabled(false);
                 binding.listviewServicedItem.setAdapter(mAdapter);
 
@@ -443,7 +443,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     // Adapter for enlisting serviced items
     public class ServicedItemListAdapter extends BaseAdapter {
         private ArrayAdapter<String> spinnerAdapter;
-        private final List<ServicedItemDao.ServicedItem> itemList;
+        //private final List<ServicedItemDao.ServicedItem> itemList;
         private final List<String> removedItemList;
         private final FragmentManager fm;
         private final TextView tvTotalPayment;
@@ -465,9 +465,9 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             }
         }
 
-        public ServicedItemListAdapter(List<ServicedItemDao.ServicedItem> itemList)
+        public ServicedItemListAdapter() //List<ServicedItemDao.ServicedItem> itemList)
         {
-            this.itemList = itemList;
+            //this.itemList = itemList;
             this.tvTotalPayment = binding.tvPayment;
             this.removedItemList = new ArrayList<>();
             this.fm = getChildFragmentManager();
@@ -531,7 +531,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             //holder.itemMemo.setTag(pos);
             //holder.imgbtnDel.setTag(pos);
 
-
             //holder.itemPrice.setOnClickListener(ExpenseStmtsDialog.this);
 
             /*
@@ -568,22 +567,21 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
 
             holder.itemMemo.setOnFocusChangeListener((view, hasFocus) -> {
-                log.i("focuschangelistener");
                 EditText et = (EditText)view;
-                tempString = et.getText().toString();
-
-                /*
                 if(hasFocus) {
                     log.i("memo has focus");
-                    tempString = holder.itemMemo.getText().toString();
-                    holder.itemMemo.getText().clear();
+                    //tempString = holder.itemMemo.getText().toString();
+                    //holder.itemMemo.getText().clear();
                 } else {
                     log.i("memo loses focus");
+                    itemList.get(pos).itemMemo = holder.itemMemo.getText().toString();
+                    /*
                     if(TextUtils.isEmpty(et.getText())) holder.itemMemo.setText(tempString);
-                    else itemList.get(pos).itemMemo = holder.itemMemo.getText().toString();
+                    else
+
+                     */
                 }
 
-                 */
             });
 
             holder.imgbtnDel.setOnClickListener(view -> {
@@ -621,12 +619,15 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             return removedItemList;
         }
 
+        /*
         private List<ServicedItemDao.ServicedItem> getUpdateItemList() {
             for(ServicedItemDao.ServicedItem item : itemList) {
                 log.i("current items: %s, %s, %s", item.itemName, item.itemPrice, item.itemMemo);
             }
             return this.itemList;
         }
+
+         */
 
         public void setServicedItemPayment(String itemName, int payment) {
             int total = 0;

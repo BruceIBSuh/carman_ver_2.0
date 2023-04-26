@@ -532,6 +532,7 @@
     <string name="naver_geo_joonggu">중구</string>
 
     <string name="err_intro_distcode">지역코드 내려받기를 실패하였습니다</string>
+    <string name="err_expense_mileage">입력 주행거리가 현재 주행거리보다 클 수 없습니다</string>
 
 
 </resources>

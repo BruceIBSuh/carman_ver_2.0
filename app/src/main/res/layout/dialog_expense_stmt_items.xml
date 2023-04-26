@@ -11,9 +11,10 @@
         style="@style/ExpenseLabel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textSize="14sp"
+        android:layout_marginStart="8dp"
         android:ellipsize="end"
         android:singleLine="true"
+        android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/guideline16"
         app:layout_constraintStart_toStartOf="parent"
@@ -24,34 +25,32 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.3" />
+        app:layout_constraintGuide_percent="0.32603407" />
 
     <EditText
         android:id="@+id/et_serviced_price"
         style="@style/ExpenseDialog.Input.Decimal"
         android:layout_width="60dp"
-        android:gravity="end|center"
         android:autofillHints="@null"
-        android:hint="@null"
-        android:focusable="true"
         android:background="@android:color/transparent"
+        android:focusable="true"
+        android:gravity="end|center"
+        android:hint="@null"
         android:inputType="numberDecimal"
         android:textSize="14sp"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
-        app:layout_constraintStart_toStartOf="@+id/guideline16"
-        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name"
-        app:layout_constraintVertical_bias="0.545" />
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintHorizontal_chainStyle="spread_inside"
+        app:layout_constraintStart_toEndOf="@+id/tv_serviced_name"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/tv_unit_won"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="1dp"
+        android:layout_marginStart="3dp"
         android:text="@string/unit_won"
         android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="@+id/et_serviced_price"
-        app:layout_constraintEnd_toStartOf="@+id/et_serviced_memo"
-        app:layout_constraintHorizontal_bias="0.49"
         app:layout_constraintStart_toEndOf="@+id/et_serviced_price"
         app:layout_constraintTop_toTopOf="@+id/et_serviced_price" />
 
@@ -61,31 +60,28 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:gravity="start"
+        android:layout_marginEnd="8dp"
         android:autofillHints="@null"
+        android:gravity="start"
         android:hint="@string/service_dialog_label_memo"
         android:inputType="text|textMultiLine"
         android:maxLines="3"
         android:scrollbars="vertical"
         android:textSize="14sp"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
-        app:layout_constraintEnd_toStartOf="@+id/btn_del_item"
-        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/tv_unit_won"
-        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ImageButton
         android:id="@+id/btn_del_item"
         android:layout_width="24dp"
         android:layout_height="24dp"
-        android:padding="8dp"
         android:background="@drawable/btn_del_off"
         android:contentDescription="@null"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_serviced_name"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/et_serviced_memo"
-        app:layout_constraintTop_toTopOf="@+id/tv_serviced_name"
-        app:layout_constraintVertical_bias="0.454" />
+        android:padding="8dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/et_serviced_memo"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

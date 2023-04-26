@@ -13,7 +13,9 @@ import androidx.lifecycle.ViewModelProvider;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogNumberPadBinding;
@@ -50,17 +52,24 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
     // Fields
     private int viewId;
     private int value;
+    private int totalMileage;
     private String initValue, itemLabel, numberType;
     private boolean isCurrency;
     private boolean isPlus;
 
-    private static WeakReference<NumberPadDialog> numpad;
 
-    private NumberPadDialog() {}
+    /*
+    private static NumberPadDialog sNumPad;
+    private NumberPadDialog() {};
     public static NumberPadDialog getInstance() {
-        if(numpad == null) numpad = new WeakReference<>(new NumberPadDialog());
-        return numpad.get();
+        //if(numpad == null) numpad = new WeakReference<>(new NumberPadDialog());
+        if(sNumPad == null) sNumPad = new NumberPadDialog();
+        return sNumPad;
     }
+
+     */
+
+    public NumberPadDialog() {}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -70,6 +79,7 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
             initValue = getArguments().getString("initValue");
             itemLabel = getArguments().getString("title");
             numberType = getArguments().getString("type");
+            totalMileage = getArguments().getInt("totalMileage");
         }
 
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -106,33 +116,9 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
 
             case "payment":
                 isCurrency = setInputNumberPad(arrCurrency, getString(R.string.unit_won));
-                binding.btnDirectInput.setVisibility(View.VISIBLE);
+                binding.btnDirectInput.setVisibility(View.GONE);
                 break;
         }
-
-        // Resource IDs will be non-final in Android Gradle Plugin version 7.0, avoid using them
-        // in switch case statements
-        /*
-        if(viewId == R.id.tv_gas_mileage || viewId == R.id.tv_svc_mileage) {
-            itemLabel = getString(R.string.exp_label_odometer);
-            isCurrency = setInputNumberPad(arrNumber, getString(R.string.unit_km));
-        } else if(viewId == R.id.tv_gas_payment) {
-            itemLabel = getString(R.string.gas_label_expense);
-            isCurrency = setInputNumberPad(arrCurrency, getString(R.string.unit_won));
-        } else if(viewId == R.id.tv_gas_amount) {
-            itemLabel = getString(R.string.gas_label_amount);
-            isCurrency = setInputNumberPad(arrNumber, getString(R.string.unit_liter));
-        } else if(viewId == R.id.tv_carwash) {
-            itemLabel = getString(R.string.gas_label_expense_wash);
-            isCurrency = setInputNumberPad(arrCurrency, getString(R.string.unit_won));
-        } else if(viewId == R.id.tv_extra_payment) {
-            itemLabel = getString(R.string.gas_label_expense_misc);
-            isCurrency = setInputNumberPad(arrCurrency, getString(R.string.unit_won));
-        } else if(viewId == R.id.tv_item_cost) {
-            isCurrency = setInputNumberPad(arrCurrency, getString(R.string.unit_won));
-        }
-
-        */
 
         binding.tvNumpadTitle.setText(itemLabel);
 
@@ -140,9 +126,9 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setView(binding.getRoot())
                 .setPositiveButton(getString(R.string.btn_confirm), (dialog, which) -> {
+
                     // To receive the total sum of the cost of input service items, ViewModel
                     //fragmentModel.setNumPadValue(viewId, value);
-
                     Bundle result = new Bundle();
                     result.putInt("viewId", viewId);
                     result.putInt("number", value);
@@ -204,9 +190,7 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
         binding.btnNumpadBtn2.setText(name[1]);
         binding.btnNumpadBtn3.setText(name[2]);
         binding.btnNumpadBtn4.setText(name[3]);
-
         binding.tvNumpadUnit.setText(unit);
-
         return unit.equals(getString(R.string.unit_won));
     }
 

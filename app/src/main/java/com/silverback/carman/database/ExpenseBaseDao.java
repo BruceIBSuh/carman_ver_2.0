@@ -42,6 +42,11 @@ public abstract class ExpenseBaseDao {
     @Query("SELECT service_id FROM ServiceManagerEntity WHERE base_id = :baseId")
     public abstract long getServicedItemId(long baseId);
 
+    @Query("SELECT item_name, item_price FROM ExpenseBaseEntity " +
+            "INNER JOIN ServicedItemEntity on ServicedItemEntity.svc_id = :serviceId " +
+            "WHERE autoId = :autoId AND category = 1 ORDER BY date_time DESC LIMIT 1")
+    public abstract LiveData<List<ServicedItemDao.ServicedItem>> loadLatestServicedItem(int autoId, long serviceId);
+
 
     // To delete an expense entity for joined tables, by category, removes the child entities
     // from either GasManagerEntity or ServiceManagerEntity with the primary key matching foreign key.
