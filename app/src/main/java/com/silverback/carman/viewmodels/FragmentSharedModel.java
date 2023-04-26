@@ -31,11 +31,6 @@ public class FragmentSharedModel extends ViewModel {
     // ExpenseServiceFragment
     private MutableLiveData<SparseArray<Object>> serviceLocation;
 
-    private MutableLiveData<Boolean> servicedItem;
-    public MutableLiveData<Boolean> getServicedItem() {
-        if(servicedItem == null) servicedItem = new MutableLiveData<>();
-        return servicedItem;
-    }
 
     // SettingSvcItemDlgFragment and SettingServiceItemFragment
     private MutableLiveData<JSONObject> jsonServiceItemObj;

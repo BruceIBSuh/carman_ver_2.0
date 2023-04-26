@@ -172,10 +172,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // Create the recyclerview adapter w/ the initial data set.
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
 
-        // TUNING REQUIRED
-        binding.recyclerServiceItems.setAdapter(mAdapter);
-        getLatestServiceData();
-
         // Event handler
         binding.btnRegisterService.setOnClickListener(v -> registerFavService());
         binding.radioGroupPeriod.setOnCheckedChangeListener(this::switchServiceSpanType);
@@ -191,7 +187,13 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
     @Override
     public void onResume() {
+        log.i("onResume");
         super.onResume();
+        // Placed right here because it should be updated when any service item is edited in
+        // ExpenseStmtsDialog.
+        binding.recyclerServiceItems.setAdapter(mAdapter);
+        getLatestServiceData();
+
         // Reset the time to the current time if a custom time has been set in ExpenseGasFragment
         binding.tvServiceDate.setText(sdf.format(System.currentTimeMillis()));
 
@@ -248,13 +250,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             this.svcEntity = data;
             this.svcEntity.category = Constants.SVC;
             this.svcId = data.stationId;
-        });
-
-        // ExpenseSvcItemAdapter should be updated as items have been deleted or updated in
-        // ExpenseStmtsDialog
-        fragmentModel.getServicedItem().observe(getViewLifecycleOwner(), b -> {
-            log.i("serviced item changed");
-            if(b) mAdapter.notifyDataSetChanged();
         });
     }
 

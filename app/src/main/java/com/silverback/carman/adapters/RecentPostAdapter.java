@@ -3,6 +3,7 @@ package com.silverback.carman.adapters;
 import static com.silverback.carman.BoardActivity.AD_VIEW_TYPE;
 import static com.silverback.carman.BoardActivity.CONTENT_VIEW_TYPE;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,6 +20,7 @@ import com.google.common.collect.Lists;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ItemviewMainRecentPostBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -30,8 +32,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RecentPostAdapter extends RecyclerView.Adapter<RecentPostAdapter.ViewHolder> {
-    //private static LoggingHelper log = LoggingHelperFactory.create(RecentPostAdapter.class);
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(RecentPostAdapter.class);
+
     private final QuerySnapshot querySnapshot;
+    private final MainContentFeedAdapter.MainContentAdapterListener callback;
+    private final int category;
 
     // Custom ViewHolder
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -48,8 +54,11 @@ public class RecentPostAdapter extends RecyclerView.Adapter<RecentPostAdapter.Vi
     }
 
     // Constructor
-    public RecentPostAdapter(QuerySnapshot querySnapshot) {
+    public RecentPostAdapter(QuerySnapshot querySnapshot, int category,
+                             MainContentFeedAdapter.MainContentAdapterListener callback) {
         this.querySnapshot = querySnapshot;
+        this.callback = callback;
+        this.category = category;
     }
 
 
@@ -66,9 +75,15 @@ public class RecentPostAdapter extends RecyclerView.Adapter<RecentPostAdapter.Vi
     public void onBindViewHolder(@NonNull ViewHolder holder, final int position) {
         DocumentSnapshot snapshot = querySnapshot.getDocuments().get(position);
         holder.getTitleView().setText(snapshot.getString("post_title"));
+
         if(snapshot.get("post_images") != null) {
             holder.getImageAttachView().setVisibility(View.VISIBLE);
         } else holder.getImageAttachView().setVisibility(View.INVISIBLE);
+
+        holder.getTitleView().setOnClickListener(view -> {
+            callback.onClickPostingTitle(category, position);
+        });
+
     }
 
     @Override

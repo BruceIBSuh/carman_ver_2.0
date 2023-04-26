@@ -87,9 +87,9 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     // Constructor
     public ExpenseSvcItemAdapter(Context context, JSONArray jsonArray, int option,
-                                 OnParentFragmentListener callback) {
+                                 OnParentFragmentListener callback)
+    {
         super();
-
         this.callback = callback;
         this.jsonArray = jsonArray;
         this.option = option;

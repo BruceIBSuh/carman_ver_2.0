@@ -67,6 +67,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     // Interface to notify the parent activity of any event
     public interface MainContentAdapterListener {
         void onClickPostingIcon(int category);
+        void onClickPostingTitle(int category, int position);
         void onClickFooterItem(MainActivity.FooterItem item);
     }
 
@@ -153,7 +154,11 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                         .limit(Constants.MAIN_NOTI_POST_NUM)
                         .addSnapshotListener((querySanpshots, e) -> {
                             if(e != null || querySanpshots == null) return;
-                            RecentPostAdapter adapter = new RecentPostAdapter(querySanpshots);
+
+                            RecentPostAdapter adapter = new RecentPostAdapter (
+                                    querySanpshots, Constants.BOARD_NOTIFICATION, mCallback
+                            );
+
                             notiBinding.recyclerview.setAdapter(adapter);
                             // Attach a thumbnail if any post contains an image.
                             for(DocumentSnapshot snapshot : querySanpshots) {
@@ -174,7 +179,11 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                         .limit(Constants.MAIN_RECENT_POST_NUM)
                         .addSnapshotListener((querySnapshots, e) -> {
                             if(e != null || querySnapshots == null) return;
-                            RecentPostAdapter adapter = new RecentPostAdapter(querySnapshots);
+
+                            RecentPostAdapter adapter = new RecentPostAdapter (
+                                    querySnapshots, Constants.BOARD_RECENT, mCallback
+                            );
+
                             carlifeBinding.recyclerCarlife.setAdapter(adapter);
 
                             for(DocumentSnapshot snapshot : querySnapshots) {

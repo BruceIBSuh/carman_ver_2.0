@@ -538,6 +538,10 @@ public class MainActivity extends BaseActivity implements
         startActivity(boardIntent);
     }
 
+    @Override
+    public void onClickPostingTitle(int category, int position) {
+        log.i("click posting title: %s, %s", category, position);
+    }
 
     @Override
     public void onClickFooterItem(FooterItem footerItem) {
@@ -558,8 +562,6 @@ public class MainActivity extends BaseActivity implements
         }
 
     }
-
-
 
     // Reset the default fuel code by changing the fuel spinner
     private void setGasSpinnerSelection(String gasCode) {

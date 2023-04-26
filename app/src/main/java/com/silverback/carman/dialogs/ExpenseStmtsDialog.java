@@ -173,7 +173,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
                 // Create BaseAdapter with serviced item data in it and disable the item listview
                 // until the edit button clicks.
-                //this.itemList = items;
                 mAdapter = new ServicedItemListAdapter();
                 mAdapter.setViewEnabled(false);
                 binding.listviewServicedItem.setAdapter(mAdapter);
@@ -267,13 +266,14 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 //for(ServicedItemDao.ServicedItem item : mAdapter.getUpdateItemList()) {
                 for(ServicedItemDao.ServicedItem item : itemList) {
                     long serviceId = mRoom.serviceManagerModel().getServicedItemId(stmts.rowId);
-                    log.i("update item: %s, %s, %s, %s", serviceId, item.itemName, item.itemPrice, item.itemMemo);
-                    mRoom.servicedItemModel().uppdateServicedItem(serviceId, item.itemName, item.itemPrice, item.itemMemo);
+                    mRoom.servicedItemModel().uppdateServicedItem (
+                            serviceId, item.itemName, item.itemPrice, item.itemMemo
+                    );
                 }
             }
 
             // Update the station basic data(totalExpense, dateTime, mileage)
-            mRoom.expenseBaseModel().updateExpenseBase(
+            mRoom.expenseBaseModel().updateExpenseBase (
                     stmts.rowId, stmts.totalExpense, stmts.dateTime, stmts.mileage
             );
 
@@ -285,7 +285,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
             dialog.dismiss();
         });
-
 
         return dialog;
     }
@@ -532,10 +531,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             //holder.imgbtnDel.setTag(pos);
 
             //holder.itemPrice.setOnClickListener(ExpenseStmtsDialog.this);
-
-            /*
-
-            */
             //holder.itemPrice.addTextChangedListener(new NumberTextWatcher(holder.itemPrice));
             holder.itemPrice.setFocusable(false);
             holder.itemPrice.setOnClickListener(v -> {
@@ -564,8 +559,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             });
 
              */
-
-
             holder.itemMemo.setOnFocusChangeListener((view, hasFocus) -> {
                 EditText et = (EditText)view;
                 if(hasFocus) {

@@ -64,8 +64,6 @@ public abstract class ServiceManagerDao {
         return serviceId;
     }
 
-
-
     @Query("SELECT service_id FROM ServiceManagerEntity WHERE base_id = :rowId")
     public abstract long getServicedItemId(long rowId);
 
@@ -99,7 +97,6 @@ public abstract class ServiceManagerDao {
         @ColumnInfo(name = "item_name")
         public String itemName;
         */
-
         @ColumnInfo(name = "date_time")
         public long dateTime;
 

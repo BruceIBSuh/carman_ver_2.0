@@ -136,9 +136,9 @@ public class ExpenseStmtsFragment extends Fragment implements
         expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
 
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
-            log.i("result: %s", res.getString("mode"));
             String mode = res.getString("mode");
             assert mode != null;
+
             switch(mode){
                 case "delete":
                     mRoom.expenseBaseModel().deleteExpenseStmts(stmts.category, stmts.rowId);
@@ -156,8 +156,6 @@ public class ExpenseStmtsFragment extends Fragment implements
             }
 
             mAdapter.submitList(expenseStatementList);
-            if(!TextUtils.isEmpty(mode)) fragmentModel.getServicedItem().setValue(true);
-
         });
 
 
