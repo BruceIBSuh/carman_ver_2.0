@@ -67,7 +67,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     // Interface to notify the parent activity of any event
     public interface MainContentAdapterListener {
         void onClickPostingIcon(int category);
-        void onClickPostingTitle(int category, int position);
+        void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position);
         void onClickFooterItem(MainActivity.FooterItem item);
     }
 

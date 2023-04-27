@@ -169,21 +169,8 @@ public class BoardActivity extends BaseActivity implements
         binding = BoardActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        if(getIntent().getBooleanExtra("read", false)) {//getIntent().getIntExtra("position", -1) > 0) {
-            log.i("move to BoardReadFragment");
-            Bundle bundle = new Bundle();
-            BoardReadFragment readPostFragment = new BoardReadFragment();
-            getSupportFragmentManager().beginTransaction()
-                    .add(android.R.id.content, readPostFragment)
-                    .addToBackStack(null)
-                    .commit();
-
-            return;
-        }
-
         setSupportActionBar(binding.boardToolbar);
         assert getSupportActionBar() != null;
-
         actionBar = getSupportActionBar();
         actionBar.setTitle(getString(R.string.board_general_title));
         actionBar.setDisplayHomeAsUpEnabled(true);
@@ -218,8 +205,6 @@ public class BoardActivity extends BaseActivity implements
         binding.boardPager.setVisibility(View.GONE);//show progressbar unitl the query completes.
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
 
-
-
         int page = getIntent().getIntExtra("category", 0);
         log.i("posting page: %s", page);
         if(page == PostingBoard.NOTI.ordinal()) {
@@ -249,6 +234,8 @@ public class BoardActivity extends BaseActivity implements
     public void onResume() {
         super.onResume();
     }
+
+
     @Override
     public void onPause() {
         super.onPause();

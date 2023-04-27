@@ -40,6 +40,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
@@ -69,6 +70,7 @@ import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.ImageViewModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
@@ -540,13 +542,8 @@ public class MainActivity extends BaseActivity implements
     }
 
     @Override
-    public void onClickPostingTitle(int category, int position) {
+    public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position) {
         log.i("click posting title: %s, %s", category, position);
-        Intent postIntent = new Intent(this, BoardActivity.class);
-        postIntent.putExtra("read", true);
-        postIntent.putExtra("category", category);
-        postIntent.putExtra("position", position);
-        startActivity(postIntent);
     }
 
     @Override

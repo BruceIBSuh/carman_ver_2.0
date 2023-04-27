@@ -81,7 +81,7 @@ public class RecentPostAdapter extends RecyclerView.Adapter<RecentPostAdapter.Vi
         } else holder.getImageAttachView().setVisibility(View.INVISIBLE);
 
         holder.getTitleView().setOnClickListener(view -> {
-            callback.onClickPostingTitle(category, position);
+            callback.onClickPostingTitle(snapshot, category, position);
         });
 
     }
