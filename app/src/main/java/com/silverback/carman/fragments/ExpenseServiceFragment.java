@@ -172,6 +172,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         // Create the recyclerview adapter w/ the initial data set.
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
 
+
         // Event handler
         binding.btnRegisterService.setOnClickListener(v -> registerFavService());
         binding.radioGroupPeriod.setOnCheckedChangeListener(this::switchServiceSpanType);

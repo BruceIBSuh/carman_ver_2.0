@@ -116,7 +116,6 @@
     <string name="main_footer_delete_tempFile">임시파일 삭제 실패</string>
 
 
-
     <!--StationMapActivity-->
     <string name="map_title_gas">주유소 위치 및 정보</string>
     <string name="map_title_ev">전기충전소 위치 및 정보</string>
@@ -432,7 +431,7 @@
     <string name="dialog_btn_cancel">취소</string>
     <string name="dialog_btn_verify">인증</string>
 
-스
+    스
 
     <!--GeofenceTransitionService-->
     <string name="noti_geofence_title_gas">주유정보:</string>

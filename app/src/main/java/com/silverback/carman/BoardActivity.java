@@ -63,10 +63,12 @@ import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.databinding.BoardActivityBinding;
 import com.silverback.carman.fragments.BoardEditFragment;
 import com.silverback.carman.fragments.BoardPagerFragment;
+import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.BoardWriteFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.CustomPostingObject;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -166,14 +168,25 @@ public class BoardActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = BoardActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        if(getIntent().getBooleanExtra("read", false)) {//getIntent().getIntExtra("position", -1) > 0) {
+            log.i("move to BoardReadFragment");
+            Bundle bundle = new Bundle();
+            BoardReadFragment readPostFragment = new BoardReadFragment();
+            getSupportFragmentManager().beginTransaction()
+                    .add(android.R.id.content, readPostFragment)
+                    .addToBackStack(null)
+                    .commit();
+
+            return;
+        }
+
         setSupportActionBar(binding.boardToolbar);
         assert getSupportActionBar() != null;
 
         actionBar = getSupportActionBar();
         actionBar.setTitle(getString(R.string.board_general_title));
         actionBar.setDisplayHomeAsUpEnabled(true);
-
-
 
         firestore = FirebaseFirestore.getInstance();
         // chkboxList is created by whether the autodata is set. cbAutoFilter is created
@@ -185,6 +198,7 @@ public class BoardActivity extends BaseActivity implements
         // Create the autofilter checkbox if the user's auto data is set. If null, it catches the
         // exception that calls setNoAutofilterText().
         log.i("autoId in BoardActivity: %s", autoId);
+        // autoId starts with 0;
         if(autoId > -1) {
             mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
                 log.i("auto data: %s", autoData);
@@ -203,7 +217,6 @@ public class BoardActivity extends BaseActivity implements
         binding.boardPager.setAdapter(pagerAdapter);
         binding.boardPager.setVisibility(View.GONE);//show progressbar unitl the query completes.
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
-
 
 
 

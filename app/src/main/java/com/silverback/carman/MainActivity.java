@@ -54,6 +54,7 @@ import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishAppDialogFragment;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.PermGuideDialog;
+import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -541,6 +542,11 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onClickPostingTitle(int category, int position) {
         log.i("click posting title: %s, %s", category, position);
+        Intent postIntent = new Intent(this, BoardActivity.class);
+        postIntent.putExtra("read", true);
+        postIntent.putExtra("category", category);
+        postIntent.putExtra("position", position);
+        startActivity(postIntent);
     }
 
     @Override
