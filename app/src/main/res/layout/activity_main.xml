@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true" >
+
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appbar"
         android:layout_width="match_parent"
@@ -42,20 +43,19 @@
                 app:contentInsetStart="8dp"
                 app:contentInsetRight="0dp"
                 app:contentInsetEnd="0dp" />
+
         </com.google.android.material.appbar.CollapsingToolbarLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
+    <!--
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:defaultNavHost="true" >
-
-    </androidx.fragment.app.FragmentContainerView>
+        android:name="androidx.navigation.fragment.NavHostFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:defaultNavHost="true"
+        app:navGraph="@navigation/nav_graph" />
+    -->
     <!--
     android:animateLayoutChanges="true"
     android:inAnimation="@anim/slide_in_right"
@@ -195,5 +195,4 @@
         app:elevation="5dp"
         app:layout_anchor="@id/recycler_stations"
         app:layout_anchorGravity="right|bottom" />
-
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

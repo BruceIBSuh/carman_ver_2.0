@@ -38,8 +38,14 @@ import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.NavDirections;
+import androidx.navigation.NavHostController;
+import androidx.navigation.Navigation;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -56,6 +62,7 @@ import com.silverback.carman.dialogs.FinishAppDialogFragment;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.PermGuideDialog;
 import com.silverback.carman.fragments.BoardReadFragment;
+import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -203,6 +210,18 @@ public class MainActivity extends BaseActivity implements
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
 
+        /*
+        Bundle bundle = new Bundle();
+        bundle.putInt("autoId", autoId);
+        if(savedInstanceState == null) {
+            getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
+                    .addToBackStack("content")
+                    .add(R.id.nav_host_fragment, MainContentFragment.class, bundle)
+                    .commit();
+        }
+
+         */
+
         final int divColor = getColor(R.color.recyclerDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
         RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIV_MAIN_STN_HEIGT, 0, divColor);
@@ -210,12 +229,12 @@ public class MainActivity extends BaseActivity implements
         // Refactor required for using multi worker thread by using ThreadPool because this way of
         // threading code may create a single worker thread, which is no difference than using the
         // main thread.
-        /*
+
         mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
         mainContentFeedAdapter.setAutoId(autoId);
         binding.recyclerContents.addItemDecoration(divider);
         binding.recyclerContents.setAdapter(mainContentFeedAdapter);
-        */
+
         new Thread(() -> {
             mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
             mainContentFeedAdapter.setAutoId(autoId);
@@ -544,6 +563,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position) {
         log.i("click posting title: %s, %s", category, position);
+
     }
 
     @Override
@@ -646,19 +666,17 @@ public class MainActivity extends BaseActivity implements
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
         log.i("permission callback");
-        /*
+
         if(Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) return;
         Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             Uri uri = Uri.fromParts("package", getPackageName(), null);
             intent.setData(uri);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            //intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
-            //intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+            intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
             startActivity(intent);
         }).show();
-
-         */
     }
 
     private void locateGasStations(Location location) {
@@ -673,6 +691,7 @@ public class MainActivity extends BaseActivity implements
 
         stationModel.getNearStationList().observe(this, stnList -> {
             progbtnList.get(FuelStation.GAS.ordinal()).stopProgress();
+
             if (stnList != null && stnList.size() > 0) {
                 binding.viewFlipper.setDisplayedChild(1);
                 gasStationList = stnList;
@@ -700,6 +719,7 @@ public class MainActivity extends BaseActivity implements
         );
 
         stationModel.getGasExceptionMessage().observe(this, err -> {
+
             log.i("near station failed:%s", err);
             stnGasTask = null;
             binding.tvEmptyview.setText(err);
@@ -759,6 +779,8 @@ public class MainActivity extends BaseActivity implements
                 tempList.get(m).setCntOpen(cntEmpty);
                 tempList.get(m).setCntCharging(cntCharging);
                 evSimpleList.add(new MultiTypeEvItem(tempList.get(m), VIEW_COLLAPSED));
+
+
             }
 
             binding.recyclerStations.setHasFixedSize(true);
@@ -770,6 +792,8 @@ public class MainActivity extends BaseActivity implements
             infoBoard = 1;
             binding.appbar.setExpanded(true, true);
             progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
+
+
         });
 
         stationModel.getEvExceptionMessage().observe(this, err -> {

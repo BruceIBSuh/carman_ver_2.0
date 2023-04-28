@@ -67,7 +67,7 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.5.2'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
-    testImplementation 'androidx.room:room-testing:2.5.0' //room test database
+    testImplementation 'androidx.room:room-testing:2.5.1' //room test database
 
     // The latest gms location version has conflicts w/ NaverMap. Thus, FusedLocationSource and
     // TrackingMode of NaverMap should not be used. Instead the custom Tracking mode be applied.
@@ -76,27 +76,28 @@ dependencies {
     //implementation 'com.google.android.gms:play-services-maps:18.1.0'
 
     // Room
-    def room_version = '2.5.0' //$room_version quoted by double quote in room implementation
+    def room_version = '2.5.1' //$room_version quoted by double quote in room implementation
     annotationProcessor "androidx.room:room-compiler:${room_version}" // For Kotlin, use kapt.
     implementation "androidx.room:room-runtime:${room_version}" //Room dependency
 
-    implementation 'androidx.fragment:fragment:1.5.5'
-    implementation 'androidx.appcompat:appcompat:1.6.0'
+    implementation 'androidx.fragment:fragment:1.5.7'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'androidx.preference:preference:1.2.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     //implementation 'androidx.lifecycle:lifecycle-extensions:2.2.0'
-    implementation 'androidx.recyclerview:recyclerview:1.2.1'
+    implementation 'androidx.recyclerview:recyclerview:1.3.0'
     implementation 'androidx.recyclerview:recyclerview-selection:1.1.0'
     implementation 'androidx.cardview:cardview:1.0.0'
 
+    // Java and Kotlin conflict issue
     def lifecycle_version = "2.5.1"
     implementation "androidx.lifecycle:lifecycle-viewmodel:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version"
 
-    implementation 'androidx.work:work-runtime:2.7.1' //WorkManager
+    implementation 'androidx.work:work-runtime:2.8.1' //WorkManager
     implementation 'androidx.viewpager:viewpager:1.0.0'
-    implementation 'com.google.android.material:material:1.7.0'
+    implementation 'com.google.android.material:material:1.8.0'
     //implementation 'com.android.support:design:28.0.0'
 
     // Firebase Android Bom(Bill of Materials) enables you to manage all your Firebase library

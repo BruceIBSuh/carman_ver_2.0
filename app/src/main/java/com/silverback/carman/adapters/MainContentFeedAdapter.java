@@ -76,17 +76,17 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     // framents, which requires
     public MainContentFeedAdapter(FragmentActivity activity, MainContentAdapterListener callback) {
         super();
+        log.i("MainContentFeedAdapter");
         this.mCallback = callback;
         firestore = FirebaseFirestore.getInstance();
-        mainExpPagerAdapter = new MainExpensePagerAdapter(
-                activity.getSupportFragmentManager(),
-                activity.getLifecycle());
+        mainExpPagerAdapter = new MainExpensePagerAdapter(activity.getSupportFragmentManager(), activity.getLifecycle());
+
     }
 
 
     public void setAutoId(int autoId) {
         this.autoId = autoId;
-        mainExpPagerAdapter.setAutoId(autoId);
+        //mainExpPagerAdapter.setAutoId(autoId);
     }
 
     private static class ViewHolder extends RecyclerView.ViewHolder {
@@ -101,6 +101,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        log.i("onCreateViewHolder in MainContentFeedAdapter");
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         contentType = ContentType.values()[viewType];
         this.context = parent.getContext();
@@ -171,7 +172,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 break;
 
             case VIEWPAGER_EXPENSE:
-                expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                //expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                 break;
 
             case CARLIFE:
@@ -257,8 +258,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             contentType = ContentType.values()[position];
             if(contentType == ContentType.VIEWPAGER_EXPENSE) {
                 //if((Integer)payloads.get(0) >= 0) {
-                mainExpPagerAdapter.setAutoId((int)payloads.get(0));
-                expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                //mainExpPagerAdapter.setAutoId((int)payloads.get(0));
+                //expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                 //final int total = (Integer)obj;
                 //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), autoId);
                 //}
