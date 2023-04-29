@@ -213,7 +213,7 @@ public class BoardReadFragment extends DialogFragment implements
         // is set.
 
 
-        //((BoardActivity)requireActivity()).setUserProfile(obj.userId, binding.tvUsername, binding.imgUserpic);
+        ((BoardActivity)requireActivity()).setUserProfile(obj.userId, binding.tvUsername, binding.imgUserpic);
 
 
         binding.tvPostTitle.setText(obj.postTitle);

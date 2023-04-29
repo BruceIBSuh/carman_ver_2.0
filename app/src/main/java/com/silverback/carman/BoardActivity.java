@@ -166,13 +166,13 @@ public class BoardActivity extends BaseActivity implements
         binding = BoardActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        firestore = FirebaseFirestore.getInstance();
         if(getIntent().getBooleanExtra("isReadMode", false)) {
-            log.i("read post");
             isReadMode = true;
             BoardReadFragment readPostFragment = new BoardReadFragment();
             Bundle bundle = getIntent().getExtras();
             readPostFragment.setArguments(bundle);
-            getSupportFragmentManager().beginTransaction()
+            getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
                     .add(android.R.id.content, readPostFragment)
                     .addToBackStack(null)
                     .commit();
@@ -189,7 +189,7 @@ public class BoardActivity extends BaseActivity implements
         actionBar.setTitle(getString(R.string.board_general_title));
         actionBar.setDisplayHomeAsUpEnabled(true);
 
-        firestore = FirebaseFirestore.getInstance();
+
         // chkboxList is created by whether the autodata is set. cbAutoFilter is created
         // by whether each checkbox item is checked.
         chkboxList = new ArrayList<>();

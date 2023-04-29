@@ -47,6 +47,7 @@
         </com.google.android.material.appbar.CollapsingToolbarLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
+    <!--
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
         android:name="androidx.navigation.fragment.NavHostFragment"
@@ -55,13 +56,12 @@
         app:defaultNavHost="true"
         app:navGraph="@navigation/nav_graph"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
-
+    -->
     <!--
     android:animateLayoutChanges="true"
     android:inAnimation="@anim/slide_in_right"
     android:outAnimation="@anim/sidle_out_left"
     -->
-    <!--
     <ViewFlipper
         android:id="@+id/viewFlipper"
         android:layout_width="match_parent"
@@ -87,7 +87,7 @@
             android:gravity="center"
             android:padding="16dp" />
     </ViewFlipper>
-    -->
+
     <ViewSwitcher
         android:id="@+id/viewSwitcher"
         android:visibility="gone"
@@ -180,8 +180,6 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-
-    <!--
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
         android:visibility="gone"
@@ -198,5 +196,5 @@
         app:elevation="5dp"
         app:layout_anchor="@id/recycler_stations"
         app:layout_anchorGravity="right|bottom" />
-    -->
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

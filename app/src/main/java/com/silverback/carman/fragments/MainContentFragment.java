@@ -44,10 +44,11 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
         mAdapter = new MainContentFeedAdapter(requireActivity(), this);
         mAdapter.setAutoId(autoId);
 
+        /*
         NavHostFragment navHost = (NavHostFragment)requireActivity()
                 .getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
         if(navHost != null) navController = navHost.getNavController();
-
+        */
     }
 
     @Override
