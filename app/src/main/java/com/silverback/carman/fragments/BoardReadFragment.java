@@ -58,6 +58,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.BoardActivity;
+import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.BoardCommentAdapter;
@@ -132,6 +133,7 @@ public class BoardReadFragment extends DialogFragment implements
     private int cntComment, cntCompathy;
     private boolean isCommentVisible;
     private boolean hasCompathy;
+    private boolean isReadMode;
 
     // Constructor default.
     public BoardReadFragment() {
@@ -146,9 +148,10 @@ public class BoardReadFragment extends DialogFragment implements
         super.onCreate(savedInstanceState);
         // Arguments from BoardPagerFragment when clicking a post.
         if(getArguments() != null) {
+            log.i("arguments: %s", getArguments());
             obj = getArguments().getParcelable("postingObj");
             assert obj != null;
-
+            isReadMode = getArguments().getBoolean("isReadMode");
             tabPage = getArguments().getInt("tabPage");
             position = getArguments().getInt("position");
             viewerId = getArguments().getString("viewerId");
@@ -156,7 +159,6 @@ public class BoardReadFragment extends DialogFragment implements
             postOwnerId = obj.userId;
             cntComment = obj.cntComment;
             cntCompathy = obj.cntCompathy;
-            log.i("posting owner id: %s", postOwnerId);
 
             if(obj.getPostImages() != null) uriStringList = new ArrayList<>(obj.getPostImages());
             if(obj.getAutofilter() != null) autofilter = new ArrayList<>(obj.getAutofilter());
@@ -190,7 +192,10 @@ public class BoardReadFragment extends DialogFragment implements
         // cases, but you do not set the toolbar to act as the action bar. In standalone mode, you
         // need to manually populate the toolbar with content and actions as follows. Also, the
         // navigation icon(back arrow) should be handled in setToolbarTitleIcon().
-        binding.toolbarBoardRead.setNavigationOnClickListener(view -> dismiss());
+        binding.toolbarBoardRead.setNavigationOnClickListener(view -> {
+            if(isReadMode) startActivity(new Intent(requireActivity(), MainActivity.class));
+            else dismiss();
+        });
         tabTitle = getResources().getStringArray(R.array.board_tab_title)[tabPage];
         autoTitle = ((BoardActivity)requireActivity()).getAutoClubTitle();
 
@@ -206,7 +211,11 @@ public class BoardReadFragment extends DialogFragment implements
 
         // Attach the user image in the header, if any, using Glide. Otherwise, the blank image
         // is set.
-        ((BoardActivity)requireActivity()).setUserProfile(obj.userId, binding.tvUsername, binding.imgUserpic);
+
+
+        //((BoardActivity)requireActivity()).setUserProfile(obj.userId, binding.tvUsername, binding.imgUserpic);
+
+
         binding.tvPostTitle.setText(obj.postTitle);
         String postDate = new SimpleDateFormat("yy.MM.dd.HH:mm", Locale.KOREA).format(obj.timestamp);
         binding.tvPostingDate.setText(postDate);

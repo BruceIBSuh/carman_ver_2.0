@@ -145,21 +145,18 @@ public class BoardActivity extends BaseActivity implements
     //private boolean isGeneral; //check if a post should be uploaded to the general or just auto.
     private String jsonAutoFilter; //auto data saved in SharedPreferences as JSON String.
     private SpannableStringBuilder clubTitle;
-    private boolean isLocked;
+    private boolean isLocked, isReadMode;
     private int postingPage;
     private Uri photoUri;
-    //private int autoId;
+    private int autoId;
 
-    // Getting preference values from SettingActivity
+
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
-    // Getting Uri from the image media
     private final ActivityResultLauncher<String> mGetContent = registerForActivityResult(
             new ActivityResultContracts.GetContent(), this::getAttachedImageUri);
-    // Getting Uri from Camera
     private final ActivityResultLauncher<Uri> mTakePicture = registerForActivityResult(
             new ActivityResultContracts.TakePicture(), this::getCameraImage);
-
     private final ActivityResultLauncher<String> permLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
 
@@ -168,6 +165,23 @@ public class BoardActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = BoardActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        if(getIntent().getBooleanExtra("isReadMode", false)) {
+            log.i("read post");
+            isReadMode = true;
+            BoardReadFragment readPostFragment = new BoardReadFragment();
+            Bundle bundle = getIntent().getExtras();
+            readPostFragment.setArguments(bundle);
+            getSupportFragmentManager().beginTransaction()
+                    .add(android.R.id.content, readPostFragment)
+                    .addToBackStack(null)
+                    .commit();
+
+            // Update the field of "cnt_view" increasing the number.
+            //DocumentReference docref = snapshot.getReference();
+            //addViewCount(snapshot.getReference(), position);
+            return;
+        }
 
         setSupportActionBar(binding.boardToolbar);
         assert getSupportActionBar() != null;

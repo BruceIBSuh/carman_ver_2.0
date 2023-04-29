@@ -74,19 +74,15 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     // Constructor
     // The reason to typecase to FragmentActivity as param is that content feeds may have nested
     // framents, which requires
-    public MainContentFeedAdapter(FragmentActivity activity, MainContentAdapterListener callback) {
-        super();
-        log.i("MainContentFeedAdapter");
+    public MainContentFeedAdapter(FragmentActivity fa, MainContentAdapterListener callback) {
         this.mCallback = callback;
         firestore = FirebaseFirestore.getInstance();
-        mainExpPagerAdapter = new MainExpensePagerAdapter(activity.getSupportFragmentManager(), activity.getLifecycle());
-
+        mainExpPagerAdapter = new MainExpensePagerAdapter(fa.getSupportFragmentManager(), fa.getLifecycle());
     }
-
 
     public void setAutoId(int autoId) {
         this.autoId = autoId;
-        //mainExpPagerAdapter.setAutoId(autoId);
+        mainExpPagerAdapter.setAutoId(autoId);
     }
 
     private static class ViewHolder extends RecyclerView.ViewHolder {
@@ -172,7 +168,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 break;
 
             case VIEWPAGER_EXPENSE:
-                //expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                 break;
 
             case CARLIFE:
@@ -258,8 +254,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             contentType = ContentType.values()[position];
             if(contentType == ContentType.VIEWPAGER_EXPENSE) {
                 //if((Integer)payloads.get(0) >= 0) {
-                //mainExpPagerAdapter.setAutoId((int)payloads.get(0));
-                //expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                mainExpPagerAdapter.setAutoId((int)payloads.get(0));
+                expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                 //final int total = (Integer)obj;
                 //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), autoId);
                 //}
