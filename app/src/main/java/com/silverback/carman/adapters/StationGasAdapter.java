@@ -47,6 +47,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
     // Constructor
     public StationGasAdapter(OnGasItemClickCallback listener) {
         super();
+        log.i("station gas adapter");
         mListener = listener;
         df = BaseActivity.getDecimalFormatInstance();
     }
@@ -82,6 +83,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
 
     @Override
     public void onBindViewHolder(@NonNull StationGasAdapter.ViewHolder holder, int position) {
+        log.i("onBindViewHolder of StationGasAdapter");
         final StationGasRunnable.Item data = stationList.get(position);
         //String stnId = data.getStnId(); // Pass Station ID when clicking a cardview item.
         int resLogo = getGasStationImage(data.stnCompany);

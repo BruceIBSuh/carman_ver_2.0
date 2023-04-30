@@ -54,14 +54,14 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     private ContentType contentType;
     private final MainContentAdapterListener mCallback;
     private final FirebaseFirestore firestore;
+
     private MainContentNotificationBinding notiBinding;
     private MainContentExpenseBinding expBinding;
     private MainContentAdsBinding adsBinding;
     private MainContentCarlifeBinding carlifeBinding;
     private MainContentFooterBinding footerBinding;
-    private final MainExpensePagerAdapter mainExpPagerAdapter;
 
-    private int autoId;
+    private final MainExpensePagerAdapter mainExpPagerAdapter;
 
 
     // Interface to notify the parent activity of any event
@@ -74,14 +74,14 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     // Constructor
     // The reason to typecase to FragmentActivity as param is that content feeds may have nested
     // framents, which requires
-    public MainContentFeedAdapter(FragmentActivity fa, MainContentAdapterListener callback) {
-        this.mCallback = callback;
+    public MainContentFeedAdapter(FragmentActivity fa) {
+        this.mCallback = (MainContentAdapterListener)fa;
+        //this.mCallback = callback;
         firestore = FirebaseFirestore.getInstance();
         mainExpPagerAdapter = new MainExpensePagerAdapter(fa.getSupportFragmentManager(), fa.getLifecycle());
     }
 
     public void setAutoId(int autoId) {
-        this.autoId = autoId;
         mainExpPagerAdapter.setAutoId(autoId);
     }
 

@@ -41,7 +41,7 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if(getArguments() != null) this.autoId = getArguments().getInt("autoId", -1);
-        mAdapter = new MainContentFeedAdapter(requireActivity(), this);
+        mAdapter = new MainContentFeedAdapter(requireActivity());
         mAdapter.setAutoId(autoId);
 
         /*

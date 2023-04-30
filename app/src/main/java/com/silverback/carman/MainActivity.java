@@ -63,6 +63,7 @@ import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.PermGuideDialog;
 import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
+import com.silverback.carman.fragments.MainStationFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
@@ -110,7 +111,7 @@ public class MainActivity extends BaseActivity implements
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
 
-    private FullSizeDialogUtil fullSizeDialog;
+    private FullSizeDialogUtil fullSizeDialog; // Display the footer items
     private StorageReference storageRef;
 
     private ActivityMainBinding binding;
@@ -140,14 +141,15 @@ public class MainActivity extends BaseActivity implements
     private List<ProgressButton> progbtnList;
     private List<StationGasRunnable.Item> gasStationList;
     private List<StationEvRunnable.Item> evFullList;
-    private List<MultiTypeEvItem> evSimpleList;
     private List<StationHydroRunnable.HydroStationObj> hydroList;
+    private List<MultiTypeEvItem> evSimpleList;
+
     private String[] arrGasCode, defaultParams;
     private String gasCode;
     private File tempFile;
     private MenuItem autoNameItem;
 
-    private boolean isGasPrice;
+    //private boolean isGasPrice;
     private boolean bStnOrder = false; //false: distance true:price
     private int infoBoard = 0;
     private int prevBtnId = -1;
@@ -191,7 +193,7 @@ public class MainActivity extends BaseActivity implements
         // Set initial values to fields
         boolean isFirstInit = getIntent().getBooleanExtra("isFirstInit", false);
         //isGasPriceFetched = getIntent().getBooleanExtra("isGasPrice", false);
-        isGasPrice = checkNetworkConnected(this);
+        //isGasPrice = checkNetworkConnected(this);
 
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
         defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)
@@ -229,71 +231,32 @@ public class MainActivity extends BaseActivity implements
         // threading code may create a single worker thread, which is no difference than using the
         // main thread.
 
-        mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
+        // RecyclerView for showing the main contents
+        mainContentFeedAdapter = new MainContentFeedAdapter(this);
         mainContentFeedAdapter.setAutoId(autoId);
         binding.recyclerContents.addItemDecoration(divider);
         binding.recyclerContents.setAdapter(mainContentFeedAdapter);
-        /*
-        new Thread(() -> {
-            mainContentFeedAdapter = new MainContentFeedAdapter(MainActivity.this, this);
-            mainContentFeedAdapter.setAutoId(autoId);
-            binding.recyclerContents.addItemDecoration(divider);
-            runOnUiThread(() -> {
-                log.i("Content Feed thread: %s", Thread.currentThread());
-                binding.recyclerContents.setAdapter(mainContentFeedAdapter);
-            });
-        }).start();
-        */
-        // AdapterView(Spinner) to select a gas type.
-        new Thread(() -> {
-            ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
-                    MainActivity.this, R.array.spinner_fuel_name, R.layout.main_spinner_gas);
-            spinnerAdapter.setDropDownViewResource(R.layout.main_spinner_dropdown);
-            runOnUiThread(() -> {
-                log.i("Spinner Thread: %s", Thread.currentThread());
-                binding.mainTopFrame.spinnerGas.setAdapter(spinnerAdapter);
-                setGasSpinnerSelection(defaultParams[0]);
-            });
-        }).start();
 
+        ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
+                MainActivity.this, R.array.spinner_fuel_name, R.layout.main_spinner_gas);
+        spinnerAdapter.setDropDownViewResource(R.layout.main_spinner_dropdown);
+        binding.mainTopFrame.spinnerGas.setAdapter(spinnerAdapter);
+        setGasSpinnerSelection(defaultParams[0]);
 
         // Create MainPricePagerAdapter which displays the sido and sigun gas price on the first
         // page and the favorite station price on the second page.
-        /*
         binding.mainTopFrame.viewpagerPrice.setOffscreenPageLimit(1);
         binding.mainTopFrame.viewpagerPrice.setPageTransformer((page, pos) -> page.setTranslationX(pos * -20));
         mainPricePagerAdapter = new MainPricePagerAdapter(this);
         mainPricePagerAdapter.setFuelCode(defaultParams[0]);
         binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
-         */
-        new Thread(() -> {
-            binding.mainTopFrame.viewpagerPrice.setOffscreenPageLimit(1);
-            binding.mainTopFrame.viewpagerPrice.setPageTransformer(
-                    (page, position) -> page.setTranslationX(position * -10));
-            mainPricePagerAdapter = new MainPricePagerAdapter(this);
-            mainPricePagerAdapter.setFuelCode(defaultParams[0]);
-            runOnUiThread(() -> {
-                log.i("Top price frame thread: %s", Thread.currentThread());
-                //if(!isGasPriceFetched) {
-                //log.i("required to handle an exception in downloading the current gas price");
-                //} else {
-                binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
-                //}
-            });
-        }).start();
 
-        log.i("recycle stations thead: %s", Thread.currentThread());
+        /* TEST CODE
         binding.recyclerStations.setHasFixedSize(true);
         binding.recyclerStations.addItemDecoration(divider2);
         binding.recyclerStations.setItemAnimator(new DefaultItemAnimator());
-        /*
-        new Thread(() -> {
-            log.i("recycle stations thead: %s", Thread.currentThread());
-            binding.recyclerStations.setHasFixedSize(true);
-            binding.recyclerStations.addItemDecoration(divider2);
-            binding.recyclerStations.setItemAnimator(new DefaultItemAnimator());
-        }).start();
         */
+
         // Create the station list of gas, ev, hydro.
         gasStationList = new ArrayList<>();
         evFullList = new ArrayList<>();
@@ -343,16 +306,16 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onPause() {
         super.onPause();
-        if(gasPriceTask != null) gasPriceTask = null;
-        if(locationTask != null) locationTask = null;
-        if(stnGasTask != null) stnGasTask = null;
-        if(stnEvTask != null) stnEvTask = null;
-        if(stnHydroTask != null) stnHydroTask = null;
     }
 
     @Override
     public void onStop() {
         super.onStop();
+        if(gasPriceTask != null) gasPriceTask = null;
+        if(locationTask != null) locationTask = null;
+        if(stnGasTask != null) stnGasTask = null;
+        if(stnEvTask != null) stnEvTask = null;
+        if(stnHydroTask != null) stnHydroTask = null;
     }
 
     @Override
@@ -375,7 +338,6 @@ public class MainActivity extends BaseActivity implements
             expenseIntent.putExtra("caller", Constants.REQUEST_MAIN_EXPENSE_TOTAL);
             expenseIntent.putExtra("autoId", autoId);
             activityResultLauncher.launch(expenseIntent);
-
             /*
             mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
                 expenseIntent.putExtra("autoName", pref.autoName);
@@ -413,7 +375,7 @@ public class MainActivity extends BaseActivity implements
     // interact with the price viewpager, gas station recyclerview and info bar all at once.
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
-        log.i("onItemSelected: %s, %s", pos, isGasPrice);
+        log.i("onItemSelected: %s, %s", pos, isNetworkConnected);
         //if(Objects.equals(defaultParams[0], arrGasCode[pos])) return;
         // Update the average price and the district price in the viewpager when the gas type changes
         // Bugs around here.
@@ -436,7 +398,6 @@ public class MainActivity extends BaseActivity implements
             stnGasTask = ThreadManager.startGasStationTask(stationModel, mLastLocation, defaultParams);
         }
         // Update the multi-info bar with a new oil code.
-
         binding.appbar.setExpanded(true, true);
     }
 
@@ -625,6 +586,7 @@ public class MainActivity extends BaseActivity implements
     // Invoked by clicking any ProgressButton, the event listener of which is defined in the custom
     // view of ProgressButton class.
     public void locateStations(int btnId) {
+        log.i("locateStations: %s", btnId);
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         if(prevBtnId == btnId) {
             binding.fab.setVisibility(View.GONE);
@@ -634,6 +596,7 @@ public class MainActivity extends BaseActivity implements
             infoBoard = 0;
             prevBtnId = -1;
             return;
+
         } else prevBtnId = btnId;
 
         // Permission check and, if granted, call the method for fetching the current location
@@ -641,12 +604,32 @@ public class MainActivity extends BaseActivity implements
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
             permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale,
-                    () -> setPermissionLocaiton(btnId));
+                    () -> addStationFragment(btnId));//setPermissionLocaiton(btnId)); // TEST CODE
         } else {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
             permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale,
-                    () -> setPermissionLocaiton(btnId));
+                    () -> addStationFragment(btnId));//setPermissionLocaiton(btnId));
         }
+    }
+
+    //TEST CODE!!!!
+    private void addStationFragment(int progbtnId) {
+        binding.viewFlipper.setVisibility(View.GONE);
+        progbtnList.get(progbtnId).setProgress();
+
+        Bundle args = new Bundle();
+        args.putInt("progbtnId", progbtnId);
+        args.putString("gasCode", gasCode);
+        args.putStringArray("defaultParams", defaultParams);
+
+        getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
+                .replace(R.id.fragmentContainerView, MainStationFragment.class, args)
+                .commit();
+    }
+
+    // TEST CODE
+    public void stopProgressButton(int progbtnId) {
+        progbtnList.get(progbtnId).stopProgress();
     }
 
     // With the location permission granted, fetch the current location and invoke each method by
@@ -874,7 +857,7 @@ public class MainActivity extends BaseActivity implements
         binding.recyclerStations.smoothScrollToPosition(0);
     }
 
-    private SpannableString getNoStationMessage(){
+    public SpannableString getNoStationMessage(){
         SpannableString spannableString;
         if(isNetworkConnected) {
             String msg;
