@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.SpannableString;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -216,7 +217,6 @@ public class MainActivity extends BaseActivity implements
         Bundle args = new Bundle();
         args.putInt("autoId", autoId);
         getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
-                .addToBackStack("content")
                 .add(R.id.nav_host_fragment, MainContentFragment.class, args, "content")
                 .commit();
 
@@ -432,10 +432,9 @@ public class MainActivity extends BaseActivity implements
             //binding.fab.setVisibility(View.GONE);
             //navController.navigate(R.id.action_mainStationFragment_to_mainContentFragment);
             getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
-                    .addToBackStack("content")
                     .replace(R.id.nav_host_fragment, MainContentFragment.class, null)
                     .commit();
-            //getSupportFragmentManager().restoreBackStack("content");
+
 
 
             if(btnId == MainStationFragment.FuelStation.GAS.ordinal()) {
@@ -469,25 +468,40 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void addStationFragment(int progbtnId) {
+
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         progbtnList.get(progbtnId).setProgress();
         prevBtnId = progbtnId;
 
-        Bundle args = new Bundle();
-        args.putBoolean("isNetworkConnected", isNetworkConnected);
-        args.putInt("progbtnId", progbtnId);
-        args.putString("gasCode", gasCode);
-        args.putStringArray("defaultParams", defaultParams);
+        if(locationTask == null) locationTask = ThreadManager.fetchLocationTask(this, locationModel);
+        locationObserver = location -> {
+            Bundle args = new Bundle();
+            args.putBoolean("isNetworkConnected", isNetworkConnected);
+            args.putInt("progbtnId", progbtnId);
+            args.putString("gasCode", gasCode);
+            args.putStringArray("defaultParams", defaultParams);
 
-        //navController.navigate(R.id.action_mainContentFragment_to_mainStationFragment, args);
-        getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
-                .replace(R.id.nav_host_fragment, MainStationFragment.class, args, "station")
-                .commit();
+            //navController.navigate(R.id.action_mainContentFragment_to_mainStationFragment, args);
+            getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
+                    .replace(R.id.nav_host_fragment, MainStationFragment.class, args, "station")
+                    .commit();
 
 
-        if(progbtnId == MainStationFragment.FuelStation.GAS.ordinal()) {
-            binding.mainFab.setVisibility(View.VISIBLE);
-        } else binding.mainFab.setVisibility(View.INVISIBLE);
+            if(progbtnId == MainStationFragment.FuelStation.GAS.ordinal()) {
+                binding.mainFab.setVisibility(View.VISIBLE);
+            } else binding.mainFab.setVisibility(View.INVISIBLE);
+
+        };
+
+        locationModel.getLocation().observe(this, locationObserver);
+        locationModel.getLocationException().observe(this, exception -> {
+            String msg = getString(R.string.general_no_location);
+            SpannableString spannableString = new SpannableString(msg);
+            //binding.tvEmptyview.setText(spannableString.toString());
+            //binding.viewFlipper.setDisplayedChild(2);
+        });
+
+
 
         /*
         locationModel.getLocation().observe(this, location -> {

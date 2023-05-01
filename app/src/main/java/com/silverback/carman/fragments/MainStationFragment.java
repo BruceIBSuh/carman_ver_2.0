@@ -262,7 +262,6 @@ public class MainStationFragment extends Fragment implements
     // the clicked button id.
     private void setStationLocation(int buttonId) {
         if(locationTask == null) {
-            log.i("LocationTask");
             locationTask = ThreadManager.fetchLocationTask(getContext(), locationModel);
         }
 
