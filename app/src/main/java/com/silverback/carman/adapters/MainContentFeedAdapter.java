@@ -97,7 +97,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        log.i("onCreateViewHolder in MainContentFeedAdapter");
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         contentType = ContentType.values()[viewType];
         this.context = parent.getContext();

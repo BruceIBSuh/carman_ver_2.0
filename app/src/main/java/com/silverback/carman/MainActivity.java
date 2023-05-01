@@ -79,8 +79,6 @@ public class MainActivity extends BaseActivity implements
 
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
-    //public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
-    //public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
 
     private FullSizeDialogUtil fullSizeDialog; // Display the footer items
@@ -99,29 +97,16 @@ public class MainActivity extends BaseActivity implements
 
     private GasPriceTask gasPriceTask;
     private LocationTask locationTask;
-    //private StationGasTask stnGasTask;
-    //private StationEvTask stnEvTask;
-    //private StationHydroTask stnHydroTask;
 
-    //private MainContentFeedAdapter mainContentFeedAdapter;
-    //private StationGasAdapter gasListAdapter;
-    //private StationEvAdapter evListAdapter;
-    //private StationHydroAdapter hydroAdapter;
     private MainPricePagerAdapter mainPricePagerAdapter;
-
-    private Location mLastLocation;
-    private ApplyImageResourceUtil imgResUtil;
 
     private MainContentFragment mainContentFragment;
     private MainStationFragment mainStationFragment;
 
+    private ApplyImageResourceUtil imgResUtil;
+
     private Observer<Location> locationObserver;
     private List<ProgressButton> progbtnList;
-    //private List<StationGasRunnable.Item> gasStationList;
-    //private List<StationEvRunnable.Item> evFullList;
-    //private List<StationHydroRunnable.HydroStationObj> hydroList;
-    //private List<MultiTypeEvItem> evSimpleList;
-
     private String[] arrGasCode, defaultParams;
     private String gasCode;
     private File tempFile;
@@ -131,8 +116,6 @@ public class MainActivity extends BaseActivity implements
     private boolean bStnOrder = false; //false: distance true:price
     private int infoBoard = 0;
     private int prevBtnId = -1;
-    private int prevEvPos = -1;
-    private int prevEvCount = -1;
 
     // The manual says that registerForActivityResult() is safe to call before a fragment or activity
     // is created.
@@ -168,32 +151,20 @@ public class MainActivity extends BaseActivity implements
             downloadDialogContent(title, "admin_docs/test.txt", false);
         }
 
+        // ActionBar
         setSupportActionBar(binding.toolbar);
         assert getSupportActionBar() != null;
         actionBar = getSupportActionBar();
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
 
+        // Navigation
+        /*
         navHostFragment = (NavHostFragment)getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
         assert navHostFragment != null;
         navController = navHostFragment.getNavController();
-
-        //final int divColor = getColor(R.color.recyclerDivider);
-        //RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
-        //RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIV_MAIN_STN_HEIGT, 0, divColor);
-
-        // Refactor required for using multi worker thread by using ThreadPool because this way of
-        // threading code may create a single worker thread, which is no difference than using the
-        // main thread.
-
-        // RecyclerView for showing the main contents
-        /* TEST CODE
-        mainContentFeedAdapter = new MainContentFeedAdapter(this);
-        mainContentFeedAdapter.setAutoId(autoId);
-        binding.recyclerContents.addItemDecoration(divider);
-        binding.recyclerContents.setAdapter(mainContentFeedAdapter);
         */
-
+        // Spinner
         ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
                 MainActivity.this, R.array.spinner_fuel_name, R.layout.main_spinner_gas);
         spinnerAdapter.setDropDownViewResource(R.layout.main_spinner_dropdown);
@@ -219,7 +190,6 @@ public class MainActivity extends BaseActivity implements
 
         // ViewModels
         locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
-        //stationModel = new ViewModelProvider(this).get(StationViewModel.class);
         imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
 
@@ -234,6 +204,7 @@ public class MainActivity extends BaseActivity implements
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
             locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
+
     }
 
     @Override
@@ -242,11 +213,12 @@ public class MainActivity extends BaseActivity implements
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         binding.appbar.setExpanded(true, true);
 
-        mainContentFragment = new MainContentFragment();
-        Bundle bundle = new Bundle();
-        bundle.putInt("autoId", autoId);
-        mainContentFragment.setArguments(bundle);
-
+        Bundle args = new Bundle();
+        args.putInt("autoId", autoId);
+        getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
+                .addToBackStack("content")
+                .add(R.id.nav_host_fragment, MainContentFragment.class, args, "content")
+                .commit();
 
         // Set the user name and image, if any.
         String userName = mSettings.getString(PREF_USERNAME, "Carman");
@@ -262,7 +234,6 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onPause() {
         super.onPause();
-
         if(gasPriceTask != null) gasPriceTask = null;
         if(locationTask != null) locationTask = null;
     }
@@ -459,14 +430,13 @@ public class MainActivity extends BaseActivity implements
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         if(prevBtnId == btnId) {
             //binding.fab.setVisibility(View.GONE);
-            navController.navigate(R.id.action_mainStationFragment_to_mainContentFragment);
-            /*
+            //navController.navigate(R.id.action_mainStationFragment_to_mainContentFragment);
             getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
                     .addToBackStack("content")
                     .replace(R.id.nav_host_fragment, MainContentFragment.class, null)
                     .commit();
             //getSupportFragmentManager().restoreBackStack("content");
-            */
+
 
             if(btnId == MainStationFragment.FuelStation.GAS.ordinal()) {
                 binding.mainFab.setVisibility(View.GONE);
@@ -498,26 +468,22 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
-    //TEST CODE!!!!
     private void addStationFragment(int progbtnId) {
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         progbtnList.get(progbtnId).setProgress();
         prevBtnId = progbtnId;
 
-        mainStationFragment = new MainStationFragment();
         Bundle args = new Bundle();
         args.putBoolean("isNetworkConnected", isNetworkConnected);
         args.putInt("progbtnId", progbtnId);
         args.putString("gasCode", gasCode);
         args.putStringArray("defaultParams", defaultParams);
-        mainStationFragment.setArguments(args);
 
-        navController.navigate(R.id.action_mainContentFragment_to_mainStationFragment, args);
-        /*
+        //navController.navigate(R.id.action_mainContentFragment_to_mainStationFragment, args);
         getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
-                .replace(R.id.nav_host_fragment, mainStationFragment, "station")
+                .replace(R.id.nav_host_fragment, MainStationFragment.class, args, "station")
                 .commit();
-        */
+
 
         if(progbtnId == MainStationFragment.FuelStation.GAS.ordinal()) {
             binding.mainFab.setVisibility(View.VISIBLE);
@@ -578,7 +544,7 @@ public class MainActivity extends BaseActivity implements
         int res = (bStnOrder) ? R.drawable.bg_location : R.drawable.bg_currency_won;
         binding.mainFab.setImageDrawable(ContextCompat.getDrawable(this, res));
 
-        mainStationFragment = (MainStationFragment) getSupportFragmentManager().findFragmentByTag("station");
+        mainStationFragment = (MainStationFragment)getSupportFragmentManager().findFragmentByTag("station");
         if(mainStationFragment != null) mainStationFragment.onStationFabClick(bStnOrder);
 
         binding.appbar.setExpanded(true, true);
