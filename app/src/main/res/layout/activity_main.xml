@@ -47,7 +47,6 @@
         </com.google.android.material.appbar.CollapsingToolbarLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!--
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
         android:name="androidx.navigation.fragment.NavHostFragment"
@@ -56,18 +55,21 @@
         app:defaultNavHost="true"
         app:navGraph="@navigation/nav_graph"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
-    -->
 
+   <!--
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+   -->
     <!--
     android:animateLayoutChanges="true"
     android:inAnimation="@anim/slide_in_right"
     android:outAnimation="@anim/sidle_out_left"
     -->
+
+    <!--
     <ViewFlipper
         android:id="@+id/viewFlipper"
         android:layout_width="match_parent"
@@ -93,7 +95,7 @@
             android:gravity="center"
             android:padding="16dp" />
     </ViewFlipper>
-
+    -->
     <ViewSwitcher
         android:id="@+id/viewSwitcher"
         android:visibility="gone"
@@ -186,8 +188,9 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab"
+        android:id="@+id/main_fab"
         android:visibility="gone"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -195,12 +198,13 @@
         android:alpha="0.5"
         android:contentDescription="@null"
         android:src="@drawable/bg_currency_won"
-        android:onClick="onStationFabClick"
+        android:clickable="true"
+        android:focusable="true"
         app:backgroundTint="@android:color/holo_blue_dark"
         app:rippleColor="@color/colorPrimary"
         app:borderWidth="0dp"
         app:elevation="5dp"
-        app:layout_anchor="@id/recycler_stations"
+        app:layout_anchor="@id/nav_host_fragment"
         app:layout_anchorGravity="right|bottom" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

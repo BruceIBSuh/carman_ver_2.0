@@ -7,12 +7,14 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
-import androidx.navigation.Navigation;
-import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -37,18 +39,14 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
     private NavController navController;
     private int autoId, userId;
 
+    public MainContentFragment() {}
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if(getArguments() != null) this.autoId = getArguments().getInt("autoId", -1);
         mAdapter = new MainContentFeedAdapter(requireActivity());
         mAdapter.setAutoId(autoId);
-
-        /*
-        NavHostFragment navHost = (NavHostFragment)requireActivity()
-                .getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-        if(navHost != null) navController = navHost.getNavController();
-        */
     }
 
     @Override
@@ -65,10 +63,15 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
         return binding.getRoot();
     }
 
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+    }
 
     @Override
     public void onClickPostingIcon(int category) {
-        log.i("onClickPostingIcon");
+
         Intent boardIntent = new Intent(requireActivity(), BoardActivity.class);
         boardIntent.putExtra("category", category);
         startActivity(boardIntent);
@@ -96,4 +99,10 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
     public void onClickFooterItem(MainActivity.FooterItem item) {
 
     }
+
+    public void updateTotalExpense(int totalExpense) {
+        int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
+        mAdapter.notifyItemChanged(content, autoId);
+    }
+
 }

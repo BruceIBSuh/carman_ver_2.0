@@ -230,6 +230,7 @@ public class IntroActivity extends BaseActivity  {
             // Download the current gas prices and save them in the cache.
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
             opinetModel.districtPriceDone().observe(this, isSaved -> {
+                log.i("isOpinetSaved: %s", isSaved);
                 // Successfully download the gas price info from the Opinet server
                 if(isSaved) {
                     mSettings.edit().putLong(Constants.OPINET_UPDATE, System.currentTimeMillis()).apply();

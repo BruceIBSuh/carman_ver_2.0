@@ -59,7 +59,6 @@ public class ProgressButton extends LinearLayout {
             pbColorRef = typedArray.getColor(R.styleable.ProgressButton_pbColor, 0);
             imgRef = typedArray.getDrawable(R.styleable.ProgressButton_imgRef);
             btnId = typedArray.getInt(R.styleable.ProgressButton_btnId, -1);
-            log.i("btnId: %s", btnId);
         } finally { typedArray.recycle();}
 
         binding.progressBar.setBackgroundColor(pbColorRef);

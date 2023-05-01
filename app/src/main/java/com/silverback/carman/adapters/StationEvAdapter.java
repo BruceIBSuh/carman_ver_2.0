@@ -21,6 +21,7 @@ import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerEvCollapsedBinding;
 import com.silverback.carman.databinding.MainRecyclerEvExpandedBinding;
+import com.silverback.carman.fragments.MainStationFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
@@ -36,7 +37,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     public static final int VIEW_EXPANDED = 1;
 
     private final OnEvItemClickListener callback;
-    private final AsyncListDiffer<MainActivity.MultiTypeEvItem> mDiffer;
+    private final AsyncListDiffer<MainStationFragment.MultiTypeEvItem> mDiffer;
     private final DecimalFormat df;
     private Context context;
 
@@ -53,7 +54,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         df.setDecimalSeparatorAlwaysShown(false);
     }
 
-    public void submitEvList(List<MainActivity.MultiTypeEvItem> evList) {
+    public void submitEvList(List<MainStationFragment.MultiTypeEvItem> evList) {
         mDiffer.submitList(Lists.newArrayList(evList)/*, postingAdapterCallback::onSubmitPostingListDone*/);
     }
 
@@ -114,7 +115,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int position) {
         int viewType = mDiffer.getCurrentList().get(position).getViewType();
-        MainActivity.MultiTypeEvItem multiItem = mDiffer.getCurrentList().get(position);
+        MainStationFragment.MultiTypeEvItem multiItem = mDiffer.getCurrentList().get(position);
         StationEvRunnable.Item info = multiItem.getItem();
 
         switch(viewType) {
@@ -129,7 +130,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 } else holder.getOpenChgrCountView().setText("");
 
                 // Reset the ev station name w/
-                String stnName = info.statNm.replaceAll(MainActivity.regexEvName, "");
+                String stnName = info.statNm.replaceAll(MainStationFragment.regexEvName, "");
                 holder.getEvStationName().setText(stnName);
 
                 // TEMP CODE: station type which should be refactored.
@@ -267,17 +268,17 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         }
     }
 
-    private static final DiffUtil.ItemCallback<MainActivity.MultiTypeEvItem> DIFF_CALLBACK_EV =
-            new DiffUtil.ItemCallback<MainActivity.MultiTypeEvItem>() {
+    private static final DiffUtil.ItemCallback<MainStationFragment.MultiTypeEvItem> DIFF_CALLBACK_EV =
+            new DiffUtil.ItemCallback<MainStationFragment.MultiTypeEvItem>() {
                 @Override
-                public boolean areItemsTheSame(@NonNull MainActivity.MultiTypeEvItem oldItem,
-                                               @NonNull MainActivity.MultiTypeEvItem newItem) {
+                public boolean areItemsTheSame(@NonNull MainStationFragment.MultiTypeEvItem oldItem,
+                                               @NonNull MainStationFragment.MultiTypeEvItem newItem) {
                     return oldItem.hashCode() == newItem.hashCode();
                 }
 
                 @Override
-                public boolean areContentsTheSame(@NonNull MainActivity.MultiTypeEvItem oldItem,
-                                                  @NonNull MainActivity.MultiTypeEvItem newItem) {
+                public boolean areContentsTheSame(@NonNull MainStationFragment.MultiTypeEvItem oldItem,
+                                                  @NonNull MainStationFragment.MultiTypeEvItem newItem) {
 
                     if(oldItem.getViewType() == newItem.getViewType()) {
                         if(oldItem.getViewType() == 0) {
@@ -290,8 +291,8 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
 
                 }
 
-                public Object getChangePayload(@NonNull MainActivity.MultiTypeEvItem oldItem,
-                                               @NonNull MainActivity.MultiTypeEvItem newItem) {
+                public Object getChangePayload(@NonNull MainStationFragment.MultiTypeEvItem oldItem,
+                                               @NonNull MainStationFragment.MultiTypeEvItem newItem) {
                     return super.getChangePayload(oldItem, newItem);
                 }
             };

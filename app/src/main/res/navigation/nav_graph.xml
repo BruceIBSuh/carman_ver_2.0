@@ -9,6 +9,18 @@
         android:id="@+id/mainContentFragment"
         android:name="com.silverback.carman.fragments.MainContentFragment"
         android:label="MainContentFragment"
-        tools:layout="@layout/fragment_main_content"/>
+        tools:layout="@layout/fragment_main_content">
+        <action
+            android:id="@+id/action_mainContentFragment_to_mainStationFragment"
+            app:destination="@id/mainStationFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/mainStationFragment"
+        android:name="com.silverback.carman.fragments.MainStationFragment"
+        android:label="MainStationFragment" >
+        <action
+            android:id="@+id/action_mainStationFragment_to_mainContentFragment"
+            app:destination="@id/mainContentFragment" />
+    </fragment>
 
 </navigation>

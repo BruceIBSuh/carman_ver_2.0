@@ -161,6 +161,9 @@ public class GasPriceRunnable implements Runnable {
                                 avgPriceList.remove(avgPriceList.get(3)); // Exclude Kerotene
                                 savePriceInfo(avgPriceList, Constants.FILE_CACHED_AVG_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
+                            } else {
+                                task.setErrorMessage("empty list");
+                                task.handlePriceTaskState(TASK_FAIL);
                             }
 
                         }
@@ -206,8 +209,12 @@ public class GasPriceRunnable implements Runnable {
                             List<SidoPrice> sidoPriceList = new ArrayList<>(sidoModel.result.sidoPriceList);
                             log.i("sido pricelist: %s", sidoPriceList.size());
                             if(!sidoPriceList.isEmpty()) {
+                                log.i("sidoPriceList is not empty");
                                 savePriceInfo(sidoPriceList, Constants.FILE_CACHED_SIDO_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
+                            } else {
+                                task.setErrorMessage("empty list");
+                                task.handlePriceTaskState(TASK_FAIL);
                             }
                         }
 
@@ -253,6 +260,9 @@ public class GasPriceRunnable implements Runnable {
                             if(!sigunPriceList.isEmpty()) {
                                 savePriceInfo(sigunPriceList, Constants.FILE_CACHED_SIGUN_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
+                            } else {
+                                task.setErrorMessage("empty list");
+                                task.handlePriceTaskState(TASK_FAIL);
                             }
                         }
 

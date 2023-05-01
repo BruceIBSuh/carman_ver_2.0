@@ -94,7 +94,7 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
 
             // Send a boolean value of whether the opinet prices are safely saved in the cache.
             // Otherwise, post error messages to the caller.
-
+            log.i("GasPriceTask: %s", isSaved);
             viewModel.districtPriceDone().postValue(isSaved);
             sThreadManager.handleState(this, outstate);
         }
