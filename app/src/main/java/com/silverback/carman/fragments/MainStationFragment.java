@@ -14,6 +14,7 @@ import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -47,6 +48,7 @@ import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.StationHydroRunnable;
 import com.silverback.carman.threads.StationHydroTask;
+import com.silverback.carman.threads.StationInfoRunnable;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
@@ -124,9 +126,18 @@ public class MainStationFragment extends Fragment implements
             new ActivityResultContracts.StartActivityForResult(), this::settingActivityResult);
 
     // Empty constructor
-    public MainStationFragment() {
-        //this.location = location;
+    public MainStationFragment() {}
+
+    public void setGasStationList(List<StationGasRunnable.Item> gasStationList, String gasCode, int btnId) {
+        log.i("Gas Stations: %s, %s", gasStationList.size(), gasCode);
+        this.gasStationList = gasStationList;
+        this.gasCode = gasCode;
+        this.progbtnId = btnId;
+        gasListAdapter = new StationGasAdapter(this);
     }
+
+
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -145,17 +156,19 @@ public class MainStationFragment extends Fragment implements
         imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
 
-        gasStationList = new ArrayList<>();
+        //gasStationList = new ArrayList<>();
         evFullList = new ArrayList<>();
         evSimpleList = new ArrayList<>();
         hydroList = new ArrayList<>();
 
-        setStationLocation(progbtnId);
+        //setStationLocation(progbtnId);
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+
+        log.i("onCreateView in MainStationFragment");
         binding = FragmentMainStationBinding.inflate(inflater, container, false);
         binding.recyclerStation.setVisibility(View.VISIBLE);
 
@@ -168,6 +181,18 @@ public class MainStationFragment extends Fragment implements
         binding.recyclerStation.setItemAnimator(new DefaultItemAnimator());
 
         //binding.stationFab.setOnClickListener(this::onStationFabClick);
+        final FuelStation station = FuelStation.values()[progbtnId];
+        switch(station) {
+            case GAS:
+                gasListAdapter.setStationList(gasStationList);
+                binding.recyclerStation.setAdapter(gasListAdapter);
+                break;
+
+            //case SERVICE: locateSvcStations(location); break;
+            //case EV: locateEvStations(location); break;
+            //case HYDRO: locateHydroStations(location); break;
+            default:break;
+        }
 
         return binding.getRoot();
     }
@@ -260,20 +285,16 @@ public class MainStationFragment extends Fragment implements
 
     // With the location permission granted, fetch the current location and invoke each method by
     // the clicked button id.
+    /*
     private void setStationLocation(int buttonId) {
-        if(locationTask == null) {
-            locationTask = ThreadManager.fetchLocationTask(getContext(), locationModel);
-        }
 
-        locationObserver = location -> {
-            final FuelStation station = FuelStation.values()[buttonId];
-            switch(station) {
-                case GAS: locateGasStations(location);break;
-                case SERVICE: locateSvcStations(location); break;
-                case EV: locateEvStations(location); break;
-                case HYDRO: locateHydroStations(location); break;
-            }
-        };
+        final FuelStation station = FuelStation.values()[buttonId];
+        switch(station) {
+            case GAS: setGasStations(location);break;
+            case SERVICE: locateSvcStations(location); break;
+            case EV: locateEvStations(location); break;
+            case HYDRO: locateHydroStations(location); break;
+        }
 
         locationModel.getLocation().observe(this, locationObserver);
         locationModel.getLocationException().observe(this, exception -> {
@@ -288,7 +309,15 @@ public class MainStationFragment extends Fragment implements
         });
     }
 
-    private void locateGasStations(Location location) {
+     */
+
+
+
+    public void setGasStationFacility(SparseArray<StationInfoRunnable.Info> sparseInfoArray) {
+        gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray);
+    }
+    /*
+    private void locateGasStation(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
         gasListAdapter = new StationGasAdapter(this);
         defaultParams[0] = gasCode;
@@ -326,6 +355,8 @@ public class MainStationFragment extends Fragment implements
             ((MainActivity)requireActivity()).stopProgressButton(progbtnId, InfoBoard.GAS.ordinal());
         });
     }
+
+
 
     private void locateEvStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
@@ -420,6 +451,8 @@ public class MainStationFragment extends Fragment implements
     private void locateSvcStations(Location location) {
         log.i("Service Stations: %s", location);
     }
+
+     */
 
 
     private SpannableString getNoStationMessage(){
