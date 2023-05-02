@@ -88,7 +88,7 @@ public class ProgressButton extends LinearLayout {
                     break;
             }
 
-            if(isActive) ((MainActivity)context).locateStations(btnId);
+            if(isActive) ((MainActivity)context).onProgressButtonClick(btnId);
             else Toast.makeText(binding.getRoot().getContext(), msg, Toast.LENGTH_SHORT).show();
         });
 
@@ -143,7 +143,7 @@ public class ProgressButton extends LinearLayout {
             return;
         }
 
-        ((MainActivity)context).locateStations(type);
+        ((MainActivity)context).onProgressButtonClick(type);
     }
 
 }
