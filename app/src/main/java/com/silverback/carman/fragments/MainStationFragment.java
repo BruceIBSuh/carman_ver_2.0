@@ -4,16 +4,8 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_COLLAPSED;
 import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
 import android.content.Intent;
-import android.graphics.Color;
 import android.location.Location;
 import android.os.Bundle;
-import android.provider.Settings;
-import android.text.Spannable;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.method.LinkMovementMethod;
-import android.text.style.ClickableSpan;
-import android.text.style.ForegroundColorSpan;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -25,42 +17,28 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.SettingActivity;
 import com.silverback.carman.StationMapActivity;
-import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationEvAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.databinding.FragmentMainStationBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationEvRunnable;
-import com.silverback.carman.threads.StationEvTask;
 import com.silverback.carman.threads.StationGasRunnable;
-import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.StationHydroRunnable;
-import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.StationInfoRunnable;
-import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
-import com.silverback.carman.viewmodels.ImageViewModel;
-import com.silverback.carman.viewmodels.LocationViewModel;
-import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
-import com.silverback.carman.views.ProgressButton;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class MainStationFragment extends Fragment implements
         StationGasAdapter.OnGasItemClickCallback,
@@ -72,6 +50,7 @@ public class MainStationFragment extends Fragment implements
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum InfoBoard { GAS, EV }
+    private OnStationFragmentCallback callback;
 
     private FragmentMainStationBinding binding;
 
@@ -85,6 +64,8 @@ public class MainStationFragment extends Fragment implements
     private List<MultiTypeEvItem> evSimpleList;
     private List<StationHydroRunnable.HydroStationObj> hydroList;
 
+    private StationViewModel stationViewModel;
+
     private Location mLastLocation, location;
     private String[] defaultParams;
     private int progbtnId;
@@ -92,9 +73,10 @@ public class MainStationFragment extends Fragment implements
 
     private int prevEvPos = -1;
     private int prevEvCount = -1;
-    //private final boolean bStnOrder = false;
 
-    private boolean isNetworkConnected;
+    public interface OnStationFragmentCallback {
+        void onStationsSet(int btnId);
+    }
 
     public static class MultiTypeEvItem {
         StationEvRunnable.Item item;
@@ -112,10 +94,12 @@ public class MainStationFragment extends Fragment implements
     }
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), this::settingActivityResult);
+            new ActivityResultContracts.StartActivityForResult(), this::getStationMapResult);
 
     // Empty constructor
-    public MainStationFragment() {}
+    public MainStationFragment(OnStationFragmentCallback callback) {
+        this.callback = callback;
+    }
 
     public void setGasStationList(List<StationGasRunnable.Item> gasStationList, int btnId, String gasCode) {
         this.gasStationList = gasStationList;
@@ -133,25 +117,21 @@ public class MainStationFragment extends Fragment implements
     public void setHydroStationList(List<StationHydroRunnable.HydroStationObj> hydroList, int btnId){
         this.hydroList = hydroList;
         this.progbtnId = btnId;
-        hydroAdapter = new StationHydroAdapter(hydroList, this);
+        hydroAdapter = new StationHydroAdapter(this);
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        //gasStationList = new ArrayList<>();
+        stationViewModel = new ViewModelProvider(this).get(StationViewModel.class);
         evFullList = new ArrayList<>();
         evSimpleList = new ArrayList<>();
-        hydroList = new ArrayList<>();
-        //setStationLocation(progbtnId);
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
-        log.i("onCreateView in MainStationFragment");
         binding = FragmentMainStationBinding.inflate(inflater, container, false);
         binding.recyclerStation.setVisibility(View.VISIBLE);
 
@@ -167,12 +147,7 @@ public class MainStationFragment extends Fragment implements
         final FuelStation station = FuelStation.values()[progbtnId];
         switch(station) {
             case GAS:
-                gasListAdapter.setStationList(gasStationList);
-                binding.recyclerStation.setAdapter(gasListAdapter);
-                break;
-
-            case SERVICE:
-                log.i("Service Stations: %s", location);
+                setGasStations();
                 break;
 
             case EV:
@@ -180,11 +155,11 @@ public class MainStationFragment extends Fragment implements
                 break;
 
             case HYDRO:
-                binding.recyclerStation.setAdapter(hydroAdapter);
+                setHydroStations();
                 break;
+
             default:break;
         }
-
         return binding.getRoot();
     }
 
@@ -197,6 +172,7 @@ public class MainStationFragment extends Fragment implements
         gasIntent.putExtra("station", FuelStation.GAS.ordinal());
         gasIntent.putExtra("gasInfo", gasStationList.get(pos));
         startActivity(gasIntent);
+
     }
 
     @Override
@@ -274,10 +250,23 @@ public class MainStationFragment extends Fragment implements
         startActivity(hydroIntent);
     }
 
+    private void setGasStations() {
+        gasListAdapter.setGasStationList(gasStationList);
+        binding.recyclerStation.setAdapter(gasListAdapter);
+        callback.onStationsSet(FuelStation.GAS.ordinal());
+
+        stationViewModel.getStationInfoArray().observe(getViewLifecycleOwner(), sparseInfoArray -> {
+            gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray);
+        });
+    }
+
     // Show the gas station facilities and make the partial bining
+    /*
     public void setGasStationFacility(SparseArray<StationInfoRunnable.Info> sparseInfoArray) {
         gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray);
     }
+
+     */
 
     private void setEvStations() {
         evFullList.clear();
@@ -285,7 +274,6 @@ public class MainStationFragment extends Fragment implements
         evFullList.addAll(evStationList);
 
         List<StationEvRunnable.Item> tempList = new ArrayList<>(evStationList);
-
         for(int m = 0; m < tempList.size(); m++) {
             if(tempList.get(m).kindDetail.matches("C001")) {
                 log.i("Expressway EV Charger: %s", tempList.get(m).busiNm);
@@ -321,10 +309,13 @@ public class MainStationFragment extends Fragment implements
         binding.recyclerStation.setAdapter(evListAdapter);
         evListAdapter.submitEvList(evSimpleList);
         tempList.clear();
+        callback.onStationsSet(FuelStation.EV.ordinal());
     }
 
     private void setHydroStations() {
-
+        hydroAdapter.setHydroStationList(hydroList);
+        binding.recyclerStation.setAdapter(hydroAdapter);
+        callback.onStationsSet(FuelStation.HYDRO.ordinal());
     }
 
     /*
@@ -361,6 +352,7 @@ public class MainStationFragment extends Fragment implements
      */
 
 
+    /*
     private SpannableString getNoStationMessage(){
         SpannableString spannableString;
         if(isNetworkConnected) {
@@ -419,18 +411,22 @@ public class MainStationFragment extends Fragment implements
         return spannableString;
     }
 
+     */
      private void settingActivityResult(ActivityResult result) {
 
+     }
+
+     private void getStationMapResult(ActivityResult result) {
+         log.i("stationmap result");
      }
 
     // Reorder near station list according to the distance/price, which is called from the layout
     // file as well.
     public void onStationFabClick(boolean bStnOrder) {
         gasStationList = gasListAdapter.sortStationList(bStnOrder);
-        gasListAdapter.setStationList(gasStationList);
+        gasListAdapter.setGasStationList(gasStationList);
         gasListAdapter.notifyItemRangeChanged(0, gasStationList.size());
         binding.recyclerStation.smoothScrollToPosition(0);
     }
-
 
 }

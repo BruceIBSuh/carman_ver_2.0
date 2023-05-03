@@ -25,7 +25,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     private Context context;
     private OnHydroItemClickListener callback;
-    private final List<StationHydroRunnable.HydroStationObj> hydroList;
+    private List<StationHydroRunnable.HydroStationObj> hydroList;
     private final DecimalFormat df;
     private String distUnit;
 
@@ -33,12 +33,15 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         void onHydroItemClicked(int position);
     }
 
-    public StationHydroAdapter(List<StationHydroRunnable.HydroStationObj> hydroList,
-                               OnHydroItemClickListener callback) {
+    public StationHydroAdapter(OnHydroItemClickListener callback) {
         this.callback = callback;
-        this.hydroList = hydroList;
+        //this.hydroList = hydroList;
         this.df = (DecimalFormat) DecimalFormat.getInstance();
 
+    }
+
+    public void setHydroStationList(List<StationHydroRunnable.HydroStationObj> hydroList) {
+        this.hydroList = hydroList;
     }
 
     protected static class ViewHolder extends RecyclerView.ViewHolder {

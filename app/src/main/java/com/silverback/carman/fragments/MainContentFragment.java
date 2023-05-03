@@ -110,9 +110,9 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
 
     }
 
-    public void updateTotalExpense(int totalExpense) {
-        int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-        mAdapter.notifyItemChanged(content, autoId);
+    public void updateTotalExpense(int autoId) {
+        int feed = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
+        mAdapter.notifyItemChanged(feed, autoId);
     }
 
 }

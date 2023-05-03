@@ -63,40 +63,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
-    -->
-    <!--
-    android:animateLayoutChanges="true"
-    android:inAnimation="@anim/slide_in_right"
-    android:outAnimation="@anim/sidle_out_left"
-    -->
 
-    <!--
-    <ViewFlipper
-        android:id="@+id/viewFlipper"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginBottom="50dp"
-        android:measureAllChildren="false"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_contents"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_stations"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
-        <TextView
-            android:id="@+id/tv_emptyview"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal|top"
-            android:gravity="center"
-            android:padding="16dp" />
-    </ViewFlipper>
-    -->
     <ViewSwitcher
         android:id="@+id/viewSwitcher"
         android:visibility="gone"
@@ -149,6 +116,7 @@
             app:imgRef="@drawable/bg_hydrogen_station"
             app:btnId="hydro" />
 
+        <!-- Leave empty space centered in the bottom -->
         <View
             android:id="@+id/bottom_view2"
             android:visibility="invisible"

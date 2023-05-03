@@ -1,6 +1,7 @@
 package com.silverback.carman;
 
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.location.Location;
 import android.location.LocationListener;
@@ -63,11 +64,11 @@ public class StationMapActivity extends AppCompatActivity implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
-    enum Station {
+    public enum Station {
         GAS(Constants.MAP_GAS_SCALE), SVC(10), EV(Constants.MAP_EV_SCALE), HYDRO(Constants.MAP_HYDRO_SCALE);
         final int scale;
         Station(int scale) {this.scale = scale;}
-        int getScale() {return scale;}
+        //int getScale() {return scale;}
     }
     public enum ItemType { STATION_INFO, COMMENT, AD }
     public enum State { EXPANDED, COLLAPSED, IDLE }
@@ -138,17 +139,26 @@ public class StationMapActivity extends AppCompatActivity implements
         if(getIntent() != null) {
             int category = getIntent().getIntExtra("station", 0);
             Station stn = Station.values()[category];
-
+            /*
             binding.recyclerComments.setVisibility(View.GONE);
             binding.inclEv.getRoot().setVisibility(View.GONE);
             binding.inclHydro.getRoot().setVisibility(View.GONE);
+
+             */
             mapScale = stn.scale;
+
 
             switch(stn) {
                 case GAS:
                     actionBar.setTitle(getString(R.string.map_title_gas));
                     StationGasRunnable.Item gasItem = getIntent().getParcelableExtra("gasInfo");
                     binding.recyclerComments.setVisibility(View.VISIBLE);
+                    binding.fabCollapse.setVisibility(View.VISIBLE);
+
+                    binding.fabCollapse.setOnClickListener(fab -> {
+                        binding.appBar.setExpanded(mCurrentState != State.EXPANDED, true);
+                    });
+
 
                     commentAdapter = new StationCommentAdapter();
                     binding.recyclerComments.setAdapter(commentAdapter);
@@ -170,6 +180,7 @@ public class StationMapActivity extends AppCompatActivity implements
                     //mapScale = Constants.MAP_GAS_SCALE;
                     log.i("gas scale: %s", mapScale);
                     break;
+
                 case EV:
                     actionBar.setTitle(getString(R.string.map_title_ev));
                     Bundle evBundle = getIntent().getExtras();
@@ -234,6 +245,7 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if(item.getItemId() == android.R.id.home) {
+
             finish();
             return true;
         }
@@ -243,30 +255,31 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
         if (verticalOffset == 0) {
-            if (mCurrentState != State.EXPANDED) onStateChanged(appBarLayout, State.EXPANDED);
+            //if (mCurrentState != State.EXPANDED) onStateChanged(appBarLayout, State.EXPANDED);
             mCurrentState = State.EXPANDED;
+            binding.fabCollapse.setImageResource(R.drawable.ic_arrow_up);
 
         } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
-            if (mCurrentState != State.COLLAPSED) onStateChanged(appBarLayout, State.COLLAPSED);
-                // Better to remove the ad item from the recyclerview items to improve performance.
-                /*
-                int adPosition = Math.round((float)multiTypeCommentItemList.size() / 2);
-                final int adItemType = ItemType.AD.ordinal();
-                multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
-                commentAdapter.submitPostList(multiTypeCommentItemList);
-                 */
+            //if (mCurrentState != State.COLLAPSED) onStateChanged(appBarLayout, State.COLLAPSED);
             mCurrentState = State.COLLAPSED;
+            binding.fabCollapse.setImageResource(R.drawable.ic_arrow_down);
+
+            /* Better to remove the ad item from the recyclerview items to improve performance.
+            int adPosition = Math.round((float)multiTypeCommentItemList.size() / 2);
+            final int adItemType = ItemType.AD.ordinal();
+            multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
+            commentAdapter.submitPostList(multiTypeCommentItemList);
+             */
+
 
         } else {
-            if (mCurrentState != State.IDLE) onStateChanged(appBarLayout, State.IDLE);
+            //if (mCurrentState != State.IDLE) onStateChanged(appBarLayout, State.IDLE);
             mCurrentState = State.IDLE;
         }
-
     }
 
-    public void onStateChanged(AppBarLayout appBarLayout, State state) {
+    //public void onStateChanged(AppBarLayout appBarLayout, State state) {}
 
-    }
 
     // Implement RecyclerItemDecoUtil.RecyclerStickyHeaderListener to display the header view
     // of the station comment recyclerview when collapsed.

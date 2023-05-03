@@ -112,7 +112,6 @@ public class StationGasRunnable implements Runnable{
                         mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS);
                     }
                 } else {
-                    log.i("no item fetched");
                     if (radius.equals(String.valueOf(Constants.GEOFENCE_RADIUS))) {
                         mTask.setCurrentStation(null);
                         mTask.handleTaskState(DOWNLOAD_CURRENT_STATION_FAIL);
@@ -150,8 +149,8 @@ public class StationGasRunnable implements Runnable{
     }
 
     private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
             .build();
 
     private static class RetrofitClient {

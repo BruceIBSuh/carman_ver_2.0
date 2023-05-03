@@ -52,7 +52,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
         df = BaseActivity.getDecimalFormatInstance();
     }
 
-    public void setStationList(List<StationGasRunnable.Item> stationList) {
+    public void setGasStationList(List<StationGasRunnable.Item> stationList) {
         this.stationList = stationList;
     }
 

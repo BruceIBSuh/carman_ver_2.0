@@ -46,6 +46,7 @@
         <!--android:measureAllChildren="false"-->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_comments"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:layout_insetEdge="bottom"
@@ -55,7 +56,9 @@
         <!-- Display Ev Station -->
         <include
             layout="@layout/map_ev_info"
-            android:id="@+id/incl_ev" />
+            android:id="@+id/incl_ev"
+            android:visibility="gone"
+            android:background="@android:color/transparent"/>
             <!--
             android:id="@+id/incl_ev"
             android:layout_width="match_parent"
@@ -64,9 +67,10 @@
             -->
         <include
             layout="@layout/map_hydro_info"
-            android:id="@+id/incl_hydro" />
+            android:id="@+id/incl_hydro"
+            android:visibility="gone"
+            android:background="@android:color/transparent"/>
             <!--
-
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -75,15 +79,19 @@
 
     </FrameLayout>
 
-    <!--
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab_navi"
+        android:id="@+id/fab_collapse"
+        android:visibility="gone"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:src="@drawable/ic_gas"
-        android:layout_marginBottom="25dp"
         android:contentDescription="@null"
+        android:alpha="0.5"
+        android:clickable="true"
+        android:focusable="true"
+        app:srcCompat="@drawable/ic_arrow_up"
+        app:backgroundTint="@android:color/holo_red_light"
+        app:rippleColor="@color/colorPrimary"
         app:layout_anchor="@+id/recycler_comments"
-        app:layout_anchorGravity="end|top"/>
-    -->
+        app:layout_anchorGravity="end|top" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
