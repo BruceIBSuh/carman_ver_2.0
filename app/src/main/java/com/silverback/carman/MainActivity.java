@@ -488,7 +488,8 @@ public class MainActivity extends BaseActivity implements
 
             getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
                     .replace(R.id.nav_host_fragment, MainContentFragment.class, null)
-                    .addToBackStack(null).commit();
+                    //.addToBackStack(null)
+                    .commit();
 
             return;
 

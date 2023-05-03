@@ -11,6 +11,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.work.WorkManager;
 
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.material.snackbar.Snackbar;
@@ -60,9 +61,6 @@ public class IntroActivity extends BaseActivity  {
         binding = ActivityIntroBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Initialize Admob on worker thread
-        //new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
-
         // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
@@ -77,7 +75,7 @@ public class IntroActivity extends BaseActivity  {
             binding.pbIntro.setVisibility(View.VISIBLE);
             binding.viewStarterOn.setVisibility(View.VISIBLE);
 
-            isNetworkConnected = checkNetworkConnected(this);
+            //isNetworkConnected = checkNetworkConnected(this);
             if(!isNetworkConnected) {
                 //String msg = getString(R.string.error_no_network_upload_fail);
                 //Toast.makeText(this, msg, Toast.LENGTH_LONG).show();

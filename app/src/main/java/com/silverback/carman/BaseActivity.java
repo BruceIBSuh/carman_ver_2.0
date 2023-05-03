@@ -111,7 +111,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         isNetworkConnected = checkNetworkConnected(this);
         if(!isNetworkConnected) {
             log.i("Network disconnected");
-            /*
             WorkManager workManager = WorkManager.getInstance(this);
             workManager.enqueue(requestNetworkConnectedWork());
             workManager.getWorkInfoByIdLiveData(requestNetworkConnectedWork().getId())
@@ -120,7 +119,7 @@ public abstract class BaseActivity extends AppCompatActivity {
                         isNetworkConnected = workInfo.getOutputData().getBoolean("network", false);
                     });
 
-             */
+
         }
     }
 
