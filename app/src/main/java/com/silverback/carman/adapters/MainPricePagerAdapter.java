@@ -32,6 +32,7 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     private MainPricePagerFragment districtFragment;
     private MainPricePagerFragment favStationFragment;
     private String fuelCode;
+    private boolean isGasPriceUpdated;
 
     public MainPricePagerAdapter(FragmentActivity fa) {
         super(fa);
@@ -39,6 +40,10 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     // Invoked when the spinner changes or users reset the top priority gas station.
     public void setFuelCode(String fuelCode) {
         this.fuelCode = fuelCode;
+    }
+
+    public void checkGasPriceUpdate(boolean isUpdated) {
+        this.isGasPriceUpdated = isUpdated;
     }
 
     @NonNull
@@ -57,7 +62,6 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     public void onBindViewHolder(@NonNull FragmentViewHolder holder, int position,
                                  @NonNull List<Object> payloads){
         if(payloads.isEmpty()) {
-            log.i("payloads empty");
             super.onBindViewHolder(holder, position, payloads);
         } else if(payloads.get(0) instanceof String){
             log.i("update gas price: %s", payloads.get(0));

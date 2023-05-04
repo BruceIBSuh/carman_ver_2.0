@@ -199,7 +199,6 @@ public class IntroActivity extends BaseActivity  {
                     binding.viewStarterOn.setVisibility(View.GONE);
                 });
                 snackbar.show();
-
                  */
             }
         });
@@ -221,25 +220,26 @@ public class IntroActivity extends BaseActivity  {
         mainIntent.putExtra("userId", userId);
         mainIntent.putExtra("autoId", autoId);
 
+        // Get the gas prices from the internal storage as long as the update interval is not passed,
+        // which is currently set to 1 hrs.
         if(isNetworkConnected && checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();
             String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
 
             // Download the current gas prices and save them in the cache.
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
-            opinetModel.districtPriceDone().observe(this, isSaved -> {
-                log.i("isOpinetSaved: %s", isSaved);
-                // Successfully download the gas price info from the Opinet server
-                if(isSaved) {
+            opinetModel.districtPriceDone().observe(this, isGasPriceUpdated -> {
+                // Check if the latest gas prices has been downloaded and saved in the internal storage.
+                log.i("isOpinetSaved: %s", isGasPriceUpdated);
+                if(isGasPriceUpdated) {
                     mSettings.edit().putLong(Constants.OPINET_UPDATE, System.currentTimeMillis()).apply();
                 }
-                mainIntent.putExtra("isGasPrice", isSaved);
+                mainIntent.putExtra("isGasPriceUpdated", isGasPriceUpdated);
                 startActivity(mainIntent);
                 finish();
             });
 
         } else {
-            mainIntent.putExtra("isGasPrice", isNetworkConnected);
             startActivity(mainIntent);
             finish();
         }
@@ -283,7 +283,7 @@ public class IntroActivity extends BaseActivity  {
     public boolean checkPriceUpdate() {
         long currentTime = System.currentTimeMillis();
         long lastUpdate = mSettings.getLong(Constants.OPINET_UPDATE, 0L);
-        return (currentTime - lastUpdate) > 1;// Constants.OPINET_UPDATE_INTERVAL;
+        return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
     }
 
 }

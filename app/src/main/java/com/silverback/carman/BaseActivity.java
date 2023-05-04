@@ -118,8 +118,6 @@ public abstract class BaseActivity extends AppCompatActivity {
                         log.i("Work Info: %s", workInfo.getOutputData().getBoolean("network", false));
                         isNetworkConnected = workInfo.getOutputData().getBoolean("network", false);
                     });
-
-
         }
     }
 

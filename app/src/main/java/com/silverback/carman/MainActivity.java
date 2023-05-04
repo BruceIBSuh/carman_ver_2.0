@@ -124,6 +124,8 @@ public class MainActivity extends BaseActivity implements
     private String gasCode;
     private File tempFile;
     private MenuItem autoNameItem;
+
+    private boolean isGasPriceUpdated;
     private int progbtnId;
     //private boolean isGasPrice;
     private boolean bStnOrder = false; //false: distance true:price
@@ -150,12 +152,13 @@ public class MainActivity extends BaseActivity implements
 
         // Set initial values to fields
         boolean isFirstInit = getIntent().getBooleanExtra("isFirstInit", false);
+        isGasPriceUpdated = getIntent().getBooleanExtra("isGasPriceUpdated", true);
         //isGasPriceFetched = getIntent().getBooleanExtra("isGasPrice", false);
         //isGasPrice = checkNetworkConnected(this);
 
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
-        defaultParams = getDefaultParams();// 0:gas type 1:radius 2:order(distance or price)
-
+        // Default params 0:gas type 1:radius 2:order(distance or price)
+        defaultParams = getDefaultParams();
         // Pop up the dialog for showing the perm guide only when the app starts first time.
         if(isFirstInit) {
             // Required the external storage permisssion as for Android 10 or above
@@ -324,13 +327,17 @@ public class MainActivity extends BaseActivity implements
         //if(Objects.equals(defaultParams[0], arrGasCode[pos])) return;
         // Update the average price and the district price in the viewpager when the gas type changes
         // Bugs around here.
+
+        // Default gas code and selected one in the spinner.
         gasCode = (defaultParams[0].equals(arrGasCode[pos]))? defaultParams[0] : arrGasCode[pos];
 
         // When successfully fetching the gas prices, they should be changed as the gas code(spinner
         // value) changes.
         binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
         mainPricePagerAdapter.setFuelCode(gasCode);
+        mainPricePagerAdapter.checkGasPriceUpdate(isGasPriceUpdated);
         mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
+
         createGasInfoBar();
 
         // With the near-station recyclerview in the foreground, update the price info with a new gas
@@ -838,11 +845,13 @@ public class MainActivity extends BaseActivity implements
     }
 
     private String[] getDefaultParams() {
-        return new String[] {
+        log.i("autoId: %s", autoId);
+        return new String[]{
                 mRoom.settingPreferenceModel().queryFuelType(autoId),
                 mSettings.getString(Constants.SEARCHING_RADIUS, "2500"),
                 mSettings.getString(Constants.ORDER, "2")
         };
+
     }
 
 
