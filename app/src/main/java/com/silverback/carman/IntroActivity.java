@@ -92,7 +92,6 @@ public class IntroActivity extends BaseActivity  {
                     binding.viewStarterOn.setVisibility(View.GONE);
                 });
 
-
             } else {
                 new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
                 // When using the external storage for saving the app data, the user id would
@@ -103,8 +102,8 @@ public class IntroActivity extends BaseActivity  {
             }
         });
 
-        // The activity is restarted by ExpenseActivity as it is initiated by clicking the Geofence
-        // notification.
+        // The activity is restarted from ExpenseActivity as it has been initiated by clicking
+        // the Geofence notification.
         if(getIntent().getBooleanExtra("isGeofencing", false)) {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();

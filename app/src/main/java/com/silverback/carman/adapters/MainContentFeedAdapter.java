@@ -252,11 +252,12 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         } else {
             contentType = ContentType.values()[position];
             if(contentType == ContentType.VIEWPAGER_EXPENSE) {
+                log.i("Content expense pager");
                 //if((Integer)payloads.get(0) >= 0) {
                 mainExpPagerAdapter.setAutoId((int)payloads.get(0));
                 expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                 //final int total = (Integer)obj;
-                //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), autoId);
+                mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), payloads.get(0));
                 //}
             }
         }

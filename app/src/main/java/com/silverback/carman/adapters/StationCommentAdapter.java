@@ -27,6 +27,8 @@ import com.silverback.carman.databinding.MapGasInfoBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
@@ -42,15 +44,22 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     private final FirebaseFirestore firestore;
     private final AsyncListDiffer<StationMapActivity.MultiTypeCommentItem> mDiffer;
     private final SimpleDateFormat sdf;
+    private final DecimalFormat df;
+    private int totalCommentNum;
 
     public StationCommentAdapter() {//}, List<StationMapActivity.MultiTypeCommentItem> multiTypeCommentList) {
         firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_COMMENT);
         sdf = new SimpleDateFormat("yy.MM.dd HH:mm", Locale.getDefault());
+        df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
     }
 
     public void submitPostList(List<StationMapActivity.MultiTypeCommentItem> multiTypeList) {
         mDiffer.submitList(multiTypeList);
+    }
+
+    public void setTotalCommentNum(int commentNum) {
+        this.totalCommentNum = commentNum;
     }
 
     // ViewHolder
@@ -80,6 +89,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         TextView getCarWashView() { return binding.tvWash; }
         TextView getCvsView() { return binding.tvCvs; }
         TextView getServiceView() { return binding.tvService; }
+        TextView getCommentNumView() { return binding.tvValueNumComment; }
         //ImageView getStationImageView() { return binding.imgStation; }
     }
 
@@ -132,6 +142,8 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 header.getCarWashView().setText(context.getString(wash));
                 header.getCvsView().setText(context.getString(cvs));
                 header.getServiceView().setText(context.getString(svc));
+
+                header.getCommentNumView().setText(df.format(totalCommentNum));
 
                 break;
 
@@ -211,8 +223,8 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 @Override
                 public boolean areContentsTheSame(@NonNull StationMapActivity.MultiTypeCommentItem oldItem,
                                                   @NonNull StationMapActivity.MultiTypeCommentItem newItem) {
-
                     if(oldItem.getViewType() == ItemType.HEADER_STN_INFO.ordinal()) return true;//?
+
                     else if(oldItem.getViewType() == newItem.getViewType()) {
                         if(oldItem.getViewType() == ItemType.COMMENT.ordinal()) {
                             return oldItem.getDocument().equals(newItem.getDocument());

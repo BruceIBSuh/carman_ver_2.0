@@ -101,11 +101,15 @@ public class MainStationFragment extends Fragment implements
         this.callback = callback;
     }
 
+    public void setGasStationAdapter(StationGasAdapter gasAdapter) {
+        this.gasListAdapter = gasAdapter;
+    }
+
     public void setGasStationList(List<StationGasRunnable.Item> gasStationList, int btnId, String gasCode) {
         this.gasStationList = gasStationList;
         this.gasCode = gasCode;
         this.progbtnId = btnId;
-        gasListAdapter = new StationGasAdapter(this);
+        //gasListAdapter = new StationGasAdapter(this);
     }
 
     public void setEvStationList(List<StationEvRunnable.Item> evStationList, int btnId) {
@@ -251,22 +255,24 @@ public class MainStationFragment extends Fragment implements
     }
 
     private void setGasStations() {
-        gasListAdapter.setGasStationList(gasStationList);
+        //gasListAdapter.setGasStationList(gasStationList);
+        gasListAdapter.submitGasStationList(gasStationList);
         binding.recyclerStation.setAdapter(gasListAdapter);
         callback.onStationsSet(FuelStation.GAS.ordinal());
 
+        /*
         stationViewModel.getStationInfoArray().observe(getViewLifecycleOwner(), sparseInfoArray -> {
             gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray);
         });
+
+         */
     }
 
     // Show the gas station facilities and make the partial bining
-    /*
+
     public void setGasStationFacility(SparseArray<StationInfoRunnable.Info> sparseInfoArray) {
         gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray);
     }
-
-     */
 
     private void setEvStations() {
         evFullList.clear();
@@ -420,13 +426,11 @@ public class MainStationFragment extends Fragment implements
          log.i("stationmap result");
      }
 
-    // Reorder near station list according to the distance/price, which is called from the layout
+    // Reorder near stations according to the distance/price, which is called from the layout
     // file as well.
     public void onStationFabClick(boolean bStnOrder) {
         gasStationList = gasListAdapter.sortStationList(bStnOrder);
-        gasListAdapter.setGasStationList(gasStationList);
-        gasListAdapter.notifyItemRangeChanged(0, gasStationList.size());
+        gasListAdapter.submitGasStationList(gasStationList);
         binding.recyclerStation.smoothScrollToPosition(0);
     }
-
 }

@@ -51,4 +51,5 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
             log.i("MainExpensePagerAdapter notifyItemChanged: %s", payloads.get(0));
         }
     }
+
 }

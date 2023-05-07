@@ -68,7 +68,6 @@ import com.silverback.carman.fragments.BoardWriteFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.CustomPostingObject;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -120,6 +119,7 @@ public class BoardActivity extends BaseActivity implements
     public enum PostingBoard { RECENT, POPULAR, AUTOCLUB, NOTI }
     public enum PostViewType { POST, AD, NOTI }
     public enum Media { GALLEARY, CAMERA, NO_IMAGE }
+    public enum AutoFilter { AUTOMAKER, MODELNAME, ENGINETYPE, AUTOYEAR }
 
     public static final int CONTENT_VIEW_TYPE = 0;
     public static final int AD_VIEW_TYPE = 1;
@@ -136,7 +136,7 @@ public class BoardActivity extends BaseActivity implements
     private BoardPagerAdapter pagerAdapter;
     private BoardWriteFragment writePostFragment;
     private ActionBar actionBar;
-    private TextView tvMessage;
+    private TextView tvAutoFilterMessage;
 
     // Fields
     private JSONArray jsonAutoArray;
@@ -148,7 +148,6 @@ public class BoardActivity extends BaseActivity implements
     private boolean isLocked, isReadMode;
     private int postingPage;
     private Uri photoUri;
-    private int autoId;
 
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
@@ -196,13 +195,10 @@ public class BoardActivity extends BaseActivity implements
         cbAutoFilter = new ArrayList<>();
         postingPage = PostingBoard.RECENT.ordinal();
 
-        // Create the autofilter checkbox if the user's auto data is set. If null, it catches the
-        // exception that calls setNoAutofilterText().
-        log.i("autoId in BoardActivity: %s", autoId);
-        // autoId starts with 0;
+        // autoId starts with 0 and is defined in BaseActivity, not here.
         if(autoId > -1) {
             mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
-                log.i("auto data: %s", autoData);
+                log.i("load autoinfo");
                 jsonAutoFilter = autoData;
                 createAutofilter(jsonAutoFilter, binding.autofilter);
             });
@@ -310,6 +306,7 @@ public class BoardActivity extends BaseActivity implements
                     break;
 
                 case AUTOCLUB:
+                    log.i("OnPageChangeCallback");
                     animAutoFilter(true);
                     if(cbAutoFilter.size() > 0) {
                         clubTitle = createAutoClubTitle();
@@ -389,32 +386,33 @@ public class BoardActivity extends BaseActivity implements
         pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
     }
 
-
-
+    /*
     protected void addTabIconAndTitle(TabLayout tabLayout) {
         List<String> tabTitleList = null;
         List<Drawable> tabIconList = null;
-
         tabTitleList = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
-        /*
-        if(context instanceof ExpenseActivity) {
-            tabTitleList = Arrays.asList(getResources().getStringArray(R.array.tab_carman_title));
-            Drawable[] icons = {
-                    ContextCompat.getDrawable(this, R.drawable.ic_gas),
-                    ContextCompat.getDrawable(this, R.drawable.ic_service),
-                    ContextCompat.getDrawable(this, R.drawable.ic_stats)};
-            tabIconList = Arrays.asList(icons);
 
-        } else if(context instanceof BoardActivity) {
-            tabTitleList = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
-        }
-         */
+//        if(context instanceof ExpenseActivity) {
+//            tabTitleList = Arrays.asList(getResources().getStringArray(R.array.tab_carman_title));
+//            Drawable[] icons = {
+//                    ContextCompat.getDrawable(this, R.drawable.ic_gas),
+//                    ContextCompat.getDrawable(this, R.drawable.ic_service),
+//                    ContextCompat.getDrawable(this, R.drawable.ic_stats)};
+//            tabIconList = Arrays.asList(icons);
+//
+//        } else if(context instanceof BoardActivity) {
+//            tabTitleList = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
+//        }
 
         for(int i = 0; i < tabLayout.getTabCount(); i++) {
             Objects.requireNonNull(tabLayout.getTabAt(i)).setText(tabTitleList.get(i));
             //Objects.requireNonNull(tabLayout.getTabAt(i)).setIcon(tabIconList.get(i));
         }
     }
+
+     */
+
+
 
     // Slide down the tab as the activity is created.
     public void animTabLayout() {
@@ -477,7 +475,7 @@ public class BoardActivity extends BaseActivity implements
     // In case that any auto filter that is initially saved as a json string is not set, show the
     // text which contains a clickable span to initiate SettingPrefActivity to set the auto filter.
     private void setNoAutoFilterText() {
-        tvMessage = new TextView(this);
+        tvAutoFilterMessage = new TextView(this);
         SpannableString ss = new SpannableString(getString(R.string.board_autoclub_set));
         ClickableSpan clickableSpan = new ClickableSpan(){
             @Override
@@ -491,14 +489,14 @@ public class BoardActivity extends BaseActivity implements
 
         ss.setSpan(clickableSpan, 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         ss.setSpan(new ForegroundColorSpan(Color.RED), 0, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        tvMessage.setText(ss);
+        tvAutoFilterMessage.setText(ss);
 
         // Required to make ClickableSpan workable.
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         params.setMarginStart(24);
-        tvMessage.setMovementMethod(LinkMovementMethod.getInstance());
-        binding.autofilter.addView(tvMessage, params);
+        tvAutoFilterMessage.setMovementMethod(LinkMovementMethod.getInstance());
+        binding.autofilter.addView(tvAutoFilterMessage, params);
     }
 
     /*
@@ -518,11 +516,16 @@ public class BoardActivity extends BaseActivity implements
      * @param v parent container
      * @throws JSONException may occur while converting JSONString to JSONArray
      */
-    public void createAutofilter(String json, ViewGroup v) {
+    public void createAutofilter(String json, ViewGroup viewGroup) {
         if(TextUtils.isEmpty(json)) {
             setNoAutoFilterText();
             binding.imgbtnLock.setVisibility(View.GONE);
             return;
+        } else {
+            if(tvAutoFilterMessage != null) {
+                log.i("no autofilter message");
+                binding.autofilter.removeView(binding.autofilter.getChildAt(2));
+            }
         }
 
         try { jsonAutoArray = new JSONArray(json);}
@@ -533,26 +536,29 @@ public class BoardActivity extends BaseActivity implements
         params.setMarginEnd(10);
 
         isLocked = mSettings.getBoolean(Constants.AUTOCLUB_LOCK, false);
-        switchFilterLock(isLocked);
-
+        switchFilterLockImg(isLocked);
         jsonAutoArray.remove(2);//Exclude the auto type.
 
         for(int i = 0; i < jsonAutoArray.length(); i++) {
-            CheckBox cb = new CheckBox(v.getContext());
+            CheckBox cb = new CheckBox(viewGroup.getContext());
             cb.setTag(i);
             cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             cb.setTextColor(Color.WHITE);
             chkboxList.add(i, cb);
+
+            // The null item should be replaced w/ the item label.
             if(jsonAutoArray.isNull(i)) {
-                switch(i) {
-                    case 0:
+                switch(AutoFilter.values()[i]) {
+                    // The first case shouldn't be applied.
+                    case AUTOMAKER:
                         setNoAutoFilterText();
                         binding.imgbtnLock.setVisibility(View.GONE);
                         return;
-                    case 1: cb.setText(R.string.pref_auto_model);break;
-                    case 2: cb.setText(R.string.pref_engine_type);break;
-                    case 3: cb.setText(R.string.board_filter_year);break;
+                    case MODELNAME: cb.setText(R.string.pref_auto_model); break;
+                    case ENGINETYPE: cb.setText(R.string.pref_engine_type);break;
+                    case AUTOYEAR: cb.setText(R.string.board_filter_year);break;
                 }
+
                 cb.setEnabled(false);
 
             } else {
@@ -570,28 +576,33 @@ public class BoardActivity extends BaseActivity implements
                 if(cb.isChecked()) cbAutoFilter.add(cb.getText().toString());
                 cb.setOnCheckedChangeListener(this);
             }
-            v.addView(cb, params);
+
+            viewGroup.addView(cb, params);
         }
+
+        // Set the club title based on this autofilter.
+        clubTitle = createAutoClubTitle();
+        actionBar.setTitle(clubTitle);
+        //addTabIconAndTitle(binding.tabBoard);
 
         binding.imgbtnLock.setOnClickListener(imgview -> {
             isLocked = !isLocked;
             mSettings.edit().putBoolean(Constants.AUTOCLUB_LOCK, isLocked).apply();
-            switchFilterLock(isLocked);
-            //Persist each checkbox value in the setting
+            switchFilterLockImg(isLocked);
+
+            //Persist each checkbox value in the setting -> refactor: required to save in Room
             for(int i = 1; i < chkboxList.size(); i++) {
                 if(isLocked) {
                     chkboxList.get(i).setEnabled(false);
                     String key = Constants.AUTOFILTER + i;
                     mSettings.edit().putBoolean(key, chkboxList.get(i).isChecked()).apply();
 
-                } else {
-                    if(!TextUtils.isEmpty(jsonAutoArray.optString(i))) chkboxList.get(i).setEnabled(true);
-                }
+                } else chkboxList.get(i).setEnabled(!jsonAutoArray.isNull(i));
             }
         });
     }
 
-    private void switchFilterLock(boolean isLocked) {
+    private void switchFilterLockImg(boolean isLocked) {
         int res = (isLocked)? R.drawable.ic_autofilter_lock : R.drawable.ic_autofilter_unlock;
         binding.imgbtnLock.setImageResource(res);
         if(binding.imgbtnLock.getVisibility() == View.GONE) binding.imgbtnLock.setVisibility(View.VISIBLE);
@@ -666,19 +677,26 @@ public class BoardActivity extends BaseActivity implements
                 break;
 
             case Constants.REQUEST_BOARD_SETTING_AUTOCLUB:
+                /*
+                log.i("setting autoclub: %s", result.getData().getStringExtra("autodata"));
                 if(TextUtils.isEmpty(result.getData().getStringExtra("autodata"))) return;
-                jsonAutoFilter = result.getData().getStringExtra("autodata");
-                binding.autofilter.removeView(tvMessage);
+                */
+                // Update the auto filter.
+                log.i("Activity result back");
+                // Room is responsible for updating the autofilter, observing if any autofilter
+                // item changes at all.
+                //jsonAutoFilter = result.getData().getStringExtra("autodata");
+                //binding.autofilter.removeView(tvMessage);
                 // Create the autofilter checkboxes and set inital values to the checkboxes
-                createAutofilter(jsonAutoFilter, binding.autofilter);
+                //createAutofilter(jsonAutoFilter, binding.autofilter);
 
-                // Update the pagerAdapter
+                // Update the pager adapter
                 //pagerAdapter.setAutoFilterValues(cbAutoFilter);
                 pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
                 binding.boardPager.setCurrentItem(PostingBoard.AUTOCLUB.ordinal(), true);
 
-                clubTitle = createAutoClubTitle();
-                addTabIconAndTitle(binding.tabBoard);
+                //clubTitle = createAutoClubTitle();
+                //addTabIconAndTitle(binding.tabBoard);
                 break;
 
             default: break;

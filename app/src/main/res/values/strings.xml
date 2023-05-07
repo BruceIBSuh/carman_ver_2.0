@@ -136,6 +136,9 @@
     <string name="map_ev_no_contact">연락처없음</string>
     <string name="map_hydro_bizhour">운영시간:</string>
     <string name="map_hydro_price">가격:</string>
+    <string name="map_gas_comment">댓글</string>
+    <string name="map_gas_favorite">단골등록</string>
+    <string name="map_gas_rate">평가</string>
 
     <!-- ExpenseActivity -->
     <string name="exp_toolbar_title">내차 관리</string>

@@ -312,6 +312,7 @@ public class BoardPagerFragment extends Fragment implements
     }
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
+
         for(DocumentSnapshot doc : querySnapshot) {
             if(currentPage == autoClubPage) {
                 if(autofilter == null || autofilter.size() == 0) break;
@@ -336,7 +337,6 @@ public class BoardPagerFragment extends Fragment implements
                 }
                 multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNumber));
             }
-
         }
 
 

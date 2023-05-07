@@ -191,7 +191,6 @@ public class SettingActivity extends BaseActivity implements
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             }
         });
-
     }
 
 
@@ -528,17 +527,19 @@ public class SettingActivity extends BaseActivity implements
      */
 
 
-    // Add the setting fragmnet and register the fragment lifecycle listener.
+    // Add SettingPrefFragment and register the fragment lifecycle listener.
     private void addPreferenceFragment(FragmentManager fm, PreferenceFragmentCompat fragment) {
         fm.beginTransaction().replace(R.id.frame_setting, fragment, "settingGeneral")
                 .addToBackStack(null)
                 .commit();
+
         fm.registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
             @Override
             public void onFragmentAttached(@NonNull FragmentManager fm,
                                            @NonNull Fragment f, @NonNull Context context) {
                 super.onFragmentAttached(fm, f, context);
             }
+
             @Override
             public void onFragmentViewCreated(
                     @NonNull FragmentManager fm, @NonNull Fragment fragment, @NonNull View v,

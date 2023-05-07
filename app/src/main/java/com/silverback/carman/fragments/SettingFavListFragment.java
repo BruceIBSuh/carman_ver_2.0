@@ -4,12 +4,17 @@ package com.silverback.carman.fragments;
 import android.os.Bundle;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -64,7 +69,7 @@ public class SettingFavListFragment extends Fragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
+        //setHasOptionsMenu(true);
 
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         firestore = FirebaseFirestore.getInstance();
@@ -133,11 +138,42 @@ public class SettingFavListFragment extends Fragment implements
         if(favStationTask != null) favStationTask = null;
     }
 
+    @Override
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        MenuHost menuHost = requireActivity();
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {}
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                if(menuItem.getItemId() == android.R.id.home) {
+                    // Update the placeholder in FavProviderEntity accroding to the position of
+                    // the edited fasvorte list.
+                    if(mAdapter != null) {
+                        int position = 0;
+                        for(FavProviderEntity entity : favList) {
+                            entity.placeHolder = position;
+                            position++;
+                        }
+                        mRoom.favoriteModel().updatePlaceHolder(favList);
+                    }
+                }
+                return false;
+            }
+            @Override
+            public void onPrepareMenu(@NonNull Menu menu) {}
+
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+    }
+
+
 
     // To make onOptionsItemSelected() working in Fragment,  setHasOptionsMenu defined in onCreate()
     // is set to true and the return value must be true. This callback concurrently invokes the same
     // method defined in the parent Activity, in which the return value must be false in order to
     // prevent invoking sequentially.
+    /*
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem menuItem) {
         if(menuItem.getItemId() == android.R.id.home) {
@@ -156,6 +192,8 @@ public class SettingFavListFragment extends Fragment implements
 
         return true;
     }
+
+     */
 
     // If an item moves up to the first placeholder, initiate the task to fetch the price data from
     // the Opinet server and save it in the cache storage.

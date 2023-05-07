@@ -54,9 +54,23 @@ public class StationGasRunnable implements Runnable{
         void handleTaskState(int state);
     }
 
+    // Retrofit2 interface
+    public interface RetrofitApi {
+        String BASE_URL = "https://www.opinet.co.kr/api/";
+        @GET("aroundAll.do")
+        Call<StationAroundModel> getGasStationAroundModel (
+                @Query("code") String code,
+                @Query("x") float x, // KATEC provided
+                @Query("y") float y, // KATEC provided
+                @Query("radius") int radius,
+                @Query("sort") int sort,
+                @Query("prodcd") String prodCd,
+                @Query("out") String out
+        );
+    }
+
     // Constructor
     public StationGasRunnable(StationListMethod task) {
-        //if(fireStore == null) fireStore = FirebaseFirestore.getInstance();
         mTask = task;
     }
 
@@ -72,7 +86,7 @@ public class StationGasRunnable implements Runnable{
         // Get the default params and location passed over here from MainActivity
         String fuelCode = defaultParams[0];
         String radius = defaultParams[1].replace(",", "");
-        log.i("radius: %s", radius);
+
         int rad = Integer.parseInt(radius);
         int order = Integer.parseInt(defaultParams[2]);
 
@@ -96,25 +110,29 @@ public class StationGasRunnable implements Runnable{
                 // Retrofit2 Error Handling.
                 // Retrofit2 has a different concept of handling "successful" requests than Retrofit.
                 // In Retrofit2, all requests that can be executed(sent to the API) and for which
-                // you're receiving a response are seen as "successful", the meaning of which is
-                // that you need to manually check whether the request is actually successful(status:
-                // 200 - 299) or not(status 400-599)
+                // you're receiving a response are seen as "successful", meaning that you need to
+                // manually check whether the request is actually successful(status: 200 - 299) or
+                // not(status 400-599)
                 StationAroundModel model = response.body();
                 assert model != null;
                 List<Item> itemList = model.result.oilList;
 
                 if(itemList.size() > 0) {
+                    // Get the current staton which should be within the geofence radius
                     if (radius.equals(String.valueOf(Constants.GEOFENCE_RADIUS))) {
                         mTask.setCurrentStation(itemList.get(0));
                         mTask.handleTaskState(DOWNLOAD_CURRENT_STATION);
+                    // Get the neighboring stations w/ the given radius
                     } else {
                         mTask.setNearStationList(itemList);
                         mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS);
                     }
+
                 } else {
                     if (radius.equals(String.valueOf(Constants.GEOFENCE_RADIUS))) {
                         mTask.setCurrentStation(null);
                         mTask.handleTaskState(DOWNLOAD_CURRENT_STATION_FAIL);
+
                     } else {
                         mTask.setNearStationList(null);
                         mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS_FAIL);
@@ -125,7 +143,6 @@ public class StationGasRunnable implements Runnable{
 
             @Override
             public void onFailure(@NonNull Call<StationAroundModel> call, @NonNull Throwable t) {
-                log.e("retrofit failed: %s, %s", call, t);
                 mTask.notifyException(t.getMessage());
                 mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS_FAIL);
                 Thread.currentThread().interrupt();
@@ -133,24 +150,10 @@ public class StationGasRunnable implements Runnable{
         });
     }
 
-    public interface RetrofitApi {
-        String BASE_URL = "https://www.opinet.co.kr/api/";
-        @GET("aroundAll.do")
-        Call<StationAroundModel> getGasStationAroundModel (
-                @Query("code") String code,
-                @Query("x") float x, // KATEC provided
-                @Query("y") float y, // KATEC provided
-                @Query("radius") int radius,
-                @Query("sort") int sort,
-                @Query("prodcd") String prodCd,
-                @Query("out") String out
-        );
-
-    }
 
     private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
             .build();
 
     private static class RetrofitClient {
@@ -166,7 +169,7 @@ public class StationGasRunnable implements Runnable{
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
 
-        // Bill-Pugh Singleton instance
+        // Bill-Pugh Singleton instance(Thread-safe singleton)
         private static class LazyHolder { static final RetrofitClient sInstance = new RetrofitClient();}
         public static RetrofitClient getIntance() {
             return RetrofitClient.LazyHolder.sInstance;
@@ -191,7 +194,7 @@ public class StationGasRunnable implements Runnable{
         public List<Item> oilList;
     }
 
-    // Parcelable is required for MainActivity to pass this to StationMapActivity as an Intent extra.
+    // MainActivity to StationMapActivity needs parcelable as params
     public static class Item implements Parcelable {
         @SerializedName("UNI_ID")
         @Expose
@@ -223,7 +226,6 @@ public class StationGasRunnable implements Runnable{
         public boolean getIsCarWash() {
             return isCarWash;
         }
-
          */
 
         public boolean isCVS;

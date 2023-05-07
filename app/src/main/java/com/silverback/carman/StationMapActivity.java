@@ -143,7 +143,6 @@ public class StationMapActivity extends AppCompatActivity implements
             binding.recyclerComments.setVisibility(View.GONE);
             binding.inclEv.getRoot().setVisibility(View.GONE);
             binding.inclHydro.getRoot().setVisibility(View.GONE);
-
              */
             mapScale = stn.scale;
 
@@ -154,11 +153,10 @@ public class StationMapActivity extends AppCompatActivity implements
                     StationGasRunnable.Item gasItem = getIntent().getParcelableExtra("gasInfo");
                     binding.recyclerComments.setVisibility(View.VISIBLE);
                     binding.fabCollapse.setVisibility(View.VISIBLE);
-
+                    // FAB event handler to have the map collapsed or expanded.
                     binding.fabCollapse.setOnClickListener(fab -> {
                         binding.appBar.setExpanded(mCurrentState != State.EXPANDED, true);
                     });
-
 
                     commentAdapter = new StationCommentAdapter();
                     binding.recyclerComments.setAdapter(commentAdapter);
@@ -402,6 +400,7 @@ public class StationMapActivity extends AppCompatActivity implements
             multiTypeCommentList.add(adPosition, new MultiTypeCommentItem(adItemType));
             */
             commentAdapter.submitPostList(multiTypeCommentList);
+            commentAdapter.setTotalCommentNum(queryCommentShot.size());
 
         }).addOnFailureListener(e -> log.e("query comment failed: %s", e));
 
@@ -448,7 +447,6 @@ public class StationMapActivity extends AppCompatActivity implements
             @Override
             public void onGlobalLayout() {
                 int height = binding.inclEv.getRoot().getMeasuredHeight();
-                log.i("ev Height: %s", height);
                 if(height > 0) {
                     appbarParams.setMargins(0, 0, 0, height);
                     createNaverMap();

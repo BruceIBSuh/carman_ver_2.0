@@ -31,6 +31,11 @@ import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.LocationViewModel;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class MainContentFragment extends Fragment implements MainContentFeedAdapter.MainContentAdapterListener{
 
     private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFragment.class);
@@ -81,6 +86,12 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
     }
 
     @Override
+    public void onPause() {
+        super.onPause();
+
+    }
+
+    @Override
     public void onClickPostingIcon(int category) {
         Intent boardIntent = new Intent(requireActivity(), BoardActivity.class);
         boardIntent.putExtra("category", category);
@@ -110,9 +121,15 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
 
     }
 
-    public void updateTotalExpense(int autoId) {
+    public void updateTotalExpense(int autoId, int totalExpense) {
+        log.i("update total expensse:%s, %s", autoId, totalExpense);
         int feed = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-        mAdapter.notifyItemChanged(feed, autoId);
+        mAdapter.notifyItemChanged(feed, totalExpense);
     }
+
+    public void setRecyclerViewScroll() {
+        binding.recyclerContent.smoothScrollToPosition(0);
+    }
+
 
 }

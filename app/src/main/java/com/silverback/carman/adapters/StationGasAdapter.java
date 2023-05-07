@@ -13,20 +13,26 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.AsyncListDiffer;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.common.collect.Lists;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerGasBinding;
+import com.silverback.carman.fragments.MainStationFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationInfoRunnable;
 
 import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.ViewHolder> {
 
@@ -36,6 +42,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
     // Objects
     private Context context;
     private List<StationGasRunnable.Item> stationList;
+    private final AsyncListDiffer<StationGasRunnable.Item> mDiffer;
     private final OnGasItemClickCallback mListener;
     private final DecimalFormat df;
 
@@ -47,13 +54,20 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
     // Constructor
     public StationGasAdapter(OnGasItemClickCallback listener) {
         super();
-        log.i("station gas adapter");
+        mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_GAS);
         mListener = listener;
-        df = BaseActivity.getDecimalFormatInstance();
+        df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
+        df.applyPattern("#,###");
+        df.setDecimalSeparatorAlwaysShown(false);
     }
 
     public void setGasStationList(List<StationGasRunnable.Item> stationList) {
         this.stationList = stationList;
+    }
+
+    public void submitGasStationList(List<StationGasRunnable.Item> gasStationList) {
+        this.stationList = gasStationList;
+        mDiffer.submitList(Lists.newArrayList(gasStationList));
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -83,7 +97,9 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
 
     @Override
     public void onBindViewHolder(@NonNull StationGasAdapter.ViewHolder holder, int position) {
-        final StationGasRunnable.Item data = stationList.get(position);
+        //final StationGasRunnable.Item data = stationList.get(position);
+        final StationGasRunnable.Item data = mDiffer.getCurrentList().get(position);
+
         //String stnId = data.getStnId(); // Pass Station ID when clicking a cardview item.
         int resLogo = getGasStationImage(data.stnCompany);
         //String carwash = (data.getIsCarWash())?context.getString(R.string.general_carwash_yes):context.getString(R.string.general_carwash_no);
@@ -126,8 +142,26 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
 
     @Override
     public int getItemCount() {
-        return stationList.size();
+        //return stationList.size();
+        return mDiffer.getCurrentList().size();
     }
+
+    private static final DiffUtil.ItemCallback<StationGasRunnable.Item> DIFF_CALLBACK_GAS =
+            new DiffUtil.ItemCallback<StationGasRunnable.Item>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull StationGasRunnable.Item oldItem,
+                                               @NonNull StationGasRunnable.Item newItem)
+                {
+                    return oldItem.hashCode() == newItem.hashCode();
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull StationGasRunnable.Item oldItem,
+                                                  @NonNull StationGasRunnable.Item newItem)
+                {
+                    return oldItem.gasPrice == newItem.gasPrice;
+                }
+            };
 
     public List<StationGasRunnable.Item> sortStationList(boolean isPriceOrder) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -146,6 +180,8 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
                         Integer.compare((int) t1.distance, (int) t2.distance));
             }
         }
+
+
 
         return stationList;
     }
