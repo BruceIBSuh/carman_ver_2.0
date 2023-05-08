@@ -15,10 +15,11 @@
         android:layout_marginTop="65dp"
         android:contentDescription="@null"
         android:scaleType="fitCenter"
-        app:srcCompat="@drawable/bg_main_maintitle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/bg_main_maintitle"
+        tools:ignore="ImageContrastCheck" />
     <!--
     <ImageView
         android:id="@+id/pb_intro"
@@ -50,7 +51,7 @@
         android:id="@+id/btn_start"
         android:layout_width="70dp"
         android:layout_height="70dp"
-        android:contentDescription="@null"
+        android:contentDescription="@string/intro_btn_start"
         android:background="@drawable/btn_ignition"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -78,7 +79,8 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:srcCompat="@drawable/bg_main_subtitle" />
+        app:srcCompat="@drawable/bg_main_subtitle"
+        tools:ignore="ImageContrastCheck" />
 
 
     <!--

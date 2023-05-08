@@ -121,10 +121,10 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
 
     }
 
-    public void updateTotalExpense(int autoId, int totalExpense) {
-        log.i("update total expensse:%s, %s", autoId, totalExpense);
-        int feed = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-        mAdapter.notifyItemChanged(feed, totalExpense);
+    public void updateTotalExpense(int autoId) {
+
+        //int feed = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
+        mAdapter.updateMainExepensePager(autoId);
     }
 
     public void setRecyclerViewScroll() {

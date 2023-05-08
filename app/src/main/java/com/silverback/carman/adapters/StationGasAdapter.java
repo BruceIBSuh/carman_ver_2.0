@@ -18,10 +18,8 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.common.collect.Lists;
-import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerGasBinding;
-import com.silverback.carman.fragments.MainStationFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationGasRunnable;
@@ -43,26 +41,23 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
     private Context context;
     private List<StationGasRunnable.Item> stationList;
     private final AsyncListDiffer<StationGasRunnable.Item> mDiffer;
-    private final OnGasItemClickCallback mListener;
+    private final OnGasAdapterListener mListener;
     private final DecimalFormat df;
 
     // Interface
-    public interface OnGasItemClickCallback {
+    public interface OnGasAdapterListener {
         void onGasItemClicked(int pos);
+        void onGasStationListSorted();
     }
 
     // Constructor
-    public StationGasAdapter(OnGasItemClickCallback listener) {
+    public StationGasAdapter(OnGasAdapterListener listener) {
         super();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_GAS);
         mListener = listener;
         df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
         df.applyPattern("#,###");
         df.setDecimalSeparatorAlwaysShown(false);
-    }
-
-    public void setGasStationList(List<StationGasRunnable.Item> stationList) {
-        this.stationList = stationList;
     }
 
     public void submitGasStationList(List<StationGasRunnable.Item> gasStationList) {
@@ -181,7 +176,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
             }
         }
 
-
+        mListener.onGasStationListSorted();
 
         return stationList;
     }

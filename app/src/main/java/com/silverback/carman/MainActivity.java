@@ -131,8 +131,8 @@ public class MainActivity extends BaseActivity implements
     private File tempFile;
     private MenuItem autoNameItem;
 
-    private boolean isGasPriceUpdated;
-    private boolean isFuelTypeChanged;
+    private boolean isGasPriceSaved;
+    private boolean isGasParamsChanged;
 
     private int progbtnId;
     //private boolean isGasPrice;
@@ -160,7 +160,7 @@ public class MainActivity extends BaseActivity implements
 
         // Set initial values to fields
         boolean isFirstInit = getIntent().getBooleanExtra("isFirstInit", false);
-        isGasPriceUpdated = getIntent().getBooleanExtra("isGasPriceUpdated", true);
+        isGasPriceSaved = getIntent().getBooleanExtra("isGasPriceSaved", true);
         //isGasPriceFetched = getIntent().getBooleanExtra("isGasPrice", false);
         //isGasPrice = checkNetworkConnected(this);
 
@@ -339,17 +339,17 @@ public class MainActivity extends BaseActivity implements
         // Bugs around here.
 
         // Compare the default gas code and selected one in the spinner.
-        isFuelTypeChanged = !(gasStationParams[0].equals(arrGasCode[pos]));
-        gasCode = (isFuelTypeChanged)? arrGasCode[pos] : gasStationParams[0];
+        isGasParamsChanged = !(gasStationParams[0].equals(arrGasCode[pos]));
+        gasCode = (isGasParamsChanged)? arrGasCode[pos] : gasStationParams[0];
 
         // When successfully fetching the gas prices, they should be changed as the gas code(spinner
         // value) changes.
         binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
         mainPricePagerAdapter.setFuelCode(gasCode);
-        mainPricePagerAdapter.checkGasPriceUpdate(isGasPriceUpdated);
+        mainPricePagerAdapter.checkGasPriceUpdate(isGasPriceSaved);
         mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
 
-        if(isNetworkConnected) createGasInfoBar();
+        createGasInfoBar();
 
         // Update the multi-info bar with a new oil code.
         binding.appbar.setExpanded(true, true);
@@ -573,7 +573,7 @@ public class MainActivity extends BaseActivity implements
         locationModel.getLocation().removeObserver(locationObserver);
         gasStationParams[0] = gasCode;
 
-        if(stnGasTask == null||mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE ||isFuelTypeChanged)
+        if(stnGasTask == null||mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE ||isGasParamsChanged)
         {
             log.i("startGasStation");
             stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
@@ -589,7 +589,7 @@ public class MainActivity extends BaseActivity implements
                         .addToBackStack(null)
                         .setReorderingAllowed(true)
                         .commit();
-                if(isFuelTypeChanged) gasAdapter.submitGasStationList(stationList);
+                if(isGasParamsChanged) gasAdapter.submitGasStationList(stationList);
             }
 
             stationViewModel.getStationInfoArray().observe(this, sparseInfoArray -> {
@@ -678,6 +678,13 @@ public class MainActivity extends BaseActivity implements
 
     // Get the price info saved in the cache and show them in the price bar.
     private void createGasInfoBar() {
+        // Show the message when the server connection fails
+        if(!isGasPriceSaved) {
+            String msg = getResources().getString(R.string.server_error_opinet_price);
+            binding.gasStatus.tvCollapsedAvg.setText(msg);
+            return;
+        }
+
         // Display the average price in the gas status bar.
         float avgPrice = binding.mainTopFrame.avgPriceView.getAvgGasPrice();
         float avgDiff = binding.mainTopFrame.avgPriceView.getAvgGasDiff();
@@ -743,7 +750,7 @@ public class MainActivity extends BaseActivity implements
                 //mainContentFragment = (MainContentFragment)getSupportFragmentManager().findFragmentByTag("content");
                 if(mainContentFragment != null) {
                     log.i("MainContentFragment: %s", mainContentFragment);
-                    mainContentFragment.updateTotalExpense(autoId, total);
+                    mainContentFragment.updateTotalExpense(autoId);
                 }
 
                 break;
@@ -755,6 +762,7 @@ public class MainActivity extends BaseActivity implements
 
             case Constants.REQUEST_MAIN_SETTING_RADIUS:
                 gasStationParams[1] = resultIntent.getStringExtra("searchRadius");
+                isGasParamsChanged = true;
                 break;
 
             default: break;
@@ -791,10 +799,8 @@ public class MainActivity extends BaseActivity implements
                 autoNameItem.setTitle(pref.autoName);
             });
 
-            mainContentFeedAdapter = new MainContentFeedAdapter(this);
-            int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-            mainContentFeedAdapter.setAutoId(autoId);
-            mainContentFeedAdapter.notifyItemChanged(content, autoId);
+
+            mainContentFragment.updateTotalExpense(autoId);
         }
 
         // Update the general setting variables.

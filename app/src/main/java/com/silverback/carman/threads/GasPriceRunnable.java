@@ -27,7 +27,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
+import okhttp3.OkHttpClient;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -48,6 +50,7 @@ public class GasPriceRunnable implements Runnable {
     private static final String API_KEY = "F186170711";
     // API 29 and higher requires http to be https.
     private static final String BASE_URL = "https://www.opinet.co.kr/api/";
+
 
     static final int AVG = 0;
     static final int SIDO = 1;
@@ -76,16 +79,6 @@ public class GasPriceRunnable implements Runnable {
         String getDistrictCode();
     }
 
-    // Constructor
-    GasPriceRunnable(Context context, OpinetPriceListMethods task, int category) {
-        this.context = context;
-        this.category = category;
-        this.task = task;
-
-        //CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(context);
-        //xmlHandler = new XmlPullParserHandler();
-    }
-
     // Retrofit API.
     public interface RetrofitApi {
         @GET("avgAllPrice.do")
@@ -110,12 +103,29 @@ public class GasPriceRunnable implements Runnable {
         );
     }
 
+
+    // Constructor
+    GasPriceRunnable(Context context, OpinetPriceListMethods task, int category) {
+        this.context = context;
+        this.category = category;
+        this.task = task;
+
+        //CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(context);
+        //xmlHandler = new XmlPullParserHandler();
+    }
+
+    private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .build();
+
     private static class RetrofitClient {
         private final RetrofitApi retrofitApi;
         private RetrofitClient() {
-            Gson gson = new GsonBuilder().setLenient().create(); //make it less strict
+            Gson gson = new GsonBuilder()/*.setLenient()*/.create(); //make it less strict
             Retrofit retrofit = new Retrofit.Builder()
                     .baseUrl(BASE_URL)
+                    .client(okHttpClient)
                     .addConverterFactory(GsonConverterFactory.create(gson))
                     .build();
 
@@ -123,15 +133,9 @@ public class GasPriceRunnable implements Runnable {
         }
 
         // Cosntructor: Bill-Pugh thread-safte Singleton instance
-        private static class LazyHolder {
-            private static final RetrofitClient sInstance = new RetrofitClient();
-        }
-        public static RetrofitClient getIntance() {
-            return RetrofitClient.LazyHolder.sInstance;
-        }
-        public RetrofitApi getRetrofitApi() {
-            return retrofitApi;
-        }
+        private static class LazyHolder { private static final RetrofitClient sInstance = new RetrofitClient(); }
+        public static RetrofitClient getIntance() { return RetrofitClient.LazyHolder.sInstance; }
+        public RetrofitApi getRetrofitApi() { return retrofitApi;}
     }
 
     @Override
@@ -156,7 +160,7 @@ public class GasPriceRunnable implements Runnable {
                             AvgPriceModel avgModel = response.body();
                             assert avgModel != null;
                             List<AvgPrice> avgPriceList = new ArrayList<>(avgModel.result.avgPriceList);
-
+                            log.i("avg price list: %s", avgPriceList.size());
                             if(!avgPriceList.isEmpty()) {
                                 avgPriceList.remove(avgPriceList.get(3)); // Exclude Kerotene
                                 savePriceInfo(avgPriceList, Constants.FILE_CACHED_AVG_PRICE);
@@ -164,6 +168,7 @@ public class GasPriceRunnable implements Runnable {
                             } else {
                                 task.setErrorMessage("empty list");
                                 task.handlePriceTaskState(TASK_FAIL);
+                                Thread.currentThread().interrupt();
                             }
 
                         }
@@ -173,6 +178,7 @@ public class GasPriceRunnable implements Runnable {
                             log.e("Average price retrofit failed: %s", t.toString());
                             task.setErrorMessage(t.toString());
                             task.handlePriceTaskState(TASK_FAIL);
+                            Thread.currentThread().interrupt();
                         }
                     });
 
@@ -215,6 +221,8 @@ public class GasPriceRunnable implements Runnable {
                             } else {
                                 task.setErrorMessage("empty list");
                                 task.handlePriceTaskState(TASK_FAIL);
+                                Thread.currentThread().interrupt();
+
                             }
                         }
 
@@ -223,6 +231,7 @@ public class GasPriceRunnable implements Runnable {
                             log.e("SidoPrice reftrofit failed: %s", t);
                             task.setErrorMessage(t.toString());
                             task.handlePriceTaskState(TASK_FAIL);
+                            Thread.currentThread().interrupt();
                         }
                     });
                     /*
@@ -263,6 +272,7 @@ public class GasPriceRunnable implements Runnable {
                             } else {
                                 task.setErrorMessage("empty list");
                                 task.handlePriceTaskState(TASK_FAIL);
+                                Thread.currentThread().interrupt();
                             }
                         }
 
@@ -271,6 +281,7 @@ public class GasPriceRunnable implements Runnable {
                             log.e("sigun price retrofit failed: %s", t);
                             task.setErrorMessage(t.toString());
                             task.handlePriceTaskState(TASK_FAIL);
+                            Thread.currentThread().interrupt();
                         }
                     });
                     break;

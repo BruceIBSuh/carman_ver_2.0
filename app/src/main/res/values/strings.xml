@@ -536,5 +536,10 @@
     <string name="err_intro_distcode">지역코드 내려받기를 실패하였습니다</string>
     <string name="err_expense_mileage">입력 주행거리가 현재 주행거리보다 클 수 없습니다</string>
 
+    <!-- Server Connection Error -->
+    <string name="server_error_opinet_price">서버 연결에 실패해서 가격 정보를 받지 못했습니다</string>
 
+
+    <!-- ContentDescription -->
+    <string name="intro_btn_start">시작버튼</string>
 </resources>

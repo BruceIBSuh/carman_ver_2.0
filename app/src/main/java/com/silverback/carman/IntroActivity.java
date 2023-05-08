@@ -69,6 +69,13 @@ public class IntroActivity extends BaseActivity  {
         //isFirstInit = false;
         defaultDistrict = getResources().getStringArray(R.array.default_district);
 
+        // The activity is restarted from ExpenseActivity as it has been initiated by clicking
+        // the Geofence notification.
+        if(getIntent().getBooleanExtra("isGeofencing", false)) {
+            binding.pbIntro.setVisibility(View.VISIBLE);
+            regularInitProcess();
+        }
+
         // On clicking the start button, fork the process into the first launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
@@ -102,17 +109,12 @@ public class IntroActivity extends BaseActivity  {
             }
         });
 
-        // The activity is restarted from ExpenseActivity as it has been initiated by clicking
-        // the Geofence notification.
-        if(getIntent().getBooleanExtra("isGeofencing", false)) {
-            binding.pbIntro.setVisibility(View.VISIBLE);
-            regularInitProcess();
-        }
+
     }
 
     @Override
-    public void onStop() {
-        super.onStop();
+    public void onPause() {
+        super.onPause();
         if(distCodeTask != null) distCodeTask = null;
         if(gasPriceTask != null) gasPriceTask = null;
         // Prevent the dialog from leaking if the network is disconnected and the alert dialog
@@ -153,8 +155,8 @@ public class IntroActivity extends BaseActivity  {
 
                 // Put the default district(sido, sigun, code) into the setting.
                 // Refactor required to be converted to Enum type.
-                JSONArray jsonDistArray = new JSONArray(Arrays.asList(
-                        getResources().getStringArray(R.array.default_district)));
+                JSONArray jsonDistArray = new JSONArray(Arrays.asList(getResources()
+                        .getStringArray(R.array.default_district)));
                 mSettings.edit().putString(Constants.DISTRICT, jsonDistArray.toString()).apply();
 
                 // Retrive the default service items as JSONArray and save them in SharedPreferences.
@@ -182,9 +184,11 @@ public class IntroActivity extends BaseActivity  {
                     try {
                         if(isComplete) regularInitProcess();
                         else throw new FileNotFoundException();
+
                     } catch(FileNotFoundException e) {
                         e.printStackTrace();
                         Toast.makeText(this, R.string.err_intro_distcode, Toast.LENGTH_SHORT).show();
+                        regularInitProcess();
                     }
                 });
 
@@ -209,7 +213,6 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
-        log.i("regular init");
         // Update the login time in the server
         DocumentReference userRef = firestore.collection("users").document(userId);
         userRef.update("last_login",  FieldValue.serverTimestamp());
@@ -221,22 +224,33 @@ public class IntroActivity extends BaseActivity  {
 
         // Get the gas prices from the internal storage as long as the update interval is not passed,
         // which is currently set to 1 hrs.
-        if(isNetworkConnected && checkPriceUpdate()) {
+        if(checkPriceUpdate()) {
+            log.i("update interval passed");
             JSONArray json = getDefaultDistrict();
-            String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
+            //String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
+            String sigunCode = json.optString(2);
+            log.i("district code(sigun code): %s", sigunCode);
 
             // Download the current gas prices and save them in the cache.
-            gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, distCode);
-            opinetModel.districtPriceDone().observe(this, isGasPriceUpdated -> {
+            gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, sigunCode);
+            opinetModel.districtPriceDone().observe(this, isSaved -> {
                 // Check if the latest gas prices has been downloaded and saved in the internal storage.
-                log.i("isOpinetSaved: %s", isGasPriceUpdated);
-                if(isGasPriceUpdated) {
+                log.i("isOpinetSaved: %s", isSaved);
+                if(isSaved) {
                     mSettings.edit().putLong(Constants.OPINET_UPDATE, System.currentTimeMillis()).apply();
                 }
-                mainIntent.putExtra("isGasPriceUpdated", isGasPriceUpdated);
+
+                mainIntent.putExtra("isGasPriceSaved", isSaved);
                 startActivity(mainIntent);
                 finish();
             });
+
+            opinetModel.distGasPriceError().observe(this, errors -> {
+                StringBuilder sb = new StringBuilder();
+                for(String error : errors) sb.append(error);
+                Toast.makeText(this, sb.toString(), Toast.LENGTH_SHORT).show();
+            });
+
 
         } else {
             startActivity(mainIntent);

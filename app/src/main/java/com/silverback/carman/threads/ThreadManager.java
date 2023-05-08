@@ -223,6 +223,19 @@ public class ThreadManager {
         }
     }
 
+    // Downloads the average, Sido, and Sigun price from the opinet and saves them in the specified
+    // file location.
+    public static GasPriceTask startGasPriceTask(Context context, OpinetViewModel model, String distCode) {
+        GasPriceTask gasPriceTask = (GasPriceTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(gasPriceTask == null) gasPriceTask = new GasPriceTask(context);
+        gasPriceTask.initPriceTask(model, distCode);
+
+        InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getAvgPriceRunnable());
+        InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getSidoPriceRunnable());
+        InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getSigunPriceRunnable());
+
+        return gasPriceTask;
+    }
 
 
     public static DistrictDownloadTask saveDistrictCodeTask(Context context, OpinetViewModel model) {
@@ -260,19 +273,6 @@ public class ThreadManager {
         return dispSpinnerTask;
     }
 
-    // Downloads the average, Sido, and Sigun price from the opinet and saves them in the specified
-    // file location.
-    public static GasPriceTask startGasPriceTask(Context context, OpinetViewModel model, String distCode) {
-        GasPriceTask gasPriceTask = (GasPriceTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
-        if(gasPriceTask == null) gasPriceTask = new GasPriceTask(context);
-        gasPriceTask.initPriceTask(model, distCode);
-
-        InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getAvgPriceRunnable());
-        InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getSidoPriceRunnable());
-        InnerClazz.sInstance.threadPoolExecutor.execute(gasPriceTask.getSigunPriceRunnable());
-
-        return gasPriceTask;
-    }
 
     public static StationFavTask startFavTask(@Nullable String stnId, @Nullable StationViewModel model) {
         StationFavTask favStationTask = (StationFavTask) InnerClazz.sInstance.mThreadTaskQueue.poll();

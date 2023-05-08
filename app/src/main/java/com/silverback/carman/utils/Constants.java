@@ -103,6 +103,9 @@ public class Constants {
 
 
     // SharedPreferences key name, which is the key name of each preference.xml
+    public static final String DISTRICT = "carman_pref_district";
+    public static final String SERVICE_ITEMS = "carman_service_checklist";
+
     public static final String USER_NAME = "carman_pref_username";
     public static final String USER_IMAGE = "carman_pref_user_image";
     //public static final String AUTO_DATA = "carman_pref_autodata";
@@ -123,7 +126,7 @@ public class Constants {
     public static final String FAVORITE_GAS = "carman_pref_favorite_gas";
     public static final String FAVORITE_SVC = "carman_pref_favorite_svc";
     public static final String FUEL = "carman_pref_ls_fuel";
-    public static final String DISTRICT = "carman_pref_district";
+
     public static final String SEARCHING_RADIUS = "carman_pref_searching_radius";
     public static final String ORDER = "carman_pref_ls_station_order";
     public static final String SERVICE_PERIOD = "carman_pref_svc_period";
@@ -137,7 +140,7 @@ public class Constants {
     public static final String CoverImageWidth = "com.silverback.carman.coverimage.width";
     public static final String CoverImageHeight = "com.silverback.carman.coverimage.height";
     public static final String CODE = "carman_pref_district_code";
-    public static final String SERVICE_ITEMS = "carman_service_checklist";
+
 
     public static final String GEOFENCE_LIST = "geofence_list_for_reboot";
 

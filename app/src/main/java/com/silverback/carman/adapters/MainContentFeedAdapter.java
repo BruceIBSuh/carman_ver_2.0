@@ -257,7 +257,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 mainExpPagerAdapter.setAutoId((int)payloads.get(0));
                 expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                 //final int total = (Integer)obj;
-                mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), payloads.get(0));
+                //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), payloads.get(0));
+
                 //}
             }
         }
@@ -280,5 +281,10 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             Uri imgUri = Uri.parse((String)imageList.get(0));
             Glide.with(context).load(imgUri).fitCenter().into(imgview);
         }
+    }
+
+    public void updateMainExepensePager(int autoId) {
+        mainExpPagerAdapter.setAutoId(autoId);
+        expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
     }
 }

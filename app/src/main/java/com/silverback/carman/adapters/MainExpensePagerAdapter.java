@@ -45,6 +45,7 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
     @Override
     public void onBindViewHolder(@NonNull FragmentViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
+        log.i("MainExpensepagre position: %s", position);
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {

@@ -77,6 +77,7 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
         int outstate = 0;
         boolean isSaved;
         index++;
+        log.i("price index: %s", index);
         if(index == 3) {
             switch (state) {
                 case TASK_COMPLETE:
@@ -96,6 +97,9 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
             // Otherwise, post error messages to the caller.
             log.i("GasPriceTask: %s", isSaved);
             viewModel.districtPriceDone().postValue(isSaved);
+            if(!isSaved && errMessageList.size() > 0) {
+                viewModel.distGasPriceError().postValue(errMessageList);
+            }
             sThreadManager.handleState(this, outstate);
         }
     }

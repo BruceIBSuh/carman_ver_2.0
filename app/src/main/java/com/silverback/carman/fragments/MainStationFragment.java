@@ -41,7 +41,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainStationFragment extends Fragment implements
-        StationGasAdapter.OnGasItemClickCallback,
+        StationGasAdapter.OnGasAdapterListener,
         StationEvAdapter.OnEvItemClickListener,
         StationHydroAdapter.OnHydroItemClickListener {
 
@@ -177,6 +177,12 @@ public class MainStationFragment extends Fragment implements
         gasIntent.putExtra("gasInfo", gasStationList.get(pos));
         startActivity(gasIntent);
 
+    }
+
+    @Override
+    public void onGasStationListSorted() {
+        log.i("sort gas stations done");
+        binding.recyclerStation.scrollToPosition(0);
     }
 
     @Override
@@ -431,6 +437,6 @@ public class MainStationFragment extends Fragment implements
     public void onStationFabClick(boolean bStnOrder) {
         gasStationList = gasListAdapter.sortStationList(bStnOrder);
         gasListAdapter.submitGasStationList(gasStationList);
-        binding.recyclerStation.smoothScrollToPosition(0);
+        //binding.recyclerStation.smoothScrollToPosition(0);
     }
 }

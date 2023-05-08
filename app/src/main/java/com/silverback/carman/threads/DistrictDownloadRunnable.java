@@ -7,6 +7,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.R;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -15,6 +17,9 @@ import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+import okhttp3.OkHttpClient;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -30,10 +35,11 @@ import retrofit2.http.Query;
 public class DistrictDownloadRunnable implements Runnable {
 
     // Logging
-    //private final LoggingHelper log = LoggingHelperFactory.create(DistrictDownloadRunnable.class);
+    private final LoggingHelper log = LoggingHelperFactory.create(DistrictDownloadRunnable.class);
     static final int TASK_COMPLETE = 1;
     static final int TASK_FAIL = -1;
 
+    final String opinetKey = "F186170711";
     // Constants. API 29 and higher requires http to be https.
     private static final String BASE_URL = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
             ? "https://www.opinet.co.kr/api/"
@@ -65,7 +71,6 @@ public class DistrictDownloadRunnable implements Runnable {
     DistrictDownloadRunnable(Context context, OpinetDistCodeMethods task) {
         this.context = context;
         mTask = task;
-
     }
 
     @Override
@@ -74,11 +79,10 @@ public class DistrictDownloadRunnable implements Runnable {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
         final String[] arrSido = context.getResources().getStringArray(R.array.sido_code);
-        final String opinetKey = "F186170711";
         List<Area> areaList = new ArrayList<>();
         index = 0;
-        for(String sidocode : arrSido) {
 
+        for(String sidocode : arrSido) {
             Call<AreaCodeModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
                     .getAreaCodeModel(opinetKey, sidocode, "json");
@@ -89,24 +93,41 @@ public class DistrictDownloadRunnable implements Runnable {
                                        @NonNull Response<AreaCodeModel> response) {
                    AreaCodeModel model = response.body();
                    assert model != null;
-
                    areaList.addAll(model.result.areaList);
+                   /*
                    if(index == arrSido.length - 1) {
                        boolean isSaved = saveDistCode(areaList);
                        mTask.hasDistCodeSaved(isSaved);
                        mTask.handleDistCodeTask(TASK_COMPLETE);
                    }
                    index++;
+
+                    */
                 }
 
                 @Override
                 public void onFailure(@NonNull Call<AreaCodeModel> call, @NonNull Throwable t) {
                     t.printStackTrace();
                     mTask.handleDistCodeTask(TASK_FAIL);
+                    Thread.currentThread().interrupt();
                 }
             });
         }
+
+        if(areaList.size() > 0) {
+            boolean isSaved = saveDistCode(areaList);
+            mTask.hasDistCodeSaved(isSaved);
+            mTask.handleDistCodeTask(TASK_COMPLETE);
+        } else {
+            mTask.hasDistCodeSaved(false);
+            mTask.handleDistCodeTask(TASK_FAIL);
+        }
     }
+
+    private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .build();
 
     private static class RetrofitClient {
         private final RetrofitApi retrofitApi;
@@ -114,15 +135,14 @@ public class DistrictDownloadRunnable implements Runnable {
             Gson gson = new GsonBuilder().setLenient().create(); //make it less strict
             Retrofit retrofit = new Retrofit.Builder()
                     .baseUrl(BASE_URL)
+                    .client(okHttpClient)
                     .addConverterFactory(GsonConverterFactory.create(gson))
                     .build();
 
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
         // Bill-Pugh Singleton instance
-        private static class LazyHolder {
-            private static final RetrofitClient sInstance = new RetrofitClient();
-        }
+        private static class LazyHolder { private static final RetrofitClient sInstance = new RetrofitClient();}
         public static RetrofitClient getIntance() {
             return RetrofitClient.LazyHolder.sInstance;
         }
@@ -161,6 +181,7 @@ public class DistrictDownloadRunnable implements Runnable {
             ObjectOutputStream oos = new ObjectOutputStream(fos)) {
             oos.writeObject(list);
             return true;
+
         } catch (IOException e) { e.printStackTrace();}
 
         return false;
