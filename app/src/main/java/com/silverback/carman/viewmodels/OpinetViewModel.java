@@ -16,7 +16,6 @@ public class OpinetViewModel extends ViewModel {
 
     private MutableLiveData<Boolean> distCode;
     private MutableLiveData<Boolean> districtPrice;
-    private MutableLiveData<List<String>> distGasPriceError;
     private MutableLiveData<Boolean> favoritePrice;
     private MutableLiveData<Map<String, Float>> favoritePriceData;
     private MutableLiveData<List<DistrictDownloadRunnable.Area>> spinnerList;
@@ -31,12 +30,6 @@ public class OpinetViewModel extends ViewModel {
         return districtPrice;
     }
 
-    public MutableLiveData<List<String>> distGasPriceError() {
-        if(distGasPriceError == null) distGasPriceError = new MutableLiveData<>();
-        return distGasPriceError;
-    }
-
-    //
     public MutableLiveData<Boolean> favoritePriceComplete() {
         if(favoritePrice == null) favoritePrice = new MutableLiveData<>();
         return favoritePrice;

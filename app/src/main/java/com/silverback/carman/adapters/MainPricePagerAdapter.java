@@ -72,7 +72,6 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
         }
     }
 
-
     @Override
     public int getItemCount() {
         return MainPricePagerFragment.PagerEnum.values().length;

@@ -31,18 +31,13 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
-import androidx.lifecycle.Observer;
 import androidx.preference.PreferenceManager;
-import androidx.room.Room;
 import androidx.work.BackoffPolicy;
 import androidx.work.Constraints;
 import androidx.work.NetworkType;
 import androidx.work.OneTimeWorkRequest;
-import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 import androidx.work.WorkRequest;
 
@@ -172,8 +167,10 @@ public abstract class BaseActivity extends AppCompatActivity {
     // as well.
     public JSONArray getDefaultDistrict() {
         try {
-            return new JSONArray(mSettings.getString(Constants.DISTRICT, Arrays.asList(
-                    getResources().getStringArray(R.array.default_district)).toString()));
+            return new JSONArray(
+                    mSettings.getString(Constants.DISTRICT,
+                    Arrays.asList(getResources().getStringArray(R.array.default_district)).toString())
+            );
         } catch(JSONException e) {
             e.printStackTrace();
             return null;

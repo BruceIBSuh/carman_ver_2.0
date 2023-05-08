@@ -94,15 +94,13 @@ public class DistrictDownloadRunnable implements Runnable {
                    AreaCodeModel model = response.body();
                    assert model != null;
                    areaList.addAll(model.result.areaList);
-                   /*
+
                    if(index == arrSido.length - 1) {
                        boolean isSaved = saveDistCode(areaList);
                        mTask.hasDistCodeSaved(isSaved);
                        mTask.handleDistCodeTask(TASK_COMPLETE);
                    }
                    index++;
-
-                    */
                 }
 
                 @Override
@@ -112,15 +110,6 @@ public class DistrictDownloadRunnable implements Runnable {
                     Thread.currentThread().interrupt();
                 }
             });
-        }
-
-        if(areaList.size() > 0) {
-            boolean isSaved = saveDistCode(areaList);
-            mTask.hasDistCodeSaved(isSaved);
-            mTask.handleDistCodeTask(TASK_COMPLETE);
-        } else {
-            mTask.hasDistCodeSaved(false);
-            mTask.handleDistCodeTask(TASK_FAIL);
         }
     }
 

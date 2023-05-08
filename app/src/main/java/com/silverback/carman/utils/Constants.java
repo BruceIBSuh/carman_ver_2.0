@@ -25,7 +25,7 @@ public class Constants {
     public static final int GALLERY = 1;
     public static final int CAMERA = 2;
 
-    public static final long OPINET_UPDATE_INTERVAL = 1000 * 60;// * 60;
+    public static final long OPINET_UPDATE_INTERVAL = 1000 * 60 * 60;
 
     public static final int NUM_FEED_EXPENSE = 2;
     public static final int MAX_REGIT_AUTO = 5;

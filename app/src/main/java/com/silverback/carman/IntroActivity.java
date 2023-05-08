@@ -125,7 +125,6 @@ public class IntroActivity extends BaseActivity  {
     // Refactor requried: JSONArray as to the sido code and the service items currently defined as
     // resources and saved in SharedPreferences should be refactored to download directly from the server.
     private void firstInitProcess() {
-        log.i("First Init");
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 FirebaseUser firebaseUser = mAuth.getCurrentUser();
@@ -143,6 +142,8 @@ public class IntroActivity extends BaseActivity  {
                 userData.put("num_cars", 1);
                 userData.put("last_login", null);
                 userData.put("last_logout", null);
+
+                // Save the user id in the internal storage as private mode.
                 final DocumentReference docRef = firestore.collection("users").document(userId);
                 docRef.set(userData).addOnSuccessListener(aVoid -> {
                     // On devices that run Android7.0(API Level 26) or higher, unless you pass the
@@ -154,7 +155,6 @@ public class IntroActivity extends BaseActivity  {
 
 
                 // Put the default district(sido, sigun, code) into the setting.
-                // Refactor required to be converted to Enum type.
                 JSONArray jsonDistArray = new JSONArray(Arrays.asList(getResources()
                         .getStringArray(R.array.default_district)));
                 mSettings.edit().putString(Constants.DISTRICT, jsonDistArray.toString()).apply();
@@ -164,6 +164,7 @@ public class IntroActivity extends BaseActivity  {
                 // Refactor required to opt to get items either here or download from Firiebase.
                 JSONArray jsonServiceItemArray = setDefaultServiceItems();
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
+
                 mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
 
                 // Create the default auto data entity in the room as far as the android api is
@@ -193,7 +194,7 @@ public class IntroActivity extends BaseActivity  {
                 });
 
             } else {
-                /*
+                // If the anonymous login failed, show the error message.
                 String msg = getString(R.string.err_no_server);
                 Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_INDEFINITE);
                 snackbar.setAction(R.string.btn_confirm, v -> {
@@ -202,7 +203,6 @@ public class IntroActivity extends BaseActivity  {
                     binding.viewStarterOn.setVisibility(View.GONE);
                 });
                 snackbar.show();
-                 */
             }
         });
 
@@ -227,8 +227,8 @@ public class IntroActivity extends BaseActivity  {
         if(checkPriceUpdate()) {
             log.i("update interval passed");
             JSONArray json = getDefaultDistrict();
-            //String distCode = (json == null) ? defaultDistrict[2] : json.optString(2);
-            String sigunCode = json.optString(2);
+            String sigunCode = (json == null) ? defaultDistrict[2] : json.optString(2);
+            //String sigunCode = json.optString(2);
             log.i("district code(sigun code): %s", sigunCode);
 
             // Download the current gas prices and save them in the cache.
@@ -236,21 +236,16 @@ public class IntroActivity extends BaseActivity  {
             opinetModel.districtPriceDone().observe(this, isSaved -> {
                 // Check if the latest gas prices has been downloaded and saved in the internal storage.
                 log.i("isOpinetSaved: %s", isSaved);
-                if(isSaved) {
-                    mSettings.edit().putLong(Constants.OPINET_UPDATE, System.currentTimeMillis()).apply();
-                }
+                try {
+                    if(isSaved) {
+                        mSettings.edit().putLong(Constants.OPINET_UPDATE, System.currentTimeMillis()).apply();
+                    } else throw new FileNotFoundException();
+                } catch (FileNotFoundException e) { e.printStackTrace();}
 
                 mainIntent.putExtra("isGasPriceSaved", isSaved);
                 startActivity(mainIntent);
                 finish();
             });
-
-            opinetModel.distGasPriceError().observe(this, errors -> {
-                StringBuilder sb = new StringBuilder();
-                for(String error : errors) sb.append(error);
-                Toast.makeText(this, sb.toString(), Toast.LENGTH_SHORT).show();
-            });
-
 
         } else {
             startActivity(mainIntent);

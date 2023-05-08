@@ -7,9 +7,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -30,11 +27,6 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.LocationViewModel;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class MainContentFragment extends Fragment implements MainContentFeedAdapter.MainContentAdapterListener{
 
@@ -121,10 +113,10 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
 
     }
 
-    public void updateTotalExpense(int autoId) {
-
-        //int feed = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-        mAdapter.updateMainExepensePager(autoId);
+    public void updateExpenseFeed(int autoId) {
+        int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
+        mAdapter.notifyItemChanged(position, autoId);
+        //mAdapter.updateMainExepensePager(autoId);
     }
 
     public void setRecyclerViewScroll() {

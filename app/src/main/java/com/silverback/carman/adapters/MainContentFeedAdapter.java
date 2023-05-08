@@ -250,6 +250,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
+            log.i("partial binding: %s", position);
             contentType = ContentType.values()[position];
             if(contentType == ContentType.VIEWPAGER_EXPENSE) {
                 log.i("Content expense pager");

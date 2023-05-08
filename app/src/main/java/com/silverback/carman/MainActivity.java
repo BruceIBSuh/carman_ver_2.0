@@ -750,7 +750,7 @@ public class MainActivity extends BaseActivity implements
                 //mainContentFragment = (MainContentFragment)getSupportFragmentManager().findFragmentByTag("content");
                 if(mainContentFragment != null) {
                     log.i("MainContentFragment: %s", mainContentFragment);
-                    mainContentFragment.updateTotalExpense(autoId);
+                    mainContentFragment.updateExpenseFeed(autoId);
                 }
 
                 break;
@@ -800,7 +800,7 @@ public class MainActivity extends BaseActivity implements
             });
 
 
-            mainContentFragment.updateTotalExpense(autoId);
+            mainContentFragment.updateExpenseFeed(autoId);
         }
 
         // Update the general setting variables.

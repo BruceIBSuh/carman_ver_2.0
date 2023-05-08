@@ -168,7 +168,7 @@ public class GasPriceRunnable implements Runnable {
                             } else {
                                 task.setErrorMessage("empty list");
                                 task.handlePriceTaskState(TASK_FAIL);
-                                Thread.currentThread().interrupt();
+                                //Thread.currentThread().interrupt();
                             }
 
                         }
@@ -178,7 +178,7 @@ public class GasPriceRunnable implements Runnable {
                             log.e("Average price retrofit failed: %s", t.toString());
                             task.setErrorMessage(t.toString());
                             task.handlePriceTaskState(TASK_FAIL);
-                            Thread.currentThread().interrupt();
+                            //Thread.currentThread().interrupt();
                         }
                     });
 
@@ -221,7 +221,7 @@ public class GasPriceRunnable implements Runnable {
                             } else {
                                 task.setErrorMessage("empty list");
                                 task.handlePriceTaskState(TASK_FAIL);
-                                Thread.currentThread().interrupt();
+                                //Thread.currentThread().interrupt();
 
                             }
                         }
@@ -231,7 +231,7 @@ public class GasPriceRunnable implements Runnable {
                             log.e("SidoPrice reftrofit failed: %s", t);
                             task.setErrorMessage(t.toString());
                             task.handlePriceTaskState(TASK_FAIL);
-                            Thread.currentThread().interrupt();
+                            //Thread.currentThread().interrupt();
                         }
                     });
                     /*
@@ -272,7 +272,7 @@ public class GasPriceRunnable implements Runnable {
                             } else {
                                 task.setErrorMessage("empty list");
                                 task.handlePriceTaskState(TASK_FAIL);
-                                Thread.currentThread().interrupt();
+                                //Thread.currentThread().interrupt();
                             }
                         }
 
@@ -281,7 +281,7 @@ public class GasPriceRunnable implements Runnable {
                             log.e("sigun price retrofit failed: %s", t);
                             task.setErrorMessage(t.toString());
                             task.handlePriceTaskState(TASK_FAIL);
-                            Thread.currentThread().interrupt();
+                            //Thread.currentThread().interrupt();
                         }
                     });
                     break;
