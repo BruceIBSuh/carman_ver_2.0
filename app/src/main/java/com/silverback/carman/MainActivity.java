@@ -157,7 +157,6 @@ public class MainActivity extends BaseActivity implements
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
         // Set initial values to fields
         boolean isFirstInit = getIntent().getBooleanExtra("isFirstInit", false);
         isGasPriceSaved = getIntent().getBooleanExtra("isGasPriceSaved", true);
@@ -193,8 +192,8 @@ public class MainActivity extends BaseActivity implements
         ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
                 MainActivity.this, R.array.spinner_fuel_name, R.layout.main_spinner_gas);
         spinnerAdapter.setDropDownViewResource(R.layout.main_spinner_dropdown);
-        binding.mainTopFrame.spinnerGas.setAdapter(spinnerAdapter);
         setGasSpinnerSelection(gasStationParams[0]);
+        binding.mainTopFrame.spinnerGas.setAdapter(spinnerAdapter);
 
         // Create MainPricePagerAdapter which displays the sido and sigun gas price on the first
         // page and the favorite station price on the second page.
@@ -203,8 +202,6 @@ public class MainActivity extends BaseActivity implements
         mainPricePagerAdapter = new MainPricePagerAdapter(this);
         mainPricePagerAdapter.setFuelCode(gasStationParams[0]);
         binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter);
-
-        imgResUtil = new ApplyImageResourceUtil(this);
 
         // Multi-button tab in the bottom
         progbtnList = new ArrayList<>();
@@ -218,6 +215,7 @@ public class MainActivity extends BaseActivity implements
         imgModel = new ViewModelProvider(this).get(ImageViewModel.class);
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         stationViewModel = new ViewModelProvider(this).get(StationViewModel.class);
+        imgResUtil = new ApplyImageResourceUtil(this);
 
         // Event Handlers
         binding.appbar.addOnOffsetChangedListener((appbar, offset) -> showMultiInfoBar(offset, infoBoard));
@@ -247,8 +245,14 @@ public class MainActivity extends BaseActivity implements
         //if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         binding.appbar.setExpanded(true, true);
         infoBoard = FuelStation.GAS.ordinal();
-        binding.mainFab.setVisibility(View.GONE);
-        mainContentFragment.setRecyclerViewScroll();
+
+        // The recyclerview in either MainContentView or MainStationView should be scrolled up to
+        // the top and the containerview should have the visibility control of the fab.
+        if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
+            binding.mainFab.setVisibility(View.GONE);
+            mainContentFragment.setRecyclerViewScroll();
+        } else mainStationFragment.setRecyclerStationViewScroll();
+
 
         // Set the user name and image, if any.
         String userName = mSettings.getString(PREF_USERNAME, "Carman");
@@ -333,7 +337,6 @@ public class MainActivity extends BaseActivity implements
     // interact with the price viewpager, gas station recyclerview and info bar all at once.
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
-        log.i("onItemSelected: %s, %s", pos, isNetworkConnected);
         //if(Objects.equals(defaultParams[0], arrGasCode[pos])) return;
         // Update the average price and the district price in the viewpager when the gas type changes
         // Bugs around here.
@@ -346,26 +349,24 @@ public class MainActivity extends BaseActivity implements
         // value) changes.
         binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
         mainPricePagerAdapter.setFuelCode(gasCode);
-        mainPricePagerAdapter.checkGasPriceUpdate(isGasPriceSaved);
+        //mainPricePagerAdapter.checkGasPriceUpdate(isGasPriceSaved);
         mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount(), gasCode);
 
-        createGasInfoBar();
-
         // Update the multi-info bar with a new oil code.
+        createGasInfoBar();
         binding.appbar.setExpanded(true, true);
 
-        // With the near-station recyclerview in the foreground, update the price info with a new gas
-        // type selected.
-        // Refactor required: any station with a selected gas type does not exist, indicate it in the view.
-        //if(binding.viewFlipper.getDisplayedChild() != 0) {
-        Fragment currentFragment = getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-        if(currentFragment instanceof MainStationFragment) {
-            gasStationParams[0] = gasCode;
-            stnGasTask = ThreadManager.startGasStationTask(stationViewModel, mLastLocation, gasStationParams);
-            stationViewModel.updateNearStationList().observe(this, stationList -> {
-                gasAdapter.submitGasStationList(stationList);
-            });
-        }
+        // TEMPORARILY DISABLED TO PREVENT EXCESSIVE ACCESS TO THE SERVER!!!!
+        // UPDATE THE GAS PRICE BY GASCODE EVERY STATIONS IN THE RECYCLERVIEW.
+        //Fragment currentFragment = getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
+//        if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
+//            gasStationParams[0] = gasCode;
+//            stnGasTask = ThreadManager.startGasStationTask(stationViewModel, mLastLocation, gasStationParams);
+//            stationViewModel.updateNearStationList().observe(this, stationList -> {
+//                log.i("update gas station price by gascode");
+//                gasAdapter.submitGasStationList(stationList);
+//            });
+//        }
     }
 
     @Override
@@ -378,12 +379,11 @@ public class MainActivity extends BaseActivity implements
 
         getSupportFragmentManager().setFragmentResultListener("reqFinish", finishDialog, (req, res) -> {
             if(req.matches("reqFinish") && res.getInt("resultKey") == 0) {
-                File cacheDir = getCacheDir();
+                File cacheDir = getApplicationContext().getCacheDir();
                 if(cacheDir.exists()) {
                     for(File file : Objects.requireNonNull(cacheDir.listFiles())) {
-                        if(!file.getName().contains("_PRICE")) {
+                        if(!file.isDirectory() && !file.getName().contains("_PRICE")) {
                             boolean isDeleted = file.delete();
-                            log.i("file name deleted: %s, %s", file.getName(), isDeleted);
                         }
                     }
                 }
@@ -444,7 +444,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     // Implement OnStationFragmentCallback method, which notifies the parent activity of having
-    // the station recyclerview done, which makes the activity UI's  handled at the right time.
+    // the station recyclerview done, which makes the fab  visible at the right time.
     @Override
     public void onStationsSet(int progbtnId) {
         if(progbtnId == FuelStation.GAS.ordinal()) {
@@ -503,7 +503,6 @@ public class MainActivity extends BaseActivity implements
     // view of ProgressButton class.
     public void onProgressButtonClick(int btnId) {
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
-
         // When clicking the same button second time, the button is reset and shows the content
         // feed fragment.
         if(prevBtnId == btnId) {
@@ -907,6 +906,10 @@ public class MainActivity extends BaseActivity implements
                 mSettings.getString(Constants.SEARCHING_RADIUS, "2500"),
                 mSettings.getString(Constants.ORDER, "2")
         };
+    }
+
+    private void scrollRecyclerView() {
+
     }
 
 

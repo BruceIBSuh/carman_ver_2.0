@@ -439,4 +439,8 @@ public class MainStationFragment extends Fragment implements
         gasListAdapter.submitGasStationList(gasStationList);
         //binding.recyclerStation.smoothScrollToPosition(0);
     }
+
+    public void setRecyclerStationViewScroll() {
+         binding.recyclerStation.smoothScrollToPosition(0);
+    }
 }

@@ -45,9 +45,9 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
         this.fuelCode = fuelCode;
     }
 
-    public void checkGasPriceUpdate(boolean isUpdated) {
-        this.isGasPriceUpdated = isUpdated;
-    }
+//    public void checkGasPriceUpdate(boolean isUpdated) {
+//        this.isGasPriceUpdated = isUpdated;
+//    }
 
     @NonNull
     @Override
