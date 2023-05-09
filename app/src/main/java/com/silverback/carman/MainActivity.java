@@ -374,12 +374,17 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onBackPressed() {
         FinishAppDialogFragment finishDialog = new FinishAppDialogFragment();
+        finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
+
         getSupportFragmentManager().setFragmentResultListener("reqFinish", finishDialog, (req, res) -> {
             if(req.matches("reqFinish") && res.getInt("resultKey") == 0) {
                 File cacheDir = getCacheDir();
                 if(cacheDir.exists()) {
                     for(File file : Objects.requireNonNull(cacheDir.listFiles())) {
-                        if(file.delete()) log.i("file deleted: %s", file.getPath());
+                        if(!file.getName().contains("_PRICE")) {
+                            boolean isDeleted = file.delete();
+                            log.i("file name deleted: %s, %s", file.getName(), isDeleted);
+                        }
                     }
                 }
 
@@ -392,7 +397,6 @@ public class MainActivity extends BaseActivity implements
             }
         });
 
-        finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
     }
 
     // Implement MainContentFeedAdapter.MainContentAdapterListener for clicking the buttons defined in
@@ -692,7 +696,7 @@ public class MainActivity extends BaseActivity implements
         binding.gasStatus.tvCollapsedAvgPrice.setText(value);
 
         // Shwo the district(sido & sigun) price which is saved in the cache directory.
-        final String[] arrFile = {Constants.FILE_CACHED_SIDO_PRICE, Constants.FILE_CACHED_SIGUN_PRICE };
+        final String[] arrFile = {Constants.SIDO_PRICE, Constants.SIGUN_PRICE};
         for(String fName : arrFile) {
             File file = new File(getCacheDir(), fName);
             Uri uri = Uri.fromFile(file);
@@ -702,7 +706,7 @@ public class MainActivity extends BaseActivity implements
                 Iterable<?> itr = (Iterable<?>) obj;
                 for (Object x : itr) {
                     switch (fName) {
-                        case Constants.FILE_CACHED_SIDO_PRICE:
+                        case Constants.SIDO_PRICE:
                             GasPriceRunnable.SidoPrice sido = (GasPriceRunnable.SidoPrice) x;
                             if (sido.prodCd.matches(gasCode)) {
                                 binding.gasStatus.tvCollapsedSido.setText(sido.sidoName);
@@ -711,7 +715,7 @@ public class MainActivity extends BaseActivity implements
                             }
                             break;
 
-                        case Constants.FILE_CACHED_SIGUN_PRICE:
+                        case Constants.SIGUN_PRICE:
                             GasPriceRunnable.SigunPrice sigun = (GasPriceRunnable.SigunPrice) x;
                             if (sigun.prodCd.matches(gasCode)) {
                                 String name = sigun.sigunName.split("\\s+")[1];

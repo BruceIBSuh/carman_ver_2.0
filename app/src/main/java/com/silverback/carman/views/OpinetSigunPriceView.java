@@ -11,7 +11,6 @@ import com.silverback.carman.R;
 import com.silverback.carman.databinding.ViewSigunPriceBinding;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.viewmodels.Opinet;
 
 import java.io.File;
 import java.io.IOException;
@@ -59,7 +58,7 @@ public class OpinetSigunPriceView extends OpinetPriceView {
     }
 
     public void addPriceView(String fuelCode) {
-        File sigunFile = new File(getContext().getCacheDir(), Constants.FILE_CACHED_SIGUN_PRICE);
+        File sigunFile = new File(getContext().getCacheDir(), Constants.SIGUN_PRICE);
         Uri sigunUri = Uri.fromFile(sigunFile);
         try(InputStream is = getContext().getContentResolver().openInputStream(sigunUri);
             ObjectInputStream ois = new ObjectInputStream(is)) {

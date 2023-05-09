@@ -29,10 +29,13 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(MainPricePagerAdapter.class);
 
+    private enum PricePage { DISTRICT, FAVORITE }
+
     private MainPricePagerFragment districtFragment;
     private MainPricePagerFragment favStationFragment;
     private String fuelCode;
     private boolean isGasPriceUpdated;
+
 
     public MainPricePagerAdapter(FragmentActivity fa) {
         super(fa);
@@ -63,11 +66,14 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
                                  @NonNull List<Object> payloads){
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
-        } else if(payloads.get(0) instanceof String){
-            log.i("update gas price: %s", payloads.get(0));
-            if(position == 0) districtFragment.loadGasPrice(0, (String)payloads.get(0));
-            else if(position == 1) {
-                favStationFragment.loadGasPrice(1, (String)payloads.get(0));
+        } else if(payloads.get(0) instanceof String) {
+            switch(PricePage.values()[position]) {
+                case DISTRICT:
+                    districtFragment.loadGasPrice(0, (String)payloads.get(0));
+                    break;
+                case FAVORITE:
+                    favStationFragment.loadGasPrice(1, (String)payloads.get(0));
+                    break;
             }
         }
     }

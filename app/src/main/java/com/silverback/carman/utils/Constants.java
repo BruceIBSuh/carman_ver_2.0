@@ -88,10 +88,10 @@ public class Constants {
     public static final int SETTING_SINCE_YEAR = 20;
 
 
-    // File names for FileProvider
-    public static final String FILE_CACHED_AVG_PRICE = "com.silverback.carman.AVG_PRICE";
-    public static final String FILE_CACHED_SIDO_PRICE = "com.silverback.carman.SIDO_PRICE";
-    public static final String FILE_CACHED_SIGUN_PRICE = "com.silverback.carman.SIGUN_PRICE";
+    // File names
+    public static final String AVG_PRICE = "com.silverback.carman.AVG_PRICE";
+    public static final String SIDO_PRICE = "com.silverback.carman.SIDO_PRICE";
+    public static final String SIGUN_PRICE = "com.silverback.carman.SIGUN_PRICE";
     public static final String FILE_CACHED_FAV_PRICE = "com.silverback.carman.FAV_PARICE";
     public static final String FILE_CACHED_NEAR_STATIONS = "com.silverback.carman.STN_LIST";
 

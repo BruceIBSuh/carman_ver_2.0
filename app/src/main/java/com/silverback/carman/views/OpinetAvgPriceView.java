@@ -6,8 +6,6 @@ import android.graphics.Canvas;
 import android.net.Uri;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.ProgressBar;
 
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ViewAvgPriceBinding;
@@ -64,7 +62,7 @@ public class OpinetAvgPriceView extends OpinetPriceView {
     }
 
     public void addPriceView(String gasCode){
-        File avgFile = new File(getContext().getCacheDir(), Constants.FILE_CACHED_AVG_PRICE);
+        File avgFile = new File(getContext().getCacheDir(), Constants.AVG_PRICE);
         Uri avgUri = Uri.fromFile(avgFile);
         try(InputStream is = getContext().getContentResolver().openInputStream(avgUri);
             ObjectInputStream ois = new ObjectInputStream(is)){

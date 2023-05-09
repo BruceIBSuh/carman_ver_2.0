@@ -38,6 +38,12 @@
         <item name="android:textStyle">normal</item>
     </style>
 
+    <style name="MainPriceBar" parent="MainTheme">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
 
     <!-- ExpenseActivity Style-->
     <style name="ExpenseTheme" parent="AppTheme" />

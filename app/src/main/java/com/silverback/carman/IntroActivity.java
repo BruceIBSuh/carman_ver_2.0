@@ -248,6 +248,7 @@ public class IntroActivity extends BaseActivity  {
             });
 
         } else {
+            log.i("skip downloading the opinet price");
             startActivity(mainIntent);
             finish();
         }

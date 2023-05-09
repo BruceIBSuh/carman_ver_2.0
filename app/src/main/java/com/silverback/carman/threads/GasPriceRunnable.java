@@ -115,8 +115,8 @@ public class GasPriceRunnable implements Runnable {
     }
 
     private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
             .build();
 
     private static class RetrofitClient {
@@ -163,7 +163,7 @@ public class GasPriceRunnable implements Runnable {
                             log.i("avg price list: %s", avgPriceList.size());
                             if(!avgPriceList.isEmpty()) {
                                 avgPriceList.remove(avgPriceList.get(3)); // Exclude Kerotene
-                                savePriceInfo(avgPriceList, Constants.FILE_CACHED_AVG_PRICE);
+                                savePriceInfo(avgPriceList, Constants.AVG_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
                             } else {
                                 task.setErrorMessage("empty list");
@@ -216,7 +216,7 @@ public class GasPriceRunnable implements Runnable {
                             log.i("sido pricelist: %s", sidoPriceList.size());
                             if(!sidoPriceList.isEmpty()) {
                                 log.i("sidoPriceList is not empty");
-                                savePriceInfo(sidoPriceList, Constants.FILE_CACHED_SIDO_PRICE);
+                                savePriceInfo(sidoPriceList, Constants.SIDO_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
                             } else {
                                 task.setErrorMessage("empty list");
@@ -267,7 +267,7 @@ public class GasPriceRunnable implements Runnable {
                             List<SigunPrice> sigunPriceList = new ArrayList<>(sigunModel.result.sigunPriceList);
                             log.i("sigun pricelist: %s", sigunPriceList.size());
                             if(!sigunPriceList.isEmpty()) {
-                                savePriceInfo(sigunPriceList, Constants.FILE_CACHED_SIGUN_PRICE);
+                                savePriceInfo(sigunPriceList, Constants.SIGUN_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
                             } else {
                                 task.setErrorMessage("empty list");
