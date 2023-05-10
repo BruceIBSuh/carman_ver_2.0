@@ -41,7 +41,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainStationFragment extends Fragment implements
-        StationGasAdapter.OnGasAdapterListener,
+        //StationGasAdapter.OnGasAdapterListener,
         StationEvAdapter.OnEvItemClickListener,
         StationHydroAdapter.OnHydroItemClickListener {
 
@@ -170,20 +170,18 @@ public class MainStationFragment extends Fragment implements
 
     // Implement RecyclerViewAdapter.OnRecyclerItemClickListener to indicate the current station
     // in MapActivity
-    @Override
-    public void onGasItemClicked(int pos) {
-        Intent gasIntent = new Intent(getActivity(), StationMapActivity.class);
-        gasIntent.putExtra("station", FuelStation.GAS.ordinal());
-        gasIntent.putExtra("gasInfo", gasStationList.get(pos));
-        startActivity(gasIntent);
-
-    }
-
-    @Override
-    public void onGasStationListSorted() {
-        log.i("sort gas stations done");
-        binding.recyclerStation.scrollToPosition(0);
-    }
+//    @Override
+//    public void onGasItemClicked(StationGasRunnable.Item gasStationInfo) {
+//        Intent gasIntent = new Intent(getActivity(), StationMapActivity.class);
+//        gasIntent.putExtra("station", FuelStation.GAS.ordinal());
+//        //gasIntent.putExtra("gasInfo", gasStationList.get(pos));
+//        startActivity(gasIntent);
+//
+//    }
+//    // Implement this in MainActivity to get the appbar expanded. Otherwise it's not gonna be
+//    // property working.
+//    @Override
+//    public void onGasStationListSorted() {}
 
     @Override
     public void onEvItemClicked(int position) {
@@ -424,9 +422,6 @@ public class MainStationFragment extends Fragment implements
     }
 
      */
-     private void settingActivityResult(ActivityResult result) {
-
-     }
 
      private void getStationMapResult(ActivityResult result) {
          log.i("stationmap result");
@@ -441,6 +436,7 @@ public class MainStationFragment extends Fragment implements
     }
 
     public void setRecyclerStationViewScroll() {
+         log.i("recycler scroll");
          binding.recyclerStation.smoothScrollToPosition(0);
     }
 }

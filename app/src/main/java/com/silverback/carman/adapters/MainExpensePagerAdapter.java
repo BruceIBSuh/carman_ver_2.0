@@ -24,9 +24,8 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
         super(fm, lifecycle);
     }
 
-    public void setAutoId(int autoId) {
+    public void setInitParams(int autoId) {
         this.autoId = autoId;
-        log.i("autoId passed in MainExpensePagerAdapter: %s", autoId);
     }
 
     @Override
@@ -39,7 +38,6 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         return MainFeedPagerFragment.newInstance(position, autoId);
         //return MainFeedPagerFragment.newInstance(position);
-
     }
 
     @Override

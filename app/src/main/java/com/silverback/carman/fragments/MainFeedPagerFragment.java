@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
@@ -22,6 +23,7 @@ import com.silverback.carman.databinding.MainContentPagerTotalBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -42,8 +44,14 @@ public class MainFeedPagerFragment extends Fragment {
     private Calendar calendar;
     private DecimalFormat df;
     private CarmanDatabase mRoom;
+    private FragmentSharedModel fragmentSharedModel;
     private int position;
     private int autoId;
+
+    // LONG DISTANCE VOYAGER: MainActivity -> MainContentFragment -> MainContentFeedAdapter
+    // -> MainExpensePagerAdapter -> MainFeedPagerFragment: REFACTOR REQUIRED !!!
+    // The value is passed from MainContentFragment via FragmentViewModel.get
+    private boolean isAnimated;
 
     private MainFeedPagerFragment() {
         // Required empty public constructor
@@ -69,6 +77,7 @@ public class MainFeedPagerFragment extends Fragment {
         expensePage = ExpensePage.values()[position];
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         calendar = Calendar.getInstance(Locale.getDefault());
+        fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         //SimpleDateFormat sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         //SimpleDateFormat sdf2 = new SimpleDateFormat(getString(R.string.date_format_6), Locale.getDefault());
         //df = new DecimalFormat("#,###");
@@ -98,9 +107,11 @@ public class MainFeedPagerFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        fragmentSharedModel.getMainAnimActive().observe(getViewLifecycleOwner(), b -> isAnimated = b);
+
         // Must instantiate the object here to have getViewLifecycleOwner();
         monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
-        //ExpensePage page = ExpensePage.values()[position];
         switch(expensePage) {
             case TotalExpense:
                 String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
@@ -116,15 +127,21 @@ public class MainFeedPagerFragment extends Fragment {
 
     // Animate the number of expense for this month.
     private void animateExpenseCount(int targetExpense) {
+
         ValueAnimator animator = ValueAnimator.ofInt(0, targetExpense);
         animator.setDuration(1000);
         animator.setInterpolator(new DecelerateInterpolator());
 
-        animator.addUpdateListener(animation -> {
-            int currentNum = (int)animation.getAnimatedValue();
-            String total = df.format(currentNum);
-            totalBinding.tvTotalExpense.setText(total);
-        });
+        if(isAnimated) {
+            animator.addUpdateListener(animation -> {
+                int currentNum = (int)animation.getAnimatedValue();
+                String total = df.format(currentNum);
+                totalBinding.tvTotalExpense.setText(total);
+            });
+
+
+        } else totalBinding.tvTotalExpense.setText(df.format(targetExpense));
+
 
         animator.addListener(new AnimatorListenerAdapter() {
             @Override
@@ -201,12 +218,14 @@ public class MainFeedPagerFragment extends Fragment {
             //calendar.set(Calendar.DAY_OF_MONTH, 1);
             long start = setThisMonth();
             long end = System.currentTimeMillis();
-            log.i("getViewLifecycleOwner: %s", this.lifeCycleOwner);
+
             queryMonthlyExpense(start, end).observe(this.lifeCycleOwner, results -> {
                 totalExpense = 0;
                 for(ExpenseBaseDao.ExpenseByMonth expense : results) totalExpense += expense.totalExpense;
                 arrExpense[0] = totalExpense;
                 df.setDecimalSeparatorAlwaysShown(false);
+
+                log.i("total expense: %s, %s", totalExpense, isAnimated);
                 animateExpenseCount(totalExpense);
             });
         }

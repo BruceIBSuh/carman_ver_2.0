@@ -28,7 +28,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
@@ -82,6 +81,7 @@ import java.util.Map;
 import java.util.Objects;
 
 public class MainActivity extends BaseActivity implements
+        StationGasAdapter.OnGasAdapterListener,
         MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener, MainStationFragment.OnStationFragmentCallback {
 
@@ -89,6 +89,7 @@ public class MainActivity extends BaseActivity implements
 
     private enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
+    private enum InfoBoard { GasInfo, EvInfo }
 
 
     private FullSizeDialogUtil fullSizeDialog; // Display the footer items
@@ -218,7 +219,9 @@ public class MainActivity extends BaseActivity implements
         imgResUtil = new ApplyImageResourceUtil(this);
 
         // Event Handlers
-        binding.appbar.addOnOffsetChangedListener((appbar, offset) -> showMultiInfoBar(offset, infoBoard));
+        binding.appbar.addOnOffsetChangedListener((appbar, offset) -> {
+            if(infoBoard != -1) showMultiInfoBoard(offset, infoBoard);
+        });
         binding.mainTopFrame.spinnerGas.setOnItemSelectedListener(this);
         //binding.recyclerStations.addOnScrollListener(scrollListener);
         binding.mainFab.setOnClickListener(view -> onFabClick());
@@ -229,13 +232,14 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
 
+
+        mainContentFragment = new MainContentFragment();
         Bundle args = new Bundle();
         args.putInt("autoId", autoId);
-        mainContentFragment = new MainContentFragment();
         mainContentFragment.setArguments(args);
         getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
                 .replace(R.id.nav_host_fragment, mainContentFragment, "content")
-                .addToBackStack(null)
+                //.addToBackStack(null)
                 .commit();
     }
 
@@ -243,16 +247,15 @@ public class MainActivity extends BaseActivity implements
     public void onResume() {
         super.onResume();
         //if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
-        binding.appbar.setExpanded(true, true);
-        infoBoard = FuelStation.GAS.ordinal();
 
-        // The recyclerview in either MainContentView or MainStationView should be scrolled up to
-        // the top and the containerview should have the visibility control of the fab.
-        if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
-            binding.mainFab.setVisibility(View.GONE);
-            mainContentFragment.setRecyclerViewScroll();
-        } else mainStationFragment.setRecyclerStationViewScroll();
-
+        // MainStationFragment remains visible only when the activity resumes from StationMapActivity.
+        // Otherwise, MainContentFragment is replaced, no matter what fragment the container contains.
+        // which is handled in getMainActivityResult().
+        if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
+            log.i("from StationMapActivity");
+            binding.appbar.setExpanded(true, true);
+            mainStationFragment.setRecyclerStationViewScroll();
+        }
 
         // Set the user name and image, if any.
         String userName = mSettings.getString(PREF_USERNAME, "Carman");
@@ -316,15 +319,17 @@ public class MainActivity extends BaseActivity implements
             boardIntent.putExtra("autoIid", autoId);
             activityResultLauncher.launch(boardIntent);
 
-        } else if(item.getItemId() == R.id.action_login) {
-            log.i("login process required");
-
         } else if(item.getItemId() == R.id.action_setting) {
             Intent settingIntent = new Intent(this, SettingActivity.class);
             settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
             //settingIntent.putExtra("userId", userId);
             //settingIntent.putExtra("autoId", autoId);
             activityResultLauncher.launch(settingIntent);
+
+        } else if(item.getItemId() == R.id.action_login) {
+            log.i("login process required");
+
+
 
         } else if(item.getItemId() == R.id.action_switch_car) {
             log.i("Curret Car in management");
@@ -443,17 +448,43 @@ public class MainActivity extends BaseActivity implements
 
     }
 
-    // Implement OnStationFragmentCallback method, which notifies the parent activity of having
-    // the station recyclerview done, which makes the fab  visible at the right time.
+    // Implement MainStationFragment.OnStationFragmentCallback, which notifies the parent activity
+    // of having the station recyclerview done and makes the fab  visible at the right time.
     @Override
     public void onStationsSet(int progbtnId) {
-        if(progbtnId == FuelStation.GAS.ordinal()) {
-            binding.mainFab.setVisibility(View.VISIBLE);
-            infoBoard = 0;
-        } else infoBoard = 1;
+        FuelStation station = FuelStation.values()[progbtnId];
+        switch(station) {
+            case GAS:
+                binding.mainFab.setVisibility(View.VISIBLE);
+                infoBoard = InfoBoard.GasInfo.ordinal();
+                break;
+            case EV:
+                infoBoard = InfoBoard.EvInfo.ordinal();
+                break;
+            case HYDRO:
+                infoBoard = -1;
+                break;
+        }
 
         binding.appbar.setExpanded(true, true);
         progbtnList.get(progbtnId).stopProgress();
+    }
+
+
+    // Implement StationGasAdpater.OnGasAdapterListener. Other stations should be implemented in
+    // MainStationFragment.
+    @Override
+    public void onGasItemClicked(StationGasRunnable.Item gasStationInfo) {
+        Intent gasIntent = new Intent(this, StationMapActivity.class);
+        gasIntent.putExtra("station", FuelStation.GAS.ordinal());
+        gasIntent.putExtra("gasInfo", gasStationInfo);
+        startActivity(gasIntent);
+    }
+    @Override
+    public void onGasStationListSorted() {
+        log.i("sort gas stations done");
+        binding.appbar.setExpanded(true, true);
+        mainStationFragment.setRecyclerStationViewScroll();
     }
 
     // Reset the default fuel code by changing the fuel spinner
@@ -468,13 +499,13 @@ public class MainActivity extends BaseActivity implements
     }
 
     // Invoked by the appbar OnOffsetChangeListener to show the info bar when the appbar collapses.
-    private void showMultiInfoBar(int offset, int childView) {
-        if(childView == -1) return;
+    private void showMultiInfoBoard(int offset, int childView) {
         binding.viewSwitcher.setDisplayedChild(childView);
+        log.i("appbar scroll: %s, %s", Math.abs(offset), binding.appbar.getTotalScrollRange());
         if(Math.abs(offset) == binding.appbar.getTotalScrollRange()) {
             binding.viewSwitcher.setVisibility(View.VISIBLE);
             ObjectAnimator anim = ObjectAnimator.ofFloat(binding.viewSwitcher, "alpha", 0, 1);
-            anim.setDuration(250);
+            anim.setDuration(500);
             anim.start();
 
         } else binding.viewSwitcher.setVisibility(View.GONE);
@@ -503,18 +534,21 @@ public class MainActivity extends BaseActivity implements
     // view of ProgressButton class.
     public void onProgressButtonClick(int btnId) {
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
+
         // When clicking the same button second time, the button is reset and shows the content
         // feed fragment.
         if(prevBtnId == btnId) {
             binding.mainFab.setVisibility(View.GONE);
             binding.appbar.setExpanded(true, true);
-            infoBoard = 0;
+            infoBoard = InfoBoard.GasInfo.ordinal();
             prevBtnId = -1;
 
-            //getSupportFragmentManager().popBackStack();
+            Bundle bundle = new Bundle();
+            bundle.putInt("autoId", autoId);
+            bundle.putBoolean("isAnimActive", false);
             getSupportFragmentManager().beginTransaction()
                     .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
-                    .replace(R.id.nav_host_fragment, MainContentFragment.class, null)
+                    .replace(R.id.nav_host_fragment, MainContentFragment.class, bundle)
                     .setReorderingAllowed(true)
                     .commit();
 
@@ -553,7 +587,9 @@ public class MainActivity extends BaseActivity implements
             final FuelStation station = FuelStation.values()[progbtnId];
             switch (station) {
                 case GAS:
-                    this.gasAdapter = new StationGasAdapter(mainStationFragment);
+                    // Create the gas adapter here to update the station list when the spinner value
+                    // changes. Other stations should be defined in MainStationFragment.
+                    this.gasAdapter = new StationGasAdapter(this);
                     mainStationFragment.setGasStationAdapter(gasAdapter);
                     locateGasStations(location);
                     break;
@@ -576,7 +612,7 @@ public class MainActivity extends BaseActivity implements
         locationModel.getLocation().removeObserver(locationObserver);
         gasStationParams[0] = gasCode;
 
-        if(stnGasTask == null||mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE ||isGasParamsChanged)
+        if(stnGasTask == null||mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE||isGasParamsChanged)
         {
             log.i("startGasStation");
             stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
@@ -589,15 +625,21 @@ public class MainActivity extends BaseActivity implements
                 mainStationFragment.setGasStationList(stationList, FuelStation.GAS.ordinal(), gasCode);
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainStationFragment, "station")
-                        .addToBackStack(null)
                         .setReorderingAllowed(true)
+                        //.addToBackStack(null)
                         .commit();
+
+                // Update the neighboring gas station price as the fuel code changes.
                 if(isGasParamsChanged) gasAdapter.submitGasStationList(stationList);
+            } else {
+                log.i("no gas stations exists");
+                stnGasTask = null;
+                progbtnList.get(FuelStation.GAS.ordinal()).stopProgress();
             }
 
-            stationViewModel.getStationInfoArray().observe(this, sparseInfoArray -> {
-                mainStationFragment.setGasStationFacility(sparseInfoArray);
-            });
+            stationViewModel.getStationInfoArray().observe(this, sparseInfoArray ->
+                    mainStationFragment.setGasStationFacility(sparseInfoArray)
+            );
         });
     }
 
@@ -607,6 +649,7 @@ public class MainActivity extends BaseActivity implements
         binding.mainFab.setVisibility(View.GONE);
 
         if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE){
+            log.i("Fetch neighboring ev stations");
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
         }
@@ -616,12 +659,14 @@ public class MainActivity extends BaseActivity implements
                 mainStationFragment.setEvStationList(evList, progbtnId);
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainStationFragment)
-                        .addToBackStack(null)
+                        //.addToBackStack(null)
                         .setReorderingAllowed(true)
                         .commit();
-
-                infoBoard = 1;
                 //progbtnList.get(btnId).stopProgress();
+            } else {
+                log.i("no ev stations exists");
+                stnEvTask = null;
+                progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
             }
         });
 
@@ -640,21 +685,26 @@ public class MainActivity extends BaseActivity implements
         locationModel.getLocation().removeObserver(locationObserver);
 
         if(stnHydroTask == null || mLastLocation.distanceTo(location) > 100) {
+            log.i("Fetch neighboring hydro stations");
             stnHydroTask = ThreadManager.startHydroStationTask(this, stationViewModel, location);
             mLastLocation = location;
         }
 
         stationViewModel.getHydroStationList().observe(this, hydroList -> {
+            log.i("hydro stations");
             if(hydroList != null && hydroList.size() > 0) {
                 mainStationFragment.setHydroStationList(hydroList, progbtnId);
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainStationFragment)
-                        .addToBackStack(null)
+                        //.addToBackStack(null)
                         .setReorderingAllowed(true)
                         .commit();
 
-                infoBoard = 1;
                 //progbtnList.get(btnId).stopProgress();
+            } else {
+                log.i("no hydro stations exists");
+                stnHydroTask = null;
+                progbtnList.get(FuelStation.HYDRO.ordinal()).stopProgress();
             }
         });
 
@@ -731,28 +781,43 @@ public class MainActivity extends BaseActivity implements
 
     // Implement ActivityResultCallback<Intent> defined as a param in registerForActivityResult.
     private void getMainActivityResult(ActivityResult result) {
+        log.i("Back to the inital state");
+        // Reset intial values and back to the initial state.
+
         // Back to the initial state
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
-        binding.mainFab.setVisibility(View.GONE);
         binding.appbar.setExpanded(true, true);
+        infoBoard = FuelStation.GAS.ordinal();
 
         if(prevBtnId != -1) {
             progbtnList.get(prevBtnId).resetProgress();
             prevBtnId = -1;
         }
 
+        // The recyclerview in either MainContentView or MainStationView should be scrolled up to
+        // the top and the containerview should have the visibility control of the fab.
+        if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
+            binding.mainFab.setVisibility(View.GONE);
+            mainContentFragment.setRecyclerViewScroll();
+
+        } else if(binding.navHostFragment.getFragment() instanceof MainStationFragment){
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.nav_host_fragment, MainContentFragment.class, null)
+                    .commit();
+        }
+
+
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
 
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL:
-                log.i("notify maincontent expense feed");
                 int total = resultIntent.getIntExtra("expense", 0);
+                log.i("notify maincontent expense feed: %s, %s", total, autoId);
                 //int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
                 //mainContentFeedAdapter.notifyItemChanged(content, autoId);
                 //mainContentFragment = (MainContentFragment)getSupportFragmentManager().findFragmentByTag("content");
                 if(mainContentFragment != null) {
-                    log.i("MainContentFragment: %s", mainContentFragment);
                     mainContentFragment.updateExpenseFeed(autoId);
                 }
 
@@ -772,13 +837,9 @@ public class MainActivity extends BaseActivity implements
         }
 
         // Switch to the content fragment only if the current fragment is the station one.
-        Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-        if(fragment instanceof MainStationFragment) {
-            log.i("switch the current station fragment to MainContentFragment");
-            getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.nav_host_fragment, MainContentFragment.class, null)
-                    .commit();
-        }
+        //Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
+
+
     }
 
     // Implement ActivityResult callback, the oil of which is sent from SettingPrefActivity.
@@ -907,11 +968,6 @@ public class MainActivity extends BaseActivity implements
                 mSettings.getString(Constants.ORDER, "2")
         };
     }
-
-    private void scrollRecyclerView() {
-
-    }
-
 
 }
 

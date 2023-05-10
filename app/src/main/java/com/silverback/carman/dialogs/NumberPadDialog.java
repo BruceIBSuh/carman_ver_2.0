@@ -126,9 +126,7 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setView(binding.getRoot())
                 .setPositiveButton(getString(R.string.btn_confirm), (dialog, which) -> {
-
                     // To receive the total sum of the cost of input service items, ViewModel
-                    //fragmentModel.setNumPadValue(viewId, value);
                     Bundle result = new Bundle();
                     result.putInt("viewId", viewId);
                     result.putInt("number", value);

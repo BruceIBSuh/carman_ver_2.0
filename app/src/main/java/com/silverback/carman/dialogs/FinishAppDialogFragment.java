@@ -9,6 +9,7 @@ import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
@@ -49,15 +50,15 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
     private CollectionReference colRef;
     private Context context;
     private DialogFinishAppBinding binding;
-    private AdView adView;
-    private boolean initialLayoutComplete = false;
+//    private AdView adView;
+//    private boolean initialLayoutComplete = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         this.context = requireContext();
         //MobileAds.initialize(context);
-        adView = new AdView(context);
+        //adView = new AdView(context);
         colRef = FirebaseFirestore.getInstance().collection("admin_ads");
 
     }
@@ -67,33 +68,21 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
                              Bundle savedInstanceState) {
         binding = DialogFinishAppBinding.inflate(inflater, container, false);
 
-        if(adView.getParent() != null) ((ViewGroup)adView.getParent()).removeView(adView);
-        binding.frameAd.addView(adView);
+//        if(adView.getParent() != null) ((ViewGroup)adView.getParent()).removeView(adView);
+//        binding.frameAd.addView(adView);
+//
+//        binding.getRoot().getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+//            if(!initialLayoutComplete) {
+//                initialLayoutComplete = true;
+//                loadBanner();
+//            }
+//
+//            binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(
+//                    (ViewTreeObserver.OnGlobalLayoutListener) this
+//            );
+//
+//        });
 
-
-        binding.getRoot().getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-
-            colRef.orderBy("ad_datetime", Query.Direction.DESCENDING).limit(1).get()
-                    .addOnSuccessListener(snapshots -> {
-                        for(QueryDocumentSnapshot snapshot : snapshots) {
-                            String adImage = snapshot.getString("ad_image");
-                            Uri adUri = Uri.parse(adImage);
-                            Glide.with(this).load(adUri).into(binding.imgviewFinishAds);
-                        }
-
-                    }).addOnFailureListener(Throwable::printStackTrace);
-
-//            storageRef.child("savethearctic.png").getDownloadUrl().addOnSuccessListener(uri -> {
-//                log.i("image uri: %s", uri);
-//                Glide.with(this).load(uri).into(binding.imgviewFinishAds);
-//            });
-
-            // The ad unit ID can only be set once on AdView.
-            if(!initialLayoutComplete) {
-                initialLayoutComplete = true;
-                loadBanner();
-            }
-        });
 
         binding.btnExit.setOnClickListener(this);
         binding.btnCancel.setOnClickListener(this);
@@ -105,6 +94,17 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         //binding.frameAd.addView(adView);
+
+        // Query the ad on the finish dialog fragment.
+        colRef.orderBy("ad_datetime", Query.Direction.DESCENDING).limit(1).get()
+                .addOnSuccessListener(snapshots -> {
+                    for (QueryDocumentSnapshot snapshot : snapshots) {
+                        String adImage = snapshot.getString("ad_image");
+                        Uri adUri = Uri.parse(adImage);
+                        Glide.with(FinishAppDialogFragment.this).load(adUri).into(binding.imgviewFinishAds);
+                    }
+
+                }).addOnFailureListener(Throwable::printStackTrace);
 
 //        try {
 //            /*
@@ -140,14 +140,14 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
         this.dismiss();
     }
 
-    private void loadBanner() {
-        adView.setAdUnitId(AD_UNIT_ID);
-        AdSize adSize = getAdSize();
-        adView.setAdSize(adSize);
-
-        AdRequest adRequest = new AdRequest.Builder().build();
-        adView.loadAd(adRequest);
-    }
+//    private void loadBanner() {
+//        adView.setAdUnitId(AD_UNIT_ID);
+//        AdSize adSize = getAdSize();
+//        adView.setAdSize(adSize);
+//
+//        AdRequest adRequest = new AdRequest.Builder().build();
+//        adView.loadAd(adRequest);
+//    }
 
     private AdSize getAdSize() {
         WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);

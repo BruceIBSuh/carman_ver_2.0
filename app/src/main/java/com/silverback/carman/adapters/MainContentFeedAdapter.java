@@ -81,8 +81,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         mainExpPagerAdapter = new MainExpensePagerAdapter(fa.getSupportFragmentManager(), fa.getLifecycle());
     }
 
-    public void setAutoId(int autoId) {
-        mainExpPagerAdapter.setAutoId(autoId);
+    public void setExpenseFeedParams(int autoId) {
+        mainExpPagerAdapter.setInitParams(autoId);
     }
 
     private static class ViewHolder extends RecyclerView.ViewHolder {
@@ -168,6 +168,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case VIEWPAGER_EXPENSE:
                 expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), false);
                 break;
 
             case CARLIFE:
@@ -255,7 +256,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             if(contentType == ContentType.VIEWPAGER_EXPENSE) {
                 log.i("Content expense pager");
                 //if((Integer)payloads.get(0) >= 0) {
-                mainExpPagerAdapter.setAutoId((int)payloads.get(0));
+                mainExpPagerAdapter.setInitParams((int)payloads.get(0));
                 expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                 //final int total = (Integer)obj;
                 //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), payloads.get(0));
@@ -282,10 +283,5 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             Uri imgUri = Uri.parse((String)imageList.get(0));
             Glide.with(context).load(imgUri).fitCenter().into(imgview);
         }
-    }
-
-    public void updateMainExepensePager(int autoId) {
-        mainExpPagerAdapter.setAutoId(autoId);
-        expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
     }
 }

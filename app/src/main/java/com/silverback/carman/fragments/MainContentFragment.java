@@ -26,6 +26,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
+import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 
 public class MainContentFragment extends Fragment implements MainContentFeedAdapter.MainContentAdapterListener{
@@ -33,25 +34,31 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
     private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFragment.class);
 
     private Context context;
+    private NavController navController;
     private FragmentMainContentBinding binding;
     private MainContentFeedAdapter mAdapter;
-    private NavController navController;
     private LocationViewModel locationViewModel;
+    private FragmentSharedModel fragmentSharedModel;
     private int autoId, userId;
+    private boolean isAnimActive;
 
     public MainContentFragment() {}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if(getArguments() != null) {
-            this.autoId = getArguments().getInt("autoId", -1);
-            log.i("autoId: %s", autoId);
-        }
 
         mAdapter = new MainContentFeedAdapter(requireActivity());
-        mAdapter.setAutoId(autoId);
+        mAdapter.setExpenseFeedParams(autoId);
         locationViewModel = new ViewModelProvider(this).get(LocationViewModel.class);
+        fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+
+        if(getArguments() != null) {
+            this.autoId = getArguments().getInt("autoId", -1);
+            this.isAnimActive = getArguments().getBoolean("isAnimActive", true);
+            fragmentSharedModel.getMainAnimActive().setValue(isAnimActive);
+        }
+
     }
 
     @Override
@@ -114,6 +121,7 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
     }
 
     public void updateExpenseFeed(int autoId) {
+        log.i("update expense feed");
         int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
         mAdapter.notifyItemChanged(position, autoId);
         //mAdapter.updateMainExepensePager(autoId);

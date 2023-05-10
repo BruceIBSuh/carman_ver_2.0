@@ -71,6 +71,13 @@ public class FragmentSharedModel extends ViewModel {
     // PermissionDialogFragment and GeneralFragment to pass the dialog click event.
     private MutableLiveData<Boolean> permission;
 
+
+    private MutableLiveData<Boolean> isAnimActive;
+    public MutableLiveData<Boolean> getMainAnimActive() {
+        if(isAnimActive == null) isAnimActive = new MutableLiveData<>();
+        return isAnimActive;
+    }
+
     //private MutableLiveData<String> engineType;
 
     // Communicate b/w ExpensePagerFragment and a fragment contained in the tab viewpager
@@ -78,12 +85,7 @@ public class FragmentSharedModel extends ViewModel {
         if(fragmentIndex == null) fragmentIndex = new MutableLiveData<>();
         return fragmentIndex;
     }
-    // Share ExpenseGasFragment and ExpenseServiceFragment with NumPadFragment
-    public void setNumPadValue(int key, int value) {
-        SparseIntArray sparsesArray = new SparseIntArray(1); //param: initial capacity.
-        sparsesArray.put(key, value);
-        numpadValue.setValue(sparsesArray);
-    }
+
 
     public LiveData<SparseIntArray> getNumpadValue() {
         return numpadValue;
