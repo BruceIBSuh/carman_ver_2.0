@@ -72,6 +72,7 @@ public class MainFeedPagerFragment extends Fragment {
         if (getArguments() != null) {
             position = getArguments().getInt("position");
             autoId = getArguments().getInt("autoId");
+            log.i("autoId: %s", autoId);
         }
 
         expensePage = ExpensePage.values()[position];
@@ -138,7 +139,6 @@ public class MainFeedPagerFragment extends Fragment {
                 String total = df.format(currentNum);
                 totalBinding.tvTotalExpense.setText(total);
             });
-
 
         } else totalBinding.tvTotalExpense.setText(df.format(targetExpense));
 

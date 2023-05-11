@@ -501,7 +501,6 @@ public class MainActivity extends BaseActivity implements
     // Invoked by the appbar OnOffsetChangeListener to show the info bar when the appbar collapses.
     private void showMultiInfoBoard(int offset, int childView) {
         binding.viewSwitcher.setDisplayedChild(childView);
-        log.i("appbar scroll: %s, %s", Math.abs(offset), binding.appbar.getTotalScrollRange());
         if(Math.abs(offset) == binding.appbar.getTotalScrollRange()) {
             binding.viewSwitcher.setVisibility(View.VISIBLE);
             ObjectAnimator anim = ObjectAnimator.ofFloat(binding.viewSwitcher, "alpha", 0, 1);
@@ -809,7 +808,6 @@ public class MainActivity extends BaseActivity implements
 
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
-
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL:
                 int total = resultIntent.getIntExtra("expense", 0);
@@ -838,31 +836,28 @@ public class MainActivity extends BaseActivity implements
 
         // Switch to the content fragment only if the current fragment is the station one.
         //Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-
-
     }
 
     // Implement ActivityResult callback, the oil of which is sent from SettingPrefActivity.
     public void updateSettingResult(Intent resultIntent) {
         // If the current automobile in care has changed.
-        log.i("check if the auto id changed: %s, %s", autoId, resultIntent.getIntExtra("autoId", -1));
         int autoId = resultIntent.getIntExtra("autoId", -1);
+        log.i("autoId: %s", autoId);
         if(autoId > -1) {
             mSettings.edit().putInt("autoId", autoId).apply();
             this.autoId = autoId;
             // Query the auto data of the switched automobile and notify the feed adapter of
             // the maintenance history.
-            mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
-                log.i("new gas code: %s", pref.fuelType);
+            mRoom.settingPreferenceModel().loadAutoPreference(autoId).observe(this, pref -> {
+                log.i("new gas code: %s, %s", pref.autoName, pref.autoInfo);
                 this.gasCode = pref.fuelType;
-                mainPricePagerAdapter.setFuelCode(gasCode);
-                mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
+                //mainPricePagerAdapter.setFuelCode(gasCode);
+                //mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
                 setGasSpinnerSelection(gasCode);
 
                 // OptionsMenu item name changed
                 autoNameItem.setTitle(pref.autoName);
             });
-
 
             mainContentFragment.updateExpenseFeed(autoId);
         }
@@ -963,7 +958,7 @@ public class MainActivity extends BaseActivity implements
     // Default GasStation Params: 1. Fuel Type 2. Searching Radius 3. Order
     private String[] getGasStationParams() {
         return new String[]{
-                mRoom.settingPreferenceModel().queryFuelType(autoId),
+                mRoom.settingPreferenceModel().getFuelType(autoId),
                 mSettings.getString(Constants.SEARCHING_RADIUS, "2500"),
                 mSettings.getString(Constants.ORDER, "2")
         };

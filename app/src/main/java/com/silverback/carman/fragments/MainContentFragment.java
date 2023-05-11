@@ -47,18 +47,19 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        mAdapter = new MainContentFeedAdapter(requireActivity());
-        mAdapter.setExpenseFeedParams(autoId);
-        locationViewModel = new ViewModelProvider(this).get(LocationViewModel.class);
-        fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
-
         if(getArguments() != null) {
             this.autoId = getArguments().getInt("autoId", -1);
             this.isAnimActive = getArguments().getBoolean("isAnimActive", true);
-            fragmentSharedModel.getMainAnimActive().setValue(isAnimActive);
+
         }
 
+        mAdapter = new MainContentFeedAdapter(requireActivity());
+        mAdapter.setExpenseFeedParams(autoId);
+
+        locationViewModel = new ViewModelProvider(this).get(LocationViewModel.class);
+        fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+
+        fragmentSharedModel.getMainAnimActive().setValue(isAnimActive);
     }
 
     @Override

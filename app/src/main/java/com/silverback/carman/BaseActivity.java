@@ -97,11 +97,12 @@ public abstract class BaseActivity extends AppCompatActivity {
             super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
+        log.i("super() BaseActivity called");
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         mRoom = CarmanDatabase.getDatabaseInstance(this);
+        permCheckUtil = PermissionCheckUtil.getInstance();
         userId = getUserIdFromStorage(this);
         autoId = mSettings.getInt("autoId", 0);
-        permCheckUtil = PermissionCheckUtil.getInstance();
 
         isNetworkConnected = checkNetworkConnected(this);
         if(!isNetworkConnected) {
@@ -114,6 +115,12 @@ public abstract class BaseActivity extends AppCompatActivity {
                         isNetworkConnected = workInfo.getOutputData().getBoolean("network", false);
                     });
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+
     }
 
     // Clear focus out of any EditText, no matter what is in any child fragments. MotionEvent.ACTION_

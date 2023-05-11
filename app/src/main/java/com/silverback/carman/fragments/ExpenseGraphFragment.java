@@ -36,6 +36,7 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
     private FragmentSharedModel fragmentSharedModel;
     private Calendar calendar;
     private SimpleDateFormat sdf;
+    private int autoId;
 
     // GraphView
     //private StatGraphView graph;
@@ -66,6 +67,8 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         //dataPoint = new DataPoint[12];
         //series = new BarGraphSeries<>(dataPoint);
         //monthlyTotalExpense = new int[12];
+        if(getArguments() != null) this.autoId = getArguments().getInt("autoId", -1);
+        log.i("autoId: %s", autoId);
         currentYear = calendar.get(Calendar.YEAR);
         targetYear = currentYear;
     }
@@ -146,7 +149,7 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         calendar.set(year, 11, 31, 23, 59, 59);
         long end = calendar.getTimeInMillis();
 
-        mRoom.expenseBaseModel().loadMonthlyExpense(gas, service, start, end)
+        mRoom.expenseBaseModel().loadMonthlyExpense(autoId, gas, service, start, end)
                 .observe(getViewLifecycleOwner(), data ->
                     binding.graphView.setGraphData(calcMonthlyExpense(data))
                 );

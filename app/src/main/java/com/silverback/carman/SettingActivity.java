@@ -34,7 +34,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.adapters.LongClickBaseAdapter;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.SettingPreferenceDao;
 import com.silverback.carman.database.SettingPreferenceEntity;
@@ -65,6 +65,7 @@ import java.util.Objects;
 
 public class SettingActivity extends BaseActivity implements
         AdapterView.OnItemSelectedListener,
+        LongClickBaseAdapter.ItemClickListener,
         SettingPrefFragment.PreferenceChangeListener,
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
         SharedPreferences.OnSharedPreferenceChangeListener {
@@ -103,7 +104,10 @@ public class SettingActivity extends BaseActivity implements
     private GasPriceTask gasPriceTask;
     private FavoriteGeofenceHelper geofenceHelper;
     private List<FavProviderEntity> favList;
-    private ArrayAdapter<String> spinnerAdapter;
+
+    //private ArrayAdapter<String> spinnerAdapter;
+    private LongClickBaseAdapter spinnerAdapter;
+
     private List<String> nameList;
     private JSONArray jsonDistArray;
 
@@ -141,6 +145,20 @@ public class SettingActivity extends BaseActivity implements
     private final ActivityResultLauncher<String> postLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::reqNotiPermCallback);
 
+
+    @Override
+    public void onItemLongClicked(View view) {
+
+    }
+
+    @Override
+    public void onItemClicked(View view) {
+
+    }
+
+
+
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -159,7 +177,7 @@ public class SettingActivity extends BaseActivity implements
         //String userId = getUserIdFromStorage(this);
         resultIntent = new Intent();
         jsonDistArray = getDefaultDistrict();
-        entity = new SettingPreferenceEntity(autoId);
+        entity = new SettingPreferenceEntity();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
         nameList = new ArrayList<>();
@@ -169,7 +187,8 @@ public class SettingActivity extends BaseActivity implements
         mRoom.settingPreferenceModel().loadAutoNames().observe(this, strings ->
                 createAutoNameSpinner(strings, autoId));
 
-        prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
+        log.i("autoId in SettingActivity: %s", autoId);
+        prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
             public void onChanged(SettingPreferenceDao.SettingPreference preference) {
@@ -193,8 +212,6 @@ public class SettingActivity extends BaseActivity implements
         });
     }
 
-
-
     @Override
     public void onSaveInstanceState(@NonNull Bundle savedInstanceState) {
         super.onSaveInstanceState(savedInstanceState);
@@ -217,8 +234,6 @@ public class SettingActivity extends BaseActivity implements
     public void onBackPressed() {
         log.i("onBackPressed in the parent activity");
     }
-
-
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -267,7 +282,9 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+        log.i("onItemSelected:%s", position);
         if(position == autoId)  return;
+
         // if the add item is selected
         if(position == spinnerAdapter.getCount() - 1) {
             if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
@@ -277,18 +294,22 @@ public class SettingActivity extends BaseActivity implements
             } else {
                 // Reset the spinner
                 nameList.add(spinnerAdapter.getCount() - 1, empty);
-                spinnerAdapter.clear();
-                spinnerAdapter.addAll(nameList);
-                spinnerAdapter.notifyDataSetChanged();
+
+
+//                spinnerAdapter.addAll(nameList);
+//                spinnerAdapter.notifyDataSetChanged();
+//                spinnerAdapter.clear();
+
+
                 // Create a new entity with preferences set default.
                 registerNewAuto(position);
             }
         }
-        // Change the autoId as another automobile's selected.
+        // Change the autoId as another auto is selected
         this.autoId = position;
         resultIntent.putExtra("autoId", autoId);
 
-        prefLiveData = mRoom.settingPreferenceModel().loadPreference(autoId);
+        prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
             public void onChanged(SettingPreferenceDao.SettingPreference preference) {
@@ -301,7 +322,7 @@ public class SettingActivity extends BaseActivity implements
     }
 
     @Override
-    public void onNothingSelected(AdapterView<?> parent) {log.i("onNonthingSelected");}
+    public void onNothingSelected(AdapterView<?> parent) {}
 
     /*
      * Invoked when a preference which has an associated custom (dialog)fragment is tapped. If you do not
@@ -444,6 +465,7 @@ public class SettingActivity extends BaseActivity implements
         log.i("SettingPreference: %s", preference);
         settingFragment = new SettingPrefFragment(this);
         if(preference != null) this.autoInfo = preference.autoInfo;
+
         Bundle bundle = new Bundle();
         bundle.putString("userId", userId);
         bundle.putInt("autoId", autoId);
@@ -463,7 +485,10 @@ public class SettingActivity extends BaseActivity implements
         nameList.clear();
         nameList.addAll(autoNames);
         nameList.add(getString(R.string.def_auto_add));
-        spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, nameList);
+        //spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, nameList);
+        spinnerAdapter = new LongClickBaseAdapter(nameList, this);
+
+
         /*
         spinnerAdapter = new ArrayAdapter<String>(this, R.layout.spinner_setting_user, nameList) {
             @Override
@@ -487,9 +512,11 @@ public class SettingActivity extends BaseActivity implements
         };
          */
 
-        spinnerAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
-        //nameList.removeAll(Collections.singleton(null));
-        //spinnerAdapter.addAll(nameList);
+//        spinnerAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
+//        nameList.removeAll(Collections.singleton(null));
+//        spinnerAdapter.addAll(nameList);
+
+
         binding.spinner.setAdapter(spinnerAdapter);
         binding.spinner.setSelection(autoId);
         binding.spinner.setOnItemSelectedListener(this);
@@ -498,7 +525,7 @@ public class SettingActivity extends BaseActivity implements
     // Create SettingPreferenceEntity and insert it in the db w/ defaults. At the same time, update
     // the number of registered cars in Firestore.
     private void registerNewAuto(int position) {
-        entity = new SettingPreferenceEntity(position);
+        entity = new SettingPreferenceEntity();
         entity.autoId = position;
         entity.autoName = empty;
         entity.autoInfo = null;
@@ -507,7 +534,7 @@ public class SettingActivity extends BaseActivity implements
         entity.avgMileage = 5000;
         mRoom.settingPreferenceModel().insertAuto(entity);
 
-        Map < String, Object > updateNum = new HashMap<>();
+        Map<String, Object> updateNum = new HashMap<>();
         updateNum.put("num_cars", FieldValue.increment(1));
         docRef.update(updateNum).addOnFailureListener(Throwable::printStackTrace);
     }
@@ -529,7 +556,7 @@ public class SettingActivity extends BaseActivity implements
 
     // Add SettingPrefFragment and register the fragment lifecycle listener.
     private void addPreferenceFragment(FragmentManager fm, PreferenceFragmentCompat fragment) {
-        fm.beginTransaction().replace(R.id.frame_setting, fragment, "settingGeneral")
+        fm.beginTransaction().replace(R.id.frame_setting, fragment, fragment.getTag())
                 .addToBackStack(null)
                 .commit();
 
@@ -555,11 +582,6 @@ public class SettingActivity extends BaseActivity implements
 
             }}, false);
     }
-
-
-
-
-
 
     // Display the indicator for which preferrence should be set as long as the activity is invoked
     // by ActivityResultLauncher.
@@ -719,6 +741,7 @@ public class SettingActivity extends BaseActivity implements
         log.i("getBottomSheetResult");
         switchCompat.setChecked(false);
     }
+
 
 
 

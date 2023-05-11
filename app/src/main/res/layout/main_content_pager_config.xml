@@ -5,27 +5,17 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main_content_pager_config"
     android:layout_width="match_parent"
-    android:layout_height="150dp"
+    android:layout_height="wrap_content"
     android:background="@android:color/white">
 
-    <TextView
-        android:id="@+id/tv_subtitle_exp_config"
-        style="@style/MainSubTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="16dp"
-        android:text="@string/main_subtitle_exp_config"
-        app:layout_constraintStart_toEndOf="@+id/imageView3"
-        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/tv_expense_wash"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:text="@string/zero"
-        android:textSize="@dimen/content"
+        android:layout_marginEnd="3dp"
+        android:text="@string/value_zero"
+        android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_wash"
         app:layout_constraintEnd_toStartOf="@+id/guideline4"
         app:layout_constraintTop_toTopOf="@+id/tv_label_wash" />
@@ -34,22 +24,33 @@
         android:id="@+id/tv_expense_svc"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:text="@string/zero"
-        android:textSize="@dimen/content"
+        android:layout_marginEnd="3dp"
+        android:text="@string/value_zero"
+        android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_svc"
         app:layout_constraintEnd_toStartOf="@+id/guideline4"
         app:layout_constraintTop_toTopOf="@+id/tv_label_svc" />
 
     <TextView
         android:id="@+id/tv_label_gas"
-        style="@style/MainLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/main_feed_pager_gas"
+        android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="@+id/tv_subtitle_exp_config"
         app:layout_constraintStart_toStartOf="@+id/guideline9"
         app:layout_constraintTop_toTopOf="@+id/tv_subtitle_exp_config" />
+
+    <TextView
+        android:id="@+id/tv_subtitle_exp_config"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/main_subtitle_exp_config"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/imageView3"
+        app:layout_constraintStart_toEndOf="@+id/imageView3"
+        app:layout_constraintTop_toTopOf="@+id/imageView3" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/guideline9"
@@ -63,25 +64,25 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.6" />
+        app:layout_constraintGuide_percent="0.55" />
 
     <TextView
         android:id="@+id/tv_label_svc"
-        style="@style/MainLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/main_feed_pager_svc"
+        android:textSize="14sp"
         app:layout_constraintStart_toStartOf="@+id/guideline9"
         app:layout_constraintTop_toBottomOf="@+id/tv_label_gas" />
 
     <TextView
         android:id="@+id/tv_label_wash"
-        style="@style/MainLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/main_feed_pager_wash"
+        android:textSize="14sp"
         app:layout_constraintStart_toStartOf="@+id/guideline9"
         app:layout_constraintTop_toBottomOf="@+id/tv_label_svc" />
 
@@ -89,20 +90,21 @@
         android:id="@+id/tv_expense_gas"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:text="@string/zero"
-        android:textSize="@dimen/content"
+        android:layout_marginEnd="3dp"
+        android:text="@string/value_zero"
+        android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_gas"
         app:layout_constraintEnd_toStartOf="@+id/guideline4"
         app:layout_constraintTop_toTopOf="@+id/tv_label_gas" />
 
     <TextView
         android:id="@+id/tv_label_misc"
-        style="@style/MainLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
         android:text="@string/main_feed_pager_misc"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="@+id/guideline9"
         app:layout_constraintTop_toBottomOf="@+id/tv_label_wash" />
 
@@ -110,8 +112,8 @@
         android:id="@+id/tv_expense_misc"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:text="@string/zero"
+        android:layout_marginEnd="3dp"
+        android:text="@string/value_zero"
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_misc"
         app:layout_constraintEnd_toStartOf="@+id/guideline4"
         app:layout_constraintTop_toTopOf="@+id/tv_label_misc" />
@@ -120,13 +122,14 @@
         android:id="@+id/expenseConfigView"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginStart="32dp"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
         android:layout_marginBottom="8dp"
         app:gasColor="@color/expconfig_gas"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/index_gas"
+        app:layout_constraintStart_toStartOf="@+id/guideline4"
         app:layout_constraintTop_toTopOf="parent"
         app:miscColor="@color/expconfig_misc"
         app:svcColor="@color/expconfig_svc"
@@ -170,12 +173,12 @@
 
     <ImageView
         android:id="@+id/imageView3"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:contentDescription="@null"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_subtitle_exp_config"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/tv_subtitle_exp_config"
+        app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/arrow_left" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

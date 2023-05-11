@@ -31,11 +31,11 @@ public abstract class ServiceManagerDao {
 
     // Query the last service history for each item with item name as keyword in ServicedItemEntity
     @Query("SELECT /*item_name,*/ date_time, mileage FROM ServicedItemEntity " +
-            "INNER JOIN ServiceManagerEntity ON ServiceManagerEntity.rowid = ServicedItemEntity.svc_id " +
+            "INNER JOIN ServiceManagerEntity ON ServiceManagerEntity.service_id = ServicedItemEntity.svc_id " +
             "INNER JOIN ExpenseBaseEntity ON ExpenseBaseEntity.rowid = ServiceManagerEntity.base_id " +
-            "WHERE item_name = :itemName ORDER BY date_time DESC LIMIT 1")
+            "WHERE ExpenseBaseEntity.autoId=:autoId AND item_name = :itemName ORDER BY date_time DESC LIMIT 1")
     //@SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
-    public abstract LiveData<LatestServiceData> loadServiceData(String itemName);
+    public abstract LiveData<LatestServiceData> loadServiceData(int autoId, String itemName);
 
     // Insert
     @Insert(onConflict = OnConflictStrategy.REPLACE)

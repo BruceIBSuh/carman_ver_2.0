@@ -120,6 +120,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         this.autoId = requireArguments().getInt("autoId");
         this.totalMileage = requireArguments().getInt("totalMileage");
+
         // Geofence notification initiates the activity
         String action = requireActivity().getIntent().getAction();
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
@@ -339,7 +340,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             try { name = jsonServiceArray.optJSONObject(i).getString("name");}
             catch(JSONException e) { e.printStackTrace(); }
 
-            mRoom.serviceManagerModel().loadServiceData(name).observe(getViewLifecycleOwner(), data -> {
+            mRoom.serviceManagerModel().loadServiceData(autoId, name).observe(getViewLifecycleOwner(), data -> {
                 if(data != null) {
                     log.i("data item name : %s, %s, %s", position, data.dateTime, data.mileage);
                     mAdapter.setLatestService(position, data);

@@ -171,7 +171,8 @@ public class IntroActivity extends BaseActivity  {
                 // equal or lower to the api 28, which does not need the external storage permission.
                 // The higher version requires the permission but, temporarily apply the exception
                 // defined in the manifest file as requestLegacyExternalStorage.
-                SettingPreferenceEntity entity = new SettingPreferenceEntity(autoId);
+                SettingPreferenceEntity entity = new SettingPreferenceEntity();
+                entity.autoId = 0;
                 entity.autoName = getString(R.string.def_autoname);
                 entity.autoInfo = null;
                 entity.fuelType = "B027";

@@ -2,7 +2,6 @@ package com.silverback.carman.fragments;
 
 
 import static com.silverback.carman.SettingActivity.PREF_GEOFENCE_NOTI;
-import static com.silverback.carman.SettingActivity.PREF_ODOMETER;
 
 import android.Manifest;
 import android.content.Intent;
@@ -25,7 +24,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -39,7 +37,6 @@ import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.WriteBatch;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.silverback.carman.BaseActivity;
 import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
@@ -68,6 +65,7 @@ import com.silverback.carman.viewmodels.StationViewModel;
 
 import java.lang.reflect.Type;
 import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -142,6 +140,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         this.autoId = requireArguments().getInt("autoId");
         this.totalMileage = requireArguments().getInt("totalMileage");
         log.i("autoId in GasFragment: %s", autoId);
+
         // The parent activity gets started by tabbing the Geofence notification w/ the pendingintent
         // that contains the station id, name, geofencing time, and category. The data will fill out
         // the gas or service form acoording to the transferred category.
@@ -163,7 +162,9 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         fm = getParentFragmentManager();
 
         calendar = Calendar.getInstance(Locale.getDefault());
-        df = ((BaseActivity)requireActivity()).getDecimalFormat();
+        //df = ((BaseActivity)requireActivity()).getDecimalFormat();
+        df = (DecimalFormat) NumberFormat.getInstance();
+        df.applyPattern("#,###");
         sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
 
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -190,7 +191,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         binding.tvGasDatetime.setText(sdf.format(visitTime));
 
         binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_off);
-        totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
+        totalMileage = mRoom.settingPreferenceModel().getTotalMileage(autoId);
         binding.tvGasMileage.setText(df.format(totalMileage));
         //binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
 
@@ -392,6 +393,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             title = getString(R.string.gas_label_expense_misc);
             type = "payment";
         }
+
         ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, title, type);
     }
 

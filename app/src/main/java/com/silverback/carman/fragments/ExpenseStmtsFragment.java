@@ -64,6 +64,7 @@ public class ExpenseStmtsFragment extends Fragment implements
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         expenseDialog = new ExpenseStmtsDialog();
         this.autoId = requireArguments().getInt("autoId", 0);
+        log.i("autoId in ExpenseStmtsFragment: %s", autoId);
     }
 
     @Override
@@ -138,7 +139,6 @@ public class ExpenseStmtsFragment extends Fragment implements
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
             String mode = res.getString("mode");
             assert mode != null;
-
             switch(mode){
                 case "delete":
                     mRoom.expenseBaseModel().deleteExpenseStmts(stmts.category, stmts.rowId);
@@ -162,8 +162,9 @@ public class ExpenseStmtsFragment extends Fragment implements
     }
 
     public void queryExpenseByCategory(int autoId, int category1, int category2) {
-        mRoom.expenseBaseModel().loadExpenseByCategory(autoId, category1, category2)
-                .observe(getViewLifecycleOwner(), data -> {
+        mRoom.expenseBaseModel().loadExpenseByCategory(autoId, category1, category2).observe (
+                getViewLifecycleOwner(), data -> {
+                    log.i("queryExpenseByCategory: %s", data.size());
                     expenseStatementList.addAll(data);
                     mAdapter.submitList(data);
                 });

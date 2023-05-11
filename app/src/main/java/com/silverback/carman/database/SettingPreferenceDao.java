@@ -28,7 +28,7 @@ public abstract class SettingPreferenceDao {
 
     @Query("SELECT auto_name, auto_info, fuel_type, total_mileage, avg_mileage " +
             "FROM SettingPreferenceEntity WHERE rowid=:autoId")
-    public abstract LiveData<SettingPreference> loadPreference(int autoId);
+    public abstract LiveData<SettingPreference> loadAutoPreference(int autoId);
 
     /*
     @Query("SELECT * FROM SettingPreferenceEntity WHERE rowid=:autoId")
@@ -39,10 +39,10 @@ public abstract class SettingPreferenceDao {
     public abstract String getAutoName(int autoId);
 
     @Query("SELECT fuel_type FROM SettingPreferenceEntity WHERE rowid=:autoId")
-    public abstract String queryFuelType(int autoId);
+    public abstract String getFuelType(int autoId);
 
     @Query("SELECT total_mileage FROM SettingPreferenceEntity WHERE rowid=:autoId")
-    public abstract int queryTotalMileage(int autoId);
+    public abstract int getTotalMileage(int autoId);
 
     @Query("SELECT auto_info FROM SettingPreferenceEntity WHERE rowid=:autoId")
     public abstract LiveData<String> loadAutoInfo(int autoId);
@@ -65,17 +65,6 @@ public abstract class SettingPreferenceDao {
 
     @Insert(onConflict=OnConflictStrategy.REPLACE)
     public abstract void insertAuto(SettingPreferenceEntity car);
-
-    @Insert
-    public abstract void insertUserPrefs(List<SettingPreferenceEntity> userList);
-
-    @Update
-    public abstract void updatePreference(SettingPreferenceEntity car);
-
-    @Delete
-    public abstract void deleteUser(SettingPreferenceEntity car);
-
-
 
     public static class SettingPreference implements Parcelable {
         @ColumnInfo(name = "auto_name")

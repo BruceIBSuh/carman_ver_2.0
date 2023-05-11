@@ -15,7 +15,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -27,7 +26,6 @@ import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.appbar.AppBarLayout;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
@@ -139,8 +137,9 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
             totalMileage = getIntent().getIntExtra("totalMileage", -1);
         }
          */
+        // autoId defined in BaseActivity.
         autoName = mRoom.settingPreferenceModel().getAutoName(autoId);
-        totalMileage = mRoom.settingPreferenceModel().queryTotalMileage(autoId);
+        totalMileage = mRoom.settingPreferenceModel().getTotalMileage(autoId);
         /*
         mRoom.settingPreferenceModel().loadPreference(autoId).observe(this, pref -> {
             autoName = pref.autoName;
@@ -160,7 +159,7 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
             }
         });
 
-        expenseGraphFragment = new ExpenseGraphFragment();
+        //expenseGraphFragment = new ExpenseGraphFragment();
         numPad = new NumberPadDialog();
         //numPad = NumberPadDialog.getInstance();
         //locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
@@ -359,9 +358,11 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
                         menuSave.setVisible(false);
                         binding.topframePage.setVisibility(View.GONE);
 
-                        expenseGraphFragment = new ExpenseGraphFragment();
+                        //expenseGraphFragment = new ExpenseGraphFragment();
+                        Bundle args = new Bundle();
+                        args.putInt("autoId", autoId);
                         getSupportFragmentManager().beginTransaction()
-                                .replace(R.id.topframe_expense, expenseGraphFragment)
+                                .replace(R.id.topframe_expense, ExpenseGraphFragment.class, args)
                                 .commit();
 
                         animSlideTopFrame(prevHeight, category.getHeight());
