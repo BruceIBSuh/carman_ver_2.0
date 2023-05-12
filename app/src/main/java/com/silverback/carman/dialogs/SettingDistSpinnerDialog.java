@@ -1,4 +1,4 @@
-package com.silverback.carman.fragments;
+package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.os.Bundle;
@@ -27,11 +27,11 @@ import com.silverback.carman.viewmodels.OpinetViewModel;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SettingSpinnerFragment extends DialogFragment implements
+public class SettingDistSpinnerDialog extends DialogFragment implements
         AdapterView.OnItemSelectedListener {
 
     // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingSpinnerFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingDistSpinnerDialog.class);
 
     // Objects
     private Preference pref;
@@ -45,7 +45,7 @@ public class SettingSpinnerFragment extends DialogFragment implements
     private int mSidoItemPos, mSigunItemPos, tmpSidoPos, tmpSigunPos;
     private String distCode;
 
-    public SettingSpinnerFragment(Preference pref, String distCode) {
+    public SettingDistSpinnerDialog(Preference pref, String distCode) {
         this.pref = pref;
         this.distCode = distCode;
     }

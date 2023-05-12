@@ -57,6 +57,7 @@ import com.silverback.carman.database.SettingPreferenceDao;
 import com.silverback.carman.dialogs.ImageChooserFragment;
 import com.silverback.carman.dialogs.SettingEditDialog;
 import com.silverback.carman.dialogs.SettingListDialog;
+import com.silverback.carman.dialogs.SettingDistSpinnerDialog;
 import com.silverback.carman.dialogs.SettingUserNameDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -158,7 +159,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         userId = requireArguments().getString("userId");
         autoId = requireArguments().getInt("autoId", -1);
         autoPref = requireArguments().getParcelable("autoData");
-        log.i("autoName: %s", autoPref.autoName);
 
         try {jsonDistrict = new JSONArray(requireArguments().getString("district"));}
         catch(JSONException e) {e.printStackTrace();}
@@ -291,7 +291,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
             });
 
             spinnerPref.setOnPreferenceClickListener(v -> {
-                DialogFragment spinnerFragment = new SettingSpinnerFragment(spinnerPref, sigunCode);
+                DialogFragment spinnerFragment = new SettingDistSpinnerDialog(spinnerPref, sigunCode);
                 spinnerFragment.show(getChildFragmentManager(), spinnerFragment.getTag());
                 return true;
             });

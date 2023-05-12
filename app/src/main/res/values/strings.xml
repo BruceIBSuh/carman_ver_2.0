@@ -542,4 +542,8 @@
 
     <!-- ContentDescription -->
     <string name="intro_btn_start">시작버튼</string>
+
+
+    <!-- Dialog Message -->
+    <string name="setting_delete_auto">관리차량 등록을 취소하면 주유 및 정비 등 관련 데이터는 모드 삭제되고 복구할 수 없습니다. 등록을 취소하시겠습니까?</string>
 </resources>

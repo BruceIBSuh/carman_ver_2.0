@@ -10,8 +10,6 @@ import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Toast;
 
@@ -20,9 +18,11 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -34,11 +34,12 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.silverback.carman.adapters.LongClickBaseAdapter;
+import com.silverback.carman.adapters.SettingAutoNameSpinner;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.SettingPreferenceDao;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
+import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.fragments.SettingPrefFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -50,6 +51,7 @@ import com.silverback.carman.viewmodels.FragmentSharedModel;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -64,8 +66,8 @@ import java.util.Objects;
  */
 
 public class SettingActivity extends BaseActivity implements
-        AdapterView.OnItemSelectedListener,
-        LongClickBaseAdapter.ItemClickListener,
+        //AdapterView.OnItemSelectedListener,
+        SettingAutoNameSpinner.ItemClickListener,
         SettingPrefFragment.PreferenceChangeListener,
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
         SharedPreferences.OnSharedPreferenceChangeListener {
@@ -106,9 +108,9 @@ public class SettingActivity extends BaseActivity implements
     private List<FavProviderEntity> favList;
 
     //private ArrayAdapter<String> spinnerAdapter;
-    private LongClickBaseAdapter spinnerAdapter;
+    private SettingAutoNameSpinner spinnerAdapter;
 
-    private List<String> nameList;
+    private List<String> autoNameList;
     private JSONArray jsonDistArray;
 
 
@@ -146,17 +148,6 @@ public class SettingActivity extends BaseActivity implements
             new ActivityResultContracts.RequestPermission(), this::reqNotiPermCallback);
 
 
-    @Override
-    public void onItemLongClicked(View view) {
-
-    }
-
-    @Override
-    public void onItemClicked(View view) {
-
-    }
-
-
 
 
     @Override
@@ -180,7 +171,7 @@ public class SettingActivity extends BaseActivity implements
         entity = new SettingPreferenceEntity();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
-        nameList = new ArrayList<>();
+        autoNameList = new ArrayList<>();
         empty = getString(R.string.pref_entry_void);
 
         //autoNameLiveData = mRoom.settingPreferenceModel().loadAutoNames();
@@ -280,6 +271,76 @@ public class SettingActivity extends BaseActivity implements
 
     }
 
+
+    @Override
+    public void onItemLongClicked(View view, int position) {
+        log.i("Long click listener: %s, %s", view, position);
+        if(position == 0 || position == spinnerAdapter.getCount() - 1) return;
+
+        GeneralAlertDialog alertDialog = new GeneralAlertDialog();
+        alertDialog.show(getSupportFragmentManager(), alertDialog.getTag());
+        getSupportFragmentManager().setFragmentResultListener("deleteAuto", this, (req, res) -> {
+            log.i("result from AlertDialog");
+            autoNameList.remove(position);
+            spinnerAdapter.addAll(autoNameList);
+            spinnerAdapter.notifyDataSetChanged();
+            
+            closeDropDownView();
+        });
+
+
+    }
+
+    @Override
+    public void onItemClicked(View view, int position) {
+        if(position == spinnerAdapter.getCount() - 1) {
+            if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
+                Toast.makeText(this, "No more car can be added", Toast.LENGTH_SHORT).show();
+                binding.spinner.setSelection(0, true);
+                return;
+            } else {
+                // Reset the spinner
+                autoNameList.add(spinnerAdapter.getCount() - 1, empty);
+                spinnerAdapter.addAll(autoNameList);
+                spinnerAdapter.notifyDataSetChanged();
+                spinnerAdapter.clear();
+
+                // Create a new entity with preferences set default.
+                registerNewAuto(position);
+            }
+
+        } else {
+            // Change the autoId as another auto is selected
+            this.autoId = position;
+            resultIntent.putExtra("autoId", autoId);
+            prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
+            prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
+                @Override
+                public void onChanged(SettingPreferenceDao.SettingPreference preference) {
+                    updateSettingFragment(preference);
+                    prefLiveData.removeObserver(this);
+                }
+            });
+        }
+
+        binding.spinner.setSelection(position, true);
+        closeDropDownView();
+    }
+
+    // Spinner is supposed to use View.OnItemSelectedListener, which closes the dropdown view
+    // when clicking an item. Here, for the purpose of using View.OnLongClickListener, this
+    // spinner uses the click listener, which requires to manually close the dropdown view using
+    // the Spinner protected method.
+    private void closeDropDownView() {
+        try {
+            Method method = Spinner.class.getDeclaredMethod("onDetachedFromWindow");
+            method.setAccessible(true);
+            method.invoke(binding.spinner);
+        } catch (Exception e) { e.printStackTrace(); }
+    }
+
+
+    /*
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
         log.i("onItemSelected:%s", position);
@@ -295,7 +356,7 @@ public class SettingActivity extends BaseActivity implements
                 // Reset the spinner
                 nameList.add(spinnerAdapter.getCount() - 1, empty);
 
-
+                // TEST CODE
 //                spinnerAdapter.addAll(nameList);
 //                spinnerAdapter.notifyDataSetChanged();
 //                spinnerAdapter.clear();
@@ -318,11 +379,12 @@ public class SettingActivity extends BaseActivity implements
                 prefLiveData.removeObserver(this);
             }
         });
-
     }
-
     @Override
     public void onNothingSelected(AdapterView<?> parent) {}
+    */
+
+
 
     /*
      * Invoked when a preference which has an associated custom (dialog)fragment is tapped. If you do not
@@ -382,7 +444,7 @@ public class SettingActivity extends BaseActivity implements
 
         switch(preference.getKey()) {
             case PREF_AUTONAME:
-                nameList.set(autoId, (String)value);
+                autoNameList.set(autoId, (String)value);
                 spinnerAdapter.notifyDataSetChanged();
                 resultIntent.putExtra("autoName", (String)value);
                 mRoom.settingPreferenceModel().updateAutoName(autoId, (String)value);
@@ -482,11 +544,11 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void createAutoNameSpinner(List<String> autoNames, int autoId) {
-        nameList.clear();
-        nameList.addAll(autoNames);
-        nameList.add(getString(R.string.def_auto_add));
+        autoNameList.clear();
+        autoNameList.addAll(autoNames);
+        autoNameList.add(getString(R.string.def_auto_add));
         //spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, nameList);
-        spinnerAdapter = new LongClickBaseAdapter(nameList, this);
+        spinnerAdapter = new SettingAutoNameSpinner(this, autoNameList);
 
 
         /*
@@ -519,7 +581,7 @@ public class SettingActivity extends BaseActivity implements
 
         binding.spinner.setAdapter(spinnerAdapter);
         binding.spinner.setSelection(autoId);
-        binding.spinner.setOnItemSelectedListener(this);
+        //binding.spinner.setOnItemSelectedListener(this);
     }
 
     // Create SettingPreferenceEntity and insert it in the db w/ defaults. At the same time, update
