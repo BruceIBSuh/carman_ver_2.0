@@ -151,7 +151,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                         .addSnapshotListener((querySanpshots, e) -> {
                             if(e != null || querySanpshots == null) return;
 
-                            RecentPostAdapter adapter = new RecentPostAdapter (
+                            MainRecentPostAdapter adapter = new MainRecentPostAdapter(
                                     querySanpshots, Constants.BOARD_NOTIFICATION, mCallback
                             );
 
@@ -177,7 +177,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                         .addSnapshotListener((querySnapshots, e) -> {
                             if(e != null || querySnapshots == null) return;
 
-                            RecentPostAdapter adapter = new RecentPostAdapter (
+                            MainRecentPostAdapter adapter = new MainRecentPostAdapter(
                                     querySnapshots, Constants.BOARD_RECENT, mCallback
                             );
 

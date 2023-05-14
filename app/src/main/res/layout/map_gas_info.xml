@@ -14,7 +14,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.7" />
+        app:layout_constraintGuide_percent="0.75" />
 
     <ImageView
         android:id="@+id/imgview_gas_icon"
@@ -22,10 +22,9 @@
         android:layout_height="20dp"
         android:contentDescription="@null"
         android:scaleType="fitXY"
-        android:src="@drawable/bg_gas_station"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:srcCompat="@tools:sample/avatars" />
+        app:srcCompat="@drawable/bg_gas_station" />
 
     <TextView
         android:id="@+id/tv_stn_name"
@@ -49,6 +48,19 @@
         android:textSize="@dimen/contentNormal"
         app:layout_constraintStart_toStartOf="@+id/imgview_gas_icon"
         app:layout_constraintTop_toBottomOf="@+id/tv_stn_name" />
+
+    <Button
+        android:id="@+id/btn_copy"
+        android:layout_width="28dp"
+        android:layout_height="20dp"
+        android:layout_marginStart="8dp"
+        android:background="@color/bgToolbar"
+        android:text="@string/btn_copy"
+        android:textColor="@android:color/white"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_stn_addrs"
+        app:layout_constraintStart_toEndOf="@+id/tv_stn_addrs"
+        app:layout_constraintTop_toTopOf="@+id/tv_stn_addrs" />
 
     <TextView
         android:id="@+id/textView14"
@@ -119,13 +131,11 @@
         app:layout_constraintTop_toTopOf="@+id/textView18" />
 
 
-
-
     <TextView
         android:id="@+id/tv_label_num_comment"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="24dp"
         android:text="@string/map_gas_comment"
         app:layout_constraintStart_toStartOf="@+id/textView14"
         app:layout_constraintTop_toBottomOf="@+id/textView14" />
@@ -135,7 +145,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="3dp"
-        android:text="0"
+        android:text="@string/value_zero"
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_num_comment"
         app:layout_constraintStart_toEndOf="@+id/tv_label_num_comment"
         app:layout_constraintTop_toTopOf="@+id/tv_label_num_comment" />
@@ -155,7 +165,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="3dp"
-        android:text="0"
+        android:text="@string/value_zero"
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_favorite"
         app:layout_constraintStart_toEndOf="@+id/tv_label_favorite"
         app:layout_constraintTop_toTopOf="@+id/tv_label_favorite" />
@@ -185,14 +195,14 @@
 
     <ImageView
         android:id="@+id/img_station"
-        android:layout_width="128dp"
-        android:layout_height="72dp"
+        android:layout_width="100dp"
+        android:layout_height="80dp"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/guideline13"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.98"
         app:srcCompat="@drawable/test_station" />
 
 

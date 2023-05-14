@@ -1,39 +1,24 @@
 package com.silverback.carman.adapters;
 
-import static com.silverback.carman.BoardActivity.AD_VIEW_TYPE;
-import static com.silverback.carman.BoardActivity.CONTENT_VIEW_TYPE;
-
-import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.AsyncListDiffer;
-import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.common.collect.Lists;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
-import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ItemviewMainRecentPostBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.utils.CustomPostingObject;
-import com.silverback.carman.utils.MultiTypePostingItem;
 
-import java.util.ArrayList;
-import java.util.List;
+public class MainRecentPostAdapter extends RecyclerView.Adapter<MainRecentPostAdapter.ViewHolder> {
 
-public class RecentPostAdapter extends RecyclerView.Adapter<RecentPostAdapter.ViewHolder> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(RecentPostAdapter.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainRecentPostAdapter.class);
 
     private final QuerySnapshot querySnapshot;
     private final MainContentFeedAdapter.MainContentAdapterListener callback;
@@ -54,8 +39,8 @@ public class RecentPostAdapter extends RecyclerView.Adapter<RecentPostAdapter.Vi
     }
 
     // Constructor
-    public RecentPostAdapter(QuerySnapshot querySnapshot, int category,
-                             MainContentFeedAdapter.MainContentAdapterListener callback) {
+    public MainRecentPostAdapter(QuerySnapshot querySnapshot, int category,
+                                 MainContentFeedAdapter.MainContentAdapterListener callback) {
         this.querySnapshot = querySnapshot;
         this.callback = callback;
         this.category = category;

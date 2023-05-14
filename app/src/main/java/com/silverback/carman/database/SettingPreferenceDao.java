@@ -63,7 +63,8 @@ public abstract class SettingPreferenceDao {
     @Query("UPDATE SettingPreferenceEntity SET avg_mileage=:avgMileage WHERE rowid=:autoId")
     public abstract void updateAvgMileage(int autoId, int avgMileage);
 
-    @Query("DELETE SettingPreferenceEntity SET ")
+    @Query("DELETE FROM SettingPreferenceEntity WHERE rowid=:autoId")
+    public abstract void deleteAutoPreference(int autoId);
 
     @Insert(onConflict=OnConflictStrategy.REPLACE)
     public abstract void insertAuto(SettingPreferenceEntity car);

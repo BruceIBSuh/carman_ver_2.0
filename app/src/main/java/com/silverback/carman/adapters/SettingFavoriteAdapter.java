@@ -25,9 +25,6 @@ import com.silverback.carman.utils.ItemTouchHelperCallback;
 import java.util.Collections;
 import java.util.List;
 
-/**
- *
- */
 
 public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavoriteAdapter.ViewHolder>
         implements ItemTouchHelperCallback.RecyclerItemMoveListener {
@@ -69,7 +66,6 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
                 int imgResource = BaseActivity.getGasStationImage(favorite.company);
                 if (imgResource != -1) binding.imgLogo.setImageResource(imgResource);
             }
-
         }
 
         void bindToEval(DocumentSnapshot snapshot) {

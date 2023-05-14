@@ -168,7 +168,6 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
         MenuHost menuHost = requireActivity();
         menuHost.addMenuProvider(new MenuProvider() {
             @Override
@@ -278,13 +277,11 @@ public class BoardPagerFragment extends Fragment implements
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
         postingNumber = 0;
         multiTypeItemList.clear();
-
         if(querySnapshot.size() == 0) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
             progbar.setVisibility(View.GONE);
             return;
-
         } else addPostByCategory(querySnapshot, false);
 
         isScrollable = true;
@@ -312,7 +309,6 @@ public class BoardPagerFragment extends Fragment implements
     }
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
-
         for(DocumentSnapshot doc : querySnapshot) {
             if(currentPage == autoClubPage) {
                 if(autofilter == null || autofilter.size() == 0) break;

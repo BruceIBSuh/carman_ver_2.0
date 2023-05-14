@@ -1,11 +1,15 @@
 package com.silverback.carman.adapters;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.net.Uri;
+import android.os.Build;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.RatingBar;
 import android.widget.TextView;
@@ -17,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
@@ -24,8 +29,6 @@ import com.silverback.carman.StationMapActivity;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.MapGasCommentBinding;
 import com.silverback.carman.databinding.MapGasInfoBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -36,22 +39,26 @@ import java.util.Objects;
 
 public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationCommentAdapter.class);
+    //private static final LoggingHelper log = LoggingHelperFactory.create(StationCommentAdapter.class);
     public enum ItemType {HEADER_STN_INFO, COMMENT, AD }
 
     //private final DocumentReference docRef;
-    private Context context;
+    private final Context context;
     private final FirebaseFirestore firestore;
     private final AsyncListDiffer<StationMapActivity.MultiTypeCommentItem> mDiffer;
     private final SimpleDateFormat sdf;
     private final DecimalFormat df;
+    private final ClipboardManager clipboardManager;
     private int totalCommentNum;
 
-    public StationCommentAdapter() {//}, List<StationMapActivity.MultiTypeCommentItem> multiTypeCommentList) {
+    public StationCommentAdapter(Context context) {//}, List<StationMapActivity.MultiTypeCommentItem> multiTypeCommentList) {
+        this.context = context;
         firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_COMMENT);
+        clipboardManager = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         sdf = new SimpleDateFormat("yy.MM.dd HH:mm", Locale.getDefault());
         df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
+
     }
 
     public void submitPostList(List<StationMapActivity.MultiTypeCommentItem> multiTypeList) {
@@ -60,6 +67,25 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
     public void setTotalCommentNum(int commentNum) {
         this.totalCommentNum = commentNum;
+    }
+
+    private static class HeaderViewHolder extends RecyclerView.ViewHolder {
+        private final MapGasInfoBinding binding;
+        public HeaderViewHolder(View headerView){
+            super(headerView);
+            binding = MapGasInfoBinding.bind(headerView);
+        }
+
+        TextView getStationNameView() { return binding.tvStnName; }
+        TextView getStationAddrsView() { return binding.tvStnAddrs; }
+        TextView getCarWashView() { return binding.tvWash; }
+        TextView getCvsView() { return binding.tvCvs; }
+        TextView getServiceView() { return binding.tvService; }
+        TextView getCommentNumView() { return binding.tvValueNumComment; }
+        TextView getFavoriteNumView() { return binding.tvValueNumFavorite; }
+        RatingBar getRatingBarView() { return binding.rbGasEval; }
+        Button getCopyButton() { return binding.btnCopy; }
+        //ImageView getStationImageView() { return binding.imgStation; }
     }
 
     // ViewHolder
@@ -77,21 +103,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         RatingBar getCommentRatingView() { return binding.rbCommentsRating; }
     }
 
-    private static class HeaderViewHolder extends RecyclerView.ViewHolder {
-        private final MapGasInfoBinding binding;
-        public HeaderViewHolder(View headerView){
-            super(headerView);
-            binding = MapGasInfoBinding.bind(headerView);
-        }
 
-        TextView getStationNameView() { return binding.tvStnName; }
-        TextView getStationAddrsView() { return binding.tvStnAddrs; }
-        TextView getCarWashView() { return binding.tvWash; }
-        TextView getCvsView() { return binding.tvCvs; }
-        TextView getServiceView() { return binding.tvService; }
-        TextView getCommentNumView() { return binding.tvValueNumComment; }
-        //ImageView getStationImageView() { return binding.imgStation; }
-    }
 
 
     private static class AdViewHolder extends RecyclerView.ViewHolder {
@@ -105,7 +117,6 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        context = parent.getContext();
         LayoutInflater inflater = LayoutInflater.from(context);
         ItemType itemType = ItemType.values()[viewType];
 
@@ -142,8 +153,19 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 header.getCarWashView().setText(context.getString(wash));
                 header.getCvsView().setText(context.getString(cvs));
                 header.getServiceView().setText(context.getString(svc));
-
                 header.getCommentNumView().setText(df.format(totalCommentNum));
+
+                header.getCopyButton().setOnClickListener(v -> {
+                   ClipData clip = ClipData.newPlainText("address", item.getStationInfo().addrsNew);
+                   clipboardManager.setPrimaryClip(clip);
+                   // Confirm feedback. As of Android 13, it has been embeded.
+                   if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+                       View rootView = ((StationMapActivity)context).findViewById(R.id.root_stationMap);
+                       Snackbar.make(rootView, R.string.map_copy_addrs, Snackbar.LENGTH_SHORT).show();
+                   }
+
+                });
+
 
                 break;
 
@@ -181,6 +203,16 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
+        else {
+            StationMapActivity.EvaluateFavStation obj = (StationMapActivity.EvaluateFavStation) payloads.get(0);
+            HeaderViewHolder header = (HeaderViewHolder)holder;
+            header.getFavoriteNumView().setText(df.format(obj.favoriteNum));
+            if(obj.evalNum > 0) {
+                float rating = (float)(obj.evalSum / obj.evalNum);
+                header.getRatingBarView().setStepSize(0.5f);
+                header.getRatingBarView().setRating(rating);
+            }
+        }
     }
 
     @Override

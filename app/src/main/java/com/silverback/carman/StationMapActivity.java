@@ -22,9 +22,13 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.PropertyName;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.naver.maps.geometry.LatLng;
@@ -38,6 +42,7 @@ import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.OnMapReadyCallback;
 import com.naver.maps.map.overlay.LocationOverlay;
 import com.naver.maps.map.overlay.Marker;
+import com.silverback.carman.adapters.SettingFavoriteAdapter;
 import com.silverback.carman.adapters.StationCommentAdapter;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
@@ -146,7 +151,6 @@ public class StationMapActivity extends AppCompatActivity implements
              */
             mapScale = stn.scale;
 
-
             switch(stn) {
                 case GAS:
                     actionBar.setTitle(getString(R.string.map_title_gas));
@@ -158,7 +162,7 @@ public class StationMapActivity extends AppCompatActivity implements
                         binding.appBar.setExpanded(mCurrentState != State.EXPANDED, true);
                     });
 
-                    commentAdapter = new StationCommentAdapter();
+                    commentAdapter = new StationCommentAdapter(this);
                     binding.recyclerComments.setAdapter(commentAdapter);
                     // Recyclerview for displaying the station info as Header, ADs and station comments.
                     LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
@@ -170,7 +174,7 @@ public class StationMapActivity extends AppCompatActivity implements
                     binding.recyclerComments.addItemDecoration(itemDeco);
                     binding.recyclerComments.setHasFixedSize(false);
                     binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
-                    binding.recyclerComments.setItemViewCacheSize(20);
+                    binding.recyclerComments.setItemViewCacheSize(15);
                     binding.recyclerComments.setDrawingCacheEnabled(true);
                     binding.recyclerComments.addOnScrollListener(scrollListener);
 
@@ -384,8 +388,8 @@ public class StationMapActivity extends AppCompatActivity implements
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
 
         // Query comments with the station id, which should be paginated.
-        queryComment = firestore.collection("gas_eval").document(stnId).collection("comments")
-                .orderBy("timestamp", Query.Direction.DESCENDING);
+        final DocumentReference docref = firestore.collection("gas_eval").document(stnId);
+        queryComment = docref.collection("comments").orderBy("timestamp", Query.Direction.DESCENDING);
         queryComment.limit(PAGINATION).get().addOnSuccessListener(querySnapshot -> {
             this.queryCommentShot = querySnapshot;
             final int commentItemType = ItemType.COMMENT.ordinal();
@@ -403,9 +407,29 @@ public class StationMapActivity extends AppCompatActivity implements
 
         }).addOnFailureListener(e -> log.e("query comment failed: %s", e));
 
-
+        docref.get().addOnCompleteListener(task -> {
+            if(task.isSuccessful()) {
+                DocumentSnapshot snapshot = task.getResult();
+                if(snapshot.exists()) {
+                    EvaluateFavStation eval = snapshot.toObject(EvaluateFavStation.class);
+                    commentAdapter.notifyItemChanged(ItemType.STATION_INFO.ordinal(), eval);
+                }
+            }
+        });
 
     }
+
+    public static class EvaluateFavStation {
+        @PropertyName("eval_num")
+        public long evalNum;
+        @PropertyName("eval_sum")
+        public long evalSum;
+        @PropertyName("favorite_num")
+        public long favoriteNum;
+        public EvaluateFavStation() {}
+    }
+
+
 
     // Display the Ev station info instead of the comment recclerview.
     private void showEvStationInfo(Bundle extras) {
@@ -521,5 +545,7 @@ public class StationMapActivity extends AppCompatActivity implements
                     }
                 }).addOnFailureListener(e -> log.e("next query failed: %s", e));
     }
+
+
 
 }

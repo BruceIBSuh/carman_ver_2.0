@@ -27,6 +27,4 @@ public class GeneralAlertDialog extends DialogFragment {
 
         return builder.create();
     }
-
-
 }

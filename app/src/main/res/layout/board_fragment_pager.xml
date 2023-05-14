@@ -20,7 +20,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:text="@string/board_emptyview" />
+        android:text="@string/board_emptyview_nopost" />
 
     <ProgressBar style="@android:style/Widget.Holo.Light.ProgressBar.Large"
         android:id="@+id/progbar_board_loading"

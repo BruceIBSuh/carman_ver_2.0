@@ -166,6 +166,9 @@ public class BoardActivity extends BaseActivity implements
         setContentView(binding.getRoot());
 
         firestore = FirebaseFirestore.getInstance();
+
+        // Wneh clicking a posting title in MainActivity, add BoardReadFragment to show its content,
+        // then back to MainActivity.
         if(getIntent().getBooleanExtra("isReadMode", false)) {
             isReadMode = true;
             BoardReadFragment readPostFragment = new BoardReadFragment();
@@ -189,8 +192,8 @@ public class BoardActivity extends BaseActivity implements
         actionBar.setDisplayHomeAsUpEnabled(true);
 
 
-        // chkboxList is created by whether the autodata is set. cbAutoFilter is created
-        // by whether each checkbox item is checked.
+        // chkboxList is created by whether the autodata is set. cbAutoFilter is created by whether
+        // each checkbox item is checked.
         chkboxList = new ArrayList<>();
         cbAutoFilter = new ArrayList<>();
         postingPage = PostingBoard.RECENT.ordinal();
@@ -216,7 +219,6 @@ public class BoardActivity extends BaseActivity implements
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
 
         int page = getIntent().getIntExtra("category", 0);
-        log.i("posting page: %s", page);
         if(page == PostingBoard.NOTI.ordinal()) {
             BoardPagerFragment fragment = BoardPagerFragment.newInstance(page, userId, null);
             pagerAdapter.notifyItemChanged(page, fragment);
@@ -372,11 +374,8 @@ public class BoardActivity extends BaseActivity implements
     @Override
     public void onCheckedChanged(CompoundButton chkbox, boolean isChecked) {
         //final int index = (int)chkbox.getTag();
-        if(isChecked) {
-            cbAutoFilter.add(chkbox.getText().toString());
-        } else {
-            cbAutoFilter.remove(chkbox.getText().toString());
-        }
+        if(isChecked) cbAutoFilter.add(chkbox.getText().toString());
+        else cbAutoFilter.remove(chkbox.getText().toString());
 
         // Set the club title in the autoclub as the value changes.
         clubTitle = createAutoClubTitle();
@@ -584,7 +583,6 @@ public class BoardActivity extends BaseActivity implements
         clubTitle = createAutoClubTitle();
         actionBar.setTitle(clubTitle);
         //addTabIconAndTitle(binding.tabBoard);
-
         binding.imgbtnLock.setOnClickListener(imgview -> {
             isLocked = !isLocked;
             mSettings.edit().putBoolean(Constants.AUTOCLUB_LOCK, isLocked).apply();
@@ -666,7 +664,6 @@ public class BoardActivity extends BaseActivity implements
     // ActivityResultCallback for ActivityResultContracts.StartActivityForResult()
     private void getSettingResultBack(ActivityResult result) {
         if(result.getData() == null) return;
-
         switch(result.getResultCode()) {
             // This resultback method works only when no name is set. Name resetting will be
             // done by sending the intent from MainActivity to SettingActivity, not here.
@@ -692,7 +689,11 @@ public class BoardActivity extends BaseActivity implements
 
                 // Update the pager adapter
                 //pagerAdapter.setAutoFilterValues(cbAutoFilter);
+
+                // REFACTOR REQUIRED: binding.tvEmptyView should be set to gone. In addition,
+                // the emblem icon be created!!!
                 pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
+                //pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal());
                 binding.boardPager.setCurrentItem(PostingBoard.AUTOCLUB.ordinal(), true);
 
                 //clubTitle = createAutoClubTitle();

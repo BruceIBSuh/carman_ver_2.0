@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.DataSetObserver;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -18,11 +19,9 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -34,7 +33,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.silverback.carman.adapters.SettingAutoNameSpinner;
+import com.silverback.carman.adapters.SettingAutoSpinnerAdapter;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.SettingPreferenceDao;
 import com.silverback.carman.database.SettingPreferenceEntity;
@@ -66,8 +65,7 @@ import java.util.Objects;
  */
 
 public class SettingActivity extends BaseActivity implements
-        //AdapterView.OnItemSelectedListener,
-        SettingAutoNameSpinner.ItemClickListener,
+        SettingAutoSpinnerAdapter.ItemClickListener,
         SettingPrefFragment.PreferenceChangeListener,
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
         SharedPreferences.OnSharedPreferenceChangeListener {
@@ -108,7 +106,8 @@ public class SettingActivity extends BaseActivity implements
     private List<FavProviderEntity> favList;
 
     //private ArrayAdapter<String> spinnerAdapter;
-    private SettingAutoNameSpinner spinnerAdapter;
+    //private DataSetObserver dataSetObserver;
+    private SettingAutoSpinnerAdapter spinnerAdapter;
 
     private List<String> autoNameList;
     private JSONArray jsonDistArray;
@@ -116,17 +115,15 @@ public class SettingActivity extends BaseActivity implements
 
     private ActivitySettingsBinding binding;
     private SwitchPreferenceCompat switchCompat;
-    private Spinner userSpinner;
-    private MenuItem menuItem;
+    private LiveData<SettingPreferenceDao.SettingPreference> prefLiveData;
+    private String emptyValue;
 
     private int requestCode;
+    private int mSpinnerPos;
     private String rationale;
     private String autoInfo;
 
-    private LiveData<SettingPreferenceDao.SettingPreference> prefLiveData;
-    private Observer<SettingPreferenceDao.SettingPreference> prefObserver;
-    private LiveData<List<String>> autoNameLiveData;
-    private String empty;
+
 
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::reqPermCallback);
@@ -148,17 +145,13 @@ public class SettingActivity extends BaseActivity implements
             new ActivityResultContracts.RequestPermission(), this::reqNotiPermCallback);
 
 
-
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        if(getIntent() != null) {
-            requestCode = getIntent().getIntExtra("caller", -1);
-        }
+        if(getIntent() != null) requestCode = getIntent().getIntExtra("caller", -1);
 
         setSupportActionBar(binding.settingToolbar);
         assert getSupportActionBar() != null;
@@ -172,11 +165,11 @@ public class SettingActivity extends BaseActivity implements
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
         autoNameList = new ArrayList<>();
-        empty = getString(R.string.pref_entry_void);
+        emptyValue = getString(R.string.pref_entry_void);
 
         //autoNameLiveData = mRoom.settingPreferenceModel().loadAutoNames();
-        mRoom.settingPreferenceModel().loadAutoNames().observe(this, strings ->
-                createAutoNameSpinner(strings, autoId));
+        mSpinnerPos = autoId;
+        mRoom.settingPreferenceModel().loadAutoNames().observe(this, this::createAutoNameSpinner);
 
         log.i("autoId in SettingActivity: %s", autoId);
         prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
@@ -187,6 +180,16 @@ public class SettingActivity extends BaseActivity implements
                 prefLiveData.removeObserver(this);
             }
         });
+
+        // Register an observer that is called when changes happen to the data used by this spiner
+        // adapter, which should be attacthed in createAutoNameSpinner()
+//        dataSetObserver = new DataSetObserver() {
+//            @Override
+//            public void onChanged() {
+//                super.onChanged();
+//                log.i("onChaged: %s", spinnerAdapter.getItem(spinnerAdapter.getCount() - 2));
+//            }
+//        };
         
         // On receiving the oil of the educational dialogfragment showing the permission rationale,
         // which was invoked by shouldShowRequestPermissionRationale(), request permission again
@@ -219,6 +222,7 @@ public class SettingActivity extends BaseActivity implements
         super.onPause();
         mSettings.unregisterOnSharedPreferenceChangeListener(this);
         if(gasPriceTask != null) gasPriceTask = null;
+        //spinnerAdapter.unregisterDataSetObserver(dataSetObserver);
     }
 
     @Override
@@ -270,121 +274,6 @@ public class SettingActivity extends BaseActivity implements
         } else return item.getItemId() != R.id.action_add_user;
 
     }
-
-
-    @Override
-    public void onItemLongClicked(View view, int position) {
-        log.i("Long click listener: %s, %s", view, position);
-        if(position == 0 || position == spinnerAdapter.getCount() - 1) return;
-
-        GeneralAlertDialog alertDialog = new GeneralAlertDialog();
-        alertDialog.show(getSupportFragmentManager(), alertDialog.getTag());
-        getSupportFragmentManager().setFragmentResultListener("deleteAuto", this, (req, res) -> {
-            log.i("result from AlertDialog");
-            autoNameList.remove(position);
-            spinnerAdapter.addAll(autoNameList);
-            spinnerAdapter.notifyDataSetChanged();
-            
-            closeDropDownView();
-        });
-
-
-    }
-
-    @Override
-    public void onItemClicked(View view, int position) {
-        if(position == spinnerAdapter.getCount() - 1) {
-            if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
-                Toast.makeText(this, "No more car can be added", Toast.LENGTH_SHORT).show();
-                binding.spinner.setSelection(0, true);
-                return;
-            } else {
-                // Reset the spinner
-                autoNameList.add(spinnerAdapter.getCount() - 1, empty);
-                spinnerAdapter.addAll(autoNameList);
-                spinnerAdapter.notifyDataSetChanged();
-                spinnerAdapter.clear();
-
-                // Create a new entity with preferences set default.
-                registerNewAuto(position);
-            }
-
-        } else {
-            // Change the autoId as another auto is selected
-            this.autoId = position;
-            resultIntent.putExtra("autoId", autoId);
-            prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
-            prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
-                @Override
-                public void onChanged(SettingPreferenceDao.SettingPreference preference) {
-                    updateSettingFragment(preference);
-                    prefLiveData.removeObserver(this);
-                }
-            });
-        }
-
-        binding.spinner.setSelection(position, true);
-        closeDropDownView();
-    }
-
-    // Spinner is supposed to use View.OnItemSelectedListener, which closes the dropdown view
-    // when clicking an item. Here, for the purpose of using View.OnLongClickListener, this
-    // spinner uses the click listener, which requires to manually close the dropdown view using
-    // the Spinner protected method.
-    private void closeDropDownView() {
-        try {
-            Method method = Spinner.class.getDeclaredMethod("onDetachedFromWindow");
-            method.setAccessible(true);
-            method.invoke(binding.spinner);
-        } catch (Exception e) { e.printStackTrace(); }
-    }
-
-
-    /*
-    @Override
-    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        log.i("onItemSelected:%s", position);
-        if(position == autoId)  return;
-
-        // if the add item is selected
-        if(position == spinnerAdapter.getCount() - 1) {
-            if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
-                Toast.makeText(this, "No more car can be added", Toast.LENGTH_SHORT).show();
-                binding.spinner.setSelection(0, true);
-                return;
-            } else {
-                // Reset the spinner
-                nameList.add(spinnerAdapter.getCount() - 1, empty);
-
-                // TEST CODE
-//                spinnerAdapter.addAll(nameList);
-//                spinnerAdapter.notifyDataSetChanged();
-//                spinnerAdapter.clear();
-
-
-                // Create a new entity with preferences set default.
-                registerNewAuto(position);
-            }
-        }
-        // Change the autoId as another auto is selected
-        this.autoId = position;
-        resultIntent.putExtra("autoId", autoId);
-
-        prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
-        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
-            @Override
-            public void onChanged(SettingPreferenceDao.SettingPreference preference) {
-                log.i("change auto and update setting");
-                updateSettingFragment(preference);
-                prefLiveData.removeObserver(this);
-            }
-        });
-    }
-    @Override
-    public void onNothingSelected(AdapterView<?> parent) {}
-    */
-
-
 
     /*
      * Invoked when a preference which has an associated custom (dialog)fragment is tapped. If you do not
@@ -441,7 +330,6 @@ public class SettingActivity extends BaseActivity implements
     // updatepreference values, which should be stored in the room with the autoId.
     @Override
     public void onAutoPreferenceChanged(Preference preference, Object value) {
-
         switch(preference.getKey()) {
             case PREF_AUTONAME:
                 autoNameList.set(autoId, (String)value);
@@ -522,6 +410,101 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
+     /*
+    @Override
+    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+        log.i("onItemSelected:%s", position);
+        if(position == autoId)  return;
+
+        // if the add item is selected
+        if(position == spinnerAdapter.getCount() - 1) {
+            if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
+                Toast.makeText(this, "No more car can be added", Toast.LENGTH_SHORT).show();
+                binding.spinner.setSelection(0, true);
+                return;
+            } else {
+                // Reset the spinner
+                nameList.add(spinnerAdapter.getCount() - 1, empty);
+
+                // TEST CODE
+//                spinnerAdapter.addAll(nameList);
+//                spinnerAdapter.notifyDataSetChanged();
+//                spinnerAdapter.clear();
+
+
+                // Create a new entity with preferences set default.
+                registerNewAuto(position);
+            }
+        }
+        // Change the autoId as another auto is selected
+        this.autoId = position;
+        resultIntent.putExtra("autoId", autoId);
+
+        prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
+        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
+            @Override
+            public void onChanged(SettingPreferenceDao.SettingPreference preference) {
+                log.i("change auto and update setting");
+                updateSettingFragment(preference);
+                prefLiveData.removeObserver(this);
+            }
+        });
+    }
+    @Override
+    public void onNothingSelected(AdapterView<?> parent) {}
+    */
+
+
+    // Implement SettingAutoSpinnerAdapter(Adapter).OnClickListener/OnLongClickListener, which extends
+    // BaseAdapter. Spinner usually use ArrayAdapter but it does not support OnLongClickListener.
+    @Override
+    public void onItemLongClicked(View view, int position) {
+        // The first default item and the last item for adding a new auto must not be removed
+        if(position == 0 || position == spinnerAdapter.getCount() - 1) return;
+
+        GeneralAlertDialog alertDialog = new GeneralAlertDialog();
+        alertDialog.show(getSupportFragmentManager(), alertDialog.getTag());
+
+        getSupportFragmentManager().setFragmentResultListener("deleteAuto", this, (req, res) -> {
+            mRoom.settingPreferenceModel().deleteAutoPreference(position);
+            autoNameList.remove(position);
+            spinnerAdapter.addAll(autoNameList);
+            spinnerAdapter.notifyDataSetChanged();
+            mSpinnerPos = 0;
+            closeDropDownView();
+
+            updateAutoPreference(mSpinnerPos);
+        });
+    }
+
+
+    @Override
+    public void onItemClicked(View view, int position) {
+        if(position == spinnerAdapter.getCount() - 1) {
+            if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
+                Toast.makeText(this, "No more car can be added", Toast.LENGTH_SHORT).show();
+                //binding.spinner.setSelection(0, true);
+                return;
+            } else {
+                // add new auto into the second last holder. The last holder is occupied w/ the add
+                // button
+                //autoNameList.add(spinnerAdapter.getCount() - 2, emptyValue);
+                autoNameList.add(position, emptyValue);
+                spinnerAdapter.addAll(autoNameList);
+                spinnerAdapter.notifyDataSetChanged();
+                mSpinnerPos = position;
+
+                registerNewAuto(position);
+            }
+
+        } //else {
+
+        updateAutoPreference(position);
+        // Close the spinner dropdown manually.
+        closeDropDownView();
+    }
+
+
     private void createSettingFragment(SettingPreferenceDao.SettingPreference preference) {
         //if(binding.frameSetting.getChildCount() > 0) binding.frameSetting.removeAllViews();
         log.i("SettingPreference: %s", preference);
@@ -538,18 +521,29 @@ public class SettingActivity extends BaseActivity implements
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
     }
 
-    private void updateSettingFragment(SettingPreferenceDao.SettingPreference preference) {
-        this.autoInfo = preference.autoInfo;
-        settingFragment.updateAutoInfo(preference);
+    private void updateAutoPreference(int spinnerPosition) {
+        this.autoId = spinnerPosition;
+        resultIntent.putExtra("autoId", spinnerPosition);
+        prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
+        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
+            @Override
+            public void onChanged(SettingPreferenceDao.SettingPreference preference) {
+                SettingActivity.this.autoInfo = preference.autoInfo;
+                settingFragment.updateAutoInfo(preference);
+                binding.spinner.setSelection(spinnerPosition, true);
+                prefLiveData.removeObserver(this);
+            }
+        });
     }
 
-    private void createAutoNameSpinner(List<String> autoNames, int autoId) {
+    private void createAutoNameSpinner(List<String> autoNames) {
+        log.i("createAutoNameSpinner");
         autoNameList.clear();
         autoNameList.addAll(autoNames);
         autoNameList.add(getString(R.string.def_auto_add));
         //spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, nameList);
-        spinnerAdapter = new SettingAutoNameSpinner(this, autoNameList);
-
+        spinnerAdapter = new SettingAutoSpinnerAdapter(this, autoNameList);
+        //spinnerAdapter.registerDataSetObserver(dataSetObserver);
 
         /*
         spinnerAdapter = new ArrayAdapter<String>(this, R.layout.spinner_setting_user, nameList) {
@@ -580,8 +574,20 @@ public class SettingActivity extends BaseActivity implements
 
 
         binding.spinner.setAdapter(spinnerAdapter);
-        binding.spinner.setSelection(autoId);
-        //binding.spinner.setOnItemSelectedListener(this);
+        //binding.spinner.setSelection(autoId);
+        binding.spinner.setSelection(mSpinnerPos);
+    }
+
+    // Spinner is supposed to use View.OnItemSelectedListener, which closes the dropdown view
+    // when clicking an item. Here, for the purpose of using View.OnLongClickListener, this
+    // spinner uses the click listener, which requires to manually close the dropdown view using
+    // the Spinner protected method.
+    private void closeDropDownView() {
+        try {
+            Method method = Spinner.class.getDeclaredMethod("onDetachedFromWindow");
+            method.setAccessible(true);
+            method.invoke(binding.spinner);
+        } catch (Exception e) { e.printStackTrace(); }
     }
 
     // Create SettingPreferenceEntity and insert it in the db w/ defaults. At the same time, update
@@ -589,7 +595,7 @@ public class SettingActivity extends BaseActivity implements
     private void registerNewAuto(int position) {
         entity = new SettingPreferenceEntity();
         entity.autoId = position;
-        entity.autoName = empty;
+        entity.autoName = emptyValue;
         entity.autoInfo = null;
         entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
         entity.totalMileage = 5000;
@@ -803,8 +809,6 @@ public class SettingActivity extends BaseActivity implements
         log.i("getBottomSheetResult");
         switchCompat.setChecked(false);
     }
-
-
 
 
     // Upload the cropped user image, the uri of which is saved in the internal storage, to Firebase

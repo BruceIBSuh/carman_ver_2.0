@@ -139,6 +139,8 @@
     <string name="map_gas_comment">댓글</string>
     <string name="map_gas_favorite">단골등록</string>
     <string name="map_gas_rate">평가</string>
+    <string name="map_copy_addrs">주소를 복사하였습니다</string>
+
 
     <!-- ExpenseActivity -->
     <string name="exp_toolbar_title">내차 관리</string>
@@ -267,7 +269,8 @@
     <string name="board_autoclub_sort_view">관심포스트</string>
     <string name="board_msg_username">사용자(차량)이름을 만들어주세요</string>
     <string name="board_msg_action_setting">설정</string>
-    <string name="board_emptyview">첫번째 글의 주인공이 되어 주세요</string>
+    <string name="board_emptyview_nopost">첫번째 글의 주인공이 되어 주세요</string>
+    <string name="board_emptyview_noset"><b>설정</b>에서 차량 정보를 입력하면 보유차량의 클럽에 가입됩니다</string>
     <string name="board_msg_cancel_write">포스트 작성을 취소합니다</string>
     <string name="board_msg_cancel_edit">포스트 편집을 취소합니다</string>
     <!--BoardActivity$BoardWriteFragment/$BoardEditFragment-->
@@ -508,12 +511,13 @@
     <string name="btn_cancel">취소</string>
     <string name="btn_consent">동의</string>
     <string name="btn_dissent">거절</string>
+    <string name="btn_copy">복사</string>
 
     <!-- Permission Rationale Message -->
     <string name="perm_msg_camera">카메라 기능을 사용할 수 없습니다. 권한 설정을 확인해 주세요</string>
     <string name="perm_background_location">즐겨찾기 자동 알림을 사용하려면\n백그라운드 위치 권한 설정이 필요합니다.</string>
     <string name="perm_bg_location">백그라운드 위치 권한 설정이 필요합니다\n</string>
-    <string name="perm_bg_option_label"></string>
+
     <string name="perm_fine_location"> 상세 위치 권한 설정이 필요합니다</string>
     <string name="perm_fine_location_detail">위치 선정이 필요합니다. 시스템 권한 페이지에서 직접 설정해 주세요</string>
     <string name="rationale_camera">카메라를 사용하기 위해서는 설정 권한이 필요합니다</string>
@@ -545,5 +549,7 @@
 
 
     <!-- Dialog Message -->
-    <string name="setting_delete_auto">관리차량 등록을 취소하면 주유 및 정비 등 관련 데이터는 모드 삭제되고 복구할 수 없습니다. 등록을 취소하시겠습니까?</string>
+    <string name="setting_delete_auto">등록차량을 삭제하면 주유 및 정비 등 <b>관련 데이터는 모두 삭제</b>되고
+        복구될 수 없습니다.\n삭제하시겠습니까?
+    </string>
 </resources>

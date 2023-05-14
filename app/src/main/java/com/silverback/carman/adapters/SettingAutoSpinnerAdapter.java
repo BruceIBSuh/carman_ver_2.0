@@ -1,6 +1,7 @@
 package com.silverback.carman.adapters;
 
 import android.content.Context;
+import android.database.DataSetObserver;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,9 +14,9 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 
-public class SettingAutoNameSpinner extends BaseAdapter {
+public class SettingAutoSpinnerAdapter extends BaseAdapter {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingAutoNameSpinner.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingAutoSpinnerAdapter.class);
 
     private final Context context;
     private List<String> autoNameList;
@@ -32,7 +33,7 @@ public class SettingAutoNameSpinner extends BaseAdapter {
         TextView autoName;
     }
 
-    public SettingAutoNameSpinner(Context context, List<String> autoNameList) {
+    public SettingAutoSpinnerAdapter(Context context, List<String> autoNameList) {
         this.context = context;
         this.autoNameList = autoNameList;
         this.mListener = (ItemClickListener) context;
@@ -57,7 +58,7 @@ public class SettingAutoNameSpinner extends BaseAdapter {
     public View getView(int position, View convertView, ViewGroup parent) {
         if(convertView == null) {
             viewHolder = new SpinnerViewHolder();
-            convertView = LayoutInflater.from(context).inflate(R.layout.setting_spinner_auto, parent, false);
+            convertView = LayoutInflater.from(context).inflate(R.layout.spinner_autoname, parent, false);
             viewHolder.autoName = convertView.findViewById(R.id.setting_autoName);
             convertView.setTag(viewHolder);
             convertView.setClickable(false);
@@ -65,6 +66,7 @@ public class SettingAutoNameSpinner extends BaseAdapter {
         } else viewHolder = (SpinnerViewHolder) convertView.getTag();
 
         viewHolder.autoName.setText(autoNameList.get(position));
+
         return convertView;
     }
 
@@ -72,7 +74,7 @@ public class SettingAutoNameSpinner extends BaseAdapter {
     public View getDropDownView(int position, View dropdownView, ViewGroup parent) {
         if(dropdownView == null) {
             viewHolder = new SpinnerViewHolder();
-            dropdownView = LayoutInflater.from(context).inflate(R.layout.setting_spinner_auto_dropdown, parent, false);
+            dropdownView = LayoutInflater.from(context).inflate(R.layout.spinner_autoname_dropdown, parent, false);
             viewHolder.autoName = dropdownView.findViewById(R.id.autoname_dropdown);
             dropdownView.setTag(viewHolder);
 
@@ -82,7 +84,7 @@ public class SettingAutoNameSpinner extends BaseAdapter {
 
         // OnLongClickListener, OnClickListener event handler
         dropdownView.setOnClickListener(view -> {
-            log.i("click listener");
+            log.i("click listener: %s", position);
             mListener.onItemClicked(viewHolder.autoName, position);
         });
 
@@ -99,7 +101,6 @@ public class SettingAutoNameSpinner extends BaseAdapter {
     public void addAll(List<String> autoNameList) {
         this.autoNameList = autoNameList;
     }
-
     public void clear() {
         autoNameList.clear();
     }
