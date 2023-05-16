@@ -351,7 +351,9 @@ public class SettingActivity extends BaseActivity implements
                 break;
             case "carman_pref_autodata":
                 log.i("auto data changed: %s, %s", autoId, value);
+                // Convert JSONArry to String to pass this to BoardActivity
                 this.autoInfo = (String)value;
+                if(autoInfo != null) resultIntent.putExtra("autofilter", autoInfo);
                 mRoom.settingPreferenceModel().updateAutoInfo(autoId, autoInfo);
                 break;
             default:break;

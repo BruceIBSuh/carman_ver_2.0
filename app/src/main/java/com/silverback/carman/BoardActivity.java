@@ -203,7 +203,7 @@ public class BoardActivity extends BaseActivity implements
             mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
                 log.i("load autoinfo");
                 jsonAutoFilter = autoData;
-                createAutofilter(jsonAutoFilter, binding.autofilter);
+                createAutofilter(jsonAutoFilter);
             });
         }
 
@@ -220,8 +220,8 @@ public class BoardActivity extends BaseActivity implements
 
         int page = getIntent().getIntExtra("category", 0);
         if(page == PostingBoard.NOTI.ordinal()) {
-            BoardPagerFragment fragment = BoardPagerFragment.newInstance(page, userId, null);
-            pagerAdapter.notifyItemChanged(page, fragment);
+            BoardPagerFragment boardPagerFragment = BoardPagerFragment.newInstance(page, userId, null);
+            pagerAdapter.notifyItemChanged(page, boardPagerFragment);
             pagerCallback.onPageSelected(page);
         }
 
@@ -515,14 +515,13 @@ public class BoardActivity extends BaseActivity implements
      * @param v parent container
      * @throws JSONException may occur while converting JSONString to JSONArray
      */
-    public void createAutofilter(String json, ViewGroup viewGroup) {
+    public void createAutofilter(String json) {
         if(TextUtils.isEmpty(json)) {
             setNoAutoFilterText();
             binding.imgbtnLock.setVisibility(View.GONE);
             return;
         } else {
             if(tvAutoFilterMessage != null) {
-                log.i("no autofilter message");
                 binding.autofilter.removeView(binding.autofilter.getChildAt(2));
             }
         }
@@ -539,7 +538,7 @@ public class BoardActivity extends BaseActivity implements
         jsonAutoArray.remove(2);//Exclude the auto type.
 
         for(int i = 0; i < jsonAutoArray.length(); i++) {
-            CheckBox cb = new CheckBox(viewGroup.getContext());
+            CheckBox cb = new CheckBox(this);
             cb.setTag(i);
             cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             cb.setTextColor(Color.WHITE);
@@ -576,7 +575,7 @@ public class BoardActivity extends BaseActivity implements
                 cb.setOnCheckedChangeListener(this);
             }
 
-            viewGroup.addView(cb, params);
+            binding.autofilter.addView(cb, params);
         }
 
         // Set the club title based on this autofilter.
@@ -692,9 +691,16 @@ public class BoardActivity extends BaseActivity implements
 
                 // REFACTOR REQUIRED: binding.tvEmptyView should be set to gone. In addition,
                 // the emblem icon be created!!!
+
+                log.i("cbAutoFilter: %s", result.getData().getStringExtra("autofilter"));
+
+                if(result.getData().getStringExtra(("autofilter")) != null) {
+                    
+                }
                 pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
-                //pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal());
                 binding.boardPager.setCurrentItem(PostingBoard.AUTOCLUB.ordinal(), true);
+
+
 
                 //clubTitle = createAutoClubTitle();
                 //addTabIconAndTitle(binding.tabBoard);

@@ -138,7 +138,6 @@ public class BoardPagerFragment extends Fragment implements
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = BoardFragmentPagerBinding.inflate(inflater);
-
         progbar = binding.progbarBoardLoading;
         progbar.getIndeterminateDrawable().setColorFilter(
                 ContextCompat.getColor(requireContext(), android.R.color.holo_blue_light),
@@ -275,16 +274,24 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
+        log.i("getFirstQueryResult: %s", querySnapshot.size());
         postingNumber = 0;
         multiTypeItemList.clear();
         if(querySnapshot.size() == 0) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
             progbar.setVisibility(View.GONE);
-            return;
-        } else addPostByCategory(querySnapshot, false);
+        } else {
+            if(binding.tvEmptyView.getVisibility() == View.VISIBLE) {
+                binding.tvEmptyView.setVisibility(View.GONE);
+                binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
+            }
 
-        isScrollable = true;
+            addPostByCategory(querySnapshot, false);
+            isScrollable = true;
+        }
+
+
     }
 
     @Override
@@ -309,8 +316,10 @@ public class BoardPagerFragment extends Fragment implements
     }
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
+        //if(currentPage == autoClubPage && autofilter == null) return;
         for(DocumentSnapshot doc : querySnapshot) {
             if(currentPage == autoClubPage) {
+                log.i("autofilter: %s", autofilter);
                 if(autofilter == null || autofilter.size() == 0) break;
 
                 CustomPostingObject toObject = doc.toObject(CustomPostingObject.class);
@@ -323,6 +332,7 @@ public class BoardPagerFragment extends Fragment implements
                     if(postingNumber > 0 && (postingNumber % 5) == 0) {
                         multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
                     }
+
                     multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNumber));
                 }
 
@@ -376,11 +386,13 @@ public class BoardPagerFragment extends Fragment implements
 
     // Invoked from BoardPagerAdapter when the autofilter changes.
     public void resetAutoFilter(ArrayList<String> autofilter) {
-        log.i("reset autofilter");
+        log.i("reset autofilter: %s", autofilter);
         //if(!menu.getItem(0).isVisible()) requireActivity().invalidateOptionsMenu();
         //requireActivity().invalidateMenu();
         this.autofilter = autofilter;
         isScrollable = false;
+        binding.tvEmptyView.setVisibility(View.GONE);
+        binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
 
         String field = (isViewOrder) ? "cnt_view" : "timestamp";
         queryPagingUtil.setAutofilterQuery(field);
