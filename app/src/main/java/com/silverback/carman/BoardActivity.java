@@ -695,7 +695,7 @@ public class BoardActivity extends BaseActivity implements
                 log.i("cbAutoFilter: %s", result.getData().getStringExtra("autofilter"));
 
                 if(result.getData().getStringExtra(("autofilter")) != null) {
-                    
+
                 }
                 pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
                 binding.boardPager.setCurrentItem(PostingBoard.AUTOCLUB.ordinal(), true);
