@@ -405,7 +405,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         settingEditDialog = new SettingEditDialog(title, summary, inputType);
         settingEditDialog.show(getChildFragmentManager(), settingEditDialog.getTag());
-
         getChildFragmentManager().setFragmentResultListener("preference", this, (req, res) -> {
             final String result = res.getString("summary");
             switch(preference.getKey()){
@@ -422,6 +421,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     break;
                 default:break;
             }
+
             getChildFragmentManager().beginTransaction().remove(settingEditDialog);
         });
 
@@ -674,6 +674,5 @@ public class SettingPrefFragment extends SettingBaseFragment {
             switchPref.setChecked(false);
         }
     }
-
      */
 }

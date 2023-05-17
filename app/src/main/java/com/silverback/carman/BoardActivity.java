@@ -138,6 +138,7 @@ public class BoardActivity extends BaseActivity implements
     private BoardPagerFragment boardPagerFragment;
     private BoardWriteFragment writePostFragment;
     private ActionBar actionBar;
+    private Menu menu;
     private TextView tvAutoFilterMessage;
 
     // Fields
@@ -275,6 +276,7 @@ public class BoardActivity extends BaseActivity implements
     // call (default implementation returns false).
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
+        this.menu = menu;
         getMenuInflater().inflate(R.menu.options_board, menu);
         return super.onCreateOptionsMenu(menu);
     }
@@ -383,6 +385,7 @@ public class BoardActivity extends BaseActivity implements
         clubTitle = createAutoClubTitle();
         actionBar.setTitle(clubTitle);
 
+        log.i("autoclub when the filter changed: %s", cbAutoFilter);
         // Query the autoclub posts relying on the checkbox values.
         pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
     }
@@ -680,28 +683,23 @@ public class BoardActivity extends BaseActivity implements
                 if(TextUtils.isEmpty(result.getData().getStringExtra("autodata"))) return;
                 */
                 // Update the auto filter.
-                log.i("Activity result back");
-
-                // Update the pager adapter
-                //pagerAdapter.setAutoFilterValues(cbAutoFilter);
-
-                // REFACTOR REQUIRED: binding.tvEmptyView should be to gone. In addition, the emblem
-                // icon be created!!!
-                log.i("cbAutoFilter: %s", result.getData().getStringExtra("autofilter"));
-                String jsonString = result.getData().getStringExtra("autofilter");
-                if(!TextUtils.isEmpty(jsonString)) {
+                String autofilter = result.getData().getStringExtra("autofilter");
+                if(!TextUtils.isEmpty(autofilter)) {
                     try {
-                        JSONArray jsonArray = new JSONArray(jsonString);
+                        // Set the automaker as the initial autofilter unless the value are null.
+                        JSONArray jsonArray = new JSONArray(autofilter);
+                        cbAutoFilter.add(0, jsonArray.get(0).toString());
+                        // Reset the setting values to false except the first automaker one.
                         for(int i = 0; i < jsonArray.length(); i++) {
-                            cbAutoFilter.add(i, jsonArray.get(i).toString());
+                            final String key = Constants.AUTOFILTER + i;
+                            if(i == 0) mSettings.edit().putBoolean(key, true).apply();
+                            else mSettings.edit().putBoolean(key, false).apply();
                         }
+
                         pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
-                        //pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), boardPagerFragment);
+
                     } catch(JSONException e) {e.printStackTrace();}
                 }
-
-
-
 
                 //clubTitle = createAutoClubTitle();
                 //addTabIconAndTitle(binding.tabBoard);

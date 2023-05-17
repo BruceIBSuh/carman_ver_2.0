@@ -79,6 +79,7 @@ public class BoardPagerFragment extends Fragment implements
     private FragmentSharedModel fragmentModel;
 
     private BoardFragmentPagerBinding binding;
+    private Menu menu;
     private ProgressBar progbar;
     private FloatingActionButton fabWrite;
 
@@ -171,6 +172,7 @@ public class BoardPagerFragment extends Fragment implements
         menuHost.addMenuProvider(new MenuProvider() {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                BoardPagerFragment.this.menu = menu;
                 menuInflater.inflate(R.menu.options_board, menu);
             }
 
@@ -277,16 +279,13 @@ public class BoardPagerFragment extends Fragment implements
         postingNumber = 0;
         multiTypeItemList.clear();
         if(querySnapshot.size() == 0) {
-            log.i("first query 0");
-            //binding.recyclerBoardPostings.setVisibility(View.GONE);
-            //binding.tvEmptyView.setVisibility(View.VISIBLE);
+            binding.recyclerBoardPostings.setVisibility(View.GONE);
+            binding.tvEmptyView.setVisibility(View.VISIBLE);
             progbar.setVisibility(View.GONE);
         } else {
-            log.i("first query: %s", querySnapshot.size());
             if(binding.tvEmptyView.getVisibility() == View.VISIBLE) {
-                //binding.tvEmptyView.setVisibility(View.GONE);
-                //binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-
+                binding.tvEmptyView.setVisibility(View.GONE);
+                binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
             }
 
             addPostByCategory(querySnapshot, false);
@@ -321,10 +320,7 @@ public class BoardPagerFragment extends Fragment implements
         //if(currentPage == autoClubPage && autofilter == null) return;
         for(DocumentSnapshot doc : querySnapshot) {
             if(currentPage == autoClubPage) {
-                if(autofilter == null || autofilter.size() == 0) {
-                    log.i("autofilter null");
-                    break;
-                }
+                if(autofilter == null || autofilter.size() == 0) break;
 
                 CustomPostingObject toObject = doc.toObject(CustomPostingObject.class);
                 if(toObject == null) return;
@@ -370,14 +366,17 @@ public class BoardPagerFragment extends Fragment implements
 
         // Visibility control relying on whether the posting list exists. Refactor required.
         if(isLast && multiTypeItemList.size() == 0) {
-            log.i("last query");
-            //binding.recyclerBoardPostings.setVisibility(View.GONE);
-            //binding.tvEmptyView.setVisibility(View.VISIBLE);
+            binding.recyclerBoardPostings.setVisibility(View.GONE);
+            binding.tvEmptyView.setVisibility(View.VISIBLE);
+            // Show the message for the autoclub when there is no post.
+            if(currentPage == autoClubPage) {
+                String msg = getString(R.string.board_emptyview_autoclub);
+                binding.tvEmptyView.setText(msg);
+            }
         } else {
-            log.i("last query: %s", multiTypeItemList.size());
-            //binding.tvEmptyView.setVisibility(View.GONE);
-            //binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-            //binding.recyclerBoardPostings.smoothScrollToPosition(0);
+            binding.tvEmptyView.setVisibility(View.GONE);
+            binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
+            binding.recyclerBoardPostings.smoothScrollToPosition(0);
         }
 
     }

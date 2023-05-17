@@ -337,18 +337,22 @@ public class SettingActivity extends BaseActivity implements
                 resultIntent.putExtra("autoName", (String)value);
                 mRoom.settingPreferenceModel().updateAutoName(autoId, (String)value);
                 break;
+
             case "totalMileage":
                 resultIntent.putExtra("totalMileage", (int)value);
                 mRoom.settingPreferenceModel().updateTotalMileage(autoId, (int)value);
                 break;
+
             case "avgMileage":
                 mRoom.settingPreferenceModel().updateAvgMileage(autoId, (int)value);
                 break;
+
             case "fuelType":
                 log.i("fuel type changed: %s", value);
                 resultIntent.putExtra("gasCode", (String)value);
                 mRoom.settingPreferenceModel().updateFuelType(autoId, (String)value);
                 break;
+
             case "carman_pref_autodata":
                 log.i("auto data changed: %s, %s", autoId, value);
                 // Convert JSONArry to String to pass this to BoardActivity
