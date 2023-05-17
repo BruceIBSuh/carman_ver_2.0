@@ -59,6 +59,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.gson.Gson;
 import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.databinding.BoardActivityBinding;
 import com.silverback.carman.fragments.BoardEditFragment;
@@ -134,6 +135,7 @@ public class BoardActivity extends BaseActivity implements
     private FirebaseFirestore firestore;
     private BoardActivityBinding binding;
     private BoardPagerAdapter pagerAdapter;
+    private BoardPagerFragment boardPagerFragment;
     private BoardWriteFragment writePostFragment;
     private ActionBar actionBar;
     private TextView tvAutoFilterMessage;
@@ -220,7 +222,7 @@ public class BoardActivity extends BaseActivity implements
 
         int page = getIntent().getIntExtra("category", 0);
         if(page == PostingBoard.NOTI.ordinal()) {
-            BoardPagerFragment boardPagerFragment = BoardPagerFragment.newInstance(page, userId, null);
+            boardPagerFragment = BoardPagerFragment.newInstance(page, userId, null);
             pagerAdapter.notifyItemChanged(page, boardPagerFragment);
             pagerCallback.onPageSelected(page);
         }
@@ -679,26 +681,25 @@ public class BoardActivity extends BaseActivity implements
                 */
                 // Update the auto filter.
                 log.i("Activity result back");
-                // Room is responsible for updating the autofilter, observing if any autofilter
-                // item changes at all.
-                //jsonAutoFilter = result.getData().getStringExtra("autodata");
-                //binding.autofilter.removeView(tvMessage);
-                // Create the autofilter checkboxes and set inital values to the checkboxes
-                //createAutofilter(jsonAutoFilter, binding.autofilter);
 
                 // Update the pager adapter
                 //pagerAdapter.setAutoFilterValues(cbAutoFilter);
 
-                // REFACTOR REQUIRED: binding.tvEmptyView should be set to gone. In addition,
-                // the emblem icon be created!!!
-
+                // REFACTOR REQUIRED: binding.tvEmptyView should be to gone. In addition, the emblem
+                // icon be created!!!
                 log.i("cbAutoFilter: %s", result.getData().getStringExtra("autofilter"));
-
-                if(result.getData().getStringExtra(("autofilter")) != null) {
-
+                String jsonString = result.getData().getStringExtra("autofilter");
+                if(!TextUtils.isEmpty(jsonString)) {
+                    try {
+                        JSONArray jsonArray = new JSONArray(jsonString);
+                        for(int i = 0; i < jsonArray.length(); i++) {
+                            cbAutoFilter.add(i, jsonArray.get(i).toString());
+                        }
+                        pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
+                        //pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), boardPagerFragment);
+                    } catch(JSONException e) {e.printStackTrace();}
                 }
-                pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
-                binding.boardPager.setCurrentItem(PostingBoard.AUTOCLUB.ordinal(), true);
+
 
 
 

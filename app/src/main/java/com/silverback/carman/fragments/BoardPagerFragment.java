@@ -274,17 +274,19 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
-        log.i("getFirstQueryResult: %s", querySnapshot.size());
         postingNumber = 0;
         multiTypeItemList.clear();
         if(querySnapshot.size() == 0) {
-            binding.recyclerBoardPostings.setVisibility(View.GONE);
-            binding.tvEmptyView.setVisibility(View.VISIBLE);
+            log.i("first query 0");
+            //binding.recyclerBoardPostings.setVisibility(View.GONE);
+            //binding.tvEmptyView.setVisibility(View.VISIBLE);
             progbar.setVisibility(View.GONE);
         } else {
+            log.i("first query: %s", querySnapshot.size());
             if(binding.tvEmptyView.getVisibility() == View.VISIBLE) {
-                binding.tvEmptyView.setVisibility(View.GONE);
-                binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
+                //binding.tvEmptyView.setVisibility(View.GONE);
+                //binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
+
             }
 
             addPostByCategory(querySnapshot, false);
@@ -319,8 +321,10 @@ public class BoardPagerFragment extends Fragment implements
         //if(currentPage == autoClubPage && autofilter == null) return;
         for(DocumentSnapshot doc : querySnapshot) {
             if(currentPage == autoClubPage) {
-                log.i("autofilter: %s", autofilter);
-                if(autofilter == null || autofilter.size() == 0) break;
+                if(autofilter == null || autofilter.size() == 0) {
+                    log.i("autofilter null");
+                    break;
+                }
 
                 CustomPostingObject toObject = doc.toObject(CustomPostingObject.class);
                 if(toObject == null) return;
@@ -366,11 +370,13 @@ public class BoardPagerFragment extends Fragment implements
 
         // Visibility control relying on whether the posting list exists. Refactor required.
         if(isLast && multiTypeItemList.size() == 0) {
-            binding.recyclerBoardPostings.setVisibility(View.GONE);
-            binding.tvEmptyView.setVisibility(View.VISIBLE);
+            log.i("last query");
+            //binding.recyclerBoardPostings.setVisibility(View.GONE);
+            //binding.tvEmptyView.setVisibility(View.VISIBLE);
         } else {
-            binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-            binding.tvEmptyView.setVisibility(View.GONE);
+            log.i("last query: %s", multiTypeItemList.size());
+            //binding.tvEmptyView.setVisibility(View.GONE);
+            //binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
             //binding.recyclerBoardPostings.smoothScrollToPosition(0);
         }
 
@@ -388,15 +394,12 @@ public class BoardPagerFragment extends Fragment implements
     public void resetAutoFilter(ArrayList<String> autofilter) {
         log.i("reset autofilter: %s", autofilter);
         //if(!menu.getItem(0).isVisible()) requireActivity().invalidateOptionsMenu();
-        //requireActivity().invalidateMenu();
+        requireActivity().invalidateMenu();
         this.autofilter = autofilter;
         isScrollable = false;
-        binding.tvEmptyView.setVisibility(View.GONE);
-        binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
 
         String field = (isViewOrder) ? "cnt_view" : "timestamp";
         queryPagingUtil.setAutofilterQuery(field);
-
     }
 
     private ObjectAnimator rotateAutoEmblem(MenuItem item) {
@@ -532,7 +535,7 @@ public class BoardPagerFragment extends Fragment implements
 
     // Have the ad post set in the post list.
     private void addAdvertisePost() {
-        log.i("multiTypeItemList: %s", multiTypeItemList.size());
+
         int adpos = Math.round((float)multiTypeItemList.size() / 2);
         //multiTypeItemList.add(adpos, new MultiTypePostingItem(AD_VIEW_TYPE));
     }

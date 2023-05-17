@@ -73,7 +73,6 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
                     break;
                 } else if(payload instanceof BoardPagerFragment) {
                     log.i("adapter creating boardpageradapter");
-                    //fragmentList.add((BoardPagerFragment)payload);
                     sparseArray.put(position, (BoardPagerFragment)payload);
                 }
             }
