@@ -184,11 +184,13 @@ public class BoardPagerFragment extends Fragment implements
             @Override
             public void onPrepareMenu(@NonNull Menu menu) {
                 if(currentPage == autoClubPage) {
+                    log.i("onPrepareMenu: %s", automaker);
                     View actionView = menu.getItem(0).getActionView();
                     ImageView imgEmblem = Objects.requireNonNull(actionView).findViewById(R.id.img_action_emblem);
                     ProgressBar pbEmblem = actionView.findViewById(R.id.pb_emblem);
 
                     if(TextUtils.isEmpty(automaker)) {
+                        log.i("automaker in onPrepareMenu");
                         menu.getItem(0).setVisible(false);
                         actionView.setVisibility(View.GONE);
                     } else {
@@ -395,8 +397,9 @@ public class BoardPagerFragment extends Fragment implements
         //if(!menu.getItem(0).isVisible()) requireActivity().invalidateOptionsMenu();
         requireActivity().invalidateMenu();
         this.autofilter = autofilter;
+        // The auto emblem menu will be shown only when the automaker is set.
+        this.automaker = autofilter.get(0);
         isScrollable = false;
-
         String field = (isViewOrder) ? "cnt_view" : "timestamp";
         queryPagingUtil.setAutofilterQuery(field);
     }

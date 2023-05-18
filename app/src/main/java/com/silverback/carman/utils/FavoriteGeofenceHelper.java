@@ -12,7 +12,7 @@ import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofencingClient;
 import com.google.android.gms.location.GeofencingRequest;
 import com.google.android.gms.location.LocationServices;
-import com.silverback.carman.geofence.GeofenceBroadcastReceiver;
+import com.silverback.carman.backgrounds.GeofenceBroadcastReceiver;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.logs.LoggingHelper;

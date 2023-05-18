@@ -38,12 +38,12 @@
         android:theme="@style/AppTheme"
         android:requestLegacyExternalStorage="true"
         tools:ignore="GoogleAppIndexingWarning">
-        <!--rfor Android 10 you place the following line in your AndroidManifest.xml tag -->
+        <!--for Android 10 you place the following line in your AndroidManifest.xml tag -->
         <!--requestLegacyExternalStorage should be for Android 10(Api 29)-->
         <!-- usesCleartextTraffic: 한국환경공단 전기자동차 충전소 접속시 필요 -->
 
         <receiver
-            android:name=".geofence.GeofenceRebootReceiver"
+            android:name=".backgrounds.GeofenceRebootReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
@@ -54,12 +54,21 @@
             </intent-filter>
         </receiver>
 
+        <!--
         <receiver
-            android:name=".geofence.GeofenceBroadcastReceiver"
+            android:name=".backgrounds.NetworkBroadcastReceiver"
+            android:enabled="true"
+            android:exported="true">
+
+        </receiver>
+        -->
+
+        <receiver
+            android:name=".backgrounds.GeofenceBroadcastReceiver"
             android:enabled="true" />
 
         <receiver
-            android:name=".geofence.SnoozeBroadcastReceiver"
+            android:name=".backgrounds.SnoozeBroadcastReceiver"
             android:enabled="true" />
         <!--
         <service

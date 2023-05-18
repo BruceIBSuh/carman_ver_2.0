@@ -135,7 +135,6 @@ public class BoardActivity extends BaseActivity implements
     private FirebaseFirestore firestore;
     private BoardActivityBinding binding;
     private BoardPagerAdapter pagerAdapter;
-    private BoardPagerFragment boardPagerFragment;
     private BoardWriteFragment writePostFragment;
     private ActionBar actionBar;
     private Menu menu;
@@ -221,9 +220,12 @@ public class BoardActivity extends BaseActivity implements
         binding.boardPager.setVisibility(View.GONE);//show progressbar unitl the query completes.
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
 
+
+        // When clicking the icon in the main content posting view, show the page by category which
+        // has been sent from MainActivity.
         int page = getIntent().getIntExtra("category", 0);
         if(page == PostingBoard.NOTI.ordinal()) {
-            boardPagerFragment = BoardPagerFragment.newInstance(page, userId, null);
+            BoardPagerFragment boardPagerFragment = BoardPagerFragment.newInstance(page, userId, null);
             pagerAdapter.notifyItemChanged(page, boardPagerFragment);
             pagerCallback.onPageSelected(page);
         }

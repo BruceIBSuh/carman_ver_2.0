@@ -1,4 +1,4 @@
-package com.silverback.carman.geofence;
+package com.silverback.carman.backgrounds;
 
 import android.content.Context;
 import android.net.ConnectivityManager;
@@ -31,6 +31,7 @@ public class NetworkStateWorker extends Worker {
         NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
         if(activeNetwork!= null) log.i("Network Info: %s", activeNetwork.getState());
         boolean isConnected = activeNetwork != null && activeNetwork.isConnectedOrConnecting();
+
         if(isConnected) {
             Data outputData = new Data.Builder().putBoolean("network", true).build();
             return Result.success(outputData);

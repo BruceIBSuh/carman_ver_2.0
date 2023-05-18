@@ -162,7 +162,8 @@ public class Constants {
     public static final String GEO_LOCATION = "com.silverback.carman.geofence.location";
     public static final String GEO_OILPRICE = "com.silverback.carman.geofence.oilprice";
 
-
+    // PendingIntent id;
+    public static final String NetworkID = "com.silverback.carman.network";
 
     // FetchAddrsIntentService resultCode
     public static final String GEOCODER_ADDRS_DATA_KEY = "com.silverback.carman.geocoder_addrs";

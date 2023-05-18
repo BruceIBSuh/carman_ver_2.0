@@ -18,12 +18,17 @@ package com.silverback.carman;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.graphics.Rect;
 import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
+import android.net.NetworkRequest;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -33,16 +38,17 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 import androidx.work.BackoffPolicy;
 import androidx.work.Constraints;
 import androidx.work.NetworkType;
 import androidx.work.OneTimeWorkRequest;
-import androidx.work.WorkManager;
 import androidx.work.WorkRequest;
 
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.geofence.NetworkStateWorker;
+import com.silverback.carman.backgrounds.NetworkBroadcastReceiver;
+import com.silverback.carman.backgrounds.NetworkStateWorker;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -76,6 +82,9 @@ public abstract class BaseActivity extends AppCompatActivity {
             Manifest.permission.ACCESS_COARSE_LOCATION
     };
 
+    protected Context context;
+    protected ConnectivityManager connManager;
+    protected PendingIntent pendingIntent;
     protected PermissionCheckUtil permCheckUtil;
     protected SharedPreferences mSettings;
     protected CarmanDatabase mRoom;
@@ -97,29 +106,30 @@ public abstract class BaseActivity extends AppCompatActivity {
             super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
-        log.i("super() BaseActivity called");
+        this.context = getApplicationContext();
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         mRoom = CarmanDatabase.getDatabaseInstance(this);
         permCheckUtil = PermissionCheckUtil.getInstance();
         userId = getUserIdFromStorage(this);
         autoId = mSettings.getInt("autoId", 0);
 
-        isNetworkConnected = checkNetworkConnected(this);
-        if(!isNetworkConnected) {
-            log.i("Network disconnected");
-            WorkManager workManager = WorkManager.getInstance(this);
-            workManager.enqueue(requestNetworkConnectedWork());
-            workManager.getWorkInfoByIdLiveData(requestNetworkConnectedWork().getId())
-                    .observe(this, workInfo -> {
-                        log.i("Work Info: %s", workInfo.getOutputData().getBoolean("network", false));
-                        isNetworkConnected = workInfo.getOutputData().getBoolean("network", false);
-                    });
-        }
+        //isNetworkConnected = checkNetworkConnected(this);
+        log.i("super() BaseActivity called");
+        checkNetworkState(context);
+        
+
+
     }
 
     @Override
     public void onResume() {
         super.onResume();
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        //connManager.unregisterNetworkCallback(pendingIntent);
 
     }
 
@@ -141,6 +151,34 @@ public abstract class BaseActivity extends AppCompatActivity {
         }
 
         return super.dispatchTouchEvent(event);
+    }
+
+
+
+    public void checkNetworkState(Context context) {
+        // Register w/ Broadcast receiver, which is required as of API 28 or above.
+        NetworkBroadcastReceiver receiver = new NetworkBroadcastReceiver();
+        IntentFilter filter = new IntentFilter();
+        filter.addAction("android.net.conn.CONNECTIVITY_CHANGE");
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED);
+        //getApplicationContext().registerReceiver(receiver, filter);
+
+        connManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkRequest networkRequest = new NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .build();
+
+        pendingIntent = PendingIntent.getBroadcast(
+                getApplicationContext(),
+                1000,
+                new Intent(getApplicationContext(), NetworkBroadcastReceiver.class),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+        );
+
+
+
+        connManager.registerNetworkCallback(networkRequest, pendingIntent);
     }
 
     // Check a state of the network: refactor -> WorkManager here to keep checking the connectivity

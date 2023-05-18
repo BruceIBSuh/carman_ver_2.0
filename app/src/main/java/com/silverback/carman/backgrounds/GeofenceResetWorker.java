@@ -1,4 +1,4 @@
-package com.silverback.carman.geofence;
+package com.silverback.carman.backgrounds;
 
 import android.Manifest;
 import android.app.PendingIntent;

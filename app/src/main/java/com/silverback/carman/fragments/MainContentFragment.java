@@ -40,7 +40,7 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
     private LocationViewModel locationViewModel;
     private FragmentSharedModel fragmentSharedModel;
     private int autoId, userId;
-    private boolean isAnimActive;
+    private boolean isAnimActive; // Total number animation control
 
     public MainContentFragment() {}
 
