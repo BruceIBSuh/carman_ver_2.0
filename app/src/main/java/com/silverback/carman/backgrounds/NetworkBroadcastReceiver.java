@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.net.ConnectivityManager;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 import androidx.work.Data;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
@@ -19,45 +21,44 @@ public class NetworkBroadcastReceiver extends BroadcastReceiver {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(NetworkBroadcastReceiver.class);
 
-    @Override
-    public void onReceive(Context context, Intent intent) {
-        log.i("NetworkBroadcastReceiver");
-        final String action = intent.getAction();
-        boolean isDisConnected = intent.getBooleanExtra(ConnectivityManager.EXTRA_NO_CONNECTIVITY, false);
-        log.i("Network Receiver: %s, %s", action, isDisConnected);
+    private static NetworkViewModel networkViewModel;
 
-        Data data = new Data.Builder()
-                .putBoolean("isDisconnected", isDisConnected)
-                .build();
-
-        OneTimeWorkRequest networkReq = new OneTimeWorkRequest.Builder(NetworkStateCheck.class)
-                .setInputData(data)
-                .build();
-        WorkManager.getInstance(context).enqueue(networkReq);
+    public NetworkBroadcastReceiver(NetworkViewModel viewModel) {
+        networkViewModel = viewModel;
     }
 
-    public static class NetworkStateCheck extends Worker {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        boolean isDisconnected = intent.getBooleanExtra(ConnectivityManager.EXTRA_NO_CONNECTIVITY, false);
+        Data data = new Data.Builder().putBoolean("isDisconnected", isDisconnected).build();
+        OneTimeWorkRequest networkRequest = new OneTimeWorkRequest.Builder(NetworkConnection.class)
+                .setInputData(data).build();
+        WorkManager.getInstance(context).enqueue(networkRequest);
+    }
 
-        private Context context;
-        private boolean isConnected;
 
-        public NetworkStateCheck(@NonNull Context context, @NonNull WorkerParameters params) {
+    public static class NetworkConnection extends Worker {
+        public NetworkConnection(@NonNull Context context, @NonNull WorkerParameters params) {
             super(context, params);
-            this.context = context;
         }
 
         @NonNull
         @Override
         public Result doWork() {
-            boolean isDisconnected = getInputData().getBoolean("isDisconnected", true);
-            log.i("WorkManager connection state: %s", isDisconnected);
-            this.isConnected = !isDisconnected;
+            boolean isDisconnected = getInputData().getBoolean("isDisconnected", false);
+            networkViewModel.getNetworkLiveData().postValue(isDisconnected);
             return Result.success();
         }
 
-        // Consider to use LiveData to pass the data to BaseActivity
-        public boolean getNetworkConnection() {
-            return isConnected;
+    }
+
+    public static class NetworkViewModel extends ViewModel {
+        private MutableLiveData<Boolean> networkLiveData;
+        public MutableLiveData<Boolean> getNetworkLiveData() {
+            if(networkLiveData == null) networkLiveData = new MutableLiveData<>();
+            return networkLiveData;
         }
     }
+
+
 }

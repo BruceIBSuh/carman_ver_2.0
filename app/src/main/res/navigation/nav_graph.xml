@@ -14,6 +14,7 @@
             android:id="@+id/action_mainContentFragment_to_mainStationFragment"
             app:destination="@id/mainStationFragment" />
     </fragment>
+
     <fragment
         android:id="@+id/mainStationFragment"
         android:name="com.silverback.carman.fragments.MainStationFragment"

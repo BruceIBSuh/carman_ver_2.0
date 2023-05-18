@@ -39,6 +39,7 @@ import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.work.BackoffPolicy;
 import androidx.work.Constraints;
@@ -114,7 +115,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         autoId = mSettings.getInt("autoId", 0);
 
         //isNetworkConnected = checkNetworkConnected(this);
-        log.i("super() BaseActivity called");
         checkNetworkState(context);
         
 
@@ -129,7 +129,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        //connManager.unregisterNetworkCallback(pendingIntent);
+        connManager.unregisterNetworkCallback(pendingIntent);
 
     }
 
@@ -154,12 +154,13 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
 
-
     public void checkNetworkState(Context context) {
+        NetworkBroadcastReceiver.NetworkViewModel viewModel = new ViewModelProvider(this)
+                .get(NetworkBroadcastReceiver.NetworkViewModel.class);
         // Register w/ Broadcast receiver, which is required as of API 28 or above.
-        NetworkBroadcastReceiver receiver = new NetworkBroadcastReceiver();
+        NetworkBroadcastReceiver receiver = new NetworkBroadcastReceiver(viewModel);
         IntentFilter filter = new IntentFilter();
-        filter.addAction("android.net.conn.CONNECTIVITY_CHANGE");
+        filter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED);
         //getApplicationContext().registerReceiver(receiver, filter);
 
@@ -171,18 +172,22 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         pendingIntent = PendingIntent.getBroadcast(
                 getApplicationContext(),
-                1000,
-                new Intent(getApplicationContext(), NetworkBroadcastReceiver.class),
+                receiver.hashCode(),
+                new Intent(this, NetworkBroadcastReceiver.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
         );
 
-
-
         connManager.registerNetworkCallback(networkRequest, pendingIntent);
+
+        viewModel.getNetworkLiveData().observe(this, isDisconnected -> {
+            log.i("isNetwork: %s", isDisconnected);
+            isNetworkConnected = !isDisconnected;
+        });
     }
 
     // Check a state of the network: refactor -> WorkManager here to keep checking the connectivity
     // until it is connected, then procced to the next step.
+    /*
     public boolean checkNetworkConnected(Context context) {
         ConnectivityManager connManager = (ConnectivityManager)context
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -206,6 +211,8 @@ public abstract class BaseActivity extends AppCompatActivity {
                 .addTag("networkConnectivity")
                 .build();
     }
+
+     */
 
     // Get the district name and code from SharedPreferences which saves them as type of JSONString
     // because it cannot contain any array generics. Referrenced in IntroActivity and SettingActivity
