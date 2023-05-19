@@ -782,8 +782,6 @@ public class MainActivity extends BaseActivity implements
     private void getMainActivityResult(ActivityResult result) {
         log.i("Back to the inital state");
         // Reset intial values and back to the initial state.
-
-        // Back to the initial state
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
         binding.appbar.setExpanded(true, true);
         infoBoard = FuelStation.GAS.ordinal();
@@ -811,14 +809,7 @@ public class MainActivity extends BaseActivity implements
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL:
                 int total = resultIntent.getIntExtra("expense", 0);
-                log.i("notify maincontent expense feed: %s, %s", total, autoId);
-                //int content = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-                //mainContentFeedAdapter.notifyItemChanged(content, autoId);
-                //mainContentFragment = (MainContentFragment)getSupportFragmentManager().findFragmentByTag("content");
-                if(mainContentFragment != null) {
-                    mainContentFragment.updateExpenseFeed(autoId);
-                }
-
+                if(mainContentFragment != null) mainContentFragment.updateExpenseFeed(autoId);
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
@@ -849,7 +840,7 @@ public class MainActivity extends BaseActivity implements
             // Query the auto data of the switched automobile and notify the feed adapter of
             // the maintenance history.
             mRoom.settingPreferenceModel().loadAutoPreference(autoId).observe(this, pref -> {
-                log.i("new gas code: %s, %s", pref.autoName, pref.autoInfo);
+                //log.i("new gas code: %s, %s", pref.autoName, pref.autoInfo);
                 this.gasCode = pref.fuelType;
                 //mainPricePagerAdapter.setFuelCode(gasCode);
                 //mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
@@ -857,9 +848,10 @@ public class MainActivity extends BaseActivity implements
 
                 // OptionsMenu item name changed
                 autoNameItem.setTitle(pref.autoName);
+                if(mainContentFragment != null) mainContentFragment.updateExpenseFeed(autoId);
             });
 
-            mainContentFragment.updateExpenseFeed(autoId);
+
         }
 
         // Update the general setting variables.

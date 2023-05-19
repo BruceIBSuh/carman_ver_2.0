@@ -50,7 +50,6 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
         if(getArguments() != null) {
             this.autoId = getArguments().getInt("autoId", -1);
             this.isAnimActive = getArguments().getBoolean("isAnimActive", true);
-
         }
 
         mAdapter = new MainContentFeedAdapter(requireActivity());
@@ -121,10 +120,12 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
 
     }
 
+    //public void updateExpenseFeed(int autoId) {
     public void updateExpenseFeed(int autoId) {
-        log.i("update expense feed");
-        int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-        mAdapter.notifyItemChanged(position, autoId);
+        log.i("update expense feed: %s", autoId);
+        fragmentSharedModel.getTotalExpense().setValue(autoId);
+        //int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
+        //mAdapter.notifyItemChanged(2, autoId);
         //mAdapter.updateMainExepensePager(autoId);
     }
 

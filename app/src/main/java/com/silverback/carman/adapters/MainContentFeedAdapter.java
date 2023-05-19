@@ -167,8 +167,9 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 break;
 
             case VIEWPAGER_EXPENSE:
+                log.i("VIEWPAGER_EXPENSE");
                 expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
-                mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), false);
+                //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), false);
                 break;
 
             case CARLIFE:
@@ -251,13 +252,15 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
-            log.i("partial binding: %s", position);
+            log.i("partial binding: %s", payloads.get(0));
             contentType = ContentType.values()[position];
             if(contentType == ContentType.VIEWPAGER_EXPENSE) {
-                log.i("Content expense pager");
+                log.i("Content expense pager: %s", payloads.get(0));
                 //if((Integer)payloads.get(0) >= 0) {
-                mainExpPagerAdapter.setInitParams((int)payloads.get(0));
-                expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                //mainExpPagerAdapter.setInitParams((int)payloads.get(0));
+                //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), payloads.get(0));
+                //expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                //expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                 //final int total = (Integer)obj;
                 //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), payloads.get(0));
 

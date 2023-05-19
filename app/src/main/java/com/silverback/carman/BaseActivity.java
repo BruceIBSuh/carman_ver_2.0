@@ -157,7 +157,11 @@ public abstract class BaseActivity extends AppCompatActivity {
     public void checkNetworkState(Context context) {
         NetworkBroadcastReceiver.NetworkViewModel viewModel = new ViewModelProvider(this)
                 .get(NetworkBroadcastReceiver.NetworkViewModel.class);
+
         // Register w/ Broadcast receiver, which is required as of API 28 or above.
+        // ConnectivityManager.CONNECTIVITY_ACTION was deprecated as of API level 28, however, what
+        // was deprecated is the ability for abackgrounded app to receive network connection state
+        // changes.
         NetworkBroadcastReceiver receiver = new NetworkBroadcastReceiver(viewModel);
         IntentFilter filter = new IntentFilter();
         filter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
@@ -180,7 +184,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         connManager.registerNetworkCallback(networkRequest, pendingIntent);
 
         viewModel.getNetworkLiveData().observe(this, isDisconnected -> {
-            log.i("isNetwork: %s", isDisconnected);
+            log.i("isDisconnected: %s", isDisconnected);
             isNetworkConnected = !isDisconnected;
         });
     }

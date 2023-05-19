@@ -54,7 +54,7 @@ public class FragmentSharedModel extends ViewModel {
     private MutableLiveData<String> firstPlaceholderId;
 
     //private MutableLiveData<Integer> totalGasExpense, totalSvcExpense;
-    private MutableLiveData<Integer> totalExpense;
+
     private MutableLiveData<Integer> expenseCategory;
 
     // DatePicker, TimeSetDialog
@@ -226,13 +226,6 @@ public class FragmentSharedModel extends ViewModel {
     }
 
 
-    // Shared the selected spinner item position in ExpenseStmtsFragment with ExpenseGraphFragment to set
-    // data queried by category.
-    public MutableLiveData<Integer> getTotalExpenseByCategory() {
-        if(totalExpense == null)  totalExpense = new MutableLiveData<>();
-        return totalExpense;
-    }
-
     public MutableLiveData<Integer> getExpenseCategory() {
         if(expenseCategory == null) expenseCategory = new MutableLiveData<>();
         return expenseCategory;
@@ -264,6 +257,13 @@ public class FragmentSharedModel extends ViewModel {
     public MutableLiveData<Calendar> getCustomDateAndTime() {
         if(customDateAndTime == null) customDateAndTime = new MutableLiveData<>();
         return customDateAndTime;
+    }
+
+    // Shared b/w MainContentFragment and MainExpensePagerFragment
+    private MutableLiveData<Integer> totalExpense;
+    public MutableLiveData<Integer> getTotalExpense() {
+        if(totalExpense == null) totalExpense = new MutableLiveData<>();
+        return totalExpense;
     }
 
 
