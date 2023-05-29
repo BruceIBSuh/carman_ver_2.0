@@ -89,6 +89,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected PermissionCheckUtil permCheckUtil;
     protected SharedPreferences mSettings;
     protected CarmanDatabase mRoom;
+    protected NetworkBroadcastReceiver.NetworkViewModel networkViewModel;
     protected static DecimalFormat df;
 
     protected String userId;
@@ -109,16 +110,14 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         this.context = getApplicationContext();
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
+        networkViewModel = new ViewModelProvider(this).get(NetworkBroadcastReceiver.NetworkViewModel.class);
         mRoom = CarmanDatabase.getDatabaseInstance(this);
         permCheckUtil = PermissionCheckUtil.getInstance();
+
         userId = getUserIdFromStorage(this);
         autoId = mSettings.getInt("autoId", 0);
-
-        //isNetworkConnected = checkNetworkConnected(this);
+        isNetworkConnected = checkNetworkConnected(this);
         checkNetworkState(context);
-        
-
-
     }
 
     @Override
@@ -155,18 +154,15 @@ public abstract class BaseActivity extends AppCompatActivity {
 
 
     public void checkNetworkState(Context context) {
-        NetworkBroadcastReceiver.NetworkViewModel viewModel = new ViewModelProvider(this)
-                .get(NetworkBroadcastReceiver.NetworkViewModel.class);
-
         // Register w/ Broadcast receiver, which is required as of API 28 or above.
         // ConnectivityManager.CONNECTIVITY_ACTION was deprecated as of API level 28, however, what
         // was deprecated is the ability for abackgrounded app to receive network connection state
         // changes.
-        NetworkBroadcastReceiver receiver = new NetworkBroadcastReceiver(viewModel);
+        NetworkBroadcastReceiver receiver = new NetworkBroadcastReceiver(networkViewModel);
         IntentFilter filter = new IntentFilter();
         filter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED);
-        //getApplicationContext().registerReceiver(receiver, filter);
+        getApplicationContext().registerReceiver(receiver, filter);
 
         connManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkRequest networkRequest = new NetworkRequest.Builder()
@@ -183,7 +179,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         connManager.registerNetworkCallback(networkRequest, pendingIntent);
 
-        viewModel.getNetworkLiveData().observe(this, isDisconnected -> {
+        networkViewModel.getNetworkLiveData().observe(this, isDisconnected -> {
             log.i("isDisconnected: %s", isDisconnected);
             isNetworkConnected = !isDisconnected;
         });
@@ -191,7 +187,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     // Check a state of the network: refactor -> WorkManager here to keep checking the connectivity
     // until it is connected, then procced to the next step.
-    /*
+
     public boolean checkNetworkConnected(Context context) {
         ConnectivityManager connManager = (ConnectivityManager)context
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -200,7 +196,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         //return connManager.isActiveNetworkMetered
         // ();
     }
-
+    /*
     public WorkRequest requestNetworkConnectedWork() {
         // WorkManager to check the network connectivity before querying posts from Firestore.
         Constraints constraints = new Constraints.Builder()

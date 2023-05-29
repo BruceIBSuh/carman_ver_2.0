@@ -118,7 +118,7 @@ public class MainExpensePagerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         // Must instantiate the object here to have getViewLifecycleOwner();
-        /*
+        log.i("monthly expense initially");
         monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
         switch(expensePage) {
             case TotalExpense:
@@ -131,19 +131,17 @@ public class MainExpensePagerFragment extends Fragment {
                 break;
         }
 
-         */
-
         // When the content fragment replaces the station fragment, the total number animation
         // does not work.
         fragmentSharedModel.getMainAnimActive().observe(getViewLifecycleOwner(), b -> isAnimated = b);
 
+        // ExpenseActivity sends the expense back to MainActivity and the value should be shared
+        // MainContentFragment and MainExpensePagerFragment.
         fragmentSharedModel.getTotalExpense().observe(getViewLifecycleOwner(), autoId -> {
             log.i("expense pager update: %s, %s", autoId, this.position);
             monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
-
             this.autoId = autoId;
             updateExpense(position);
-
         });
 
 
@@ -162,7 +160,7 @@ public class MainExpensePagerFragment extends Fragment {
         }
     }
 
-    // Animate the number of expense for this month.
+    // Animate the number of total expense for this month.
     private void animateTotalExpense(int targetExpense) {
         ValueAnimator animator = ValueAnimator.ofInt(0, targetExpense);
         animator.setDuration(1000);
@@ -308,7 +306,7 @@ public class MainExpensePagerFragment extends Fragment {
                     else if(config.category == Constants.SVC) svcTotal += config.totalExpense;
                 }
 
-                mRoom.gasManagerModel().queryMiscExpense(start, end).observe(getViewLifecycleOwner(), expenses -> {
+                mRoom.gasManagerModel().queryMiscExpense(autoId, start, end).observe(getViewLifecycleOwner(), expenses -> {
                     int washTotal = 0;
                     int miscTotal = 0;
                     for(GasManagerDao.MiscExpense miscExpense : expenses) {
@@ -318,6 +316,7 @@ public class MainExpensePagerFragment extends Fragment {
 
                     // Display this month's expense by Category only after querying gas, svc, and
                     // wash done.
+                    log.i("config: %s, %s, %s", gasTotal, washTotal, miscTotal);
                     int gasOnly = gasTotal - washTotal - miscTotal;
                     expConfigBinding.tvExpenseGas.setText(df.format(gasOnly));
                     expConfigBinding.tvExpenseSvc.setText(df.format(svcTotal));

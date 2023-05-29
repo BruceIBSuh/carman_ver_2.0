@@ -153,6 +153,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             geoTime = requireActivity().getIntent().getLongExtra(Constants.GEO_TIME, -1);
             geoPrice = requireActivity().getIntent().getIntExtra(Constants.GEO_OILPRICE, 0);
             category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
+
         } else isGeofenceIntent = false;
 
         // Instantiate objects

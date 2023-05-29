@@ -58,7 +58,11 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.google.gson.Gson;
 import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.databinding.BoardActivityBinding;
@@ -73,13 +77,19 @@ import com.silverback.carman.utils.Constants;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 /*
@@ -135,6 +145,7 @@ public class BoardActivity extends BaseActivity implements
     private FirebaseFirestore firestore;
     private BoardActivityBinding binding;
     private BoardPagerAdapter pagerAdapter;
+    private BoardPagerFragment boardPagerFragment;
     private BoardWriteFragment writePostFragment;
     private ActionBar actionBar;
     private Menu menu;
@@ -167,20 +178,16 @@ public class BoardActivity extends BaseActivity implements
         binding = BoardActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        firestore = FirebaseFirestore.getInstance();
-
         // Wneh clicking a posting title in MainActivity, add BoardReadFragment to show its content,
         // then back to MainActivity.
         if(getIntent().getBooleanExtra("isReadMode", false)) {
-            isReadMode = true;
             BoardReadFragment readPostFragment = new BoardReadFragment();
             Bundle bundle = getIntent().getExtras();
             readPostFragment.setArguments(bundle);
             getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
                     .add(android.R.id.content, readPostFragment)
-                    .addToBackStack(null)
+                    //.addToBackStack(null)
                     .commit();
-
             // Update the field of "cnt_view" increasing the number.
             //DocumentReference docref = snapshot.getReference();
             //addViewCount(snapshot.getReference(), position);
@@ -196,6 +203,7 @@ public class BoardActivity extends BaseActivity implements
 
         // chkboxList is created by whether the autodata is set. cbAutoFilter is created by whether
         // each checkbox item is checked.
+        firestore = FirebaseFirestore.getInstance();
         chkboxList = new ArrayList<>();
         cbAutoFilter = new ArrayList<>();
         postingPage = PostingBoard.RECENT.ordinal();
@@ -734,7 +742,6 @@ public class BoardActivity extends BaseActivity implements
                     .fitCenter().circleCrop().into(imageView);
         });
     }
-
 
     // Autofilter values referenced in BoardPagerFragment as well as BoardWriteFragment. The value
     // of whehter a post should be uploaded in the general board is referenced in the same fragments

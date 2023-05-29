@@ -6,7 +6,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.adapter.FragmentViewHolder;
 
-import com.silverback.carman.fragments.MainPricePagerFragment;
+import com.silverback.carman.fragments.MainTopPricePagerFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -14,7 +14,7 @@ import java.util.List;
 
 /*
  * This class is a viewpager adapter that displays the gas price of a region and a station set as
- * the place of interest in each page, the fragment of which is defined in MainPricePagerFragment as
+ * the place of interest in each page, the fragment of which is defined in MainTopPricePagerFragment as
  * a single fragment with different values.
  *
  * FragmentStatePagerAdapter destroy the entire fragment when it is not visible, keeping the saved
@@ -31,8 +31,8 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
 
     private enum PricePage { DISTRICT, FAVORITE }
 
-    private MainPricePagerFragment districtFragment;
-    private MainPricePagerFragment favStationFragment;
+    private MainTopPricePagerFragment districtFragment;
+    private MainTopPricePagerFragment favStationFragment;
     private String fuelCode;
     private boolean isGasPriceUpdated;
 
@@ -52,11 +52,11 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        MainPricePagerFragment.PagerEnum fragment = MainPricePagerFragment.PagerEnum.values()[position];
+        MainTopPricePagerFragment.PagerEnum fragment = MainTopPricePagerFragment.PagerEnum.values()[position];
         switch(fragment) {
-            case DISTRICT: return districtFragment = MainPricePagerFragment.getInstance(fuelCode, 0);
-            case FAVORITE: return favStationFragment = MainPricePagerFragment.getInstance(fuelCode, 1);
-            default: return MainPricePagerFragment.getInstance(fuelCode, position);
+            case DISTRICT: return districtFragment = MainTopPricePagerFragment.getInstance(fuelCode, 0);
+            case FAVORITE: return favStationFragment = MainTopPricePagerFragment.getInstance(fuelCode, 1);
+            default: return MainTopPricePagerFragment.getInstance(fuelCode, position);
         }
 
     }
@@ -80,6 +80,6 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
 
     @Override
     public int getItemCount() {
-        return MainPricePagerFragment.PagerEnum.values().length;
+        return MainTopPricePagerFragment.PagerEnum.values().length;
     }
 }

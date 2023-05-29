@@ -491,7 +491,7 @@ public class BoardPagerFragment extends Fragment implements
      * the view count. Otherwise, add the user id to the "viewers" collection and increase the
      * view count;
      */
-    private void addViewCount(DocumentReference docref, int pos) {
+    public void addViewCount(DocumentReference docref, int pos) {
         try(FileInputStream fis = Objects.requireNonNull(requireActivity()).openFileInput("userId");
             BufferedReader br = new BufferedReader(new InputStreamReader(fis))) {
             final String viewerId = br.readLine();

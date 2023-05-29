@@ -177,7 +177,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
             }
         }
 
-        mListener.onGasStationListSorted();
+        //mListener.onGasStationListSorted();
 
         return stationList;
     }

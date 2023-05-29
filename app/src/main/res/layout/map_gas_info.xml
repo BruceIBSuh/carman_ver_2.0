@@ -196,7 +196,7 @@
     <ImageView
         android:id="@+id/img_station"
         android:layout_width="100dp"
-        android:layout_height="80dp"
+        android:layout_height="70dp"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         app:layout_constraintBottom_toBottomOf="parent"

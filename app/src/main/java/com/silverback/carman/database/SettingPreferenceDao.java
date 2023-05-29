@@ -7,11 +7,9 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
-import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
-import androidx.room.Update;
 
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -23,8 +21,15 @@ public abstract class SettingPreferenceDao {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingPreferenceDao.class);
 
+    @Query("SELECT rowid FROM SettingPreferenceEntity ORDER BY rowid DESC LIMIT 1")
+    public abstract int getLastRowId();
+
+
     @Query("SELECT auto_name FROM SettingPreferenceEntity")
     public abstract LiveData<List<String>> loadAutoNames();
+
+    @Query("SELECT rowid, auto_name FROM SettingPreferenceEntity ORDER BY rowid ASC")
+    public abstract LiveData<List<AutoNameId>> loadAutoNameId();
 
     @Query("SELECT auto_name, auto_info, fuel_type, total_mileage, avg_mileage " +
             "FROM SettingPreferenceEntity WHERE rowid=:autoId")
@@ -116,5 +121,14 @@ public abstract class SettingPreferenceDao {
             dest.writeInt(avgMileage);
         }
     }
+
+    public static class AutoNameId {
+        @ColumnInfo(name="rowid")
+        public int rowid;
+        @ColumnInfo(name="auto_name")
+        public String autoName;
+        public AutoNameId(){}
+    }
+
 
 }

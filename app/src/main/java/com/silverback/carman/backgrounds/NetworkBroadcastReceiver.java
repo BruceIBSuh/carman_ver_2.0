@@ -22,7 +22,6 @@ public class NetworkBroadcastReceiver extends BroadcastReceiver {
     private static final LoggingHelper log = LoggingHelperFactory.create(NetworkBroadcastReceiver.class);
 
     private static NetworkViewModel networkViewModel;
-
     public NetworkBroadcastReceiver(NetworkViewModel viewModel) {
         networkViewModel = viewModel;
     }

@@ -4,10 +4,10 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.database.DataSetObserver;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.SparseArray;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -38,7 +38,7 @@ import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.SettingPreferenceDao;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
-import com.silverback.carman.dialogs.GeneralAlertDialog;
+import com.silverback.carman.dialogs.UnregisterAutotDialog;
 import com.silverback.carman.fragments.SettingPrefFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -108,8 +108,7 @@ public class SettingActivity extends BaseActivity implements
     //private ArrayAdapter<String> spinnerAdapter;
     //private DataSetObserver dataSetObserver;
     private SettingAutoSpinnerAdapter spinnerAdapter;
-
-    private List<String> autoNameList;
+    private SparseArray<String> autoNameArray;
     private JSONArray jsonDistArray;
 
 
@@ -122,8 +121,6 @@ public class SettingActivity extends BaseActivity implements
     private int mSpinnerPos;
     private String rationale;
     private String autoInfo;
-
-
 
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::reqPermCallback);
@@ -151,25 +148,32 @@ public class SettingActivity extends BaseActivity implements
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        if(getIntent() != null) requestCode = getIntent().getIntExtra("caller", -1);
-
         setSupportActionBar(binding.settingToolbar);
         assert getSupportActionBar() != null;
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle(getString(R.string.setting_toolbar_title));
 
+        if(getIntent() != null) requestCode = getIntent().getIntExtra("caller", -1);
         //String userId = getUserIdFromStorage(this);
         resultIntent = new Intent();
         jsonDistArray = getDefaultDistrict();
         entity = new SettingPreferenceEntity();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
-        autoNameList = new ArrayList<>();
+        autoNameArray = new SparseArray<>(Constants.MAX_REGIT_AUTO);
         emptyValue = getString(R.string.pref_entry_void);
+        mRoom.settingPreferenceModel().loadAutoNameId().observe(this, autoList -> {
+            List<String> tempList = new ArrayList<>();
+            for(int i = 0; i < autoList.size(); i++) {
+                log.i("autoname: %s, %s", autoList.get(i).autoName, autoList.get(i).rowid);
+                autoNameArray.append(autoList.get(i).rowid, autoList.get(i).autoName);
+                tempList.add(i, autoList.get(i).autoName);
+            }
 
-        //autoNameLiveData = mRoom.settingPreferenceModel().loadAutoNames();
-        mSpinnerPos = autoId;
-        mRoom.settingPreferenceModel().loadAutoNames().observe(this, this::createAutoNameSpinner);
+            mSpinnerPos = autoNameArray.indexOfKey(autoId);
+            log.i("mSpinnerPos: %s", mSpinnerPos);
+            createAutoNameSpinner(tempList);
+        });
 
         log.i("autoId in SettingActivity: %s", autoId);
         prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
@@ -332,7 +336,8 @@ public class SettingActivity extends BaseActivity implements
     public void onAutoPreferenceChanged(Preference preference, Object value) {
         switch(preference.getKey()) {
             case PREF_AUTONAME:
-                autoNameList.set(autoId, (String)value);
+                //autoNameList.set(autoId, (String)value);
+                spinnerAdapter.changeItem(autoNameArray.indexOfKey(autoId), (String) value);
                 spinnerAdapter.notifyDataSetChanged();
                 resultIntent.putExtra("autoName", (String)value);
                 mRoom.settingPreferenceModel().updateAutoName(autoId, (String)value);
@@ -468,45 +473,54 @@ public class SettingActivity extends BaseActivity implements
         // The first default item and the last item for adding a new auto must not be removed
         if(position == 0 || position == spinnerAdapter.getCount() - 1) return;
 
-        GeneralAlertDialog alertDialog = new GeneralAlertDialog();
+        UnregisterAutotDialog alertDialog = new UnregisterAutotDialog();
+        Bundle args = new Bundle();
+        args.putString("autoName", autoNameArray.valueAt(position));
+        alertDialog.setArguments(args);
         alertDialog.show(getSupportFragmentManager(), alertDialog.getTag());
 
         getSupportFragmentManager().setFragmentResultListener("deleteAuto", this, (req, res) -> {
-            mRoom.settingPreferenceModel().deleteAutoPreference(position);
-            autoNameList.remove(position);
-            spinnerAdapter.addAll(autoNameList);
+            mRoom.settingPreferenceModel().deleteAutoPreference(autoNameArray.keyAt(position));
+            spinnerAdapter.removeItem(autoNameArray.valueAt(position));
+            autoNameArray.removeAt(position);
             spinnerAdapter.notifyDataSetChanged();
             mSpinnerPos = 0;
             closeDropDownView();
 
-            updateAutoPreference(mSpinnerPos);
+            updateAutoPreference(mSpinnerPos, autoNameArray.keyAt(mSpinnerPos));
         });
     }
 
 
+    // The autoId must be identical. Thus, the position shouldn't be used for the autoId because
+    // when an item in the middle is removed and a new item is added, then the last item before
+    // removing and the new added item have the same autoId if the position is used for the id.
+    // For this reason, before an autoId is given, check what is the available autoId by querying
+    // SettingPreference, which should be the next number of the last rowId in the table.
     @Override
     public void onItemClicked(View view, int position) {
         if(position == spinnerAdapter.getCount() - 1) {
             if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
-                Toast.makeText(this, "No more car can be added", Toast.LENGTH_SHORT).show();
-                //binding.spinner.setSelection(0, true);
+                String msg = getString(R.string.setting_msg_no_auto_added);
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
                 return;
             } else {
-                // add new auto into the second last holder. The last holder is occupied w/ the add
-                // button
-                //autoNameList.add(spinnerAdapter.getCount() - 2, emptyValue);
-                autoNameList.add(position, emptyValue);
-                spinnerAdapter.addAll(autoNameList);
+                // To be the autoId identical, query the last rowId and take the following integer
+                // as a new autoId.
+                int lastRowId = mRoom.settingPreferenceModel().getLastRowId();
+                autoNameArray.append(lastRowId + 1, emptyValue);
+                spinnerAdapter.addItem(position, emptyValue);
                 spinnerAdapter.notifyDataSetChanged();
                 mSpinnerPos = position;
 
-                registerNewAuto(position);
+                registerNewAuto(lastRowId + 1);
             }
+        }
 
-        } //else {
-
-        updateAutoPreference(position);
-        // Close the spinner dropdown manually.
+        updateAutoPreference(position, autoNameArray.keyAt(position));
+        // Close the spinner dropdown manually because, to have the item long click listener, use
+        // BaseAdapter instead of ListAdapter or ArrayAdapter, the latter of whichcloses the dropdown
+        // view automatically
         closeDropDownView();
     }
 
@@ -527,28 +541,27 @@ public class SettingActivity extends BaseActivity implements
         addPreferenceFragment(getSupportFragmentManager(), settingFragment);
     }
 
-    private void updateAutoPreference(int spinnerPosition) {
-        this.autoId = spinnerPosition;
-        resultIntent.putExtra("autoId", spinnerPosition);
+    // SpareseArray contains the autoId in the key value and the auto name in the value.
+    private void updateAutoPreference(int index, int autoId) {
+        log.i("auto index and id: %s, %s", index, autoId);
+        this.autoId = autoId;
+        resultIntent.putExtra("autoId", autoId);
         prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
         prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
             @Override
             public void onChanged(SettingPreferenceDao.SettingPreference preference) {
                 SettingActivity.this.autoInfo = preference.autoInfo;
                 settingFragment.updateAutoInfo(preference);
-                binding.spinner.setSelection(spinnerPosition, true);
+                binding.spinner.setSelection(index, true);
                 prefLiveData.removeObserver(this);
             }
         });
     }
 
     private void createAutoNameSpinner(List<String> autoNames) {
-        log.i("createAutoNameSpinner");
-        autoNameList.clear();
-        autoNameList.addAll(autoNames);
-        autoNameList.add(getString(R.string.def_auto_add));
-        //spinnerAdapter = new ArrayAdapter<>(this, R.layout.spinner_setting_user, nameList);
-        spinnerAdapter = new SettingAutoSpinnerAdapter(this, autoNameList);
+        // Add autoNames to the adapter and the autoname add item in the last position
+        spinnerAdapter = new SettingAutoSpinnerAdapter(this, autoNames);
+        spinnerAdapter.addItem(autoNames.size(), getString(R.string.def_auto_add));
         //spinnerAdapter.registerDataSetObserver(dataSetObserver);
 
         /*
@@ -577,10 +590,7 @@ public class SettingActivity extends BaseActivity implements
 //        spinnerAdapter.setDropDownViewResource(R.layout.spinner_setting_user_dropdown);
 //        nameList.removeAll(Collections.singleton(null));
 //        spinnerAdapter.addAll(nameList);
-
-
         binding.spinner.setAdapter(spinnerAdapter);
-        //binding.spinner.setSelection(autoId);
         binding.spinner.setSelection(mSpinnerPos);
     }
 
@@ -598,9 +608,9 @@ public class SettingActivity extends BaseActivity implements
 
     // Create SettingPreferenceEntity and insert it in the db w/ defaults. At the same time, update
     // the number of registered cars in Firestore.
-    private void registerNewAuto(int position) {
+    private void registerNewAuto(int autoId) {
         entity = new SettingPreferenceEntity();
-        entity.autoId = position;
+        entity.autoId = autoId;
         entity.autoName = emptyValue;
         entity.autoInfo = null;
         entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];

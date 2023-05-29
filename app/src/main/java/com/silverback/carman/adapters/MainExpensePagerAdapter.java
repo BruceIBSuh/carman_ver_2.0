@@ -30,7 +30,6 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
     }
 
 
-
     @NonNull
     @Override
     public Fragment createFragment(int position) {

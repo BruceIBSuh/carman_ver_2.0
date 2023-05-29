@@ -23,6 +23,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
@@ -36,6 +37,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -50,6 +52,7 @@ import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
@@ -151,6 +154,7 @@ public class BoardReadFragment extends DialogFragment implements
             log.i("arguments: %s", getArguments());
             obj = getArguments().getParcelable("postingObj");
             assert obj != null;
+
             isReadMode = getArguments().getBoolean("isReadMode");
             tabPage = getArguments().getInt("tabPage");
             position = getArguments().getInt("position");
@@ -179,15 +183,14 @@ public class BoardReadFragment extends DialogFragment implements
         String target = (tabPage == BoardActivity.PostingBoard.NOTI.ordinal())? "admin_post" : "user_post";
         postRef = firestore.collection(target).document(documentId);
         queryPaginationUtil.setCommentQuery(postRef, "timestamp");
-
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-
         binding = BoardFragmentReadBinding.inflate(inflater, container, false);
         //headerBinding = BoardReadHeaderBinding.inflate(inflater, container, false);
+
         // Set the stand-alone toolabr which works in the same way that the action bar does in most
         // cases, but you do not set the toolbar to act as the action bar. In standalone mode, you
         // need to manually populate the toolbar with content and actions as follows. Also, the
@@ -211,10 +214,10 @@ public class BoardReadFragment extends DialogFragment implements
 
         // Attach the user image in the header, if any, using Glide. Otherwise, the blank image
         // is set.
-
-
-        ((BoardActivity)requireActivity()).setUserProfile(obj.userId, binding.tvUsername, binding.imgUserpic);
-
+        //if(!isReadMode) {
+            //((BoardActivity)requireActivity()).
+                    setUserProfile(obj.userId, binding.tvUsername, binding.imgUserpic);
+        //}
 
         binding.tvPostTitle.setText(obj.postTitle);
         String postDate = new SimpleDateFormat("yy.MM.dd.HH:mm", Locale.KOREA).format(obj.timestamp);
@@ -599,7 +602,6 @@ public class BoardReadFragment extends DialogFragment implements
     private void showPostOwnerAutoClub(TextView autoclub) {
         // Exclude the admin post.
         if(TextUtils.isEmpty(postOwnerId)) return;
-
         firestore.collection("users").document(postOwnerId).get().addOnSuccessListener(snapshot -> {
             if(snapshot.exists()) {
                 String jsonAutoClub = snapshot.getString("auto_data");
@@ -636,6 +638,30 @@ public class BoardReadFragment extends DialogFragment implements
             }).show();
             return false;
         } else return true;
+    }
+
+    public void setUserProfile(String userId, TextView textView, ImageView imageView) {
+        // Handle the admin noti and tip page
+        if(TextUtils.isEmpty(userId)) {
+            textView.setText(getString(R.string.board_posting_admin));
+            Glide.with(this).load((Uri) null).placeholder(R.drawable.ic_user_blank_white)
+                    .fitCenter().circleCrop().into(imageView);
+            return;
+        }
+
+        firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
+            if(user.get("user_names") != null) {
+                List<?> names = (List<?>)user.get("user_names");
+                assert names != null;
+                textView.setText((String)names.get(names.size() - 1));
+            }
+
+            // Set the user image
+            Uri userImage = null;
+            if(user.getString("user_pic") != null) userImage = Uri.parse(user.getString("user_pic"));
+            Glide.with(this).load(userImage).placeholder(R.drawable.ic_user_blank_white)
+                    .fitCenter().circleCrop().into(imageView);
+        });
     }
 
 

@@ -11,6 +11,7 @@ import android.view.WindowManager;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -74,11 +75,12 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     // Constructor
     // The reason to typecase to FragmentActivity as param is that content feeds may have nested
     // framents, which requires
-    public MainContentFeedAdapter(FragmentActivity fa) {
+    public MainContentFeedAdapter(FragmentActivity fa, Fragment fragment) {
         this.mCallback = (MainContentAdapterListener)fa;
         //this.mCallback = callback;
         firestore = FirebaseFirestore.getInstance();
-        mainExpPagerAdapter = new MainExpensePagerAdapter(fa.getSupportFragmentManager(), fa.getLifecycle());
+        //mainExpPagerAdapter = new MainExpensePagerAdapter(fa.getSupportFragmentManager(), fa.getLifecycle());
+        mainExpPagerAdapter = new MainExpensePagerAdapter(fragment.getChildFragmentManager(), fragment.getLifecycle());
     }
 
     public void setExpenseFeedParams(int autoId) {
@@ -169,7 +171,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             case VIEWPAGER_EXPENSE:
                 log.i("VIEWPAGER_EXPENSE");
                 expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
-                //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), false);
+                //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount());
+                //mainExpPagerAdapter.notifyDataSetChanged();
                 break;
 
             case CARLIFE:
@@ -255,14 +258,12 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             log.i("partial binding: %s", payloads.get(0));
             contentType = ContentType.values()[position];
             if(contentType == ContentType.VIEWPAGER_EXPENSE) {
-                log.i("Content expense pager: %s", payloads.get(0));
+                log.i("Content expense pager: %s", payloads.get(0)); // payloads.get(0) autoId
                 //if((Integer)payloads.get(0) >= 0) {
-                //mainExpPagerAdapter.setInitParams((int)payloads.get(0));
-                //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), payloads.get(0));
-                //expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                mainExpPagerAdapter.setInitParams((int)payloads.get(0));
+                mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), payloads.get(0));
                 //expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                 //final int total = (Integer)obj;
-                //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount(), payloads.get(0));
 
                 //}
             }

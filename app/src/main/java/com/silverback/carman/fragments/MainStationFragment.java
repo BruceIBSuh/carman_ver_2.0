@@ -101,6 +101,7 @@ public class MainStationFragment extends Fragment implements
         this.callback = callback;
     }
 
+
     public void setGasStationAdapter(StationGasAdapter gasAdapter) {
         this.gasListAdapter = gasAdapter;
     }
@@ -109,7 +110,7 @@ public class MainStationFragment extends Fragment implements
         this.gasStationList = gasStationList;
         this.gasCode = gasCode;
         this.progbtnId = btnId;
-        //gasListAdapter = new StationGasAdapter(this);
+        //gasListAdapter = new StationGasAdapter();
     }
 
     public void setEvStationList(List<StationEvRunnable.Item> evStationList, int btnId) {
@@ -170,18 +171,21 @@ public class MainStationFragment extends Fragment implements
 
     // Implement RecyclerViewAdapter.OnRecyclerItemClickListener to indicate the current station
     // in MapActivity
-//    @Override
-//    public void onGasItemClicked(StationGasRunnable.Item gasStationInfo) {
-//        Intent gasIntent = new Intent(getActivity(), StationMapActivity.class);
-//        gasIntent.putExtra("station", FuelStation.GAS.ordinal());
-//        //gasIntent.putExtra("gasInfo", gasStationList.get(pos));
-//        startActivity(gasIntent);
-//
-//    }
-//    // Implement this in MainActivity to get the appbar expanded. Otherwise it's not gonna be
-//    // property working.
-//    @Override
-//    public void onGasStationListSorted() {}
+    /*
+    @Override
+    public void onGasItemClicked(StationGasRunnable.Item gasStationInfo) {
+        Intent gasIntent = new Intent(getActivity(), StationMapActivity.class);
+        gasIntent.putExtra("station", FuelStation.GAS.ordinal());
+        //gasIntent.putExtra("gasInfo", gasStationList.get(pos));
+        startActivity(gasIntent);
+
+    }
+
+    // Implement this in MainActivity to get the appbar expanded. Otherwise it's not gonna be
+    // property working.
+    @Override
+    public void onGasStationListSorted() {}
+    */
 
     @Override
     public void onEvItemClicked(int position) {
@@ -260,8 +264,8 @@ public class MainStationFragment extends Fragment implements
 
     private void setGasStations() {
         //gasListAdapter.setGasStationList(gasStationList);
-        gasListAdapter.submitGasStationList(gasStationList);
         binding.recyclerStation.setAdapter(gasListAdapter);
+        gasListAdapter.submitGasStationList(gasStationList);
         callback.onStationsSet(FuelStation.GAS.ordinal());
 
         /*

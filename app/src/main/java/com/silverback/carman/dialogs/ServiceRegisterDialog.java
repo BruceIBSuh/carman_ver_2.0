@@ -337,7 +337,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
         Location geoLocation = new Location("geopoint");
         geoLocation.setLatitude(geoPoint.getLatitude());
         geoLocation.setLongitude(geoPoint.getLongitude());
-        return mLocation.distanceTo(geoLocation) < Constants.UPDATE_DISTANCE;
+        return mLocation.distanceTo(geoLocation) < Constants.UPDATE_GAS_DISTANCE;
     }
 
 

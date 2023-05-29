@@ -49,12 +49,13 @@ import java.util.Map;
 import java.util.Objects;
 
 public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapter.ViewHolder> implements
-        BoardReplyAdapter.ReplyCallback {
+        BoardReplyAdapter.ReplyCallback
+{
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardCommentAdapter.class);
 
     private final CommentAdapterListener commentListener;
-    private final FirebaseFirestore mDB;
+    private final FirebaseFirestore firestore;
     private final AsyncListDiffer<DocumentSnapshot> mDiffer;
     private final List<DocumentSnapshot> commentList;
     //private final PopupDropdownUtil popupDropdownUtil;
@@ -85,7 +86,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         this.viewerId = viewerId;
         this.commentListener = listener;
 
-        mDB = FirebaseFirestore.getInstance();
+        firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_COMMENT);
         //popupDropdownUtil = PopupDropdownUtil.getInstance();
         divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST,
@@ -171,8 +172,9 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int pos, @NonNull List<Object> payloads){
-        if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
-        else {
+        if(payloads.isEmpty()) {
+            super.onBindViewHolder(holder, pos, payloads);
+        } else {
             if(payloads.get(0) instanceof Boolean) {
                 log.i("reply switch checked: %s", payloads.get(0));
                 //if(!holder.commentBinding.switchReply.isChecked()) return;
@@ -198,7 +200,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
     private void setCommentUserProfile(String userId, TextView textView, ImageView imageView) {
-        mDB.collection("users").document(userId).get().addOnSuccessListener(user -> {
+        firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
             if(user.get("user_names") != null) {
                 List<?> names = (List<?>)user.get("user_names");
                 assert names != null;

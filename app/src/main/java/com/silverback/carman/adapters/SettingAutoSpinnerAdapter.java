@@ -9,6 +9,7 @@ import android.widget.BaseAdapter;
 import android.widget.TextView;
 
 import com.silverback.carman.R;
+import com.silverback.carman.database.SettingPreferenceDao;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -97,12 +98,23 @@ public class SettingAutoSpinnerAdapter extends BaseAdapter {
         return dropdownView;
     }
 
+    public void addItem(int index, String autoName) {
+        this.autoNameList.add(index, autoName);
+    }
+    public void changeItem(int index, String autoName) {
+        this.autoNameList.set(index, autoName);
+    }
+    public void removeItem(String autoName) {
+        this.autoNameList.remove(autoName);
+    }
 
-    public void addAll(List<String> autoNameList) {
-        this.autoNameList = autoNameList;
-    }
-    public void clear() {
-        autoNameList.clear();
-    }
+
+
+//    public void addAll(List<String> autoNameList) {
+//        this.autoNameList = autoNameList;
+//    }
+//    public void clear() {
+//        autoNameList.clear();
+//    }
 
 }

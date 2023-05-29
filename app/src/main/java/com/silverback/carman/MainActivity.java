@@ -34,9 +34,11 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
@@ -47,6 +49,7 @@ import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishAppDialogFragment;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.PermGuideDialog;
+import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainStationFragment;
 import com.silverback.carman.logs.LoggingHelper;
@@ -76,6 +79,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -133,7 +137,7 @@ public class MainActivity extends BaseActivity implements
     private MenuItem autoNameItem;
 
     private boolean isGasPriceSaved;
-    private boolean isGasParamsChanged;
+    private boolean isFuelChanged;
 
     private int progbtnId;
     //private boolean isGasPrice;
@@ -232,7 +236,6 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
 
-
         mainContentFragment = new MainContentFragment();
         Bundle args = new Bundle();
         args.putInt("autoId", autoId);
@@ -252,7 +255,6 @@ public class MainActivity extends BaseActivity implements
         // Otherwise, MainContentFragment is replaced, no matter what fragment the container contains.
         // which is handled in getMainActivityResult().
         if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
-            log.i("from StationMapActivity");
             binding.appbar.setExpanded(true, true);
             mainStationFragment.setRecyclerStationViewScroll();
         }
@@ -285,9 +287,10 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_options_main, menu);
+        getMenuInflater().inflate(R.menu.options_main, menu);
         autoNameItem = menu.findItem(R.id.action_switch_car);
-        autoNameItem.setTitle(R.string.option_main_switch);
+        String autoName = mRoom.settingPreferenceModel().getAutoName(autoId);
+        autoNameItem.setTitle(autoName);
         return super.onCreateOptionsMenu(menu);
     }
 
@@ -329,8 +332,6 @@ public class MainActivity extends BaseActivity implements
         } else if(item.getItemId() == R.id.action_login) {
             log.i("login process required");
 
-
-
         } else if(item.getItemId() == R.id.action_switch_car) {
             log.i("Curret Car in management");
         }
@@ -347,8 +348,8 @@ public class MainActivity extends BaseActivity implements
         // Bugs around here.
 
         // Compare the default gas code and selected one in the spinner.
-        isGasParamsChanged = !(gasStationParams[0].equals(arrGasCode[pos]));
-        gasCode = (isGasParamsChanged)? arrGasCode[pos] : gasStationParams[0];
+        isFuelChanged = !(gasStationParams[0].equals(arrGasCode[pos]));
+        gasCode = (isFuelChanged)? arrGasCode[pos] : gasStationParams[0];
 
         // When successfully fetching the gas prices, they should be changed as the gas code(spinner
         // value) changes.
@@ -361,17 +362,16 @@ public class MainActivity extends BaseActivity implements
         createGasInfoBar();
         binding.appbar.setExpanded(true, true);
 
-        // TEMPORARILY DISABLED TO PREVENT EXCESSIVE ACCESS TO THE SERVER!!!!
-        // UPDATE THE GAS PRICE BY GASCODE EVERY STATIONS IN THE RECYCLERVIEW.
+        // When the current fragment is MainStationFragment showing the gas stations, and the spinner
+        // changes, a newstation list should be downloaded with a new fuel code.
         //Fragment currentFragment = getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-//        if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
-//            gasStationParams[0] = gasCode;
-//            stnGasTask = ThreadManager.startGasStationTask(stationViewModel, mLastLocation, gasStationParams);
-//            stationViewModel.updateNearStationList().observe(this, stationList -> {
-//                log.i("update gas station price by gascode");
-//                gasAdapter.submitGasStationList(stationList);
-//            });
-//        }
+        if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
+            gasStationParams[0] = gasCode;
+            stnGasTask = ThreadManager.startGasStationTask(stationViewModel, mLastLocation, gasStationParams);
+            stationViewModel.updateNearStationList().observe(this, stationList -> {
+                gasAdapter.submitGasStationList(stationList);
+            });
+        }
     }
 
     @Override
@@ -418,15 +418,32 @@ public class MainActivity extends BaseActivity implements
         Bundle bundle = new Bundle();
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
         assert toObject != null;
-        bundle.putParcelable("postingObj", toObject);
         bundle.putBoolean("isReadMode", true);
+        bundle.putParcelable("postingObj", toObject);
         bundle.putInt("tabPage", category);
         bundle.putInt("position", position);
+        bundle.putString("viewerId", userId);
         bundle.putString("documentId", snapshot.getId());
 
         Intent intent = new Intent(this, BoardActivity.class);
         intent.putExtras(bundle);
-        startActivity(intent);
+
+        // Increase the view count if the viewer is not the same as the post owner.
+        DocumentReference viewerRef = snapshot.getReference().collection("viewers").document(userId);
+        FirebaseFirestore.getInstance().runTransaction(transaction -> {
+            DocumentSnapshot viewershot = transaction.get(viewerRef);
+            if(!viewershot.exists()) {
+                snapshot.getReference().update("cnt_view", FieldValue.increment(1));
+                Map<String, Object> data = new HashMap<>();
+                data.put("timestamp", FieldValue.serverTimestamp());
+                data.put("viewer_id", "192.0.0.255");
+                viewerRef.set(data, SetOptions.merge())
+                        .addOnSuccessListener(aVoid -> startActivity(intent))
+                        .addOnFailureListener(Throwable::printStackTrace);
+            } else startActivity(intent);
+
+            return null;
+        });
     }
 
     @Override
@@ -580,7 +597,6 @@ public class MainActivity extends BaseActivity implements
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         progbtnList.get(progbtnId).setProgress();
 
-        // Fetch the current location, then
         if(locationTask == null) locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         locationObserver = location -> {
             final FuelStation station = FuelStation.values()[progbtnId];
@@ -611,11 +627,13 @@ public class MainActivity extends BaseActivity implements
         locationModel.getLocation().removeObserver(locationObserver);
         gasStationParams[0] = gasCode;
 
-        if(stnGasTask == null||mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE||isGasParamsChanged)
-        {
+        if(stnGasTask == null|| mLastLocation.distanceTo(location) > Constants.UPDATE_GAS_DISTANCE) {
             log.i("startGasStation");
             stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
             mLastLocation = location;
+        } else if(isFuelChanged) {
+            // REFACTOR REQUIRED!!
+            log.i("requery station list w/ a new ful type");
         }
 
         stationViewModel.getNearStationList().observe(this, stationList -> {
@@ -629,7 +647,8 @@ public class MainActivity extends BaseActivity implements
                         .commit();
 
                 // Update the neighboring gas station price as the fuel code changes.
-                if(isGasParamsChanged) gasAdapter.submitGasStationList(stationList);
+                if(isFuelChanged) gasAdapter.submitGasStationList(stationList);
+
             } else {
                 log.i("no gas stations exists");
                 stnGasTask = null;
@@ -647,7 +666,7 @@ public class MainActivity extends BaseActivity implements
         locationModel.getLocation().removeObserver(locationObserver);
         binding.mainFab.setVisibility(View.GONE);
 
-        if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_DISTANCE){
+        if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_GAS_DISTANCE) {
             log.i("Fetch neighboring ev stations");
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
@@ -781,6 +800,7 @@ public class MainActivity extends BaseActivity implements
     // Implement ActivityResultCallback<Intent> defined as a param in registerForActivityResult.
     private void getMainActivityResult(ActivityResult result) {
         log.i("Back to the inital state");
+
         // Reset intial values and back to the initial state.
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
         binding.appbar.setExpanded(true, true);
@@ -793,10 +813,10 @@ public class MainActivity extends BaseActivity implements
 
         // The recyclerview in either MainContentView or MainStationView should be scrolled up to
         // the top and the containerview should have the visibility control of the fab.
+        // Seems not working!!!
         if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
             binding.mainFab.setVisibility(View.GONE);
             mainContentFragment.setRecyclerViewScroll();
-
         } else if(binding.navHostFragment.getFragment() instanceof MainStationFragment){
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.nav_host_fragment, MainContentFragment.class, null)
@@ -806,20 +826,21 @@ public class MainActivity extends BaseActivity implements
 
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
+
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL:
+                log.i("total expense: %s", resultIntent.getIntExtra("expense", 0));
                 int total = resultIntent.getIntExtra("expense", 0);
-                if(mainContentFragment != null) mainContentFragment.updateExpenseFeed(autoId);
+                mainContentFragment.updateExpenseFeed(autoId);
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
-                log.i("activity result from SettingActivity");
                 updateSettingResult(resultIntent);
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_RADIUS:
                 gasStationParams[1] = resultIntent.getStringExtra("searchRadius");
-                isGasParamsChanged = true;
+                isFuelChanged = true;
                 break;
 
             default: break;
@@ -841,7 +862,7 @@ public class MainActivity extends BaseActivity implements
             // the maintenance history.
             mRoom.settingPreferenceModel().loadAutoPreference(autoId).observe(this, pref -> {
                 //log.i("new gas code: %s, %s", pref.autoName, pref.autoInfo);
-                this.gasCode = pref.fuelType;
+                if(pref.fuelType != null) this.gasCode = pref.fuelType;
                 //mainPricePagerAdapter.setFuelCode(gasCode);
                 //mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
                 setGasSpinnerSelection(gasCode);
@@ -948,13 +969,16 @@ public class MainActivity extends BaseActivity implements
     }
 
     // Default GasStation Params: 1. Fuel Type 2. Searching Radius 3. Order
+    // When the current auto is unregistered in SettingActivity, the autoId MUST BE SET to another
+    // auto. Otherwise, NPE occurs here.
     private String[] getGasStationParams() {
+        String type = mRoom.settingPreferenceModel().getFuelType(autoId);
+        String fuel = (TextUtils.isEmpty(type))? "B027" : type;
         return new String[]{
-                mRoom.settingPreferenceModel().getFuelType(autoId),
+                fuel,
                 mSettings.getString(Constants.SEARCHING_RADIUS, "2500"),
                 mSettings.getString(Constants.ORDER, "2")
         };
     }
-
 }
 

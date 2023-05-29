@@ -18,7 +18,6 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationFavTask;
-import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.StationViewModel;
 
@@ -26,9 +25,9 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
-public class MainPricePagerFragment extends Fragment {
+public class MainTopPricePagerFragment extends Fragment {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainPricePagerFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainTopPricePagerFragment.class);
 
     // Constants
     private CarmanDatabase mRoom;
@@ -47,14 +46,14 @@ public class MainPricePagerFragment extends Fragment {
     public enum PagerEnum { DISTRICT, FAVORITE }
 
     // Constructor
-    private MainPricePagerFragment() {
+    private MainTopPricePagerFragment() {
         // Default private construcotr leaving empty.
     }
 
-    // ViewPager fragment should instantiate multiple MainPricePagerFragment which depends on
+    // ViewPager fragment should instantiate multiple MainTopPricePagerFragment which depends on
     // how many page the viewpager contains.
-    public static MainPricePagerFragment getInstance(String fuelCode, int page) {
-        MainPricePagerFragment fragment = new MainPricePagerFragment();
+    public static MainTopPricePagerFragment getInstance(String fuelCode, int page) {
+        MainTopPricePagerFragment fragment = new MainTopPricePagerFragment();
         Bundle args = new Bundle();
         args.putInt("page", page);
         args.putString("fuelCode", fuelCode);

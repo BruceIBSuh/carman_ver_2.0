@@ -37,11 +37,10 @@ public abstract class GasManagerDao {
             "WHERE date_time >= :from AND date_time <= :to")
     public abstract LiveData<List<CarWashData>> loadCarWashData(long from, long to);
 
-    @Query("SELECT wash_payment, extra_payment FROM GasManagerEntity " +
-            "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
-            "WHERE date_time >= :from AND date_time <= :to")
-    public abstract LiveData<List<MiscExpense>> queryMiscExpense(long from, long to);
-
+    @Query("SELECT wash_payment, extra_payment FROM ExpenseBaseEntity " +
+            "INNER JOIN GasManagerEntity ON ExpenseBaseEntity.rowid = GasManagerEntity.base_id " +
+            "WHERE autoId = :autoId AND date_time >= :from AND date_time <= :to")
+    public abstract LiveData<List<MiscExpense>> queryMiscExpense(int autoId, long from, long to);
 
     @Query("SELECT * FROM GasManagerEntity WHERE stn_name = :stnName or stn_id = :stnId")
     public abstract GasManagerEntity findGasManagerByNameOrId(String stnName, String stnId);

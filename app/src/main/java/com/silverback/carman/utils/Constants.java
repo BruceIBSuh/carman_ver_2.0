@@ -41,7 +41,7 @@ public class Constants {
     public static final int INTERVAL = 1000 * 30; //Location update interval set by the app
     public static final int FASTEST_INTERVAL = 1000 * 30; //Fastest location update interval set by any app.
     public static final int MAX_WAIT = 1000 * 30; //Max latency to receive location info.
-    public static final float UPDATE_DISTANCE = 50; //Distance difference to update near stations
+    public static final float UPDATE_GAS_DISTANCE = 50; //Distance difference to update near stations
 
     // ExpensePagerFragment max pages of ExpRecentPagerAdapter
     public static final int NUM_RECENT_PAGES = 5;

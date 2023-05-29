@@ -29,7 +29,7 @@ import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 
-public class MainContentFragment extends Fragment implements MainContentFeedAdapter.MainContentAdapterListener{
+public class MainContentFragment extends Fragment {// implements MainContentFeedAdapter.MainContentAdapterListener{
 
     private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFragment.class);
 
@@ -51,8 +51,7 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
             this.autoId = getArguments().getInt("autoId", -1);
             this.isAnimActive = getArguments().getBoolean("isAnimActive", true);
         }
-
-        mAdapter = new MainContentFeedAdapter(requireActivity());
+        mAdapter = new MainContentFeedAdapter(requireActivity(), this);
         mAdapter.setExpenseFeedParams(autoId);
 
         locationViewModel = new ViewModelProvider(this).get(LocationViewModel.class);
@@ -90,6 +89,7 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
 
     }
 
+    /*
     @Override
     public void onClickPostingIcon(int category) {
         Intent boardIntent = new Intent(requireActivity(), BoardActivity.class);
@@ -97,6 +97,7 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
         startActivity(boardIntent);
 
     }
+
 
     @Override
     public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position) {
@@ -112,26 +113,28 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
         Intent postIntent = new Intent(requireActivity(), BoardActivity.class);
         postIntent.putExtras(args);
         startActivity(postIntent);
-
     }
+
+
 
     @Override
     public void onClickFooterItem(MainActivity.FooterItem item) {
 
     }
 
+     */
+
     //public void updateExpenseFeed(int autoId) {
     public void updateExpenseFeed(int autoId) {
         log.i("update expense feed: %s", autoId);
         fragmentSharedModel.getTotalExpense().setValue(autoId);
         //int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-        //mAdapter.notifyItemChanged(2, autoId);
+        //mAdapter.notifyItemChanged(position, autoId);
         //mAdapter.updateMainExepensePager(autoId);
     }
 
     public void setRecyclerViewScroll() {
         binding.recyclerContent.smoothScrollToPosition(0);
     }
-
 
 }
