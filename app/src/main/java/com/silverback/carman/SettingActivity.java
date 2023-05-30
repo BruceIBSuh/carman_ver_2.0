@@ -38,7 +38,7 @@ import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.SettingPreferenceDao;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
-import com.silverback.carman.dialogs.UnregisterAutotDialog;
+import com.silverback.carman.dialogs.RegisterAutotDialog;
 import com.silverback.carman.fragments.SettingPrefFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -104,6 +104,7 @@ public class SettingActivity extends BaseActivity implements
     private GasPriceTask gasPriceTask;
     private FavoriteGeofenceHelper geofenceHelper;
     private List<FavProviderEntity> favList;
+    private RegisterAutotDialog registerDialog;
 
     //private ArrayAdapter<String> spinnerAdapter;
     //private DataSetObserver dataSetObserver;
@@ -471,24 +472,54 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public void onItemLongClicked(View view, int position) {
         // The first default item and the last item for adding a new auto must not be removed
-        if(position == 0 || position == spinnerAdapter.getCount() - 1) return;
+        //if(position == 0 || position == spinnerAdapter.getCount() - 1) return;
 
-        UnregisterAutotDialog alertDialog = new UnregisterAutotDialog();
+        /*
+        if(position == spinnerAdapter.getCount() - 1) return;
+        else if(spinnerAdapter.getCount() == 2) {
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setMessage("no more auto can be removed").show();
+            return;
+        }
+         */
+        if(position == spinnerAdapter.getCount() - 1) return;
+
+        String title, message;
+        if(position == 0) {
+            //Toast.makeText(this, "Default Auto cannot be removed", Toast.LENGTH_SHORT).show();
+            title = autoNameArray.valueAt(position);
+            message = "Default Auto cannot be removed";
+            log.i("auto name: %s", autoNameArray.valueAt(position));
+            //return;
+        } else {
+            title = String.format("%s : %s", getString(R.string.alert), autoNameArray.valueAt(position));
+            message = getString(R.string.setting_delete_auto);
+        }
+
         Bundle args = new Bundle();
-        args.putString("autoName", autoNameArray.valueAt(position));
-        alertDialog.setArguments(args);
-        alertDialog.show(getSupportFragmentManager(), alertDialog.getTag());
+        args.putBoolean("longclick", true);
+        args.putString("title", title);
+        args.putString("message", message);
+        args.putInt("reference", position);
 
-        getSupportFragmentManager().setFragmentResultListener("deleteAuto", this, (req, res) -> {
+
+        if(registerDialog == null) registerDialog = new RegisterAutotDialog();
+        registerDialog.setArguments(args);
+        registerDialog.show(getSupportFragmentManager(), registerDialog.getTag());
+
+        getSupportFragmentManager().setFragmentResultListener("delete", this, (req, res) -> {
+            log.i("AutoName SparseArray: %s", autoNameArray.keyAt(position));
             mRoom.settingPreferenceModel().deleteAutoPreference(autoNameArray.keyAt(position));
             spinnerAdapter.removeItem(autoNameArray.valueAt(position));
             autoNameArray.removeAt(position);
             spinnerAdapter.notifyDataSetChanged();
             mSpinnerPos = 0;
-            closeDropDownView();
 
+            closeDropDownView();
             updateAutoPreference(mSpinnerPos, autoNameArray.keyAt(mSpinnerPos));
         });
+
+        if(registerDialog != null) registerDialog = null;
     }
 
 
@@ -500,11 +531,27 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public void onItemClicked(View view, int position) {
         if(position == spinnerAdapter.getCount() - 1) {
+            if(registerDialog == null) registerDialog = new RegisterAutotDialog();
+            Bundle args = new Bundle();
+            args.putBoolean("longclick", false);
+
             if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
-                String msg = getString(R.string.setting_msg_no_auto_added);
-                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
-                return;
+                args.putInt("reference", spinnerAdapter.getCount());
+                args.putString("title", "add a new auto");
+                args.putString("message", getString(R.string.setting_msg_no_auto_added));
+                //Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                //return;
             } else {
+                args.putInt("reference", position);
+                args.putString("title", "New Auto");
+                args.putString("message", "new auto added. ok?");
+            }
+
+            registerDialog.setArguments(args);
+            registerDialog.show(getSupportFragmentManager(), registerDialog.getTag());
+
+            getSupportFragmentManager().setFragmentResultListener("add", this, (req, res) -> {
+                log.i("add a new auto");
                 // To be the autoId identical, query the last rowId and take the following integer
                 // as a new autoId.
                 int lastRowId = mRoom.settingPreferenceModel().getLastRowId();
@@ -512,16 +559,18 @@ public class SettingActivity extends BaseActivity implements
                 spinnerAdapter.addItem(position, emptyValue);
                 spinnerAdapter.notifyDataSetChanged();
                 mSpinnerPos = position;
-
                 registerNewAuto(lastRowId + 1);
-            }
-        }
+                //updateAutoPreference(position, autoNameArray.keyAt(position));
+            });
 
-        updateAutoPreference(position, autoNameArray.keyAt(position));
+        } else updateAutoPreference(position, autoNameArray.keyAt(position));
+
         // Close the spinner dropdown manually because, to have the item long click listener, use
         // BaseAdapter instead of ListAdapter or ArrayAdapter, the latter of whichcloses the dropdown
         // view automatically
         closeDropDownView();
+        if(registerDialog != null) registerDialog = null;
+
     }
 
 
@@ -621,6 +670,8 @@ public class SettingActivity extends BaseActivity implements
         Map<String, Object> updateNum = new HashMap<>();
         updateNum.put("num_cars", FieldValue.increment(1));
         docRef.update(updateNum).addOnFailureListener(Throwable::printStackTrace);
+
+        updateAutoPreference(autoNameArray.indexOfKey(autoId), autoId);
     }
 
     // Update fields in SettingPreferenceEntity when preference values has changed.

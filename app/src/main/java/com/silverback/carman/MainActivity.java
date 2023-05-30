@@ -854,8 +854,9 @@ public class MainActivity extends BaseActivity implements
     public void updateSettingResult(Intent resultIntent) {
         // If the current automobile in care has changed.
         int autoId = resultIntent.getIntExtra("autoId", -1);
+        if(autoId == -1) return;
         log.i("autoId: %s", autoId);
-        if(autoId > -1) {
+        //if(autoId > -1) {
             mSettings.edit().putInt("autoId", autoId).apply();
             this.autoId = autoId;
             // Query the auto data of the switched automobile and notify the feed adapter of
@@ -871,9 +872,7 @@ public class MainActivity extends BaseActivity implements
                 autoNameItem.setTitle(pref.autoName);
                 if(mainContentFragment != null) mainContentFragment.updateExpenseFeed(autoId);
             });
-
-
-        }
+        //}
 
         // Update the general setting variables.
         //String userName = resultIntent.getStringExtra("userName");
