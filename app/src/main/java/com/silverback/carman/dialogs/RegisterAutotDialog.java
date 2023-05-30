@@ -19,7 +19,6 @@ public class RegisterAutotDialog extends DialogFragment {
 
     private boolean longclick;
     private String title;
-    private String autoName;
     private String message;
     private int reference;
 
@@ -39,41 +38,24 @@ public class RegisterAutotDialog extends DialogFragment {
                 .setTitle(title)
                 .setMessage(message);
 
+        // reference in onItemLongClicked indicates the item position, whereas that in onItemClicked
+        // indicates the number of items as well as the item position. The fist item is not allowed
+        // to delete when it is long clicked and the second condition is alwaays satisfied because
+        // of the pre-condition. A new item is allowed to add unless the number of item exceeds the
+        // the given max value and the first condition is always satisfied.
+        // With the conditions satisfied, the positive button is shown and the result is send back
+        // according to the long click boolean value.
         if(reference > 0 && reference <= Constants.MAX_REGIT_AUTO) {
             Bundle result = new Bundle();
-            builder.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    if(longclick) {
-                        result.putBoolean("delete", true);
-                        getParentFragmentManager().setFragmentResult("delete", result);
-
-                    } else {
-                        getParentFragmentManager().setFragmentResult("add", result);
-                    }
-                }
+            builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                if(longclick) getParentFragmentManager().setFragmentResult("delete", result);
+                else getParentFragmentManager().setFragmentResult("add", result);
             });
         }
 
+        // The cancel button is always displayed, no matter the conditions are met.
+        builder.setNegativeButton(android.R.string.no, (dialog, which) -> dismiss());
 
-        builder.setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                log.i("click negative");
-                dismiss();
-            }
-        });
-
-        /*
-        //builder.setTitle(title)
-        builder//.setIcon(R.drawable.ic_error)
-                //.setMessage(message)
-                .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> {
-                    Bundle result = new Bundle();
-                    result.putBoolean("longclick", longclick);
-                    getParentFragmentManager().setFragmentResult("deleteAuto", result);
-                })//.setNegativeButton(android.R.string.no, (dialogInterface, i) -> dismiss());
-        */
         return builder.create();
     }
 }

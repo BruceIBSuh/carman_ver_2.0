@@ -473,7 +473,6 @@ public class SettingActivity extends BaseActivity implements
     public void onItemLongClicked(View view, int position) {
         // The first default item and the last item for adding a new auto must not be removed
         //if(position == 0 || position == spinnerAdapter.getCount() - 1) return;
-
         /*
         if(position == spinnerAdapter.getCount() - 1) return;
         else if(spinnerAdapter.getCount() == 2) {
@@ -486,11 +485,8 @@ public class SettingActivity extends BaseActivity implements
 
         String title, message;
         if(position == 0) {
-            //Toast.makeText(this, "Default Auto cannot be removed", Toast.LENGTH_SHORT).show();
             title = autoNameArray.valueAt(position);
-            message = "Default Auto cannot be removed";
-            log.i("auto name: %s", autoNameArray.valueAt(position));
-            //return;
+            message = getString(R.string.setting_delete_default);
         } else {
             title = String.format("%s : %s", getString(R.string.alert), autoNameArray.valueAt(position));
             message = getString(R.string.setting_delete_auto);
@@ -537,21 +533,22 @@ public class SettingActivity extends BaseActivity implements
 
             if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
                 args.putInt("reference", spinnerAdapter.getCount());
-                args.putString("title", "add a new auto");
-                args.putString("message", getString(R.string.setting_msg_no_auto_added));
+                args.putString("title", getString(R.string.setting_add_auto_title));
+                String msg = getString(R.string.setting_msg_no_auto_added);
+                args.putString("message", String.format(msg, Constants.MAX_REGIT_AUTO));
                 //Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
                 //return;
             } else {
                 args.putInt("reference", position);
-                args.putString("title", "New Auto");
-                args.putString("message", "new auto added. ok?");
+                args.putString("title", getString(R.string.setting_add_auto_title));
+                String msg = getString(R.string.setting_add_auto_msg);
+                args.putString("message", String.format(msg, Constants.MAX_REGIT_AUTO));
             }
 
             registerDialog.setArguments(args);
             registerDialog.show(getSupportFragmentManager(), registerDialog.getTag());
 
             getSupportFragmentManager().setFragmentResultListener("add", this, (req, res) -> {
-                log.i("add a new auto");
                 // To be the autoId identical, query the last rowId and take the following integer
                 // as a new autoId.
                 int lastRowId = mRoom.settingPreferenceModel().getLastRowId();
