@@ -39,9 +39,7 @@ import java.io.IOException;
 
 import retrofit2.http.Url;
 
-/**
- * A simple {@link DialogFragment} subclass.
- */
+
 public class FinishAppDialogFragment extends DialogFragment implements View.OnClickListener{
     // Logging
     private static final LoggingHelper log = LoggingHelperFactory.create(FinishAppDialogFragment.class);
@@ -60,7 +58,6 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
         //MobileAds.initialize(context);
         //adView = new AdView(context);
         colRef = FirebaseFirestore.getInstance().collection("admin_ads");
-
     }
 
     @Override
@@ -100,8 +97,8 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
                 .addOnSuccessListener(snapshots -> {
                     for (QueryDocumentSnapshot snapshot : snapshots) {
                         String adImage = snapshot.getString("ad_image");
-                        Uri adUri = Uri.parse(adImage);
-                        Glide.with(FinishAppDialogFragment.this).load(adUri).into(binding.imgviewFinishAds);
+                        Uri uri = Uri.parse(adImage);
+                        Glide.with(FinishAppDialogFragment.this).load(uri).into(binding.imgviewFinishAds);
                     }
 
                 }).addOnFailureListener(Throwable::printStackTrace);

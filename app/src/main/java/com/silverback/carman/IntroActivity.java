@@ -1,25 +1,36 @@
 package com.silverback.carman;
 
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.work.WorkManager;
 
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -34,12 +45,24 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.BufferedInputStream;
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import retrofit2.http.Url;
 
 public class IntroActivity extends BaseActivity  {
     private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
@@ -76,6 +99,13 @@ public class IntroActivity extends BaseActivity  {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
         }
+
+
+        // TEST CODING for downloading the ending ads
+//        ExecutorService executorService = Executors.newSingleThreadExecutor();
+//        Handler handler = new Handler(Looper.getMainLooper());
+//        executorService.execute(this::downloadEndingAd);
+        new Thread(this::downloadEndingAd).start();
 
         // On clicking the start button, fork the process into the first launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
@@ -215,6 +245,11 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
+
+
+
+
+
         // Update the login time in the server
         DocumentReference userRef = firestore.collection("users").document(userId);
         userRef.update("last_login",  FieldValue.serverTimestamp());
@@ -296,5 +331,52 @@ public class IntroActivity extends BaseActivity  {
         long lastUpdate = mSettings.getLong(Constants.OPINET_UPDATE, 0L);
         return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
     }
+
+    Bitmap bitmap;
+    public void downloadEndingAd() {
+        CollectionReference colref = FirebaseFirestore.getInstance().collection("admin_ads");
+        colref.orderBy("ad_datetime", Query.Direction.DESCENDING).limit(1).get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    ExecutorService executorService = Executors.newSingleThreadExecutor();
+                    executorService.execute(() -> {
+                        for(QueryDocumentSnapshot snapshot : queryDocumentSnapshots) {
+                            String strImage = snapshot.getString("ad_image");
+                            try {
+                                URL url = new URL(strImage);
+                                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                                InputStream is = conn.getInputStream();
+                                BufferedInputStream bis = new BufferedInputStream(is);
+                                bitmap = BitmapFactory.decodeStream(bis);
+                                log.i("EndingAd bitmap: %s", bitmap);
+
+                                File imgPath = new File(getFilesDir(), "images/");
+                                if (!imgPath.exists()) {
+                                    try {
+                                        boolean hasImagePath = imgPath.mkdir();
+                                        if (!hasImagePath) throw new FileNotFoundException();
+                                    } catch(FileNotFoundException e){
+                                        e.printStackTrace();
+                                        return;
+                                    }
+                                } else {
+                                    for(File file : Objects.requireNonNull(imgPath.listFiles())) {
+                                        if(file.getName().contains("endingAd")) {
+                                            log.i("delete user image file: %s", file.getName());
+                                            file.delete();
+                                        }
+                                    }
+                                }
+
+
+
+                                break;
+
+                            } catch(IOException e) { e.printStackTrace(); }
+                        }
+                    });
+
+                }).addOnFailureListener(Throwable::printStackTrace);
+    }
+
 
 }
