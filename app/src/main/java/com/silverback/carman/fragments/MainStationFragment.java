@@ -267,7 +267,6 @@ public class MainStationFragment extends Fragment implements
         binding.recyclerStation.setAdapter(gasListAdapter);
         gasListAdapter.submitGasStationList(gasStationList);
         callback.onStationsSet(FuelStation.GAS.ordinal());
-
         /*
         stationViewModel.getStationInfoArray().observe(getViewLifecycleOwner(), sparseInfoArray -> {
             gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray);

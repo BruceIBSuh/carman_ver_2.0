@@ -95,6 +95,7 @@ public class MainContentFragment extends Fragment {
         log.i("updateExpenseFeed: %s", autoId);
         int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
         mAdapter.notifyItemChanged(position, autoId);
+
     }
 
     public void setRecyclerViewScroll() {

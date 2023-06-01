@@ -255,14 +255,18 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
-            log.i("partial binding: %s", payloads.get(0));
-            contentType = ContentType.values()[position];
-            if(contentType == ContentType.VIEWPAGER_EXPENSE) {
-                log.i("Content expense pager: %s", payloads.get(0)); // payloads.get(0) autoId
-                mainExpPagerAdapter.setInitParams((int)payloads.get(0));
-                expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
-                mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount());
+            for(Object obj : payloads) {
+                if(obj instanceof Integer) {
+                    contentType = ContentType.values()[position];
+                    if(contentType == ContentType.VIEWPAGER_EXPENSE) {
+                        mainExpPagerAdapter.setInitParams((int)payloads.get(0));
+                        expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                        mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount());
+                    }
+                    break;
+                }
             }
+
         }
     }
 

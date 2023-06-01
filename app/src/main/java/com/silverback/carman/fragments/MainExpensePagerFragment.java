@@ -135,7 +135,7 @@ public class MainExpensePagerFragment extends Fragment {
         // ExpenseActivity sends the expense back to MainActivity and the value should be shared
         // MainContentFragment and MainExpensePagerFragment.
 
-
+        /*
         fragmentSharedModel.getTotalExpense().observe(getViewLifecycleOwner(), autoId -> {
             log.i("fragmentSharedModel");
             //monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
@@ -146,6 +146,8 @@ public class MainExpensePagerFragment extends Fragment {
             this.autoId = autoId;
             updateExpense(position);
         });
+
+         */
 
     }
 
@@ -261,7 +263,7 @@ public class MainExpensePagerFragment extends Fragment {
         void queryPrevMonthExpense() {
             for(int i = 1; i < NumOfPrevMonths; i++) {
                 int index = i;
-                arrExpense[i] = 0;
+                //arrExpense[i] = 0;
                 long start = setPreviousMonth(true);
                 long end = setPreviousMonth(false);
                 queryMonthlyExpense(start, end).observe(getViewLifecycleOwner(), expenses -> {
@@ -274,11 +276,9 @@ public class MainExpensePagerFragment extends Fragment {
                         }
                     }
 
-                    log.i("prev count: %s", count);
                     if(count == NumOfPrevMonths) {
-                        log.i("redraw the grapph");
                         totalBinding.recentGraphView.setGraphData(arrExpense);
-                        count = 1;
+                        //count = 1;
                     }
                 });
             }

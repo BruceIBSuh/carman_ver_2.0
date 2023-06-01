@@ -129,7 +129,6 @@ public class MainActivity extends BaseActivity implements
 
     private Observer<Location> locationObserver;
     private List<StationGasRunnable.Item> stationList;
-    //private Observer<List<StationGasRunnable.Item>> nearStationsObserver;
     private List<ProgressButton> progbtnList;
     private String[] arrGasCode, gasStationParams;
     private String gasCode;
@@ -241,7 +240,9 @@ public class MainActivity extends BaseActivity implements
         args.putInt("autoId", autoId);
         args.putBoolean("isAnimActive", true);
         mainContentFragment.setArguments(args);
-        getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
+
+        getSupportFragmentManager().beginTransaction()
+                //.setReorderingAllowed(true)
                 .replace(R.id.nav_host_fragment, mainContentFragment, "content")
                 //.addToBackStack(null)
                 .commit();
@@ -563,10 +564,12 @@ public class MainActivity extends BaseActivity implements
             Bundle bundle = new Bundle();
             bundle.putInt("autoId", autoId);
             bundle.putBoolean("isAnimActive", false);
+            mainContentFragment.setArguments(bundle);
             getSupportFragmentManager().beginTransaction()
-                    .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
-                    .replace(R.id.nav_host_fragment, MainContentFragment.class, bundle)
-                    .setReorderingAllowed(true)
+                    .replace(R.id.nav_host_fragment, mainContentFragment)
+                    //.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                    //.replace(R.id.nav_host_fragment, MainContentFragment.class, bundle)
+                    //.setReorderingAllowed(true)
                     .commit();
 
             return;
@@ -716,7 +719,7 @@ public class MainActivity extends BaseActivity implements
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainStationFragment)
                         //.addToBackStack(null)
-                        .setReorderingAllowed(true)
+                        //.setReorderingAllowed(true)
                         .commit();
 
                 //progbtnList.get(btnId).stopProgress();
