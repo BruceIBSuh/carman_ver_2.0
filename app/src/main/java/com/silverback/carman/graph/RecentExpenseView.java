@@ -5,6 +5,7 @@ import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
 
@@ -120,6 +121,7 @@ public class RecentExpenseView extends View {
         textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         textPaint.setColor(ContextCompat.getColor(context, android.R.color.white));
         textPaint.setTextSize(textSize);
+        textPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
 
         dividerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         dividerPaint.setColor(ContextCompat.getColor(context, android.R.color.white));
@@ -181,7 +183,7 @@ public class RecentExpenseView extends View {
                 final float offset = (barOffset * i) + barOffset / 2;
                 final int top = topMargin + (int)((mViewHeight - topMargin) * percentList.get(reverse));
                 canvas.drawRect(offset - barWidth, top, offset + barWidth, mViewHeight, arrPaint[i]);
-                canvas.drawText(arrMonthName[reverse], offset - 35, mViewHeight - 15, textPaint);
+                canvas.drawText(arrMonthName[reverse], offset - 40, 45, textPaint);
             }
         }
     }
@@ -193,6 +195,7 @@ public class RecentExpenseView extends View {
 
         int minHeight = getPaddingTop() + getPaddingBottom() + getSuggestedMinimumHeight();
         mViewHeight = resolveSizeAndState(minHeight, heightMeasureSpec, 1);
+        log.i("mViewHeight: %s", mViewHeight);
 
         setMeasuredDimension(mViewWidth, mViewHeight);
     }

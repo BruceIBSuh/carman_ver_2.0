@@ -62,7 +62,6 @@ public class MainExpensePagerFragment extends Fragment {
 
     public static MainExpensePagerFragment newInstance(int position, int autoId) {
         MainExpensePagerFragment fragment = new MainExpensePagerFragment();
-        log.i("expense pager fragment : %s", fragment.hashCode());
         Bundle args = new Bundle();
         args.putInt("position", position);
         args.putInt("autoId", autoId);
@@ -95,6 +94,8 @@ public class MainExpensePagerFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+
+        log.i("onCreateView");
         monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
         switch(expensePage){
             case TotalExpense:
@@ -116,34 +117,35 @@ public class MainExpensePagerFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        log.i("onViewCreated");
         super.onViewCreated(view, savedInstanceState);
         // Must instantiate the object here to have getViewLifecycleOwner();
-        log.i("monthly expense initially");
-        monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
+        /*
         switch(expensePage) {
-            case TotalExpense:
-                String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
-                totalBinding.tvSubtitleMonth.setText(month);
-                monthlyExpense.queryThisMonthExpense();
-                break;
-            case ConfigExpense:
-                monthlyExpense.setMonthlyExpenseConfig();
-                break;
+            case TotalExpense: monthlyExpense.queryThisMonthExpense();break;
+            case ConfigExpense: monthlyExpense.setMonthlyExpenseConfig();break;
         }
+
+         */
 
         // When the content fragment replaces the station fragment, the total number animation
         // does not work.
-        fragmentSharedModel.getMainAnimActive().observe(getViewLifecycleOwner(), b -> isAnimated = b);
+        //fragmentSharedModel.getMainAnimActive().observe(getViewLifecycleOwner(), b -> isAnimated = b);
 
         // ExpenseActivity sends the expense back to MainActivity and the value should be shared
         // MainContentFragment and MainExpensePagerFragment.
+
+
         fragmentSharedModel.getTotalExpense().observe(getViewLifecycleOwner(), autoId -> {
-            log.i("expense pager update: %s, %s", autoId, this.position);
-            monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
+            log.i("fragmentSharedModel");
+            //monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
+
+            // Calendar must be re-initialized b/c this month has been set to the previous month
+            // by setPreviousMonth().
+            calendar = Calendar.getInstance();
             this.autoId = autoId;
             updateExpense(position);
         });
-
 
     }
 
@@ -155,6 +157,7 @@ public class MainExpensePagerFragment extends Fragment {
                 monthlyExpense.queryThisMonthExpense();
                 break;
             case ConfigExpense:
+                log.i("config expense");
                 monthlyExpense.setMonthlyExpenseConfig();
                 break;
         }
@@ -162,34 +165,34 @@ public class MainExpensePagerFragment extends Fragment {
 
     // Animate the number of total expense for this month.
     private void animateTotalExpense(int targetExpense) {
-        ValueAnimator animator = ValueAnimator.ofInt(0, targetExpense);
-        animator.setDuration(1000);
-        animator.setInterpolator(new DecelerateInterpolator());
-
-        if(isAnimated) {
+        //if(isAnimated) {
+            ValueAnimator animator = ValueAnimator.ofInt(0, targetExpense);
+            animator.setDuration(1000);
+            animator.setInterpolator(new DecelerateInterpolator());
             animator.addUpdateListener(animation -> {
                 int currentNum = (int)animation.getAnimatedValue();
                 String total = df.format(currentNum);
                 totalBinding.tvTotalExpense.setText(total);
             });
 
-        } else totalBinding.tvTotalExpense.setText(df.format(targetExpense));
 
+            animator.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    log.i("animation end");
+                    super.onAnimationEnd(animation);
+                    monthlyExpense.queryPrevMonthExpense();
+                }
+            });
 
-        animator.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                super.onAnimationEnd(animation);
-                monthlyExpense.queryPrevMonthExpense();
-                //totalBinding.recentGraphView.setExpenseData(totalExpense, getViewLifecycleOwner());
-            }
-        });
+            animator.start();
 
-        animator.start();
+//        } else {
+//            log.i("animation inactive");
+//            totalBinding.tvTotalExpense.setText(df.format(targetExpense));
+//            //monthlyExpense.queryPrevMonthExpense();
+//        }
     }
-
-
-
 
     // Class for setting a month and query the expenses
     private class RecentMonthlyExpense {
@@ -203,7 +206,7 @@ public class MainExpensePagerFragment extends Fragment {
             this.lifeCycleOwner = lifeCyclerOvwner;
             arrExpense = new int[NumOfPrevMonths];
             arrConfig = new int[4];
-            totalExpense = 0;
+            //totalExpense = 0;
             count = 1;
         }
 
@@ -212,9 +215,11 @@ public class MainExpensePagerFragment extends Fragment {
             calendar.set(Calendar.HOUR_OF_DAY, 0);
             calendar.set(Calendar.MINUTE, 0);
             calendar.set(Calendar.SECOND, 0);
+
             return calendar.getTimeInMillis();
         }
 
+        // @paramm isStart : true - first day, false last day of the previous month
         long setPreviousMonth(boolean isStart) {
             if(isStart) {
                 calendar.add(Calendar.MONTH, -1);
@@ -239,16 +244,13 @@ public class MainExpensePagerFragment extends Fragment {
         // Retrieve the total expense of this month, putting it in the array for the graph and
         // animate the number.
         void queryThisMonthExpense() {
-            //calendar.set(Calendar.DAY_OF_MONTH, 1);
             long start = setThisMonth();
             long end = System.currentTimeMillis();
-
             queryMonthlyExpense(start, end).observe(this.lifeCycleOwner, results -> {
                 totalExpense = 0;
                 for(ExpenseBaseDao.ExpenseByMonth expense : results) totalExpense += expense.totalExpense;
                 arrExpense[0] = totalExpense;
                 df.setDecimalSeparatorAlwaysShown(false);
-
                 animateTotalExpense(totalExpense);
             });
         }
@@ -258,13 +260,13 @@ public class MainExpensePagerFragment extends Fragment {
         // IllegalStateException: Can't access the Fragment View's LifecycleOwner when getView() is null.
         void queryPrevMonthExpense() {
             for(int i = 1; i < NumOfPrevMonths; i++) {
-                final int index = i;
+                int index = i;
+                arrExpense[i] = 0;
                 long start = setPreviousMonth(true);
                 long end = setPreviousMonth(false);
-                queryMonthlyExpense(start, end).observe(getViewLifecycleOwner(), data -> {
-                    //calcPrevExpense(index, data);
+                queryMonthlyExpense(start, end).observe(getViewLifecycleOwner(), expenses -> {
                     count++;
-                    for(ExpenseBaseDao.ExpenseByMonth expense : data) {
+                    for(ExpenseBaseDao.ExpenseByMonth expense : expenses) {
                         switch(index) {
                             case 1: arrExpense[1] += expense.totalExpense;break; //last month
                             case 2: arrExpense[2] += expense.totalExpense;break; //two months ago
@@ -272,25 +274,16 @@ public class MainExpensePagerFragment extends Fragment {
                         }
                     }
 
-                    if(count == NumOfPrevMonths) totalBinding.recentGraphView.setGraphData(arrExpense);
+                    log.i("prev count: %s", count);
+                    if(count == NumOfPrevMonths) {
+                        log.i("redraw the grapph");
+                        totalBinding.recentGraphView.setGraphData(arrExpense);
+                        count = 1;
+                    }
                 });
             }
         }
-//
-//        // Calculate  the total expense of last 2 months consecutively, putting them in the array
-//        // and animate the graph.
-//        void calcPrevExpense(final int index, List<ExpenseBaseDao.ExpenseByMonth> data) {
-//            count++;
-//            for(ExpenseBaseDao.ExpenseByMonth expense : data) {
-//                switch(index) {
-//                    case 1: arrExpense[1] += expense.totalExpense;break; //last month
-//                    case 2: arrExpense[2] += expense.totalExpense;break; //two months ago
-//                    default: break;
-//                }
-//            }
-//
-//            if(count == NumOfPrevMonths) totalBinding.recentGraphView.setGraphData(arrExpense);
-//        }
+
 
         void setMonthlyExpenseConfig() {
             long start = setThisMonth();

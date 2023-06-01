@@ -18,7 +18,6 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
     private static final LoggingHelper log = LoggingHelperFactory.create(MainExpensePagerAdapter.class);
 
     private static final int NUM_PAGES = Constants.NUM_FEED_EXPENSE;
-    private int position;
     private int autoId;
 
     public MainExpensePagerAdapter(FragmentManager fm, Lifecycle lifecycle) {
@@ -33,19 +32,14 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        this.position = position;
         return MainExpensePagerFragment.newInstance(position, autoId);
-        //return MainExpensePagerFragment.newInstance(position);
     }
 
     @Override
     public void onBindViewHolder(@NonNull FragmentViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
-        log.i("MainExpPagerAdapter position: %s", position);
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
-        } else {
-            log.i("MainExpensePagerAdapter notifyItemChanged: %s", payloads.get(0));
         }
     }
 

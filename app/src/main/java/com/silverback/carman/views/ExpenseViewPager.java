@@ -14,8 +14,6 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class ExpenseViewPager extends ViewPager {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseViewPager.class);
 
     // Objects
     public ExpenseViewPager(Context context) {
@@ -52,11 +50,9 @@ public class ExpenseViewPager extends ViewPager {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         boolean wrapHeight = (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.AT_MOST ||
                 MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED);
-        log.i("height mode: %s", wrapHeight);
         if(wrapHeight) {
             int width = getMeasuredWidth();
             int height = getMeasuredHeight();
-            log.i("Measured: %s, %s", width, height);
 
             widthMeasureSpec = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY);
 

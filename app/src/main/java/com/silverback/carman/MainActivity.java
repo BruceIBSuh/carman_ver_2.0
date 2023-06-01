@@ -239,6 +239,7 @@ public class MainActivity extends BaseActivity implements
         mainContentFragment = new MainContentFragment();
         Bundle args = new Bundle();
         args.putInt("autoId", autoId);
+        args.putBoolean("isAnimActive", true);
         mainContentFragment.setArguments(args);
         getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
                 .replace(R.id.nav_host_fragment, mainContentFragment, "content")
@@ -862,7 +863,6 @@ public class MainActivity extends BaseActivity implements
             // Query the auto data of the switched automobile and notify the feed adapter of
             // the maintenance history.
             mRoom.settingPreferenceModel().loadAutoPreference(autoId).observe(this, pref -> {
-                //log.i("new gas code: %s, %s", pref.autoName, pref.autoInfo);
                 if(pref.fuelType != null) this.gasCode = pref.fuelType;
                 //mainPricePagerAdapter.setFuelCode(gasCode);
                 //mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());

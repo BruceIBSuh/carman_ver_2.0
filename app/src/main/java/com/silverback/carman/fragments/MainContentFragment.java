@@ -29,7 +29,7 @@ import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 
-public class MainContentFragment extends Fragment {// implements MainContentFeedAdapter.MainContentAdapterListener{
+public class MainContentFragment extends Fragment {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFragment.class);
 
@@ -51,13 +51,14 @@ public class MainContentFragment extends Fragment {// implements MainContentFeed
             this.autoId = getArguments().getInt("autoId", -1);
             this.isAnimActive = getArguments().getBoolean("isAnimActive", true);
         }
+
         mAdapter = new MainContentFeedAdapter(requireActivity(), this);
         mAdapter.setExpenseFeedParams(autoId);
 
         locationViewModel = new ViewModelProvider(this).get(LocationViewModel.class);
         fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
 
-        fragmentSharedModel.getMainAnimActive().setValue(isAnimActive);
+        //fragmentSharedModel.getMainAnimActive().setValue(isAnimActive);
     }
 
     @Override
@@ -89,48 +90,11 @@ public class MainContentFragment extends Fragment {// implements MainContentFeed
 
     }
 
-    /*
-    @Override
-    public void onClickPostingIcon(int category) {
-        Intent boardIntent = new Intent(requireActivity(), BoardActivity.class);
-        boardIntent.putExtra("category", category);
-        startActivity(boardIntent);
-
-    }
-
-
-    @Override
-    public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position) {
-        Bundle args = new Bundle();
-        CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
-        assert toObject != null;
-        args.putBoolean("isReadMode", true);
-        args.putParcelable("postingObj", toObject);
-        args.putInt("tabPage", category);
-        args.putInt("position", position);
-        args.putString("documentId", snapshot.getId());
-
-        Intent postIntent = new Intent(requireActivity(), BoardActivity.class);
-        postIntent.putExtras(args);
-        startActivity(postIntent);
-    }
-
-
-
-    @Override
-    public void onClickFooterItem(MainActivity.FooterItem item) {
-
-    }
-
-     */
-
-    //public void updateExpenseFeed(int autoId) {
     public void updateExpenseFeed(int autoId) {
-        log.i("update expense feed: %s", autoId);
-        fragmentSharedModel.getTotalExpense().setValue(autoId);
-        //int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
-        //mAdapter.notifyItemChanged(position, autoId);
-        //mAdapter.updateMainExepensePager(autoId);
+        //fragmentSharedModel.getTotalExpense().setValue(autoId);
+        log.i("updateExpenseFeed: %s", autoId);
+        int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
+        mAdapter.notifyItemChanged(position, autoId);
     }
 
     public void setRecyclerViewScroll() {
