@@ -56,6 +56,7 @@ public class Constants {
     public static final int IMAGESPAN_THUMBNAIL_SIZE = 36;
     public static final int MAX_ICON_SIZE = (1024 * 1024) / 2;
     public static final int MAX_IMAGE_SIZE = 1024 * 100;
+    public static final int MAX_ENDINGAD_SIZE = 1024 * 100;
 
     // RecyclerView.ItemDecorator: divider
     public static final int DIV_HEIGHT_MAIN = 8;

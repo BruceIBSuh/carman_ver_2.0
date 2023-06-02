@@ -117,57 +117,17 @@ public class MainExpensePagerFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
-        log.i("onViewCreated");
         super.onViewCreated(view, savedInstanceState);
-        // Must instantiate the object here to have getViewLifecycleOwner();
-        /*
-        switch(expensePage) {
-            case TotalExpense: monthlyExpense.queryThisMonthExpense();break;
-            case ConfigExpense: monthlyExpense.setMonthlyExpenseConfig();break;
-        }
 
-         */
-
-        // When the content fragment replaces the station fragment, the total number animation
-        // does not work.
-        //fragmentSharedModel.getMainAnimActive().observe(getViewLifecycleOwner(), b -> isAnimated = b);
-
-        // ExpenseActivity sends the expense back to MainActivity and the value should be shared
-        // MainContentFragment and MainExpensePagerFragment.
-
-        /*
-        fragmentSharedModel.getTotalExpense().observe(getViewLifecycleOwner(), autoId -> {
-            log.i("fragmentSharedModel");
-            //monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
-
-            // Calendar must be re-initialized b/c this month has been set to the previous month
-            // by setPreviousMonth().
-            calendar = Calendar.getInstance();
-            this.autoId = autoId;
-            updateExpense(position);
-        });
-
-         */
-
-    }
-
-    public void updateExpense(int position) {
-        log.i("update expense:%s", position);
-        expensePage = ExpensePage.values()[position];
-        switch(expensePage) {
-            case TotalExpense:
-                monthlyExpense.queryThisMonthExpense();
-                break;
-            case ConfigExpense:
-                log.i("config expense");
-                monthlyExpense.setMonthlyExpenseConfig();
-                break;
-        }
+        // The total expense number should be animated not only when the expense changes in
+        // ExpenseActivity but also when the auto changes in SettingActivity. However, when the
+        // content fragment replaces the station fragment, the total number animation does not work.
+        fragmentSharedModel.isMainNumAnimated().observe(getViewLifecycleOwner(), b -> isAnimated = b);
     }
 
     // Animate the number of total expense for this month.
     private void animateTotalExpense(int targetExpense) {
-        //if(isAnimated) {
+        if(isAnimated) {
             ValueAnimator animator = ValueAnimator.ofInt(0, targetExpense);
             animator.setDuration(1000);
             animator.setInterpolator(new DecelerateInterpolator());
@@ -189,11 +149,10 @@ public class MainExpensePagerFragment extends Fragment {
 
             animator.start();
 
-//        } else {
-//            log.i("animation inactive");
-//            totalBinding.tvTotalExpense.setText(df.format(targetExpense));
-//            //monthlyExpense.queryPrevMonthExpense();
-//        }
+        } else {
+            totalBinding.tvTotalExpense.setText(df.format(targetExpense));
+            monthlyExpense.queryPrevMonthExpense();
+        }
     }
 
     // Class for setting a month and query the expenses
@@ -263,7 +222,6 @@ public class MainExpensePagerFragment extends Fragment {
         void queryPrevMonthExpense() {
             for(int i = 1; i < NumOfPrevMonths; i++) {
                 int index = i;
-                //arrExpense[i] = 0;
                 long start = setPreviousMonth(true);
                 long end = setPreviousMonth(false);
                 queryMonthlyExpense(start, end).observe(getViewLifecycleOwner(), expenses -> {
@@ -278,7 +236,6 @@ public class MainExpensePagerFragment extends Fragment {
 
                     if(count == NumOfPrevMonths) {
                         totalBinding.recentGraphView.setGraphData(arrExpense);
-                        //count = 1;
                     }
                 });
             }

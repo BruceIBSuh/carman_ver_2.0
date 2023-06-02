@@ -1,7 +1,6 @@
 package com.silverback.carman.fragments;
 
 import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,16 +14,12 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.silverback.carman.BoardActivity;
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
 import com.silverback.carman.databinding.FragmentMainContentBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
@@ -57,8 +52,9 @@ public class MainContentFragment extends Fragment {
 
         locationViewModel = new ViewModelProvider(this).get(LocationViewModel.class);
         fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+        fragmentSharedModel.isMainNumAnimated().setValue(isAnimActive);
 
-        //fragmentSharedModel.getMainAnimActive().setValue(isAnimActive);
+
     }
 
     @Override
@@ -90,10 +86,10 @@ public class MainContentFragment extends Fragment {
 
     }
 
-    public void updateExpenseFeed(int autoId) {
-        //fragmentSharedModel.getTotalExpense().setValue(autoId);
-        log.i("updateExpenseFeed: %s", autoId);
+    public void updateExpensePagerFeed(int autoId, boolean isNumAnimated) {
+        log.i("updateExpensePagerFeed: %s", autoId);
         int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
+        fragmentSharedModel.isMainNumAnimated().setValue(isNumAnimated);
         mAdapter.notifyItemChanged(position, autoId);
 
     }

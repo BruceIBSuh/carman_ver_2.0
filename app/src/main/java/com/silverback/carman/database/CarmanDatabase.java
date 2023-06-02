@@ -43,7 +43,8 @@ public abstract class CarmanDatabase extends RoomDatabase {
     public static CarmanDatabase getDatabaseInstance(Context context) {
         if(INSTANCE == null) {
             // Checks if a volume containing external storage is available for read and write.
-            boolean isStorage = Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED);
+            boolean isStorage = Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED) ||
+                    Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED_READ_ONLY);
             if(!isStorage) return null;
 
             File[] externalStorageVolumes = ContextCompat.getExternalFilesDirs(
@@ -51,8 +52,7 @@ public abstract class CarmanDatabase extends RoomDatabase {
             File primaryExternalStorage = externalStorageVolumes[0];
             File roomFile = new File(primaryExternalStorage, "carman_sqlite");
 
-            INSTANCE = Room.databaseBuilder(
-                    context.getApplicationContext(), CarmanDatabase.class, roomFile.getAbsolutePath())
+            INSTANCE = Room.databaseBuilder(context.getApplicationContext(), CarmanDatabase.class, roomFile.getAbsolutePath())
                     .allowMainThreadQueries()
                     .enableMultiInstanceInvalidation()
                     .fallbackToDestructiveMigration()

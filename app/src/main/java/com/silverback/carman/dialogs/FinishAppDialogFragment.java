@@ -2,8 +2,10 @@ package com.silverback.carman.dialogs;
 
 
 import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.LayoutInflater;
@@ -22,6 +24,7 @@ import com.google.android.gms.ads.AdView;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
@@ -83,6 +86,28 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
 
         binding.btnExit.setOnClickListener(this);
         binding.btnCancel.setOnClickListener(this);
+        binding.imgviewFinishAds.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                log.i("imageview clicked");
+                colRef.orderBy("ad_datetime", Query.Direction.DESCENDING).limit(1).get()
+                        .addOnSuccessListener(queryDocumentSnapshots -> {
+                            DocumentSnapshot snapshot = queryDocumentSnapshots.getDocuments().get(0);
+                            String adLink = snapshot.getString("ad_link");
+                            Intent intent = new Intent(Intent.ACTION_VIEW);
+
+                            if(!TextUtils.isEmpty(adLink)) {
+                                intent.setData(Uri.parse(adLink));
+                                startActivity(intent);
+
+                            } else {
+                               String refLink = "m.naver.com";
+                               intent.setData(Uri.parse(refLink));
+                               startActivity(intent);
+                            }
+                        });
+            }
+        });
 
         return binding.getRoot();
     }
@@ -93,6 +118,7 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
         //binding.frameAd.addView(adView);
 
         // Query the ad on the finish dialog fragment.
+        /*
         colRef.orderBy("ad_datetime", Query.Direction.DESCENDING).limit(1).get()
                 .addOnSuccessListener(snapshots -> {
                     for (QueryDocumentSnapshot snapshot : snapshots) {
@@ -102,27 +128,10 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
                     }
 
                 }).addOnFailureListener(Throwable::printStackTrace);
-
-//        try {
-//            /*
-//            File localFile = File.createTempFile("greenpeace", "png");
-//            log.i("ad view local file: %s", localFile);
-//            Glide.with(this).load(localFile).into(binding.imgviewFinishAd);
-//
-//             */
-//            /*
-//            storageRef.getFile(localFile).addOnSuccessListener(taskSnapshot -> {
-//                log.i("local file downloaded");
-//                Glide.with(this).load(localFile).into(binding.advertiseView);
-//            });
-//
-//             */
-//
-//            });
-//
-//        } catch(IOException e) {e.printStackTrace();}
-//        });
-//    }
+        */
+        File adFile = new File(context.getExternalFilesDir(null), "adEndingImages.jpg");
+        Uri uri = Uri.fromFile(adFile);
+        Glide.with(this).load(uri).into(binding.imgviewFinishAds);
     }
 
 

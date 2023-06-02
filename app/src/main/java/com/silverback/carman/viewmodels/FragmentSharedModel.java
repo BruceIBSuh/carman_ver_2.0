@@ -9,7 +9,6 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.google.firebase.firestore.DocumentReference;
-import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.database.FavProviderEntity;
 
 import org.json.JSONArray;
@@ -17,7 +16,6 @@ import org.json.JSONObject;
 
 import java.util.Calendar;
 import java.util.List;
-import java.util.Map;
 
 public class FragmentSharedModel extends ViewModel {
 
@@ -73,7 +71,7 @@ public class FragmentSharedModel extends ViewModel {
 
 
     private MutableLiveData<Boolean> isAnimActive;
-    public MutableLiveData<Boolean> getMainAnimActive() {
+    public MutableLiveData<Boolean> isMainNumAnimated() {
         if(isAnimActive == null) isAnimActive = new MutableLiveData<>();
         return isAnimActive;
     }
@@ -259,20 +257,5 @@ public class FragmentSharedModel extends ViewModel {
         return customDateAndTime;
     }
 
-    // Shared b/w MainContentFragment and MainExpensePagerFragment
-    private MutableLiveData<Integer> totalExpense;
-    public MutableLiveData<Integer> getTotalExpense() {
-        if(totalExpense == null) totalExpense = new MutableLiveData<>();
-        return totalExpense;
-    }
 
-
-    // SetttingAutoFragment and EngineDialogFragment defined as static inner class
-    /*
-    public MutableLiveData<String> getEngineSelected() {
-        if(engineType == null) engineType = new MutableLiveData<>();
-        return engineType;
-    }
-
-     */
 }

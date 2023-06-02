@@ -38,6 +38,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadTask;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.ThreadManager;
+import com.silverback.carman.utils.CarmanAdManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.OpinetViewModel;
 
@@ -69,6 +70,7 @@ public class IntroActivity extends BaseActivity  {
 
     // Objects
     private ActivityIntroBinding binding;
+    private CarmanAdManager adManager;
     private FirebaseAuth mAuth;
     private FirebaseFirestore firestore;
     private GasPriceTask gasPriceTask;
@@ -88,6 +90,8 @@ public class IntroActivity extends BaseActivity  {
         // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
+        adManager = new CarmanAdManager(this);
+
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
 
         //isFirstInit = false;
@@ -100,12 +104,6 @@ public class IntroActivity extends BaseActivity  {
             regularInitProcess();
         }
 
-
-        // TEST CODING for downloading the ending ads
-//        ExecutorService executorService = Executors.newSingleThreadExecutor();
-//        Handler handler = new Handler(Looper.getMainLooper());
-//        executorService.execute(this::downloadEndingAd);
-        new Thread(this::downloadEndingAd).start();
 
         // On clicking the start button, fork the process into the first launching or the regular
         // process depending upon whether the Firebase anonymous authentication is registered.
@@ -131,6 +129,8 @@ public class IntroActivity extends BaseActivity  {
                 });
 
             } else {
+                // TEST CODING for downloading the ending ads
+
                 new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
                 // When using the external storage for saving the app data, the user id would
                 // reamin in the internal storage even if the app is removed. This is the case
@@ -245,11 +245,6 @@ public class IntroActivity extends BaseActivity  {
     // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
     // retrieved from the Room database.
     private void regularInitProcess() {
-
-
-
-
-
         // Update the login time in the server
         DocumentReference userRef = firestore.collection("users").document(userId);
         userRef.update("last_login",  FieldValue.serverTimestamp());
@@ -331,52 +326,4 @@ public class IntroActivity extends BaseActivity  {
         long lastUpdate = mSettings.getLong(Constants.OPINET_UPDATE, 0L);
         return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
     }
-
-    Bitmap bitmap;
-    public void downloadEndingAd() {
-        CollectionReference colref = FirebaseFirestore.getInstance().collection("admin_ads");
-        colref.orderBy("ad_datetime", Query.Direction.DESCENDING).limit(1).get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    ExecutorService executorService = Executors.newSingleThreadExecutor();
-                    executorService.execute(() -> {
-                        for(QueryDocumentSnapshot snapshot : queryDocumentSnapshots) {
-                            String strImage = snapshot.getString("ad_image");
-                            try {
-                                URL url = new URL(strImage);
-                                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                                InputStream is = conn.getInputStream();
-                                BufferedInputStream bis = new BufferedInputStream(is);
-                                bitmap = BitmapFactory.decodeStream(bis);
-                                log.i("EndingAd bitmap: %s", bitmap);
-
-                                File imgPath = new File(getFilesDir(), "images/");
-                                if (!imgPath.exists()) {
-                                    try {
-                                        boolean hasImagePath = imgPath.mkdir();
-                                        if (!hasImagePath) throw new FileNotFoundException();
-                                    } catch(FileNotFoundException e){
-                                        e.printStackTrace();
-                                        return;
-                                    }
-                                } else {
-                                    for(File file : Objects.requireNonNull(imgPath.listFiles())) {
-                                        if(file.getName().contains("endingAd")) {
-                                            log.i("delete user image file: %s", file.getName());
-                                            file.delete();
-                                        }
-                                    }
-                                }
-
-
-
-                                break;
-
-                            } catch(IOException e) { e.printStackTrace(); }
-                        }
-                    });
-
-                }).addOnFailureListener(Throwable::printStackTrace);
-    }
-
-
 }

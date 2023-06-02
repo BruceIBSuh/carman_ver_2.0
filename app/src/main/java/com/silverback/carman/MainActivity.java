@@ -11,6 +11,8 @@ import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.text.SpannableString;
 import android.text.TextUtils;
@@ -30,8 +32,6 @@ import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
@@ -49,7 +49,6 @@ import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishAppDialogFragment;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.PermGuideDialog;
-import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainStationFragment;
 import com.silverback.carman.logs.LoggingHelper;
@@ -63,6 +62,7 @@ import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
+import com.silverback.carman.utils.CarmanAdManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.viewmodels.ImageViewModel;
@@ -83,6 +83,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends BaseActivity implements
         StationGasAdapter.OnGasAdapterListener,
@@ -103,8 +105,8 @@ public class MainActivity extends BaseActivity implements
     private ActionBar actionBar;
 
     // Navigation
-    private NavHostFragment navHostFragment;
-    private NavController navController;
+    //private NavHostFragment navHostFragment;
+    //private NavController navController;
 
     private LocationViewModel locationModel;
     private ImageViewModel imgModel;
@@ -119,7 +121,7 @@ public class MainActivity extends BaseActivity implements
     private StationHydroTask stnHydroTask;
 
     private MainPricePagerAdapter mainPricePagerAdapter;
-    private MainContentFeedAdapter mainContentFeedAdapter;
+    //private MainContentFeedAdapter mainContentFeedAdapter;
 
     private MainContentFragment mainContentFragment;
     private MainStationFragment mainStationFragment;
@@ -128,7 +130,7 @@ public class MainActivity extends BaseActivity implements
     private ApplyImageResourceUtil imgResUtil;
 
     private Observer<Location> locationObserver;
-    private List<StationGasRunnable.Item> stationList;
+    //private List<StationGasRunnable.Item> stationList;
     private List<ProgressButton> progbtnList;
     private String[] arrGasCode, gasStationParams;
     private String gasCode;
@@ -184,6 +186,16 @@ public class MainActivity extends BaseActivity implements
         actionBar = getSupportActionBar();
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
+
+
+        ExecutorService executorService = Executors.newSingleThreadExecutor();
+        Handler handler = new Handler(Looper.getMainLooper());
+        executorService.execute(() -> {
+            log.i("download adImage");
+            new CarmanAdManager(MainActivity.this).checkAdPostingPeriod("ending", 1);
+        });
+
+
 
         // Navigation
         /*
@@ -370,9 +382,9 @@ public class MainActivity extends BaseActivity implements
         if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
             gasStationParams[0] = gasCode;
             stnGasTask = ThreadManager.startGasStationTask(stationViewModel, mLastLocation, gasStationParams);
-            stationViewModel.updateNearStationList().observe(this, stationList -> {
-                gasAdapter.submitGasStationList(stationList);
-            });
+            stationViewModel.updateNearStationList().observe(this, stationList ->
+                    gasAdapter.submitGasStationList(stationList)
+            );
         }
     }
 
@@ -386,7 +398,7 @@ public class MainActivity extends BaseActivity implements
 
         getSupportFragmentManager().setFragmentResultListener("reqFinish", finishDialog, (req, res) -> {
             if(req.matches("reqFinish") && res.getInt("resultKey") == 0) {
-                File cacheDir = getApplicationContext().getCacheDir();
+                File cacheDir = getCacheDir();
                 if(cacheDir.exists()) {
                     for(File file : Objects.requireNonNull(cacheDir.listFiles())) {
                         if(!file.isDirectory() && !file.getName().contains("_PRICE")) {
@@ -580,15 +592,11 @@ public class MainActivity extends BaseActivity implements
         final String rationale = getString(R.string.perm_fine_location);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
-            permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, () -> {
-                locateStations(btnId);
-            });
+            permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, () -> locateStations(btnId));
 
         } else {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, () -> {
-                locateStations(btnId);
-            });
+            permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, () -> locateStations(btnId));
         }
     }
 
@@ -642,11 +650,11 @@ public class MainActivity extends BaseActivity implements
 
         stationViewModel.getNearStationList().observe(this, stationList -> {
             if(stationList != null && stationList.size() > 0) {
-                this.stationList = stationList;
+                //this.stationList = stationList;
                 mainStationFragment.setGasStationList(stationList, FuelStation.GAS.ordinal(), gasCode);
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainStationFragment, "station")
-                        .setReorderingAllowed(true)
+                        //.setReorderingAllowed(true)
                         //.addToBackStack(null)
                         .commit();
 
@@ -833,9 +841,8 @@ public class MainActivity extends BaseActivity implements
 
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL:
-                log.i("total expense: %s", resultIntent.getIntExtra("expense", 0));
                 int total = resultIntent.getIntExtra("expense", 0);
-                mainContentFragment.updateExpenseFeed(autoId);
+                if(total > 0) mainContentFragment.updateExpensePagerFeed(autoId, true);
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
@@ -849,9 +856,6 @@ public class MainActivity extends BaseActivity implements
 
             default: break;
         }
-
-        // Switch to the content fragment only if the current fragment is the station one.
-        //Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
     }
 
     // Implement ActivityResult callback, the oil of which is sent from SettingPrefActivity.
@@ -871,9 +875,12 @@ public class MainActivity extends BaseActivity implements
                 //mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
                 setGasSpinnerSelection(gasCode);
 
-                // OptionsMenu item name changed
+                // The name of an option menu item has changed
                 autoNameItem.setTitle(pref.autoName);
-                if(mainContentFragment != null) mainContentFragment.updateExpenseFeed(autoId);
+
+                // Update MainExpensePagerFragment of MainActivity w/ a new autoId. In this case,
+                // the total expense number should be animated.
+                mainContentFragment.updateExpensePagerFeed(autoId, true);
             });
         //}
 
