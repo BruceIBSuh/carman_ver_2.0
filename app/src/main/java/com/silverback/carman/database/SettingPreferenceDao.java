@@ -71,8 +71,8 @@ public abstract class SettingPreferenceDao {
     @Query("DELETE FROM SettingPreferenceEntity WHERE rowid=:autoId")
     public abstract void deleteAutoPreference(int autoId);
 
-    @Insert(onConflict=OnConflictStrategy.REPLACE)
-    public abstract void insertAuto(SettingPreferenceEntity car);
+    @Insert//(onConflict=OnConflictStrategy.REPLACE)
+    public abstract void insertAuto(SettingPreferenceEntity auto);
 
     public static class SettingPreference implements Parcelable {
         @ColumnInfo(name = "auto_name")

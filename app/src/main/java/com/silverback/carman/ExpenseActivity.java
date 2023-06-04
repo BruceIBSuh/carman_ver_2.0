@@ -107,7 +107,6 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     private int currentPage;
     private String userId;
     //private int autoId;
-    private boolean isSaved;
 
     //private String userName;
     private String title, autoName, pageTitle;
@@ -215,9 +214,20 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
                 Intent mainIntent = new Intent(this, IntroActivity.class);
                 mainIntent.putExtra("isGeofencing", true);
                 startActivity(mainIntent);
-            } else finish();
+                return true;
 
-            return true;
+            } else {
+                if(currentPage == Category.STAT.ordinal()) {
+                    log.i("current page: stat");
+                    return false;
+                } else {
+                    log.i("current page is not stat");
+                    finish();
+                    return true;
+                }
+            }
+
+
             /*
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
             builder.setCancelable(false).setMessage("Do you want to save your data?")
@@ -229,7 +239,6 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
 
         } else if(item.getItemId() == R.id.save_expense) {
             saveExpenseData();
-            isSaved = true;
             return false;
 
         } else return super.onOptionsItemSelected(item);
@@ -567,7 +576,6 @@ public class ExpenseActivity extends BaseActivity {//implements AppBarLayout.OnO
     // to save data is defined in each fragment.
     private void saveExpenseData() {
         int totalExpense = 0;
-        //isSaved = true;
 
         Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
         if(fragment instanceof ExpenseGasFragment) {

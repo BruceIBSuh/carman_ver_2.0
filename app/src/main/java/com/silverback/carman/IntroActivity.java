@@ -206,7 +206,7 @@ public class IntroActivity extends BaseActivity  {
                 entity.autoId = 0;
                 entity.autoName = getString(R.string.def_autoname);
                 entity.autoInfo = null;
-                entity.fuelType = "B027";
+                entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
                 entity.avgMileage = 5000;
                 entity.totalMileage = 5000;
                 mRoom.settingPreferenceModel().insertAuto(entity);

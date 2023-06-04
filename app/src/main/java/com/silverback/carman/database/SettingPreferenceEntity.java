@@ -33,5 +33,4 @@ public class SettingPreferenceEntity  {
 
    @ColumnInfo(name="avg_mileage")
    public int avgMileage;
-
 }

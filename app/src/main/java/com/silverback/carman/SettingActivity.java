@@ -116,7 +116,6 @@ public class SettingActivity extends BaseActivity implements
     private ActivitySettingsBinding binding;
     private SwitchPreferenceCompat switchCompat;
     private LiveData<SettingPreferenceDao.SettingPreference> prefLiveData;
-    private String emptyValue;
 
     private int requestCode;
     private int mSpinnerPos;
@@ -162,7 +161,6 @@ public class SettingActivity extends BaseActivity implements
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
         autoNameArray = new SparseArray<>(Constants.MAX_REGIT_AUTO);
-        emptyValue = getString(R.string.pref_entry_void);
         mRoom.settingPreferenceModel().loadAutoNameId().observe(this, autoList -> {
             List<String> tempList = new ArrayList<>();
             for(int i = 0; i < autoList.size(); i++) {
@@ -258,6 +256,7 @@ public class SettingActivity extends BaseActivity implements
             if(childFragment instanceof SettingPrefFragment) {
                 //int spinnerPos = binding.spinner.getSelectedItemPosition();
                 log.i("current auto id: %s", autoId);
+                resultIntent.putExtra("autoId", autoId);
                 setResult(requestCode, resultIntent);
                 // Update the auto data if any preference change has been made to the parcelized
                 // value of SettingPreference in the dao.
@@ -268,9 +267,7 @@ public class SettingActivity extends BaseActivity implements
             } else {
                 getSupportFragmentManager().popBackStack();
                 Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.setting_toolbar_title));
-                if(binding.spinner.getVisibility() != View.VISIBLE) {
-                    binding.spinner.setVisibility(View.VISIBLE);
-                }
+                if(binding.spinner.getVisibility() != View.VISIBLE) binding.spinner.setVisibility(View.VISIBLE);
                 return false;
             }
 
@@ -369,7 +366,7 @@ public class SettingActivity extends BaseActivity implements
             default:break;
         }
 
-        resultIntent.putExtra("autoId", autoId);
+        //resultIntent.putExtra("autoId", autoId);
     }
 
     // Implement the api callback defined in SharedPreferences.OnSharedPreferenceChangeListener,
@@ -510,12 +507,12 @@ public class SettingActivity extends BaseActivity implements
             autoNameArray.removeAt(position);
             spinnerAdapter.notifyDataSetChanged();
             mSpinnerPos = 0;
-
-            closeDropDownView();
             updateAutoPreference(mSpinnerPos, autoNameArray.keyAt(mSpinnerPos));
+            closeDropDownView();
+
         });
 
-        if(registerDialog != null) registerDialog = null;
+        //if(registerDialog != null) registerDialog = null;
     }
 
 
@@ -552,11 +549,14 @@ public class SettingActivity extends BaseActivity implements
                 // To be the autoId identical, query the last rowId and take the following integer
                 // as a new autoId.
                 int lastRowId = mRoom.settingPreferenceModel().getLastRowId();
-                autoNameArray.append(lastRowId + 1, emptyValue);
-                spinnerAdapter.addItem(position, emptyValue);
+                log.i("last rowId: %s", lastRowId);
+                autoNameArray.append(lastRowId + 1, getString(R.string.pref_entry_void));
+                spinnerAdapter.addItem(position, getString(R.string.pref_entry_void));
                 spinnerAdapter.notifyDataSetChanged();
                 mSpinnerPos = position;
                 registerNewAuto(lastRowId + 1);
+
+                // Invoke this method in registerNewAuto()
                 //updateAutoPreference(position, autoNameArray.keyAt(position));
             });
 
@@ -657,7 +657,7 @@ public class SettingActivity extends BaseActivity implements
     private void registerNewAuto(int autoId) {
         entity = new SettingPreferenceEntity();
         entity.autoId = autoId;
-        entity.autoName = emptyValue;
+        entity.autoName = getString(R.string.pref_entry_void);
         entity.autoInfo = null;
         entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
         entity.totalMileage = 5000;
@@ -667,7 +667,7 @@ public class SettingActivity extends BaseActivity implements
         Map<String, Object> updateNum = new HashMap<>();
         updateNum.put("num_cars", FieldValue.increment(1));
         docRef.update(updateNum).addOnFailureListener(Throwable::printStackTrace);
-
+        log.i("new auto added: %s, %s", autoNameArray.indexOfKey(autoId), autoId);
         updateAutoPreference(autoNameArray.indexOfKey(autoId), autoId);
     }
 

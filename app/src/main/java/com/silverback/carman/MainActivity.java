@@ -842,7 +842,8 @@ public class MainActivity extends BaseActivity implements
         switch(result.getResultCode()) {
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL:
                 int total = resultIntent.getIntExtra("expense", 0);
-                if(total > 0) mainContentFragment.updateExpensePagerFeed(autoId, true);
+                log.i("total expense: %s", total);
+                mainContentFragment.updateExpensePagerFeed(autoId, total > 0);
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_GENERAL:
@@ -864,25 +865,27 @@ public class MainActivity extends BaseActivity implements
         int autoId = resultIntent.getIntExtra("autoId", -1);
         if(autoId == -1) return;
         log.i("autoId: %s", autoId);
-        //if(autoId > -1) {
-            mSettings.edit().putInt("autoId", autoId).apply();
-            this.autoId = autoId;
-            // Query the auto data of the switched automobile and notify the feed adapter of
-            // the maintenance history.
-            mRoom.settingPreferenceModel().loadAutoPreference(autoId).observe(this, pref -> {
-                if(pref.fuelType != null) this.gasCode = pref.fuelType;
-                //mainPricePagerAdapter.setFuelCode(gasCode);
-                //mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
-                setGasSpinnerSelection(gasCode);
+        mSettings.edit().putInt("autoId", autoId).apply();
+        this.autoId = autoId;
+        mainContentFragment.updateExpensePagerFeed(autoId, true);
 
-                // The name of an option menu item has changed
-                autoNameItem.setTitle(pref.autoName);
+        // Query the auto data of the switched automobile and notify the feed adapter of
+        // the maintenance history.
+        mRoom.settingPreferenceModel().loadAutoPreference(autoId).observe(this, pref -> {
+            if(pref == null) return;
+            //log.i("fuel type: %s", pref.fuelType);
+            this.gasCode = pref.fuelType;
+            //mainPricePagerAdapter.setFuelCode(gasCode);
+            //mainPricePagerAdapter.notifyItemRangeChanged(0, mainPricePagerAdapter.getItemCount());
+            setGasSpinnerSelection(gasCode);
 
-                // Update MainExpensePagerFragment of MainActivity w/ a new autoId. In this case,
-                // the total expense number should be animated.
-                mainContentFragment.updateExpensePagerFeed(autoId, true);
-            });
-        //}
+            // The name of an option menu item has changed
+            autoNameItem.setTitle(pref.autoName);
+
+            // Update MainExpensePagerFragment of MainActivity w/ a new autoId. In this case,
+            // the total expense number should be animated.
+            //mainContentFragment.updateExpensePagerFeed(autoId, true);
+        });
 
         // Update the general setting variables.
         //String userName = resultIntent.getStringExtra("userName");

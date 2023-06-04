@@ -30,7 +30,6 @@ public class ExpenseRecentAdapter extends FragmentStateAdapter{
     public ExpenseRecentAdapter(FragmentManager fm, Lifecycle lifecycle) {
         super(fm, lifecycle);
     }
-
     public void setAutoId(int autoId) {
         this.autoId = autoId;
     }

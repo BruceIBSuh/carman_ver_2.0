@@ -1,9 +1,13 @@
 package com.silverback.carman.fragments;
 
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -12,6 +16,8 @@ import android.widget.ArrayAdapter;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -31,7 +37,6 @@ import com.silverback.carman.viewmodels.FragmentSharedModel;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class ExpenseStmtsFragment extends Fragment implements
         AdapterView.OnItemSelectedListener,
         ExpenseStmtsAdapter.ParentFragmentCallback {
@@ -50,6 +55,8 @@ public class ExpenseStmtsFragment extends Fragment implements
     private ExpenseStmtsAdapter mAdapter;
     private FragmentSharedModel fragmentModel;
     private ExpenseStmtsDialog expenseDialog;
+
+    private String editMode;
     private int autoId;
 
     public ExpenseStmtsFragment() {
@@ -105,6 +112,26 @@ public class ExpenseStmtsFragment extends Fragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstancestate) {
         super.onViewCreated(view, savedInstancestate);
+
+        MenuHost menuHost = requireActivity();
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {}
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                if(menuItem.getItemId() == android.R.id.home) {
+                    if (!TextUtils.isEmpty(editMode)) {
+                        log.i("edit mode: %s", editMode);
+                        Intent resultIntent = new Intent();
+                        resultIntent.putExtra("expense", 1);
+                        requireActivity().setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
+                        requireActivity().finish();
+                    } else requireActivity().finish();
+                }
+
+                return true;
+            }
+        });
     }
 
     @Override
@@ -117,7 +144,7 @@ public class ExpenseStmtsFragment extends Fragment implements
         }
 
         // A spinner-selected category should be shared with StatGraphFragmeht to redraw the graph
-        // if any change is made.
+        // when any expense change is made.
         fragmentModel.getExpenseCategory().setValue(position);
 
     }
@@ -137,9 +164,10 @@ public class ExpenseStmtsFragment extends Fragment implements
         expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
 
         getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
-            String mode = res.getString("mode");
-            assert mode != null;
-            switch(mode){
+            editMode = res.getString("mode");
+            assert editMode != null;
+
+            switch(editMode){
                 case "delete":
                     mRoom.expenseBaseModel().deleteExpenseStmts(stmts.category, stmts.rowId);
                     expenseStatementList.remove(position);

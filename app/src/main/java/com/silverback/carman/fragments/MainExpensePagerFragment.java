@@ -78,7 +78,7 @@ public class MainExpensePagerFragment extends Fragment {
         }
 
         expensePage = ExpensePage.values()[position];
-        mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
+        mRoom = CarmanDatabase.getDatabaseInstance(requireActivity());
         calendar = Calendar.getInstance(Locale.getDefault());
         fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         //sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
@@ -199,6 +199,7 @@ public class MainExpensePagerFragment extends Fragment {
         }
 
         LiveData<List<ExpenseBaseDao.ExpenseByMonth>> queryMonthlyExpense(long start, long end) {
+            log.i("auto id in MainExpensePagerFragment: %s", autoId);
             return mRoom.expenseBaseModel().loadTotalExpenseByMonth(autoId, start, end);
         }
 

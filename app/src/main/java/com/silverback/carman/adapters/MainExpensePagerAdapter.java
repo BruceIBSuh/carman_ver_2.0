@@ -40,6 +40,7 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
                                  @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
+            log.i("payloads empty in MainExpensePagerAdapter");
         }
     }
 
