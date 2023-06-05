@@ -20,9 +20,9 @@ import com.silverback.carman.databinding.ViewProgressButtonBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
-public class ProgressButton extends LinearLayout {
+public class StationProgressButton extends LinearLayout {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(ProgressButton.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationProgressButton.class);
 
     private enum MultiButton { GAS, SERVICE, EV, HYDRO }
 
@@ -33,16 +33,16 @@ public class ProgressButton extends LinearLayout {
     private int btnId;
     private boolean isProgress;
 
-    public ProgressButton(Context context) {
+    public StationProgressButton(Context context) {
         super(context);
     }
 
-    public ProgressButton(Context context, AttributeSet attrs) {
+    public StationProgressButton(Context context, AttributeSet attrs) {
         super(context, attrs);
         getAttribute(context, attrs);
     }
 
-    public ProgressButton(Context context, AttributeSet attrs, int defStyle) {
+    public StationProgressButton(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
         getAttribute(context, attrs);
     }
@@ -88,7 +88,7 @@ public class ProgressButton extends LinearLayout {
                     break;
             }
 
-            if(isActive) ((MainActivity)context).onProgressButtonClick(btnId);
+            if(isActive) ((MainActivity)context).onStationProgressButtonClick(btnId);
             else Toast.makeText(binding.getRoot().getContext(), msg, Toast.LENGTH_SHORT).show();
         });
 
@@ -143,7 +143,7 @@ public class ProgressButton extends LinearLayout {
             return;
         }
 
-        ((MainActivity)context).onProgressButtonClick(type);
+        ((MainActivity)context).onStationProgressButtonClick(type);
     }
 
 }

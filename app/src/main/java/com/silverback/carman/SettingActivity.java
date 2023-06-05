@@ -256,7 +256,7 @@ public class SettingActivity extends BaseActivity implements
             if(childFragment instanceof SettingPrefFragment) {
                 //int spinnerPos = binding.spinner.getSelectedItemPosition();
                 log.i("current auto id: %s", autoId);
-                resultIntent.putExtra("autoId", autoId);
+                //resultIntent.putExtra("autoId", autoId);
                 setResult(requestCode, resultIntent);
                 // Update the auto data if any preference change has been made to the parcelized
                 // value of SettingPreference in the dao.
@@ -329,7 +329,7 @@ public class SettingActivity extends BaseActivity implements
     }
 
     // Implement the callback which is defined in SettingPrefFragment.PreferenceChangeListener to
-    // updatepreference values, which should be stored in the room with the autoId.
+    // updatepreference values. The auto-related data should be stored in the room with the autoId.
     @Override
     public void onAutoPreferenceChanged(Preference preference, Object value) {
         switch(preference.getKey()) {
@@ -369,8 +369,8 @@ public class SettingActivity extends BaseActivity implements
         //resultIntent.putExtra("autoId", autoId);
     }
 
-    // Implement the api callback defined in SharedPreferences.OnSharedPreferenceChangeListener,
-    // the data of which are stored in SharedPreferences.
+    // Implement the api callback defined in SharedPreferences.OnSharedPreferenceChangeListener.
+    // The user-related data is stored in SharedPreferences.
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         switch(key) {
@@ -668,6 +668,7 @@ public class SettingActivity extends BaseActivity implements
         updateNum.put("num_cars", FieldValue.increment(1));
         docRef.update(updateNum).addOnFailureListener(Throwable::printStackTrace);
         log.i("new auto added: %s, %s", autoNameArray.indexOfKey(autoId), autoId);
+
         updateAutoPreference(autoNameArray.indexOfKey(autoId), autoId);
     }
 

@@ -125,6 +125,7 @@ public class MainStationFragment extends Fragment implements
         hydroAdapter = new StationHydroAdapter(this);
     }
 
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

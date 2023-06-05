@@ -264,11 +264,10 @@ public class BoardPagerFragment extends Fragment implements
         bundle.putInt("position", position);
         bundle.putString("viewerId", userId);
         bundle.putString("documentId", snapshot.getId());
-
         readPostFragment.setArguments(bundle);
         requireActivity().getSupportFragmentManager().beginTransaction()
                 .add(android.R.id.content, readPostFragment)
-                .addToBackStack(null)
+                //.addToBackStack(null)
                 .commit();
 
         // Update the field of "cnt_view" increasing the number.

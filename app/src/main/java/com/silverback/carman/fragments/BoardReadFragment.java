@@ -155,7 +155,7 @@ public class BoardReadFragment extends DialogFragment implements
             obj = getArguments().getParcelable("postingObj");
             assert obj != null;
 
-            isReadMode = getArguments().getBoolean("isReadMode");
+            isReadMode = getArguments().getBoolean("isReadMode", false);
             tabPage = getArguments().getInt("tabPage");
             position = getArguments().getInt("position");
             viewerId = getArguments().getString("viewerId");
@@ -199,6 +199,7 @@ public class BoardReadFragment extends DialogFragment implements
             if(isReadMode) startActivity(new Intent(requireActivity(), MainActivity.class));
             else dismiss();
         });
+
         tabTitle = getResources().getStringArray(R.array.board_tab_title)[tabPage];
         autoTitle = ((BoardActivity)requireActivity()).getAutoClubTitle();
 
@@ -216,7 +217,7 @@ public class BoardReadFragment extends DialogFragment implements
         // is set.
         //if(!isReadMode) {
             //((BoardActivity)requireActivity()).
-                    setUserProfile(obj.userId, binding.tvUsername, binding.imgUserpic);
+        setUserProfile(obj.userId, binding.tvUsername, binding.imgUserpic);
         //}
 
         binding.tvPostTitle.setText(obj.postTitle);
@@ -481,23 +482,23 @@ public class BoardReadFragment extends DialogFragment implements
     // scrolling changes which keep the view being invalidated. The abstract class may, in turn,
     // receive changes and only notifies the specified state to the view.
     abstract class AppBarStateChangeListener implements AppBarLayout.OnOffsetChangedListener {
+        abstract void onStateChanged(AppBarLayout appBarLayout, int state);
         int mCurrentState = STATE_IDLE;
         @Override
         public final void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
             log.i("offset changed: %s", verticalOffset);
             if (verticalOffset == 0) {
-                if (mCurrentState != STATE_EXPANDED) {
-                    onStateChanged(appBarLayout, STATE_EXPANDED);
-                }
+                log.i("STATE_EXPANDED");
+                if (mCurrentState != STATE_EXPANDED) onStateChanged(appBarLayout, STATE_EXPANDED);
                 mCurrentState = STATE_EXPANDED;
 
             } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
-                if (mCurrentState != STATE_COLLAPSED) {
-                    onStateChanged(appBarLayout, STATE_COLLAPSED);
-                }
+                log.i("STATE_COLLAPSED");
+                if (mCurrentState != STATE_COLLAPSED) onStateChanged(appBarLayout, STATE_COLLAPSED);
                 mCurrentState = STATE_COLLAPSED;
 
             } else {
+                log.i("STATE_IDLE");
                 if(appbarOffset != verticalOffset) {
                     appbarOffset = verticalOffset;
                     onStateChanged(appBarLayout, STATE_IDLE);
@@ -506,7 +507,6 @@ public class BoardReadFragment extends DialogFragment implements
             }
         }
 
-        abstract void onStateChanged(AppBarLayout appBarLayout, int state);
     }
 
     // Set the toolbar Icon and title as the appbarlayout is scrolling, which is notified by
@@ -516,22 +516,27 @@ public class BoardReadFragment extends DialogFragment implements
         int size = Math.abs(appbarOffset) / 6;
         spannable.setSpan(new AbsoluteSizeSpan(size), 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         binding.toolbarBoardRead.setTitle(spannable);
+
         switch(state) {
             case STATE_COLLAPSED:
-                //String userPic = (TextUtils.isEmpty(obj.getUserPic()))? Constants.imgPath + "ic_user_blank_gray" : obj.getUserPic();
+                String userPic = (TextUtils.isEmpty(obj.userPic)? Constants.imgPath + "ic_user_blank_gray" : obj.userPic);
+                imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
+                // Handle click event in imgViewModel.getGlideDrawableTarget().observe()
+                //binding.toolbarBoardRead.setOnClickListener(view -> dismiss());
+
                 binding.toolbarBoardRead.setNavigationIcon(null);
                 binding.toolbarBoardRead.setTitle(spannable);
                 binding.toolbarBoardRead.setSubtitle(obj.userName);
-                imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
-                binding.toolbarBoardRead.setOnClickListener(view -> dismiss());
+
                 break;
 
             case STATE_EXPANDED:
                 binding.toolbarBoardRead.setNavigationIcon(R.drawable.ic_action_navigation);
+
                 if(tabPage == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
                     binding.toolbarBoardRead.setTitle(autoTitle);
-                }
-                else binding.toolbarBoardRead.setTitle(tabTitle);
+                } else binding.toolbarBoardRead.setTitle(tabTitle);
+
                 binding.toolbarBoardRead.setSubtitle("");
                 binding.toolbarBoardRead.setLogo(null);
                 break;
@@ -602,6 +607,7 @@ public class BoardReadFragment extends DialogFragment implements
     private void showPostOwnerAutoClub(TextView autoclub) {
         // Exclude the admin post.
         if(TextUtils.isEmpty(postOwnerId)) return;
+
         firestore.collection("users").document(postOwnerId).get().addOnSuccessListener(snapshot -> {
             if(snapshot.exists()) {
                 String jsonAutoClub = snapshot.getString("auto_data");
@@ -617,7 +623,6 @@ public class BoardReadFragment extends DialogFragment implements
                             sb.append(json.optString(i)).append(" ");
                         }
                     }
-
                     autoclub.setText(sb.toString());
                 } catch(JSONException e) { e.printStackTrace(); }
             }

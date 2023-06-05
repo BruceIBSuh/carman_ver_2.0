@@ -66,6 +66,7 @@ public class StationEvRunnable implements Runnable {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
         Location location = callback.getEvStationLocation();
+
         // Get the sido code based on the current location using reverse Geocoding to narrow the
         // querying scope.
         try {

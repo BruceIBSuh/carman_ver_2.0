@@ -18,7 +18,7 @@
         android:layout_marginStart="3dp"
         android:gravity="center_vertical"
         android:text="@string/board_comment_header"
-        android:textSize="@dimen/subtitle"
+        android:textSize="15sp"
         android:textStyle="bold" />
     <TextView
         android:id="@+id/header_comment_cnt"

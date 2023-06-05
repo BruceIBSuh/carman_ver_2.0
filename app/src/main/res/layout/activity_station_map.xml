@@ -89,7 +89,7 @@
         android:clickable="true"
         android:focusable="true"
         app:srcCompat="@drawable/ic_arrow_up"
-        app:backgroundTint="@android:color/holo_red_light"
+        app:backgroundTint="@android:color/holo_green_light"
         app:rippleColor="@color/colorPrimary"
         app:layout_anchor="@+id/recycler_comments"
         app:layout_anchorGravity="end|top" />

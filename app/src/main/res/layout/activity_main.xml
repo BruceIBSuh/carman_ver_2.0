@@ -88,7 +88,7 @@
         android:background="@color/recyclerDivider"
         app:layout_insetEdge="bottom">
 
-        <com.silverback.carman.views.ProgressButton
+        <com.silverback.carman.views.StationProgressButton
             android:id="@+id/progbtn_svc"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -103,7 +103,7 @@
             app:imgRef="@drawable/bg_svc_station"
             app:btnId="svc" />
 
-        <com.silverback.carman.views.ProgressButton
+        <com.silverback.carman.views.StationProgressButton
             android:id="@+id/progbtn_hydro"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -129,7 +129,7 @@
             app:layout_constraintStart_toEndOf="@+id/progbtn_hydro"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <com.silverback.carman.views.ProgressButton
+        <com.silverback.carman.views.StationProgressButton
             android:id="@+id/progbtn_elec"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -142,7 +142,7 @@
             app:imgRef="@drawable/ic_elec_station"
             app:btnId="elec" />
 
-        <com.silverback.carman.views.ProgressButton
+        <com.silverback.carman.views.StationProgressButton
             android:id="@+id/progbtn_gas"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
