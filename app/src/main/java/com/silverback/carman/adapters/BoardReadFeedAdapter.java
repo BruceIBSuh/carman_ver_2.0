@@ -100,6 +100,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         TextView getCommentCountView() {
             return headerBinding.headerCommentCnt;
         }
+
         SwitchCompat getCommentSwitch() { return headerBinding.switchComment; }
     }
 
@@ -110,7 +111,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             this.inputBinding = BoardReadInputBinding.bind(itemView);
         }
 
-        EditText getCommentInputView() { return inputBinding.etComment; }
+        //EditText getCommentInputView() { return inputBinding.etComment; }
     }
 
     private static class CommentListViewHolder extends RecyclerView.ViewHolder {
@@ -249,14 +250,16 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
         if(isChecked) {
             commentBinding.recyclerComments.setVisibility(View.VISIBLE);
-            inputBinding.rootCommentInput.setVisibility(View.VISIBLE);
+            //inputBinding.rootCommentInput.setVisibility(View.VISIBLE);
+
             // Handle the visibility of the comment loading button in the bottom
             final String count = headerBinding.headerCommentCnt.getText().toString();
             int visible = (Integer.parseInt(count) > PAGING_COMMENT) ? View.VISIBLE : View.INVISIBLE;
             callback.showCommentLoadButton(visible);
         } else {
             commentBinding.recyclerComments.setVisibility(View.GONE);
-            inputBinding.rootCommentInput.setVisibility(View.GONE);
+            //inputBinding.rootCommentInput.setVisibility(View.GONE);
+
             callback.onCommentSwitchChanged(false);
             commentAdapter.switchCommentReplyOff();
         }
