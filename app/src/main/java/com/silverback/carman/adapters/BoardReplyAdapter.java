@@ -25,7 +25,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
-import com.silverback.carman.databinding.ItemviewBoardReplyBinding;
+import com.silverback.carman.databinding.BoardItemviewReplyBinding;
 import com.silverback.carman.databinding.PopupCommentOverflowBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -84,11 +84,10 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        ItemviewBoardReplyBinding replyBinding;
-
+        BoardItemviewReplyBinding replyBinding;
         public ViewHolder(View replyView) {
             super(replyView);
-            this.replyBinding = ItemviewBoardReplyBinding.bind(replyView);
+            this.replyBinding = BoardItemviewReplyBinding.bind(replyView);
         }
 
         TextView getUserNameView() { return replyBinding.tvUserName; }
@@ -101,7 +100,9 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View replyView = LayoutInflater.from(parent.getContext()).inflate(R.layout.itemview_board_reply, parent, false);
+        View replyView = LayoutInflater.from(parent.getContext()).inflate(
+                R.layout.board_itemview_reply, parent, false
+        );
         weakContextRef = new WeakReference<>(parent.getContext());
         return new ViewHolder(replyView);
     }
@@ -207,7 +208,8 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         });
     }
 
-    private static final DiffUtil.ItemCallback<DocumentSnapshot> DIFF_CALLBACK_REPLY = new DiffUtil.ItemCallback<DocumentSnapshot>() {
+    private static final DiffUtil.ItemCallback<DocumentSnapshot> DIFF_CALLBACK_REPLY =
+            new DiffUtil.ItemCallback<DocumentSnapshot>() {
         @Override
         public boolean areItemsTheSame(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
             return oldItem.getId().equals(newItem.getId());

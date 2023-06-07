@@ -889,10 +889,13 @@ public class MainActivity extends BaseActivity implements
     // Implement ActivityResultCallback<Intent> defined as a param in registerForActivityResult.
     private void getMainActivityResult(ActivityResult result) {
         log.i("Back to the inital state");
-
         // Reset intial values and back to the initial state.
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
-        if(binding.mainFab.getVisibility() == View.VISIBLE) binding.mainFab.setVisibility(View.GONE);
+
+        if(binding.mainFab.getVisibility() == View.VISIBLE) {
+            binding.mainFab.setVisibility(View.GONE);
+        }
+
         binding.appbar.setExpanded(true, true);
         infoBoard = FuelStation.GAS.ordinal();
 
@@ -921,6 +924,8 @@ public class MainActivity extends BaseActivity implements
             case Constants.REQUEST_MAIN_EXPENSE_TOTAL:
                 int total = resultIntent.getIntExtra("expense", 0);
                 log.i("total expense: %s", total);
+                // If the total is larger than zero, meaning that any expense is added, the total
+                // number should be animated.
                 mainContentFragment.updateExpensePagerFeed(autoId, total > 0);
                 break;
 
@@ -937,7 +942,9 @@ public class MainActivity extends BaseActivity implements
                 bundle.putInt("autoId", autoId);
                 bundle.putBoolean("isAnimActive", false);
                 mainContentFragment.setArguments(bundle);
-                getSupportFragmentManager().beginTransaction().replace(R.id.nav_host_fragment, mainContentFragment).commit();
+                getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.nav_host_fragment, mainContentFragment)
+                        .commit();
 
                 break;
 

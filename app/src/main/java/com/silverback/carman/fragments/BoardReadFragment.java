@@ -97,9 +97,11 @@ public class BoardReadFragment extends DialogFragment implements
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFragment.class);
 
     public static final int POST_CONTENT = 0;
-    public static final int COMMENT_HEADER = 1;
-    public static final int COMMENT_LIST = 2;
-    public static final int EMPTY_VIEW = 3;
+    public static final int POST_EVAL = 1;
+    public static final int COMMENT_HEADER = 2;
+    public static final int COMMENT_INPUT = 3;
+    public static final int COMMENT_LIST = 4;
+    public static final int EMPTY_VIEW = 5;
 
     // Constants
     private static final int STATE_COLLAPSED = 0;
@@ -239,17 +241,18 @@ public class BoardReadFragment extends DialogFragment implements
         showPostOwnerAutoClub(binding.tvAutoinfo);
 
         // Event handler for buttons
-        binding.imgbtnComment.setOnClickListener(this);
-        binding.imgbtnLoadComment.setOnClickListener(this);
-        binding.imgbtnCompathy.setOnClickListener(view -> setCompathyCount());
-        binding.imgbtnSendComment.setOnClickListener(this);
+        //binding.imgbtnComment.setOnClickListener(this);
+        //binding.imgbtnLoadComment.setOnClickListener(this);
+        //binding.imgbtnCompathy.setOnClickListener(view -> setCompathyCount());
+        //binding.imgbtnSendComment.setOnClickListener(this);
         // Implements the abstract method of AppBarStateChangeListener to be notified of the state
         // of appbarlayout as it is scrolling, which changes the toolbar title and icon by the
         // scroling state.
         binding.appbarBoardRead.addOnOffsetChangedListener(new AppBarStateChangeListener() {
             @Override
             public void onStateChanged(AppBarLayout appBarLayout, int state) {
-                setToolbarTitleIcon(state);
+                int totalRange = appBarLayout.getTotalScrollRange();
+                setToolbarTitleIcon(totalRange, state);
             }
         });
 
@@ -356,11 +359,21 @@ public class BoardReadFragment extends DialogFragment implements
         } else return false;
     }
 
+    @Override
+    public void onPostEvalClicked(boolean isLike) {
+        if(isLike) {
+            log.i("like clicked");
+            setCompathyCount();
+        } else {
+            log.i("dislike clicked");
+        }
+    }
+
     // Implement BoardReadFeedAdapter.ReadFeedAdapterCallback to handle the visibiillity of the button
     // which loads more comments to load if the number of comments are more than the comment pagination.
     @Override
     public void showCommentLoadButton(int isVisible) {
-        binding.imgbtnLoadComment.setVisibility(isVisible);
+        //binding.imgbtnLoadComment.setVisibility(isVisible);
     }
 
     @Override
@@ -368,8 +381,15 @@ public class BoardReadFragment extends DialogFragment implements
         if(!isChecked) {
             ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
                     .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
-            if(binding.imgbtnLoadComment.isShown()) binding.imgbtnLoadComment.setVisibility(View.GONE);
+            //if(binding.imgbtnLoadComment.isShown()) binding.imgbtnLoadComment.setVisibility(View.GONE);
         }
+    }
+
+    @Override
+    public void onCommentUploadClicked(CharSequence comment) {
+        if(TextUtils.isEmpty(comment)) {
+            Snackbar.make(binding.getRoot(), getString(R.string.board_msg_no_comment), Snackbar.LENGTH_SHORT).show();
+        } else uploadComment(comment.toString());
     }
 
     @Override
@@ -379,23 +399,26 @@ public class BoardReadFragment extends DialogFragment implements
             // move to SettingPrefActivity to make a user name.
             if(checkUserName()) {
                 int visibility = isCommentVisible ? View.GONE : View.VISIBLE;
-                binding.constraintComment.setVisibility(visibility);
-                binding.etComment.getText().clear();
+
+                //binding.constraintComment.setVisibility(visibility);
+                //binding.etComment.getText().clear();
 
                 if(!isCommentVisible) {
-                    binding.etComment.requestFocus();
+                    //binding.etComment.requestFocus();
                     commentAdapter.notifyItemChanged(checkedPos, true);
                 }
 
                 isCommentVisible = !isCommentVisible;
             }
 
-        } else if(v.getId() == R.id.imgbtn_send_comment) {
+        }
+        /*
+        else if(v.getId() == R.id.imgbtn_send_comment) {
             if(TextUtils.isEmpty(binding.etComment.getText())) {
                 Snackbar.make(binding.getRoot(), getString(R.string.board_msg_no_comment), Snackbar.LENGTH_SHORT).show();
             } else uploadComment();
-
-        } else if(v.getId() == R.id.imgbtn_load_comment) {
+        */
+        else if(v.getId() == R.id.imgbtn_load_comment) {
             if(cntComment > commentAdapter.getItemCount()) queryPaginationUtil.setNextCommentQuery();
             else {
                 final String msg = getString(R.string.board_msg_no_comment);
@@ -435,7 +458,8 @@ public class BoardReadFragment extends DialogFragment implements
     public void deleteComment(DocumentSnapshot doc) {
         postRef.update("cnt_comment", FieldValue.increment(-1)).addOnSuccessListener(bVoid -> {
             cntComment--;
-            if(cntComment <= PAGING_COMMENT) binding.imgbtnLoadComment.setVisibility(View.GONE);
+            //if(cntComment <= PAGING_COMMENT) binding.imgbtnLoadComment.setVisibility(View.GONE);
+
             binding.tvCntComment.setText(String.valueOf(cntComment));
 
             // Update the comment count in BoardReadFragment.
@@ -457,11 +481,12 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void OnReplySwitchChecked(int checkedPos, int bindingPos) {
         if(imm.isActive()) imm.hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
+
         // Hide the comment input if the reply switch turns on.
-        if(binding.etComment.isFocused()) {
-            binding.constraintComment.setVisibility(View.GONE);
-            isCommentVisible = false;
-        }
+//        if(binding.etComment.isFocused()) {
+//            binding.constraintComment.setVisibility(View.GONE);
+//            isCommentVisible = false;
+//        }
 
         this.checkedPos = bindingPos;
     }
@@ -481,24 +506,25 @@ public class BoardReadFragment extends DialogFragment implements
     // The reason that the listener should be implemented first is that the listener notifies every
     // scrolling changes which keep the view being invalidated. The abstract class may, in turn,
     // receive changes and only notifies the specified state to the view.
-    abstract class AppBarStateChangeListener implements AppBarLayout.OnOffsetChangedListener {
+    private abstract class AppBarStateChangeListener implements AppBarLayout.OnOffsetChangedListener {
         abstract void onStateChanged(AppBarLayout appBarLayout, int state);
         int mCurrentState = STATE_IDLE;
+
         @Override
         public final void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
-            log.i("offset changed: %s", verticalOffset);
+            //log.i("offset changed: %s", verticalOffset);
             if (verticalOffset == 0) {
-                log.i("STATE_EXPANDED");
+                //log.i("STATE_EXPANDED");
                 if (mCurrentState != STATE_EXPANDED) onStateChanged(appBarLayout, STATE_EXPANDED);
                 mCurrentState = STATE_EXPANDED;
 
-            } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
-                log.i("STATE_COLLAPSED");
+            } else if (Math.abs(verticalOffset) == appBarLayout.getTotalScrollRange()) {
+                //log.i("STATE_COLLAPSED");
                 if (mCurrentState != STATE_COLLAPSED) onStateChanged(appBarLayout, STATE_COLLAPSED);
                 mCurrentState = STATE_COLLAPSED;
 
             } else {
-                log.i("STATE_IDLE");
+                //log.i("STATE_IDLE");
                 if(appbarOffset != verticalOffset) {
                     appbarOffset = verticalOffset;
                     onStateChanged(appBarLayout, STATE_IDLE);
@@ -511,21 +537,27 @@ public class BoardReadFragment extends DialogFragment implements
 
     // Set the toolbar Icon and title as the appbarlayout is scrolling, which is notified by
     // AppBarStateChangeListener.
-    private void setToolbarTitleIcon(int state) {
+    private void setToolbarTitleIcon(int totalRange, int state) {
         SpannableString spannable = new SpannableString(obj.postTitle);
         int size = Math.abs(appbarOffset) / 6;
-        spannable.setSpan(new AbsoluteSizeSpan(size), 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int flag = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
+        spannable.setSpan(new AbsoluteSizeSpan(size), 0, spannable.length(), flag);
         binding.toolbarBoardRead.setTitle(spannable);
 
         switch(state) {
             case STATE_COLLAPSED:
-                String userPic = (TextUtils.isEmpty(obj.userPic)? Constants.imgPath + "ic_user_blank_gray" : obj.userPic);
+                String userPic = TextUtils.isEmpty(obj.userPic)
+                        ? Constants.imgPath + "ic_user_blank_gray"
+                        : obj.userPic;
                 imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
+
                 // Handle click event in imgViewModel.getGlideDrawableTarget().observe()
                 //binding.toolbarBoardRead.setOnClickListener(view -> dismiss());
 
-                binding.toolbarBoardRead.setNavigationIcon(null);
+                final int range = totalRange / 6;
+                spannable.setSpan(new AbsoluteSizeSpan(range), 0, spannable.length(), flag);
                 binding.toolbarBoardRead.setTitle(spannable);
+                binding.toolbarBoardRead.setNavigationIcon(null);
                 binding.toolbarBoardRead.setSubtitle(obj.userName);
 
                 break;
@@ -547,10 +579,11 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     // Method for uploading the comment to Firestore
-    private void uploadComment() {
+    private void uploadComment(String str) {
         Map<String, Object> comment = new HashMap<>();
         comment.put("cnt_reply", 0);
-        comment.put("comment", binding.etComment.getText().toString());
+        //comment.put("comment", binding.etComment.getText().toString());
+        comment.put("comment", str);
         comment.put("timestamp", FieldValue.serverTimestamp());
         comment.put("user_id", viewerId);
 
@@ -568,7 +601,7 @@ public class BoardReadFragment extends DialogFragment implements
         }).addOnFailureListener(Throwable::printStackTrace);
 
         imm.hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
-        binding.constraintComment.setVisibility(View.GONE);
+        //binding.constraintComment.setVisibility(View.GONE);
         isCommentVisible = !isCommentVisible;
     }
 

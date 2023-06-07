@@ -49,11 +49,10 @@ import java.util.Map;
 import java.util.Objects;
 
 public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapter.ViewHolder> implements
-        BoardReplyAdapter.ReplyCallback
-{
+        BoardReplyAdapter.ReplyCallback {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardCommentAdapter.class);
-
+    private BoardItemviewCommentBinding commentBinding;
     private final CommentAdapterListener commentListener;
     private final FirebaseFirestore firestore;
     private final AsyncListDiffer<DocumentSnapshot> mDiffer;
@@ -79,8 +78,8 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
     // Constructor
-    public BoardCommentAdapter(Context context, List<DocumentSnapshot> commentList, String viewerId,
-            CommentAdapterListener listener) {
+    public BoardCommentAdapter(Context context, List<DocumentSnapshot> commentList,
+                               String viewerId, CommentAdapterListener listener) {
         this.context = context;
         this.commentList = commentList;
         this.viewerId = viewerId;
@@ -134,6 +133,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         BoardItemviewCommentBinding commentBinding = BoardItemviewCommentBinding.inflate(
                 LayoutInflater.from(context), parent, false);
+
         commentBinding.etCommentReply.setOnFocusChangeListener((v, isFocused) -> {
             // Check if the name exists, the method of which is defined in BoardReadFragment.
             if(isFocused) commentListener.OnReplyContentFocused(v);
