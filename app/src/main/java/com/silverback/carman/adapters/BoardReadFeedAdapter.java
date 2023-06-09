@@ -1,20 +1,21 @@
 package com.silverback.carman.adapters;
 
 import static com.silverback.carman.BoardActivity.PAGING_COMMENT;
-import static com.silverback.carman.fragments.BoardReadFragment.POST_EVAL;
+import static com.silverback.carman.fragments.BoardReadFragment.BANNDER_ADMOB;
 import static com.silverback.carman.fragments.BoardReadFragment.COMMENT_HEADER;
-import static com.silverback.carman.fragments.BoardReadFragment.COMMENT_INPUT;
 import static com.silverback.carman.fragments.BoardReadFragment.COMMENT_LIST;
 import static com.silverback.carman.fragments.BoardReadFragment.EMPTY_VIEW;
 import static com.silverback.carman.fragments.BoardReadFragment.POST_CONTENT;
 
 import android.content.Context;
+import android.util.DisplayMetrics;
 import android.util.TypedValue;
+import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.CompoundButton;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -30,12 +31,16 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardReadCommentBinding;
 import com.silverback.carman.databinding.BoardReadEvalBinding;
 import com.silverback.carman.databinding.BoardReadHeaderBinding;
 import com.silverback.carman.databinding.BoardReadInputBinding;
 import com.silverback.carman.databinding.BoardReadPostBinding;
+import com.silverback.carman.databinding.MainContentAdsBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -50,7 +55,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         CompoundButton.OnCheckedChangeListener {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFeedAdapter.class);
-    private final static int NUM_FEED = 6;
+    private final static int NUM_FEED = 4;
 
     private Context context;
     private final ReadFeedAdapterCallback callback;
@@ -59,6 +64,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     private BoardReadEvalBinding evalBinding;
     private BoardReadHeaderBinding headerBinding;
     private BoardReadCommentBinding commentBinding;
+    private MainContentAdsBinding adBinding;
     private BoardReadInputBinding inputBinding;
     private final BoardCommentAdapter commentAdapter;
 
@@ -82,6 +88,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
     }
 
+    /*
     private static class PostEvalViewHolder extends RecyclerView.ViewHolder {
         BoardReadEvalBinding evalBinding;
         public PostEvalViewHolder(View itemView) {
@@ -89,6 +96,8 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             this.evalBinding = BoardReadEvalBinding.bind(itemView);
         }
     }
+
+     */
 
     private static class CommentHeaderViewHolder extends RecyclerView.ViewHolder {
         BoardReadHeaderBinding headerBinding;
@@ -104,6 +113,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         SwitchCompat getCommentSwitch() { return headerBinding.switchComment; }
     }
 
+    /*
     public static class CommentInputViewHolder extends RecyclerView.ViewHolder {
         BoardReadInputBinding inputBinding;
         public CommentInputViewHolder(View itemView) {
@@ -113,6 +123,8 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
         //EditText getCommentInputView() { return inputBinding.etComment; }
     }
+
+     */
 
     private static class CommentListViewHolder extends RecyclerView.ViewHolder {
         BoardReadCommentBinding commentBinding;
@@ -126,6 +138,12 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
         RecyclerView getCommentRecyclerView() {
             return commentBinding.recyclerComments;
+        }
+    }
+
+    public static class AdViewHolder extends RecyclerView.ViewHolder {
+        public AdViewHolder(View itemView) {
+            super(itemView);
         }
     }
 
@@ -144,25 +162,29 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 postBinding = BoardReadPostBinding.inflate(inflater, parent, false);
                 return new PostContentViewHolder(postBinding.getRoot());
 
-            case POST_EVAL:
-                evalBinding = BoardReadEvalBinding.inflate(inflater, parent, false);
-                evalBinding.imgbtnLike.setOnClickListener(v -> callback.onPostEvalClicked(true));
-                evalBinding.imgbtnDislike.setOnClickListener(v -> callback.onPostEvalClicked(false));
-                return new PostEvalViewHolder(evalBinding.getRoot());
+//            case POST_EVAL:
+//                evalBinding = BoardReadEvalBinding.inflate(inflater, parent, false);
+//                evalBinding.imgbtnLike.setOnClickListener(v -> callback.onPostEvalClicked(true));
+//                evalBinding.imgbtnDislike.setOnClickListener(v -> callback.onPostEvalClicked(false));
+//                return new PostEvalViewHolder(evalBinding.getRoot());
 
             case COMMENT_HEADER:
                 headerBinding = BoardReadHeaderBinding.inflate(inflater, parent, false);
                 headerBinding.switchComment.setOnCheckedChangeListener(this);
                 return new CommentHeaderViewHolder(headerBinding.getRoot());
 
-            case COMMENT_INPUT:
-                inputBinding = BoardReadInputBinding.inflate(inflater, parent, false);
-                CharSequence comment = inputBinding.etComment.getText();
-                inputBinding.imgbtnSendComment.setOnClickListener(v -> {
-                    callback.onCommentUploadClicked(comment);
-                    inputBinding.etComment.getText().clear();
-                });
-                return new CommentInputViewHolder(inputBinding.getRoot());
+            case BANNDER_ADMOB:
+                adBinding = MainContentAdsBinding.inflate(inflater, parent, false);
+                return new AdViewHolder(adBinding.getRoot());
+
+//            case COMMENT_INPUT:
+//                inputBinding = BoardReadInputBinding.inflate(inflater, parent, false);
+//                CharSequence comment = inputBinding.etComment.getText();
+//                inputBinding.imgbtnSendComment.setOnClickListener(v -> {
+//                    callback.onCommentUploadClicked(comment);
+//                    inputBinding.etComment.getText().clear();
+//                });
+//                return new CommentInputViewHolder(inputBinding.getRoot());
 
             case COMMENT_LIST:
                 commentBinding = BoardReadCommentBinding.inflate(inflater, parent,false);
@@ -192,18 +214,40 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             case POST_CONTENT:
                 readPostContent(postingObj);
                 break;
-            case POST_EVAL:
-                break;
+//            case POST_EVAL:
+//                break;
             case COMMENT_HEADER:
                 final CommentHeaderViewHolder headerHolder = (CommentHeaderViewHolder)holder;
                 headerHolder.getCommentCountView().setText(String.valueOf(postingObj.cntComment));
                 break;
-            case COMMENT_INPUT:
-                final CommentInputViewHolder inputHolder = (CommentInputViewHolder)holder;
-                break;
+//            case COMMENT_INPUT:
+//                final CommentInputViewHolder inputHolder = (CommentInputViewHolder)holder;
+//                break;
+
             case COMMENT_LIST:
                 final CommentListViewHolder commentHolder = (CommentListViewHolder)holder;
                 commentHolder.getCommentRecyclerView().setAdapter(commentAdapter);
+                break;
+
+            case BANNDER_ADMOB:
+                AdView adView = new AdView(context);
+                adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
+                adBinding.getRoot().addView(adView);
+
+                WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
+                Display display = wm.getDefaultDisplay();
+                DisplayMetrics outMetrics = new DisplayMetrics();
+                display.getMetrics(outMetrics);
+                float pxWidth = outMetrics.widthPixels;
+                float density = outMetrics.density;
+
+                int adWidth = (int) (pxWidth / density);
+                AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context,adWidth);
+
+                AdRequest adRequest = new AdRequest.Builder().build();
+                adView.setAdSize(adSize);
+                adView.loadAd(adRequest);
+
                 break;
         }
     }
@@ -231,11 +275,12 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     public int getItemViewType(int position) {
         switch(position) {
             case 0: return POST_CONTENT;
-            case 1: return POST_EVAL;
-            case 2: return COMMENT_HEADER;
-            case 3: return COMMENT_INPUT;
-            case 4: return COMMENT_LIST;
-            case 5: return EMPTY_VIEW;
+            //case 1: return POST_EVAL;
+            case 1: return COMMENT_HEADER;
+            //case 3: return COMMENT_INPUT;
+            case 2: return BANNDER_ADMOB;
+            case 3: return COMMENT_LIST;
+            case 4: return EMPTY_VIEW;
             default: return -1;
         }
     }

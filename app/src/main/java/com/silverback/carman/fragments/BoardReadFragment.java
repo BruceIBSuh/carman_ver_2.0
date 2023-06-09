@@ -99,11 +99,12 @@ public class BoardReadFragment extends DialogFragment implements
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFragment.class);
 
     public static final int POST_CONTENT = 0;
-    public static final int POST_EVAL = 1;
-    public static final int COMMENT_HEADER = 2;
-    public static final int COMMENT_INPUT = 3;
-    public static final int COMMENT_LIST = 4;
-    public static final int EMPTY_VIEW = 5;
+    //public static final int POST_EVAL = 1;
+    public static final int COMMENT_HEADER = 1;
+    //public static final int COMMENT_INPUT = 3;
+    public static final int BANNDER_ADMOB = 2;
+    public static final int COMMENT_LIST = 3;
+    public static final int EMPTY_VIEW = 4;
 
     // Constants
     private static final int STATE_COLLAPSED = 0;
