@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.ViewHolder> {
+
     final LoggingHelper log = LoggingHelperFactory.create(BoardReplyAdapter.class);
 
     private WeakReference<Context> weakContextRef;
@@ -66,7 +67,9 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         return InnerReplyAdapterClazz.sInstance;
     }
 
-    public void initReplyAdapter(ReplyCallback callback, BoardCommentAdapter.ViewHolder holder, String viewerId) {
+    public void initReplyAdapter(ReplyCallback callback,
+                                 BoardCommentAdapter.ViewHolder holder, String viewerId) {
+
         this.replyCallback = callback;
         this.commentHolder = holder;
         this.viewerId = viewerId;

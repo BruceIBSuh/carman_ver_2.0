@@ -6,8 +6,11 @@ import static com.silverback.carman.fragments.BoardReadFragment.COMMENT_HEADER;
 import static com.silverback.carman.fragments.BoardReadFragment.COMMENT_LIST;
 import static com.silverback.carman.fragments.BoardReadFragment.EMPTY_VIEW;
 import static com.silverback.carman.fragments.BoardReadFragment.POST_CONTENT;
+import static com.silverback.carman.utils.Constants.MAX_COMMENT_LENGTH;
 
 import android.content.Context;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Display;
@@ -15,10 +18,14 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.CompoundButton;
+import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.SwitchCompat;
@@ -36,9 +43,7 @@ import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardReadCommentBinding;
-import com.silverback.carman.databinding.BoardReadEvalBinding;
 import com.silverback.carman.databinding.BoardReadHeaderBinding;
-import com.silverback.carman.databinding.BoardReadInputBinding;
 import com.silverback.carman.databinding.BoardReadPostBinding;
 import com.silverback.carman.databinding.MainContentAdsBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -52,7 +57,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  implements
-        CompoundButton.OnCheckedChangeListener {
+        CompoundButton.OnCheckedChangeListener, TextWatcher {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFeedAdapter.class);
     private final static int NUM_FEED = 4;
@@ -61,18 +66,21 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     private final ReadFeedAdapterCallback callback;
     private final CustomPostingObject postingObj;
     private BoardReadPostBinding postBinding;
-    private BoardReadEvalBinding evalBinding;
     private BoardReadHeaderBinding headerBinding;
     private BoardReadCommentBinding commentBinding;
     private MainContentAdsBinding adBinding;
-    private BoardReadInputBinding inputBinding;
     private final BoardCommentAdapter commentAdapter;
 
+    private String comment;
+
+
+
     public interface ReadFeedAdapterCallback {
-        void onPostEvalClicked(boolean isLike);
-        void showCommentLoadButton(int isVisible);
+        void onPostEvaluation(boolean isLike);
         void onCommentSwitchChanged(boolean isChecked);
-        void onCommentUploadClicked(CharSequence comment);
+        void onCommentFocused();
+        void onCommentUpload(String comment);
+        void onLoadComment();
     }
 
     public BoardReadFeedAdapter(CustomPostingObject postingObj, BoardCommentAdapter commentAdapter,
@@ -109,7 +117,11 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         TextView getCommentCountView() {
             return headerBinding.headerCommentCnt;
         }
-
+        Button getCommentUpload() { return headerBinding.btnUploadComment; }
+        EditText getCommentView() { return headerBinding.etComment; }
+        TextView getTextNumber() { return headerBinding.tvNumText; }
+        ImageButton getLikeButton() { return headerBinding.imgbtnLike; }
+        ImageButton getDislikeButton() { return headerBinding.imgbtnDislike; }
         SwitchCompat getCommentSwitch() { return headerBinding.switchComment; }
     }
 
@@ -139,6 +151,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         RecyclerView getCommentRecyclerView() {
             return commentBinding.recyclerComments;
         }
+        Button getLoadComment() { return commentBinding.btnLoadComment; }
     }
 
     public static class AdViewHolder extends RecyclerView.ViewHolder {
@@ -162,29 +175,17 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 postBinding = BoardReadPostBinding.inflate(inflater, parent, false);
                 return new PostContentViewHolder(postBinding.getRoot());
 
-//            case POST_EVAL:
-//                evalBinding = BoardReadEvalBinding.inflate(inflater, parent, false);
-//                evalBinding.imgbtnLike.setOnClickListener(v -> callback.onPostEvalClicked(true));
-//                evalBinding.imgbtnDislike.setOnClickListener(v -> callback.onPostEvalClicked(false));
-//                return new PostEvalViewHolder(evalBinding.getRoot());
-
             case COMMENT_HEADER:
                 headerBinding = BoardReadHeaderBinding.inflate(inflater, parent, false);
                 headerBinding.switchComment.setOnCheckedChangeListener(this);
+                headerBinding.etComment.addTextChangedListener(this);
+                headerBinding.etComment.setOnFocusChangeListener((v, b) -> callback.onCommentFocused());
+
                 return new CommentHeaderViewHolder(headerBinding.getRoot());
 
             case BANNDER_ADMOB:
                 adBinding = MainContentAdsBinding.inflate(inflater, parent, false);
                 return new AdViewHolder(adBinding.getRoot());
-
-//            case COMMENT_INPUT:
-//                inputBinding = BoardReadInputBinding.inflate(inflater, parent, false);
-//                CharSequence comment = inputBinding.etComment.getText();
-//                inputBinding.imgbtnSendComment.setOnClickListener(v -> {
-//                    callback.onCommentUploadClicked(comment);
-//                    inputBinding.etComment.getText().clear();
-//                });
-//                return new CommentInputViewHolder(inputBinding.getRoot());
 
             case COMMENT_LIST:
                 commentBinding = BoardReadCommentBinding.inflate(inflater, parent,false);
@@ -214,19 +215,26 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             case POST_CONTENT:
                 readPostContent(postingObj);
                 break;
-//            case POST_EVAL:
-//                break;
+
             case COMMENT_HEADER:
                 final CommentHeaderViewHolder headerHolder = (CommentHeaderViewHolder)holder;
                 headerHolder.getCommentCountView().setText(String.valueOf(postingObj.cntComment));
+                headerHolder.getCommentUpload().setOnClickListener(v -> {
+                    callback.onCommentUpload(comment);
+                    headerHolder.getCommentView().getText().clear();
+                });
+                headerHolder.getLikeButton().setOnClickListener(v -> callback.onPostEvaluation(true));
+                headerHolder.getDislikeButton().setOnClickListener(v -> callback.onPostEvaluation(false));
+
                 break;
-//            case COMMENT_INPUT:
-//                final CommentInputViewHolder inputHolder = (CommentInputViewHolder)holder;
-//                break;
 
             case COMMENT_LIST:
                 final CommentListViewHolder commentHolder = (CommentListViewHolder)holder;
-                commentHolder.getCommentRecyclerView().setAdapter(commentAdapter);
+                //commentHolder.getCommentRecyclerView().setAdapter(commentAdapter);
+                commentHolder.getLoadComment().setOnClickListener(v -> {
+                    callback.onLoadComment();
+                });
+
                 break;
 
             case BANNDER_ADMOB:
@@ -256,17 +264,26 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position, List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
-            // Update the number of comments
-            if(payloads.get(0) instanceof Integer) {
-                CommentHeaderViewHolder commentHolder = (CommentHeaderViewHolder)holder;
-                final String cntComment = String.valueOf(payloads.get(0));
-                commentHolder.getCommentCountView().setText(cntComment);
-                // Turn the comment switch on to show the comment list.
-                if(!commentHolder.getCommentSwitch().isChecked()) {
-                    commentHolder.getCommentSwitch().setChecked(true);
+            if(holder instanceof CommentHeaderViewHolder) {
+                CommentHeaderViewHolder headerHolder = (CommentHeaderViewHolder) holder;
+                for(Object obj : payloads) {
+                    if(obj instanceof Integer) {
+                        final String cntComment = String.valueOf(obj);
+                        headerHolder.getCommentCountView().setText(cntComment);
+                    } else if(obj instanceof CharSequence) {
+                        int length = ((CharSequence) obj).length();
+                        String textNum = String.format("%s/%s", length, MAX_COMMENT_LENGTH);
+                        headerHolder.getTextNumber().setText(textNum);
+                    }
                 }
-
+            } else if(holder instanceof CommentListViewHolder) {
+                for(Object obj : payloads) {
+                    if(obj instanceof Boolean) {
+                        ((CommentListViewHolder)holder).getLoadComment().setVisibility(View.INVISIBLE);
+                    }
+                }
             }
+
         }
 
     }
@@ -275,9 +292,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     public int getItemViewType(int position) {
         switch(position) {
             case 0: return POST_CONTENT;
-            //case 1: return POST_EVAL;
             case 1: return COMMENT_HEADER;
-            //case 3: return COMMENT_INPUT;
             case 2: return BANNDER_ADMOB;
             case 3: return COMMENT_LIST;
             case 4: return EMPTY_VIEW;
@@ -290,24 +305,42 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         return NUM_FEED;
     }
 
-    // Implement OnCheckedChangeListener of the comment switch button in the header
+
+
+    @Override
+    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+    @Override
+    public void onTextChanged(CharSequence s, int start, int before, int count) {
+        if(s.length() <= MAX_COMMENT_LENGTH) notifyItemChanged(COMMENT_HEADER, s);
+        else Toast.makeText(context, "Text Limit", Toast.LENGTH_SHORT).show();
+        this.comment = s.toString();
+
+    }
+    @Override
+    public void afterTextChanged(Editable s) {}
+
+
+    // Implement OnCheckedChangeListener of the comment switch button in the header, the value of
+    // which is passed to onCommentSwitchChanged() of BoardReadFragment to expand and scroll the
+    // fragment appbar and recyclerview.
     @Override
     public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
         if(isChecked) {
             commentBinding.recyclerComments.setVisibility(View.VISIBLE);
-            //inputBinding.rootCommentInput.setVisibility(View.VISIBLE);
 
             // Handle the visibility of the comment loading button in the bottom
             final String count = headerBinding.headerCommentCnt.getText().toString();
-            int visible = (Integer.parseInt(count) > PAGING_COMMENT) ? View.VISIBLE : View.INVISIBLE;
-            callback.showCommentLoadButton(visible);
+            if(postingObj.cntComment > PAGING_COMMENT) {
+                commentBinding.btnLoadComment.setVisibility(View.VISIBLE);
+            }
+
         } else {
             commentBinding.recyclerComments.setVisibility(View.GONE);
-            //inputBinding.rootCommentInput.setVisibility(View.GONE);
-
-            callback.onCommentSwitchChanged(false);
+            commentBinding.btnLoadComment.setVisibility(View.GONE);
             commentAdapter.switchCommentReplyOff();
         }
+
+        callback.onCommentSwitchChanged(isChecked);
     }
 
 

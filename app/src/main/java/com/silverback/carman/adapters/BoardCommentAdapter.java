@@ -116,7 +116,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         ImageView getSendReplyView() { return commentBinding.imgbtnSendReply; }
         RecyclerView getRecyclerReplyView() { return commentBinding.recyclerviewReply; }
         SwitchCompat getReplySwitchView() { return commentBinding.switchReply; }
-        Button getLoadReplyButton() { return commentBinding.btnLoadReplies; }
+        Button getLoadReplyButton() { return commentBinding.btnLoadReply; }
 
         String getReplyContent() {
             String content = commentBinding.etCommentReply.getText().toString();
@@ -141,7 +141,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
         commentBinding.switchReply.setOnCheckedChangeListener((v, isChecked) -> {
             int visible = (isChecked) ? View.VISIBLE : View.GONE;
-            commentBinding.linearReply.setVisibility(visible);
+            commentBinding.btnLoadReply.setVisibility(visible);
         });
 
 
@@ -228,14 +228,15 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             holder.getRecyclerReplyView().setHasFixedSize(false);
             holder.getRecyclerReplyView().setItemAnimator(new DefaultItemAnimator());
             holder.getRecyclerReplyView().setAdapter(replyAdapter);
+
             // Set the visibility of the reply loading button
-            holder.commentBinding.linearReply.setVisibility(View.VISIBLE);
+            holder.commentBinding.layoutReplyHeader.setVisibility(View.VISIBLE);
 
             final long cntReply = Objects.requireNonNull(doc.getLong("cnt_reply"));
             if(cntReply > 0) replyAdapter.queryCommentReply(doc.getReference(), "timestamp");
 
             int visible = (cntReply > PAGING_REPLY) ? View.VISIBLE : View.GONE;
-            holder.commentBinding.btnLoadReplies.setVisibility(visible);
+            holder.commentBinding.btnLoadReply.setVisibility(visible);
 
             // One switch on, the other swich should be off.
             if(checkedPos != holder.getBindingAdapterPosition()){
@@ -245,8 +246,8 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             }
 
         } else {
-            holder.commentBinding.linearReply.setVisibility(View.GONE);
-            holder.commentBinding.btnLoadReplies.setVisibility(View.GONE);
+            holder.commentBinding.layoutReplyHeader.setVisibility(View.GONE);
+            //holder.commentBinding.btnLoadReplies.setVisibility(View.GONE);
             if(imm.isActive()) imm.hideSoftInputFromWindow(holder.commentBinding.getRoot().getWindowToken(), 0);
         }
 

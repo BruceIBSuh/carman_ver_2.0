@@ -16,6 +16,7 @@
 package com.silverback.carman.fragments;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
+
 import static com.silverback.carman.BoardActivity.PAGING_COMMENT;
 
 import android.app.Dialog;
@@ -46,7 +47,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -75,7 +75,6 @@ import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.QueryPostPaginationUtil;
-import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
@@ -90,7 +89,6 @@ import java.util.Locale;
 import java.util.Map;
 
 public class BoardReadFragment extends DialogFragment implements
-        View.OnClickListener,
         Toolbar.OnMenuItemClickListener,
         BoardReadFeedAdapter.ReadFeedAdapterCallback,
         BoardCommentAdapter.CommentAdapterListener,
@@ -112,7 +110,7 @@ public class BoardReadFragment extends DialogFragment implements
     private static final int STATE_IDLE = 2;
 
     private FirebaseFirestore firestore;
-    private CustomPostingObject obj;
+    private CustomPostingObject postingObject;
     //private ListenerRegistration regListener;
     private QueryPostPaginationUtil queryPaginationUtil;
     private SharedPreferences mSettings;
@@ -157,20 +155,20 @@ public class BoardReadFragment extends DialogFragment implements
         // Arguments from BoardPagerFragment when clicking a post.
         if(getArguments() != null) {
             log.i("arguments: %s", getArguments());
-            obj = getArguments().getParcelable("postingObj");
-            assert obj != null;
+            postingObject = getArguments().getParcelable("postingObj");
+            assert postingObject != null;
 
             isReadMode = getArguments().getBoolean("isReadMode", false);
             tabPage = getArguments().getInt("tabPage");
             position = getArguments().getInt("position");
             viewerId = getArguments().getString("viewerId");
             documentId = getArguments().getString("documentId");
-            postOwnerId = obj.userId;
-            cntComment = obj.cntComment;
-            cntCompathy = obj.cntCompathy;
+            postOwnerId = postingObject.userId;
+            cntComment = postingObject.cntComment;
+            cntCompathy = postingObject.cntCompathy;
 
-            if(obj.getPostImages() != null) uriStringList = new ArrayList<>(obj.getPostImages());
-            if(obj.getAutofilter() != null) autofilter = new ArrayList<>(obj.getAutofilter());
+            if(postingObject.getPostImages() != null) uriStringList = new ArrayList<>(postingObject.getPostImages());
+            if(postingObject.getAutofilter() != null) autofilter = new ArrayList<>(postingObject.getAutofilter());
         }
 
         // Objects
@@ -184,7 +182,7 @@ public class BoardReadFragment extends DialogFragment implements
         commentShotList = new ArrayList<>();
         commentAdapter = new BoardCommentAdapter(getContext(), commentShotList, viewerId, this);
 
-        boardReadFeedAdapter = new BoardReadFeedAdapter(obj, commentAdapter, this);
+        boardReadFeedAdapter = new BoardReadFeedAdapter(postingObject, commentAdapter, this);
         String target = (tabPage == BoardActivity.PostingBoard.NOTI.ordinal())? "admin_post" : "user_post";
         postRef = firestore.collection(target).document(documentId);
         queryPaginationUtil.setCommentQuery(postRef, "timestamp");
@@ -213,7 +211,7 @@ public class BoardReadFragment extends DialogFragment implements
         // It seems that neither onCreateOptionsMenu nor MenuProvider does work in DialogFragment.
         // Instead of them, use infalteMenu() and OnMenuItemClickListener
         //setHasOptionsMenu(true);
-        if(obj.userId != null && obj.userId.equals(viewerId)) {
+        if(postingObject.userId != null && postingObject.userId.equals(viewerId)) {
             binding.toolbarBoardRead.inflateMenu(R.menu.options_board_read);
             binding.toolbarBoardRead.setOnMenuItemClickListener(this);
         }
@@ -222,11 +220,11 @@ public class BoardReadFragment extends DialogFragment implements
         // is set.
         //if(!isReadMode) {
             //((BoardActivity)requireActivity()).
-        setUserProfile(obj.userId, binding.tvUsername, binding.imgUserpic);
+        setUserProfile(postingObject.userId, binding.tvUsername, binding.imgUserpic);
         //}
 
-        binding.tvPostTitle.setText(obj.postTitle);
-        String postDate = new SimpleDateFormat("yy.MM.dd.HH:mm", Locale.KOREA).format(obj.timestamp);
+        binding.tvPostTitle.setText(postingObject.postTitle);
+        String postDate = new SimpleDateFormat("yy.MM.dd.HH:mm", Locale.KOREA).format(postingObject.timestamp);
         binding.tvPostingDate.setText(postDate);
         binding.tvCntComment.setText(String.valueOf(cntComment));
         binding.tvCntCompathy.setText(String.valueOf(cntCompathy));
@@ -312,8 +310,8 @@ public class BoardReadFragment extends DialogFragment implements
             BoardEditFragment editFragment = new BoardEditFragment();
             Bundle editBundle = new Bundle();
             editBundle.putString("documentId", documentId);
-            editBundle.putString("postTitle", obj.postTitle);
-            editBundle.putString("postContent", obj.postContent);
+            editBundle.putString("postTitle", postingObject.postTitle);
+            editBundle.putString("postContent", postingObject.postContent);
             editBundle.putInt("position", position);
             if (uriStringList != null && uriStringList.size() > 0) {
                 editBundle.putStringArrayList("uriImgList", uriStringList);
@@ -365,70 +363,52 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     @Override
-    public void onPostEvalClicked(boolean isLike) {
-        if(isLike) {
-            log.i("like clicked");
-            setCompathyCount();
-        } else {
-            log.i("dislike clicked");
-        }
-    }
-
-    // Implement BoardReadFeedAdapter.ReadFeedAdapterCallback to handle the visibiillity of the button
-    // which loads more comments to load if the number of comments are more than the comment pagination.
-    @Override
-    public void showCommentLoadButton(int isVisible) {
-        //binding.imgbtnLoadComment.setVisibility(isVisible);
+    public void onPostEvaluation(boolean isLike) {
+        if(isLike) setCompathyCount();
+        else log.i("dislike clicked");
     }
 
     @Override
     public void onCommentSwitchChanged(boolean isChecked) {
         if(!isChecked) {
-            ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
-                    .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
-            //if(binding.imgbtnLoadComment.isShown()) binding.imgbtnLoadComment.setVisibility(View.GONE);
+//            ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
+//                    .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
+            binding.appbarBoardRead.setExpanded(true, true);
+            binding.recyclerRead.smoothScrollToPosition(0);
+        } else {
+            if(commentAdapter.getItemCount() == postingObject.cntComment) {
+                boardReadFeedAdapter.notifyItemChanged(COMMENT_LIST,  false);
+            }
+            binding.appbarBoardRead.setExpanded(false, true);
+            binding.recyclerRead.smoothScrollToPosition(boardReadFeedAdapter.getItemCount());
         }
     }
 
     @Override
-    public void onCommentUploadClicked(CharSequence comment) {
+    public void onCommentFocused() {
+        log.i("comment focused");
+        if(!checkUserName()) return;
+
+        binding.appbarBoardRead.setExpanded(false, true);
+        binding.recyclerRead.smoothScrollToPosition(boardReadFeedAdapter.getItemViewType(COMMENT_HEADER));
+    }
+
+    @Override
+    public void onCommentUpload(String comment) {
         if(TextUtils.isEmpty(comment)) {
-            Snackbar.make(binding.getRoot(), getString(R.string.board_msg_no_comment), Snackbar.LENGTH_SHORT).show();
-        } else uploadComment(comment.toString());
+            final String msg = getString(R.string.board_msg_no_comment);
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+
+        } else uploadComment(comment);
     }
 
     @Override
-    public void onClick(View v) {
-        if(v.getId() == R.id.imgbtn_comment) {
-            // Check whether a user name is set. Otherwise, show an messagie in the snackbar to
-            // move to SettingPrefActivity to make a user name.
-            if(checkUserName()) {
-                int visibility = isCommentVisible ? View.GONE : View.VISIBLE;
-
-                //binding.constraintComment.setVisibility(visibility);
-                //binding.etComment.getText().clear();
-
-                if(!isCommentVisible) {
-                    //binding.etComment.requestFocus();
-                    commentAdapter.notifyItemChanged(checkedPos, true);
-                }
-
-                isCommentVisible = !isCommentVisible;
-            }
-
-        }
-        /*
-        else if(v.getId() == R.id.imgbtn_send_comment) {
-            if(TextUtils.isEmpty(binding.etComment.getText())) {
-                Snackbar.make(binding.getRoot(), getString(R.string.board_msg_no_comment), Snackbar.LENGTH_SHORT).show();
-            } else uploadComment();
-        */
-        else if(v.getId() == R.id.imgbtn_load_comment) {
-            if(cntComment > commentAdapter.getItemCount()) queryPaginationUtil.setNextCommentQuery();
-            else {
-                final String msg = getString(R.string.board_msg_no_comment);
-                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-            }
+    public void onLoadComment() {
+        if(commentShotList.size() < postingObject.cntComment) queryPaginationUtil.setNextCommentQuery();
+        else {
+            String msg = getString(R.string.board_msg_no_comments);
+            Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+            boardReadFeedAdapter.notifyItemChanged(COMMENT_LIST,  false);
         }
     }
 
@@ -445,6 +425,7 @@ public class BoardReadFragment extends DialogFragment implements
     public void getNextQueryResult(QuerySnapshot nextShots) {
         for(DocumentSnapshot comment : nextShots) commentShotList.add(comment);
         commentAdapter.submitCommentList(commentShotList);
+        binding.recyclerRead.smoothScrollToPosition(COMMENT_LIST);
     }
 
     @Override
@@ -543,7 +524,7 @@ public class BoardReadFragment extends DialogFragment implements
     // Set the toolbar Icon and title as the appbarlayout is scrolling, which is notified by
     // AppBarStateChangeListener.
     private void setToolbarTitleIcon(int totalRange, int state) {
-        SpannableString spannable = new SpannableString(obj.postTitle);
+        SpannableString spannable = new SpannableString(postingObject.postTitle);
         int size = Math.abs(appbarOffset) / 6;
         int flag = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
         spannable.setSpan(new AbsoluteSizeSpan(size), 0, spannable.length(), flag);
@@ -551,9 +532,9 @@ public class BoardReadFragment extends DialogFragment implements
 
         switch(state) {
             case STATE_COLLAPSED:
-                String userPic = TextUtils.isEmpty(obj.userPic)
+                String userPic = TextUtils.isEmpty(postingObject.userPic)
                         ? Constants.imgPath + "ic_user_blank_gray"
-                        : obj.userPic;
+                        : postingObject.userPic;
                 imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
 
                 // Handle click event in imgViewModel.getGlideDrawableTarget().observe()
@@ -563,7 +544,7 @@ public class BoardReadFragment extends DialogFragment implements
                 spannable.setSpan(new AbsoluteSizeSpan(range), 0, spannable.length(), flag);
                 binding.toolbarBoardRead.setTitle(spannable);
                 binding.toolbarBoardRead.setNavigationIcon(null);
-                binding.toolbarBoardRead.setSubtitle(obj.userName);
+                binding.toolbarBoardRead.setSubtitle(postingObject.userName);
 
                 break;
 
