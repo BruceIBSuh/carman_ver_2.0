@@ -9,4 +9,5 @@
     <bool name="default_btn_svc">true</bool>
     <bool name="default_btn_ev">true</bool>
     <bool name="default_btn_hydro">true</bool>
+    <integer name="default_text_length">200</integer>
 </resources>

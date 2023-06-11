@@ -52,6 +52,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         BoardReplyAdapter.ReplyCallback {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardCommentAdapter.class);
+
     private BoardItemviewCommentBinding commentBinding;
     private final CommentAdapterListener commentListener;
     private final FirebaseFirestore firestore;
@@ -68,6 +69,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     private BoardReplyAdapter replyAdapter;
     //private ListPopupWindow popupWindow;
     private final String viewerId;
+    private int cntReply;
     private int checkedPos;
 
     public interface CommentAdapterListener {
@@ -113,7 +115,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         TextView getReplyCountView() { return commentBinding.headerReplyCnt; }
         TextView getCommentContentView() { return commentBinding.tvCommentContent; }
         ImageView getOverflowView() { return commentBinding.imgOverflow; }
-        ImageView getSendReplyView() { return commentBinding.imgbtnSendReply; }
+        Button getSendReplyView() { return commentBinding.btnRegisterReply; }
         RecyclerView getRecyclerReplyView() { return commentBinding.recyclerviewReply; }
         SwitchCompat getReplySwitchView() { return commentBinding.switchReply; }
         Button getLoadReplyButton() { return commentBinding.btnLoadReply; }
@@ -158,7 +160,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         if(date != null) holder.getTimestampView().setText(sdf.format(date));
 
         // Try-catch should be temporarily put here.
-        int cntReply = Objects.requireNonNull(doc.getLong("cnt_reply")).intValue();
+        cntReply = Objects.requireNonNull(doc.getLong("cnt_reply")).intValue();
         holder.getReplyCountView().setText(String.valueOf(cntReply));
 
         // Set the posting content
@@ -254,7 +256,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
     private void loadNextReplies(DocumentSnapshot doc) {
-        final int cntReply = Objects.requireNonNull(doc.getLong("cnt_reply")).intValue();
+        //final int cntReply = Objects.requireNonNull(doc.getLong("cnt_reply")).intValue();
         if(cntReply > replyAdapter.getItemCount()) replyAdapter.queryNextReply();
         else commentListener.notifyNoReply();
     }

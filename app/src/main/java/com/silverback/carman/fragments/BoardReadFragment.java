@@ -17,8 +17,6 @@ package com.silverback.carman.fragments;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
 
-import static com.silverback.carman.BoardActivity.PAGING_COMMENT;
-
 import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -98,11 +96,11 @@ public class BoardReadFragment extends DialogFragment implements
 
     public static final int POST_CONTENT = 0;
     //public static final int POST_EVAL = 1;
-    public static final int COMMENT_HEADER = 1;
+    public static final int BANNDER_ADMOB = 1;
+    public static final int COMMENT_HEADER = 2;
     //public static final int COMMENT_INPUT = 3;
-    public static final int BANNDER_ADMOB = 2;
     public static final int COMMENT_LIST = 3;
-    public static final int EMPTY_VIEW = 4;
+    public static final int DUMMY_VIEW = 4;
 
     // Constants
     private static final int STATE_COLLAPSED = 0;
@@ -139,6 +137,7 @@ public class BoardReadFragment extends DialogFragment implements
     private int cntComment, cntCompathy;
     private boolean isCommentVisible;
     private boolean hasCompathy;
+    private boolean hasUserName;
     private boolean isReadMode;
 
     // Constructor default.
@@ -234,10 +233,10 @@ public class BoardReadFragment extends DialogFragment implements
 //                ContextCompat.getColor(requireContext(), R.color.colorPrimary));
 //
 //        binding.recyclerRead.addItemDecoration(divider);
-        binding.recyclerRead.setHasFixedSize(false);
-        binding.recyclerRead.setLayoutManager(layout);
-        binding.recyclerRead.setItemAnimator(new DefaultItemAnimator());
-        binding.recyclerRead.setAdapter(boardReadFeedAdapter);
+        binding.recyclerReadFeed.setHasFixedSize(false);
+        binding.recyclerReadFeed.setLayoutManager(layout);
+        binding.recyclerReadFeed.setItemAnimator(new DefaultItemAnimator());
+        binding.recyclerReadFeed.setAdapter(boardReadFeedAdapter);
 
         // Retreive the auto data from the server and set it to the view
         // UPADTE THE FIRESTORE FIELD NAMES REQUIRED !!
@@ -364,8 +363,9 @@ public class BoardReadFragment extends DialogFragment implements
 
     @Override
     public void onPostEvaluation(boolean isLike) {
-        if(isLike) setCompathyCount();
-        else log.i("dislike clicked");
+        setCompathyCount(isLike);
+//        if(isLike) setCompathyCount();
+//        else log.i("dislike clicked");
     }
 
     @Override
@@ -373,24 +373,24 @@ public class BoardReadFragment extends DialogFragment implements
         if(!isChecked) {
 //            ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
 //                    .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
-            binding.appbarBoardRead.setExpanded(true, true);
-            binding.recyclerRead.smoothScrollToPosition(0);
+//            binding.appbarBoardRead.setExpanded(true, true);
+//            binding.recyclerReadFeed.smoothScrollToPosition(0);
         } else {
             if(commentAdapter.getItemCount() == postingObject.cntComment) {
                 boardReadFeedAdapter.notifyItemChanged(COMMENT_LIST,  false);
             }
-            binding.appbarBoardRead.setExpanded(false, true);
-            binding.recyclerRead.smoothScrollToPosition(boardReadFeedAdapter.getItemCount());
+//            binding.appbarBoardRead.setExpanded(false, true);
+//            binding.recyclerReadFeed.smoothScrollToPosition(boardReadFeedAdapter.getItemCount());
         }
     }
 
     @Override
-    public void onCommentFocused() {
-        log.i("comment focused");
-        if(!checkUserName()) return;
+    public void onCommentFocused(View view) {
+        checkUserName();
+        if(!hasUserName) view.clearFocus();
 
-        binding.appbarBoardRead.setExpanded(false, true);
-        binding.recyclerRead.smoothScrollToPosition(boardReadFeedAdapter.getItemViewType(COMMENT_HEADER));
+//        binding.appbarBoardRead.setExpanded(false, true);
+//        binding.recyclerReadFeed.smoothScrollToPosition(boardReadFeedAdapter.getItemViewType(COMMENT_HEADER));
     }
 
     @Override
@@ -425,7 +425,7 @@ public class BoardReadFragment extends DialogFragment implements
     public void getNextQueryResult(QuerySnapshot nextShots) {
         for(DocumentSnapshot comment : nextShots) commentShotList.add(comment);
         commentAdapter.submitCommentList(commentShotList);
-        binding.recyclerRead.smoothScrollToPosition(COMMENT_LIST);
+        binding.recyclerReadFeed.smoothScrollToPosition(COMMENT_LIST);
     }
 
     @Override
@@ -461,7 +461,8 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void notifyNoReply() {
         final String msg = getString(R.string.board_msg_no_reply);
-        Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+        //Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+        Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
     }
 
     @Override
@@ -479,14 +480,11 @@ public class BoardReadFragment extends DialogFragment implements
 
     @Override
     public void OnReplyContentFocused(View view) {
-        if(!checkUserName()) view.clearFocus();
+        checkUserName();
+        if(!hasUserName) view.clearFocus();
     }
 
-    // Implement ActivityResultLauncher.ActivityResultCallback
-    private void getActivityResultCallback(ActivityResult result) {
-        log.i("activity oil: %s", result.getData());
-        if(result.getData() != null) log.i("user name:");
-    }
+
 
     // This abstract class notifies the state of the appbarlayout by implementing the listener.
     // The reason that the listener should be implemented first is that the listener notifies every
@@ -593,11 +591,12 @@ public class BoardReadFragment extends DialogFragment implements
 
     // Check if the user has already picked a post as favorite doing queries the compathy collection,
     // documents of which contains user ids
-    private void setCompathyCount() {
+    private void setCompathyCount(boolean lsLike) {
         // Prevent repeated connection to Firestore every time when users click the button.
         final String msg = getString(R.string.board_msg_compathy);
         if(hasCompathy) {
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+            //Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -607,13 +606,17 @@ public class BoardReadFragment extends DialogFragment implements
                 DocumentSnapshot snapshot = task.getResult();
                 if(snapshot != null && snapshot.exists()) {
                     hasCompathy = true;
-                    Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                    //Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
                 } else {
                     postRef.update("cnt_compathy", FieldValue.increment(1)).addOnSuccessListener(aVoid -> {
                         Map<String, Object> data = new HashMap<>();
                         data.put("timestamp", FieldValue.serverTimestamp());
                         compathyRef.set(data);
-                        cntCompathy++;
+
+                        if(lsLike) cntCompathy++;
+                        else cntCompathy--;
+
                         binding.tvCntCompathy.setText(String.valueOf(cntCompathy));
 
                     });
@@ -648,20 +651,29 @@ public class BoardReadFragment extends DialogFragment implements
         }).addOnFailureListener(e -> log.e("query post owner failed: %s", e.getMessage()));
     }
 
+    // Implement ActivityResultLauncher.ActivityResultCallback for setting the user name. The result
+    // data sets hasUserName, the value of which should be true for writing any comment or reply.
+    private void getActivityResultCallback(ActivityResult result) {
+        log.i("activity oil: %s", result.getData());
+        if(result.getData() != null) {
+            String userName = result.getData().getStringExtra("userName");
+            //if(TextUtils.isEmpty(userName)) hasUserName = true;
+            hasUserName = TextUtils.isEmpty(userName);
+        }
+    }
 
-    private boolean checkUserName() {
+    private void checkUserName() {
         String userName = mSettings.getString(Constants.USER_NAME, null);
         if (TextUtils.isEmpty(userName)) {
             Snackbar snackbar = Snackbar.make(binding.getRoot(),
                     getString(R.string.board_msg_username), Snackbar.LENGTH_LONG);
-
             snackbar.setAction(R.string.board_msg_action_setting, view -> {
                 Intent intent = new Intent(getActivity(), SettingActivity.class);
                 intent.putExtra("postingboard", Constants.REQUEST_BOARD_SETTING_USERNAME);
                 activityResultLauncher.launch(intent);
             }).show();
-            return false;
-        } else return true;
+
+        } else hasUserName = true;
     }
 
     public void setUserProfile(String userId, TextView textView, ImageView imageView) {

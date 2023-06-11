@@ -27,6 +27,7 @@ public class UserImagePreference extends Preference {
     private ImageView userImageView;
     private ProgressBar progbar;
     private Uri uri;
+
     // Constructors
     public UserImagePreference(Context context) {
         super(context);

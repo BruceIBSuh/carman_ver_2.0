@@ -141,7 +141,7 @@
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recycler_read"
+        android:id="@+id/recycler_read_feed"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@android:color/white"

@@ -4,11 +4,12 @@ import static com.silverback.carman.BoardActivity.PAGING_COMMENT;
 import static com.silverback.carman.fragments.BoardReadFragment.BANNDER_ADMOB;
 import static com.silverback.carman.fragments.BoardReadFragment.COMMENT_HEADER;
 import static com.silverback.carman.fragments.BoardReadFragment.COMMENT_LIST;
-import static com.silverback.carman.fragments.BoardReadFragment.EMPTY_VIEW;
+import static com.silverback.carman.fragments.BoardReadFragment.DUMMY_VIEW;
 import static com.silverback.carman.fragments.BoardReadFragment.POST_CONTENT;
 import static com.silverback.carman.utils.Constants.MAX_COMMENT_LENGTH;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.DisplayMetrics;
@@ -78,7 +79,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     public interface ReadFeedAdapterCallback {
         void onPostEvaluation(boolean isLike);
         void onCommentSwitchChanged(boolean isChecked);
-        void onCommentFocused();
+        void onCommentFocused(View view);
         void onCommentUpload(String comment);
         void onLoadComment();
     }
@@ -161,7 +162,9 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     }
 
     public static class EmptyViewHolder extends RecyclerView.ViewHolder{
-        public EmptyViewHolder(View itemView) { super(itemView);}
+        public EmptyViewHolder(View itemView) {
+            super(itemView);
+        }
     }
 
     @NonNull
@@ -179,7 +182,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 headerBinding = BoardReadHeaderBinding.inflate(inflater, parent, false);
                 headerBinding.switchComment.setOnCheckedChangeListener(this);
                 headerBinding.etComment.addTextChangedListener(this);
-                headerBinding.etComment.setOnFocusChangeListener((v, b) -> callback.onCommentFocused());
+                headerBinding.etComment.setOnFocusChangeListener((v, b) -> callback.onCommentFocused(v));
 
                 return new CommentHeaderViewHolder(headerBinding.getRoot());
 
@@ -200,11 +203,12 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
                 return new CommentListViewHolder(commentBinding.getRoot());
 
-            case EMPTY_VIEW: default:
-                int px = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 40,
+            case DUMMY_VIEW: default:
+                int px = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 200,
                         context.getResources().getDisplayMetrics());
                 View emptyView = new View(context);
-                emptyView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px));
+                emptyView.setBackgroundColor(Color.RED);
+                emptyView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 500));
                 return new EmptyViewHolder(emptyView);
         }
     }
@@ -292,10 +296,10 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     public int getItemViewType(int position) {
         switch(position) {
             case 0: return POST_CONTENT;
-            case 1: return COMMENT_HEADER;
-            case 2: return BANNDER_ADMOB;
+            case 1: return BANNDER_ADMOB;
+            case 2: return COMMENT_HEADER;
             case 3: return COMMENT_LIST;
-            case 4: return EMPTY_VIEW;
+            case 4: return DUMMY_VIEW;
             default: return -1;
         }
     }

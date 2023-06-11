@@ -53,12 +53,12 @@ public class StationProgressButton extends LinearLayout {
         this.isProgress = false;
         mSettings = PreferenceManager.getDefaultSharedPreferences(context);
 
-        TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.ProgressButton);
+        TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.StationProgressButton);
         Drawable imgRef;
         try {
-            pbColorRef = typedArray.getColor(R.styleable.ProgressButton_pbColor, 0);
-            imgRef = typedArray.getDrawable(R.styleable.ProgressButton_imgRef);
-            btnId = typedArray.getInt(R.styleable.ProgressButton_btnId, -1);
+            pbColorRef = typedArray.getColor(R.styleable.StationProgressButton_pbColor, 0);
+            imgRef = typedArray.getDrawable(R.styleable.StationProgressButton_imgRef);
+            btnId = typedArray.getInt(R.styleable.StationProgressButton_btnId, -1);
         } finally { typedArray.recycle();}
 
         binding.progressBar.setBackgroundColor(pbColorRef);

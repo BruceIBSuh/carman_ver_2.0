@@ -5,12 +5,9 @@
     <color name="colorAccent">#D81B60</color>
 
     <color name="mainPrimary">#FFFFFF</color>
-
-
-
-
     <color name="primaryColor">#778899</color>
     <color name="secondaryColor">#B0C4DE</color>
+    <color name="white">#F3F3F3</color>
 
     <!-- RecyclerItemDecoUtil-->
     <!--<color name="recyclerDivider">#F9F9F9</color>-->
@@ -32,8 +29,10 @@
     <color name="bgBoardWriteTitle">#E0E0E0</color>
     <color name="bgDarkerGray">@android:color/darker_gray</color>
 
+    <color name="switch_tracK_solid">#66B2FF</color>
+    <color name="switch_track_stroke">#3399FF</color>
+    <color name="switch_track_off">#F5F5F5</color>
 
-    <color name="white">#F3F3F3</color>
 
     <!--<color name="subBorder">#FFCE00</color>--> <!-- National Geographic color -->
     <color name="subBorder">#778899</color>
@@ -95,5 +94,8 @@
 
     <!-- MainActivity -->
     <color name="main_fav_price">#FFB266</color>
+
+
+
 
 </resources>

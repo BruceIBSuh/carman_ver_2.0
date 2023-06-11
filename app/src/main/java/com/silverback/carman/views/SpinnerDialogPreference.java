@@ -22,6 +22,7 @@ public class SpinnerDialogPreference extends DialogPreference {
     // Constructors
     public SpinnerDialogPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
+
         // Setting the layout invokes onBindDialogView() of SettingSpinnerDlgFragment, which
         // binds views in the content view of the dialog to data. Then, onCreateDialog will be
         // invoked.
