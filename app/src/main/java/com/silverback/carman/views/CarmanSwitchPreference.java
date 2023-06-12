@@ -2,20 +2,19 @@ package com.silverback.carman.views;
 
 import android.content.Context;
 import android.content.res.TypedArray;
-import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Checkable;
-import android.widget.CompoundButton;
+import android.view.accessibility.AccessibilityManager;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.preference.AndroidResources;
 import androidx.preference.PreferenceViewHolder;
+import androidx.preference.SwitchPreference;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.silverback.carman.R;
-import com.silverback.carman.databinding.WidgetSwitchCompatBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -25,44 +24,44 @@ public class CarmanSwitchPreference extends SwitchPreferenceCompat {
 
     private final static LoggingHelper log = LoggingHelperFactory.create(CarmanSwitchPreference.class);
 
-    private WidgetSwitchCompatBinding binding;
     private Context context;
     private SwitchCompat switchCompat;
     private String switchOnText, switchOffText;
     private boolean isChecked;
+    private int testInt;
 
-    public CarmanSwitchPreference(@NonNull Context context) {
-        super(context);
-    }
+//    public CarmanSwitchPreference(@NonNull Context context) {
+//        super(context);
+//    }
 
     public CarmanSwitchPreference(@NonNull Context context, @Nullable AttributeSet attributeSet)  {
         super(context, attributeSet);
         getAttributes(context, attributeSet);
     }
 
-    public CarmanSwitchPreference(@NonNull Context context, @Nullable AttributeSet attributeSet,
-                                  int defStyleAttr)  {
-        super(context, attributeSet, defStyleAttr);
-        getAttributes(context, attributeSet);
-    }
-
-    public CarmanSwitchPreference(@NonNull Context context, @Nullable AttributeSet attributeSet,
-                                  int defStyleAttr, int defStyleRes)  {
-        super(context, attributeSet, defStyleAttr, defStyleRes);
-        getAttributes(context, attributeSet);
-    }
+//    public CarmanSwitchPreference(@NonNull Context context, @Nullable AttributeSet attributeSet,
+//                                  int defStyleAttr)  {
+//        super(context, attributeSet, defStyleAttr);
+//        getAttributes(context, attributeSet);
+//    }
+//
+//    public CarmanSwitchPreference(@NonNull Context context, @Nullable AttributeSet attributeSet,
+//                                  int defStyleAttr, int defStyleRes)  {
+//        super(context, attributeSet, defStyleAttr, defStyleRes);
+//        log.i("style and res: %s", defStyleAttr, defStyleRes);
+//        getAttributes(context, attributeSet);
+//    }
 
     protected void getAttributes(Context context, AttributeSet attrs) {
         this.context = context;
-        LayoutInflater inflater = LayoutInflater.from(context);
-        binding = WidgetSwitchCompatBinding.inflate(inflater);
+        //binding = WidgetSwitchCompatBinding.inflate(LayoutInflater.from(context));
 
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.MainStatusView);
-
         try {
-          switchOnText = typedArray.getString(R.styleable.CarmanSwitchPreference_switchOn);
-          switchOffText = typedArray.getString(R.styleable.CarmanSwitchPreference_switchOff);
-          log.i("textOn and Off: %s, %s", switchOnText, switchOffText);
+            switchOnText = typedArray.getString(R.styleable.CarmanSwitchPreference_turnSummaryOn);
+            switchOffText = typedArray.getString(R.styleable.CarmanSwitchPreference_turnSummaryOff);
+            log.i("typed array: %s, %s", switchOnText, switchOffText);
+
         } finally {typedArray.recycle();}
     }
 
@@ -71,35 +70,29 @@ public class CarmanSwitchPreference extends SwitchPreferenceCompat {
         super.onBindViewHolder(holder);
 
         View view = holder.itemView.findViewById(R.id.switchCompat);
+        TextView tvSummary = holder.itemView.findViewById(R.id.tv_switch_summary);
+
         if(view instanceof SwitchCompat) {
             SwitchCompat switchCompat = (SwitchCompat)view;
-            switchCompat.setTextOn("ButtonOn");
+            switchCompat.setChecked(true);
+
             switchCompat.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 this.isChecked = isChecked;
-                CharSequence summary = (isChecked) ? switchOnText : switchOffText;
-                setSummary(summary);
+                if(isChecked) tvSummary.setText(getSummaryOn());
+                else tvSummary.setText(getSummaryOff());
             });
 
             holder.itemView.setOnClickListener(v -> {
-                log.i("switch clicked");
                 switchCompat.setChecked(!isChecked);
             });
+
+            AccessibilityManager accessibilityManager = (AccessibilityManager)
+                    getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
+            if (accessibilityManager.isEnabled()) {
+                CarmanSwitchPreference.this.setChecked(isChecked);
+            };
         }
-
-
     }
 
-    private void syncSwitchView(View view) {
-        //if (view instanceof SwitchCompat) {
-            final SwitchCompat switchView = (SwitchCompat) view;
-            switchView.setOnCheckedChangeListener(null);
-        //}
-
-        //if (view instanceof SwitchCompat) {
-            switchView.setTextOn("Button ON");
-            switchView.setTextOff("Button OFF");
-            //switchView.setOnCheckedChangeListener(mListener);
-        //}
-    }
 
 }

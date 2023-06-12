@@ -66,6 +66,7 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PermissionCheckUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.views.AutoDataPreference;
+import com.silverback.carman.views.CarmanSwitchPreference;
 
 import org.json.JSONArray;
 import org.json.JSONException;

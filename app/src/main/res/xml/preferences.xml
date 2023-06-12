@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.preference.PreferenceScreen
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:custom="http://schemas.android.com/apk/res-auto">
+<androidx.preference.PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto" >
 
     <PreferenceCategory
         app:key="category_userinfo"
@@ -140,11 +138,12 @@
         app:icon="@drawable/settings_category_app" >
 
         <com.silverback.carman.views.CarmanSwitchPreference
-            app:title="TEST"
-            app:key="carman_test"
-            app:switchOn="@string/pref_btn_on"
-            app:switchOff="@string/pref_btn_off"
-            app:widgetLayout="@layout/widget_switch_compat" />
+            app:title="Custom Switch"
+            app:key="carman_btn_hydro"
+            app:defaultValue="true"
+            app:summaryOn="@string/pref_btn_on"
+            app:summaryOff="@string/pref_btn_off"
+            app:layout="@layout/widget_switch_compat" />
 
         <SwitchPreferenceCompat
             app:title="@string/pref_svc_title"

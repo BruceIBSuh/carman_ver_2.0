@@ -563,6 +563,7 @@
 
     <!-- ContentDescription -->
     <string name="intro_btn_start">시작버튼</string>
+    <string name="test">TEST</string>
 
 
     <!-- Dialog Message -->

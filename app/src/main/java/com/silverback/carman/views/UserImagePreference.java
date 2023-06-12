@@ -49,8 +49,7 @@ public class UserImagePreference extends Preference {
         progbar = binding.progbarUserImg;
         userImageView = binding.imgviewUserpic;
 
-        TypedArray ta = context.getTheme().obtainStyledAttributes(
-                attrs, R.styleable.UserImagePreference, 0, 0);
+        TypedArray ta = context.getTheme().obtainStyledAttributes(attrs, R.styleable.UserImagePreference, 0, 0);
         try {} finally { ta.recycle();}
     }
 
