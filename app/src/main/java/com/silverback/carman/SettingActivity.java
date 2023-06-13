@@ -12,7 +12,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Spinner;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -27,7 +26,6 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
@@ -46,6 +44,7 @@ import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
+import com.silverback.carman.views.CarmanSwitchPreference;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -114,7 +113,8 @@ public class SettingActivity extends BaseActivity implements
 
 
     private ActivitySettingsBinding binding;
-    private SwitchPreferenceCompat switchCompat;
+    //private SwitchPreferenceCompat switchCompat;
+    private CarmanSwitchPreference switchPref;
     private LiveData<SettingPreferenceDao.SettingPreference> prefLiveData;
 
     private int requestCode;
@@ -395,16 +395,19 @@ public class SettingActivity extends BaseActivity implements
                 break;
 
             case PREF_GEOFENCE_NOTI:
-                switchCompat = settingFragment.findPreference(key);
+                log.i("PREF_GEOFENCE_NOTI CHANGED");
+                switchPref = settingFragment.findPreference(key);
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
+
+                // Alt to get the pref value!!!
+                //boolean altValue = switchCompat.isChecked();
 
                 geofenceHelper = new FavoriteGeofenceHelper(this);
                 //favList = CarmanDatabase.getDatabaseInstance(this).favoriteModel().loadAllFavProviders();
                 favList = mRoom.favoriteModel().loadAllFavProviders();
 
-                if(switchValue) {
-                    setLocationPermissionByVersion();
-                } else {
+                if(switchValue) setLocationPermissionByVersion();
+                else {
                     for(FavProviderEntity entity : favList) {
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
                     }
@@ -753,7 +756,6 @@ public class SettingActivity extends BaseActivity implements
                 Manifest.permission.ACCESS_COARSE_LOCATION
         };
          */
-
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
             permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, this::checkBackgroundLocationPerm);
@@ -780,7 +782,7 @@ public class SettingActivity extends BaseActivity implements
 
         permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () -> {
             //switchCompat.setChecked(true);
-            switchCompat.setSummary(R.string.pref_summary_geofence);
+            switchPref.setSummary(R.string.pref_summary_geofence);
         });
     }
 
@@ -806,14 +808,15 @@ public class SettingActivity extends BaseActivity implements
             for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 checkPostNotificationPerm();
-            } else switchCompat.setSummary(R.string.pref_summary_geofence);
+            } else switchPref.setSummary(R.string.pref_summary_geofence);
         });
     }
 
     // Callback for locationLauncher which should be applied to Android 9(API Level 28) or below.
     private void reqPermCallback(Boolean isGranted) {
-        switchCompat.setChecked(isGranted);
-        if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
+        switchPref.setChecked(isGranted);
+        if(isGranted) switchPref.setSummary(R.string.pref_summary_geofence);
+        else switchPref.setChecked(false);
     }
 
     // Callback for singleLauncher applied to Android 10(API Level 29) which requires Background
@@ -823,9 +826,9 @@ public class SettingActivity extends BaseActivity implements
         log.i("request single permission callback");
         //switchCompat.setChecked(isGranted);
         if(isGranted) {
-            switchCompat.setSummary(getString(R.string.perm_bg_location));
+            switchPref.setSummary(getString(R.string.perm_bg_location));
             checkBackgroundLocationPerm();
-        } //else switchCompat.setChecked(false);
+        } else switchPref.setChecked(false);
     }
 
     // Callback for multiLauncher applied to Android 12(API Level 31) which required fine location
@@ -837,42 +840,48 @@ public class SettingActivity extends BaseActivity implements
         for(Boolean b : result.values()) isGranted = b;
         //switchCompat.setChecked(isGranted);
         if(isGranted) {
-            switchCompat.setSummary(getString(R.string.perm_bg_location));
+            switchPref.setSummary(getString(R.string.perm_bg_location));
             checkBackgroundLocationPerm();
-        }
+        } else switchPref.setChecked(false);
     }
 
     // Callback for backgroundLauncher
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void reqBgPermCallback(Boolean isGranted) {
         log.i("request background permission callback: %s", isGranted);
-        switchCompat.setChecked(isGranted);
+        switchPref.setChecked(isGranted);
 
         if(isGranted) {
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 checkPostNotificationPerm();
             } else {
-                switchCompat.setChecked(true);
-                switchCompat.setSummary(R.string.pref_summary_geofence);
+                switchPref.setChecked(true);
+                switchPref.setSummary(R.string.pref_summary_geofence);
             }
-        } else switchCompat.setSummary(R.string.perm_bg_location);
+        } else {
+            switchPref.setSummary(R.string.perm_bg_location);
+            switchPref.setChecked(false);
+        }
     }
 
     // Callback for postLauncher
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void reqNotiPermCallback(Boolean isGranted) {
         log.i("request post notification callback: %s", isGranted);
-        switchCompat.setChecked(isGranted);
+        switchPref.setChecked(isGranted);
 
-        if(isGranted) switchCompat.setSummary(R.string.pref_summary_geofence);
-        else switchCompat.setSummary(R.string.rationale_notification);
+        if(isGranted) switchPref.setSummary(R.string.pref_summary_geofence);
+        else {
+            switchPref.setSummary(R.string.rationale_notification);
+            switchPref.setChecked(false);
+        }
     }
 
     // Invoked by selecting cancel button in the rationale bottomsheet dialog, which is instantiated
     // in PermissionCheckUtil
     public void cancelBackgroundLocationPerm() {
         log.i("getBottomSheetResult");
-        switchCompat.setChecked(false);
+        switchPref.setChecked(false);
     }
 
 

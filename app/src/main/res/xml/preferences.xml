@@ -18,7 +18,8 @@
     <PreferenceCategory
         app:title="@string/pref_category_auto_info"
         app:key="carman_pref_basic_info"
-        app:icon="@drawable/settings_category_info" >
+        app:icon="@drawable/ic_pref_auto" >
+<!--        app:icon="@drawable/settings_category_info" > -->
 
         <Preference
             app:key="carman_pref_autoname"
@@ -105,14 +106,23 @@
             app:title="@string/pref_favorite_svc"
             app:key="carman_pref_favorite_svc"
             app:summary="@string/pref_summary_svc" />
-        <SwitchPreferenceCompat
+
+
+        <com.silverback.carman.views.CarmanSwitchPreference
             app:title="@string/pref_app_geofence_title"
             app:key="carman_pref_geofence_notification"
-            app:defaultValue= "false" />
-        <!--
-        app:summaryOn="@string/pref_app_geofnece_on"
-        app:summaryOff= "@string/pref_app_geofence_off"
-        -->
+            app:defaultValue="false"
+            app:summaryOn="@string/pref_app_geofnece_on"
+            app:summaryOff= "@string/pref_app_geofence_off"
+            app:layout="@layout/view_switch_pref" />
+
+<!--        <SwitchPreferenceCompat-->
+<!--            app:title="@string/pref_app_geofence_title"-->
+<!--            app:key="carman_pref_geofence_notification"-->
+<!--            app:defaultValue= "false"-->
+<!--            app:summaryOn="@string/pref_app_geofnece_on"-->
+<!--            app:summaryOff= "@string/pref_app_geofence_off" />-->
+
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -138,13 +148,30 @@
         app:icon="@drawable/settings_category_app" >
 
         <com.silverback.carman.views.CarmanSwitchPreference
-            app:title="Custom Switch"
+            app:title="@string/pref_svc_title"
+            app:key="carman_btn_svc"
+            app:defaultValue="true"
+            app:summaryOn="@string/pref_btn_on"
+            app:summaryOff="@string/pref_btn_off"
+            app:layout="@layout/view_switch_pref" />
+
+        <com.silverback.carman.views.CarmanSwitchPreference
+            app:title="@string/pref_ev_title"
+            app:key="carman_btn_ev"
+            app:defaultValue="true"
+            app:summaryOn="@string/pref_btn_on"
+            app:summaryOff="@string/pref_btn_off"
+            app:layout="@layout/view_switch_pref" />
+
+        <com.silverback.carman.views.CarmanSwitchPreference
+            app:title="@string/pref_hydro_title"
             app:key="carman_btn_hydro"
             app:defaultValue="true"
             app:summaryOn="@string/pref_btn_on"
             app:summaryOff="@string/pref_btn_off"
-            app:layout="@layout/widget_switch_compat" />
+            app:layout="@layout/view_switch_pref" />
 
+        <!--
         <SwitchPreferenceCompat
             app:title="@string/pref_svc_title"
             app:key="carman_btn_svc"
@@ -165,7 +192,25 @@
             app:defaultValue="true"
             app:summaryOn="@string/pref_btn_on"
             app:summaryOff="@string/pref_btn_off" />
+        -->
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="App Info"
+        app:key="carman_pref_info"
+        app:icon="@drawable/settings_category_info" >
+
+        <Preference
+            app:title="version"
+            app:key="carman_app_version" />
+        <Preference
+            app:title="license"
+            app:key="carman_app_version" />
+        <Preference
+            app:title="credit"
+            app:key="carman_app_version" />
 
     </PreferenceCategory>
+
 
 </androidx.preference.PreferenceScreen>

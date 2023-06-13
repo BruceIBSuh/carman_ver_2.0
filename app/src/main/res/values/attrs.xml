@@ -109,8 +109,7 @@
     </declare-styleable>
 
     <declare-styleable name="CarmanSwitchPreference">
-        <attr name="turnSummaryOn" format="string" />
-        <attr name="turnSummaryOff" format="string" />
+        <attr name="switchTitle" format="string" />
     </declare-styleable>
 
 </resources>

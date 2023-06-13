@@ -3,6 +3,7 @@ package com.silverback.carman.fragments;
 
 import static com.silverback.carman.SettingActivity.PREF_AUTODATA;
 import static com.silverback.carman.SettingActivity.PREF_AUTONAME;
+import static com.silverback.carman.SettingActivity.PREF_GEOFENCE_NOTI;
 import static com.silverback.carman.SettingActivity.PREF_USERNAME;
 import static com.silverback.carman.SettingActivity.PREF_USER_IMAGE;
 
@@ -322,9 +323,13 @@ public class SettingPrefFragment extends SettingBaseFragment {
         Objects.requireNonNull(svcCenter).setSummaryProvider(preference -> getString(R.string.pref_summary_svc));
         */
         // Geofence on and off which requires location and notification permissions
-        SwitchPreferenceCompat switchGeofence = findPreference("carman_pref_geofence_notification");
+
+
+        SwitchPreferenceCompat switchGeofence = findPreference(PREF_GEOFENCE_NOTI);
         assert switchGeofence != null;
         checkGeofencePermState(switchGeofence);
+        log.i("geofence switch: %s", switchGeofence.isChecked());
+
     }
 
     /*
@@ -598,6 +603,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     }
                 });
     }
+
 
     private void checkGeofencePermState(SwitchPreferenceCompat switchPref) {
         final String fineLocation = Manifest.permission.ACCESS_FINE_LOCATION;

@@ -6,6 +6,7 @@
     android:id="@+id/layout_switch"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:paddingVertical="16dp"
     android:orientation="vertical">
 
     <TextView
@@ -13,10 +14,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="70dp"
-        android:text="Custom Switch"
         android:textSize="16sp"
-        app:turnSummaryOn="@string/pref_btn_on"
-        app:turnSummaryOff="@string/pref_btn_off"
+        android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -24,7 +23,7 @@
         android:id="@+id/tv_switch_summary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/pref_btn_on"
+        android:textSize="14sp"
         app:layout_constraintStart_toStartOf="@+id/tv_switch_title"
         app:layout_constraintTop_toBottomOf="@+id/tv_switch_title" />
 
@@ -32,8 +31,8 @@
         android:id="@+id/switchCompat"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:scaleX="0.5"
-        android:scaleY="0.5"
+        android:scaleX="0.4"
+        android:scaleY="0.4"
         android:thumb="@drawable/switch_selector_thumbs"
         android:track="@drawable/switch_selector_tracks"
         android:defaultValue="true"

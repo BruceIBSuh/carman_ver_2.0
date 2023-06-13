@@ -63,7 +63,6 @@ public class PermissionCheckUtil {
                                        PermissionCallback callback){
         if(ContextCompat.checkSelfPermission(activity, perm) == PackageManager.PERMISSION_GRANTED) {
             callback.performAction();
-
         } else if(ActivityCompat.shouldShowRequestPermissionRationale(activity, perm)) {
             bottomSheetDialog = new PermBottomSheetDialog(rationale);
             FragmentManager fragmentManager = activity.getSupportFragmentManager();
