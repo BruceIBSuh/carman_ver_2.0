@@ -135,7 +135,7 @@ public class SettingActivity extends BaseActivity implements
 
     @RequiresApi(api= Build.VERSION_CODES.Q)
     private final ActivityResultLauncher<String> backgroundLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), this::reqBgPermCallback);
+            new ActivityResultContracts.RequestPermission(), this::reqBackgroundPermCallback);
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private final ActivityResultLauncher<String> postLauncher = registerForActivityResult(
@@ -398,15 +398,15 @@ public class SettingActivity extends BaseActivity implements
                 log.i("PREF_GEOFENCE_NOTI CHANGED");
                 switchPref = settingFragment.findPreference(key);
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
-
+                log.i("switch value changed: %s", switchValue);
                 // Alt to get the pref value!!!
-                //boolean altValue = switchCompat.isChecked();
+                //boolean switchValue = switchPref.isChecked();
 
                 geofenceHelper = new FavoriteGeofenceHelper(this);
                 //favList = CarmanDatabase.getDatabaseInstance(this).favoriteModel().loadAllFavProviders();
                 favList = mRoom.favoriteModel().loadAllFavProviders();
 
-                if(switchValue) setLocationPermissionByVersion();
+                if(switchValue) setLocationPermByVersion();
                 else {
                     for(FavProviderEntity entity : favList) {
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
@@ -740,22 +740,23 @@ public class SettingActivity extends BaseActivity implements
         }
     }
 
-
-    // Permission Policy By Version
-    // API 33(Android 13)+: POST_NOTIFICATION REQUIRED
-    // API 31(Android 12)+: Multi-Perm: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
-    // API 29(Android 10): ACCESS BACKGROUND LOCATION REQUIRED.
-    // API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
-    private void setLocationPermissionByVersion() {
+    /**
+     * Permission Policy By Version
+     * API 33(Android 13)+: POST_NOTIFICATION REQUIRED
+     * API 31(Android 12)+: Multi-Perm: ACCESS FINE LOCATION AND ACCES COARSE LOCATION HANDLED SEPARATE.
+     * API 29(Android 10): ACCESS BACKGROUND LOCATION REQUIRED.
+     * API 28(Android 9) and below: NO ACCESS BACKGROUND LOCATION AND ONLY ACCESS FINE LOCATION
+     */
+    private void setLocationPermByVersion() {
         //switchCompat.setChecked(false);
         //this.favList = favList;
         rationale = getString(R.string.perm_fine_location);
-        /* Defined in BaseActivity
+
         String[] perms = new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
         };
-         */
+
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
             permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, this::checkBackgroundLocationPerm);
@@ -786,7 +787,7 @@ public class SettingActivity extends BaseActivity implements
         });
     }
 
-    /**
+    /*
      * As for Android 10(API Level 29), the system permission dialog includes an option named
      * 'Allow all the time'. However, Android 11(API Level 30) does not include the 'All all the
      * time' option in the system permission dialog. Instead users must enable background location
@@ -806,17 +807,17 @@ public class SettingActivity extends BaseActivity implements
 
         permCheckUtil.checkRuntimeSinglePerm(this, backgroundLocationPerm, rationale, () -> {
             for(FavProviderEntity entity : favList) geofenceHelper.addFavoriteGeofence(entity);
-            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                checkPostNotificationPerm();
-            } else switchPref.setSummary(R.string.pref_summary_geofence);
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) checkPostNotificationPerm();
+            //else switchPref.setSummary(R.string.pref_summary_geofence);
         });
     }
 
     // Callback for locationLauncher which should be applied to Android 9(API Level 28) or below.
     private void reqPermCallback(Boolean isGranted) {
         switchPref.setChecked(isGranted);
-        if(isGranted) switchPref.setSummary(R.string.pref_summary_geofence);
-        else switchPref.setChecked(false);
+//        if(isGranted) switchPref.setSummary(R.string.pref_summary_geofence);
+//        else switchPref.setChecked(false);
+
     }
 
     // Callback for singleLauncher applied to Android 10(API Level 29) which requires Background
@@ -824,11 +825,11 @@ public class SettingActivity extends BaseActivity implements
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void reqSinglePermCallback(Boolean isGranted) {
         log.i("request single permission callback");
-        //switchCompat.setChecked(isGranted);
+        switchPref.setChecked(isGranted);
         if(isGranted) {
-            switchPref.setSummary(getString(R.string.perm_bg_location));
+            //switchPref.setSummary(getString(R.string.perm_bg_location));
             checkBackgroundLocationPerm();
-        } else switchPref.setChecked(false);
+        } //else switchPref.setChecked(false);
     }
 
     // Callback for multiLauncher applied to Android 12(API Level 31) which required fine location
@@ -838,16 +839,17 @@ public class SettingActivity extends BaseActivity implements
         log.i("request multi permission callback");
         boolean isGranted = false;
         for(Boolean b : result.values()) isGranted = b;
-        //switchCompat.setChecked(isGranted);
+        log.i("multiperm callback: %s", isGranted);
+        //switchPref.setChecked(isGranted);
         if(isGranted) {
-            switchPref.setSummary(getString(R.string.perm_bg_location));
+            //switchPref.setSummary(getString(R.string.perm_bg_location));
             checkBackgroundLocationPerm();
-        } else switchPref.setChecked(false);
+        } //else switchPref.setChecked(false);
     }
 
     // Callback for backgroundLauncher
     @RequiresApi(api = Build.VERSION_CODES.Q)
-    private void reqBgPermCallback(Boolean isGranted) {
+    private void reqBackgroundPermCallback(Boolean isGranted) {
         log.i("request background permission callback: %s", isGranted);
         switchPref.setChecked(isGranted);
 
@@ -856,10 +858,10 @@ public class SettingActivity extends BaseActivity implements
                 checkPostNotificationPerm();
             } else {
                 switchPref.setChecked(true);
-                switchPref.setSummary(R.string.pref_summary_geofence);
+                //switchPref.setSummary(R.string.pref_summary_geofence);
             }
         } else {
-            switchPref.setSummary(R.string.perm_bg_location);
+            //switchPref.setSummary(R.string.perm_bg_location);
             switchPref.setChecked(false);
         }
     }
@@ -870,11 +872,14 @@ public class SettingActivity extends BaseActivity implements
         log.i("request post notification callback: %s", isGranted);
         switchPref.setChecked(isGranted);
 
+        /*
         if(isGranted) switchPref.setSummary(R.string.pref_summary_geofence);
         else {
-            switchPref.setSummary(R.string.rationale_notification);
-            switchPref.setChecked(false);
+            //switchPref.setSummary(R.string.rationale_notification);
+            //switchPref.setChecked(false);
         }
+
+         */
     }
 
     // Invoked by selecting cancel button in the rationale bottomsheet dialog, which is instantiated

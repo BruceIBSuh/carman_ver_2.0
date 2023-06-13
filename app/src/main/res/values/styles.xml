@@ -112,6 +112,13 @@
         <item name="android:textColor">@drawable/expense_dialog_edittext</item>
     </style>
 
+
+    <!-- SettingActivity -->
+    <style name="Preference.Category" parent="AppTheme" >
+        <item name="android:colorAccent">@android:color/holo_blue_dark</item>
+<!--    <item name="preferenceCategoryTitleTextColor">@android:color/holo_red_dark</item>-->
+    </style>
+
     <!--
         <item name="textAppearanceTitleMedium">@style/ExpenseTitle</item>
         <item name="textAppearanceSubtitle1">@style/ExpenseSubTitle</item>

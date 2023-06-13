@@ -108,8 +108,10 @@
         <attr name="fullscreenTextColor" format="color" />
     </declare-styleable>
 
-    <declare-styleable name="CarmanSwitchPreference">
-        <attr name="switchTitle" format="string" />
-    </declare-styleable>
+<!--    <declare-styleable name="CarmanSwitchPreference">-->
+<!--        <attr name="bgLocation" format="string|reference" />-->
+<!--        <attr name="fineLocation" format="string|reference" />-->
+<!--        <attr name="notification" format="string|reference" />-->
+<!--    </declare-styleable>-->
 
 </resources>

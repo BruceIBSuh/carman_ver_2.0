@@ -323,13 +323,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         Objects.requireNonNull(svcCenter).setSummaryProvider(preference -> getString(R.string.pref_summary_svc));
         */
         // Geofence on and off which requires location and notification permissions
-
-
-        SwitchPreferenceCompat switchGeofence = findPreference(PREF_GEOFENCE_NOTI);
-        assert switchGeofence != null;
-        checkGeofencePermState(switchGeofence);
-        log.i("geofence switch: %s", switchGeofence.isChecked());
-
     }
 
     /*

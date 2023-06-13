@@ -19,7 +19,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import java.util.ArrayList;
 import java.util.List;
 
-/*
+/**
  * On Android 12 (API level 31) or higher, users can request that your app retrieve only approximate
  * location information, even when your app requests the ACCESS_FINE_LOCATION runtime permission.
  *
@@ -61,8 +61,10 @@ public class PermissionCheckUtil {
 
     public void checkRuntimeSinglePerm(FragmentActivity activity, String perm, String rationale,
                                        PermissionCallback callback){
+
         if(ContextCompat.checkSelfPermission(activity, perm) == PackageManager.PERMISSION_GRANTED) {
             callback.performAction();
+
         } else if(ActivityCompat.shouldShowRequestPermissionRationale(activity, perm)) {
             bottomSheetDialog = new PermBottomSheetDialog(rationale);
             FragmentManager fragmentManager = activity.getSupportFragmentManager();

@@ -34,10 +34,6 @@ public class CarmanSwitchPreference extends SwitchPreferenceCompat {
     private Context context;
     private SwitchCompat switchCompat;
     private TextView switchSummary;
-    //private String switchOnText, switchOffText;
-    private boolean isSwitchChecked;
-    private String permSummary;
-    private int testInt;
 
 //    public CarmanSwitchPreference(@NonNull Context context) {
 //        super(context);
@@ -63,10 +59,13 @@ public class CarmanSwitchPreference extends SwitchPreferenceCompat {
 
     protected void getAttributes(Context context, AttributeSet attrs) {
         this.context = context;
-        //binding = WidgetSwitchCompatBinding.inflate(LayoutInflater.from(context));
-
-        TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.MainStatusView);
-        try {} finally {typedArray.recycle();}
+//        TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.MainStatusView);
+//        try {
+//            String bg = typedArray.getString(R.styleable.CarmanSwitchPreference_bgLocation);
+//            String fine = typedArray.getString(R.styleable.CarmanSwitchPreference_fineLocation);
+//            String noti = typedArray.getString(R.styleable.CarmanSwitchPreference_notification);
+//            log.i("Attributes: %s, %s, %s", bg, fine, noti);
+//        } finally {typedArray.recycle();}
     }
 
     @Override
@@ -80,85 +79,53 @@ public class CarmanSwitchPreference extends SwitchPreferenceCompat {
         if(switchView instanceof SwitchCompat) switchCompat = (SwitchCompat) switchView;
         if(summaryView instanceof TextView) switchSummary = (TextView) summaryView;
         if(titleView instanceof TextView) ((TextView)titleView).setText(getTitle());
+        switchCompat.setChecked(isChecked());
 
-        isSwitchChecked = this.isChecked();
-        switchCompat.setChecked(isSwitchChecked);
+        if(getKey().equals(PREF_GEOFENCE_NOTI)) setSummaryByPermission();
+        else switchSummary.setText((isChecked())? getSummaryOn() : getSummaryOff());
 
-        if(getKey().equals(PREF_GEOFENCE_NOTI)) checkGeofencePermState();
-        else switchSummary.setText((isSwitchChecked)? getSummaryOn() : getSummaryOff());
-
-        holder.itemView.setOnClickListener(v -> {
-            this.isSwitchChecked = !isSwitchChecked;
-            switchCompat.setChecked(isSwitchChecked);
-        });
+        // EventHandler for clicking holder.itemView, which makes the switch reset and calls
+        // setOnCheckedChangeListener.
+        holder.itemView.setOnClickListener(v -> switchCompat.setChecked(!isChecked()));
 
         switchCompat.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            isSwitchChecked = isChecked;
+            if(getKey().equals(PREF_GEOFENCE_NOTI)) setSummaryByPermission();
+            else switchSummary.setText((isChecked)? getSummaryOn() : getSummaryOff());
 
-            if(getKey().equals(PREF_GEOFENCE_NOTI)) checkGeofencePermState();
-            else switchSummary.setText((isSwitchChecked)? getSummaryOn() : getSummaryOff());
-
-            log.i("isChecked: %s", isSwitchChecked);
-            switchCompat.setChecked(isSwitchChecked);
-            CarmanSwitchPreference.this.setChecked(isSwitchChecked);
-            persistBoolean(isChecked());
+            CarmanSwitchPreference.this.setChecked(isChecked);
+            persistBoolean(isChecked);
         });
 
 
     }
 
-    private void checkGeofencePermState() {
-        log.i("checkGeofencePermState");
+    private void setSummaryByPermission() {
         final String fineLocation = Manifest.permission.ACCESS_FINE_LOCATION;
         final int deny = PackageManager.PERMISSION_DENIED;
 
         if(ContextCompat.checkSelfPermission(context, fineLocation) == deny) {
             log.i("fine location permm denied");
-            //isSwitchChecked = false;
             switchSummary.setText(context.getString(R.string.perm_fine_location));
 
         } else {
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 log.i("bg location perm check");
                 String bgLocation = Manifest.permission.ACCESS_BACKGROUND_LOCATION;
-                if(ContextCompat.checkSelfPermission(context, bgLocation) == deny) {
+                if (ContextCompat.checkSelfPermission(context, bgLocation) == deny) {
                     log.i("bg location perm denied");
-                    //switchCompat.setChecked(false);
-                    //isSwitchChecked = false;
                     switchSummary.setText(context.getString(R.string.perm_bg_location));
 
                 } else {
-                    if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         log.i("post noti perm check");
                         final String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
-                        if(ContextCompat.checkSelfPermission(context, notiPerm) == deny) {
-                            //switchCompat.setChecked(false);
-                            //isSwitchChecked = false;
+                        if (ContextCompat.checkSelfPermission(context, notiPerm) == deny) {
                             switchSummary.setText(context.getString(R.string.rationale_notification));
+                        } else switchSummary.setText(R.string.pref_summary_geofence);
 
-                        } else {
-                            //switchCompat.setChecked(true);
-                            //isSwitchChecked = true;
-                            switchSummary.setText(R.string.pref_summary_geofence);
-                        }
-
-                    } else {
-                        //isSwitchChecked = true;
-                        switchSummary.setText(R.string.pref_summary_geofence);
-
-                    }
+                    } else switchSummary.setText(R.string.pref_summary_geofence);
                 }
-
-            } else {
-                //switchSummary.setText(R.string.pref_summary_geofence);
-                //isSwitchChecked = true;
-                //permSummary = context.getString(R.string.pref_summary_geofence);
-                switchSummary.setText(context.getString(R.string.pref_summary_geofence));
             }
-
-            //switchCompat.setChecked(isSwitchChecked);
-            //CarmanSwitchPreference.this.setChecked(isSwitchChecked);
-            //persistBoolean(isChecked());
         }
     }
 }

@@ -109,7 +109,8 @@
 
         <activity
             android:name=".SettingActivity"
-            android:exported="false" >
+            android:exported="false"
+            android:theme="@style/Preference.Category">
         </activity>
 
         <activity
