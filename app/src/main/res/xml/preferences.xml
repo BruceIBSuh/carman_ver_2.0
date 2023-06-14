@@ -18,8 +18,7 @@
     <PreferenceCategory
         app:title="@string/pref_category_auto_info"
         app:key="carman_pref_basic_info"
-        app:icon="@drawable/ic_pref_auto" >
-<!--        app:icon="@drawable/settings_category_info" > -->
+        app:icon="@drawable/ic_setting_auto" >
 
         <Preference
             app:key="carman_pref_autoname"
@@ -71,7 +70,7 @@
     <PreferenceCategory
         app:title="@string/pref_category_location"
         app:key="pref_location"
-        app:icon="@drawable/settings_category_location">
+        app:icon="@drawable/ic_setting_location">
         <!--<com.silverback.carman.views.SpinnerDialogPreference-->
         <Preference
             app:title="@string/pref_dialog_district"
@@ -92,7 +91,7 @@
     <PreferenceCategory
         app:title="@string/pref_category_favorites"
         app:key="pref_favorites"
-        app:icon="@drawable/settings_category_favorite" >
+        app:icon="@drawable/ic_setting_favorite" >
 
         <Preference
             app:title="@string/pref_designated_provider"
@@ -129,7 +128,7 @@
     <PreferenceCategory
         app:title="@string/pref_category_service"
         app:key="pref_service"
-        app:icon="@drawable/settings_category_service">
+        app:icon="@drawable/ic_setting_service">
         <ListPreference
             app:title="@string/pref_service_period"
             app:key="carman_pref_svc_period"
@@ -146,7 +145,7 @@
     <PreferenceCategory
         app:title="@string/pref_category_app_setting"
         app:key="pref_app_setting"
-        app:icon="@drawable/settings_category_app" >
+        app:icon="@drawable/ic_setting_app" >
 
         <com.silverback.carman.views.CarmanSwitchPreference
             app:title="@string/pref_svc_title"
@@ -199,7 +198,7 @@
     <PreferenceCategory
         app:title="App Info"
         app:key="carman_pref_info"
-        app:icon="@drawable/settings_category_info" >
+        app:icon="@drawable/ic_setting_info" >
 
         <Preference
             app:title="version"

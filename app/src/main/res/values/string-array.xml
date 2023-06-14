@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <string-array name="main_popup_menu">
+        <item>@string/toolbar_setting</item>
+        <item>@string/toolbar_login</item>
+    </string-array>
+
+
+
     <!-- Inital Sido and Sigun code -->
     <string-array name="default_district">
         <item>@string/def_sido</item>

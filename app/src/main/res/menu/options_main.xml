@@ -15,21 +15,21 @@
         app:showAsAction="ifRoom|withText" />
 
     <item
-        android:id="@+id/action_setting"
-        android:title="@string/toolbar_setting"
-        android:icon="@drawable/ic_setting"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_login"
-        android:title="@string/toolbar_login"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_switch_car"
-        android:title="@string/option_main_switch"
-        app:showAsAction="never" />
+        android:id="@+id/btn_overflow"
+        android:title="@null"
+        android:icon="@drawable/ic_main_overflow"
+        app:showAsAction="ifRoom" />
 
 
+<!--    <item-->
+<!--        android:id="@+id/action_setting"-->
+<!--        android:title="@string/toolbar_setting"-->
+<!--        android:icon="@drawable/ic_setting_app"-->
+<!--        app:showAsAction="never" />-->
+
+<!--    <item-->
+<!--        android:id="@+id/action_login"-->
+<!--        android:title="@string/toolbar_login"-->
+<!--        app:showAsAction="never" />-->
 
 </menu>

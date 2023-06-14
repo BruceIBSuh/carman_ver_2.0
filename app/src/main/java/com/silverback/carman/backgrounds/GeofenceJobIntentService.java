@@ -154,7 +154,7 @@ public class GeofenceJobIntentService extends JobIntentService {
         // Create PendingIntents for setContentIntent and addAction(Snooze)
         PendingIntent resultPendingIntent = createResultPendingIntent(notiId, providerId, name, category);
         PendingIntent snoozePendingIntent = createSnoozePendingIntent(notiId, providerId, name, category);
-        int icon = (category == Constants.GAS)? R.drawable.ic_gas_station:R.drawable.ic_service_center;
+        int icon = (category == Constants.GAS)? R.drawable.ic_gas_station:R.drawable.ic_setting_location;
 
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this, Constants.CHANNEL_ID);
         mBuilder.setSmallIcon(icon)

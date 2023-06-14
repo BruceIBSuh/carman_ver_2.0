@@ -173,7 +173,7 @@ public class GeofenceNotiWorker extends Worker {
         PendingIntent resultIntent = createResultPendingIntent(
                 notiId, providerId, name, category, geoPrice, visitTime);
 
-        int icon = (category == Constants.GAS)? R.drawable.ic_gas_station:R.drawable.ic_service_center;
+        int icon = (category == Constants.GAS)? R.drawable.ic_gas_station:R.drawable.ic_setting_location;
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context, Constants.CHANNEL_ID);
         mBuilder.setSmallIcon(icon)
                 .setShowWhen(true)

@@ -7,7 +7,8 @@ import android.Manifest;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.Icon;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
@@ -15,17 +16,14 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
-import android.text.Spannable;
 import android.text.SpannableString;
-import android.text.Spanned;
 import android.text.TextUtils;
-import android.text.style.ClickableSpan;
-import android.text.style.ForegroundColorSpan;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.ListPopupWindow;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
@@ -34,6 +32,9 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.view.menu.MenuBuilder;
+import androidx.appcompat.view.menu.MenuPopupHelper;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -47,6 +48,7 @@ import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
+import com.silverback.carman.adapters.MainListPopupAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.database.CarmanDatabase;
@@ -85,6 +87,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -112,6 +115,8 @@ public class MainActivity extends BaseActivity implements
 
     private ActivityMainBinding binding;
     private ActionBar actionBar;
+
+    private ListPopupWindow popupWindow;
 
     // Navigation
     //private NavHostFragment navHostFragment;
@@ -337,7 +342,9 @@ public class MainActivity extends BaseActivity implements
 
         // Set the user name and image, if any.
         String userName = mSettings.getString(PREF_USERNAME, "Carman");
+        String autoName = mRoom.settingPreferenceModel().getAutoName(autoId);
         actionBar.setTitle(userName);
+        actionBar.setSubtitle(autoName);
 
         String userImg = mSettings.getString(PREF_USER_IMAGE, null);
         String imgPath = "android.resource://com.silverback.carman/drawable/";
@@ -364,10 +371,12 @@ public class MainActivity extends BaseActivity implements
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.options_main, menu);
-        autoNameItem = menu.findItem(R.id.action_switch_car);
-        String autoName = mRoom.settingPreferenceModel().getAutoName(autoId);
-        autoNameItem.setTitle(autoName);
         return super.onCreateOptionsMenu(menu);
+    }
+
+    @Override
+    public boolean onPrepareOptionsMenu(Menu menu) {
+        return super.onPrepareOptionsMenu(menu);
     }
 
     @Override
@@ -398,19 +407,22 @@ public class MainActivity extends BaseActivity implements
             boardIntent.putExtra("autoIid", autoId);
             activityResultLauncher.launch(boardIntent);
 
-        } else if(item.getItemId() == R.id.action_setting) {
-            Intent settingIntent = new Intent(this, SettingActivity.class);
-            settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
-            //settingIntent.putExtra("userId", userId);
-            //settingIntent.putExtra("autoId", autoId);
-            activityResultLauncher.launch(settingIntent);
-
-        } else if(item.getItemId() == R.id.action_login) {
-            log.i("login process required");
-
-        } else if(item.getItemId() == R.id.action_switch_car) {
-            log.i("Curret Car in management");
+        } else if(item.getItemId() == R.id.btn_overflow) {
+            log.i("overflow button clicked");
+            showListPopupWindow(findViewById(R.id.btn_overflow));
         }
+//
+//        } else if(item.getItemId() == R.id.action_setting) {
+//            Intent settingIntent = new Intent(this, SettingActivity.class);
+//            settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
+//            //settingIntent.putExtra("userId", userId);
+//            //settingIntent.putExtra("autoId", autoId);
+//            activityResultLauncher.launch(settingIntent);
+//
+//        } else if(item.getItemId() == R.id.action_login) {
+//            log.i("login process required");
+//
+//        }
 
         return true;
     }
@@ -973,7 +985,7 @@ public class MainActivity extends BaseActivity implements
             setGasSpinnerSelection(gasCode);
 
             // The name of an option menu item has changed
-            autoNameItem.setTitle(pref.autoName);
+            //autoNameItem.setTitle(pref.autoName);
 
             // Update MainExpensePagerFragment of MainActivity w/ a new autoId. In this case,
             // the total expense number should be animated.
@@ -1101,6 +1113,39 @@ public class MainActivity extends BaseActivity implements
         };
     }
 
+    private void showListPopupWindow(View anchorView) {
+
+        popupWindow = new ListPopupWindow(this, null, R.attr.listPopupWindowStyle);
+
+
+        popupWindow.setAnchorView(anchorView);
+        popupWindow.setHeight(220);
+        popupWindow.setContentWidth(500);
+        //popupWindow.setHorizontalOffset(-160);
+        Drawable background = ContextCompat.getDrawable(context, android.R.drawable.editbox_background);
+        popupWindow.setBackgroundDrawable(background);
+        popupWindow.setModal(true);
+
+
+        List<String> titleList;
+        List<Drawable> iconList = new ArrayList<>();
+
+        titleList = new ArrayList<>(Arrays.asList(getResources().getStringArray(R.array.main_popup_menu)));
+        for(String title : titleList) {
+            log.i("title: %s", title);
+        }
+
+        iconList.add(ContextCompat.getDrawable(this, R.drawable.ic_setting_app));
+        iconList.add(ContextCompat.getDrawable(this, R.drawable.ic_setting_service));
+
+
+        MainListPopupAdapter adapter = new MainListPopupAdapter(this, titleList, iconList);
+        popupWindow.setAdapter(adapter);
+
+        popupWindow.show();
+
+
+    }
 
 }
 

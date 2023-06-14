@@ -16,10 +16,15 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="ToolbarSubtitleAppearance" >
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@android:color/darker_gray</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="MainSubTitle" parent="MainTheme">
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">normal</item>
-        <!--<item name="android:textColor">?android:textColorPrimary</item>-->
     </style>
 
     <style name="MainDisplay" parent="MainTheme">
@@ -110,6 +115,17 @@
 
     <style name="ExpenseStmtEditText" parent="ExpenseTheme" >
         <item name="android:textColor">@drawable/expense_dialog_edittext</item>
+    </style>
+
+    <!-- BoardActivity -->
+    <style name="BoardTheme" parent="AppTheme" />
+    <style name="BoardComment" parent="BoardTheme" />
+
+    <style name="BoardComment.Overflow" parent="BoardTheme">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:textSize">14sp</item>
     </style>
 
 
