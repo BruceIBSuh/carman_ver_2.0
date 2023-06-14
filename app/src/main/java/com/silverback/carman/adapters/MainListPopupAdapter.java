@@ -24,12 +24,18 @@ public class MainListPopupAdapter extends BaseAdapter {
 
     private final Context context;
     private final List<String> menuList;
-    private List<Drawable> iconList;
+    private final List<Drawable> iconList;
+    private final ListPopupCallback callback;
+
+    public interface ListPopupCallback {
+        void onPopupMenuItemClicked(int position);
+    }
 
     public MainListPopupAdapter(Context context, List<String> menuList, List<Drawable> iconList) {
         this.context = context;
         this.menuList = menuList;
         this.iconList= iconList;
+        this.callback = (ListPopupCallback) context;
     }
 
     @Override
@@ -44,30 +50,30 @@ public class MainListPopupAdapter extends BaseAdapter {
 
     @Override
     public long getItemId(int position) {
-        return position;
+        return 0;
     }
 
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
+
         ViewHolder holder;
         if(convertView == null) {
             holder = new ViewHolder();
             convertView = LayoutInflater.from(context).inflate(R.layout.main_popup_menu, parent, false);
-            holder.tvMenuTitle = (TextView) convertView.findViewById(R.id.tv_popup_title);
-            holder.menuIcon = (ImageView) convertView.findViewById(R.id.imgview_popup_menu);
+            holder.tvMenuTitle = convertView.findViewById(R.id.tv_popup_title);
+            holder.menuIcon = convertView.findViewById(R.id.imgview_popup_menu);
             convertView.setTag(holder);
 
         } else holder = (ViewHolder) convertView.getTag();
 
-        log.i("title: %s", menuList.get(position));
         holder.tvMenuTitle.setText(menuList.get(position));
         holder.menuIcon.setImageDrawable(iconList.get(position));
-
+        holder.tvMenuTitle.setOnClickListener(v -> callback.onPopupMenuItemClicked(position));
 
         return convertView;
     }
 
-    public static class ViewHolder {
+    private static class ViewHolder {
         private TextView tvMenuTitle;
         private ImageView menuIcon;
     }

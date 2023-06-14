@@ -8,7 +8,6 @@ import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.Icon;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
@@ -32,9 +31,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.view.menu.MenuBuilder;
-import androidx.appcompat.view.menu.MenuPopupHelper;
-import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -97,13 +93,11 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends BaseActivity implements
         StationGasAdapter.OnGasAdapterListener,
-        MainContentFeedAdapter.MainContentAdapterListener,
+        MainContentFeedAdapter.MainContentAdapterListener, MainListPopupAdapter.ListPopupCallback,
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
 
     private final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
-
-
 
     private enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
@@ -210,15 +204,12 @@ public class MainActivity extends BaseActivity implements
             new CarmanAdManager(MainActivity.this).checkAdPostingPeriod("ending", 1);
         });
 
-
-
         // Navigation
         /*
         navHostFragment = (NavHostFragment)getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
         assert navHostFragment != null;
         navController = navHostFragment.getNavController();
         */
-
 
 
         // Set Spinner for showing the fuel type
@@ -409,8 +400,10 @@ public class MainActivity extends BaseActivity implements
 
         } else if(item.getItemId() == R.id.btn_overflow) {
             log.i("overflow button clicked");
-            showListPopupWindow(findViewById(R.id.btn_overflow));
+            createListPopupWindow(findViewById(R.id.btn_overflow));
         }
+
+
 //
 //        } else if(item.getItemId() == R.id.action_setting) {
 //            Intent settingIntent = new Intent(this, SettingActivity.class);
@@ -425,6 +418,25 @@ public class MainActivity extends BaseActivity implements
 //        }
 
         return true;
+    }
+
+    @Override
+    public void onPopupMenuItemClicked(int position) {
+        switch(position) {
+            case 0:
+                Intent settingIntent = new Intent(this, SettingActivity.class);
+                settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
+                activityResultLauncher.launch(settingIntent);
+
+                popupWindow.dismiss();
+                break;
+
+            case 1:
+                log.i("Login Popup Menu");
+                String msg = getString(R.string.main_msg_preparing);
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                break;
+        }
     }
 
     // Implement AdapterView(Spinner).OnItemSelectedListener to make the spinner-selecting gas code
@@ -1113,38 +1125,40 @@ public class MainActivity extends BaseActivity implements
         };
     }
 
-    private void showListPopupWindow(View anchorView) {
+    private void createListPopupWindow(View anchorView) {
 
-        popupWindow = new ListPopupWindow(this, null, R.attr.listPopupWindowStyle);
+        if(popupWindow == null) {
+            int listPopupRes = R.style.MainListPopupWindow;
+            popupWindow = new ListPopupWindow(this, null, R.attr.listPopupWindowStyle, listPopupRes);
+            popupWindow.setAnchorView(anchorView);
+            popupWindow.setHeight(300);
+            popupWindow.setContentWidth(440);
+            popupWindow.setVerticalOffset(-120);
+            //popupWindow.setHorizontalOffset(-300);
+            Drawable background = ContextCompat.getDrawable(MainActivity.this, android.R.drawable.editbox_background);
+            popupWindow.setBackgroundDrawable(background);
+            popupWindow.setModal(true);
 
+            List<String> titleList;
+            List<Drawable> iconList = new ArrayList<>();
+            titleList = new ArrayList<>(Arrays.asList(getResources().getStringArray(R.array.main_popup_menu)));
+            iconList.add(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_setting_app));
+            iconList.add(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_setting_service));
 
-        popupWindow.setAnchorView(anchorView);
-        popupWindow.setHeight(220);
-        popupWindow.setContentWidth(500);
-        //popupWindow.setHorizontalOffset(-160);
-        Drawable background = ContextCompat.getDrawable(context, android.R.drawable.editbox_background);
-        popupWindow.setBackgroundDrawable(background);
-        popupWindow.setModal(true);
-
-
-        List<String> titleList;
-        List<Drawable> iconList = new ArrayList<>();
-
-        titleList = new ArrayList<>(Arrays.asList(getResources().getStringArray(R.array.main_popup_menu)));
-        for(String title : titleList) {
-            log.i("title: %s", title);
+            MainListPopupAdapter adapter = new MainListPopupAdapter(MainActivity.this, titleList, iconList);
+            popupWindow.setAdapter(adapter);
         }
 
-        iconList.add(ContextCompat.getDrawable(this, R.drawable.ic_setting_app));
-        iconList.add(ContextCompat.getDrawable(this, R.drawable.ic_setting_service));
-
-
-        MainListPopupAdapter adapter = new MainListPopupAdapter(this, titleList, iconList);
-        popupWindow.setAdapter(adapter);
-
+        log.i("popup window: %s", popupWindow.hashCode());
         popupWindow.show();
 
 
+
+    }
+
+    private void getListPopupWindowSize() {
+        final int widthMeasureSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        final int heightMeasureSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
     }
 
 }

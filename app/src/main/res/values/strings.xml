@@ -14,7 +14,7 @@
     <string name="toolbar_setting">설 정</string>
     <string name="toolbar_mycar">내차관리</string>
     <string name="toolbar_board">같이관리</string>
-    <string name="toolbar_login">사업자로그인</string>
+    <string name="toolbar_login">사업자 로그인</string>
     <string name="login_failed">로그인에 실패하였습니다</string>
 
 
@@ -111,6 +111,8 @@
     <string name="main_footer_services">전체서비스</string>
     <string name="main_footer_company">SILVERBACK TRUST</string>
     <string name="main_footer_delete_tempFile">임시파일 삭제 실패</string>
+
+    <string name="main_msg_preparing">준비중입니다</string>
 
 
     <!--StationMapActivity-->

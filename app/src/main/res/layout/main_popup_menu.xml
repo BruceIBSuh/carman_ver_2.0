@@ -3,12 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:padding="8dp">
 
     <ImageView
         android:id="@+id/imgview_popup_menu"
-        android:layout_width="18dp"
-        android:layout_height="19dp"
+        android:layout_width="25dp"
+        android:layout_height="25dp"
+        android:contentDescription="@null"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -16,8 +18,8 @@
         android:id="@+id/tv_popup_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-
+        android:layout_marginStart="8dp"
+        android:textSize="16sp"
         app:layout_constraintBottom_toBottomOf="@+id/imgview_popup_menu"
         app:layout_constraintStart_toEndOf="@+id/imgview_popup_menu"
         app:layout_constraintTop_toTopOf="@+id/imgview_popup_menu"

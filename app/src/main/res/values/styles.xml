@@ -9,6 +9,7 @@
         <item name="textAppearanceLabelMedium">@style/MainLabel</item>
         <item name="textAppearanceBodyMedium">@style/MainMediumBody</item>
         <item name="textAppearanceDisplayMedium">@style/MainDisplay</item>
+        <item name="android:listPopupWindowStyle">@style/MainListPopupWindow</item>
     </style>
 
     <style name="MainTitle" parent="MainTheme">
@@ -20,6 +21,10 @@
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@android:color/darker_gray</item>
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="MainListPopupWindow">
+        <item name="background">@android:color/holo_blue_dark</item>
     </style>
 
     <style name="MainSubTitle" parent="MainTheme">
