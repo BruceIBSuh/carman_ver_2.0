@@ -317,11 +317,11 @@
     <string name="board_report_title">포스트 신고하기</string>
     <string name="board_report_postowner">글쓴이</string>
     <string name="board_report_postdate">게시일</string>
-    <string name="board_report_postcontent">내 용</string>
+    <string name="board_report_postcontent">내   용</string>
     <string name="board_report_reason">신고 이유</string>
     <string name="board_report_reason_spam">광고/도배글입니다</string>
     <string name="board_report_reason_illegal">불법정보를 포함하고 있습니다</string>
-    <string name="board_report_reason_distrimination">성적, 인종적 차별의 내용을 포함하고 있습니다</string>
+    <string name="board_report_reason_distrimination">성적 차별, 인종 차별등 인권 침해 내용을 포함하고 있습니다</string>
     <string name="board_report_reason_privacy">개인정보를 노출시키고 있습니다</string>
 
 

@@ -19,11 +19,15 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.work.Data;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.snackbar.Snackbar;
@@ -66,6 +70,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     private final RecyclerItemDecoUtil divider;
     private final SimpleDateFormat sdf;
     private final InputMethodManager imm;
+    private LifecycleOwner lifecycleOwner;
 
     private final Context context;
     //private final Context styleWrapper; // for the PopupMenu
@@ -76,29 +81,34 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     private int cntReply;
     private int checkedPos;
 
+    private final FragmentManager fragmentManager;
+
     public interface CommentAdapterListener {
         void deleteComment(DocumentSnapshot snapshot);
         void notifyNoReply();
-        void OnReplySwitchChecked(int checkedPos, int bindingPos);
-        void OnReplyContentFocused(View view);
+        void onReplySwitchChecked(int checkedPos, int bindingPos);
+        void onReplyContentFocused(View view);
     }
 
     // Constructor
-    public BoardCommentAdapter(Context context, List<DocumentSnapshot> commentList,
-                               String viewerId, CommentAdapterListener listener) {
-        this.context = context;
+    public BoardCommentAdapter(BoardReadFragment fragment,
+                               List<DocumentSnapshot> commentList, String viewerId)
+    {
+
+        this.context = fragment.getContext();
         this.commentList = commentList;
+        this.commentListener = (CommentAdapterListener)fragment;
         this.viewerId = viewerId;
-        this.commentListener = listener;
+        fragmentManager = fragment.getChildFragmentManager();
 
         firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_COMMENT);
         //popupDropdownUtil = PopupDropdownUtil.getInstance();
         divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST,
-                0, ContextCompat.getColor(context, R.color.recyclerDivider));
+                0, ContextCompat.getColor(fragment.requireContext(), R.color.recyclerDivider));
 
         sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());
-        imm = ((InputMethodManager)context.getSystemService(INPUT_METHOD_SERVICE));
+        imm = ((InputMethodManager)fragment.requireContext().getSystemService(INPUT_METHOD_SERVICE));
     }
 
     // Update the adapter using AsyncListDiffer.ItemCallback<T>
@@ -142,7 +152,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
         commentBinding.etCommentReply.setOnFocusChangeListener((v, isFocused) -> {
             // Check if the name exists, the method of which is defined in BoardReadFragment.
-            if(isFocused) commentListener.OnReplyContentFocused(v);
+            if(isFocused) commentListener.onReplyContentFocused(v);
         });
 
         commentBinding.switchReply.setOnCheckedChangeListener((v, isChecked) -> {
@@ -173,7 +183,9 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         holder.getOverflowView().setOnClickListener(v -> showCommentPopupWindow(holder, doc));
         holder.getSendReplyView().setOnClickListener(v -> uploadReplyToComment(holder, doc));
         holder.getLoadReplyButton().setOnClickListener(v -> loadNextReplies(doc));
-        holder.getReplySwitchView().setOnCheckedChangeListener((v, isChecked) -> showCommentReply(holder, doc, isChecked));
+        holder.getReplySwitchView().setOnCheckedChangeListener((v, isChecked) ->
+                showCommentReply(holder, doc, isChecked)
+        );
     }
 
     @Override
@@ -247,7 +259,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             // One switch on, the other swich should be off.
             if(checkedPos != holder.getBindingAdapterPosition()){
                 notifyItemChanged(checkedPos, false);
-                commentListener.OnReplySwitchChecked(checkedPos, holder.getBindingAdapterPosition());
+                commentListener.onReplySwitchChecked(checkedPos, holder.getBindingAdapterPosition());
                 checkedPos = holder.getBindingAdapterPosition();
             }
 
@@ -290,6 +302,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
     private void showCommentPopupWindow(ViewHolder holder, DocumentSnapshot doc) {
+        log.i("snapshot: %s", doc.getString("comment"));
         ViewGroup rootView = holder.commentBinding.getRoot();
         LayoutInflater inflater = LayoutInflater.from(rootView.getContext());
         View view = inflater.inflate(R.layout.board_comment_popup, rootView, false);
@@ -300,8 +313,12 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         PopupWindow dropdown = popupUtil.createPopupWindow();
 
         BoardCommentPopupBinding binding = BoardCommentPopupBinding.bind(view);
+
         if(viewerId.equals(doc.getString("user_id"))) {
             binding.tvPopup1.setVisibility(View.VISIBLE);
+            binding.tvPopup2.setVisibility(View.GONE);
+            binding.tvPopup3.setVisibility(View.GONE);
+
             binding.tvPopup1.setOnClickListener(v -> {
                 doc.getReference().delete().addOnSuccessListener(aVoid -> {
                     commentList.remove(holder.getBindingAdapterPosition());
@@ -311,26 +328,35 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
                 dropdown.dismiss();
             });
+
+        } else {
+            binding.tvPopup2.setOnClickListener(v -> {
+                log.i("menu2: %s", binding.tvPopup2.getText());
+                dropdown.dismiss();
+            });
+
+            binding.tvPopup3.setOnClickListener(v -> {
+                PostReportDialog dialog = new PostReportDialog();
+                Bundle args = new Bundle();
+                args.putString("owner", holder.getUserNameView().getText().toString());
+                args.putString("content", holder.getCommentContentView().getText().toString());
+
+                Date date = Objects.requireNonNull(doc.getTimestamp("timestamp")).toDate();
+                String dateFormat = context.getString(R.string.date_format_1);
+                SimpleDateFormat sdf = new SimpleDateFormat(dateFormat, Locale.getDefault());
+                String postingDate = sdf.format(date);
+                args.putString("date", postingDate);
+
+                dialog.setArguments(args);
+                dialog.show(fragmentManager, dialog.getTag());
+
+                fragmentManager.setFragmentResultListener("report", lifecycleOwner, (req, res) -> {
+                    int checkedReason = res.getInt("checkedItem");
+                    log.i("checked reason: %s", checkedReason);
+                });
+
+            });
         }
-
-        binding.tvPopup2.setOnClickListener(v -> {
-            log.i("menu2: %s", binding.tvPopup2.getText());
-            dropdown.dismiss();
-        });
-
-
-        binding.tvPopup3.setOnClickListener(v -> {
-            log.i("comment document: %s, %s", doc.getString("post_content"), holder.getCommentContentView().getText());
-
-            PostReportDialog dialog = new PostReportDialog();
-            Bundle args = new Bundle();
-            args.putString("owner", holder.getUserNameView().getText().toString());
-            args.putString("content", holder.getCommentContentView().getText().toString());
-            dialog.setArguments(args);
-
-
-            dialog.show(((BoardActivity)context).getSupportFragmentManager(), dialog.getTag());
-        });
     }
 
     private static final DiffUtil.ItemCallback<DocumentSnapshot> DIFF_CALLBACK_COMMENT =
@@ -353,5 +379,10 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     // and defined in BoardReadFeedAdapter.
     public void switchCommentReplyOff(){
         notifyItemChanged(checkedPos, true);
+    }
+
+
+    public void setViewLifecycleOwner(LifecycleOwner lifecyclerOwner) {
+        this.lifecycleOwner = lifecyclerOwner;
     }
 }

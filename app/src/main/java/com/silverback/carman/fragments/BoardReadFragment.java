@@ -179,9 +179,10 @@ public class BoardReadFragment extends DialogFragment implements
 
         queryPaginationUtil = new QueryPostPaginationUtil(firestore, this);
         commentShotList = new ArrayList<>();
-        commentAdapter = new BoardCommentAdapter(getContext(), commentShotList, viewerId, this);
 
+        commentAdapter = new BoardCommentAdapter(this, commentShotList, viewerId);
         boardReadFeedAdapter = new BoardReadFeedAdapter(postingObject, commentAdapter, this);
+
         String target = (tabPage == BoardActivity.PostingBoard.NOTI.ordinal())? "admin_post" : "user_post";
         postRef = firestore.collection(target).document(documentId);
         queryPaginationUtil.setCommentQuery(postRef, "timestamp");
@@ -190,6 +191,8 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+
+        commentAdapter.setViewLifecycleOwner(getViewLifecycleOwner());
         binding = BoardFragmentReadBinding.inflate(inflater, container, false);
         //headerBinding = BoardReadHeaderBinding.inflate(inflater, container, false);
 
@@ -466,7 +469,7 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     @Override
-    public void OnReplySwitchChecked(int checkedPos, int bindingPos) {
+    public void onReplySwitchChecked(int checkedPos, int bindingPos) {
         if(imm.isActive()) imm.hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
 
         // Hide the comment input if the reply switch turns on.
@@ -479,7 +482,7 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     @Override
-    public void OnReplyContentFocused(View view) {
+    public void onReplyContentFocused(View view) {
         checkUserName();
         if(!hasUserName) view.clearFocus();
     }

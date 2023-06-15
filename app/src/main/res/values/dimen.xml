@@ -9,7 +9,6 @@
     <dimen name="divider">1dp</dimen>
 
     <dimen name="borderWidth">1dp</dimen>
-
     <dimen name="label">14sp</dimen>
 
     <dimen name="contentNormal">13sp</dimen>

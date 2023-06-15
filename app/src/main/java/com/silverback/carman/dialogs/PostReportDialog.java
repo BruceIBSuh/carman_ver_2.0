@@ -32,20 +32,24 @@ public class PostReportDialog extends DialogFragment {
 
     private BoardPostReportBinding binding;
     private ReportArrayAdapter adapter;
-    private List<String> reasonList;
-    private String postOwner, postContent;
+    private List<String> itemList;
+    private String postOwner, postContent, postDate;
+    private int checkedItem;
 
     public PostReportDialog() {}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         if(getArguments() != null) {
             postOwner = getArguments().getString("owner");
             postContent = getArguments().getString("content");
+            postDate = getArguments().getString("date");
         }
 
-
+        itemList = Arrays.asList(getResources().getStringArray(R.array.board_report_reason));
+        adapter = new ReportArrayAdapter();
     }
 
     @NonNull
@@ -55,48 +59,28 @@ public class PostReportDialog extends DialogFragment {
         BoardPostReportBinding binding = BoardPostReportBinding.inflate(inflater);
         View rootView = binding.getRoot();
 
-        List<String> itemList = new ArrayList<>(new ArrayList<>(
-                Arrays.asList(getResources().getStringArray(R.array.board_report_reason)))
-        );
-
-
         binding.tvReportPostcontent.setText(postContent);
         binding.tvReportPostowner.setText(postOwner);
+        binding.tvReportPostdate.setText(postDate);
 
-
-
-        ArrayAdapter<String> arrayAdapter = new ArrayAdapter<>(requireActivity(), android.R.layout.simple_list_item_1, itemList);
-        for(String item : itemList) log.i("Item List: %s", item);
-        binding.boardReportListview.setAdapter(arrayAdapter);
-
-
+        binding.boardReportListview.setAdapter(adapter);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         setCancelable(false);
         builder.setView(rootView)
-                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        log.i("report");
-                    }
-                }).setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dismiss();
-                    }
-                });
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    log.i("report ok");
+                    Bundle result = new Bundle();
+                    result.putInt("checkedItem", checkedItem);
+                    getParentFragmentManager().setFragmentResult("report", result);
+
+                }).setNegativeButton(android.R.string.no, (dialog, which) -> dismiss());
 
         return builder.create();
 
     }
 
     private class ReportArrayAdapter extends BaseAdapter {
-
-        List<String> itemList;
-
-        public ReportArrayAdapter(List<String> items) {
-            this.itemList = items;
-        }
 
         @Override
         public int getCount() {
@@ -132,11 +116,9 @@ public class PostReportDialog extends DialogFragment {
             } else holder = (ViewHolder) convertView.getTag();
 
             holder.tvReportReason.setText(itemList.get(position));
-            holder.chkbox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-                @Override
-                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                    log.i("reason checked");
-                }
+            holder.chkbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                log.i("reason checked: %s", position);
+                checkedItem = position;
             });
 
             return convertView;

@@ -84,8 +84,11 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         void onLoadComment();
     }
 
-    public BoardReadFeedAdapter(CustomPostingObject postingObj, BoardCommentAdapter commentAdapter,
-                                ReadFeedAdapterCallback callback) {
+    public BoardReadFeedAdapter(CustomPostingObject postingObj,
+                                BoardCommentAdapter commentAdapter,
+                                ReadFeedAdapterCallback callback)
+    {
+
         this.postingObj = postingObj;
         this.callback = callback;
         this.commentAdapter = commentAdapter;
