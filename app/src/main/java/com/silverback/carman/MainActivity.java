@@ -361,7 +361,7 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.options_main, menu);
+        getMenuInflater().inflate(R.menu.main_options, menu);
         return super.onCreateOptionsMenu(menu);
     }
 
@@ -398,20 +398,18 @@ public class MainActivity extends BaseActivity implements
             boardIntent.putExtra("autoIid", autoId);
             activityResultLauncher.launch(boardIntent);
 
-        } else if(item.getItemId() == R.id.btn_overflow) {
-            log.i("overflow button clicked");
-            createListPopupWindow(findViewById(R.id.btn_overflow));
+//        } else if(item.getItemId() == R.id.btn_overflow) {
+//            log.i("overflow button clicked");
+//            createListPopupWindow(findViewById(R.id.btn_overflow));
+
+        } else if(item.getItemId() == R.id.action_setting) {
+            Intent settingIntent = new Intent(this, SettingActivity.class);
+            settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
+            //settingIntent.putExtra("userId", userId);
+            //settingIntent.putExtra("autoId", autoId);
+            activityResultLauncher.launch(settingIntent);
         }
 
-
-//
-//        } else if(item.getItemId() == R.id.action_setting) {
-//            Intent settingIntent = new Intent(this, SettingActivity.class);
-//            settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
-//            //settingIntent.putExtra("userId", userId);
-//            //settingIntent.putExtra("autoId", autoId);
-//            activityResultLauncher.launch(settingIntent);
-//
 //        } else if(item.getItemId() == R.id.action_login) {
 //            log.i("login process required");
 //

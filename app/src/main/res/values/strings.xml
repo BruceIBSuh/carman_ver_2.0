@@ -305,7 +305,7 @@
     <string name="board_post_dislike">별로에요</string>
     <!--BoardActivity$BoardCommentAdapter-->
     <string name="board_comment_popup_item1">삭 제</string>
-    <string name="board_comment_popup_item2">공 유</string>
+    <string name="board_comment_popup_item2">차 단</string>
     <string name="board_comment_popup_item3">신 고</string>
     <string name="board_posting_guide">불쾌감을 줄 수 있는 욕설, 비속어, 근거없는 비방, 허위 등을 포함하는 글은 사전 동의없이 삭제될 수 있으며 관련법에 의해 처벌될 수 있습니다.</string>
     <string name="board_posting_admin">관리자</string>
@@ -313,6 +313,16 @@
     <string name="board_image_compress">이미지를 압축합니다…</string>
     <string name="board_post_update">글을 업데이트합니다…</string>
     <string name="board_comment_length">0/200</string>
+
+    <string name="board_report_title">포스트 신고하기</string>
+    <string name="board_report_postowner">글쓴이</string>
+    <string name="board_report_postdate">게시일</string>
+    <string name="board_report_postcontent">내 용</string>
+    <string name="board_report_reason">신고 이유</string>
+    <string name="board_report_reason_spam">광고/도배글입니다</string>
+    <string name="board_report_reason_illegal">불법정보를 포함하고 있습니다</string>
+    <string name="board_report_reason_distrimination">성적, 인종적 차별의 내용을 포함하고 있습니다</string>
+    <string name="board_report_reason_privacy">개인정보를 노출시키고 있습니다</string>
 
 
 

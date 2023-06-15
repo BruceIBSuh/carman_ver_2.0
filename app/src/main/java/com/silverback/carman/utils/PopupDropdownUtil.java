@@ -3,17 +3,13 @@ package com.silverback.carman.utils;
 import android.graphics.drawable.Drawable;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 
 import androidx.core.content.ContextCompat;
+
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.silverback.carman.R;
-import com.silverback.carman.adapters.BoardCommentAdapter;
-import com.silverback.carman.databinding.PopupCommentOverflowBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -42,14 +38,17 @@ public class PopupDropdownUtil extends PopupWindow {
 
     public PopupWindow createPopupWindow() {
         PopupWindow dropdown = new PopupWindow(weakViewRef.get(),
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        );
 
         final DisplayMetrics metrics = weakViewRef.get().getContext().getResources().getDisplayMetrics();
         int offsetX = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 50, metrics);
         int offsetY = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 25, metrics);
 
         Drawable background = ContextCompat.getDrawable(
-                weakViewRef.get().getContext(), android.R.drawable.editbox_background);
+                weakViewRef.get().getContext(), android.R.drawable.editbox_background
+        );
+
         dropdown.setBackgroundDrawable(background);
         dropdown.showAsDropDown(weakAnchorRef.get(), -offsetX, -offsetY);
         dropdown.setOverlapAnchor(true);

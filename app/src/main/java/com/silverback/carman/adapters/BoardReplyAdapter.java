@@ -25,8 +25,8 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
+import com.silverback.carman.databinding.BoardCommentPopupBinding;
 import com.silverback.carman.databinding.BoardItemviewReplyBinding;
-import com.silverback.carman.databinding.PopupCommentOverflowBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.PopupDropdownUtil;
@@ -180,13 +180,13 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
 
     private void showReplyPopupWindow(View view, ViewHolder holder, DocumentSnapshot doc) {
         LayoutInflater inflater = LayoutInflater.from(view.getContext());
-        View contentView = inflater.inflate(R.layout.popup_comment_overflow, holder.replyBinding.getRoot(), false);
+        View contentView = inflater.inflate(R.layout.board_comment_popup, holder.replyBinding.getRoot(), false);
 
         PopupDropdownUtil popupDropdownUtil = PopupDropdownUtil.getInstance();
         popupDropdownUtil.setInitParams(contentView, holder.getOverflowView(), doc);
         PopupWindow dropdown = popupDropdownUtil.createPopupWindow();
 
-        PopupCommentOverflowBinding popupBinding = PopupCommentOverflowBinding.bind(contentView);
+        BoardCommentPopupBinding popupBinding = BoardCommentPopupBinding.bind(contentView);
         if(viewerId.equals(doc.getString("user_id"))) {
             popupBinding.tvPopup1.setVisibility(View.VISIBLE);
             popupBinding.tvPopup1.setOnClickListener(v -> {

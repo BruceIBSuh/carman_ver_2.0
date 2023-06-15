@@ -161,6 +161,18 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <ImageButton
+        android:id="@+id/imgbtn_club"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:alpha="0.5"
+        android:contentDescription="@string/board_emptyview_autoclub"
+        android:background="@drawable/ic_user_blank"
+        app:layout_insetEdge="bottom" />
+
+
+
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/main_fab"

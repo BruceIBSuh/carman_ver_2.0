@@ -14,18 +14,18 @@
         android:title="@string/toolbar_board"
         app:showAsAction="ifRoom|withText" />
 
-    <item
-        android:id="@+id/btn_overflow"
-        android:title="@null"
-        android:icon="@drawable/ic_main_overflow"
-        app:showAsAction="ifRoom" />
-
-
 <!--    <item-->
-<!--        android:id="@+id/action_setting"-->
-<!--        android:title="@string/toolbar_setting"-->
-<!--        android:icon="@drawable/ic_setting_app"-->
-<!--        app:showAsAction="never" />-->
+<!--        android:id="@+id/btn_overflow"-->
+<!--        android:title="@null"-->
+<!--        android:icon="@drawable/ic_main_overflow"-->
+<!--        app:showAsAction="ifRoom" />-->
+
+
+    <item
+        android:id="@+id/action_setting"
+        android:title="@string/toolbar_setting"
+        android:icon="@drawable/main_ic_setting"
+        app:showAsAction="ifRoom|withText" />
 
 <!--    <item-->
 <!--        android:id="@+id/action_login"-->

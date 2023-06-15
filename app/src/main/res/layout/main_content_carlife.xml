@@ -20,11 +20,10 @@
         android:id="@+id/imgbtn_carlife"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@null"
+        android:background="@drawable/main_btn_list"
         android:contentDescription="@null"
         app:layout_constraintEnd_toEndOf="@+id/view5"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/btn_board" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <View
         android:id="@+id/view5"

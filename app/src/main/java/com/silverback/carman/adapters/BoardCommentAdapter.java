@@ -5,6 +5,7 @@ import static com.silverback.carman.BoardActivity.PAGING_REPLY;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -31,9 +32,12 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
+import com.silverback.carman.databinding.BoardCommentPopupBinding;
 import com.silverback.carman.databinding.BoardItemviewCommentBinding;
-import com.silverback.carman.databinding.PopupCommentOverflowBinding;
+import com.silverback.carman.dialogs.PostReportDialog;
+import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -288,13 +292,14 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     private void showCommentPopupWindow(ViewHolder holder, DocumentSnapshot doc) {
         ViewGroup rootView = holder.commentBinding.getRoot();
         LayoutInflater inflater = LayoutInflater.from(rootView.getContext());
-        View view = inflater.inflate(R.layout.popup_comment_overflow, rootView, false);
+        View view = inflater.inflate(R.layout.board_comment_popup, rootView, false);
 
-        PopupDropdownUtil popupDropdownUtil = PopupDropdownUtil.getInstance();
-        popupDropdownUtil.setInitParams(view, holder.getOverflowView(), doc);
-        PopupWindow dropdown = popupDropdownUtil.createPopupWindow();
+        PopupDropdownUtil popupUtil = PopupDropdownUtil.getInstance();
+        log.i("PopupDropdownUtil: %s", popupUtil.hashCode());
+        popupUtil.setInitParams(view, holder.getOverflowView(), doc);
+        PopupWindow dropdown = popupUtil.createPopupWindow();
 
-        PopupCommentOverflowBinding binding = PopupCommentOverflowBinding.bind(view);
+        BoardCommentPopupBinding binding = BoardCommentPopupBinding.bind(view);
         if(viewerId.equals(doc.getString("user_id"))) {
             binding.tvPopup1.setVisibility(View.VISIBLE);
             binding.tvPopup1.setOnClickListener(v -> {
@@ -309,12 +314,22 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         }
 
         binding.tvPopup2.setOnClickListener(v -> {
-            log.i("menu2");
+            log.i("menu2: %s", binding.tvPopup2.getText());
             dropdown.dismiss();
         });
+
+
         binding.tvPopup3.setOnClickListener(v -> {
-            log.i("menu3");
-            dropdown.dismiss();
+            log.i("comment document: %s, %s", doc.getString("post_content"), holder.getCommentContentView().getText());
+
+            PostReportDialog dialog = new PostReportDialog();
+            Bundle args = new Bundle();
+            args.putString("owner", holder.getUserNameView().getText().toString());
+            args.putString("content", holder.getCommentContentView().getText().toString());
+            dialog.setArguments(args);
+
+
+            dialog.show(((BoardActivity)context).getSupportFragmentManager(), dialog.getTag());
         });
     }
 

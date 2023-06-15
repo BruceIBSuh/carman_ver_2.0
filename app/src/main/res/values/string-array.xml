@@ -34,7 +34,13 @@
         <item>@string/board_filter_model</item>
         <item>@string/board_filter_type</item>
         <item>@string/board_filter_year</item>
+    </string-array>
 
+    <string-array name="board_report_reason">
+        <item>@string/board_report_reason_spam</item>
+        <item>@string/board_report_reason_illegal</item>
+        <item>@string/board_report_reason_distrimination</item>
+        <item>@string/board_report_reason_privacy</item>
     </string-array>
 
     <string-array name="spinner_user_names">
