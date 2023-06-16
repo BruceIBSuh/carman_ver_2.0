@@ -168,12 +168,13 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
         MenuHost menuHost = requireActivity();
         menuHost.addMenuProvider(new MenuProvider() {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
                 BoardPagerFragment.this.menu = menu;
-                menuInflater.inflate(R.menu.options_board, menu);
+                menuInflater.inflate(R.menu.board_options, menu);
             }
 
             @Override
@@ -199,10 +200,11 @@ public class BoardPagerFragment extends Fragment implements
                         setAutoMakerEmblem(pbEmblem, imgEmblem);
                         actionView.setOnClickListener(view -> rotateAutoEmblem(menu.getItem(0)).start());
                     }
-                } else {
-                    if(menu.getItem(0).isVisible()) menu.getItem(1).setVisible(false);
-                }
+
+                } else if(menu.getItem(0).isVisible()) menu.getItem(1).setVisible(false);
+
             }
+
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
         fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef ->
@@ -523,8 +525,7 @@ public class BoardPagerFragment extends Fragment implements
         pb.setVisibility(View.VISIBLE);
         firestore.collection("autodata").document(automaker).get().addOnSuccessListener(doc -> {
             String emblem = doc.getString("auto_emblem");
-            if(TextUtils.isEmpty(emblem)) return;
-            else {
+            if(!TextUtils.isEmpty(emblem)) {
                 Uri uri = Uri.parse(emblem);
                 final int x = imgview.getMeasuredWidth();
                 final int y = imgview.getMeasuredHeight();
@@ -536,7 +537,6 @@ public class BoardPagerFragment extends Fragment implements
 
     // Have the ad post set in the post list.
     private void addAdvertisePost() {
-
         int adpos = Math.round((float)multiTypeItemList.size() / 2);
         //multiTypeItemList.add(adpos, new MultiTypePostingItem(AD_VIEW_TYPE));
     }

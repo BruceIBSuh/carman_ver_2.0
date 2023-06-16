@@ -462,6 +462,17 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     @Override
+    public void notifyCommentReport(DocumentSnapshot commentShot) {
+        log.i("report comment");
+
+    }
+
+    @Override
+    public void notifyReplyReport(DocumentSnapshot replyShot) {
+        log.i("report reply");
+    }
+
+    @Override
     public void notifyNoReply() {
         final String msg = getString(R.string.board_msg_no_reply);
         //Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();

@@ -85,16 +85,15 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
     public interface CommentAdapterListener {
         void deleteComment(DocumentSnapshot snapshot);
+        void notifyCommentReport(DocumentSnapshot commentShot);
+        void notifyReplyReport(DocumentSnapshot replyShot);
         void notifyNoReply();
         void onReplySwitchChecked(int checkedPos, int bindingPos);
         void onReplyContentFocused(View view);
     }
 
     // Constructor
-    public BoardCommentAdapter(BoardReadFragment fragment,
-                               List<DocumentSnapshot> commentList, String viewerId)
-    {
-
+    public BoardCommentAdapter(BoardReadFragment fragment, List<DocumentSnapshot> commentList, String viewerId) {
         this.context = fragment.getContext();
         this.commentList = commentList;
         this.commentListener = (CommentAdapterListener)fragment;
@@ -184,7 +183,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         holder.getSendReplyView().setOnClickListener(v -> uploadReplyToComment(holder, doc));
         holder.getLoadReplyButton().setOnClickListener(v -> loadNextReplies(doc));
         holder.getReplySwitchView().setOnCheckedChangeListener((v, isChecked) ->
-                showCommentReply(holder, doc, isChecked)
+                showCommentReply(holder, doc, isChecked, lifecycleOwner)
         );
     }
 
@@ -211,10 +210,15 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
     // Implement BoardReplyAdapter.ReplyCallback to update the number of replies.
     @Override
-    public void OnReplyRemoved(ViewHolder holder) {
+    public void onReplyRemoved(ViewHolder holder) {
         int cntReply = Integer.parseInt(holder.getReplyCountView().getText().toString());
         cntReply--;
         holder.getReplyCountView().setText(String.valueOf(cntReply));
+    }
+
+    @Override
+    public void notifyReplyReport(DocumentSnapshot replyshot) {
+        commentListener.notifyReplyReport(replyshot);
     }
 
     private void setCommentUserProfile(String userId, TextView textView, ImageView imageView) {
@@ -234,11 +238,12 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
     // Implement the reply switch button method.
-    private void showCommentReply(ViewHolder holder, DocumentSnapshot doc, boolean isChecked) {
+    private void showCommentReply(ViewHolder holder, DocumentSnapshot doc, boolean isChecked,
+                                  LifecycleOwner lifecycleOwner) {
         if(isChecked) {
             // Create BoardReplyAdapter and set it to RecyclerView.
             replyAdapter = BoardReplyAdapter.getInstance();
-            replyAdapter.initReplyAdapter(this, holder, viewerId);
+            replyAdapter.initReplyAdapter(this, fragmentManager, holder, viewerId, lifecycleOwner);
 
             LinearLayoutManager layout = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
             holder.getRecyclerReplyView().setLayoutManager(layout);
@@ -302,7 +307,6 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
     private void showCommentPopupWindow(ViewHolder holder, DocumentSnapshot doc) {
-        log.i("snapshot: %s", doc.getString("comment"));
         ViewGroup rootView = holder.commentBinding.getRoot();
         LayoutInflater inflater = LayoutInflater.from(rootView.getContext());
         View view = inflater.inflate(R.layout.board_comment_popup, rootView, false);
@@ -338,21 +342,29 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             binding.tvPopup3.setOnClickListener(v -> {
                 PostReportDialog dialog = new PostReportDialog();
                 Bundle args = new Bundle();
+                // Comments collection has the user_id field and should be required, which has been
+                // done by setCommentUserProfie() and each holder has the value.
                 args.putString("owner", holder.getUserNameView().getText().toString());
-                args.putString("content", holder.getCommentContentView().getText().toString());
-
+                args.putString("content", doc.getString("comment"));
                 Date date = Objects.requireNonNull(doc.getTimestamp("timestamp")).toDate();
                 String dateFormat = context.getString(R.string.date_format_1);
                 SimpleDateFormat sdf = new SimpleDateFormat(dateFormat, Locale.getDefault());
                 String postingDate = sdf.format(date);
                 args.putString("date", postingDate);
 
+                // PostReportDialog receives the category value as requestKey, then send back
+                // the result value to either BoardCommentAdapter or BoardReplyAdapter.
+                args.putString("category", "comment");
+
                 dialog.setArguments(args);
                 dialog.show(fragmentManager, dialog.getTag());
+                dropdown.dismiss();
 
-                fragmentManager.setFragmentResultListener("report", lifecycleOwner, (req, res) -> {
+                fragmentManager.setFragmentResultListener("comment", lifecycleOwner, (req, res) -> {
                     int checkedReason = res.getInt("checkedItem");
-                    log.i("checked reason: %s", checkedReason);
+                    log.i("checked reason for comment: %s", checkedReason);
+                    commentListener.notifyCommentReport(doc);
+
                 });
 
             });
@@ -384,5 +396,6 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
     public void setViewLifecycleOwner(LifecycleOwner lifecyclerOwner) {
         this.lifecycleOwner = lifecyclerOwner;
+        //replyAdapter.setReplyLifecycleOwner(lifecyclerOwner);
     }
 }

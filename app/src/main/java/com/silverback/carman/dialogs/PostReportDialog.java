@@ -33,7 +33,7 @@ public class PostReportDialog extends DialogFragment {
     private BoardPostReportBinding binding;
     private ReportArrayAdapter adapter;
     private List<String> itemList;
-    private String postOwner, postContent, postDate;
+    private String postOwner, postContent, postDate, category;
     private int checkedItem;
 
     public PostReportDialog() {}
@@ -46,6 +46,7 @@ public class PostReportDialog extends DialogFragment {
             postOwner = getArguments().getString("owner");
             postContent = getArguments().getString("content");
             postDate = getArguments().getString("date");
+            category = getArguments().getString("category");
         }
 
         itemList = Arrays.asList(getResources().getStringArray(R.array.board_report_reason));
@@ -69,10 +70,10 @@ public class PostReportDialog extends DialogFragment {
         setCancelable(false);
         builder.setView(rootView)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                    log.i("report ok");
                     Bundle result = new Bundle();
                     result.putInt("checkedItem", checkedItem);
-                    getParentFragmentManager().setFragmentResult("report", result);
+                    log.i("category: %s", category);
+                    getParentFragmentManager().setFragmentResult(category, result);
 
                 }).setNegativeButton(android.R.string.no, (dialog, which) -> dismiss());
 

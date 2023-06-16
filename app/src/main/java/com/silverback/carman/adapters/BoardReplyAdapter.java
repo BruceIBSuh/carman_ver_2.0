@@ -4,6 +4,7 @@ import static com.silverback.carman.BoardActivity.PAGING_REPLY;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +13,8 @@ import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
@@ -27,6 +30,7 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardCommentPopupBinding;
 import com.silverback.carman.databinding.BoardItemviewReplyBinding;
+import com.silverback.carman.dialogs.PostReportDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.PopupDropdownUtil;
@@ -37,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.ViewHolder> {
 
@@ -51,11 +56,14 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     private DocumentReference commentRef;
     private QuerySnapshot querySnapshot;
     private List<DocumentSnapshot> replyList;
+    private FragmentManager fragmentManager;
+    private LifecycleOwner lifecycleOwner;
     private SimpleDateFormat sdf;
     private String viewerId;
 
     public interface ReplyCallback {
-        void OnReplyRemoved(BoardCommentAdapter.ViewHolder holder);
+        void onReplyRemoved(BoardCommentAdapter.ViewHolder holder);
+        void notifyReplyReport(DocumentSnapshot replyshot);
     }
 
     // static instance using the lazy holder class which should be safe for multi-thread.
@@ -67,12 +75,15 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         return InnerReplyAdapterClazz.sInstance;
     }
 
-    public void initReplyAdapter(ReplyCallback callback,
-                                 BoardCommentAdapter.ViewHolder holder, String viewerId) {
+    public void initReplyAdapter(ReplyCallback callback, FragmentManager fragmentManager,
+                                 BoardCommentAdapter.ViewHolder holder, String viewerId,
+                                 LifecycleOwner lifecycleOwner) {
 
         this.replyCallback = callback;
         this.commentHolder = holder;
         this.viewerId = viewerId;
+        this.fragmentManager = fragmentManager;
+        this.lifecycleOwner = lifecycleOwner;
 
         mDB = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_REPLY);
@@ -189,26 +200,52 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         BoardCommentPopupBinding popupBinding = BoardCommentPopupBinding.bind(contentView);
         if(viewerId.equals(doc.getString("user_id"))) {
             popupBinding.tvPopup1.setVisibility(View.VISIBLE);
+            popupBinding.tvPopup2.setVisibility(View.GONE);
+            popupBinding.tvPopup3.setVisibility(View.GONE);
             popupBinding.tvPopup1.setOnClickListener(v -> {
                 doc.getReference().delete().addOnSuccessListener(Void -> {
                     commentRef.update("cnt_reply",FieldValue.increment(-1));
                     replyList.remove(holder.getBindingAdapterPosition());
                     submitReplyList(replyList);
 
-                    replyCallback.OnReplyRemoved(commentHolder);
+                    replyCallback.onReplyRemoved(commentHolder);
                 });
+                dropdown.dismiss();
+            });
+        } else {
+            popupBinding.tvPopup2.setOnClickListener(v -> {
+                log.i("menu2");
+                dropdown.dismiss();
+            });
+            popupBinding.tvPopup3.setOnClickListener(v -> {
+                log.i("menu3");
+                PostReportDialog dialog = new PostReportDialog();
+                Bundle args = new Bundle();
+                args.putString("owner", holder.getUserNameView().getText().toString());
+                args.putString("content", doc.getString("reply_content"));
+
+                Date date = Objects.requireNonNull(doc.getTimestamp("timestamp")).toDate();
+                String dateFormat = weakContextRef.get().getString(R.string.date_format_1);
+                SimpleDateFormat sdf = new SimpleDateFormat(dateFormat, Locale.getDefault());
+                String postingDate = sdf.format(date);
+                args.putString("date", postingDate);
+
+                args.putString("category", "reply");
+
+                dialog.setArguments(args);
+                dialog.show(fragmentManager, dialog.getTag());
+
+                fragmentManager.setFragmentResultListener("reply", lifecycleOwner, (req, res) -> {
+                    int checkedReason = res.getInt("checkedItem");
+                    log.i("checked reason for reply: %s", checkedReason);
+                    replyCallback.notifyReplyReport(doc);
+                });
+
                 dropdown.dismiss();
             });
         }
 
-        popupBinding.tvPopup2.setOnClickListener(v -> {
-            log.i("menu2");
-            dropdown.dismiss();
-        });
-        popupBinding.tvPopup3.setOnClickListener(v -> {
-            log.i("menu3");
-            dropdown.dismiss();
-        });
+
     }
 
     private static final DiffUtil.ItemCallback<DocumentSnapshot> DIFF_CALLBACK_REPLY =
@@ -225,6 +262,10 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
             return super.getChangePayload(oldItem, newItem);
         }
     };
+
+    public void setReplyLifecycleOwner(LifecycleOwner lifecycleOwner) {
+        this.lifecycleOwner = lifecycleOwner;
+    }
 
 
 }
