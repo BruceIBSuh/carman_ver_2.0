@@ -323,6 +323,8 @@
     <string name="board_report_reason_illegal">불법정보를 포함하고 있습니다</string>
     <string name="board_report_reason_distrimination">성적 차별, 인종 차별등 인권 침해 내용을 포함하고 있습니다</string>
     <string name="board_report_reason_privacy">개인정보를 노출시키고 있습니다</string>
+    <string name="board_block_title">포스트 차단하기</string>
+    <string name="board_block_post"><b>%s</b> 님의 모든 댓글과 답글을 차단합니다</string>
 
 
 

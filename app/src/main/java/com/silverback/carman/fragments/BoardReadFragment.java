@@ -463,13 +463,20 @@ public class BoardReadFragment extends DialogFragment implements
 
     @Override
     public void notifyCommentReport(DocumentSnapshot commentShot) {
-        log.i("report comment");
+        log.i("report comment: %s", commentShot.getReference().getPath());
+
 
     }
 
     @Override
     public void notifyReplyReport(DocumentSnapshot replyShot) {
-        log.i("report reply");
+        log.i("report reply: %s", replyShot.getReference().getPath());
+    }
+
+    @Override
+    public void notifyPostBlock(String postowner) {
+        log.i("post owner: %s", postowner);
+
     }
 
     @Override

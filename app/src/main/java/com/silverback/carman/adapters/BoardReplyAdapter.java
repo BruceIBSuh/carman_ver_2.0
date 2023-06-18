@@ -30,6 +30,7 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardCommentPopupBinding;
 import com.silverback.carman.databinding.BoardItemviewReplyBinding;
+import com.silverback.carman.dialogs.PostBlockDialog;
 import com.silverback.carman.dialogs.PostReportDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -48,7 +49,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     final LoggingHelper log = LoggingHelperFactory.create(BoardReplyAdapter.class);
 
     private WeakReference<Context> weakContextRef;
-    private FirebaseFirestore mDB;
+    private FirebaseFirestore firestore;
     private ReplyCallback replyCallback;
     private BoardCommentAdapter.ViewHolder commentHolder;
     private AsyncListDiffer<DocumentSnapshot> mDiffer;
@@ -60,10 +61,12 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     private LifecycleOwner lifecycleOwner;
     private SimpleDateFormat sdf;
     private String viewerId;
+    private BoardCommentPopupBinding popupBinding;
 
     public interface ReplyCallback {
         void onReplyRemoved(BoardCommentAdapter.ViewHolder holder);
         void notifyReplyReport(DocumentSnapshot replyshot);
+        void notifyReplyBlock(String replyOwner);
     }
 
     // static instance using the lazy holder class which should be safe for multi-thread.
@@ -85,7 +88,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         this.fragmentManager = fragmentManager;
         this.lifecycleOwner = lifecycleOwner;
 
-        mDB = FirebaseFirestore.getInstance();
+        firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_REPLY);
         replyList = new ArrayList<>();
         sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());
@@ -127,6 +130,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         String replyId = doc.getString("user_id");
         setReplyUserProfile(replyId, holder.getUserNameView(), holder.getReplyUserImage());
         holder.replyBinding.tvReplyContent.setText(doc.getString("reply_content"));
+
         final Date date = doc.getDate("timestamp");
         if(date != null) holder.replyBinding.tvReplyTimestamp.setText(sdf.format(date));
 
@@ -136,7 +140,22 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int pos, @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
-        else log.i("reply adapter payloads: %s", payloads.get(0));
+        else {
+            log.i("reply adapter payloads: %s", payloads.get(0));
+            for(Object obj : payloads) {
+                if(obj instanceof String) {
+                    String postOwner = (String)obj;
+                    log.i("bind PostOwner: %s", postOwner);
+                    if(postOwner.equals(holder.getUserNameView().getText().toString())) {
+                        holder.replyBinding.tvReplyContent.setText("Blocked");
+
+
+
+                    }
+                }
+            }
+        }
+
     }
 
     @Override
@@ -173,7 +192,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     }
 
     private void setReplyUserProfile(String userId, TextView textView, ImageView imageView) {
-       mDB.collection("users").document(userId).get().addOnSuccessListener(user -> {
+       firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
             if(user.get("user_names") != null) {
                 List<?> names = (List<?>)user.get("user_names");
                 assert names != null;
@@ -197,11 +216,13 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         popupDropdownUtil.setInitParams(contentView, holder.getOverflowView(), doc);
         PopupWindow dropdown = popupDropdownUtil.createPopupWindow();
 
-        BoardCommentPopupBinding popupBinding = BoardCommentPopupBinding.bind(contentView);
+        popupBinding = BoardCommentPopupBinding.bind(contentView);
+
         if(viewerId.equals(doc.getString("user_id"))) {
             popupBinding.tvPopup1.setVisibility(View.VISIBLE);
             popupBinding.tvPopup2.setVisibility(View.GONE);
             popupBinding.tvPopup3.setVisibility(View.GONE);
+
             popupBinding.tvPopup1.setOnClickListener(v -> {
                 doc.getReference().delete().addOnSuccessListener(Void -> {
                     commentRef.update("cnt_reply",FieldValue.increment(-1));
@@ -212,16 +233,31 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                 });
                 dropdown.dismiss();
             });
+
         } else {
+            String postOwner = holder.getUserNameView().getText().toString();
             popupBinding.tvPopup2.setOnClickListener(v -> {
-                log.i("menu2");
+
+
+
+                PostBlockDialog blockDialog = new PostBlockDialog();
+                Bundle args = new Bundle();
+                args.putString("postOwner", postOwner);
+                args.putString("category", "reply");
+                blockDialog.setArguments(args);
+                blockDialog.show(fragmentManager, blockDialog.getTag());
+                fragmentManager.setFragmentResultListener("reply", lifecycleOwner, (req, res) -> {
+                   if(res.getBoolean("isBlocked")) log.i("blocked reply");
+                   replyCallback.notifyReplyBlock(postOwner);
+                });
+
                 dropdown.dismiss();
             });
+
             popupBinding.tvPopup3.setOnClickListener(v -> {
-                log.i("menu3");
                 PostReportDialog dialog = new PostReportDialog();
                 Bundle args = new Bundle();
-                args.putString("owner", holder.getUserNameView().getText().toString());
+                args.putString("owner", postOwner);
                 args.putString("content", doc.getString("reply_content"));
 
                 Date date = Objects.requireNonNull(doc.getTimestamp("timestamp")).toDate();
@@ -229,7 +265,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                 SimpleDateFormat sdf = new SimpleDateFormat(dateFormat, Locale.getDefault());
                 String postingDate = sdf.format(date);
                 args.putString("date", postingDate);
-
                 args.putString("category", "reply");
 
                 dialog.setArguments(args);
@@ -262,10 +297,5 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
             return super.getChangePayload(oldItem, newItem);
         }
     };
-
-    public void setReplyLifecycleOwner(LifecycleOwner lifecycleOwner) {
-        this.lifecycleOwner = lifecycleOwner;
-    }
-
 
 }

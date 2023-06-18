@@ -30,8 +30,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.work.Data;
 
 import com.bumptech.glide.Glide;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.common.collect.Lists;
+import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
@@ -40,6 +45,7 @@ import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardCommentPopupBinding;
 import com.silverback.carman.databinding.BoardItemviewCommentBinding;
+import com.silverback.carman.dialogs.PostBlockDialog;
 import com.silverback.carman.dialogs.PostReportDialog;
 import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.logs.LoggingHelper;
@@ -86,14 +92,23 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     public interface CommentAdapterListener {
         void deleteComment(DocumentSnapshot snapshot);
         void notifyCommentReport(DocumentSnapshot commentShot);
-        void notifyReplyReport(DocumentSnapshot replyShot);
+        void notifyReplyReport(DocumentSnapshot replyshot);
+        void notifyPostBlock(String postowner);
+
         void notifyNoReply();
         void onReplySwitchChecked(int checkedPos, int bindingPos);
         void onReplyContentFocused(View view);
     }
 
-    // Constructor
-    public BoardCommentAdapter(BoardReadFragment fragment, List<DocumentSnapshot> commentList, String viewerId) {
+    /**
+     * @param fragment Parent DialogFragment
+     * @param commentList Queried comment list
+     * @param viewerId
+     */
+    public BoardCommentAdapter(BoardReadFragment fragment,
+                               List<DocumentSnapshot> commentList,
+                               String viewerId)
+    {
         this.context = fragment.getContext();
         this.commentList = commentList;
         this.commentListener = (CommentAdapterListener)fragment;
@@ -221,6 +236,15 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         commentListener.notifyReplyReport(replyshot);
     }
 
+    @Override
+    public void notifyReplyBlock(String postowner) {
+        log.i("notifyReplyBlock");
+        // To update the user block collection of the firestore
+        commentListener.notifyPostBlock(postowner);
+        // To update the reply adapter to set "block" text.
+        replyAdapter.notifyItemRangeChanged(0, replyAdapter.getItemCount(), postowner);
+    }
+
     private void setCommentUserProfile(String userId, TextView textView, ImageView imageView) {
         firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
             if(user.get("user_names") != null) {
@@ -277,7 +301,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
     private void loadNextReplies(DocumentSnapshot doc) {
-        //final int cntReply = Objects.requireNonNull(doc.getLong("cnt_reply")).intValue();
+        final int cntReply = Objects.requireNonNull(doc.getLong("cnt_reply")).intValue();
         if(cntReply > replyAdapter.getItemCount()) replyAdapter.queryNextReply();
         else commentListener.notifyNoReply();
     }
@@ -312,7 +336,6 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         View view = inflater.inflate(R.layout.board_comment_popup, rootView, false);
 
         PopupDropdownUtil popupUtil = PopupDropdownUtil.getInstance();
-        log.i("PopupDropdownUtil: %s", popupUtil.hashCode());
         popupUtil.setInitParams(view, holder.getOverflowView(), doc);
         PopupWindow dropdown = popupUtil.createPopupWindow();
 
@@ -334,8 +357,32 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             });
 
         } else {
+            String postOwnerId = doc.getString("user_id");
+            log.i("post owner id: %s", postOwnerId);
+            assert postOwnerId  != null;
+            firestore.collection("users").document(viewerId).get().addOnCompleteListener(task -> {
+                if(task.isSuccessful()) {
+                    DocumentSnapshot snapshot = task.getResult();
+                    Object obj = snapshot.get("user_names");
+                    log.i("Object: %s", obj);
+                }
+            });
+
+
+
+
             binding.tvPopup2.setOnClickListener(v -> {
-                log.i("menu2: %s", binding.tvPopup2.getText());
+                String postOwner = holder.getUserNameView().getText().toString();
+                PostBlockDialog blockDialog = new PostBlockDialog();
+                Bundle args = new Bundle();
+                args.putString("postOwner", postOwner);
+                args.putString("category", "comment");
+                blockDialog.setArguments(args);
+                blockDialog.show(fragmentManager, blockDialog.getTag());
+                fragmentManager.setFragmentResultListener("comment", lifecycleOwner, (req, res) ->{
+                    if(res.getBoolean("isBlocked")) log.i("comment blocked");
+                    commentListener.notifyPostBlock(postOwner);
+                });
                 dropdown.dismiss();
             });
 
@@ -355,7 +402,6 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                 // PostReportDialog receives the category value as requestKey, then send back
                 // the result value to either BoardCommentAdapter or BoardReplyAdapter.
                 args.putString("category", "comment");
-
                 dialog.setArguments(args);
                 dialog.show(fragmentManager, dialog.getTag());
                 dropdown.dismiss();
