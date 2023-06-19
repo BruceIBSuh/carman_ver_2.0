@@ -25,6 +25,7 @@ public class PostBlockDialog extends DialogFragment {
 
     private String ownerName;
     private String category;
+    private boolean isBlocked;
 
     public PostBlockDialog() {}
 
@@ -34,7 +35,8 @@ public class PostBlockDialog extends DialogFragment {
         if(getArguments() != null) {
             this.ownerName = getArguments().getString("postOwner");
             this.category = getArguments().getString("category");
-            log.i("category: %s", category);
+            this.isBlocked = getArguments().getBoolean("isBlocked");
+            log.i("isBlocked: %s", isBlocked);
         }
     }
 
@@ -46,7 +48,11 @@ public class PostBlockDialog extends DialogFragment {
         BoardPostBlockBinding binding = BoardPostBlockBinding.inflate(inflater);
         View view = binding.getRoot();
 
-        String msg = String.format(getString(R.string.board_block_post), ownerName);
+        String itemName = (isBlocked)
+                ? getString(R.string.board_popup_unblock)
+                : getString(R.string.board_popup_block);
+        String msg = String.format(getString(R.string.board_block_post), ownerName, itemName);
+
         SpannableString spannableString = new SpannableString(msg);
         int flag = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
         spannableString.setSpan(new StyleSpan(Typeface.BOLD), 0, ownerName.length(), flag);
@@ -56,7 +62,7 @@ public class PostBlockDialog extends DialogFragment {
         builder.setView(view)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     Bundle result = new Bundle();
-                    result.putBoolean("isBlocked", true);
+                    result.putBoolean("isBlocked", !isBlocked);
                     getParentFragmentManager().setFragmentResult(category, result);
 
                 }).setNegativeButton(android.R.string.no, (dialog, which) -> dismiss());

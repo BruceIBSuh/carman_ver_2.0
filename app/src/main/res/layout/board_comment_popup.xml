@@ -8,15 +8,15 @@
         android:visibility="gone"
         android:focusable="true"
         android:clickable="true"
-        android:text="@string/board_comment_popup_item1" />
+        android:text="@string/board_popup_item1" />
     <TextView style="@style/BoardComment.Overflow"
         android:id="@+id/tv_popup_2"
         android:focusable="true"
         android:clickable="true"
-        android:text="@string/board_comment_popup_item2" />
+        android:text="@string/board_popup_item2_block" />
     <TextView style="@style/BoardComment.Overflow"
         android:id="@+id/tv_popup_3"
         android:focusable="true"
         android:clickable="true"
-        android:text="@string/board_comment_popup_item3" />
+        android:text="@string/board_popup_item3" />
 </LinearLayout>

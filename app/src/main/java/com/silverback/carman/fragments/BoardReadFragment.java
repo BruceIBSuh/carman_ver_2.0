@@ -474,12 +474,6 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     @Override
-    public void notifyPostBlock(String postowner) {
-        log.i("post owner: %s", postowner);
-
-    }
-
-    @Override
     public void notifyNoReply() {
         final String msg = getString(R.string.board_msg_no_reply);
         //Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();

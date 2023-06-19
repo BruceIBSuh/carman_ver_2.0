@@ -304,9 +304,10 @@
     <string name="board_post_like">좋아요</string>
     <string name="board_post_dislike">별로에요</string>
     <!--BoardActivity$BoardCommentAdapter-->
-    <string name="board_comment_popup_item1">삭 제</string>
-    <string name="board_comment_popup_item2">차 단</string>
-    <string name="board_comment_popup_item3">신 고</string>
+    <string name="board_popup_item1">삭 제</string>
+    <string name="board_popup_item2_block">차 단</string>
+    <string name="board_popup_item2_unblock">해 제</string>
+    <string name="board_popup_item3">신 고</string>
     <string name="board_posting_guide">불쾌감을 줄 수 있는 욕설, 비속어, 근거없는 비방, 허위 등을 포함하는 글은 사전 동의없이 삭제될 수 있으며 관련법에 의해 처벌될 수 있습니다.</string>
     <string name="board_posting_admin">관리자</string>
     <string name="board_username_set">사용자 이름 %s 설정하였습니다</string>
@@ -324,7 +325,10 @@
     <string name="board_report_reason_distrimination">성적 차별, 인종 차별등 인권 침해 내용을 포함하고 있습니다</string>
     <string name="board_report_reason_privacy">개인정보를 노출시키고 있습니다</string>
     <string name="board_block_title">포스트 차단하기</string>
-    <string name="board_block_post"><b>%s</b> 님의 모든 댓글과 답글을 차단합니다</string>
+    <string name="board_popup_block">차단</string>
+    <string name="board_popup_unblock">해제</string>
+    <string name="board_block_post">%s 님의 모든 댓글과 답글을 %s합니다</string>
+    <string name="board_blocked_post">차단된 글입니다</string>
 
 
 
