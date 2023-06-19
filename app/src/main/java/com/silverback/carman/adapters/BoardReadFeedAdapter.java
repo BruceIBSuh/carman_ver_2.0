@@ -84,10 +84,8 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         void onLoadComment();
     }
 
-    public BoardReadFeedAdapter(CustomPostingObject postingObj,
-                                BoardCommentAdapter commentAdapter,
-                                ReadFeedAdapterCallback callback)
-    {
+    public BoardReadFeedAdapter(CustomPostingObject postingObj, BoardCommentAdapter commentAdapter,
+                                ReadFeedAdapterCallback callback) {
 
         this.postingObj = postingObj;
         this.callback = callback;
@@ -211,7 +209,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                         context.getResources().getDisplayMetrics());
                 View emptyView = new View(context);
                 emptyView.setBackgroundColor(Color.RED);
-                emptyView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 500));
+                emptyView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px));
                 return new EmptyViewHolder(emptyView);
         }
     }

@@ -34,7 +34,7 @@ public class PostReportDialog extends DialogFragment {
     private ReportArrayAdapter adapter;
     private List<String> itemList;
     private String postOwner, postContent, postDate, category;
-    private int checkedItem;
+    private String checkedItem;
 
     public PostReportDialog() {}
 
@@ -71,7 +71,7 @@ public class PostReportDialog extends DialogFragment {
         builder.setView(rootView)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     Bundle result = new Bundle();
-                    result.putInt("checkedItem", checkedItem);
+                    result.putString("checkedItem", checkedItem);
                     log.i("category: %s", category);
                     getParentFragmentManager().setFragmentResult(category, result);
 
@@ -119,7 +119,7 @@ public class PostReportDialog extends DialogFragment {
             holder.tvReportReason.setText(itemList.get(position));
             holder.chkbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 log.i("reason checked: %s", position);
-                checkedItem = position;
+                checkedItem = itemList.get(position);
             });
 
             return convertView;

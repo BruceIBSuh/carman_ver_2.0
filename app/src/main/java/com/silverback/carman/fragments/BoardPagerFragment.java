@@ -70,6 +70,7 @@ public class BoardPagerFragment extends Fragment implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
 
+    private BoardPagerFragment boardPagerFragment;
     private FirebaseFirestore firestore;
     //private ListenerRegistration regListener;
     private CollectionReference colRef;

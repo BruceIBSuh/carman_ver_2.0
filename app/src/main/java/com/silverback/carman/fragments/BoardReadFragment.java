@@ -464,8 +464,6 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void notifyCommentReport(DocumentSnapshot commentShot) {
         log.i("report comment: %s", commentShot.getReference().getPath());
-
-
     }
 
     @Override
@@ -577,7 +575,7 @@ public class BoardReadFragment extends DialogFragment implements
         }
     }
 
-    // Method for uploading the comment to Firestore
+    // Method for uploading the comment to Firestore.
     private void uploadComment(String str) {
         Map<String, Object> comment = new HashMap<>();
         comment.put("cnt_reply", 0);
