@@ -75,7 +75,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     //private final Context styleWrapper; // for the PopupMenu
     //private final ArrayAdapter arrayCommentAdapter;
     private final DocumentReference viewerRef;
-    private DocumentSnapshot snapshot;
+    private DocumentSnapshot doc;
     private BoardReplyAdapter replyAdapter;
     private final FragmentManager fragmentManager;
     //private ListPopupWindow popupWindow;
@@ -183,30 +183,31 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        snapshot = mDiffer.getCurrentList().get(position);
-        commentContent = snapshot.getString("comment");
+        DocumentSnapshot doc = mDiffer.getCurrentList().get(position);
+        log.i("DocumentSnapshot hash: %s", doc.hashCode());
+        commentContent = doc.getString("comment");
         log.i("comment content: %s", commentContent);
 
-        String commentId = snapshot.getString("user_id");
+        String commentId = doc.getString("user_id");
         assert commentId != null;
 
         setCommentUserProfile(commentId, holder.getUserNameView(), holder.getUserImageView());
 
-        final Date date = snapshot.getDate("timestamp");
+        final Date date = doc.getDate("timestamp");
         if(date != null) holder.getTimestampView().setText(sdf.format(date));
 
         // Try-catch should be temporarily put here.
-        cntReply = Objects.requireNonNull(snapshot.getLong("cnt_reply")).intValue();
+        cntReply = Objects.requireNonNull(doc.getLong("cnt_reply")).intValue();
         holder.getReplyCountView().setText(String.valueOf(cntReply));
 
         // Set the post content
         //holder.getCommentContentView().setText(commentContent);
 
-        holder.getOverflowView().setOnClickListener(v -> showCommentPopupWindow(holder, snapshot));
-        holder.getSendReplyView().setOnClickListener(v -> uploadReplyToComment(holder, snapshot));
-        holder.getLoadReplyButton().setOnClickListener(v -> loadNextReplies(snapshot));
+        holder.getOverflowView().setOnClickListener(v -> showCommentPopupWindow(holder, doc));
+        holder.getSendReplyView().setOnClickListener(v -> uploadReplyToComment(holder, doc));
+        holder.getLoadReplyButton().setOnClickListener(v -> loadNextReplies(doc));
         holder.getReplySwitchView().setOnCheckedChangeListener((v, isChecked) ->
-                showCommentReply(holder, snapshot, isChecked, lifecycleOwner)
+                showCommentReply(holder, doc, isChecked, lifecycleOwner)
         );
 
         // Set the content view based on whether the comment post owner is blocked by the viewer,
@@ -247,15 +248,15 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                     holder.getReplyCountView().setText(String.valueOf(payloads.get(0)));
 
                 } else if(obj instanceof String) {
-                    if(holder.getUserNameView().getText().equals(obj)) {
+                    DocumentSnapshot doc = mDiffer.getCurrentList().get(pos);
+                    log.i("DocumentSnapshot hash: %s", doc.hashCode());
+                    if(Objects.requireNonNull(doc.getString("user_id")).equals(obj)) {
                         if(isBlocked) {
                             String msg = context.getString(R.string.board_blocked_post);
                             holder.getCommentContentView().setText(msg);
 
-                        } else {
-                            snapshot = mDiffer.getCurrentList().get(pos);
-                            holder.getCommentContentView().setText(snapshot.getString("comment"));
-                        }
+                        } else holder.getCommentContentView().setText(doc.getString("comment"));
+
                     } //else holder.getCommentContentView().setText(commentContent);
                 }
             }
@@ -379,8 +380,10 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         ViewGroup rootView = holder.commentBinding.getRoot();
         LayoutInflater inflater = LayoutInflater.from(rootView.getContext());
         View view = inflater.inflate(R.layout.board_comment_popup, rootView, false);
+
         final String commentId = doc.getString("user_id");
         assert commentId != null;
+
         final String commentOwner = holder.getUserNameView().getText().toString();
 
         PopupDropdownUtil popupUtil = PopupDropdownUtil.getInstance();
@@ -397,6 +400,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
         // When the viewerId(userId) equals the comment owner Id, show the delete item to delete
         // the comment.
+        log.i("id compared: %s, %s", viewerId, commentId);
         if(viewerId.equals(commentId)) {
             binding.tvPopup1.setVisibility(View.VISIBLE);
             binding.tvPopup2.setVisibility(View.GONE);
@@ -438,7 +442,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
                     //if(isBlocked) viewerRef.collection("blocklist").document(doc.getId()).set(object);
                     //else viewerRef.collection("blocklist").document(doc.getId()).update("isBlocked", isBlocked);
-                    notifyItemRangeChanged(0, getItemCount(), commentOwner);
+                    notifyItemRangeChanged(0, getItemCount(), commentId);
 
 
 
@@ -537,7 +541,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                     return;
                 }
 
-                if(doc.getBoolean("blocked")) {
+                if(Boolean.TRUE.equals(doc.getBoolean("blocked"))) {
                         log.i("isBlocked");
                         this.isBlocked = true;
                         String postBlocked = context.getString(R.string.board_blocked_post);
