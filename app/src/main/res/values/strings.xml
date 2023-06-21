@@ -301,6 +301,7 @@
     <string name="board_alert_msg">확인버튼을 누르면 글이 삭제됩니다</string>
     <string name="board_msg_delete">글이 삭제되었습니다</string>
     <string name="board_msg_no_comments">더 이상 댓글이 없습니다</string>
+    <string name="board_msg_no_replies">더 이상 답글이 없습니다</string>
     <string name="board_post_like">좋아요</string>
     <string name="board_post_dislike">별로에요</string>
     <!--BoardActivity$BoardCommentAdapter-->
@@ -328,7 +329,7 @@
     <string name="board_popup_block">차단</string>
     <string name="board_popup_unblock">해제</string>
     <string name="board_block_post">%s 님의 모든 댓글과 답글을 %s합니다</string>
-    <string name="board_blocked_post">차단된 글입니다</string>
+    <string name="board_blocked_post"><![CDATA[<font color=#FF0000>차단된 글입니다</font>]]></string>
 
 
 

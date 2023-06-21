@@ -448,5 +448,9 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
     }
 
+    public View getLoadCommentView() {
+        return commentBinding.btnLoadComment;
+    }
+
 
 }

@@ -407,8 +407,9 @@ public class BoardReadFragment extends DialogFragment implements
 
     @Override
     public void onLoadComment() {
-        if(commentShotList.size() < postingObject.cntComment) queryPaginationUtil.setNextCommentQuery();
-        else {
+        if(commentShotList.size() < postingObject.cntComment) {
+            queryPaginationUtil.setNextCommentQuery();
+        } else {
             String msg = getString(R.string.board_msg_no_comments);
             Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
             boardReadFeedAdapter.notifyItemChanged(COMMENT_LIST,  false);
@@ -420,21 +421,29 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void getFirstQueryResult(QuerySnapshot commentShots) {
         commentShotList.clear();
-        for(DocumentSnapshot comment : commentShots) commentShotList.add(comment);
+        //for(DocumentSnapshot comment : commentShots) commentShotList.add(comment);
+        commentShotList.addAll(commentShots.getDocuments());
         commentAdapter.submitCommentList(commentShotList);
     }
 
     @Override
     public void getNextQueryResult(QuerySnapshot nextShots) {
-        for(DocumentSnapshot comment : nextShots) commentShotList.add(comment);
+        //for(DocumentSnapshot comment : nextShots) commentShotList.add(comment);
+        commentShotList.addAll(nextShots.getDocuments());
         commentAdapter.submitCommentList(commentShotList);
         binding.recyclerReadFeed.smoothScrollToPosition(COMMENT_LIST);
     }
 
     @Override
     public void getLastQueryResult(QuerySnapshot lastShots) {
-        for(DocumentSnapshot comment : lastShots) commentShotList.add(comment);
+        //for(DocumentSnapshot comment : lastShots) commentShotList.add(comment);
+        commentShotList.addAll(lastShots.getDocuments());
         commentAdapter.submitCommentList(commentShotList);
+
+        final String msg = getString(R.string.board_msg_no_comments);
+        Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+        boardReadFeedAdapter.getLoadCommentView().setVisibility(View.GONE);
+
     }
 
     @Override
@@ -472,8 +481,13 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     @Override
+    public void notifyPostBlock(String postowner) {
+
+    }
+
+    @Override
     public void notifyNoReply() {
-        final String msg = getString(R.string.board_msg_no_reply);
+        final String msg = getString(R.string.board_msg_no_replies);
         //Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
         Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
     }
@@ -496,7 +510,6 @@ public class BoardReadFragment extends DialogFragment implements
         checkUserName();
         if(!hasUserName) view.clearFocus();
     }
-
 
 
     // This abstract class notifies the state of the appbarlayout by implementing the listener.

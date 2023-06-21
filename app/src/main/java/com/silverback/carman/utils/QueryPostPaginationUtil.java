@@ -140,7 +140,16 @@ public class QueryPostPaginationUtil {
         }).addOnFailureListener(mCallback::getQueryErrorResult);
     }
 
+    /**
+     * BoardReadFragment implements OnQueryPaginationCallback interface which has the following
+     * three methods
+     * getFirstQueryResult()
+     * getNextQueryResult()
+     * getLastQueryResult()
+     * getQueryErrorResult()
+     */
 
+    //
     // Make an initial query of comments in BoardReadFragment.
     public void setCommentQuery(DocumentReference docRef, String field){
         querySnapshot = null;
@@ -155,9 +164,11 @@ public class QueryPostPaginationUtil {
     public void setNextCommentQuery() {
         DocumentSnapshot lastVisible = querySnapshot.getDocuments().get(querySnapshot.size() - 1);
         query.startAfter(lastVisible).limit(PAGING_COMMENT).get().addOnSuccessListener(comments ->{
+            log.i("comments: %s", comments.size());
             this.querySnapshot = comments;
             if(comments.size() >= PAGING_COMMENT) mCallback.getNextQueryResult(querySnapshot);
             else mCallback.getLastQueryResult(querySnapshot);
+
         }).addOnFailureListener(mCallback::getQueryErrorResult);
     }
 

@@ -5,6 +5,7 @@ import static com.silverback.carman.BoardActivity.PAGING_REPLY;
 import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -161,21 +162,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         if(date != null) holder.getTimestampView().setText(sdf.format(date));
 
         holder.getOverflowView().setOnClickListener(v -> showReplyPopupWindow(v, holder, doc));
-
-        viewerRef.collection("blocklist").document(replyId).get().addOnSuccessListener(snapshot -> {
-            if(snapshot.exists()) {
-                Boolean isBlocked = snapshot.getBoolean("isBlocked");
-                if(isBlocked != null && isBlocked) {
-                    this.isBlocked = true;
-                    String msg = weakContextRef.get().getString(R.string.board_blocked_post);
-                    holder.getReplyContentView().setText(msg);
-                } else {
-                    this.isBlocked = false;
-                    holder.getReplyContentView().setText(replyContent);
-                }
-            }
-        }).addOnFailureListener(Throwable::printStackTrace);
-
+        checkReplyOwnerBlocked(replyId, replyContent, holder.getReplyContentView());
     }
 
     @Override
@@ -184,11 +171,12 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         else {
             for(Object obj : payloads) {
                 if(obj instanceof String) {
-                    String replyOwner = (String)obj;
-                    if(replyOwner.equals(holder.getUserNameView().getText().toString())) {
+                    String replyId = (String)obj;
+                    DocumentSnapshot doc = mDiffer.getCurrentList().get(pos);
+                    if(replyId.equals(doc.getString("user_id"))) {
                         if(isBlocked) {
                             String msg = weakContextRef.get().getString(R.string.board_blocked_post);
-                            holder.replyBinding.tvReplyContent.setText(msg);
+                            holder.replyBinding.tvReplyContent.setText(Html.fromHtml(msg));
                         } else holder.replyBinding.tvReplyContent.setText(replyContent);
                     }
                 }
@@ -294,7 +282,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
 
                 fragmentManager.setFragmentResultListener("reply", lifecycleOwner, (req, res) -> {
                     this.isBlocked = res.getBoolean("isBlocked");
-                    notifyItemRangeChanged(0, getItemCount(), replyOwner);
+                    notifyItemRangeChanged(0, getItemCount(), replyId);
                     replyCallback.notifyReplyBlock(replyId, replyOwner, isBlocked);
                 });
 
@@ -359,5 +347,31 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
             return super.getChangePayload(oldItem, newItem);
         }
     };
+
+    public void checkReplyOwnerBlocked(String postUserId, String content, TextView contentView) {
+        log.i("Reply userId: %s", postUserId);
+        viewerRef.collection("blocklist").document(postUserId).get().addOnCompleteListener(task -> {
+            if(task.isComplete()) {
+                DocumentSnapshot doc = task.getResult();
+                if(!doc.exists()) {
+                    this.isBlocked = false;
+                    contentView.setText(content);
+                    return;
+                }
+
+                if(Boolean.TRUE.equals(doc.getBoolean("blocked"))) {
+                    log.i("isBlocked");
+                    this.isBlocked = true;
+                    String postBlocked = weakContextRef.get().getString(R.string.board_blocked_post);
+                    contentView.setText(Html.fromHtml(postBlocked));
+                } else {
+                    log.i("unBlocked");
+                    this.isBlocked = false;
+                    contentView.setText(content);
+                }
+
+            }
+        });
+    }
 
 }
