@@ -78,7 +78,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     public interface ReplyCallback {
         void onReplyRemoved(BoardCommentAdapter.ViewHolder holder);
         //void notifyReplyReport(DocumentSnapshot replyshot);
-        void notifyReplyBlock(String replyId, String replyOwner, boolean isBlocked);
+        void notifyReplyBlock(String replyId, boolean isBlocked);
     }
 
     // static instance using the lazy holder class which should be safe for multi-thread.
@@ -157,12 +157,13 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
 
         setReplyUserProfile(replyId, holder.getUserNameView(), holder.getReplyUserImage());
         holder.getReplyContentView().setText(replyContent);
+        checkReplyOwnerBlocked(replyId, replyContent, holder.getReplyContentView());
 
         final Date date = doc.getDate("timestamp");
         if(date != null) holder.getTimestampView().setText(sdf.format(date));
 
         holder.getOverflowView().setOnClickListener(v -> showReplyPopupWindow(v, holder, doc));
-        checkReplyOwnerBlocked(replyId, replyContent, holder.getReplyContentView());
+
     }
 
     @Override
@@ -177,7 +178,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                         if(isBlocked) {
                             String msg = weakContextRef.get().getString(R.string.board_blocked_post);
                             holder.replyBinding.tvReplyContent.setText(Html.fromHtml(msg));
-                        } else holder.replyBinding.tvReplyContent.setText(replyContent);
+                        } else holder.replyBinding.tvReplyContent.setText(doc.getString("reply_content"));
                     }
                 }
             }
@@ -281,9 +282,10 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                 blockDialog.show(fragmentManager, blockDialog.getTag());
 
                 fragmentManager.setFragmentResultListener("reply", lifecycleOwner, (req, res) -> {
+                    // Update the reply if the reply id equals the
                     this.isBlocked = res.getBoolean("isBlocked");
                     notifyItemRangeChanged(0, getItemCount(), replyId);
-                    replyCallback.notifyReplyBlock(replyId, replyOwner, isBlocked);
+                    replyCallback.notifyReplyBlock(replyId, isBlocked);
                 });
 
                 dropdown.dismiss();
@@ -348,9 +350,9 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         }
     };
 
-    public void checkReplyOwnerBlocked(String postUserId, String content, TextView contentView) {
-        log.i("Reply userId: %s", postUserId);
-        viewerRef.collection("blocklist").document(postUserId).get().addOnCompleteListener(task -> {
+    public void checkReplyOwnerBlocked(String replyOwnerId, String content, TextView contentView) {
+        log.i("Reply userId: %s", replyOwnerId);
+        viewerRef.collection("blocklist").document(replyOwnerId).get().addOnCompleteListener(task -> {
             if(task.isComplete()) {
                 DocumentSnapshot doc = task.getResult();
                 if(!doc.exists()) {
@@ -359,13 +361,12 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                     return;
                 }
 
-                if(Boolean.TRUE.equals(doc.getBoolean("blocked"))) {
-                    log.i("isBlocked");
+                if(Boolean.TRUE.equals(doc.getBoolean("isBlocked"))) {
+                    log.i("reply blocked");
                     this.isBlocked = true;
                     String postBlocked = weakContextRef.get().getString(R.string.board_blocked_post);
                     contentView.setText(Html.fromHtml(postBlocked));
                 } else {
-                    log.i("unBlocked");
                     this.isBlocked = false;
                     contentView.setText(content);
                 }

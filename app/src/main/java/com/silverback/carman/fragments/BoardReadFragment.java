@@ -481,8 +481,12 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     @Override
-    public void notifyPostBlock(String postowner) {
-
+    public void notifyPostBlock(String postOwnerId, boolean isBlocked) {
+        Map<String, Object> object = new HashMap<>();
+        object.put("isBlocked", isBlocked);
+        object.put("timestamp", FieldValue.serverTimestamp());
+        firestore.collection("users").document(viewerId).collection("blocklist")
+                .document(postOwnerId).set(object);
     }
 
     @Override

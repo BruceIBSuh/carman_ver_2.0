@@ -43,7 +43,7 @@ public class PopupDropdownUtil extends PopupWindow {
 
         final DisplayMetrics metrics = weakViewRef.get().getContext().getResources().getDisplayMetrics();
         int offsetX = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 50, metrics);
-        int offsetY = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 25, metrics);
+        int offsetY = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 40, metrics);
 
         Drawable background = ContextCompat.getDrawable(
                 weakViewRef.get().getContext(), android.R.drawable.editbox_background

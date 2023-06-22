@@ -329,7 +329,7 @@
     <string name="board_popup_block">차단</string>
     <string name="board_popup_unblock">해제</string>
     <string name="board_block_post">%s 님의 모든 댓글과 답글을 %s합니다</string>
-    <string name="board_blocked_post"><![CDATA[<font color=#FF0000>차단된 글입니다</font>]]></string>
+    <string name="board_blocked_post"><![CDATA[<font color=#33B5E5>차단된 글입니다</font>]]></string>
 
 
 
