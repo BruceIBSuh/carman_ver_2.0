@@ -325,11 +325,14 @@
     <string name="board_report_reason_illegal">불법정보를 포함하고 있습니다</string>
     <string name="board_report_reason_distrimination">성적 차별, 인종 차별등 인권 침해 내용을 포함하고 있습니다</string>
     <string name="board_report_reason_privacy">개인정보를 노출시키고 있습니다</string>
+    <string name="board_report_comment">이미 신고한 댓글입니다</string>
+    <string name="board_report_reply">이미 신고한 답글입니다</string>
     <string name="board_block_title">포스트 차단하기</string>
     <string name="board_popup_block">차단</string>
     <string name="board_popup_unblock">해제</string>
     <string name="board_block_post">%s 님의 모든 댓글과 답글을 %s합니다</string>
     <string name="board_blocked_post"><![CDATA[<font color=#33B5E5>차단된 글입니다</font>]]></string>
+
 
 
 

@@ -32,10 +32,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.common.collect.Lists;
+import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardCommentPopupBinding;
 import com.silverback.carman.databinding.BoardItemviewCommentBinding;
@@ -47,6 +49,8 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PopupDropdownUtil;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
+
+import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -84,13 +88,17 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     private String viewerName;
     private int cntReply;
     private int checkedPos;
+
+    // This boolean value is used to update the content when notifyItemRangeChanged() is called by
+    // clicking the popup window block item.
     private boolean isBlocked;
+
+    private boolean isCommentReported;
 
 
     public interface CommentAdapterListener {
         void deleteComment(DocumentSnapshot snapshot);
-        void notifyCommentReport(DocumentSnapshot commentShot);
-        void notifyReplyReport(DocumentSnapshot replyshot);
+        void notifyPostReport(JSONObject jsonObject);
         void notifyPostBlock(String commentOwnerId, boolean isBlocked);
         void notifyNoReply();
         void onReplySwitchChecked(int checkedPos, int bindingPos);
@@ -201,24 +209,10 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         holder.getReplyCountView().setText(String.valueOf(cntReply));
 
         // Set the post content
-        holder.getCommentContentView().setText(commentContent);
-        viewerRef.collection("blocklist").document(commentId).get().addOnCompleteListener(task -> {
-            if(task.isComplete()) {
-                DocumentSnapshot blockshot = task.getResult();
-                this.isBlocked = blockshot.exists() && Objects.requireNonNull(blockshot.getBoolean("isBlocked"));
-                log.i("comment is blocked: %s", isBlocked);
-                holder.itemView.setTag(isBlocked);
-
-                checkCommentOwnerBlocked(commentId, commentContent, holder.getCommentContentView());
-                log.i("check isblocked: %s", isBlocked);
-            }
-        });
-
-
+        //holder.getCommentContentView().setText(commentContent);
         // Set the content view based on whether the comment post owner is blocked by the viewer,
         // which is always working with the reply adapter.
-
-
+        checkCommentUserIdBlocked(holder, commentId, commentContent);
 
         holder.getOverflowView().setOnClickListener(v -> showCommentPopupWindow(holder, doc));
         holder.getSendReplyView().setOnClickListener(v -> uploadReplyToComment(holder, doc));
@@ -246,11 +240,14 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                     DocumentSnapshot doc = mDiffer.getCurrentList().get(pos);
                     String commentId = (String)obj;
                     if(commentId.equals(doc.getString("user_id"))) {
-                    //if(Objects.requireNonNull(doc.getString("user_id")).equals(obj)) {
+                        //boolean isBlocked = (boolean)holder.itemView.getTag();
+                        log.i("notify isBlocked: %s", isBlocked);
                         if(isBlocked) {
                             String msg = context.getString(R.string.board_blocked_post);
                             holder.getCommentContentView().setText(Html.fromHtml(msg));
                         } else holder.getCommentContentView().setText(doc.getString("comment"));
+
+                        holder.itemView.setTag(isBlocked);
 
                     } //else holder.getCommentContentView().setText(commentContent);
                 }
@@ -272,18 +269,15 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
     @Override
-    public void notifyReplyBlock(String replyId, boolean isBlocked) {
-        log.i("notifyReplyBlock:%s", replyId);
-//        this.isBlocked = isBlocked;
-//        Map<String, Object> object = new HashMap<>();
-//        object.put("isBlocked", isBlocked);
-//        object.put("timestamp", FieldValue.serverTimestamp());
-//        viewerRef.collection("blocklist").document(replyId).set(object);
+    public void notifyReplyReport(JSONObject jsonObject) {
+        commentListener.notifyPostReport(jsonObject);
+    }
 
+    @Override
+    public void notifyReplyBlock(String replyId, boolean isBlocked) {
         // To update the commment list if the replyId equals any comment owner id.
         this.isBlocked = isBlocked;
         notifyItemRangeChanged(0, getItemCount(), replyId);
-
         commentListener.notifyPostBlock(replyId, isBlocked);
     }
 
@@ -327,7 +321,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             int visible = (cntReply > PAGING_REPLY) ? View.VISIBLE : View.GONE;
             holder.commentBinding.btnLoadReply.setVisibility(visible);
 
-            // One switch on, the other swich should be off.
+            // As one switch on, the other swich should be off.
             if(checkedPos != holder.getBindingAdapterPosition()){
                 notifyItemChanged(checkedPos, false);
                 commentListener.onReplySwitchChecked(checkedPos, holder.getBindingAdapterPosition());
@@ -390,11 +384,13 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         BoardCommentPopupBinding binding = BoardCommentPopupBinding.bind(view);
         isBlocked = (boolean)holder.itemView.getTag();
         // Switch the block/unblock name in the popup window by whether the comment is blocked.
-        log.i("menu item block check: %s", isBlocked);
         String itemName = (isBlocked)
                 ? context.getString(R.string.board_popup_item2_unblock)
                 : context.getString(R.string.board_popup_item2_block);
         binding.tvPopup2.setText(itemName);
+
+        // Check if the report has been done by the user(viewer)
+        checkCommentReported(doc.getReference().getPath(), viewerId);
 
         // When the viewerId(userId) equals the comment owner Id, show the delete item and the others
         // should be hidden.
@@ -428,43 +424,20 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                 fragmentManager.setFragmentResultListener("comment", lifecycleOwner, (req, res) ->{
                     // Update the comment by whether it is blocked or not.
                     this.isBlocked = res.getBoolean("isBlocked");
-                    notifyItemRangeChanged(0, getItemCount(), commentId);
-                    // If there is any reply which has the same id with the comment owner id, the
-                    // comment should be updated as well.
-                    if(replyAdapter != null) {
-                        //replyAdapter.notifyItemRangeChanged(0, replyAdapter.getItemCount(), commentOwner);
-                        boolean isChecked = (checkedPos == holder.getBindingAdapterPosition());
-                        showCommentReply(holder, doc, isChecked, lifecycleOwner);
-                    }
+                    //holder.itemView.setTag(isBlocked);
+                    log.i("comment size: %s", getItemCount());
 
-                    // Notify the interface of the result to add or update the user(viewer) blocklist
+                    notifyItemRangeChanged(0, getItemCount(), commentId);
                     commentListener.notifyPostBlock(commentId, isBlocked);
 
 
-
-                    /*
-                    if(isBlocked) {
-                        Map<String, Object> object = new HashMap<>();
-                        object.put("blocked", isBlocked);
-                        object.put("timestamp", FieldValue.serverTimestamp());
-                        viewerRef.collection("blocklist").document(commentId).set(object);
-                    } else {
-                        viewerRef.collection("blocklist").document(commentId).delete();
-                    }
-
-                    commentListener.notifyPostBlock(commentId, isBlocked);
-
-                    //if(isBlocked) viewerRef.collection("blocklist").document(doc.getId()).set(object);
-                    //else viewerRef.collection("blocklist").document(doc.getId()).update("isBlocked", isBlocked);
-                    notifyItemRangeChanged(0, getItemCount(), commentId);
-
+                    // If the reply list is shown, meaning the reply switch is on and there is any
+                    // reply which has the same id with the comment owner id, the reply should be
+                    // updated as well.
                     if(replyAdapter != null) {
-                        //replyAdapter.notifyItemRangeChanged(0, replyAdapter.getItemCount(), commentOwner);
-                        boolean isChecked = checkedPos == holder.getBindingAdapterPosition();
-                        showCommentReply(holder, doc, isChecked, lifecycleOwner);
+                        replyAdapter.setReplyUserBlocked(isBlocked);
+                        replyAdapter.notifyItemRangeChanged(0, replyAdapter.getItemCount(), commentId);
                     }
-
-                     */
 
                 });
 
@@ -474,6 +447,14 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             // Report a comment wneh the comment infringes any regulations. The comment path is set
             // to the admin report collection with its full path.
             binding.tvPopup3.setOnClickListener(v -> {
+
+                if(isCommentReported) {
+                    String msg = context.getString(R.string.board_report_comment);
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+
                 PostReportDialog dialog = new PostReportDialog();
                 Bundle args = new Bundle();
                 // Comments collection has the user_id field and should be required, which has been
@@ -495,21 +476,22 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
                 fragmentManager.setFragmentResultListener("comment", lifecycleOwner, (req, res) -> {
                     String checkedReason = res.getString("checkedItem");
-                    commentListener.notifyCommentReport(doc);
-
                     Map<String, Object> obj = new HashMap<>();
-                    obj.put("commentId", doc.getString("user_id"));
-                    obj.put("commentName", commentOwner);
+                    obj.put("postOwnerId", doc.getString("user_id"));
+                    obj.put("postOwnerName", commentOwner);
                     obj.put("viewerId", viewerId);
                     obj.put("viewerName", viewerName);
                     obj.put("category", "comment");
                     obj.put("path", doc.getReference().getPath());
-                    obj.put("report", checkedReason);
-                    obj.put("timestamp", FieldValue.serverTimestamp());
+                    obj.put("reason", checkedReason);
 
+                    commentListener.notifyPostReport(new JSONObject(obj));
+                    /*
                     firestore.collection("admin_report").add(obj).addOnSuccessListener(docref -> {
                         Toast.makeText(context, "comment reported", Toast.LENGTH_SHORT).show();
                     });
+
+                     */
                 });
 
             });
@@ -544,44 +526,38 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         //replyAdapter.setReplyLifecycleOwner(lifecyclerOwner);
     }
 
-    public void checkCommentOwnerBlocked(String commentOwnerId, String content, TextView contentView) {
-        if(isBlocked) {
-            String postBlocked = context.getString(R.string.board_blocked_post);
-            contentView.setText(Html.fromHtml(postBlocked));
-        } else {
-            contentView.setText(content);
-        }
 
+    public void checkCommentUserIdBlocked(ViewHolder holder, String commentId, String content) {
+        viewerRef.collection("blocklist").document(commentId).get().addOnCompleteListener(task -> {
+            if (task.isComplete()) {
+                DocumentSnapshot blockshot = task.getResult();
+                this.isBlocked = blockshot.exists() && Objects.requireNonNull(blockshot.getBoolean("isBlocked"));
+                // Tag is used to switch the popup window block item name b/w blocked and unblocked
+                holder.itemView.setTag(isBlocked);
 
+                if (isBlocked) {
+                    String blocked = context.getString(R.string.board_blocked_post);
+                    holder.getCommentContentView().setText(Html.fromHtml(blocked));
+                } else holder.getCommentContentView().setText(content);
+            }
+        });
+    }
 
-        /*
-        viewerRef.collection("blocklist").document(commentOwnerId).get().addOnCompleteListener(task -> {
+    private void checkCommentReported(String commentPath, String viewerId) {
+        final CollectionReference colref = firestore.collection("admin_report");
+        colref.whereEqualTo("path", commentPath).get().addOnCompleteListener(task -> {
             if(task.isComplete()) {
-                DocumentSnapshot doc = task.getResult();
-//                if(!doc.exists()) {
-//                    this.isBlocked = false;
-//                    contentView.setText(content);
-//                    return;
-//                }
-
-
-                if(doc.exists() && Objects.requireNonNull(doc.getBoolean("isBlocked"))) {
-                //if(Boolean.TRUE.equals(doc.getBoolean("blocked"))) {
-                        log.i("isBlocked");
-                        this.isBlocked = true;
-                        String postBlocked = context.getString(R.string.board_blocked_post);
-                        contentView.setText(Html.fromHtml(postBlocked));
-
-                } else {
-                    log.i("unBlocked");
-                    this.isBlocked = false;
-                    contentView.setText(content);
+                QuerySnapshot querySnapshot = task.getResult();
+                for(DocumentSnapshot doc : querySnapshot) {
+                    if (doc.exists()) {
+                        log.i("path found");
+                        doc.getReference().collection("reporters").document(viewerId).get()
+                                .addOnSuccessListener(snapshot -> isCommentReported = true)
+                                .addOnFailureListener(e -> isCommentReported = false);
+                    } else isCommentReported = false;
                 }
-
-
             }
         });
 
-         */
     }
 }

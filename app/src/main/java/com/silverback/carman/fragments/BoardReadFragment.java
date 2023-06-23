@@ -52,8 +52,12 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.bumptech.glide.Glide;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
@@ -78,6 +82,7 @@ import com.silverback.carman.viewmodels.ImageViewModel;
 
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -470,14 +475,62 @@ public class BoardReadFragment extends DialogFragment implements
         }).addOnFailureListener(Throwable::printStackTrace);
     }
 
+    /**
+     * Implements BoardCommentAdapter.CommentAdapterListener to add a new report or add a new
+     * reporter to the admin_report collection.
+     * @param jsonObject passed from either BoardCommentAdapter or BoardReplyAdapter as JSONObject
+     */
     @Override
-    public void notifyCommentReport(DocumentSnapshot commentShot) {
-        log.i("report comment: %s", commentShot.getReference().getPath());
-    }
+    public void notifyPostReport(JSONObject jsonObject) {
+        Map<String, Object> object = new HashMap<>();
+        final CollectionReference colref = firestore.collection("admin_report");
+        try {
+            String category = jsonObject.getString("category");
+            String path = jsonObject.getString("path");
+            String postOwnerId = jsonObject.getString("postOwnerId");
+            String postOwnerName = jsonObject.getString("postOwnerName");
+            String viewerId = jsonObject.getString("viewerId");
+            String viewerName = jsonObject.getString("viewerName");
+            String reason = jsonObject.getString("reason");
 
-    @Override
-    public void notifyReplyReport(DocumentSnapshot replyShot) {
-        log.i("report reply: %s", replyShot.getReference().getPath());
+
+            colref.whereEqualTo("path", path).limit(1).get().addOnCompleteListener(task -> {
+                if(task.isComplete()) {
+                    QuerySnapshot querySnapshot = task.getResult();
+                    DocumentReference documentReference;
+                    for(DocumentSnapshot doc : querySnapshot) {
+                        if (doc.exists()) {
+                            documentReference = doc.getReference();
+                            documentReference.update("count", FieldValue.increment(1));
+                            object.put("viewerName", viewerName);
+                            object.put("report_time", FieldValue.serverTimestamp());
+                            object.put("reason", reason);
+                            documentReference.collection("reporters").document(viewerId).set(object);
+                            return;
+                        }
+                    }
+
+
+                    object.put("category", category);
+                    object.put("path", path);
+                    object.put("postOwnerId", postOwnerId);
+                    object.put("postOwnerName", postOwnerName);
+                    object.put("count", 1);
+
+
+                    colref.add(object).addOnSuccessListener(docref -> {
+                        object.clear();
+                        object.put("viewerName", viewerName);
+                        object.put("report_time", FieldValue.serverTimestamp());
+                        object.put("reason", reason);
+                        docref.collection("reporters").document(viewerId).set(object);
+                    }).addOnFailureListener(Throwable::printStackTrace);
+
+                }
+            });
+
+        } catch(JSONException e) { e.printStackTrace(); }
+
     }
 
     @Override
