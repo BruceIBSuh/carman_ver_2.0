@@ -503,8 +503,16 @@ public class MainActivity extends BaseActivity implements
 
     }
 
-    // Implement MainContentFeedAdapter.MainContentAdapterListener for clicking the buttons defined in
-    // the notification and the postings feed.
+    //
+    //
+
+    /*
+     * Implement MainContentFeedAdapter.MainContentAdapterListener for clicking the buttons defined
+     * in the notification and the postings feed.
+     * onClickPostingIcon()
+     * onClickPostingTitle()
+     * onClickFooterItem()
+     */
     @Override
     public void onClickPostingIcon(int category) {
         Intent boardIntent = new Intent(this, BoardActivity.class);
@@ -519,7 +527,7 @@ public class MainActivity extends BaseActivity implements
         assert toObject != null;
         bundle.putBoolean("isReadMode", true);
         bundle.putParcelable("postingObj", toObject);
-        bundle.putInt("tabPage", category);
+        bundle.putInt("page", category);
         bundle.putInt("position", position);
         bundle.putString("viewerId", userId);
         bundle.putString("documentId", snapshot.getId());

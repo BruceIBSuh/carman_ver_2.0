@@ -5,13 +5,13 @@
     <item
         android:id="@+id/action_board_edit"
         android:icon="@drawable/ic_action_edit_post"
-        android:title="edit"
+        android:title="@string/menu_edit"
         app:showAsAction="ifRoom|withText" />
 
     <item
         android:id="@+id/action_board_delete"
         android:icon="@drawable/ic_action_del_post"
-        android:title="delete"
+        android:title="@string/menu_delete"
         app:showAsAction="ifRoom|withText" />
 
 </menu>

@@ -30,6 +30,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.common.collect.Lists;
 import com.google.firebase.firestore.CollectionReference;
@@ -92,9 +94,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     // This boolean value is used to update the content when notifyItemRangeChanged() is called by
     // clicking the popup window block item.
     private boolean isBlocked;
-
     private boolean isCommentReported;
-
 
     public interface CommentAdapterListener {
         void deleteComment(DocumentSnapshot snapshot);
@@ -120,27 +120,30 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
         firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_COMMENT);
-        //popupDropdownUtil = PopupDropdownUtil.getInstance();
+        popupUtil = PopupDropdownUtil.getInstance();
+        sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());
+        imm = ((InputMethodManager)fragment.requireContext().getSystemService(INPUT_METHOD_SERVICE));
         divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST,
                 0, ContextCompat.getColor(fragment.requireContext(), R.color.recyclerDivider));
 
-        sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());
-        imm = ((InputMethodManager)fragment.requireContext().getSystemService(INPUT_METHOD_SERVICE));
-
         // Get the user name(viewer name) w/ the user(viewer) id
         viewerRef = firestore.collection("users").document(viewerId);
-        viewerRef.get().addOnSuccessListener(doc -> {
-            List<?> viewerNames = (List<?>)doc.get("user_names");
-            assert viewerNames != null;
-            viewerName = (String)viewerNames.get(0);
+        viewerRef.get().addOnCompleteListener(task -> {
+            if(task.isComplete()) {
+                DocumentSnapshot doc = task.getResult();
+                if(doc.exists()) {
+                    List<?> viewerNames = (List<?>)doc.get("user_names");
+                    if(viewerNames != null && viewerNames.size() > 0) viewerName = (String)viewerNames.get(0);
+                    else viewerName = Objects.requireNonNull(context).getString(R.string.def_autoname);
+                }
+            }
         });
-
-        popupUtil = PopupDropdownUtil.getInstance();
     }
 
     // Update the adapter using AsyncListDiffer.ItemCallback<T>
     public void submitCommentList(List<DocumentSnapshot> snapshotList) {
         mDiffer.submitList(Lists.newArrayList(snapshotList));//, recyclerListener::onRecyclerUpdateDone);
+
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -177,8 +180,8 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         BoardItemviewCommentBinding commentBinding = BoardItemviewCommentBinding.inflate(
                 LayoutInflater.from(context), parent, false);
 
+        //Check if the name exists, the method of which is defined in BoardReadFragment.
         commentBinding.etCommentReply.setOnFocusChangeListener((v, isFocused) -> {
-            // Check if the name exists, the method of which is defined in BoardReadFragment.
             if(isFocused) commentListener.onReplyContentFocused(v);
         });
 
@@ -186,7 +189,6 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             int visible = (isChecked) ? View.VISIBLE : View.GONE;
             commentBinding.btnLoadReply.setVisibility(visible);
         });
-
 
         return new ViewHolder(commentBinding);
     }

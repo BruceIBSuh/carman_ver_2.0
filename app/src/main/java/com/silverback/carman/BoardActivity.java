@@ -194,15 +194,18 @@ public class BoardActivity extends BaseActivity implements
         cbAutoFilter = new ArrayList<>();
         postingPage = PostingBoard.RECENT.ordinal();
 
-        // autoId starts with 0 and is defined in BaseActivity, not here.
-        if(autoId > -1) {
+        // The autoId starts with 0 up to the max auto number and is defined in BaseActivity, not here.
+        // Then, load the auto data to create the auto filter.
+        if(autoId >= 0) {
             mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
-                log.i("load autoinfo");
+                log.i("load autoinfo:%s", autoData);
                 jsonAutoFilter = autoData;
-                createAutofilter(jsonAutoFilter);
+                createAutoFilter(jsonAutoFilter);
+                log.i("pagerCallback: %s", pagerCallback);
+                //postingPage = PostingBoard.AUTOCLUB.ordinal();
+                //binding.boardPager.registerOnPageChangeCallback(pagerCallback);
             });
         }
-
 
         // ViewPager2
         pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), userId, cbAutoFilter);
@@ -251,9 +254,10 @@ public class BoardActivity extends BaseActivity implements
     public void onPause() {
         super.onPause();
     }
+
     @Override
-    public void onStop() {
-        super.onStop();
+    public void onDestroy() {
+        super.onDestroy();
         binding.boardPager.unregisterOnPageChangeCallback(pagerCallback);
     }
 
@@ -300,15 +304,13 @@ public class BoardActivity extends BaseActivity implements
             postingPage = position;
 
             switch(PostingBoard.values()[position]) {
-                case RECENT:
-                case POPULAR:
+                case RECENT: case POPULAR:
                     animAutoFilter(false);
                     final String general = getString(R.string.board_general_title);
                     actionBar.setTitle(general);
                     break;
 
                 case AUTOCLUB:
-                    log.i("OnPageChangeCallback");
                     animAutoFilter(true);
                     if(cbAutoFilter.size() > 0) {
                         clubTitle = createAutoClubTitle();
@@ -516,22 +518,25 @@ public class BoardActivity extends BaseActivity implements
      * @param v parent container
      * @throws JSONException may occur while converting JSONString to JSONArray
      */
-    public void createAutofilter(String json) {
+    public void createAutoFilter(String json) {
         if(TextUtils.isEmpty(json)) {
+            log.i("createAutofilter: %s", json);
             setNoAutoFilterText();
             binding.imgbtnLock.setVisibility(View.GONE);
             return;
-        } else {
-            if(tvAutoFilterMessage != null) {
-                binding.autofilter.removeView(binding.autofilter.getChildAt(2));
-            }
+        }
+
+        if(tvAutoFilterMessage != null) {
+            binding.autofilter.removeView(binding.autofilter.getChildAt(2));
         }
 
         try { jsonAutoArray = new JSONArray(json);}
         catch (JSONException | NullPointerException e) { e.printStackTrace(); }
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+
         params.setMarginEnd(10);
 
         isLocked = mSettings.getBoolean(Constants.AUTOCLUB_LOCK, false);
@@ -603,7 +608,9 @@ public class BoardActivity extends BaseActivity implements
     private void switchFilterLockImg(boolean isLocked) {
         int res = (isLocked)? R.drawable.ic_autofilter_lock : R.drawable.ic_autofilter_unlock;
         binding.imgbtnLock.setImageResource(res);
-        if(binding.imgbtnLock.getVisibility() == View.GONE) binding.imgbtnLock.setVisibility(View.VISIBLE);
+        if(binding.imgbtnLock.getVisibility() == View.GONE) {
+            binding.imgbtnLock.setVisibility(View.VISIBLE);
+        }
     }
 
     // Referenced either in BoardWriteFragmnet or in BoardEditFragment and notified of which media
@@ -678,9 +685,11 @@ public class BoardActivity extends BaseActivity implements
                 log.i("setting autoclub: %s", result.getData().getStringExtra("autodata"));
                 if(TextUtils.isEmpty(result.getData().getStringExtra("autodata"))) return;
                 */
-                // Update the auto filter.
+
+                // Get the autofilter updated as JSONString from SettingActivity.
                 String autofilter = result.getData().getStringExtra("autofilter");
                 if(!TextUtils.isEmpty(autofilter)) {
+                    log.i("set the autofilter to join the autoclub");
                     try {
                         // Set the automaker as the initial autofilter unless the value are null.
                         JSONArray jsonArray = new JSONArray(autofilter);
@@ -692,6 +701,9 @@ public class BoardActivity extends BaseActivity implements
                             else mSettings.edit().putBoolean(key, false).apply();
                         }
 
+                        // Reset the current posting page and update the autoclub page to show the
+                        // autofilter in the infobar.
+                        postingPage = PostingBoard.AUTOCLUB.ordinal();
                         pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
 
                     } catch(JSONException e) {e.printStackTrace();}

@@ -286,6 +286,7 @@
     <string name="board_msg_uploading">업로드 진행중입니다</string>
     <string name="board_msg_downsize_image">이미지 최적화중입니다</string>
     <!--BoardActivity$BoardReadFragment-->
+    <string name="board_header_club">오토클럽:</string>
     <string name="board_comment_header">댓 글</string>
     <string name="board_comment_switch">보임/가림</string>
     <string name="board_comment_reply">답 글</string>
@@ -332,9 +333,6 @@
     <string name="board_popup_unblock">해제</string>
     <string name="board_block_post">%s 님의 모든 댓글과 답글을 %s합니다</string>
     <string name="board_blocked_post"><![CDATA[<font color=#33B5E5>차단된 글입니다</font>]]></string>
-
-
-
 
 
     <!--SettingPreferenceActivity-->
@@ -490,6 +488,7 @@
     <!--Time Formatter-->
     <string name="date_format_1">yyyy년 MM월dd일(E) HH시 mm분</string>
     <string name="date_format_2">yy/MM/dd(E)HH:mm</string>
+    <string name="date_format_3">yy.MM.dd.HH:mm</string>
     <!--<string name="date_format_3">%d년%d월%d일(%s)</string>-->
     <string name="date_format_4">yy년MM월dd일</string>
     <string name="date_format_5">MM월dd일</string>
@@ -551,6 +550,11 @@
     <string name="btn_regit_comment">댓글등록</string>
     <string name="btn_regit_reply">답글등록</string>
     <string name="btn_board_load_comment">댓글 더보기</string>
+
+    <!-- Menu -->
+    <string name="menu_edit">수정</string>
+    <string name="menu_delete">삭제</string>
+    <string name="menu_emblem">엠블렘</string>
 
     <!-- Permission Rationale Message -->
     <string name="perm_msg_camera">카메라 기능을 사용할 수 없습니다. 권한 설정을 확인해 주세요</string>

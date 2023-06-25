@@ -169,7 +169,7 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
+        // Menu should be show up only when the autoclub page comes in.
         MenuHost menuHost = requireActivity();
         menuHost.addMenuProvider(new MenuProvider() {
             @Override
@@ -255,6 +255,7 @@ public class BoardPagerFragment extends Fragment implements
         super.onDestroyView();
     }
 
+    // Implement BoardPostingAdapter.OnPostingAdapterCallback
     @Override
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
         BoardReadFragment readPostFragment = new BoardReadFragment();
@@ -263,7 +264,7 @@ public class BoardPagerFragment extends Fragment implements
         assert toObject != null;
 
         bundle.putParcelable("postingObj", toObject);
-        bundle.putInt("tabPage", currentPage);
+        bundle.putInt("page", currentPage);
         bundle.putInt("position", position);
         bundle.putString("viewerId", userId);
         bundle.putString("documentId", snapshot.getId());
@@ -393,7 +394,7 @@ public class BoardPagerFragment extends Fragment implements
     }
      */
 
-    // Invoked from BoardPagerAdapter when the autofilter changes.
+    // Called from BoardPagerAdapter when the autofilter changes.
     public void resetAutoFilter(ArrayList<String> autofilter) {
         log.i("reset autofilter: %s", autofilter);
         //if(!menu.getItem(0).isVisible()) requireActivity().invalidateOptionsMenu();
@@ -468,10 +469,12 @@ public class BoardPagerFragment extends Fragment implements
             super.onScrolled(recyclerView, dx, dy);
             fabWrite.setAlpha(0.8f);
             LinearLayoutManager layout = (LinearLayoutManager)recyclerView.getLayoutManager();
+
             if (layout != null) {
                 int firstVisibleProductPosition = layout.findFirstVisibleItemPosition();
                 int visiblePostCount = layout.getChildCount();
                 int totalPostCount = layout.getItemCount();
+
                 if (isScrollable && (firstVisibleProductPosition + visiblePostCount == totalPostCount)) {
                     isScrollable = false;
                     if(currentPage != autoClubPage && totalPostCount >= PAGINATION) {

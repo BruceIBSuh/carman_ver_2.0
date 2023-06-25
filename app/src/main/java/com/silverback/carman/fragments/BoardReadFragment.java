@@ -17,8 +17,10 @@ package com.silverback.carman.fragments;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
 
+import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_HEADER;
+import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_LIST;
+
 import android.app.Dialog;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -27,6 +29,7 @@ import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.SpannedString;
 import android.text.TextUtils;
 import android.text.style.AbsoluteSizeSpan;
 import android.util.SparseIntArray;
@@ -52,9 +55,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.bumptech.glide.Glide;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.OnSuccessListener;
-import com.google.android.gms.tasks.Task;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.CollectionReference;
@@ -99,15 +99,6 @@ public class BoardReadFragment extends DialogFragment implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFragment.class);
 
-    public static final int POST_CONTENT = 0;
-    //public static final int POST_EVAL = 1;
-    public static final int BANNDER_ADMOB = 1;
-    public static final int COMMENT_HEADER = 2;
-    //public static final int COMMENT_INPUT = 3;
-    public static final int COMMENT_LIST = 3;
-    public static final int DUMMY_VIEW = 4;
-
-    // Constants
     private static final int STATE_COLLAPSED = 0;
     private static final int STATE_EXPANDED = 1;
     private static final int STATE_IDLE = 2;
@@ -117,16 +108,19 @@ public class BoardReadFragment extends DialogFragment implements
     //private ListenerRegistration regListener;
     private QueryPostPaginationUtil queryPaginationUtil;
     private SharedPreferences mSettings;
+
     private BoardReadFeedAdapter boardReadFeedAdapter;
+    private BoardCommentAdapter commentAdapter;
 
     private DocumentReference postRef;
+    private List<DocumentSnapshot> commentShotList;
     private ApplyImageResourceUtil imgUtil;
+
     private ImageViewModel imgViewModel;
     private FragmentSharedModel sharedModel;
-    private BoardCommentAdapter commentAdapter;
-    private String documentId, viewerId, postOwnerId;
+
     private ArrayList<String> uriStringList, autofilter;
-    private List<DocumentSnapshot> commentShotList;
+    private String documentId, viewerId, postOwnerId;
     private InputMethodManager imm;
 
     //private FragmentBoardReadBinding binding;
@@ -134,9 +128,9 @@ public class BoardReadFragment extends DialogFragment implements
     private BoardReadHeaderBinding headerBinding;
 
     private SpannableStringBuilder autoTitle;
-    private String tabTitle;
+    private String pageTitle;
     private String userPic;
-    private int tabPage, position;
+    private int page, position;
     private int checkedPos;
     private int appbarOffset;
     private int cntComment, cntCompathy;
@@ -156,14 +150,17 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Arguments from BoardPagerFragment when clicking a post.
+
+        // Arguments from either onPostItemClicked() in BoardPagerFragment or onClickPostingTitle()
+        // in MainActivity
         if(getArguments() != null) {
-            log.i("arguments: %s", getArguments());
             postingObject = getArguments().getParcelable("postingObj");
             assert postingObject != null;
 
+            //isReadMode indicates that this fragment is initiated from MainContentFragment(true) or
+            //BoardPagerFragment(false).
             isReadMode = getArguments().getBoolean("isReadMode", false);
-            tabPage = getArguments().getInt("tabPage");
+            page = getArguments().getInt("page");
             position = getArguments().getInt("position");
             viewerId = getArguments().getString("viewerId");
             documentId = getArguments().getString("documentId");
@@ -171,16 +168,23 @@ public class BoardReadFragment extends DialogFragment implements
             cntComment = postingObject.cntComment;
             cntCompathy = postingObject.cntCompathy;
 
-            if(postingObject.getPostImages() != null) uriStringList = new ArrayList<>(postingObject.getPostImages());
-            if(postingObject.getAutofilter() != null) autofilter = new ArrayList<>(postingObject.getAutofilter());
+            // If any image is attached to the post, put the image uris to ArrayList
+            if(postingObject.getPostImages() != null) {
+                uriStringList = new ArrayList<>(postingObject.getPostImages());
+            }
+
+            if(postingObject.autofilter != null && postingObject.autofilter.size() > 0) {
+                //autofilter.clear();
+                autofilter = new ArrayList<>(postingObject.autofilter);
+            }
         }
 
-        // Objects
-        Context context = requireContext();
         firestore = FirebaseFirestore.getInstance();
-        mSettings = PreferenceManager.getDefaultSharedPreferences(context);
-        imgUtil = new ApplyImageResourceUtil(context);
-        imm = (InputMethodManager) context.getSystemService(INPUT_METHOD_SERVICE);
+        mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        imgUtil = new ApplyImageResourceUtil(requireContext());
+        imm = (InputMethodManager) requireContext().getSystemService(INPUT_METHOD_SERVICE);
+        sharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+        imgViewModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
 
         queryPaginationUtil = new QueryPostPaginationUtil(firestore, this);
         commentShotList = new ArrayList<>();
@@ -188,7 +192,7 @@ public class BoardReadFragment extends DialogFragment implements
         commentAdapter = new BoardCommentAdapter(this, commentShotList, viewerId);
         boardReadFeedAdapter = new BoardReadFeedAdapter(postingObject, commentAdapter, this);
 
-        String target = (tabPage == BoardActivity.PostingBoard.NOTI.ordinal())? "admin_post" : "user_post";
+        String target = (page == BoardActivity.PostingBoard.NOTI.ordinal())?"admin_post":"user_post";
         postRef = firestore.collection(target).document(documentId);
         queryPaginationUtil.setCommentQuery(postRef, "timestamp");
     }
@@ -196,7 +200,7 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-
+        // LifecycleOwner is required to call the popup dialog fragment as param
         commentAdapter.setViewLifecycleOwner(getViewLifecycleOwner());
         binding = BoardFragmentReadBinding.inflate(inflater, container, false);
         //headerBinding = BoardReadHeaderBinding.inflate(inflater, container, false);
@@ -204,22 +208,22 @@ public class BoardReadFragment extends DialogFragment implements
         // Set the stand-alone toolabr which works in the same way that the action bar does in most
         // cases, but you do not set the toolbar to act as the action bar. In standalone mode, you
         // need to manually populate the toolbar with content and actions as follows. Also, the
-        // navigation icon(back arrow) should be handled in setToolbarTitleIcon().
+        // navigation icon(back arrow) is handled in setToolbarTitleIcon().
         binding.toolbarBoardRead.setNavigationOnClickListener(view -> {
             if(isReadMode) startActivity(new Intent(requireActivity(), MainActivity.class));
             else dismiss();
         });
 
-        tabTitle = getResources().getStringArray(R.array.board_tab_title)[tabPage];
+        pageTitle = getResources().getStringArray(R.array.board_tab_title)[page];
         autoTitle = ((BoardActivity)requireActivity()).getAutoClubTitle();
 
-        // If the user is the owner of a post, display the edit menu in the toolbar, which should
-        // use MenuInflater and create menu dynimically.
+        // If the user(viewer) reads a user's own post , display the edit and the delete menu in
+        // the toolbar, which should use MenuInflater and create menu dynimically.
         // It seems that neither onCreateOptionsMenu nor MenuProvider does work in DialogFragment.
-        // Instead of them, use infalteMenu() and OnMenuItemClickListener
+        // Instead, use infalteMenu() and OnMenuItemClickListener
         //setHasOptionsMenu(true);
         if(postingObject.userId != null && postingObject.userId.equals(viewerId)) {
-            binding.toolbarBoardRead.inflateMenu(R.menu.options_board_read);
+            binding.toolbarBoardRead.inflateMenu(R.menu.board_options_read);
             binding.toolbarBoardRead.setOnMenuItemClickListener(this);
         }
 
@@ -227,34 +231,39 @@ public class BoardReadFragment extends DialogFragment implements
         // is set.
         //if(!isReadMode) {
             //((BoardActivity)requireActivity()).
-        setUserProfile(postingObject.userId, binding.tvUsername, binding.imgUserpic);
+        //setUserProfile(postingObject.userId, binding.tvUsername, binding.imgUserpic);
+        setUserProfile(postingObject, binding.tvUsername, binding.imgUserpic);
         //}
 
+        // Retreive the auto data from the server and set it to the view
+        // UPADTE THE FIRESTORE FIELD NAMES REQUIRED !!
+        showPostOwnerAutoClub(binding.tvAutoinfo);
+
         binding.tvPostTitle.setText(postingObject.postTitle);
-        String postDate = new SimpleDateFormat("yy.MM.dd.HH:mm", Locale.KOREA).format(postingObject.timestamp);
+
+        String dateFormat = getString(R.string.date_format_3);
+        SimpleDateFormat sdf = new SimpleDateFormat(dateFormat, Locale.getDefault());
+        String postDate = sdf.format(postingObject.timestamp);
         binding.tvPostingDate.setText(postDate);
+
         binding.tvCntComment.setText(String.valueOf(cntComment));
         binding.tvCntCompathy.setText(String.valueOf(cntCompathy));
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
 //        RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0,
 //                ContextCompat.getColor(requireContext(), R.color.colorPrimary));
-//
-//        binding.recyclerRead.addItemDecoration(divider);
+//        binding.recyclerReadFeed.addItemDecoration(divider);
         binding.recyclerReadFeed.setHasFixedSize(false);
         binding.recyclerReadFeed.setLayoutManager(layout);
         binding.recyclerReadFeed.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerReadFeed.setAdapter(boardReadFeedAdapter);
-
-        // Retreive the auto data from the server and set it to the view
-        // UPADTE THE FIRESTORE FIELD NAMES REQUIRED !!
-        showPostOwnerAutoClub(binding.tvAutoinfo);
 
         // Event handler for buttons
         //binding.imgbtnComment.setOnClickListener(this);
         //binding.imgbtnLoadComment.setOnClickListener(this);
         //binding.imgbtnCompathy.setOnClickListener(view -> setCompathyCount());
         //binding.imgbtnSendComment.setOnClickListener(this);
+
         // Implements the abstract method of AppBarStateChangeListener to be notified of the state
         // of appbarlayout as it is scrolling, which changes the toolbar title and icon by the
         // scroling state.
@@ -262,7 +271,7 @@ public class BoardReadFragment extends DialogFragment implements
             @Override
             public void onStateChanged(AppBarLayout appBarLayout, int state) {
                 int totalRange = appBarLayout.getTotalScrollRange();
-                setToolbarTitleIcon(totalRange, state);
+                animToolbarTitleIcon(totalRange, state);
             }
         });
 
@@ -281,9 +290,6 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        sharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
-        imgViewModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
-
         // SET THE USER IMAGE ICON
         // ImageViewModel receives a drawable as LiveData from ApplyImageResourceUtil.applyGlideToDrawable()
         // in which Glide creates the custom target that translates an image fitting to a given
@@ -320,6 +326,7 @@ public class BoardReadFragment extends DialogFragment implements
             editBundle.putString("postTitle", postingObject.postTitle);
             editBundle.putString("postContent", postingObject.postContent);
             editBundle.putInt("position", position);
+
             if (uriStringList != null && uriStringList.size() > 0) {
                 editBundle.putStringArrayList("uriImgList", uriStringList);
             }
@@ -379,16 +386,20 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onCommentSwitchChanged(boolean isChecked) {
         if(!isChecked) {
-//            ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
-//                    .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
-//            binding.appbarBoardRead.setExpanded(true, true);
-//            binding.recyclerReadFeed.smoothScrollToPosition(0);
+            ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
+                    .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
+            binding.appbarBoardRead.setExpanded(true, true);
+            binding.recyclerReadFeed.smoothScrollToPosition(0);
+
         } else {
-            if(commentAdapter.getItemCount() == postingObject.cntComment) {
-                boardReadFeedAdapter.notifyItemChanged(COMMENT_LIST,  false);
+            if (commentAdapter.getItemCount() == postingObject.cntComment) {
+                // No more comments queried makes the bottom commment button invisible
+                boardReadFeedAdapter.notifyItemChanged(COMMENT_LIST, false);
+            } else {
+                // Queried comments makes the recyclerview scrolling down to the last comment
+                binding.appbarBoardRead.setExpanded(false, true);
+                binding.recyclerReadFeed.smoothScrollToPosition(boardReadFeedAdapter.getItemCount());
             }
-//            binding.appbarBoardRead.setExpanded(false, true);
-//            binding.recyclerReadFeed.smoothScrollToPosition(boardReadFeedAdapter.getItemCount());
         }
     }
 
@@ -406,7 +417,6 @@ public class BoardReadFragment extends DialogFragment implements
         if(TextUtils.isEmpty(comment)) {
             final String msg = getString(R.string.board_msg_no_comment);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-
         } else uploadComment(comment);
     }
 
@@ -433,15 +443,14 @@ public class BoardReadFragment extends DialogFragment implements
 
     @Override
     public void getNextQueryResult(QuerySnapshot nextShots) {
-        //for(DocumentSnapshot comment : nextShots) commentShotList.add(comment);
+        log.i("query next comments");
         commentShotList.addAll(nextShots.getDocuments());
         commentAdapter.submitCommentList(commentShotList);
-        binding.recyclerReadFeed.smoothScrollToPosition(COMMENT_LIST);
+        //binding.recyclerReadFeed.smoothScrollToPosition(2000);
     }
 
     @Override
     public void getLastQueryResult(QuerySnapshot lastShots) {
-        //for(DocumentSnapshot comment : lastShots) commentShotList.add(comment);
         commentShotList.addAll(lastShots.getDocuments());
         commentAdapter.submitCommentList(commentShotList);
 
@@ -581,17 +590,14 @@ public class BoardReadFragment extends DialogFragment implements
         public final void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
             //log.i("offset changed: %s", verticalOffset);
             if (verticalOffset == 0) {
-                //log.i("STATE_EXPANDED");
                 if (mCurrentState != STATE_EXPANDED) onStateChanged(appBarLayout, STATE_EXPANDED);
                 mCurrentState = STATE_EXPANDED;
 
             } else if (Math.abs(verticalOffset) == appBarLayout.getTotalScrollRange()) {
-                //log.i("STATE_COLLAPSED");
                 if (mCurrentState != STATE_COLLAPSED) onStateChanged(appBarLayout, STATE_COLLAPSED);
                 mCurrentState = STATE_COLLAPSED;
 
             } else {
-                //log.i("STATE_IDLE");
                 if(appbarOffset != verticalOffset) {
                     appbarOffset = verticalOffset;
                     onStateChanged(appBarLayout, STATE_IDLE);
@@ -599,12 +605,11 @@ public class BoardReadFragment extends DialogFragment implements
                 mCurrentState = STATE_IDLE;
             }
         }
-
     }
 
     // Set the toolbar Icon and title as the appbarlayout is scrolling, which is notified by
     // AppBarStateChangeListener.
-    private void setToolbarTitleIcon(int totalRange, int state) {
+    private void animToolbarTitleIcon(int totalRange, int state) {
         SpannableString spannable = new SpannableString(postingObject.postTitle);
         int size = Math.abs(appbarOffset) / 6;
         int flag = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
@@ -616,25 +621,27 @@ public class BoardReadFragment extends DialogFragment implements
                 String userPic = TextUtils.isEmpty(postingObject.userPic)
                         ? Constants.imgPath + "ic_user_blank_gray"
                         : postingObject.userPic;
+
                 imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
 
                 // Handle click event in imgViewModel.getGlideDrawableTarget().observe()
                 //binding.toolbarBoardRead.setOnClickListener(view -> dismiss());
-
                 final int range = totalRange / 6;
                 spannable.setSpan(new AbsoluteSizeSpan(range), 0, spannable.length(), flag);
                 binding.toolbarBoardRead.setTitle(spannable);
-                binding.toolbarBoardRead.setNavigationIcon(null);
                 binding.toolbarBoardRead.setSubtitle(postingObject.userName);
+                binding.toolbarBoardRead.setNavigationIcon(null);
 
                 break;
 
             case STATE_EXPANDED:
+                log.i("STATE_EXPANDED");
                 binding.toolbarBoardRead.setNavigationIcon(R.drawable.ic_action_navigation);
 
-                if(tabPage == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
+                if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
+                    log.i("auto club title and icon");
                     binding.toolbarBoardRead.setTitle(autoTitle);
-                } else binding.toolbarBoardRead.setTitle(tabTitle);
+                } else binding.toolbarBoardRead.setTitle(pageTitle);
 
                 binding.toolbarBoardRead.setSubtitle("");
                 binding.toolbarBoardRead.setLogo(null);
@@ -712,7 +719,6 @@ public class BoardReadFragment extends DialogFragment implements
     private void showPostOwnerAutoClub(TextView autoclub) {
         // Exclude the admin post.
         if(TextUtils.isEmpty(postOwnerId)) return;
-
         firestore.collection("users").document(postOwnerId).get().addOnSuccessListener(snapshot -> {
             if(snapshot.exists()) {
                 String jsonAutoClub = snapshot.getString("auto_data");
@@ -759,21 +765,43 @@ public class BoardReadFragment extends DialogFragment implements
         } else hasUserName = true;
     }
 
-    public void setUserProfile(String userId, TextView textView, ImageView imageView) {
+    public void setUserProfile(CustomPostingObject obj, TextView textView, ImageView imgView) {
+    //public void setUserProfile(String userId, TextView textView, ImageView imageView) {
         // Handle the admin noti and tip page
-        if(TextUtils.isEmpty(userId)) {
+        if(TextUtils.isEmpty(obj.userId)) {
             textView.setText(getString(R.string.board_posting_admin));
             Glide.with(this).load((Uri) null).placeholder(R.drawable.ic_user_blank_white)
-                    .fitCenter().circleCrop().into(imageView);
-            return;
+                    .fitCenter().circleCrop().into(imgView);
+        } else {
+            textView.setText(obj.userName);
+
+            if(!TextUtils.isEmpty(obj.userPic)) {
+                Uri imguri = Uri.parse(obj.userPic);
+                Glide.with(this).load(imguri).fitCenter().circleCrop().into(imgView);
+            } else {
+                Glide.with(this).load((Uri)null).placeholder(R.drawable.ic_user_blank_white)
+                        .fitCenter().circleCrop().into(imgView);
+            }
+
+            // Refactor to have the option to hide/show the autoclub
+            if(page != BoardActivity.PostingBoard.AUTOCLUB.ordinal() && obj.autofilter != null) {
+                StringBuilder sb = new StringBuilder();
+                sb.append(getString(R.string.board_header_club));
+                for(String filter : obj.autofilter) sb.append(" ").append(filter);
+                binding.tvAutoinfo.setText(sb.toString());
+            }
         }
 
+        /*
         firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
+            log.i("user names");
             if(user.get("user_names") != null) {
+                log.i("queried names");
                 List<?> names = (List<?>)user.get("user_names");
                 assert names != null;
                 textView.setText((String)names.get(names.size() - 1));
-            }
+
+            } else log.i("queried fail");
 
             // Set the user image
             Uri userImage = null;
@@ -781,6 +809,8 @@ public class BoardReadFragment extends DialogFragment implements
             Glide.with(this).load(userImage).placeholder(R.drawable.ic_user_blank_white)
                     .fitCenter().circleCrop().into(imageView);
         });
+
+         */
     }
 
 
