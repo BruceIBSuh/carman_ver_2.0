@@ -58,6 +58,14 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
     private final static int NUM_FEED = 4;
 
+    public enum PostFeed {
+        POST_CONTENT,
+        AD,
+        COMMENT_HEADER,
+        COMMENT_LIST,
+        DUMMY
+    }
+
     public static final int POST_CONTENT = 0;
     public static final int BANNER_ADMOB = 1;
     public static final int COMMENT_HEADER = 2;

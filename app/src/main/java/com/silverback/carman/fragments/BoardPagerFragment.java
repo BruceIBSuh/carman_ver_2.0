@@ -94,6 +94,7 @@ public class BoardPagerFragment extends Fragment implements
     //private int adPosition;
     private int postingNumber;
     private final int autoClubPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
+    private String autoEmblem;
 
     // Constructor
     private BoardPagerFragment() {
@@ -198,7 +199,7 @@ public class BoardPagerFragment extends Fragment implements
                     } else {
                         menu.getItem(0).setVisible(true);
                         actionView.setVisibility(View.VISIBLE);
-                        setAutoMakerEmblem(pbEmblem, imgEmblem);
+                        loadAutoMakerEmblem(pbEmblem, imgEmblem);
                         actionView.setOnClickListener(view -> rotateAutoEmblem(menu.getItem(0)).start());
                     }
 
@@ -267,6 +268,7 @@ public class BoardPagerFragment extends Fragment implements
         bundle.putInt("page", currentPage);
         bundle.putInt("position", position);
         bundle.putString("viewerId", userId);
+        bundle.putString("emblem", autoEmblem);
         bundle.putString("documentId", snapshot.getId());
         readPostFragment.setArguments(bundle);
         requireActivity().getSupportFragmentManager().beginTransaction()
@@ -524,17 +526,18 @@ public class BoardPagerFragment extends Fragment implements
     // Attemp to retrieve the emblem uri from Firestore only when an auto maker is provided. For this
     // reason, the method should be placed at the end of createAutoFilterCheckBox() which receives
     // auto data as json type.
-    private void setAutoMakerEmblem(ProgressBar pb, ImageView imgview) {
+    private void loadAutoMakerEmblem(ProgressBar pb, ImageView imgview) {
         // Make the progressbar visible until getting the emblem from Firetore
         pb.setVisibility(View.VISIBLE);
         firestore.collection("autodata").document(automaker).get().addOnSuccessListener(doc -> {
-            String emblem = doc.getString("auto_emblem");
-            if(!TextUtils.isEmpty(emblem)) {
-                Uri uri = Uri.parse(emblem);
+            autoEmblem = doc.getString("auto_emblem");
+            if(!TextUtils.isEmpty(autoEmblem)) {
+                Uri uri = Uri.parse(autoEmblem);
                 final int x = imgview.getMeasuredWidth();
                 final int y = imgview.getMeasuredHeight();
                 imgutil.applyGlideToEmblem(uri, x, y, imgview);
             }
+
             pb.setVisibility(View.GONE);
         });
     }

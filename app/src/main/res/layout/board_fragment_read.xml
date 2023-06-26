@@ -33,7 +33,15 @@
                 app:titleMarginStart="16dp"
                 app:titleTextColor="#FFFFFF"
                 app:navigationIcon="?homeAsUpIndicator"
-                app:layout_collapseMode="pin" />
+                app:layout_collapseMode="pin">
+                <ImageView
+                    android:id="@+id/toobar_emblem"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="end"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="@null" />
+            </androidx.appcompat.widget.Toolbar>
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/constraint_header"
                 android:layout_width="match_parent"
@@ -53,6 +61,7 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
+
                 <ImageView
                     android:id="@+id/img_userpic"
                     android:layout_width="50dp"
@@ -63,6 +72,7 @@
                     app:layout_constraintStart_toStartOf="@+id/tv_post_title"
                     app:layout_constraintTop_toBottomOf="@+id/tv_post_title"
                     tools:src="@tools:sample/avatars[0]" />
+
                 <TextView
                     android:id="@+id/tv_username"
                     android:layout_width="0dp"
@@ -74,58 +84,19 @@
                     android:textSize="@dimen/contentNormal"
                     app:layout_constraintStart_toEndOf="@+id/img_userpic"
                     app:layout_constraintTop_toTopOf="@+id/img_userpic" />
-                <ImageView
-                    android:id="@+id/img_compathy"
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:layout_marginEnd="8dp"
-                    android:src="@drawable/img_compathy"
-                    android:scaleType="fitCenter"
-                    android:contentDescription="@null"
-                    app:layout_constraintEnd_toStartOf="@+id/tv_cnt_compathy"
-                    app:layout_constraintTop_toTopOf="@+id/img_userpic" />
-                <TextView
-                    android:id="@+id/tv_cnt_compathy"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="24dp"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/smallText"
-                    app:layout_constraintBottom_toBottomOf="@+id/img_compathy"
-                    app:layout_constraintEnd_toStartOf="@+id/img_comment"
-                    app:layout_constraintTop_toTopOf="@+id/img_compathy" />
-                <ImageView
-                    android:id="@+id/img_comment"
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:layout_marginEnd="8dp"
-                    android:src="@drawable/img_comment"
-                    android:scaleType="fitCenter"
-                    android:contentDescription="@null"
-                    app:layout_constraintBottom_toBottomOf="@+id/img_compathy"
-                    app:layout_constraintEnd_toStartOf="@+id/tv_cnt_comment"
-                    app:layout_constraintTop_toTopOf="@+id/img_compathy"
-                    app:layout_constraintVertical_bias="0.100000024" />
-                <TextView
-                    android:id="@+id/tv_cnt_comment"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/smallText"
-                    app:layout_constraintBottom_toBottomOf="@+id/img_compathy"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="@+id/img_compathy" />
+
                 <TextView
                     android:id="@+id/tv_autoinfo"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/smallText"
-                    app:layout_constraintBottom_toBottomOf="@+id/img_userpic"
-                    app:layout_constraintStart_toEndOf="@+id/img_userpic" />
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/tv_username"
+                    app:layout_constraintBottom_toBottomOf="@id/tv_username"/>
+
                 <TextView
                     android:id="@+id/tv_posting_date"
                     android:layout_width="0dp"
@@ -134,8 +105,57 @@
                     android:gravity="end"
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/extraSmallText"
-                    app:layout_constraintBottom_toBottomOf="@+id/img_userpic"
-                    app:layout_constraintEnd_toEndOf="parent" />
+                    app:layout_constraintStart_toStartOf="@id/tv_username"
+                    app:layout_constraintBottom_toBottomOf="@id/img_userpic" />
+
+                <ImageView
+                    android:id="@+id/img_compathy"
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:layout_marginEnd="8dp"
+                    android:src="@drawable/img_compathy"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@null"
+                    app:layout_constraintEnd_toStartOf="@id/tv_cnt_compathy"
+                    app:layout_constraintTop_toTopOf="@id/tv_posting_date"
+                    app:layout_constraintBottom_toBottomOf="@id/tv_posting_date"/>
+
+                <TextView
+                    android:id="@+id/tv_cnt_compathy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="24dp"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/smallText"
+                    app:layout_constraintEnd_toStartOf="@+id/img_comment"
+                    app:layout_constraintTop_toTopOf="@+id/img_compathy"
+                    app:layout_constraintBottom_toBottomOf="@+id/img_compathy" />
+
+                <ImageView
+                    android:id="@+id/img_comment"
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:layout_marginEnd="8dp"
+                    android:src="@drawable/img_comment"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@null"
+                    app:layout_constraintEnd_toStartOf="@+id/tv_cnt_comment"
+                    app:layout_constraintTop_toTopOf="@+id/img_compathy"
+                    app:layout_constraintBottom_toBottomOf="@+id/img_compathy" />
+
+                <TextView
+                    android:id="@+id/tv_cnt_comment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/smallText"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="@+id/img_compathy"
+                    app:layout_constraintBottom_toBottomOf="@+id/img_compathy" />
+
+
+
             </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.appbar.CollapsingToolbarLayout>
     </com.google.android.material.appbar.AppBarLayout>
