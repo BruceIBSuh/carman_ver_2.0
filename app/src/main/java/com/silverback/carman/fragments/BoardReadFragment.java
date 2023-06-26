@@ -129,6 +129,7 @@ public class BoardReadFragment extends DialogFragment implements
 
     private SpannableStringBuilder autoTitle;
     private String pageTitle;
+    private String autoEmblem;
     private String userPic;
     private int page, position;
     private int checkedPos;
@@ -138,6 +139,7 @@ public class BoardReadFragment extends DialogFragment implements
     private boolean hasCompathy;
     private boolean hasUserName;
     private boolean isReadMode;
+
 
     // Constructor default.
     public BoardReadFragment() {
@@ -164,6 +166,7 @@ public class BoardReadFragment extends DialogFragment implements
             position = getArguments().getInt("position");
             viewerId = getArguments().getString("viewerId");
             documentId = getArguments().getString("documentId");
+            autoEmblem = getArguments().getString("emblem");
             postOwnerId = postingObject.userId;
             cntComment = postingObject.cntComment;
             cntCompathy = postingObject.cntCompathy;
@@ -229,15 +232,16 @@ public class BoardReadFragment extends DialogFragment implements
 
         // Attach the user image in the header, if any, using Glide. Otherwise, the blank image
         // is set.
-        //if(!isReadMode) {
-            //((BoardActivity)requireActivity()).
-        //setUserProfile(postingObject.userId, binding.tvUsername, binding.imgUserpic);
         setUserProfile(postingObject, binding.tvUsername, binding.imgUserpic);
-        //}
+
+        // Show the auto emblem unless the user owns the post, in which the edit and delete menu
+        // should be placed in the same position.
+        log.i("postion and emblem:%s, %s", position, autoEmblem);
+        showAutoClubEmblem(page);
 
         // Retreive the auto data from the server and set it to the view
         // UPADTE THE FIRESTORE FIELD NAMES REQUIRED !!
-        showPostOwnerAutoClub(binding.tvAutoinfo);
+        //showPostOwnerAutoClub(binding.tvAutoinfo);
 
         binding.tvPostTitle.setText(postingObject.postTitle);
 
@@ -717,8 +721,9 @@ public class BoardReadFragment extends DialogFragment implements
 
     // Show the user's autoclub as long as the user has set it.
     private void showPostOwnerAutoClub(TextView autoclub) {
-        // Exclude the admin post.
+        // for xxcluding the admin post.
         if(TextUtils.isEmpty(postOwnerId)) return;
+
         firestore.collection("users").document(postOwnerId).get().addOnSuccessListener(snapshot -> {
             if(snapshot.exists()) {
                 String jsonAutoClub = snapshot.getString("auto_data");
@@ -730,13 +735,16 @@ public class BoardReadFragment extends DialogFragment implements
 
                     StringBuilder sb = new StringBuilder();
                     for(int i = 0; i < json.length(); i++) {
-                        if(!json.optString(i).equalsIgnoreCase("null")) {
+                        if(!json.isNull(i)) {
+                        //if(!json.optString(i).equalsIgnoreCase("null")) {
                             sb.append(json.optString(i)).append(" ");
                         }
                     }
                     autoclub.setText(sb.toString());
+
                 } catch(JSONException e) { e.printStackTrace(); }
             }
+
         }).addOnFailureListener(e -> log.e("query post owner failed: %s", e.getMessage()));
     }
 
@@ -783,13 +791,15 @@ public class BoardReadFragment extends DialogFragment implements
                         .fitCenter().circleCrop().into(imgView);
             }
 
-            // Refactor to have the option to hide/show the autoclub
-            if(page != BoardActivity.PostingBoard.AUTOCLUB.ordinal() && obj.autofilter != null) {
+            // Refactor to have the option to hide/show the autoclub and indicate how many menbers
+            // in each tier in the autoclub page.
+            //if(page != BoardActivity.PostingBoard.AUTOCLUB.ordinal() && obj.autofilter != null) {
+                log.i("autofilter: %s", autofilter);
                 StringBuilder sb = new StringBuilder();
-                sb.append(getString(R.string.board_header_club));
+                sb.append(getString(R.string.board_header_club)).append(" ");
                 for(String filter : obj.autofilter) sb.append(" ").append(filter);
                 binding.tvAutoinfo.setText(sb.toString());
-            }
+            //}
         }
 
         /*
@@ -811,6 +821,26 @@ public class BoardReadFragment extends DialogFragment implements
         });
 
          */
+    }
+
+    // The autoclub page shows its auto emblem instead of indicating the post owner's autoclub in
+    // other pages.
+    private void showAutoClubEmblem(int page) {
+        if(page != BoardActivity.PostingBoard.AUTOCLUB.ordinal()) return;
+
+        if(autofilter.get(0) != null  && !viewerId.matches(postOwnerId)) {
+            ImageView imgview = binding.toobarEmblem;
+            final int x = imgview.getMeasuredWidth();
+            final int y = imgview.getMeasuredHeight();
+
+            if(!TextUtils.isEmpty(autoEmblem)) {
+                Uri uri = Uri.parse(autoEmblem);
+                imgUtil.applyGlideToEmblem(uri, x, y, imgview);
+
+            } else Glide.with(this).load((Uri) null).placeholder(R.drawable.ic_car_blank_white)
+                        .fitCenter().circleCrop().into(imgview);
+        }
+
     }
 
 
