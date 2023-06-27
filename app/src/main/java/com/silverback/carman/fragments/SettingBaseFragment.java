@@ -41,6 +41,10 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     public enum AutoInfo { Maker, Model, Type, Engine, Year }
 
+    public interface UpdateFieldListener {
+        void updateRegNumDone();
+    }
+
     // Objects
     //private QueryDocumentSnapshot makershot, modelshot;
     //private OnCompleteAutoQueryListener mListener;
@@ -49,14 +53,16 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     //ListenerRegistration autoListener;
     //Source source;
     public SharedPreferences mSettings;
-    public CollectionReference autoRef;
+    protected final FirebaseFirestore firestore;
+    protected final CollectionReference autoRef;
     //protected String maker, model, type, engine, year;
     public List<String> autoInfoList;
 
     // Constructor
     public SettingBaseFragment() {
         super();
-        autoRef = FirebaseFirestore.getInstance().collection("autodata");
+        firestore = FirebaseFirestore.getInstance();
+        autoRef = firestore.collection("autodata");
         autoInfoList = new ArrayList<>();
 
         // Attach the sanpshot listener to the basic collection, which initially downloades all

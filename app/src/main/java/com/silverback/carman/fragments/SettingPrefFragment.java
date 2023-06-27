@@ -238,6 +238,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 queryAutoMaker(autoInfoList.get(0));
                 autoInfoPref.showProgressBar(true);
             }
+
         } else autoInfoPref.setSummaryProvider(pref -> empty);
 
         // FuelType custom list preference
@@ -334,6 +335,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        fragmentModel.getAutoMaker().observe(getViewLifecycleOwner(), autoMaker -> {
+            log.i("new automaker: %s", autoMaker);
+        });
+
+        fragmentModel.getAutoModel().observe(getViewLifecycleOwner(), autoModel -> {
+            log.i("new autoModel: %s", autoModel);
+        });
+
         // Observe whether the auto data in SettingAutoFragment has changed.
          fragmentModel.getAutoData().observe(this.getViewLifecycleOwner(), jsonArray -> {
             log.i("result: jsonAutoData: %s, %s", autoId, jsonArray);
@@ -345,7 +354,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 autoInfoList = new ArrayList<>();
                 for(int i = 0; i < jsonArray.length(); i++) autoInfoList.add(jsonArray.optString(i));
 
-                // Query the registered number and save the data in the room
+                // Query the registered number and save the data in the room by the autoId.
                 autoInfoPref.showProgressBar(true);
                 queryAutoMaker(jsonArray.optString(0));
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray.toString());
