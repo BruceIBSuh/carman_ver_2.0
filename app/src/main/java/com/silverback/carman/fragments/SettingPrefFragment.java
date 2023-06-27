@@ -32,6 +32,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceManager;
@@ -44,6 +45,8 @@ import com.bumptech.glide.request.transition.Transition;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldPath;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.SetOptions;
@@ -335,17 +338,17 @@ public class SettingPrefFragment extends SettingBaseFragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
         fragmentModel.getAutoMaker().observe(getViewLifecycleOwner(), autoMaker -> {
-            log.i("new automaker: %s", autoMaker);
+
         });
 
-        fragmentModel.getAutoModel().observe(getViewLifecycleOwner(), autoModel -> {
-            log.i("new autoModel: %s", autoModel);
+        fragmentModel.getAutoMaker().observe(getViewLifecycleOwner(), autoMaker -> {
+
         });
 
         // Observe whether the auto data in SettingAutoFragment has changed.
          fragmentModel.getAutoData().observe(this.getViewLifecycleOwner(), jsonArray -> {
-            log.i("result: jsonAutoData: %s, %s", autoId, jsonArray);
             if(jsonArray == null || jsonArray.isNull(0)) {
                 autoInfoPref.setSummaryProvider(pref -> empty);
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, null);
@@ -383,7 +386,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // If the automodel exisits, keep querying the model registration number. If not, hide the
         // progressbar when the automaker queries the number.
         String modelValue = autoInfoList.get(AutoInfo.Model.ordinal());
-        log.i("model value: %s", modelValue);
         if(!TextUtils.isEmpty(modelValue) && !modelValue.equals(empty)) {
             queryAutoModel(makershot.getId(), modelValue);
         } else {
@@ -685,4 +687,5 @@ public class SettingPrefFragment extends SettingBaseFragment {
         }
     }
      */
+
 }
