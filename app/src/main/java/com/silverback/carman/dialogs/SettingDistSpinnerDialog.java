@@ -34,7 +34,7 @@ public class SettingDistSpinnerDialog extends DialogFragment implements
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingDistSpinnerDialog.class);
 
     // Objects
-    private Preference pref;
+    //private Preference pref;
     private DialogSettingSpinnerBinding binding;
     private OpinetViewModel opinetModel;
     private DistSpinnerTask spinnerTask;
@@ -43,10 +43,11 @@ public class SettingDistSpinnerDialog extends DialogFragment implements
     private FragmentSharedModel fragmentModel;
     // Fields
     private int mSidoItemPos, mSigunItemPos, tmpSidoPos, tmpSigunPos;
-    private String distCode;
+    private final String distCode;
 
-    public SettingDistSpinnerDialog(Preference pref, String distCode) {
-        this.pref = pref;
+    //public SettingDistSpinnerDialog(Preference pref, String distCode) {
+    public SettingDistSpinnerDialog(String distCode) {
+        //this.pref = pref;
         this.distCode = distCode;
     }
 
@@ -79,8 +80,10 @@ public class SettingDistSpinnerDialog extends DialogFragment implements
             mSidoItemPos = (sidoCode < 14) ? sidoCode - 1 : sidoCode - 3;
         }
 
-        sidoAdapter = ArrayAdapter.createFromResource(
-                requireContext(), R.array.sido_name, R.layout.spinner_settings_entry);
+        sidoAdapter = ArrayAdapter.createFromResource(requireContext(),
+                R.array.sido_name, R.layout.spinner_settings_entry
+        );
+
         sidoAdapter.setDropDownViewResource(R.layout.spinner_settings_dropdown);
         binding.spinnerSido.setAdapter(sidoAdapter);
         binding.spinnerSido.setSelection(mSidoItemPos, true);
@@ -104,6 +107,13 @@ public class SettingDistSpinnerDialog extends DialogFragment implements
 
         return dialog;
     }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if(spinnerTask != null) spinnerTask = null;
+    }
+
 
 
     @Override

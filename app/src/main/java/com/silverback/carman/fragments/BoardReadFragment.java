@@ -793,13 +793,13 @@ public class BoardReadFragment extends DialogFragment implements
 
             // Refactor to have the option to hide/show the autoclub and indicate how many menbers
             // in each tier in the autoclub page.
-            //if(page != BoardActivity.PostingBoard.AUTOCLUB.ordinal() && obj.autofilter != null) {
+            if(page != BoardActivity.PostingBoard.AUTOCLUB.ordinal() && obj.autofilter != null) {
                 log.i("autofilter: %s", autofilter);
                 StringBuilder sb = new StringBuilder();
                 sb.append(getString(R.string.board_header_club)).append(" ");
                 for(String filter : obj.autofilter) sb.append(" ").append(filter);
                 binding.tvAutoinfo.setText(sb.toString());
-            //}
+            }
         }
 
         /*

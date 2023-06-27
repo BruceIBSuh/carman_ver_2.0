@@ -30,10 +30,9 @@
 
     <dimen name="dlg_title">18sp</dimen>
 
-    <!-- MainActivity -->
     <dimen name="pricebar">14sp</dimen>
     <dimen name="evbar">15sp</dimen>
-    <dimen name="spinner">14sp</dimen>
+    <dimen name="spinner">15sp</dimen>
     <dimen name="mainPost">16sp</dimen>
     <dimen name="main_footer">15sp</dimen>
 

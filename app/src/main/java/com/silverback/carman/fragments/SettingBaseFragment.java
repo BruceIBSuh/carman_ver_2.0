@@ -58,6 +58,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         super();
         autoRef = FirebaseFirestore.getInstance().collection("autodata");
         autoInfoList = new ArrayList<>();
+
         // Attach the sanpshot listener to the basic collection, which initially downloades all
         // the auto data from Firestore, then manage the data with Firestore cache framework
         // once the listener is removed.

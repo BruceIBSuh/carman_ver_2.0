@@ -4,9 +4,11 @@
     android:id="@+id/tv_spinner_entry"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:paddingHorizontal="3dp"
+    android:paddingVertical="5dp"
     android:gravity="start|center"
     android:singleLine="true"
     android:ellipsize="marquee"
     android:textSize="@dimen/spinner"
-    android:textStyle="bold"/>
+    android:textStyle="bold" />
 

@@ -919,9 +919,10 @@ public class MainActivity extends BaseActivity implements
     // Implement ActivityResultCallback<Intent> defined as a param in registerForActivityResult.
     private void getMainActivityResult(ActivityResult result) {
         log.i("Back to the inital state");
-        // Reset intial values and back to the initial state.
-        binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
 
+        // Reset the intial values of FAB, the bottom button, and the appbar state the top view
+        // pager back to the initial state.
+        binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
         if(binding.mainFab.getVisibility() == View.VISIBLE) {
             binding.mainFab.setVisibility(View.GONE);
         }
@@ -938,7 +939,7 @@ public class MainActivity extends BaseActivity implements
         // the top and the containerview should have the visibility control of the fab.
         // Seems not working!!!
         if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
-            binding.mainFab.setVisibility(View.GONE);
+            //binding.mainFab.setVisibility(View.GONE);
             mainContentFragment.setRecyclerViewScroll();
         } else if(binding.navHostFragment.getFragment() instanceof MainStationFragment){
             getSupportFragmentManager().beginTransaction()
@@ -986,8 +987,8 @@ public class MainActivity extends BaseActivity implements
     public void updateSettingResult(Intent resultIntent) {
         // If the current automobile in care has changed.
         int autoId = resultIntent.getIntExtra("autoId", -1);
-        if(autoId == -1) return;
         log.i("autoId: %s", autoId);
+        if(autoId == -1) return;
         mSettings.edit().putInt("autoId", autoId).apply();
         this.autoId = autoId;
         mainContentFragment.updateExpensePagerFeed(autoId, true);

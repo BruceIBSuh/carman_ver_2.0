@@ -184,7 +184,7 @@ public class SettingActivity extends BaseActivity implements
             }
         });
 
-        // Register an observer that is called when changes happen to the data used by this spiner
+        // Register an observer that is called when changes happen to the data used by this spinner
         // adapter, which should be attacthed in createAutoNameSpinner()
 //        dataSetObserver = new DataSetObserver() {
 //            @Override
@@ -332,6 +332,7 @@ public class SettingActivity extends BaseActivity implements
     // updatepreference values. The auto-related data should be stored in the room with the autoId.
     @Override
     public void onAutoPreferenceChanged(Preference preference, Object value) {
+        resultIntent.putExtra("autoId", autoId);
         switch(preference.getKey()) {
             case PREF_AUTONAME:
                 //autoNameList.set(autoId, (String)value);
@@ -366,13 +367,14 @@ public class SettingActivity extends BaseActivity implements
             default:break;
         }
 
-        //resultIntent.putExtra("autoId", autoId);
+
     }
 
     // Implement the api callback defined in SharedPreferences.OnSharedPreferenceChangeListener.
     // The user-related data is stored in SharedPreferences.
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        resultIntent.putExtra("autoId", autoId);
         switch(key) {
             case PREF_USERNAME:
                 String userName = sharedPreferences.getString(key, null);
@@ -420,6 +422,8 @@ public class SettingActivity extends BaseActivity implements
                 resultIntent.putExtra("userImage", userImage);
                 break;
         }
+
+
     }
 
      /*

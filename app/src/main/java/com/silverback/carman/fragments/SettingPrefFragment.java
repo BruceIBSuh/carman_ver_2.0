@@ -293,7 +293,8 @@ public class SettingPrefFragment extends SettingBaseFragment {
             });
 
             spinnerPref.setOnPreferenceClickListener(v -> {
-                DialogFragment spinnerFragment = new SettingDistSpinnerDialog(spinnerPref, sigunCode);
+                //DialogFragment spinnerFragment = new SettingDistSpinnerDialog(spinnerPref, sigunCode);
+                DialogFragment spinnerFragment = new SettingDistSpinnerDialog(sigunCode);
                 spinnerFragment.show(getChildFragmentManager(), spinnerFragment.getTag());
                 return true;
             });
