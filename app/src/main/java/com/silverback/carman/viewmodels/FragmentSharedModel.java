@@ -245,20 +245,6 @@ public class FragmentSharedModel extends ViewModel {
         return jsonAutoDataArray;
     }
 
-
-    private MutableLiveData<String> autoMaker;
-    public MutableLiveData<String> getAutoMaker() {
-        if(autoMaker == null) autoMaker = new MutableLiveData<>();
-        return autoMaker;
-    }
-
-    private MutableLiveData<String> autoModel;
-    public MutableLiveData<String> getAutoModel() {
-        if(autoModel == null) autoModel = new MutableLiveData<>();
-        return autoModel;
-    }
-
-
     public MutableLiveData<Boolean> getPermission() {
         if(permission == null) permission = new MutableLiveData<>();
         return permission;

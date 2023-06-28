@@ -233,6 +233,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // defined in SettingBaseFragment. The initial default should be
         autoInfoPref = findPreference(PREF_AUTODATA);
         assert autoInfoPref != null;
+        log.i("initial autoinfo: %s", autoPref.autoInfo);
         if(!TextUtils.isEmpty(autoPref.autoInfo)) {
             // Create List<String> autoInfoList defined in SettingBaseFragment
             parseAutoData(autoPref.autoInfo);
@@ -339,17 +340,9 @@ public class SettingPrefFragment extends SettingBaseFragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        fragmentModel.getAutoMaker().observe(getViewLifecycleOwner(), autoMaker -> {
-
-        });
-
-        fragmentModel.getAutoMaker().observe(getViewLifecycleOwner(), autoMaker -> {
-
-        });
-
         // Observe whether the auto data in SettingAutoFragment has changed.
          fragmentModel.getAutoData().observe(this.getViewLifecycleOwner(), jsonArray -> {
-            if(jsonArray == null || jsonArray.isNull(0)) {
+             if(jsonArray == null || jsonArray.isNull(0)) {
                 autoInfoPref.setSummaryProvider(pref -> empty);
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, null);
             } else {

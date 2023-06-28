@@ -95,7 +95,13 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         autoRef.document(automaker).get()
                 .addOnSuccessListener(snapshot -> {
                     if(snapshot.exists()) setAutoMakerSnapshot(snapshot);
-                }).addOnFailureListener(Throwable::printStackTrace);
+                    else log.i("snapshot not exist");
+                }).addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        log.i("query automaker failed: %s", e.getLocalizedMessage());
+                    }
+                });
     }
 
     // Once the automaker queyr completes, continue to query the automodel if an model name is given.
