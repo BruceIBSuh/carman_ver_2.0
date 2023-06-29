@@ -120,7 +120,7 @@ public class SettingActivity extends BaseActivity implements
     private int requestCode;
     private int mSpinnerPos;
     private String rationale;
-    private String autoInfo;
+    private String autoInfo; //JSONArray.toString()
 
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::reqPermCallback);

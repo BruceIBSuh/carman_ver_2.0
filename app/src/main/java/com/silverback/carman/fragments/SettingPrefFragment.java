@@ -233,8 +233,15 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // defined in SettingBaseFragment. The initial default should be
         autoInfoPref = findPreference(PREF_AUTODATA);
         assert autoInfoPref != null;
-        log.i("initial autoinfo: %s", autoPref.autoInfo);
+        parseAutoData(autoPref.autoInfo);
+
+//        if(!autoInfoList.get(0).equals(empty)) {
+//            queryAutoMaker(autoInfoList.get(0));
+//            autoInfoPref.showProgressBar(true);
+//        } else autoInfoPref.setSummaryProvider(pref -> empty);
+
         if(!TextUtils.isEmpty(autoPref.autoInfo)) {
+            log.i("initial autoinfo: %s", autoPref.autoInfo);
             // Create List<String> autoInfoList defined in SettingBaseFragment
             parseAutoData(autoPref.autoInfo);
             //queryAutoMaker(autoInfoList.get(AutoInfo.Maker.ordinal()));
@@ -346,7 +353,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 autoInfoPref.setSummaryProvider(pref -> empty);
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, null);
             } else {
-                log.i("autoinfo: %s, %s", jsonArray.optString(0), jsonArray.optString(1));
                 autoInfoList = new ArrayList<>();
                 for(int i = 0; i < jsonArray.length(); i++) autoInfoList.add(jsonArray.optString(i));
 
