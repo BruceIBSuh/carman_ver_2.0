@@ -6,6 +6,7 @@ import static com.silverback.carman.BoardActivity.PAGINATION;
 
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -55,6 +56,7 @@ import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -196,10 +198,18 @@ public class BoardPagerFragment extends Fragment implements
                         log.i("automaker in onPrepareMenu");
                         menu.getItem(0).setVisible(false);
                         actionView.setVisibility(View.GONE);
+
                     } else {
                         menu.getItem(0).setVisible(true);
                         actionView.setVisibility(View.VISIBLE);
-                        loadAutoMakerEmblem(pbEmblem, imgEmblem);
+                        Drawable emblem = ContextCompat.getDrawable(requireContext(), R.drawable.emblem_hyundai);
+
+//                        if(automaker.equals("현대차")) log.i("Hyundai");
+//
+//                        if(emblem != null) imgEmblem.setImageResource(R.drawable.emblem_hyundai);
+//                        else
+                            loadAutoMakerEmblem(pbEmblem, imgEmblem);
+
                         actionView.setOnClickListener(view -> rotateAutoEmblem(menu.getItem(0)).start());
                     }
 
@@ -547,6 +557,8 @@ public class BoardPagerFragment extends Fragment implements
         int adpos = Math.round((float)multiTypeItemList.size() / 2);
         //multiTypeItemList.add(adpos, new MultiTypePostingItem(AD_VIEW_TYPE));
     }
+
+
 }
 
 

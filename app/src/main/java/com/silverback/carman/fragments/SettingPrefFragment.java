@@ -233,13 +233,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // defined in SettingBaseFragment. The initial default should be
         autoInfoPref = findPreference(PREF_AUTODATA);
         assert autoInfoPref != null;
-        parseAutoData(autoPref.autoInfo);
-
-//        if(!autoInfoList.get(0).equals(empty)) {
-//            queryAutoMaker(autoInfoList.get(0));
-//            autoInfoPref.showProgressBar(true);
-//        } else autoInfoPref.setSummaryProvider(pref -> empty);
-
         if(!TextUtils.isEmpty(autoPref.autoInfo)) {
             log.i("initial autoinfo: %s", autoPref.autoInfo);
             // Create List<String> autoInfoList defined in SettingBaseFragment
@@ -402,6 +395,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         // queryAutoModel() would notify null to the listener w/o the model name.
         if(modelshot != null && modelshot.exists()) {
             String num = String.valueOf(modelshot.getLong("reg_model"));
+            log.i("automodel number: %s", num);
             String summary = String.format("%s [ %s ] %7s [ %s ]",
                     autoInfoList.get(AutoInfo.Maker.ordinal()), regMakerNum, modelshot.getId(), num);
             setSpannedAutoSummary(autoInfoPref, summary);

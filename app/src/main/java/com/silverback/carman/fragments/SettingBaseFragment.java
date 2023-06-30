@@ -144,7 +144,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         try {
             JSONArray jsonArray = new JSONArray(jsonString);
             for(int i = 0; i < jsonArray.length(); i++) {
-                String value = jsonArray.isNull(i)?getString(R.string.pref_entry_void):jsonArray.optString(i);
+                String value = jsonArray.isNull(i)? getString(R.string.pref_entry_void):jsonArray.optString(i);
                 autoInfoList.add(i, value);
             }
         } catch(JSONException e) {e.printStackTrace();}
