@@ -347,7 +347,9 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, null);
             } else {
                 autoInfoList = new ArrayList<>();
-                for(int i = 0; i < jsonArray.length(); i++) autoInfoList.add(jsonArray.optString(i));
+                for(int i = 0; i < jsonArray.length(); i++) {
+                    autoInfoList.add(jsonArray.optString(i));
+                }
 
                 // Query the registered number and save the data in the room by the autoId.
                 autoInfoPref.showProgressBar(true);

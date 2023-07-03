@@ -186,7 +186,7 @@ public class MainActivity extends BaseActivity implements
             // Required the external storage permisssion as for Android 10 or above
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) log.i("external storage perm?");
             final String title = getString(R.string.dlg_main_permguide);
-            downloadDialogContent(title, "admin_docs/test.txt", false);
+            downloadDialogContent(title, "admin_docs/perm_guide.txt", false);
         }
 
         // ActionBar
@@ -314,8 +314,14 @@ public class MainActivity extends BaseActivity implements
             locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
 
-
-
+        // Clicking the autoclub image button in the center bottom, the activity moves to the auto
+        // club page in BoardActivity.
+        binding.imgbtnClub.setOnClickListener(v -> {
+            log.i("autoclub button clicked");
+            Intent boardIntent = new Intent(this, BoardActivity.class);
+            boardIntent.putExtra("category", BoardActivity.PostingBoard.AUTOCLUB.ordinal());
+            startActivity(boardIntent);
+        });
     }
 
     @Override
@@ -557,12 +563,14 @@ public class MainActivity extends BaseActivity implements
     public void onClickFooterItem(FooterItem footerItem) {
         switch(footerItem) {
             case TERMS:
-                String title = getString(R.string.main_footer_terms);
-                downloadDialogContent(title, "admin_docs/TermsAndConditions", true);
+                String termsTitle = getString(R.string.main_footer_terms);
+                downloadDialogContent(termsTitle, "admin_docs/TermsAndConditions", true);
                 break;
 
             case POLICY:
                 log.i("privacy policy");
+                String privacyTitle = getString(R.string.main_footer_policy);
+                downloadDialogContent(privacyTitle, "admin_docs/carman_privacy.txt", true);
                 break;
 
             case MENUTREE:
@@ -573,7 +581,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     // Implement MainStationFragment.OnStationFragmentCallback, which notifies the parent activity
-    // of having the station recyclerview done and makes the fab  visible at the right time.
+    // of having the station recyclerview done and makes the fab visible at the right time.
     @Override
     public void onStationsSet(int progbtnId) {
         FuelStation station = FuelStation.values()[progbtnId];
@@ -1035,7 +1043,12 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
-    // Pop up the dialog to show the permission guide or the footer items
+    /**
+     * Pop up the dialog to show the permission guide or the footer items
+     * @param title dialog title
+     * @param path  Storage file path
+     * @param isFullScreen true - full screen false - dialog default
+     */
     private void downloadDialogContent(String title, String path, boolean isFullScreen) {
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
         StringBuffer sb = new StringBuffer();
@@ -1059,7 +1072,6 @@ public class MainActivity extends BaseActivity implements
                 if(isFullScreen) showFooterItem(title, sb.toString());
                 else showPermisionGuide(title, sb.toString());
             });
-
 
         } catch(IOException e) { e.printStackTrace(); }
 

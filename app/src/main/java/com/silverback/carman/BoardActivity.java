@@ -221,7 +221,7 @@ public class BoardActivity extends BaseActivity implements
         // When clicking the icon in the main content posting view, show the page by category which
         // has been sent from MainActivity.
         int page = getIntent().getIntExtra("category", 0);
-        if(page == PostingBoard.NOTI.ordinal()) {
+        if(page == PostingBoard.NOTI.ordinal() || page == PostingBoard.AUTOCLUB.ordinal()) {
             BoardPagerFragment boardPagerFragment = BoardPagerFragment.newInstance(page, userId, null);
             pagerAdapter.notifyItemChanged(page, boardPagerFragment);
             pagerCallback.onPageSelected(page);
@@ -300,7 +300,7 @@ public class BoardActivity extends BaseActivity implements
         @Override
         public void onPageSelected(int position) {
             super.onPageSelected(position);
-            binding.fabBoardWrite.setVisibility(View.VISIBLE);
+            //binding.fabBoardWrite.setVisibility(View.VISIBLE);
             postingPage = position;
 
             switch(PostingBoard.values()[position]) {
@@ -327,7 +327,7 @@ public class BoardActivity extends BaseActivity implements
                     binding.fabBoardWrite.setVisibility(View.INVISIBLE);
                     final String noti = getString(R.string.board_tab_title_notification);
                     actionBar.setTitle(noti);
-                    binding.fabBoardWrite.setVisibility(View.GONE);
+                    //binding.fabBoardWrite.setVisibility(View.GONE);
                     break;
             }
         }

@@ -4,23 +4,18 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
-import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
-import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.room.Ignore;
 
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FieldPath;
-import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
 import com.silverback.carman.R;
@@ -33,7 +28,6 @@ import org.json.JSONException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -46,6 +40,12 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     private static final LoggingHelper log = LoggingHelperFactory.create(SettingBaseFragment.class);
 
     public enum AutoInfo { Maker, Model, Type, Engine, Year }
+
+    protected final int maker = 0;
+    protected final int model = 1;
+    protected final int type = 2;
+    protected final int engine = 3;
+    protected final int year = 4;
 
     public interface UpdateFieldListener {
         void updateRegNumDone();
@@ -63,6 +63,11 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected final CollectionReference autoRef;
     //protected String maker, model, type, engine, year;
     public List<String> autoInfoList;
+
+    // Abstract methods which should be implemented both in SettingPrefFragment and
+    // SettingBaseFragment.
+    protected abstract void setAutoMakerSnapshot(DocumentSnapshot makershot);
+    protected abstract void setAutoModelSnapshot(DocumentSnapshot modelshot);
 
     // Constructor
     public SettingBaseFragment() {
@@ -115,10 +120,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
                 }).addOnFailureListener(Throwable::printStackTrace);
     }
 
-    // Abstract methods which should be implemented both in SettingPrefFragment and
-    // SettingBaseFragment.
-    protected abstract void setAutoMakerSnapshot(DocumentSnapshot makershot);
-    protected abstract void setAutoModelSnapshot(DocumentSnapshot modelshot);
+
 
 
 
@@ -145,6 +147,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
             JSONArray jsonArray = new JSONArray(jsonString);
             for(int i = 0; i < jsonArray.length(); i++) {
                 String value = jsonArray.isNull(i)? getString(R.string.pref_entry_void):jsonArray.optString(i);
+                log.i("parse autoinfo: %s, %s", i, value);
                 autoInfoList.add(i, value);
             }
         } catch(JSONException e) {e.printStackTrace();}
@@ -174,10 +177,11 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         }
     }
 
-    protected static class ArrayAutoData {
+    @Keep
+    protected static class ArrayEngineTypes {
         @PropertyName("model_engine")
         public List<String> enginetypeList;
-        public ArrayAutoData(){
+        public ArrayEngineTypes(){
             //must have a public no-argument contructor;
         }
     }

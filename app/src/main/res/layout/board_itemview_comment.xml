@@ -6,8 +6,7 @@
     android:id="@+id/constraint_comment"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="16dp"
-    android:paddingBottom="16dp"
+    android:padding="16dp"
     android:background="@android:color/white">
 
     <ImageView
@@ -61,7 +60,8 @@
     <RelativeLayout
         android:id="@+id/header_reply"
         android:layout_width="match_parent"
-        android:layout_height="30dp"
+        android:layout_height="wrap_content"
+        android:paddingVertical="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_comment_content">
@@ -91,18 +91,24 @@
             android:textColor="@android:color/holo_blue_light"
             android:textSize="@dimen/extraSmallText" />
 
+        <!--
+        Overall switch height is controlled by android:track shape height
+        Overall switch width is controlled by android:switchTextAppearance
+        The height of the thumb's drawable is only important to the shape of the thumb.
+        It does not effect the height of the switch.
+        -->
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switch_reply"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:paddingVertical="8dp"
             android:layout_alignParentTop="true"
             android:layout_alignParentEnd="true"
             android:layout_alignParentBottom="true"
-
             android:thumb="@drawable/switch_selector_thumbs"
             android:track="@drawable/switch_selector_tracks"
-            android:scaleX="0.3"
-            android:scaleY="0.3" />
+            android:scaleX="0.7"
+            android:scaleY="0.7" />
 
     </RelativeLayout>
 

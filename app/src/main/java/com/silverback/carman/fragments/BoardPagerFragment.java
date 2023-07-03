@@ -293,6 +293,7 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
+
         postingNumber = 0;
         multiTypeItemList.clear();
         if(querySnapshot.size() == 0) {
@@ -308,6 +309,9 @@ public class BoardPagerFragment extends Fragment implements
             addPostByCategory(querySnapshot, false);
             isScrollable = true;
         }
+
+        // Once the first query is done, get the fab and set it to be visible.
+        ((BoardActivity)requireActivity()).getFAB().setVisibility(View.VISIBLE);
 
 
     }

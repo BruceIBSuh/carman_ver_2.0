@@ -22,6 +22,8 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.common.collect.Lists;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
@@ -113,9 +115,14 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
 
         viewerRef = firestore.collection("users").document(viewerId);
         viewerRef.get().addOnSuccessListener(doc -> {
+            // Bug here when the user hasn't set the user name yet.
             List<?> viewerNames = (List<?>)doc.get("user_names");
-            assert viewerNames != null;
-            viewerName = (String)viewerNames.get(0);
+            if(viewerNames != null) {
+                log.i("viewer(user) name: %s", viewerName);
+                viewerName = (String)viewerNames.get(0);
+            }
+//            assert viewerNames != null;
+//            viewerName = (String)viewerNames.get(0);
         });
     }
 
@@ -137,8 +144,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         ImageView getReplyUserImage() { return replyBinding.imgReplyUser; }
         TextView getTimestampView() { return replyBinding.tvReplyTimestamp; }
         ImageView getOverflowView() { return replyBinding.imgReplyOverflow; }
-
-
     }
 
     @NonNull
@@ -379,6 +384,18 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
      * @param content reply content by the block or unblock state
      */
     private void checkReplyUserIdBlocked(ViewHolder holder, String replyUserId, String content) {
+        viewerRef.collection("blocklist").document(replyUserId).get()
+                .addOnSuccessListener(doc -> {
+                    if(doc.exists()) isBlocked = Objects.requireNonNull(doc.getBoolean("isBlocked"));
+                    holder.itemView.setTag(isBlocked);
+                    if(isBlocked) {
+                        String blocked = weakContextRef.get().getString(R.string.board_blocked_post);
+                        holder.getReplyContentView().setText(Html.fromHtml(blocked));
+                    } else holder.getReplyContentView().setText(content);
+
+                }).addOnFailureListener(Throwable::printStackTrace);
+
+        /*
         viewerRef.collection("blocklist").document(replyUserId).get().addOnCompleteListener(task -> {
             if(task.isComplete()) {
                 DocumentSnapshot blockshot = task.getResult();
@@ -392,6 +409,8 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                 } else holder.getReplyContentView().setText(content);
             }
         });
+
+         */
     }
 
     private void checkReplyReported(String replyPath, String viewerId) {

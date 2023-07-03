@@ -31,6 +31,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.common.collect.Lists;
@@ -216,6 +218,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         // which is always working with the reply adapter.
         checkCommentUserIdBlocked(holder, commentId, commentContent);
 
+        // BUG: PopupWindow for block/unblock should be excluded in the noti page!!!
         holder.getOverflowView().setOnClickListener(v -> showCommentPopupWindow(holder, doc));
         holder.getSendReplyView().setOnClickListener(v -> uploadReplyToComment(holder, doc));
         holder.getLoadReplyButton().setOnClickListener(v -> loadNextReplies(doc));
@@ -375,16 +378,16 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
         final String commentId = doc.getString("user_id");
         assert commentId != null;
+        //if(TextUtils.isEmpty(commentId)) return;
 
         final String commentOwner = holder.getUserNameView().getText().toString();
-
         //PopupDropdownUtil popupUtil = PopupDropdownUtil.getInstance();
         popupUtil.setInitParams(view, holder.getOverflowView(), doc);
         PopupWindow dropdown = popupUtil.createPopupWindow();
-        log.i("popup util: %s", popupUtil.hashCode());
+
 
         BoardCommentPopupBinding binding = BoardCommentPopupBinding.bind(view);
-        isBlocked = (boolean)holder.itemView.getTag();
+        this.isBlocked = (boolean)holder.itemView.getTag();
         // Switch the block/unblock name in the popup window by whether the comment is blocked.
         String itemName = (isBlocked)
                 ? context.getString(R.string.board_popup_item2_unblock)
@@ -426,7 +429,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                 fragmentManager.setFragmentResultListener("comment", lifecycleOwner, (req, res) ->{
                     // Update the comment by whether it is blocked or not.
                     this.isBlocked = res.getBoolean("isBlocked");
-                    //holder.itemView.setTag(isBlocked);
+                    holder.itemView.setTag(isBlocked);
                     log.i("comment size: %s", getItemCount());
 
                     notifyItemRangeChanged(0, getItemCount(), commentId);
@@ -530,19 +533,20 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
 
     public void checkCommentUserIdBlocked(ViewHolder holder, String commentId, String content) {
-        viewerRef.collection("blocklist").document(commentId).get().addOnCompleteListener(task -> {
-            if (task.isComplete()) {
-                DocumentSnapshot blockshot = task.getResult();
-                this.isBlocked = blockshot.exists() && Objects.requireNonNull(blockshot.getBoolean("isBlocked"));
-                // Tag is used to switch the popup window block item name b/w blocked and unblocked
-                holder.itemView.setTag(isBlocked);
+        viewerRef.collection("blocklist").document(commentId).get()
+                .addOnSuccessListener(doc -> {
+                    if(doc.exists()) {
+                        this.isBlocked = Objects.requireNonNull(doc.getBoolean("isBlocked"));
+                    } else this.isBlocked = false;
 
-                if (isBlocked) {
-                    String blocked = context.getString(R.string.board_blocked_post);
-                    holder.getCommentContentView().setText(Html.fromHtml(blocked));
-                } else holder.getCommentContentView().setText(content);
-            }
-        });
+                    if (isBlocked) {
+                        String blocked = context.getString(R.string.board_blocked_post);
+                        holder.getCommentContentView().setText(Html.fromHtml(blocked));
+                    } else holder.getCommentContentView().setText(content);
+
+                    holder.itemView.setTag(isBlocked);
+
+                }).addOnFailureListener(Throwable::printStackTrace);
     }
 
     private void checkCommentReported(String commentPath, String viewerId) {
