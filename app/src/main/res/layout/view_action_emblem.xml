@@ -22,11 +22,10 @@
 
     <ImageView
         android:id="@+id/img_action_emblem"
-        android:layout_width="40dp"
-        android:layout_height="wrap_content"
+        android:layout_width="48dp"
+        android:layout_height="40dp"
         android:contentDescription="@null"
-        android:scaleType="center"
-
+        android:scaleType="fitCenter"
         app:layout_constraintBottom_toTopOf="@+id/tv_sorting_order"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

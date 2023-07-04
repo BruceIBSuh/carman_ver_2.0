@@ -97,6 +97,7 @@ public class BoardPagerFragment extends Fragment implements
     private int postingNumber;
     private final int autoClubPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
     private String autoEmblem;
+    private int emblemRes;
 
     // Constructor
     private BoardPagerFragment() {
@@ -202,13 +203,12 @@ public class BoardPagerFragment extends Fragment implements
                     } else {
                         menu.getItem(0).setVisible(true);
                         actionView.setVisibility(View.VISIBLE);
-                        Drawable emblem = ContextCompat.getDrawable(requireContext(), R.drawable.emblem_hyundai);
 
-//                        if(automaker.equals("현대차")) log.i("Hyundai");
-//
-//                        if(emblem != null) imgEmblem.setImageResource(R.drawable.emblem_hyundai);
-//                        else
-                            loadAutoMakerEmblem(pbEmblem, imgEmblem);
+                        // An emblem which is frequently used is embeded in the drawable resource
+                        // but other emblems should be downloaded from Storage.
+                        emblemRes = getAutoMakerEmblem(automaker);
+                        if(emblemRes > 0) imgEmblem.setImageResource(emblemRes);
+                        else loadAutoMakerEmblem(pbEmblem, imgEmblem);
 
                         actionView.setOnClickListener(view -> rotateAutoEmblem(menu.getItem(0)).start());
                     }
@@ -278,7 +278,8 @@ public class BoardPagerFragment extends Fragment implements
         bundle.putInt("page", currentPage);
         bundle.putInt("position", position);
         bundle.putString("viewerId", userId);
-        bundle.putString("emblem", autoEmblem);
+        bundle.putString("autoEmblem", autoEmblem);
+        bundle.putInt("emblemRes", emblemRes);
         bundle.putString("documentId", snapshot.getId());
         readPostFragment.setArguments(bundle);
         requireActivity().getSupportFragmentManager().beginTransaction()
@@ -556,11 +557,27 @@ public class BoardPagerFragment extends Fragment implements
         });
     }
 
+    private int getAutoMakerEmblem(String automaker) {
+        switch(automaker) {
+            case "현대차": return R.drawable.emblem_hyundai;
+            case "기아차": return R.drawable.emblem_kia;
+            case "제네시스" : return R.drawable.emblem_genesis;
+            case "쌍용차": return R.drawable.emblem_ssangyong;
+            case "토요타" : return R.drawable.emblem_toyota;
+            case "쉐보레": return R.drawable.emblem_chevrolet;
+            default: return -1;
+
+        }
+    }
+
     // Have the ad post set in the post list.
     private void addAdvertisePost() {
         int adpos = Math.round((float)multiTypeItemList.size() / 2);
         //multiTypeItemList.add(adpos, new MultiTypePostingItem(AD_VIEW_TYPE));
     }
+
+
+
 
 
 }

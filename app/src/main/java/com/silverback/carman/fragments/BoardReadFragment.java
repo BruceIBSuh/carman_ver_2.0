@@ -131,6 +131,7 @@ public class BoardReadFragment extends DialogFragment implements
     private String pageTitle;
     private String autoEmblem;
     private String userPic;
+    private int emblemRes;
     private int page, position;
     private int checkedPos;
     private int appbarOffset;
@@ -166,7 +167,8 @@ public class BoardReadFragment extends DialogFragment implements
             position = getArguments().getInt("position");
             viewerId = getArguments().getString("viewerId");
             documentId = getArguments().getString("documentId");
-            autoEmblem = getArguments().getString("emblem");
+            autoEmblem = getArguments().getString("autoEmblem");
+            emblemRes = getArguments().getInt("emblemRes");
             postOwnerId = postingObject.userId;
             cntComment = postingObject.cntComment;
             cntCompathy = postingObject.cntCompathy;
@@ -833,12 +835,16 @@ public class BoardReadFragment extends DialogFragment implements
             final int x = imgview.getMeasuredWidth();
             final int y = imgview.getMeasuredHeight();
 
-            if(!TextUtils.isEmpty(autoEmblem)) {
+            if(emblemRes > 0) imgview.setImageResource(emblemRes);
+            else if(!TextUtils.isEmpty(autoEmblem)) {
                 Uri uri = Uri.parse(autoEmblem);
                 imgUtil.applyGlideToEmblem(uri, x, y, imgview);
 
-            } else Glide.with(this).load((Uri) null).placeholder(R.drawable.ic_car_blank_white)
+            } else {
+                Glide.with(this).load((Uri) null)
+                        .placeholder(R.drawable.ic_car_blank_white)
                         .fitCenter().circleCrop().into(imgview);
+            }
         }
 
     }

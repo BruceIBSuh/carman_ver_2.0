@@ -165,7 +165,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 postHolder.getCommentCountView().setText(String.valueOf(snapshot.getLong("cnt_comment")));
 
                 // Set the user name and image which should be fetched from the user collection to
-                // be updated. The notification page has no user id.
+                // be updated. Noti Page posted by the admin should be separately handled because
+                // there is no user id; instead it has the admin id.
                 final String userId = snapshot.getString("user_id");
                 if(TextUtils.isEmpty(userId)) {
                     postHolder.getPostOwner().setText(snapshot.getString("user_name"));
@@ -278,12 +279,12 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     // Set the user(post owner) profile
     private void setPostUserProfile(String userId, TextView textView, ImageView imageView) {
         firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
-            List<?> names = (List<?>)user.get("user_names");
-            if(names == null || names.size() == 0) {
-                return;
+            if(user.exists()) {
+                List<?> names = (List<?>)user.get("user_names");
+                if(names == null || names.size() == 0) {
+                    return;
+                } else textView.setText((String)names.get(names.size() - 1));
             }
-
-            textView.setText((String)names.get(names.size() - 1));
 
             String image = user.getString("user_pic");
             Uri uri = (!TextUtils.isEmpty(image))? Uri.parse(image) : null;

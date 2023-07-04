@@ -36,10 +36,11 @@
                 app:layout_collapseMode="pin">
                 <ImageView
                     android:id="@+id/toobar_emblem"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    android:layout_width="120dp"
+                    android:layout_height="?attr/actionBarSize"
                     android:layout_gravity="end"
                     android:layout_marginEnd="8dp"
+                    android:scaleType="centerInside"
                     android:contentDescription="@null" />
             </androidx.appcompat.widget.Toolbar>
             <androidx.constraintlayout.widget.ConstraintLayout

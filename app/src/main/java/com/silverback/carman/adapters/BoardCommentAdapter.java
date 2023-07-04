@@ -532,16 +532,19 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
 
+    /**
+     * Check if the comment user has been already blocked by the user(viewer) and show the blocked
+     * message if it is blocked. Otherwise, show its content as it is.
+     */
     public void checkCommentUserIdBlocked(ViewHolder holder, String commentId, String content) {
         viewerRef.collection("blocklist").document(commentId).get()
                 .addOnSuccessListener(doc -> {
-                    if(doc.exists()) {
-                        this.isBlocked = Objects.requireNonNull(doc.getBoolean("isBlocked"));
-                    } else this.isBlocked = false;
+                    if(doc.exists()) this.isBlocked = Objects.requireNonNull(doc.getBoolean("isBlocked"));
+                    else this.isBlocked = false;
 
                     if (isBlocked) {
-                        String blocked = context.getString(R.string.board_blocked_post);
-                        holder.getCommentContentView().setText(Html.fromHtml(blocked));
+                        String msgBlocked = context.getString(R.string.board_blocked_post);
+                        holder.getCommentContentView().setText(Html.fromHtml(msgBlocked));
                     } else holder.getCommentContentView().setText(content);
 
                     holder.itemView.setTag(isBlocked);
