@@ -6,7 +6,6 @@ import static com.silverback.carman.BoardActivity.PAGINATION;
 
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -56,7 +55,6 @@ import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -561,10 +559,14 @@ public class BoardPagerFragment extends Fragment implements
         switch(automaker) {
             case "현대차": return R.drawable.emblem_hyundai;
             case "기아차": return R.drawable.emblem_kia;
-            case "제네시스" : return R.drawable.emblem_genesis;
+            case "제네시스": return R.drawable.emblem_genesis;
             case "쌍용차": return R.drawable.emblem_ssangyong;
-            case "토요타" : return R.drawable.emblem_toyota;
+            case "토요타": return R.drawable.emblem_toyota;
             case "쉐보레": return R.drawable.emblem_chevrolet;
+            case "벤츠": return R.drawable.emblem_mercedes;
+            case "BMW": return R.drawable.emblem_bmw;
+            case "렉서스": return R.drawable.emblem_lexus;
+            case "포르쉐": return R.drawable.emblem_porsche;
             default: return -1;
 
         }

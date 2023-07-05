@@ -22,8 +22,9 @@
 
     <ImageView
         android:id="@+id/img_action_emblem"
-        android:layout_width="48dp"
-        android:layout_height="40dp"
+        android:layout_width="60dp"
+        android:layout_height="48dp"
+        android:padding="8dp"
         android:contentDescription="@null"
         android:scaleType="fitCenter"
         app:layout_constraintBottom_toTopOf="@+id/tv_sorting_order"
