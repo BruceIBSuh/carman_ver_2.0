@@ -131,7 +131,6 @@ public class BoardActivity extends BaseActivity implements
     private FirebaseFirestore firestore;
     private BoardActivityBinding binding;
     private BoardPagerAdapter pagerAdapter;
-    private BoardPagerFragment boardPagerFragment;
     private BoardWriteFragment writePostFragment;
     private ActionBar actionBar;
     private Menu menu;
@@ -201,7 +200,6 @@ public class BoardActivity extends BaseActivity implements
                 log.i("load autoinfo:%s", autoData);
                 jsonAutoFilter = autoData;
                 createAutoFilter(jsonAutoFilter);
-                log.i("pagerCallback: %s", pagerCallback);
                 //postingPage = PostingBoard.AUTOCLUB.ordinal();
                 //binding.boardPager.registerOnPageChangeCallback(pagerCallback);
             });
@@ -209,7 +207,6 @@ public class BoardActivity extends BaseActivity implements
 
         // ViewPager2
         pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), userId, cbAutoFilter);
-
         // Set the default DEFAULT_OFFSCREEN_PAGES = 0 for this class to prevent preloading.
         binding.boardPager.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
         //binding.boardPager.setOffscreenPageLimit(3);
@@ -217,15 +214,10 @@ public class BoardActivity extends BaseActivity implements
         binding.boardPager.setVisibility(View.GONE);//show progressbar unitl the query completes.
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
 
-
-        // When clicking the icon in the main content posting view, show the page by category which
-        // has been sent from MainActivity.
+        // Intent extra sent from MainActivity when clicking the board icons such as noti, recent
+        // and autoclub icon makes the viewpager directly move to the corresponding page.
         int page = getIntent().getIntExtra("category", 0);
-        if(page == PostingBoard.NOTI.ordinal() || page == PostingBoard.AUTOCLUB.ordinal()) {
-            BoardPagerFragment boardPagerFragment = BoardPagerFragment.newInstance(page, userId, null);
-            pagerAdapter.notifyItemChanged(page, boardPagerFragment);
-            pagerCallback.onPageSelected(page);
-        }
+        if(page > 0) pagerCallback.onPageSelected(page);
 
         // TabLayoutMediator which interconnects TabLayout and ViewPager2
         List<String> titles = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
@@ -311,6 +303,7 @@ public class BoardActivity extends BaseActivity implements
                     break;
 
                 case AUTOCLUB:
+                    log.i("onPageSelected to the autoclub page");
                     animAutoFilter(true);
                     if(cbAutoFilter.size() > 0) {
                         clubTitle = createAutoClubTitle();
@@ -352,26 +345,31 @@ public class BoardActivity extends BaseActivity implements
             return;
         }
 
+        // Except the autoclub page, set the current page to the recent board and move back to the
+        // board right after a posting has uploaded.
         if(postingPage != PostingBoard.AUTOCLUB.ordinal()) {
             binding.boardPager.setCurrentItem(PostingBoard.RECENT.ordinal());
         }
 
+        //
         writePostFragment = new BoardWriteFragment();
         Bundle args = new Bundle();
         args.putString("userId", userId); // userId defined in BaseActivity
         args.putString("userName", userName);
         args.putInt("page", postingPage);
-        if(postingPage == PostingBoard.AUTOCLUB.ordinal()) args.putString("autofilter", jsonAutoFilter);
+        if(postingPage == PostingBoard.AUTOCLUB.ordinal()) {
+            args.putString("autofilter", jsonAutoFilter);
+        }
         writePostFragment.setArguments(args);
 
         getSupportFragmentManager().beginTransaction()
                 .replace(android.R.id.content, writePostFragment)
-                .addToBackStack(null)
+                //.addToBackStack(null)
                 .commit();
     }
 
     // Implement CheckBox.OnCheckedChangedListener to notify that a checkbox value changes.
-    // CheckBox values will be used for conditions for querying posts. At the same time, the automodel
+    // The values will be used for conditions for querying posts. At the same time, the automodel
     // checkbox state will manage to set the toolbar title.
     @Override
     public void onCheckedChanged(CompoundButton chkbox, boolean isChecked) {
@@ -413,8 +411,6 @@ public class BoardActivity extends BaseActivity implements
     }
 
      */
-
-
 
     // Slide down the tab as the activity is created.
     public void animTabLayout() {

@@ -42,6 +42,7 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
+import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.adapters.BoardPostingAdapter;
 import com.silverback.carman.databinding.BoardFragmentPagerBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -65,7 +66,7 @@ import java.util.Map;
 import java.util.Objects;
 
 public class BoardPagerFragment extends Fragment implements
-        QueryPostPaginationUtil.OnQueryPaginationCallback, //MenuProvider,
+        QueryPostPaginationUtil.OnQueryPaginationCallback,//MenuProvider,
         BoardPostingAdapter.OnPostingAdapterCallback {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
@@ -264,6 +265,7 @@ public class BoardPagerFragment extends Fragment implements
         super.onDestroyView();
     }
 
+
     // Implement BoardPostingAdapter.OnPostingAdapterCallback
     @Override
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
@@ -292,9 +294,9 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
-
         postingNumber = 0;
         multiTypeItemList.clear();
+
         if(querySnapshot.size() == 0) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
@@ -311,7 +313,6 @@ public class BoardPagerFragment extends Fragment implements
 
         // Once the first query is done, get the fab and set it to be visible.
         ((BoardActivity)requireActivity()).getFAB().setVisibility(View.VISIBLE);
-
 
     }
 
@@ -413,7 +414,7 @@ public class BoardPagerFragment extends Fragment implements
     public void resetAutoFilter(ArrayList<String> autofilter) {
         log.i("reset autofilter: %s", autofilter);
         //if(!menu.getItem(0).isVisible()) requireActivity().invalidateOptionsMenu();
-        requireActivity().invalidateMenu();
+        //requireActivity().invalidateMenu();
         this.autofilter = autofilter;
         // The auto emblem menu will be shown only when the automaker is set.
         this.automaker = autofilter.get(0);
@@ -577,11 +578,6 @@ public class BoardPagerFragment extends Fragment implements
         int adpos = Math.round((float)multiTypeItemList.size() / 2);
         //multiTypeItemList.add(adpos, new MultiTypePostingItem(AD_VIEW_TYPE));
     }
-
-
-
-
-
 }
 
 

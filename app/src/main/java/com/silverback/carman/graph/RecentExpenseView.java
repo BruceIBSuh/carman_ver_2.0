@@ -127,10 +127,11 @@ public class RecentExpenseView extends View {
         dividerPaint.setColor(ContextCompat.getColor(context, android.R.color.white));
     }
 
+
     public void setGraphData(int... data) {
         mSize = data.length;
         int max = data[0];
-        for(Integer value : data) max = (max < value)? value: max;
+        for(Integer value : data) max = (max < value)? value : max;
 
         setGraphBarHeight(data, max);
         setPrevMonthName();
@@ -173,17 +174,28 @@ public class RecentExpenseView extends View {
         this.setBackgroundColor(ContextCompat.getColor(context, android.R.color.holo_blue_dark));
 
         float barOffset = (float)mViewWidth / mSize;
+        log.i("bar offset: %s", barOffset);
+
         // Draw the column divider
         canvas.drawRect(barOffset - 1, 0, barOffset + 1, mViewHeight, dividerPaint);
         canvas.drawRect(barOffset * 2 - 1, 0, barOffset * 2 + 1, mViewHeight, dividerPaint);
+
         // Draw each graph bar for last 3 months
         if(percentList != null && percentList.size() > 0) {
             for(int i = 0; i < 3; i++) {
+
                 int reverse = (mSize - 1) - i;
-                final float offset = (barOffset * i) + barOffset / 2;
-                final int top = topMargin + (int)((mViewHeight - topMargin) * percentList.get(reverse));
+                // Fine tuning of the month name position which should be located in the middle of
+                // the graph bar. The first month should be compensated because the viewwidth is
+                // smaller than the other ones due to the dividers.
+                log.i("text widht: %s, %s", arrMonthName[reverse], textPaint.measureText(arrMonthName[i]));
+                float textOffset = textPaint.measureText(arrMonthName[i]);
+                if(reverse == 2) textOffset += 12;
+                float offset = (barOffset * i) + barOffset / 2;
+                int top = topMargin + (int)((mViewHeight - topMargin) * percentList.get(reverse));
                 canvas.drawRect(offset - barWidth, top, offset + barWidth, mViewHeight, arrPaint[i]);
-                canvas.drawText(arrMonthName[reverse], offset - 38, mViewHeight - 15, textPaint);
+                //canvas.drawText(arrMonthName[reverse], offset - barWidth, mViewHeight - 15, textPaint);
+                canvas.drawText(arrMonthName[reverse], offset - (textOffset / 2), mViewHeight - 15, textPaint);
             }
         }
     }
@@ -195,7 +207,6 @@ public class RecentExpenseView extends View {
 
         int minHeight = getPaddingTop() + getPaddingBottom() + getSuggestedMinimumHeight();
         mViewHeight = resolveSizeAndState(minHeight, heightMeasureSpec, 1);
-        log.i("mViewHeight: %s", mViewHeight);
 
         setMeasuredDimension(mViewWidth, mViewHeight);
     }
