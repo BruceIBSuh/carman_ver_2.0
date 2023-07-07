@@ -312,7 +312,10 @@ public class BoardPagerFragment extends Fragment implements
         }
 
         // Once the first query is done, get the fab and set it to be visible.
-        ((BoardActivity)requireActivity()).getFAB().setVisibility(View.VISIBLE);
+        if(currentPage != BoardActivity.PostingBoard.NOTI.ordinal()) {
+            ((BoardActivity)requireActivity()).getFAB().setVisibility(View.VISIBLE);
+        }
+
 
     }
 

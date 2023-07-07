@@ -10,16 +10,26 @@
 
     <ImageView
         android:id="@+id/imgview_title_main"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
-        android:layout_marginTop="65dp"
+        android:layout_width="100dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="72dp"
         android:contentDescription="@null"
         android:scaleType="fitCenter"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/bg_main_maintitle"
+        app:srcCompat="@drawable/bg_intro_title"
         tools:ignore="ImageContrastCheck" />
+
+    <TextView
+        android:id="@+id/tv_version"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="#A0A0A0"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imgview_title_main" />
+
     <!--
     <ImageView
         android:id="@+id/pb_intro"
@@ -71,6 +81,42 @@
         app:layout_constraintStart_toStartOf="@+id/btn_start"
         app:layout_constraintTop_toTopOf="@+id/btn_start" />
 
+
+    <ViewFlipper
+        android:id="@+id/intro_viewFlipper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autoStart="true"
+        app:layout_constraintBottom_toTopOf="@+id/imgview_title_sub"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/pb_intro">
+
+        <TextView
+            android:id="@+id/flipper_first"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textSize="@dimen/medium"
+            android:textColor="#C0C0C0"/>
+
+        <TextView
+            android:id="@+id/flipper_second"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textSize="@dimen/medium"
+            android:textColor="#C0C0C0"/>
+
+        <TextView
+            android:id="@+id/flipper_third"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textSize="@dimen/medium"
+            android:textColor="#C0C0C0"/>
+    </ViewFlipper>
+
     <ImageView
         android:id="@+id/imgview_title_sub"
         android:layout_width="140dp"
@@ -83,6 +129,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:srcCompat="@drawable/bg_main_subtitle"
         tools:ignore="ImageContrastCheck" />
+
+
 
 
     <!--

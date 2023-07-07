@@ -128,11 +128,11 @@ public class CarmanAdManager {
         } catch(IOException e) {
             e.printStackTrace();
         } finally {
-            log.i("ad image saved");
             // FileProvider which convert the file format to the content uri. It defines
             // the file path in file_path.xml as a meta data.
             Uri adImageUri = FileProvider.getUriForFile (context,
                     context.getPackageName() + ".fileprovider", adFile);
+            log.i("ad image saved: %s", adImageUri);
         }
 
     }

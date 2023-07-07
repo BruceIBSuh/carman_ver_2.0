@@ -173,6 +173,7 @@
             android:layout_below="@id/et_comment_reply"
             android:background="@android:color/transparent"
             android:text="@string/btn_regit_reply"
+            android:textColor="@android:color/holo_blue_light"
             android:textSize="13sp"/>
 
         <androidx.recyclerview.widget.RecyclerView
@@ -192,6 +193,7 @@
             android:layout_below="@id/recyclerview_reply"
             android:background="@android:color/transparent"
             android:text="@string/board_btn_reply"
+            android:textColor="@android:color/holo_blue_light"
             android:textSize="@dimen/extraSmallText" />
 
     </RelativeLayout>

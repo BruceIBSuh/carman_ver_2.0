@@ -57,9 +57,8 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.adapters.BoardPagerAdapter;
-import com.silverback.carman.databinding.BoardActivityBinding;
+import com.silverback.carman.databinding.ActivityBoardBinding;
 import com.silverback.carman.fragments.BoardEditFragment;
-import com.silverback.carman.fragments.BoardPagerFragment;
 import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.BoardWriteFragment;
 import com.silverback.carman.logs.LoggingHelper;
@@ -129,7 +128,7 @@ public class BoardActivity extends BaseActivity implements
 
 
     private FirebaseFirestore firestore;
-    private BoardActivityBinding binding;
+    private ActivityBoardBinding binding;
     private BoardPagerAdapter pagerAdapter;
     private BoardWriteFragment writePostFragment;
     private ActionBar actionBar;
@@ -160,7 +159,7 @@ public class BoardActivity extends BaseActivity implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        binding = BoardActivityBinding.inflate(getLayoutInflater());
+        binding = ActivityBoardBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         // Wneh clicking a posting title in MainActivity, add BoardReadFragment to show its content,

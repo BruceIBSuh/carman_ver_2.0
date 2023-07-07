@@ -2,29 +2,26 @@ package com.silverback.carman;
 
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.Toast;
+import android.widget.ViewFlipper;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.PackageManagerCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
-import com.google.android.gms.tasks.Task;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -46,39 +43,32 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.BufferedInputStream;
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
-import java.net.URL;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.concurrent.Executor;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
-import retrofit2.http.Url;
 
 public class IntroActivity extends BaseActivity  {
     private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
 
     // Objects
     private ActivityIntroBinding binding;
-    private CarmanAdManager adManager;
+    //private CarmanAdManager adManager;
     private FirebaseAuth mAuth;
     private FirebaseFirestore firestore;
     private GasPriceTask gasPriceTask;
     private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
     private AlertDialog alertDialog;
+    private ViewFlipper viewFlipper;
     private String[] defaultDistrict;
     private boolean isFirstInit;
+    private String versionName;
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -87,10 +77,15 @@ public class IntroActivity extends BaseActivity  {
         binding = ActivityIntroBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        // Show the current version name
+        final String versionName = getPackageVersionName();
+        if(!TextUtils.isEmpty(versionName)) binding.tvVersion.setText(versionName);
+
+
         // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
-        adManager = new CarmanAdManager(this);
+        //adManager = new CarmanAdManager(this);
 
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
 
@@ -103,6 +98,7 @@ public class IntroActivity extends BaseActivity  {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
         }
+
 
 
         // On clicking the start button, fork the process into the first launching or the regular
@@ -144,14 +140,23 @@ public class IntroActivity extends BaseActivity  {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        // Show the notification title in the bottom middle position
+        showNotiTitleByFlipper();
+    }
+
+    @Override
     public void onPause() {
         super.onPause();
+        viewFlipper.stopFlipping();
         if(distCodeTask != null) distCodeTask = null;
         if(gasPriceTask != null) gasPriceTask = null;
         // Prevent the dialog from leaking if the network is disconnected and the alert dialog
         // pops up. Otherwise a memory leak may occur.
         if(alertDialog != null) alertDialog.dismiss();
     }
+
 
     // Refactor requried: JSONArray as to the sido code and the service items currently defined as
     // resources and saved in SharedPreferences should be refactored to download directly from the server.
@@ -325,5 +330,45 @@ public class IntroActivity extends BaseActivity  {
         long currentTime = System.currentTimeMillis();
         long lastUpdate = mSettings.getLong(Constants.OPINET_UPDATE, 0L);
         return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
+    }
+
+    // Starting from API level 33 the getPackageInfo(String, int) method of PackageManager class
+    // is deprecated. Refactor required to use PackageInfoCompat.
+    private String getPackageVersionName() {
+        PackageInfo packageInfo;
+        try {
+            if(Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
+                packageInfo = getPackageManager().getPackageInfo(
+                        getPackageName(), PackageManager.PackageInfoFlags.of(0));
+            } else packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+
+            return packageInfo.versionName;
+
+        } catch(PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+            return null;
+        }
+
+    }
+
+    private void showNotiTitleByFlipper() {
+        viewFlipper = binding.introViewFlipper;
+        List<String> flipperList = new ArrayList<>();
+
+        Query query = firestore.collection("admin_post").orderBy("timestamp", Query.Direction.DESCENDING).limit(3);
+        query.get().addOnSuccessListener(queryDocumentSnapshots -> {
+            for(QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                if(doc.exists()) flipperList.add(doc.getString("post_title"));
+                else break;
+            }
+
+            binding.flipperFirst.setText(flipperList.get(0));
+            binding.flipperSecond.setText(flipperList.get(1));
+            binding.flipperThird.setText(flipperList.get(2));
+
+            viewFlipper.setFlipInterval(5000);
+            viewFlipper.startFlipping();
+
+        }).addOnFailureListener(Throwable::printStackTrace);
     }
 }

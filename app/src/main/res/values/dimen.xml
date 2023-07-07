@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="title">20sp</dimen>
-    <dimen name="subtitle">18sp</dimen>
+
     <dimen name="content">16sp</dimen>
-    <dimen name="extraLarge">20sp</dimen>
 
 
     <dimen name="divider">1dp</dimen>
@@ -35,5 +33,20 @@
     <dimen name="spinner">15sp</dimen>
     <dimen name="mainPost">16sp</dimen>
     <dimen name="main_footer">15sp</dimen>
+
+    <!-- Text size -->
+    <dimen name="ultraSmall">11sp</dimen>
+    <dimen name="extraSmall">12sp</dimen>
+    <dimen name="small">13sp</dimen>
+    <dimen name="normal">14sp</dimen>
+    <dimen name="medium">15sp</dimen>
+    <dimen name="large">16sp</dimen>
+    <dimen name="xLarge">17sp</dimen>
+    <dimen name="xxLarge">18sp</dimen>
+    <dimen name="xxxLarge">19sp</dimen>
+
+    <dimen name="title">20sp</dimen>
+    <dimen name="subtitle">@dimen/xxLarge</dimen>
+
 
 </resources>
