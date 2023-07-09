@@ -161,8 +161,8 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                    clipboardManager.setPrimaryClip(clip);
                    // Confirm feedback. As of Android 13, it has been embeded.
                    if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
-                       //View rootView = ((StationMapActivity)context).findViewById(R.id.root_stationMap);
-                       //Snackbar.make(rootView, R.string.map_copy_addrs, Snackbar.LENGTH_SHORT).show();
+                       View rootView = ((StationMapActivity)context).findViewById(R.id.root_stationMap);
+                       Snackbar.make(rootView, R.string.map_copy_addrs, Snackbar.LENGTH_SHORT).show();
                    }
 
                 });

@@ -77,9 +77,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         TextView getChgrTypeView() { return binding.tvChgrType;}
         //TextView getChgrBizInfo() { return binding.tvBizInfo; }
         ImageView getImageView() { return binding.imgviewExpand; }
-
-
-
+        View getExpandIconView() { return binding.frameExpand; }
     }
 
     private static class ExpandedViewHolder extends RecyclerView.ViewHolder {
@@ -149,13 +147,18 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                         : R.drawable.main_ev_expand_single;
                 holder.getImageView().setImageResource(res);
 
-                holder.getImageView().setOnClickListener(view -> callback.onEvExpandIconClicked(
+//                holder.getImageView().setOnClickListener(view -> callback.onEvExpandIconClicked(
+//                        stnName, holder.getBindingAdapterPosition(), info.getCntCharger()
+//                ));
+
+                holder.getExpandIconView().setOnClickListener(v -> callback.onEvExpandIconClicked(
                         stnName, holder.getBindingAdapterPosition(), info.getCntCharger()
                 ));
 
                 viewHolder.itemView.setOnClickListener(view -> {
                     if(callback != null) callback.onEvItemClicked(viewHolder.getBindingAdapterPosition());
                 });
+
 
                 break;
 

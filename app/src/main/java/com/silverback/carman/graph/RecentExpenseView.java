@@ -183,12 +183,10 @@ public class RecentExpenseView extends View {
         // Draw each graph bar for last 3 months
         if(percentList != null && percentList.size() > 0) {
             for(int i = 0; i < 3; i++) {
-
                 int reverse = (mSize - 1) - i;
                 // Fine tuning of the month name position which should be located in the middle of
                 // the graph bar. The first month should be compensated because the viewwidth is
                 // smaller than the other ones due to the dividers.
-                log.i("text widht: %s, %s", arrMonthName[reverse], textPaint.measureText(arrMonthName[i]));
                 float textOffset = textPaint.measureText(arrMonthName[i]);
                 if(reverse == 2) textOffset += 12;
                 float offset = (barOffset * i) + barOffset / 2;

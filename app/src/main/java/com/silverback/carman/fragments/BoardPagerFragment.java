@@ -6,6 +6,7 @@ import static com.silverback.carman.BoardActivity.PAGINATION;
 
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
+import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -42,7 +43,6 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.adapters.BoardPostingAdapter;
 import com.silverback.carman.databinding.BoardFragmentPagerBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -71,7 +71,6 @@ public class BoardPagerFragment extends Fragment implements
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
 
-    private BoardPagerFragment boardPagerFragment;
     private FirebaseFirestore firestore;
     //private ListenerRegistration regListener;
     private CollectionReference colRef;
@@ -79,6 +78,7 @@ public class BoardPagerFragment extends Fragment implements
     private BoardPostingAdapter postingAdapter;
     private ApplyImageResourceUtil imgutil;
     private FragmentSharedModel fragmentModel;
+    private MenuHost menuHost;
 
     private BoardFragmentPagerBinding binding;
     private Menu menu;
@@ -97,11 +97,6 @@ public class BoardPagerFragment extends Fragment implements
     private final int autoClubPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
     private String autoEmblem;
     private int emblemRes;
-
-    // Constructor
-    private BoardPagerFragment() {
-        // Required empty public constructor
-    }
 
     public static BoardPagerFragment newInstance(int page, String userId, ArrayList<String> values){
         BoardPagerFragment fragment = new BoardPagerFragment();
@@ -173,7 +168,7 @@ public class BoardPagerFragment extends Fragment implements
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         // Menu should be show up only when the autoclub page comes in.
-        MenuHost menuHost = requireActivity();
+        menuHost = requireActivity();
         menuHost.addMenuProvider(new MenuProvider() {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
@@ -296,11 +291,11 @@ public class BoardPagerFragment extends Fragment implements
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
         postingNumber = 0;
         multiTypeItemList.clear();
+        progbar.setVisibility(View.GONE);
 
         if(querySnapshot.size() == 0) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
-            progbar.setVisibility(View.GONE);
         } else {
             if(binding.tvEmptyView.getVisibility() == View.VISIBLE) {
                 binding.tvEmptyView.setVisibility(View.GONE);
@@ -312,6 +307,8 @@ public class BoardPagerFragment extends Fragment implements
         }
 
         // Once the first query is done, get the fab and set it to be visible.
+        // Bug here.
+        // java.lang.IllegalStateException: Fragment BoardPagerFragment not attached to an activity.
         if(currentPage != BoardActivity.PostingBoard.NOTI.ordinal()) {
             ((BoardActivity)requireActivity()).getFAB().setVisibility(View.VISIBLE);
         }
@@ -338,6 +335,19 @@ public class BoardPagerFragment extends Fragment implements
         Toast.makeText(getActivity(), e.getMessage(), Toast.LENGTH_SHORT).show();
         isScrollable = false;
         binding.recyclerBoardPostings.removeOnScrollListener(scrollListener);
+    }
+
+    @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        // Once the first query is done, get the fab and set it to be visible.
+        // Bug here.
+        // java.lang.IllegalStateException: Fragment BoardPagerFragment not attached to an activity.
+        if(currentPage != BoardActivity.PostingBoard.NOTI.ordinal()) {
+            ((BoardActivity)requireActivity()).getFAB().setVisibility(View.VISIBLE);
+        }
+
+
     }
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
@@ -419,11 +429,14 @@ public class BoardPagerFragment extends Fragment implements
         //if(!menu.getItem(0).isVisible()) requireActivity().invalidateOptionsMenu();
         //requireActivity().invalidateMenu();
         this.autofilter = autofilter;
-        // The auto emblem menu will be shown only when the automaker is set.
+        // The auto emblem menu will be shown only when the auto maker is set.
         this.automaker = autofilter.get(0);
         isScrollable = false;
         String field = (isViewOrder) ? "cnt_view" : "timestamp";
         queryPagingUtil.setAutofilterQuery(field);
+
+        // When a new automaker comes in, invalidate the options menu based on the automaker.
+        menuHost.invalidateMenu();
     }
 
     private ObjectAnimator rotateAutoEmblem(MenuItem item) {

@@ -15,17 +15,17 @@
 
         <ImageView
             android:id="@+id/iv_chgr_status"
-            android:layout_width="25dp"
-            android:layout_height="25dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:contentDescription="@null" />
 
         <TextView
             android:id="@+id/tv_cnt_open"
-            android:layout_width="25dp"
-            android:layout_height="25dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:gravity="center"
             android:textColor="@android:color/white"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </FrameLayout>
 
@@ -39,20 +39,21 @@
 
         <ImageView
             android:id="@+id/imgview_expand"
-            android:layout_width="25dp"
-            android:layout_height="25dp"
+            android:layout_width="40dp"
+            android:layout_height="32dp"
             android:layout_gravity="center"
-            android:contentDescription="@null" />
+            android:contentDescription="@null"
+            tools:ignore="ImageContrastCheck" />
 
         <TextView
             android:id="@+id/tv_cnt_chgr"
-            android:layout_width="18dp"
+            android:layout_width="24dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center|end"
             android:background="#778899"
             android:gravity="center"
             android:textColor="@android:color/white"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </FrameLayout>
 
@@ -65,6 +66,7 @@
         app:layout_constraintBottom_toBottomOf="@+id/frame_indicator"
         app:layout_constraintStart_toEndOf="@+id/frame_indicator"
         app:layout_constraintTop_toTopOf="@+id/frame_indicator" />
+   -->
     <!--
     <TextView
         android:id="@+id/tv_chgrId"

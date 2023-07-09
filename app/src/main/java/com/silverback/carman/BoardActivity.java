@@ -46,6 +46,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
@@ -59,6 +60,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.databinding.ActivityBoardBinding;
 import com.silverback.carman.fragments.BoardEditFragment;
+import com.silverback.carman.fragments.BoardPagerFragment;
 import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.BoardWriteFragment;
 import com.silverback.carman.logs.LoggingHelper;
@@ -108,9 +110,12 @@ import java.util.Objects;
 public class BoardActivity extends BaseActivity implements
         View.OnClickListener,
         CheckBox.OnCheckedChangeListener,
+        //BoardPagerFragment.OnFirstQueryListener,
         AppBarLayout.OnOffsetChangedListener {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardActivity.class);
+
+
 
     public enum PostingBoard { RECENT, POPULAR, AUTOCLUB, NOTI }
     public enum PostViewType { POST, AD, NOTI }
@@ -184,13 +189,22 @@ public class BoardActivity extends BaseActivity implements
         actionBar.setTitle(getString(R.string.board_general_title));
         actionBar.setDisplayHomeAsUpEnabled(true);
 
-
         // chkboxList is created by whether the autodata is set. cbAutoFilter is created by whether
         // each checkbox item is checked.
         firestore = FirebaseFirestore.getInstance();
         chkboxList = new ArrayList<>();
         cbAutoFilter = new ArrayList<>();
         postingPage = PostingBoard.RECENT.ordinal();
+
+
+        // ViewPager2
+        pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), userId, cbAutoFilter);
+        // Set the default DEFAULT_OFFSCREEN_PAGES = 0 for this class to prevent preloading.
+        binding.boardPager.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
+        //binding.boardPager.setOffscreenPageLimit(3);
+        binding.boardPager.setAdapter(pagerAdapter);
+        //binding.boardPager.setVisibility(View.GONE);//show progressbar unitl the query completes.
+        binding.boardPager.registerOnPageChangeCallback(pagerCallback);
 
         // The autoId starts with 0 up to the max auto number and is defined in BaseActivity, not here.
         // Then, load the auto data to create the auto filter.
@@ -204,19 +218,14 @@ public class BoardActivity extends BaseActivity implements
             });
         }
 
-        // ViewPager2
-        pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), userId, cbAutoFilter);
-        // Set the default DEFAULT_OFFSCREEN_PAGES = 0 for this class to prevent preloading.
-        binding.boardPager.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
-        //binding.boardPager.setOffscreenPageLimit(3);
-        binding.boardPager.setAdapter(pagerAdapter);
-        binding.boardPager.setVisibility(View.GONE);//show progressbar unitl the query completes.
-        binding.boardPager.registerOnPageChangeCallback(pagerCallback);
-
         // Intent extra sent from MainActivity when clicking the board icons such as noti, recent
         // and autoclub icon makes the viewpager directly move to the corresponding page.
         int page = getIntent().getIntExtra("category", 0);
-        if(page > 0) pagerCallback.onPageSelected(page);
+        if(page == PostingBoard.AUTOCLUB.ordinal()) {
+            binding.boardPager.setCurrentItem(page);
+           // pagerCallback.onPageSelected(page);
+        } //else pagerCallback.onPageSelected(postingPage);
+
 
         // TabLayoutMediator which interconnects TabLayout and ViewPager2
         List<String> titles = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
@@ -227,10 +236,6 @@ public class BoardActivity extends BaseActivity implements
         // FAB tapping creates BoardWriteFragment in the framelayout
         binding.fabBoardWrite.setSize(FloatingActionButton.SIZE_AUTO);
         binding.fabBoardWrite.setOnClickListener(this);
-
-        // Add the listeners to the viewpager and AppbarLayout
-        //binding.appBar.addOnOffsetChangedListener((appbar, offset) -> {});
-        animTabLayout();
     }
 
     // Should be defined for the autofilter to property work as long as the activity is resumed
@@ -239,13 +244,10 @@ public class BoardActivity extends BaseActivity implements
     public void onResume() {
         super.onResume();
     }
-
-
     @Override
     public void onPause() {
         super.onPause();
     }
-
     @Override
     public void onDestroy() {
         super.onDestroy();
@@ -304,6 +306,7 @@ public class BoardActivity extends BaseActivity implements
                 case AUTOCLUB:
                     log.i("onPageSelected to the autoclub page");
                     animAutoFilter(true);
+
                     if(cbAutoFilter.size() > 0) {
                         clubTitle = createAutoClubTitle();
                         actionBar.setTitle(clubTitle);
@@ -416,7 +419,7 @@ public class BoardActivity extends BaseActivity implements
         //float y = (state)? getActionbarHeight() : 0;
         final float tabHeight = getActionbarHeight();
         ObjectAnimator animTab = ObjectAnimator.ofFloat(binding.tabBoard, "y", tabHeight);
-        animTab.setDuration(1000);
+        animTab.setDuration(100);
 
         animTab.addListener(new Animator.AnimatorListener() {
             @Override
@@ -581,7 +584,8 @@ public class BoardActivity extends BaseActivity implements
 
         // Set the club title based on this autofilter.
         clubTitle = createAutoClubTitle();
-        actionBar.setTitle(clubTitle);
+        if(postingPage == PostingBoard.AUTOCLUB.ordinal()) actionBar.setTitle(clubTitle);
+
         //addTabIconAndTitle(binding.tabBoard);
         binding.imgbtnLock.setOnClickListener(imgview -> {
             isLocked = !isLocked;

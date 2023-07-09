@@ -80,12 +80,13 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
                     for(Object obj : tempList) autofilter.add((String)obj);
                     log.i("autofilter changed: %s, %s", position, autofilter);
 
-                    // In case the autoclub button of MainActivity clicks, the index of the auto
+                    // In case the autoclub button in MainActivity clicks, the index of the auto
                     // club page is to be 0, not 2. Therefore, get the index first, then based on it,
                     // get the autoclub fragment. Otherwise ArrayOutofBound exception occurs.
                     // In the regular process, the auto index will be 2 and this method is not called.
-                    int autoPageIndex = sparseArray.indexOfKey(position);
-                    sparseArray.valueAt(autoPageIndex).resetAutoFilter(autofilter);
+                    int page = sparseArray.indexOfKey(position);
+                    sparseArray.valueAt(page).resetAutoFilter(autofilter);
+                    log.i("posting page: %s, %s, %s", position, page, sparseArray.valueAt(page));
                     //sparseArray.get(2).resetAutoFilter(autofilter);
 
                     break;

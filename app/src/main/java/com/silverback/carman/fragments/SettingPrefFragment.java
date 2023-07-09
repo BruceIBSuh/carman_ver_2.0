@@ -11,6 +11,7 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -321,6 +322,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
             favorite.setSummaryProvider(preference -> summary);
         });
 
+        Preference versionPref = findPreference("carman_app_version");
+        assert versionPref != null;
+        final String version = getPackageVersionName();
+        versionPref.setSummary(version);
+
         // Simple preference to explain the preference and call the fragment.
         /*
         Preference gasStation = findPreference(Constants.FAVORITE_GAS);
@@ -602,6 +608,28 @@ public class SettingPrefFragment extends SettingBaseFragment {
                         }
                     }
                 });
+    }
+
+    // Starting from API level 33 the getPackageInfo(String, int) method of PackageManager class
+    // is deprecated. Refactor required to use PackageInfoCompat.
+    private String getPackageVersionName() {
+        PackageInfo packageInfo;
+        try {
+            if(Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
+                packageInfo = requireActivity().getPackageManager().getPackageInfo(
+                        requireActivity().getPackageName(), PackageManager.PackageInfoFlags.of(0));
+            } else {
+                packageInfo = requireActivity().getPackageManager().getPackageInfo(
+                        requireActivity().getPackageName(), 0);
+            }
+
+            return packageInfo.versionName;
+
+        } catch(PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+            return null;
+        }
+
     }
 
 

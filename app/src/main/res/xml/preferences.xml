@@ -196,19 +196,19 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        app:title="App Info"
+        app:title="@string/pref_category_appinfo"
         app:key="carman_pref_info"
         app:icon="@drawable/ic_setting_info" >
 
         <Preference
-            app:title="version"
+            app:title="@string/pref_title_version"
             app:key="carman_app_version" />
         <Preference
-            app:title="license"
-            app:key="carman_app_version" />
+            app:title="@string/pref_title_license"
+            app:key="carman_app_license" />
         <Preference
-            app:title="credit"
-            app:key="carman_app_version" />
+            app:title="@string/pref_title_credit"
+            app:key="carman_app_credit" />
 
     </PreferenceCategory>
 

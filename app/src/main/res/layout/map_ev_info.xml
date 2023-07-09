@@ -72,8 +72,6 @@
         android:text="@string/map_ev_access_limt"
         android:textSize="@dimen/smallText"
         android:textStyle="bold"
-        app:layout_constraintEnd_toStartOf="@+id/tv_access_limit"
-        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintHorizontal_chainStyle="spread_inside"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/label_company" />
@@ -82,10 +80,9 @@
         android:id="@+id/tv_access_limit"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
         android:textSize="@dimen/smallText"
         app:layout_constraintBottom_toBottomOf="@+id/label_access_limit"
-        app:layout_constraintEnd_toStartOf="@+id/label_parking"
-        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/label_access_limit"
         app:layout_constraintTop_toTopOf="@+id/label_access_limit" />
 
@@ -98,21 +95,20 @@
         android:textSize="@dimen/smallText"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@+id/tv_access_limit"
-        app:layout_constraintEnd_toStartOf="@+id/tv_parking"
-        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/tv_access_limit"
-        app:layout_constraintTop_toTopOf="@+id/tv_access_limit" />
+        app:layout_constraintTop_toTopOf="@+id/tv_access_limit"
+        app:layout_constraintVertical_bias="0.0" />
 
     <TextView
         android:id="@+id/tv_parking"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
         android:textSize="@dimen/smallText"
         app:layout_constraintBottom_toBottomOf="@+id/label_parking"
-        app:layout_constraintEnd_toStartOf="@+id/label_usetime"
-        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/label_parking"
-        app:layout_constraintTop_toTopOf="@+id/label_parking" />
+        app:layout_constraintTop_toTopOf="@+id/label_parking"
+        app:layout_constraintVertical_bias="0.0" />
 
     <TextView
         android:id="@+id/label_usetime"
@@ -123,8 +119,6 @@
         android:textSize="@dimen/smallText"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@+id/tv_parking"
-        app:layout_constraintEnd_toStartOf="@+id/tv_usetime"
-        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/tv_parking"
         app:layout_constraintTop_toTopOf="@+id/tv_parking"
         app:layout_constraintVertical_bias="0.0" />
@@ -133,12 +127,12 @@
         android:id="@+id/tv_usetime"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
         android:textSize="@dimen/smallText"
         app:layout_constraintBottom_toBottomOf="@+id/label_usetime"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/label_usetime"
-        app:layout_constraintTop_toTopOf="@+id/label_usetime" />
+        app:layout_constraintTop_toTopOf="@+id/label_usetime"
+        app:layout_constraintVertical_bias="1.0" />
 
     <TextView
         android:id="@+id/label_location"

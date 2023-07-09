@@ -4,21 +4,20 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.PorterDuff;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 import android.widget.ViewFlipper;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.PackageManagerCompat;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -27,7 +26,6 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
-import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -35,7 +33,6 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadTask;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.ThreadManager;
-import com.silverback.carman.utils.CarmanAdManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.OpinetViewModel;
 
@@ -64,7 +61,7 @@ public class IntroActivity extends BaseActivity  {
     private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
     private AlertDialog alertDialog;
-    private ViewFlipper viewFlipper;
+    private ViewFlipper flipper;
     private String[] defaultDistrict;
     private boolean isFirstInit;
     private String versionName;
@@ -78,27 +75,35 @@ public class IntroActivity extends BaseActivity  {
         setContentView(binding.getRoot());
 
         // Show the current version name
+        /*
         final String versionName = getPackageVersionName();
         if(!TextUtils.isEmpty(versionName)) binding.tvVersion.setText(versionName);
-
+        */
 
         // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
         //adManager = new CarmanAdManager(this);
 
-        opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
-
-        //isFirstInit = false;
-        defaultDistrict = getResources().getStringArray(R.array.default_district);
-
         // The activity is restarted from ExpenseActivity as it has been initiated by clicking
         // the Geofence notification.
         if(getIntent().getBooleanExtra("isGeofencing", false)) {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
+        } else {
+            // As long as the userId exists, Firestore can be queried
+            if(!TextUtils.isEmpty(userId)) {
+                // Show notifications in the bottom middle position
+                final int color = ContextCompat.getColor(this, R.color.progbar);
+                final PorterDuff.Mode filter = PorterDuff.Mode.MULTIPLY;
+                binding.progbarNotification.getIndeterminateDrawable().setColorFilter(color, filter);
+                showNotiTitleByFlipper(binding.progbarNotification);
+            }
         }
 
+        opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
+        //isFirstInit = false;
+        defaultDistrict = getResources().getStringArray(R.array.default_district);
 
 
         // On clicking the start button, fork the process into the first launching or the regular
@@ -126,7 +131,6 @@ public class IntroActivity extends BaseActivity  {
 
             } else {
                 // TEST CODING for downloading the ending ads
-
                 new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
                 // When using the external storage for saving the app data, the user id would
                 // reamin in the internal storage even if the app is removed. This is the case
@@ -142,14 +146,13 @@ public class IntroActivity extends BaseActivity  {
     @Override
     public void onResume() {
         super.onResume();
-        // Show the notification title in the bottom middle position
-        showNotiTitleByFlipper();
+        //flipper.startFlipping();
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        viewFlipper.stopFlipping();
+        //flipper.stopFlipping();
         if(distCodeTask != null) distCodeTask = null;
         if(gasPriceTask != null) gasPriceTask = null;
         // Prevent the dialog from leaking if the network is disconnected and the alert dialog
@@ -332,31 +335,15 @@ public class IntroActivity extends BaseActivity  {
         return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
     }
 
-    // Starting from API level 33 the getPackageInfo(String, int) method of PackageManager class
-    // is deprecated. Refactor required to use PackageInfoCompat.
-    private String getPackageVersionName() {
-        PackageInfo packageInfo;
-        try {
-            if(Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
-                packageInfo = getPackageManager().getPackageInfo(
-                        getPackageName(), PackageManager.PackageInfoFlags.of(0));
-            } else packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-
-            return packageInfo.versionName;
-
-        } catch(PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
-            return null;
-        }
-
-    }
-
-    private void showNotiTitleByFlipper() {
-        viewFlipper = binding.introViewFlipper;
+    private void showNotiTitleByFlipper(ProgressBar progbar) {
+        flipper = binding.introViewFlipper;
+        flipper.setInAnimation(this, R.anim.flipper_slidedown_in);
+        flipper.setOutAnimation(this, R.anim.flipper_slidedown_out);
         List<String> flipperList = new ArrayList<>();
 
         Query query = firestore.collection("admin_post").orderBy("timestamp", Query.Direction.DESCENDING).limit(3);
         query.get().addOnSuccessListener(queryDocumentSnapshots -> {
+            progbar.setVisibility(View.GONE);
             for(QueryDocumentSnapshot doc : queryDocumentSnapshots) {
                 if(doc.exists()) flipperList.add(doc.getString("post_title"));
                 else break;
@@ -366,8 +353,8 @@ public class IntroActivity extends BaseActivity  {
             binding.flipperSecond.setText(flipperList.get(1));
             binding.flipperThird.setText(flipperList.get(2));
 
-            viewFlipper.setFlipInterval(5000);
-            viewFlipper.startFlipping();
+            flipper.setFlipInterval(5000);
+            flipper.startFlipping();
 
         }).addOnFailureListener(Throwable::printStackTrace);
     }
