@@ -3,6 +3,7 @@ package com.silverback.carman.adapters;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
@@ -29,6 +30,8 @@ import com.silverback.carman.StationMapActivity;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.MapGasCommentBinding;
 import com.silverback.carman.databinding.MapGasInfoBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -37,9 +40,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
+/**
+ * RecyclerView is composed of three viewholders of HeaderView, CommentView, and Adview.
+ */
+
 public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     // Logging
-    //private static final LoggingHelper log = LoggingHelperFactory.create(StationCommentAdapter.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationCommentAdapter.class);
     public enum ItemType {HEADER_STN_INFO, COMMENT, AD }
 
     //private final DocumentReference docRef;
@@ -50,6 +57,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     private final DecimalFormat df;
     private final ClipboardManager clipboardManager;
     private int totalCommentNum;
+    private int logo;
 
     public StationCommentAdapter(Context context) {//}, List<StationMapActivity.MultiTypeCommentItem> multiTypeCommentList) {
         this.context = context;
@@ -69,6 +77,11 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         this.totalCommentNum = commentNum;
     }
 
+    public void setStationLogo(int logo) {
+        this.logo = logo;
+        log.i("station logo: %s", logo);
+    }
+
     // HeaderView of recyclerview
     private static class HeaderViewHolder extends RecyclerView.ViewHolder {
         private final MapGasInfoBinding binding;
@@ -85,6 +98,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         TextView getCommentNumView() { return binding.tvValueNumComment; }
         TextView getFavoriteNumView() { return binding.tvValueNumFavorite; }
         RatingBar getRatingBarView() { return binding.rbGasEval; }
+        ImageView getStationImgView() { return binding.imgStation; }
         Button getCopyButton() { return binding.btnCopy; }
         //ImageView getStationImageView() { return binding.imgStation; }
     }
@@ -146,6 +160,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 HeaderViewHolder header = (HeaderViewHolder)holder;
                 header.getStationNameView().setText(item.getStationInfo().stnName);
                 header.getStationAddrsView().setText(item.getStationInfo().addrsNew);
+                header.getStationImgView().setImageResource(logo);
 
                 int wash = (item.getStationInfo().isCarWash)?R.string.map_value_ok:R.string.map_value_not_ok;
                 int svc = (item.getStationInfo().isService)?R.string.map_value_ok:R.string.map_value_not_ok;
@@ -162,11 +177,11 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                    // Confirm feedback. As of Android 13, it has been embeded.
                    if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
                        View rootView = ((StationMapActivity)context).findViewById(R.id.root_stationMap);
-                       Snackbar.make(rootView, R.string.map_copy_addrs, Snackbar.LENGTH_SHORT).show();
+                       Snackbar.make(rootView, context.getString(R.string.stat_dlg_stn_gas) + ""
+                               + context.getString(R.string.map_copy_addrs), Snackbar.LENGTH_SHORT).show();
                    }
 
                 });
-
 
                 break;
 

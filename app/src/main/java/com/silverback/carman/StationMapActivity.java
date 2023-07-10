@@ -1,11 +1,15 @@
 package com.silverback.carman;
 
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -25,6 +29,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -87,6 +92,7 @@ public class StationMapActivity extends AppCompatActivity implements
     private NaverMap naverMap;
     private MapFragment mapFragment;
     private StationCommentAdapter commentAdapter;
+    private ClipboardManager clipboardManager;
     private ViewTreeObserver vto;
     private AppBarLayout.LayoutParams toolbarParams;
     private CoordinatorLayout.LayoutParams appbarParams;
@@ -138,6 +144,7 @@ public class StationMapActivity extends AppCompatActivity implements
         firestore = FirebaseFirestore.getInstance();
         locationManager = (LocationManager)getSystemService(LOCATION_SERVICE);
         multiTypeCommentList = new ArrayList<>();
+        clipboardManager = (ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
 
         // Call NaverMap to MapFragment. Select alternatively either MapFragment or MapView.
         // When using MapView instead, the activity lifecycle should be considered.
@@ -155,6 +162,7 @@ public class StationMapActivity extends AppCompatActivity implements
                 case GAS:
                     actionBar.setTitle(getString(R.string.map_title_gas));
                     StationGasRunnable.Item gasItem = getIntent().getParcelableExtra("gasInfo");
+                    int logo = getIntent().getIntExtra("logo", -1);
                     binding.recyclerComments.setVisibility(View.VISIBLE);
                     binding.fabCollapse.setVisibility(View.VISIBLE);
                     // FAB event handler to have the map collapsed or expanded.
@@ -178,7 +186,7 @@ public class StationMapActivity extends AppCompatActivity implements
                     binding.recyclerComments.setDrawingCacheEnabled(true);
                     binding.recyclerComments.addOnScrollListener(scrollListener);
 
-                    if(gasItem != null) showGasStationInfo(gasItem);
+                    if(gasItem != null) showGasStationInfo(logo, gasItem);
                     //mapScale = Constants.MAP_GAS_SCALE;
                     log.i("gas scale: %s", mapScale);
                     break;
@@ -201,7 +209,7 @@ public class StationMapActivity extends AppCompatActivity implements
                     log.i("hydro scale: %s", mapScale);
                     break;
 
-                case SVC:break;
+                case SVC: break;
             }
 
             //createNaverMap();
@@ -378,7 +386,7 @@ public class StationMapActivity extends AppCompatActivity implements
     }
 
 
-    private void showGasStationInfo(StationGasRunnable.Item item) {
+    private void showGasStationInfo(int logo, StationGasRunnable.Item item) {
         final String stnId = item.stnId;
         this.lng = item.x;
         this.lat = item.y;
@@ -404,6 +412,7 @@ public class StationMapActivity extends AppCompatActivity implements
             */
             commentAdapter.submitPostList(multiTypeCommentList);
             commentAdapter.setTotalCommentNum(queryCommentShot.size());
+            commentAdapter.setStationLogo(logo);
 
         }).addOnFailureListener(e -> log.e("query comment failed: %s", e));
 
@@ -465,6 +474,17 @@ public class StationMapActivity extends AppCompatActivity implements
             binding.inclEv.tvChgrLocation.setText(getString(R.string.map_ev_void));
         } else binding.inclEv.tvChgrLocation.setText(chgrSite);
 
+        binding.inclEv.btnEvCopy.setOnClickListener(v -> {
+            ClipData clip = ClipData.newPlainText("address", extras.getString("addrs"));
+            clipboardManager.setPrimaryClip(clip);
+            // Confirm feedback. As of Android 13, it has been embeded.
+            if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+                //View rootView = findViewById(R.id.root_stationMap);
+                String sb = extras.getString("name") + " " + extras.getString("addrs");
+                Snackbar.make(binding.getRoot(), sb, Snackbar.LENGTH_SHORT).show();
+            }
+        });
+
         vto = binding.inclEv.getRoot().getViewTreeObserver();
         vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
@@ -487,10 +507,21 @@ public class StationMapActivity extends AppCompatActivity implements
         binding.collapsingToolbar.setLayoutParams(toolbarParams);
 
         convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
-
         binding.inclHydro.tvHydroName.setText(extras.getString("name"));
+        binding.inclHydro.tvHydroPhone.setText(extras.getString("phone"));
         binding.inclHydro.tvHydroAddrs.setText(extras.getString("addrs"));
         binding.inclHydro.tvHydroBizhour.setText(extras.getString("bizhour"));
+
+        binding.inclHydro.btnHydroCopy.setOnClickListener(v -> {
+            ClipData clip = ClipData.newPlainText("address", extras.getString("addrs"));
+            clipboardManager.setPrimaryClip(clip);
+            // Confirm feedback. As of Android 13, it has been embeded.
+            if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+                //View rootView = ((StationMapActivity)context).findViewById(R.id.root_stationMap);
+                String sb = extras.getString("name") + " " + getString(R.string.map_copy_addrs);
+                Snackbar.make(binding.getRoot(), sb, Snackbar.LENGTH_SHORT).show();
+            }
+        });
 
         vto = binding.inclHydro.getRoot().getViewTreeObserver();
         vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {

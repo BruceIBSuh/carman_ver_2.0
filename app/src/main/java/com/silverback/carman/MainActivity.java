@@ -585,6 +585,10 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onStationsSet(int progbtnId) {
         FuelStation station = FuelStation.values()[progbtnId];
+        if(binding.viewSwitcher.getVisibility() == View.GONE) {
+            binding.viewSwitcher.setVisibility(View.VISIBLE);
+        }
+
         switch(station) {
             case GAS:
                 binding.mainFab.setVisibility(View.VISIBLE);
@@ -594,7 +598,9 @@ public class MainActivity extends BaseActivity implements
                 infoBoard = InfoBoard.EvInfo.ordinal();
                 break;
             case HYDRO:
+                log.i("hydro stations done");
                 infoBoard = -1;
+                binding.viewSwitcher.setVisibility(View.GONE);
                 break;
         }
 
@@ -606,8 +612,9 @@ public class MainActivity extends BaseActivity implements
     // Implement StationGasAdpater.OnGasAdapterListener. Other stations should be implemented in
     // MainStationFragment.
     @Override
-    public void onGasItemClicked(StationGasRunnable.Item gasStationInfo) {
+    public void onGasItemClicked(int imgLogo, StationGasRunnable.Item gasStationInfo) {
         Intent gasIntent = new Intent(this, StationMapActivity.class);
+        gasIntent.putExtra("logo", imgLogo);
         gasIntent.putExtra("station", FuelStation.GAS.ordinal());
         gasIntent.putExtra("gasInfo", gasStationInfo);
         startActivity(gasIntent);
@@ -838,6 +845,7 @@ public class MainActivity extends BaseActivity implements
         stationViewModel.getHydroStationList().observe(this, hydroList -> {
             log.i("hydro stations");
             if(hydroList != null && hydroList.size() > 0) {
+                log.i("hydro: %s, %s", hydroList.get(0).name, hydroList.get(1).phone);
                 mainStationFragment.setHydroStationList(hydroList, progbtnId);
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainStationFragment)
@@ -1028,6 +1036,7 @@ public class MainActivity extends BaseActivity implements
 
         if(!TextUtils.isEmpty(searchRadius)) {
             log.i("radius changed: %s", searchRadius);
+            stnGasTask = null;
             gasStationParams[1] = searchRadius;
         }
 

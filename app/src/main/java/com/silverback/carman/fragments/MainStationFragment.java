@@ -253,7 +253,8 @@ public class MainStationFragment extends Fragment implements
 
         Bundle hydroBundle = new Bundle();
         StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
-        hydroBundle.putString("name", String.format("%s (%s)", hydro.name, hydro.phone));
+        hydroBundle.putString("name", hydro.name);
+        hydroBundle.putString("phone", hydro.phone);
         hydroBundle.putString("addrs", hydro.addrs);
         hydroBundle.putDouble("lat", hydro.lat);
         hydroBundle.putDouble("lng", hydro.lng);

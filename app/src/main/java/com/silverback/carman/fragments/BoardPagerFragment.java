@@ -260,7 +260,6 @@ public class BoardPagerFragment extends Fragment implements
         super.onDestroyView();
     }
 
-
     // Implement BoardPostingAdapter.OnPostingAdapterCallback
     @Override
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
@@ -309,8 +308,8 @@ public class BoardPagerFragment extends Fragment implements
         // Once the first query is done, get the fab and set it to be visible.
         // Bug here.
         // java.lang.IllegalStateException: Fragment BoardPagerFragment not attached to an activity.
-        if(currentPage != BoardActivity.PostingBoard.NOTI.ordinal()) {
-            ((BoardActivity)requireActivity()).getFAB().setVisibility(View.VISIBLE);
+        if(getActivity() != null && currentPage != BoardActivity.PostingBoard.NOTI.ordinal()) {
+            ((BoardActivity)getActivity()).getFAB().setVisibility(View.VISIBLE);
         }
 
 

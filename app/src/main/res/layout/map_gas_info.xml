@@ -51,13 +51,14 @@
 
     <Button
         android:id="@+id/btn_copy"
-        android:layout_width="28dp"
-        android:layout_height="20dp"
-        android:layout_marginStart="8dp"
+        android:layout_width="32dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="16dp"
         android:background="@color/bgToolbar"
         android:text="@string/btn_copy"
         android:textColor="@android:color/white"
-        android:textSize="12sp"
+        android:textSize="13sp"
+        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@+id/tv_stn_addrs"
         app:layout_constraintStart_toEndOf="@+id/tv_stn_addrs"
         app:layout_constraintTop_toTopOf="@+id/tv_stn_addrs" />
@@ -197,13 +198,14 @@
         android:id="@+id/img_station"
         android:layout_width="100dp"
         android:layout_height="70dp"
+        android:padding="24dp"
         android:contentDescription="@null"
-        android:scaleType="fitXY"
+        android:scaleType="centerInside"
+        android:background="#F3F3F3"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/guideline13"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/test_station" />
+        app:layout_constraintTop_toTopOf="parent" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

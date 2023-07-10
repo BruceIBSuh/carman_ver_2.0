@@ -46,7 +46,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
 
     // Interface
     public interface OnGasAdapterListener {
-        void onGasItemClicked(StationGasRunnable.Item gasStationInfo);
+        void onGasItemClicked(int logo, StationGasRunnable.Item gasStationInfo);
         void onGasStationListSorted();
     }
 
@@ -115,7 +115,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
 
         holder.itemView.setOnClickListener(view -> {
             //if(mListener != null) mListener.onGasItemClicked(position);
-            if(mListener != null) mListener.onGasItemClicked(stationList.get(position));
+            if(mListener != null) mListener.onGasItemClicked(resLogo, stationList.get(position));
         });
     }
 
