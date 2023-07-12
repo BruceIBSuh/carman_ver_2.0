@@ -177,8 +177,8 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                    // Confirm feedback. As of Android 13, it has been embeded.
                    if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
                        View rootView = ((StationMapActivity)context).findViewById(R.id.root_stationMap);
-                       Snackbar.make(rootView, context.getString(R.string.stat_dlg_stn_gas) + ""
-                               + context.getString(R.string.map_copy_addrs), Snackbar.LENGTH_SHORT).show();
+                       String copy = item.getStationInfo().stnName + " " + context.getString(R.string.map_copy_addrs);
+                       Snackbar.make(rootView, copy, Snackbar.LENGTH_SHORT).show();
                    }
 
                 });

@@ -166,9 +166,9 @@
         android:layout_width="64dp"
         android:layout_height="64dp"
         android:layout_gravity="bottom|center_horizontal"
-        android:alpha="0.8"
+        android:alpha="0.5"
         android:contentDescription="@string/board_emptyview_autoclub"
-        android:background="@drawable/ic_user_blank"
+        android:background="@drawable/btn_autoclub"
         app:layout_insetEdge="bottom" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -182,7 +182,7 @@
         android:src="@drawable/bg_currency_won"
         android:clickable="true"
         android:focusable="true"
-        app:backgroundTint="@android:color/holo_blue_dark"
+        app:backgroundTint="@android:color/holo_green_light"
         app:rippleColor="@color/colorPrimary"
         app:borderWidth="0dp"
         app:elevation="5dp"
