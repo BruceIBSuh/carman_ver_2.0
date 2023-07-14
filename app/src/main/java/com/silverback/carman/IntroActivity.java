@@ -28,8 +28,6 @@ import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadTask;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.ThreadManager;
@@ -50,11 +48,7 @@ import java.util.List;
 import java.util.Map;
 
 public class IntroActivity extends BaseActivity  {
-    private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
-
-    // Objects
     private ActivityIntroBinding binding;
-    //private CarmanAdManager adManager;
     private FirebaseAuth mAuth;
     private FirebaseFirestore firestore;
     private GasPriceTask gasPriceTask;
@@ -64,7 +58,6 @@ public class IntroActivity extends BaseActivity  {
     private ViewFlipper flipper;
     private String[] defaultDistrict;
     private boolean isFirstInit;
-    private String versionName;
 
 
     @Override
@@ -74,26 +67,17 @@ public class IntroActivity extends BaseActivity  {
         binding = ActivityIntroBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Show the current version name
-        /*
         final String versionName = getPackageVersionName();
         if(!TextUtils.isEmpty(versionName)) binding.tvVersion.setText(versionName);
-        */
 
-        // Instantiate objects.
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
-        //adManager = new CarmanAdManager(this);
 
-        // The activity is restarted from ExpenseActivity as it has been initiated by clicking
-        // the Geofence notification.
         if(getIntent().getBooleanExtra("isGeofencing", false)) {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
         } else {
-            // As long as the userId exists, Firestore can be queried
             if(!TextUtils.isEmpty(userId)) {
-                // Show notifications in the bottom middle position
                 final int color = ContextCompat.getColor(this, R.color.progbar);
                 final PorterDuff.Mode filter = PorterDuff.Mode.MULTIPLY;
                 binding.progbarNotification.getIndeterminateDrawable().setColorFilter(color, filter);
@@ -102,20 +86,13 @@ public class IntroActivity extends BaseActivity  {
         }
 
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
-        //isFirstInit = false;
         defaultDistrict = getResources().getStringArray(R.array.default_district);
 
-
-        // On clicking the start button, fork the process into the first launching or the regular
-        // process depending upon whether the Firebase anonymous authentication is registered.
         binding.btnStart.setOnClickListener(view -> {
             binding.pbIntro.setVisibility(View.VISIBLE);
             binding.viewStarterOn.setVisibility(View.VISIBLE);
 
-            //isNetworkConnected = checkNetworkConnected(this);
             if(!isNetworkConnected) {
-                //String msg = getString(R.string.error_no_network_upload_fail);
-                //Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
                 AlertDialog.Builder builder = new AlertDialog.Builder(this);
                 builder.setIcon(R.drawable.ic_error)
                         .setTitle(R.string.err_title_network)
@@ -130,11 +107,7 @@ public class IntroActivity extends BaseActivity  {
                 });
 
             } else {
-                // TEST CODING for downloading the ending ads
                 new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
-                // When using the external storage for saving the app data, the user id would
-                // reamin in the internal storage even if the app is removed. This is the case
-                // particularly for Android 10(Q)(API 29)
                 if(TextUtils.isEmpty(userId)) firstInitProcess();
                 else regularInitProcess();
             }
@@ -146,33 +119,24 @@ public class IntroActivity extends BaseActivity  {
     @Override
     public void onResume() {
         super.onResume();
-        //flipper.startFlipping();
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        //flipper.stopFlipping();
         if(distCodeTask != null) distCodeTask = null;
         if(gasPriceTask != null) gasPriceTask = null;
-        // Prevent the dialog from leaking if the network is disconnected and the alert dialog
-        // pops up. Otherwise a memory leak may occur.
         if(alertDialog != null) alertDialog.dismiss();
     }
 
-
-    // Refactor requried: JSONArray as to the sido code and the service items currently defined as
-    // resources and saved in SharedPreferences should be refactored to download directly from the server.
     private void firstInitProcess() {
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 FirebaseUser firebaseUser = mAuth.getCurrentUser();
                 if(firebaseUser == null || mAuth.getUid() == null) return;
 
-                // mAuth.getCurrentUser().getUid() / mAuth.getUid() what's difference?
                 this.isFirstInit = true;
                 this.userId = mAuth.getUid();
-                final int autoId = 0;
 
                 // Upload basic data to Firestore and save the user id
                 Map<String, Object> userData = new HashMap<>();
@@ -182,34 +146,22 @@ public class IntroActivity extends BaseActivity  {
                 userData.put("last_login", null);
                 userData.put("last_logout", null);
 
-                // Save the user id in the internal storage as private mode.
                 final DocumentReference docRef = firestore.collection("users").document(userId);
                 docRef.set(userData).addOnSuccessListener(aVoid -> {
-                    // On devices that run Android7.0(API Level 26) or higher, unless you pass the
-                    // Context.MODE_PRIVATE into openFileOutput(), a SecurityException occurs.
                     try (FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
                         fos.write(userId.getBytes());
                     } catch (IOException | SecurityException e) { e.printStackTrace();}
                 });
 
-
-                // Put the default district(sido, sigun, code) into the setting.
                 JSONArray jsonDistArray = new JSONArray(Arrays.asList(getResources()
                         .getStringArray(R.array.default_district)));
                 mSettings.edit().putString(Constants.DISTRICT, jsonDistArray.toString()).apply();
 
-                // Retrive the default service items as JSONArray and save them in SharedPreferences.
-                // It may be also replaced by downloading from the server
-                // Refactor required to opt to get items either here or download from Firiebase.
                 JSONArray jsonServiceItemArray = setDefaultServiceItems();
                 mSettings.edit().putString(Constants.SERVICE_ITEMS, jsonServiceItemArray.toString()).apply();
 
                 mSettings.edit().putLong("install_time", System.currentTimeMillis()).apply();
 
-                // Create the default auto data entity in the room as far as the android api is
-                // equal or lower to the api 28, which does not need the external storage permission.
-                // The higher version requires the permission but, temporarily apply the exception
-                // defined in the manifest file as requestLegacyExternalStorage.
                 SettingPreferenceEntity entity = new SettingPreferenceEntity();
                 entity.autoId = 0;
                 entity.autoName = getString(R.string.def_autoname);
@@ -219,7 +171,6 @@ public class IntroActivity extends BaseActivity  {
                 entity.totalMileage = 5000;
                 mRoom.settingPreferenceModel().insertAuto(entity);
 
-                // Download the district codes provided by Opinet and save them in the internal storage.
                 distCodeTask = ThreadManager.saveDistrictCodeTask(this, opinetModel);
                 opinetModel.distCodeComplete().observe(this, isComplete -> {
                     try {
@@ -234,7 +185,6 @@ public class IntroActivity extends BaseActivity  {
                 });
 
             } else {
-                // If the anonymous login failed, show the error message.
                 String msg = getString(R.string.err_no_server);
                 Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_INDEFINITE);
                 snackbar.setAction(R.string.btn_confirm, v -> {
@@ -248,12 +198,7 @@ public class IntroActivity extends BaseActivity  {
 
     }
 
-    // Once the user is authenticated by Firebase.Auth, this process is initiated and check whether
-    // the price data should be updated. The price update runs in the background using GasPriceTask
-    // with OpinetViewModel to get the return value. The first placeholder of the favorite will be
-    // retrieved from the Room database.
     private void regularInitProcess() {
-        // Update the login time in the server
         DocumentReference userRef = firestore.collection("users").document(userId);
         userRef.update("last_login",  FieldValue.serverTimestamp());
 
@@ -262,20 +207,12 @@ public class IntroActivity extends BaseActivity  {
         mainIntent.putExtra("userId", userId);
         mainIntent.putExtra("autoId", autoId);
 
-        // Get the gas prices from the internal storage as long as the update interval is not passed,
-        // which is currently set to 1 hrs.
         if(checkPriceUpdate()) {
-            log.i("update interval passed");
             JSONArray json = getDefaultDistrict();
             String sigunCode = (json == null) ? defaultDistrict[2] : json.optString(2);
-            //String sigunCode = json.optString(2);
-            log.i("district code(sigun code): %s", sigunCode);
 
-            // Download the current gas prices and save them in the cache.
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, sigunCode);
             opinetModel.districtPriceDone().observe(this, isSaved -> {
-                // Check if the latest gas prices has been downloaded and saved in the internal storage.
-                log.i("isOpinetSaved: %s", isSaved);
                 try {
                     if(isSaved) {
                         mSettings.edit().putLong(Constants.OPINET_UPDATE, System.currentTimeMillis()).apply();
@@ -288,7 +225,6 @@ public class IntroActivity extends BaseActivity  {
             });
 
         } else {
-            log.i("skip downloading the opinet price");
             startActivity(mainIntent);
             finish();
         }
@@ -357,5 +293,15 @@ public class IntroActivity extends BaseActivity  {
             flipper.startFlipping();
 
         }).addOnFailureListener(Throwable::printStackTrace);
+    }
+
+    private String getPackageVersionName() {
+        try {
+            PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+            return pInfo.versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+            return getString(R.string.map_ev_void);
+        }
     }
 }

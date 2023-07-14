@@ -11,7 +11,6 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.silverback.carman.R;
@@ -29,7 +28,6 @@ public class MainContentFragment extends Fragment {
     private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFragment.class);
 
     private Context context;
-    private NavController navController;
     private FragmentMainContentBinding binding;
     private MainContentFeedAdapter mAdapter;
     private LocationViewModel locationViewModel;

@@ -1,21 +1,5 @@
 package com.silverback.carman;
 
-/*
- * Copyright (c) 2020 UPILSA
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at*
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- */
-
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.PendingIntent;
@@ -41,15 +25,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
-import androidx.work.BackoffPolicy;
-import androidx.work.Constraints;
-import androidx.work.NetworkType;
-import androidx.work.OneTimeWorkRequest;
-import androidx.work.WorkRequest;
 
-import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.backgrounds.NetworkBroadcastReceiver;
-import com.silverback.carman.backgrounds.NetworkStateWorker;
+import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -71,12 +49,8 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
-import java.util.concurrent.TimeUnit;
 
 public abstract class BaseActivity extends AppCompatActivity {
-
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(BaseActivity.class);
 
     protected String[] perms = new String[]{
             android.Manifest.permission.ACCESS_FINE_LOCATION,
@@ -101,9 +75,6 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Set the screen to portrait as indicated with "android:screenOrientation="portrait"
-        // in Manifest.xml for each activity. android:screenOrientation is not allowed with
-        // Android O_MR1
         if(Build.VERSION.SDK_INT != Build.VERSION_CODES.O_MR1)
             super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
@@ -129,11 +100,8 @@ public abstract class BaseActivity extends AppCompatActivity {
     public void onDestroy() {
         super.onDestroy();
         connManager.unregisterNetworkCallback(pendingIntent);
-
     }
 
-    // Clear focus out of any EditText, no matter what is in any child fragments. MotionEvent.ACTION_
-    // BUTTON_PRESS should be excluded for scrolling.
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
@@ -154,10 +122,6 @@ public abstract class BaseActivity extends AppCompatActivity {
 
 
     public void checkNetworkState(Context context) {
-        // Register w/ Broadcast receiver, which is required as of API 28 or above.
-        // ConnectivityManager.CONNECTIVITY_ACTION was deprecated as of API level 28, however, what
-        // was deprecated is the ability for abackgrounded app to receive network connection state
-        // changes.
         NetworkBroadcastReceiver receiver = new NetworkBroadcastReceiver(networkViewModel);
         IntentFilter filter = new IntentFilter();
         filter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
@@ -180,7 +144,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         connManager.registerNetworkCallback(networkRequest, pendingIntent);
 
         networkViewModel.getNetworkLiveData().observe(this, isDisconnected -> {
-            log.i("isDisconnected: %s", isDisconnected);
             isNetworkConnected = !isDisconnected;
         });
     }
@@ -193,43 +156,20 @@ public abstract class BaseActivity extends AppCompatActivity {
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo networkInfo = connManager.getActiveNetworkInfo();
         return networkInfo != null && networkInfo.isConnected();
-        //return connManager.isActiveNetworkMetered
-        // ();
-    }
-    /*
-    public WorkRequest requestNetworkConnectedWork() {
-        // WorkManager to check the network connectivity before querying posts from Firestore.
-        Constraints constraints = new Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build();
-        return new OneTimeWorkRequest.Builder(NetworkStateWorker.class)
-                .setConstraints(constraints)
-                .setBackoffCriteria(
-                        BackoffPolicy.LINEAR, //BackoffPolicy.Exponential.
-                        OneTimeWorkRequest.DEFAULT_BACKOFF_DELAY_MILLIS, // 10 seconds
-                        TimeUnit.MILLISECONDS)
-                .addTag("networkConnectivity")
-                .build();
     }
 
-     */
-
-    // Get the district name and code from SharedPreferences which saves them as type of JSONString
-    // because it cannot contain any array generics. Referrenced in IntroActivity and SettingActivity
-    // as well.
     public JSONArray getDefaultDistrict() {
         try {
             return new JSONArray(
                     mSettings.getString(Constants.DISTRICT,
                     Arrays.asList(getResources().getStringArray(R.array.default_district)).toString())
             );
+
         } catch(JSONException e) {
             e.printStackTrace();
             return null;
         }
     }
-
-
 
     public DecimalFormat getDecimalFormat() {
         DecimalFormat df = (DecimalFormat)NumberFormat.getInstance(Locale.getDefault());
@@ -248,28 +188,13 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
 
-    // Formats date and time with milliseconds
     public static String formatMilliseconds(String format, long milliseconds) {
-        //Date date = new Date(milliseconds);
         Calendar calendar = Calendar.getInstance(Locale.getDefault());
         calendar.setTimeInMillis(milliseconds);
         SimpleDateFormat sdf = new SimpleDateFormat(format, Locale.getDefault());
         return sdf.format(calendar.getTime());
 
     }
-
-    public static long parseDateTime(String format, String datetime) {
-        SimpleDateFormat sdf = new SimpleDateFormat(format, Locale.getDefault());
-        try {
-            Date date = sdf.parse(datetime);
-            return date != null ? date.getTime() : 0;
-        } catch(ParseException e) {
-            e.printStackTrace();
-        }
-        return -1;
-    }
-
-
 
     // Measures the size of an android attribute based on ?attr/actionBarSize
     public float getActionbarHeight() {
@@ -300,12 +225,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         return resId;
     }
 
-
-    // The document id with which user data is uploaded to Firestore is used as USER ID. The Firebase
-    // Auth id is not used for a security reason. Open and close file is so expensive that BaseActivity
-    // opens the file and assign it to "userId" variable which is inherited to other activities.
-    // Keep it in mind that the API 7 and above supports file-based encryption(FBE) and Android 10
-    // and higher, FBE is required so that the code should be refactored at some time.
     public String getUserIdFromStorage(Context context) {
         StringBuilder sb = new StringBuilder();
         try (FileInputStream fis = context.openFileInput("userId");
