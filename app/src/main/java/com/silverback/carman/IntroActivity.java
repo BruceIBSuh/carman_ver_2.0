@@ -59,7 +59,6 @@ public class IntroActivity extends BaseActivity  {
     private String[] defaultDistrict;
     private boolean isFirstInit;
 
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -260,11 +259,7 @@ public class IntroActivity extends BaseActivity  {
         return jsonObject;
     }
 
-    // Check the time interval between the current time and the last update time saved in
-    // SharedPreferences under the name of "Constants.OPINET_UPDATE_TIME", and the extra boolean
-    // value passed from SettingsActivity that is true when the DistCode has changed,
-    // then decide whether to newly update for the opinet price list or not
-    // Big Bug here
+
     public boolean checkPriceUpdate() {
         long currentTime = System.currentTimeMillis();
         long lastUpdate = mSettings.getLong(Constants.OPINET_UPDATE, 0L);

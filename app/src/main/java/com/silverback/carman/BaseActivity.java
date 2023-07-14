@@ -28,8 +28,6 @@ import androidx.preference.PreferenceManager;
 
 import com.silverback.carman.backgrounds.NetworkBroadcastReceiver;
 import com.silverback.carman.database.CarmanDatabase;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PermissionCheckUtil;
 
@@ -43,11 +41,9 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.Locale;
 
 public abstract class BaseActivity extends AppCompatActivity {
@@ -143,9 +139,9 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         connManager.registerNetworkCallback(networkRequest, pendingIntent);
 
-        networkViewModel.getNetworkLiveData().observe(this, isDisconnected -> {
-            isNetworkConnected = !isDisconnected;
-        });
+        networkViewModel.getNetworkLiveData().observe(this, isDisconnected ->
+                isNetworkConnected = !isDisconnected
+        );
     }
 
     // Check a state of the network: refactor -> WorkManager here to keep checking the connectivity

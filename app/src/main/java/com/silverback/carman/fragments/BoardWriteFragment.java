@@ -352,7 +352,7 @@ public class BoardWriteFragment extends DialogFragment implements
         getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
             if(req.matches("requestMedia")) {
                 final int type = res.getInt("mediaType");
-                ((BoardActivity)requireActivity()).chooseImageMedia(type, binding.getRoot());
+                ((BoardActivity)requireActivity()).chooseImageMedia(type);
             }
         });
 

@@ -280,7 +280,7 @@ public class BoardEditFragment extends DialogFragment implements
         sharedModel.getImageChooser().observe(getViewLifecycleOwner(), chooser -> {
             log.i("getImageChooser(): %s", chooser);
             if(chooser > 0) {
-                ((BoardActivity)requireActivity()).chooseImageMedia(chooser, binding.getRoot());
+                ((BoardActivity)requireActivity()).chooseImageMedia(chooser);
             }
         });
 
@@ -448,7 +448,7 @@ public class BoardEditFragment extends DialogFragment implements
         getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
             if(req.matches("requestMedia")) {
                 final int type = res.getInt("mediaType");
-                ((BoardActivity)requireActivity()).chooseImageMedia(type, binding.getRoot());
+                ((BoardActivity)requireActivity()).chooseImageMedia(type);
             }
         });
 
