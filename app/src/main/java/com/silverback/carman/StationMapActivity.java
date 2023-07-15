@@ -4,15 +4,12 @@ package com.silverback.carman;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.Intent;
-import android.graphics.Color;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -26,8 +23,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
@@ -47,14 +42,10 @@ import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.OnMapReadyCallback;
 import com.naver.maps.map.overlay.LocationOverlay;
 import com.naver.maps.map.overlay.Marker;
-import com.silverback.carman.adapters.SettingFavoriteAdapter;
 import com.silverback.carman.adapters.StationCommentAdapter;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
-import com.silverback.carman.databinding.MapGasInfoBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
@@ -63,26 +54,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-
-// This activity is structually guaranteed to have the location permission granted Accordingly
-// no need to check the location permission is required.
 public class StationMapActivity extends AppCompatActivity implements
         OnMapReadyCallback,
         RecyclerItemDecoUtil.RecyclerStickyHeaderListener,
         AppBarLayout.OnOffsetChangedListener,
         LocationSource, LocationListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
-
     public enum Station {
         GAS(Constants.MAP_GAS_SCALE), SVC(10), EV(Constants.MAP_EV_SCALE), HYDRO(Constants.MAP_HYDRO_SCALE);
         final int scale;
         Station(int scale) {this.scale = scale;}
-        //int getScale() {return scale;}
     }
     public enum ItemType { STATION_INFO, COMMENT, AD }
     public enum State { EXPANDED, COLLAPSED, IDLE }
-
     private static final int PAGINATION = Constants.MAP_COMMENT_NUM;
 
     private ActivityStationMapBinding binding;
@@ -130,7 +114,6 @@ public class StationMapActivity extends AppCompatActivity implements
         binding = ActivityStationMapBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Set ToolBar as ActionBar and attach Home Button and title on it.
         setSupportActionBar(binding.tbMap);
         ActionBar actionBar = getSupportActionBar();
         assert actionBar != null;
@@ -146,16 +129,9 @@ public class StationMapActivity extends AppCompatActivity implements
         multiTypeCommentList = new ArrayList<>();
         clipboardManager = (ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
 
-        // Call NaverMap to MapFragment. Select alternatively either MapFragment or MapView.
-        // When using MapView instead, the activity lifecycle should be considered.
         if(getIntent() != null) {
             int category = getIntent().getIntExtra("station", 0);
             Station stn = Station.values()[category];
-            /*
-            binding.recyclerComments.setVisibility(View.GONE);
-            binding.inclEv.getRoot().setVisibility(View.GONE);
-            binding.inclHydro.getRoot().setVisibility(View.GONE);
-             */
             mapScale = stn.scale;
 
             switch(stn) {
@@ -165,16 +141,14 @@ public class StationMapActivity extends AppCompatActivity implements
                     int logo = getIntent().getIntExtra("logo", -1);
                     binding.recyclerComments.setVisibility(View.VISIBLE);
                     binding.fabCollapse.setVisibility(View.VISIBLE);
-                    // FAB event handler to have the map collapsed or expanded.
-                    binding.fabCollapse.setOnClickListener(fab -> {
-                        binding.appBar.setExpanded(mCurrentState != State.EXPANDED, true);
-                    });
+                    binding.fabCollapse.setOnClickListener(fab ->
+                            binding.appBar.setExpanded(mCurrentState != State.EXPANDED, true)
+                    );
 
                     commentAdapter = new StationCommentAdapter(this);
                     binding.recyclerComments.setAdapter(commentAdapter);
-                    // Recyclerview for displaying the station info as Header, ADs and station comments.
+
                     LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
-                    //int color = ContextCompat.getColor(this, android.R.color.white);
                     int color = ContextCompat.getColor(this, R.color.recyclerDivider);
                     binding.recyclerComments.setLayoutManager(layout);
 
@@ -187,8 +161,6 @@ public class StationMapActivity extends AppCompatActivity implements
                     binding.recyclerComments.addOnScrollListener(scrollListener);
 
                     if(gasItem != null) showGasStationInfo(logo, gasItem);
-                    //mapScale = Constants.MAP_GAS_SCALE;
-                    log.i("gas scale: %s", mapScale);
                     break;
 
                 case EV:
@@ -196,8 +168,6 @@ public class StationMapActivity extends AppCompatActivity implements
                     Bundle evBundle = getIntent().getExtras();
                     binding.inclEv.getRoot().setVisibility(View.VISIBLE);
                     if(evBundle != null) showEvStationInfo(evBundle);
-                    //mapScale = Constants.MAP_EV_SCALE;
-                    log.i("ev scale: %s", mapScale);
                     break;
 
                 case HYDRO:
@@ -205,14 +175,10 @@ public class StationMapActivity extends AppCompatActivity implements
                     Bundle hydroBundle = getIntent().getExtras();
                     if(hydroBundle != null) showHydroStationInfo(hydroBundle);
                     binding.inclHydro.getRoot().setVisibility(View.VISIBLE);
-                    //mapScale = Constants.MAP_HYDRO_SCALE;
-                    log.i("hydro scale: %s", mapScale);
                     break;
 
                 case SVC: break;
             }
-
-            //createNaverMap();
         }
     }
 
@@ -329,7 +295,7 @@ public class StationMapActivity extends AppCompatActivity implements
         this.locationListener = onLocationChangedListener;
 
         try { locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, this); }
-        catch(SecurityException e) { log.e("location permission: %s", e.getLocalizedMessage());}
+        catch(SecurityException e) { e.getLocalizedMessage();}
     }
 
     @Override
@@ -404,17 +370,12 @@ public class StationMapActivity extends AppCompatActivity implements
             for(DocumentSnapshot document : querySnapshot) {
                 multiTypeCommentList.add(new MultiTypeCommentItem(document, commentItemType));
             }
-            // Add the AD in the designated slot of MultiTypeCommentItem.
-            /* Temporarily suspended
-            int adPosition = Math.round((float)multiTypeCommentList.size() / 2);
-            final int adItemType = ItemType.AD.ordinal();
-            multiTypeCommentList.add(adPosition, new MultiTypeCommentItem(adItemType));
-            */
+
             commentAdapter.submitPostList(multiTypeCommentList);
             commentAdapter.setTotalCommentNum(queryCommentShot.size());
             commentAdapter.setStationLogo(logo);
 
-        }).addOnFailureListener(e -> log.e("query comment failed: %s", e));
+        }).addOnFailureListener(Throwable::printStackTrace);
 
         docref.get().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
@@ -438,15 +399,10 @@ public class StationMapActivity extends AppCompatActivity implements
         public EvaluateFavStation() {}
     }
 
-
-
-    // Display the Ev station info instead of the comment recclerview.
     private void showEvStationInfo(Bundle extras) {
-        // Disable the collapsingtoolbar scrolling
         toolbarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
         binding.collapsingToolbar.setLayoutParams(toolbarParams);
 
-        // Translate into the katec coordinates which Naver map requires.
         convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
 
         binding.inclEv.tvEvName.setText(extras.getString("name"));
@@ -470,7 +426,6 @@ public class StationMapActivity extends AppCompatActivity implements
 
         String chgrSite = extras.getString("location");
         if(TextUtils.isEmpty(chgrSite) || Objects.requireNonNull(chgrSite).matches("null")) {
-        //if(TextUtils.isEmpty(chgrSite) || extras.getString("site") == null) {
             binding.inclEv.tvChgrLocation.setText(getString(R.string.map_ev_void));
         } else binding.inclEv.tvChgrLocation.setText(chgrSite);
 
@@ -528,7 +483,6 @@ public class StationMapActivity extends AppCompatActivity implements
             @Override
             public void onGlobalLayout() {
                 int height = binding.inclHydro.getRoot().getMeasuredHeight();
-                log.i("ev Height: %s", height);
                 if(height > 0) {
                     appbarParams.setMargins(0, 0, 0, height);
                     createNaverMap();
@@ -574,9 +528,6 @@ public class StationMapActivity extends AppCompatActivity implements
                         }
                         commentAdapter.submitPostList(multiTypeCommentList);
                     }
-                }).addOnFailureListener(e -> log.e("next query failed: %s", e));
+                }).addOnFailureListener(Throwable::printStackTrace);
     }
-
-
-
 }

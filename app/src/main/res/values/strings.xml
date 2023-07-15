@@ -392,6 +392,8 @@
     <string name="pref_snackbar_msg">이미 등록된 정비 정검 아이템입니다</string>
     <string name="pref_snackbar_delete_history">정비이력이 있습니다. 삭제하면 데이터는 복구할 수 없습니다. 삭제하시겠습니까?</string>
     <string name="pref_snackbar_delete_no_history">정비/점검 리스트에서 삭제하시겠습니까?</string>
+    <string name="pref_msg_delete_gas">즐겨찾기에서 %s를 삭제합니다</string>
+    <string name="pref_msg_delete_service">즐겨찾기에서 %s를 삭제합니다</string>
     <string name="pref_category_app_setting">앱 설정</string>
     <string name="pref_app_geofence_title">즐겨찾기 방문 자동 알림</string>
     <string name="pref_app_geofnece_on">방문 자동 알림 <b>설정</b></string>
@@ -547,6 +549,7 @@
 
     <!-- BUTTON TEXT-->
     <string name="confirm">확인</string>
+    <string name="delete">삭제</string>
     <string name="btn_confirm">확인</string>
     <string name="btn_cancel">취소</string>
     <string name="btn_consent">동의</string>

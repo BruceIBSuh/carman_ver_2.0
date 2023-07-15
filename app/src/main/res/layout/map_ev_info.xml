@@ -46,7 +46,7 @@
         android:id="@+id/btn_ev_copy"
         android:layout_width="32dp"
         android:layout_height="24dp"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="8dp"
         android:background="@color/bgToolbar"
         android:text="@string/btn_copy"
         android:textColor="@android:color/white"

@@ -12,39 +12,26 @@ import com.silverback.carman.adapters.FavoriteListAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.DialogFavoriteListBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.viewmodels.FragmentSharedModel;
 
-import java.util.List;
+public class ExpenseFavListFragment extends DialogFragment {
 
-public class FavoriteListFragment extends DialogFragment {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(FavoriteListFragment.class);
-
-    // Objects
-    //private static FavoriteListFragment favoriteFragment;
     private DialogFavoriteListBinding binding;
     private FavoriteListAdapter mAdapter;
     private CarmanDatabase mDB;
     private FragmentSharedModel fragmentModel;
 
-    // Fields
     private String title;
     private int category;
 
-    // private Constructor
-    private FavoriteListFragment() {
-        // Leave empty constructor which may be invoked by FragmentFactory.
-    }
+    private ExpenseFavListFragment() {}
 
     private static class LazyHolder {
-        private static final FavoriteListFragment INSTANCE = new FavoriteListFragment();
+        static final ExpenseFavListFragment INSTANCE = new ExpenseFavListFragment();
     }
 
-    // Instantiate the fragment as Singleton(Bill Pugh Model)
-    public static FavoriteListFragment newInstance(String title, int category) {
+    public static ExpenseFavListFragment newInstance(String title, int category) {
         Bundle args = new Bundle();
         args.putString("title", title);
         args.putInt("category", category);
@@ -76,7 +63,6 @@ public class FavoriteListFragment extends DialogFragment {
             binding.lvFavorite.setAdapter(mAdapter);
             binding.lvFavorite.setOnItemClickListener((adapterView, v, pos, id) -> {
                 FavProviderEntity entity = (FavProviderEntity)mAdapter.getItem(pos);
-                Bundle result = new Bundle();
                 switch(category) {
                     case Constants.GAS:
                         fragmentModel.getFavoriteGasEntity().setValue(entity);

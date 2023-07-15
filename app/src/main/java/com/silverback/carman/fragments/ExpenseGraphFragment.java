@@ -4,21 +4,15 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.databinding.FragmentStatGraphBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
-
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
@@ -26,35 +20,18 @@ import java.util.Locale;
 
 public class ExpenseGraphFragment extends Fragment implements View.OnClickListener {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGraphFragment.class);
     public enum ExpenseEnum { TotalExpense,  GasExpense, SvcExpense }
 
-    // Object References
     private FragmentStatGraphBinding binding;
     private CarmanDatabase mRoom;
     private FragmentSharedModel fragmentSharedModel;
     private Calendar calendar;
     private SimpleDateFormat sdf;
     private int autoId;
-
-    // GraphView
-    //private StatGraphView graph;
-    //private static BarGraphSeries<DataPoint> series;
-    //private static DataPoint[] dataPoint;
-    //private static int[] monthlyTotalExpense;
-
-    // UI's
-    private TextView tvYear;
-
-    // Fields
     private int currentYear, targetYear;
     private int gasCategory, svcCategory;
 
-    // Constructor
-    public ExpenseGraphFragment() {
-        // Required empty public constructor
-    }
+    public ExpenseGraphFragment() {}
 
     @Override
     public void onCreate(Bundle bundle) {
@@ -64,11 +41,7 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         calendar = Calendar.getInstance(Locale.getDefault());
         sdf = new SimpleDateFormat("MM", Locale.getDefault());
 
-        //dataPoint = new DataPoint[12];
-        //series = new BarGraphSeries<>(dataPoint);
-        //monthlyTotalExpense = new int[12];
         if(getArguments() != null) this.autoId = getArguments().getInt("autoId", -1);
-        log.i("autoId: %s", autoId);
         currentYear = calendar.get(Calendar.YEAR);
         targetYear = currentYear;
     }
@@ -76,26 +49,12 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        //View view = inflater.inflate(R.layout.fragment_stat_graph, container, false);
+
         binding = FragmentStatGraphBinding.inflate(inflater);
-
-        // GraphView
-        //graph = view.findViewById(R.id.graphView);
-        //graph.getViewport().setXAxisBoundsManual(true);
-        //graph.getViewport().setMaxX(12);
-        //series.setDrawValuesOnTop(true);
-
         binding.tvYear.setText(String.valueOf(calendar.get(Calendar.YEAR)));
-
-        // ImageButton
         binding.btnArrowLeft.setOnClickListener(this);
         binding.btnArrowRight.setOnClickListener(this);
 
-        //loadTotalExpense(currentYear, Constants.GAS, Constants.SVC);
-
-        // Creates an instance of AsyncTaskk with this year given as params for doInBackground.
-        //new StatGraphViewTask(mDB, graph, calendar).execute(calendar.get(Calendar.YEAR));
         return binding.getRoot();
     }
 
@@ -103,19 +62,17 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
     public void onViewCreated(@NonNull View view, Bundle savedInstancestate) {
         super.onViewCreated(view, savedInstancestate);
 
-        // Get the selected item position of the spinner defined in ExpenseStmtsFragment for querying
-        // the expense by category
         fragmentSharedModel.getExpenseCategory().observe(getViewLifecycleOwner(), category -> {
             switch(ExpenseEnum.values()[category]) {
-                case TotalExpense: // all
+                case TotalExpense:
                     gasCategory = Constants.GAS;
                     svcCategory = Constants.SVC;
                     break;
-                case GasExpense: // gas
+                case GasExpense:
                     gasCategory = Constants.GAS;
                     svcCategory = -1;
                     break;
-                case SvcExpense: // service
+                case SvcExpense:
                     gasCategory = -1;
                     svcCategory = Constants.SVC;
                     break;
@@ -125,6 +82,11 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         });
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
 
     @Override
     public void onClick(View view) {
@@ -175,7 +137,6 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
                 default: break;
             }
         }
-
         return monthlyTotal;
     }
 }

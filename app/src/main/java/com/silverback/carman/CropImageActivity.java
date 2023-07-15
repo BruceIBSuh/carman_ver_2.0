@@ -15,8 +15,6 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.FileProvider;
 
 import com.silverback.carman.databinding.ActivityCropImageBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.views.DrawEditorView;
 
@@ -26,22 +24,12 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.file.FileSystemException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.Objects;
 
-
-/**
- * This activity is an image editor that crops an specific area of images to the shape of circle
- * or rectangle(not working now). DrawEditorView makes a drawing of the shape to crop. The cropped
- * image should be scaled down using scaledownBitmap(), then send the uri of the crooped and down
- * scaled image back to the caller.
- */
 public class CropImageActivity extends AppCompatActivity implements View.OnClickListener{
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(CropImageActivity.class);
 
     private Uri mUri;
     private DrawEditorView drawView;
@@ -61,10 +49,10 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
         DisplayMetrics metrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getMetrics(metrics);
 
-        mImageView = binding.imgUserpic;//findViewById(R.id.img_userpic);
-        drawView = binding.viewCustomDrawEditorView;//findViewById(R.id.view_custom_drawEditorView);
-        Button btnConfirm = binding.btnEditorConfirm;//findViewById(R.id.btn_editor_confirm);
-        Button btnCancel = binding.btnEditorCancel;//findViewById(R.id.btn_editor_cancel);
+        mImageView = binding.imgUserpic;
+        drawView = binding.viewCustomDrawEditorView;
+        Button btnConfirm = binding.btnEditorConfirm;
+        Button btnCancel = binding.btnEditorCancel;
 
         btnConfirm.setOnClickListener(this);
         btnCancel.setOnClickListener(this);
@@ -78,20 +66,15 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
                 return true;
             }
         });
-
     }
 
-    // Save the cropped image
     @SuppressWarnings("ResultOfMethodCallIgnored")
     @Override
     public void onClick(View v) {
         if(v.getId() == R.id.btn_editor_confirm) {
-            // Get the cropped image from DrawView.getCroppedBitmap
             Bitmap croppedBitmap = drawView.getCroppedBitmap();
             if (croppedBitmap == null) return;
 
-            // Save the cropped image in the internal storage with the path of "images/",
-            // then return its uri using FileProvder
             File imagePath = new File(getFilesDir(), "images/");
             if (!imagePath.exists()) {
                 try {
@@ -104,7 +87,6 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             } else {
                 for(File file : Objects.requireNonNull(imagePath.listFiles())) {
                     if(file.getName().contains("userImage")) {
-                        log.i("delete user image file: %s", file.getName());
                         file.delete();
                     }
                 }
@@ -114,7 +96,6 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             String filename = sdf.format(Calendar.getInstance().getTimeInMillis());
             File imgFile = new File(imagePath, "userImage_" + filename + ".jpg");
 
-            // Scale down the cropped image to the default size(50kb)
             byte[] byteUserImage = scaleDownCroppedBitmap(croppedBitmap);
             try(FileOutputStream fos = new FileOutputStream(imgFile);
                 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
@@ -122,38 +103,28 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             } catch(IOException e) {
                 e.printStackTrace();
             } finally {
-                // FileProvider which convert the file format to the content uri. It defines
-                // the file path in file_path.xml as a meta data.
-                Uri croppedUri = FileProvider.getUriForFile (
-                        this, getApplicationContext().getPackageName() + ".fileprovider", imgFile);
-
+                Uri croppedUri = FileProvider.getUriForFile (this,
+                        getApplicationContext().getPackageName() + ".fileprovider", imgFile);
                 Intent resultIntent = new Intent();
                 resultIntent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 resultIntent.setData(croppedUri);
                 setResult(RESULT_OK, resultIntent);
                 finish();
             }
-
         } else finish();
-
     }
 
-    // Compress the bitmap based on a given compress density, then repeat to compress with
-    // a decresing density until the length of the byte array is larger than the preset one.
     private byte[] scaleDownCroppedBitmap(final Bitmap bitmap)  {
         int compressDensity = 100;
         int streamLength;
         ByteArrayOutputStream baos;
         byte[] bmpByteArray;
-        // Compress the raw image down to the MAX_IMAGE_SIZE
         do {
             baos = new ByteArrayOutputStream();
             bitmap.compress(Bitmap.CompressFormat.JPEG, compressDensity, baos);
             bmpByteArray = baos.toByteArray();
             streamLength = bmpByteArray.length;
             compressDensity -= 5;
-            log.i("compress density: %s", streamLength / 1024 + " kb");
-
         } while(streamLength >= Constants.MAX_ICON_SIZE);
 
         return bmpByteArray;

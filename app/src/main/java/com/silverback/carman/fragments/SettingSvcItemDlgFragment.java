@@ -4,47 +4,23 @@ package com.silverback.carman.fragments;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
-import android.text.TextUtils;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.EditText;
-
-import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogSettingServiceBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.utils.Constants;
 
-import org.json.JSONException;
-import org.json.JSONObject;
-
-/**
- * A simple {@link Fragment} subclass.
- * This fragment is to create a service item which requires the values of item name, mileage, and
- * month to input. The values will be passed back to SettingSvcItemFragment using FragmentModel.
- * getJsonServicItemObj() as JSONObject type.
- */
 public class SettingSvcItemDlgFragment extends DialogFragment {
 
-    //private static final LoggingHelper log = LoggingHelperFactory.create(SettingSvcItemDlgFragment.class);
-
-    // Objects
     private DialogSettingServiceBinding binding;
     private SharedPreferences mSettings;
 
-    public SettingSvcItemDlgFragment() {
-        // Required empty public constructor
-    }
+    public SettingSvcItemDlgFragment() {}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {

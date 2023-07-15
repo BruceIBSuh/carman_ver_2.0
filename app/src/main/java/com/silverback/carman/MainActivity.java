@@ -562,7 +562,7 @@ public class MainActivity extends BaseActivity implements
 
         stationViewModel.getNearStationList().observe(this, stationList -> {
             if(stationList != null && stationList.size() > 0) {
-                mainStationFragment.setGasStationList(stationList, FuelStation.GAS.ordinal(), gasCode);
+                mainStationFragment.setGasStationList(stationList, FuelStation.GAS.ordinal());
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainStationFragment, mainStationFragment.getTag())
                         .commit();

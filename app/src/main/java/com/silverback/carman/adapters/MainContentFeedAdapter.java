@@ -29,18 +29,12 @@ import com.silverback.carman.databinding.MainContentCarlifeBinding;
 import com.silverback.carman.databinding.MainContentExpenseBinding;
 import com.silverback.carman.databinding.MainContentFooterBinding;
 import com.silverback.carman.databinding.MainContentNotificationBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import java.util.List;
 
 public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
-
-    // Main content components which is displayed in RecyclerView based on Enum, which makes add or
-    // remove a component enabled in MainActivity.
     public enum ContentType {
         NOTIFICATION,
         BANNER_AD_1,
@@ -64,23 +58,18 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private final MainExpensePagerAdapter mainExpPagerAdapter;
 
-
-    // Interface to notify the parent activity of any event
     public interface MainContentAdapterListener {
         void onClickPostingIcon(int category);
         void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position);
         void onClickFooterItem(MainActivity.FooterItem item);
     }
 
-    // Constructor
-    // The reason to typecase to FragmentActivity as param is that content feeds may have nested
-    // framents, which requires
     public MainContentFeedAdapter(FragmentActivity fa, Fragment fragment) {
         this.mCallback = (MainContentAdapterListener)fa;
-        //this.mCallback = callback;
         firestore = FirebaseFirestore.getInstance();
-        //mainExpPagerAdapter = new MainExpensePagerAdapter(fa.getSupportFragmentManager(), fa.getLifecycle());
-        mainExpPagerAdapter = new MainExpensePagerAdapter(fragment.getChildFragmentManager(), fragment.getLifecycle());
+        mainExpPagerAdapter = new MainExpensePagerAdapter(
+                fragment.getChildFragmentManager(), fragment.getLifecycle()
+        );
     }
 
     public void setExpenseFeedParams(int autoId) {
@@ -123,13 +112,11 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 );
                 return new ViewHolder(carlifeBinding.getRoot());
 
-            case BANNER_AD_1: //case BANNDER_AD_2:
+            case BANNER_AD_1:
                 adsBinding = MainContentAdsBinding.inflate(inflater, parent, false);
                 return new ViewHolder(adsBinding.getRoot());
 
             case BANNER_AD_2:
-                // ViewHolder views must not be attached when created. Ensure that you are not passing
-                // 'true' to the attachToRoot parameter of LayoutInflater.inflate(..., boolean attachToRoot)
                 adsBinding = MainContentAdsBinding.inflate(inflater, parent, false);
                 adsBinding.imgviewAd.setVisibility(View.GONE);
                 return new ViewHolder(adsBinding.getRoot());
@@ -158,7 +145,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                             );
 
                             notiBinding.recyclerview.setAdapter(adapter);
-                            // Attach a thumbnail if any post contains an image.
                             for(DocumentSnapshot snapshot : querySanpshots) {
                                 if(snapshot.get("post_images") != null) {
                                     attachThumbnailIcon(snapshot, notiBinding.thumbnail);
@@ -169,10 +155,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 break;
 
             case VIEWPAGER_EXPENSE:
-                log.i("VIEWPAGER_EXPENSE");
                 expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
-                //mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount());
-                //mainExpPagerAdapter.notifyDataSetChanged();
                 break;
 
             case CARLIFE:
@@ -219,32 +202,20 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 adView.setAdSize(adSize);
                 adView.loadAd(adRequest);
 
-                //DisplayMetrics metrics = context.getResources().getDisplayMetrics();
-                //int width = metrics.widthPixels;
-                /*
-                AdView bannerView = new AdView(context);
-                AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, 320);
-                bannerView.setAdSize(adSize);
-                bannerView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
-                AdRequest adRequest = new AdRequest.Builder().build();
-                bannerView.loadAd(adRequest);
-                adsBinding.getRoot().addView(bannerView);
-
-                 */
                 break;
 
             case FOOTER:
-                footerBinding.tvTerms.setOnClickListener(view -> {
-                    mCallback.onClickFooterItem(MainActivity.FooterItem.TERMS);
-                });
+                footerBinding.tvTerms.setOnClickListener(view ->
+                        mCallback.onClickFooterItem(MainActivity.FooterItem.TERMS)
+                );
 
-                footerBinding.tvPrivacy.setOnClickListener(view -> {
-                    mCallback.onClickFooterItem(MainActivity.FooterItem.POLICY);
-                });
+                footerBinding.tvPrivacy.setOnClickListener(view ->
+                        mCallback.onClickFooterItem(MainActivity.FooterItem.POLICY)
+                );
 
-                footerBinding.tvGuide.setOnClickListener(view -> {
-                    mCallback.onClickFooterItem(MainActivity.FooterItem.MENUTREE);
-                });
+                footerBinding.tvGuide.setOnClickListener(view ->
+                        mCallback.onClickFooterItem(MainActivity.FooterItem.MENUTREE)
+                );
                 break;
         }
     }

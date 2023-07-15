@@ -38,8 +38,6 @@ import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardImageAdapter;
 import com.silverback.carman.databinding.BoardFragmentWriteBinding;
 import com.silverback.carman.dialogs.ImageChooserFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -61,8 +59,6 @@ public class BoardWriteFragment extends DialogFragment implements
         CompoundButton.OnCheckedChangeListener,
         BoardImageAdapter.OnBoardAttachImageListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardWriteFragment.class);
-
     private FirebaseFirestore firestore;
     private BoardFragmentWriteBinding binding;
     private BoardImageAdapter imageAdapter;
@@ -82,27 +78,11 @@ public class BoardWriteFragment extends DialogFragment implements
     private boolean isGeneral;
     private final int autoPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
 
-    public BoardWriteFragment() {
-        //empty constructor which might be referenced by FragmentFactory
-    }
-
-    @Override
-    public void onStart(){
-        super.onStart();
-        /*
-        Dialog dialog = getDialog();
-        if (dialog != null){
-            int width = ViewGroup.LayoutParams.MATCH_PARENT;
-            int height = ViewGroup.LayoutParams.MATCH_PARENT;
-            Objects.requireNonNull(dialog.getWindow()).setLayout(width, height);
-        }
-         */
-    }
+    public BoardWriteFragment() {}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        //setHasOptionsMenu(true);//required to show the option menu in the fragment.
         if(getArguments() != null) {
             userId = getArguments().getString("userId");
             userName = getArguments().getString("userName");
@@ -131,20 +111,15 @@ public class BoardWriteFragment extends DialogFragment implements
         binding.toolbarBoardWrite.setNavigationOnClickListener(view -> dismiss());
         binding.tvWriteGuide.setText(getString(R.string.board_posting_guide));
 
-        // Create the Options Menu to upload a post
         createPostWriteMenu();
 
-        // RecyclerView to display attached thumbnail images on the bottom
         LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
         linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
         binding.recyclerImages.setLayoutManager(linearLayout);
-        //binding.recyclerImages.setHasFixedSize(true);
         binding.recyclerImages.setAdapter(imageAdapter);
 
         spanHandler = new BoardImageSpanHandler(binding.etPostContent, this);
-        binding.btnImage.setOnClickListener(view -> {
-            selectImageMedia();
-        });
+        binding.btnImage.setOnClickListener(view -> selectImageMedia());
 
         return binding.getRoot();
     }
@@ -160,8 +135,7 @@ public class BoardWriteFragment extends DialogFragment implements
     @Override
     public void onResume() {
         super.onResume();
-        // The autoclub page needs extra space which is occupied by the autofilter, the height of
-        // which should be measured after the
+
         if(page == autoPage) {
             setWriteAutofilter(autofilter);
             binding.scrollAutofilter.setVisibility(View.VISIBLE);
@@ -181,29 +155,7 @@ public class BoardWriteFragment extends DialogFragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        /*
-        MenuHost menuHost = requireActivity();
-        menuHost.addMenuProvider(new MenuProvider() {
-            @Override
-            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
-                menuInflater.inflate(R.menu.options_board_write, menu);
-            }
 
-            @Override
-            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
-                if (menuItem.getItemId() == R.id.action_upload_post) {
-                    uploadImageToStorage();
-                }
-                return true;
-            }
-        });
-        */
-        /*
-        fragmentModel.getImageChooser().observe(getViewLifecycleOwner(), chooser -> {
-            log.i("getImageChooser in BoardWriteFragment");
-            ((BoardActivity)requireActivity()).chooseImageMedia(chooser, binding.getRoot());
-        });
-        */
         imgViewModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
             sparseUriArray.put(sparseArray.keyAt(0), sparseArray.valueAt(0));
             if(uriImageList.size() == sparseUriArray.size()) uploadPostToFirestore();
@@ -218,16 +170,13 @@ public class BoardWriteFragment extends DialogFragment implements
 
     @Override
     public void onDestroyView() {
-        log.i("onDestroyView");
         fragmentModel.getImageChooser().removeObservers(this);
         imgViewModel.getDownloadBitmapUri().removeObservers(this);
         super.onDestroyView();
     }
 
-    //Implement BoardImageSpanHandler.OnImageSpanListener
     @Override
     public void notifyAddImageSpan(ImageSpan imgSpan, int position) {
-        log.i("image uri: %s", imageUri);
         uriImageList.add(position, imageUri);
         imageAdapter.notifyItemChanged(position);
     }
@@ -237,7 +186,6 @@ public class BoardWriteFragment extends DialogFragment implements
         imageAdapter.notifyItemRemoved(position);
     }
 
-    //Implement BoardImageAdapter.OnBoardAttachImageListener
     @Override
     public void removeImage(int position) {
         spanHandler.removeImageSpan(position);
@@ -245,13 +193,10 @@ public class BoardWriteFragment extends DialogFragment implements
 
     @Override
     public void onCheckedChanged(CompoundButton chkbox, boolean isChecked) {
-        final int index = (int)chkbox.getTag();
-        log.i("checkbox index: %s", index);
         if(isChecked) cbAutoFilter.add(chkbox.getText().toString());
         else cbAutoFilter.remove(chkbox.getText().toString());
     }
 
-    // Create the option menu for uploading a post in BoardWriteFragment.
     private void createPostWriteMenu() {
         binding.toolbarBoardWrite.inflateMenu(R.menu.options_board_write);
         binding.toolbarBoardWrite.setOnMenuItemClickListener(item -> {
@@ -260,7 +205,6 @@ public class BoardWriteFragment extends DialogFragment implements
         });
     }
 
-    //Slide down the autofilter when it comes to AUTOCLUB
     private void animAutoFilter() {
         float height = 0;
         TypedValue tv = new TypedValue();
@@ -276,22 +220,8 @@ public class BoardWriteFragment extends DialogFragment implements
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.topMargin = (int)height + marginPlus;
         binding.tvWriteGuide.setLayoutParams(params);
-
-        /*
-        Animation animMargin = new Animation() {
-            @Override
-            protected void applyTransformation(float interpolatedTime, Transformation t) {
-                params.setMargins(0, (int) (newMargin * interpolatedTime), 0, 0);
-                binding.tvWriteGuide.setLayoutParams(params);
-            }
-        };
-        animMargin.setDuration(1000);
-        animMargin.start();
-
-         */
     }
 
-    //Create the autofilter checkbox
     private void setWriteAutofilter(String json) {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -317,7 +247,6 @@ public class BoardWriteFragment extends DialogFragment implements
             cbType.setOnCheckedChangeListener(this);
             cbType.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             cbType.setTextColor(Color.WHITE);
-            //if(jsonAutoArray.optString(i).equals("null")) { // conditions should be reconsidered.
             if(jsonAutoArray.isNull(i)) {
                 switch(i) {
                     case 1: cbType.setText(R.string.pref_auto_model);break;
@@ -340,14 +269,13 @@ public class BoardWriteFragment extends DialogFragment implements
     private void selectImageMedia() {
         ((InputMethodManager)(requireActivity().getSystemService(INPUT_METHOD_SERVICE)))
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
-        // Pop up the dialog as far as the num of attached pics are no more than the fixed size.
+
         if(uriImageList.size() >= Constants.MAX_IMAGE_NUMS) {
             String msg = String.format(getString(R.string.board_msg_image), Constants.MAX_IMAGE_NUMS);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             return;
         }
-        // Pop up the dialog to select which media to use bewteen the camera and gallery, the viewmodel
-        // of which passes the value to getImageChooser().
+
         DialogFragment dialog = new ImageChooserFragment();
         getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
             if(req.matches("requestMedia")) {
@@ -357,39 +285,25 @@ public class BoardWriteFragment extends DialogFragment implements
         });
 
         dialog.show(getChildFragmentManager(), "ImageMediaChooser");
-        /*
-         * This works for both, inserting a text at the current position and replacing
-         * any text which is selected by the user. The Math.max() is necessary in the first
-         * and second line because, if there is no selection or focus in the edittext,
-         * getSelectionStart() and getSelectionEnd() will both return -1. On the other hand,
-         * The Math.min() and Math.max() in the third line is necessary because the user
-         * could have selected the text backwards and thus start would have a higher value
-         * than the end value which is not allowed for Editable.replace().
-         */
-        //int start = Math.max(etPostBody.getSelectionStart(), 0);
-        //int end = Math.max(etPostBody.getSelectionEnd(), 0);
         int start = binding.etPostContent.getSelectionStart();
         int end = binding.etPostContent.getSelectionEnd();
         binding.etPostContent.getText().replace(start, end, "\n");
     }
 
-    // Invoked in the parent activity to set an image uri which has received from the image media.
     public void addImageThumbnail(Uri uri) {
         this.imageUri = uri;
         ApplyImageResourceUtil.applyGlideToImageSpan(getContext(), imageUri, spanHandler);
     }
 
-    //If any image is attached, compress images and upload them to Storage using a worker thread.
     private void uploadImageToStorage() {
         ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
         if(!doEmptyCheck()) return;
 
-        // ProgressBar gets started.
         binding.progbarBoardUploading.setVisibility(View.VISIBLE);
 
         if(uriImageList.size() == 0) {
-            uploadPostToFirestore(); //no image attached
+            uploadPostToFirestore();
             return;
         }
 
@@ -410,7 +324,7 @@ public class BoardWriteFragment extends DialogFragment implements
         post.put("cnt_view", 0);
         post.put("isAutoClub", page == autoPage);
         post.put("post_content", binding.etPostContent.getText().toString());
-        // If the post has any images attached.
+
         if(sparseUriArray.size() > 0) {
             List<String> images = new ArrayList<>(sparseUriArray.size());
             for(int i = 0; i < sparseUriArray.size(); i++) {
@@ -428,30 +342,23 @@ public class BoardWriteFragment extends DialogFragment implements
         DocumentReference docRef = firestore.collection("users").document(userId);
         firestore.runTransaction((Transaction.Function<Void>) transaction -> {
             DocumentSnapshot doc = transaction.get(docRef);
-            log.i("user profile: %s", doc.get("user_names"));
             if(doc.exists()) {
                 post.put("user_pic", doc.getString("user_pic"));
                 firestore.collection("user_post").add(post).addOnSuccessListener(postRef -> {
-                    log.i("post uploading done");
                     binding.progbarBoardUploading.setVisibility(View.GONE);
                     fragmentModel.getNewPosting().setValue(postRef);
                     dismiss();
                 }).addOnFailureListener(Throwable::printStackTrace);
             }
             return null;
+
         }).addOnFailureListener(e -> {
             e.printStackTrace();
             binding.progbarBoardUploading.setVisibility(View.GONE);
         });
-
-        // When uploading completes, the oil is sent to BoardPagerFragment and the  notifes
-        // BoardPagerFragment of a new posting. At the same time, the fragment dismisses.
-        //postTask = ThreadManager.uploadPostTask(getContext(), post, fragmentModel);
-        //dismiss();
     }
 
     private boolean doEmptyCheck() {
-        // If either userId or userName is empty, throw NullPointerException and retrn false;
         try {
             if(TextUtils.isEmpty(userId)||TextUtils.isEmpty(userName)) throw new NullPointerException();
         } catch(NullPointerException e) {

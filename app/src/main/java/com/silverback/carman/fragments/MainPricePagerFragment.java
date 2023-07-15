@@ -14,10 +14,9 @@ import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.MainPagerDistrictPriceBinding;
 import com.silverback.carman.databinding.MainPagerStationPriceBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationFavTask;
+import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.StationViewModel;
 
@@ -25,35 +24,25 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
-public class MainTopPricePagerFragment extends Fragment {
+public class MainPricePagerFragment extends Fragment {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainTopPricePagerFragment.class);
+    public enum PagerEnum { DISTRICT, FAVORITE }
 
-    // Constants
     private CarmanDatabase mRoom;
     private MainPagerDistrictPriceBinding distBinding;
     private MainPagerStationPriceBinding stnBinding;
     private StationFavTask favTask;
     private StationViewModel stnModel;
     private SimpleDateFormat sdf;
-
     private FavProviderDao.FirstSetFavorite firstFav;
     private List<StationFavRunnable.OilPrice> oilPriceList;
-
     private int page;
     private String fuelCode;
 
-    public enum PagerEnum { DISTRICT, FAVORITE }
+    private MainPricePagerFragment() {}
 
-    // Constructor
-    private MainTopPricePagerFragment() {
-        // Default private construcotr leaving empty.
-    }
-
-    // ViewPager fragment should instantiate multiple MainTopPricePagerFragment which depends on
-    // how many page the viewpager contains.
-    public static MainTopPricePagerFragment getInstance(String fuelCode, int page) {
-        MainTopPricePagerFragment fragment = new MainTopPricePagerFragment();
+    public static MainPricePagerFragment getInstance(String fuelCode, int page) {
+        MainPricePagerFragment fragment = new MainPricePagerFragment();
         Bundle args = new Bundle();
         args.putInt("page", page);
         args.putString("fuelCode", fuelCode);
@@ -85,26 +74,20 @@ public class MainTopPricePagerFragment extends Fragment {
             case FAVORITE:
                 stnBinding = MainPagerStationPriceBinding.inflate(inflater);
                 mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), firstFav -> {
-                    if(firstFav == null) {
-                        stnBinding.stnPriceView.addPriceView(fuelCode, null);
-                        return;
-                    }
+                    if(firstFav != null) {
+                        this.firstFav = firstFav;
+                        oilPriceList = firstFav.convJsonToList(firstFav.oilPrices);
+                        int today = Integer.parseInt(sdf.format(System.currentTimeMillis()));
 
-                    /*
-                    this.firstFav = firstFav;
-                    oilPriceList = firstFav.convJsonToList(firstFav.oilPrices);
-                    int today = Integer.parseInt(sdf.format(System.currentTimeMillis()));
-
-                    for(StationFavRunnable.OilPrice oilPrice : oilPriceList) {
-                        int tradeDt = Integer.parseInt(oilPrice.getTradeDate());
-                        if(today > tradeDt) {
-                            log.i("update required: %s, %s", today, tradeDt);
-                            favTask = ThreadManager.startFavTask(firstFav.providerId, stnModel);
-                            break;
+                        for(StationFavRunnable.OilPrice oilPrice : oilPriceList) {
+                            int tradeDt = Integer.parseInt(oilPrice.getTradeDate());
+                            if(today > tradeDt) {
+                                favTask = ThreadManager.startFavTask(firstFav.providerId, stnModel);
+                                break;
+                            }
                         }
-                    }
 
-                     */
+                    } else stnBinding.stnPriceView.addPriceView(fuelCode, null);
                 });
 
                 return stnBinding.getRoot();
@@ -123,14 +106,6 @@ public class MainTopPricePagerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle state) {
         super.onViewCreated(view, state);
         stnModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
-            /*
-            for(StationFavRunnable.OilPrice price : info.oilPriceList) {
-                log.i("new price: %s, %s, %s, %s", price.getOilCode(), price.getPrice(),
-                        price.getTradeDate(), price.getTradeTime());
-            }
-
-             */
-            // To break out of the nested  and outer loop using label-break idiom.
             outerloop:
             for(StationFavRunnable.OilPrice curPrice : info.oilPriceList) {
                 for(StationFavRunnable.OilPrice savedPrice : oilPriceList) {
@@ -151,12 +126,6 @@ public class MainTopPricePagerFragment extends Fragment {
         entity.prevPrices = entity.oilPrices;
         entity.oilPrices = firstFav.convListToJson(info.oilPriceList);
         mRoom.favoriteModel().updateFirstFav(entity);
-        /*
-        mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), fav -> {
-            this.firstFav = fav;
-            stnBinding.stnPriceView.addPriceView(fuelCode, fav);
-        });
-         */
     }
 
     public void loadGasPrice(int position, String fuelCode) {

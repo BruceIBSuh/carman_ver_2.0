@@ -1,6 +1,5 @@
 package com.silverback.carman.fragments;
 
-import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,8 +15,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
 import com.silverback.carman.databinding.FragmentMainContentBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -25,14 +22,11 @@ import com.silverback.carman.viewmodels.LocationViewModel;
 
 public class MainContentFragment extends Fragment {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFragment.class);
-
-    private Context context;
     private FragmentMainContentBinding binding;
     private MainContentFeedAdapter mAdapter;
     private LocationViewModel locationViewModel;
     private FragmentSharedModel fragmentSharedModel;
-    private int autoId, userId;
+    private int autoId;
     private boolean isAnimActive; // Total number animation control
 
     public MainContentFragment() {}
@@ -51,8 +45,6 @@ public class MainContentFragment extends Fragment {
         locationViewModel = new ViewModelProvider(this).get(LocationViewModel.class);
         fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         fragmentSharedModel.isMainNumAnimated().setValue(isAnimActive);
-
-
     }
 
     @Override
@@ -72,28 +64,27 @@ public class MainContentFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        locationViewModel.getLocation().observe(getViewLifecycleOwner(), location -> {
-            log.i("location: %s", location);
-        });
-
+        locationViewModel.getLocation().observe(getViewLifecycleOwner(), location -> {});
     }
 
     @Override
     public void onPause() {
         super.onPause();
+    }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 
     public void updateExpensePagerFeed(int autoId, boolean isNumAnimated) {
-        log.i("updateExpensePagerFeed: %s", autoId);
         int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
         fragmentSharedModel.isMainNumAnimated().setValue(isNumAnimated);
         mAdapter.notifyItemChanged(position, autoId);
-
     }
 
     public void setRecyclerViewScroll() {
         binding.recyclerContent.smoothScrollToPosition(0);
     }
-
 }

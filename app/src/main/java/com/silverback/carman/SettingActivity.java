@@ -54,13 +54,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-
-/**
- * This activity contains PreferenceFragmentCompat which is a special fragment to persist values
- * of preferences in SharedPreferences. Any value that has changed will be back to MainActivty
- * b/c this activity has been started by startActivityForResult() in MainActivity.
- */
-
 public class SettingActivity extends BaseActivity implements
         SettingAutoSpinnerAdapter.ItemClickListener,
         SettingPrefFragment.PreferenceChangeListener,

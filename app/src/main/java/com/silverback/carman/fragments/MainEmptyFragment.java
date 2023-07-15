@@ -1,9 +1,7 @@
 package com.silverback.carman.fragments;
 
-import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -17,24 +15,17 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.SettingActivity;
 import com.silverback.carman.databinding.FragmentMainEmptyBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.utils.Constants;
 
 import java.util.Objects;
 
 public class MainEmptyFragment extends Fragment {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainEmptyFragment.class);
-
-    private MainEmptyCallback callback;
+    private final MainEmptyCallback callback;
+    private FragmentMainEmptyBinding binding;
     private boolean isNetworkConnected;
     private String[] gasDefaults;
-    private int stationId;
 
     public interface MainEmptyCallback {
         void onSpanClick();
@@ -50,8 +41,6 @@ public class MainEmptyFragment extends Fragment {
         if(getArguments() != null) {
             this.isNetworkConnected = getArguments().getBoolean("network", true);
             this.gasDefaults = getArguments().getStringArray("gasDefaults");
-            this.stationId = getArguments().getInt("stationId", 0);
-            log.i("args: %s, %s, %s", isNetworkConnected, gasDefaults, stationId);
         }
     }
 
@@ -59,7 +48,7 @@ public class MainEmptyFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
-        FragmentMainEmptyBinding binding = FragmentMainEmptyBinding.inflate(inflater, container, false);
+        binding = FragmentMainEmptyBinding.inflate(inflater, container, false);
 
         SpannableString message = getNoStationMessage();
         binding.tvEmptyView.setText(message);
@@ -67,7 +56,12 @@ public class MainEmptyFragment extends Fragment {
         binding.tvEmptyView.setHighlightColor(Color.TRANSPARENT);
 
         return binding.getRoot();
+    }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 
     private SpannableString getNoStationMessage() {

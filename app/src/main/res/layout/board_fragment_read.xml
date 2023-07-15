@@ -84,7 +84,7 @@
                     android:textSize="@dimen/contentNormal"
                     app:layout_constraintStart_toEndOf="@+id/img_userpic"
                     app:layout_constraintTop_toTopOf="@+id/img_userpic" />
-
+                <!--
                 <TextView
                     android:id="@+id/tv_autoinfo"
                     android:layout_width="0dp"
@@ -96,7 +96,7 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="@id/tv_username"
                     app:layout_constraintBottom_toBottomOf="@id/tv_username"/>
-
+                -->
                 <TextView
                     android:id="@+id/tv_posting_date"
                     android:layout_width="0dp"

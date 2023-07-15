@@ -1,25 +1,17 @@
 package com.silverback.carman.fragments;
 
-
 import android.app.Dialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
-
 import com.silverback.carman.databinding.DialogAlertGeneralBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 public class CustomDialogFragment extends DialogFragment {
-
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(CustomDialogFragment.class);
 
     private static CustomDialogFragment alertFragment;
     private FragmentSharedModel fragmentModel;
@@ -27,11 +19,8 @@ public class CustomDialogFragment extends DialogFragment {
     private int category;
 
 
-    private CustomDialogFragment() {
-        // Required empty public constructor
-    }
+    private CustomDialogFragment() {}
 
-    // Singleton type constructor
     public static CustomDialogFragment newInstance(String title, String msg, int page) {
         if(alertFragment == null) alertFragment = new CustomDialogFragment();
         Bundle args = new Bundle();
@@ -62,9 +51,7 @@ public class CustomDialogFragment extends DialogFragment {
         binding.tvMessage.setText(message);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
-
         builder.setView(binding.getRoot()).setPositiveButton("confirm", (dialog, which) -> {
-            log.i("dialog: %s, %s", dialog, which);
             switch(category) {
                 case Constants.GAS:
                     fragmentModel.setAlertGasResult(true);
@@ -75,8 +62,6 @@ public class CustomDialogFragment extends DialogFragment {
                     break;
 
                 case Constants.BOARD:
-                    log.i("post removed notification: %s", dialog);
-                    //fragmentModel.getAlertPostResult().setValue(true);
                     Bundle result = new Bundle();
                     result.putBoolean("confirmed", true);
                     getParentFragmentManager().setFragmentResult("removePost", result);
@@ -85,14 +70,8 @@ public class CustomDialogFragment extends DialogFragment {
 
             dismiss();
 
-        }).setNegativeButton("cancel", (dialog, which) -> {
-            //fragmentSharedModel.getAlertPostResult().setValue(false);
-            log.i("cancel clicked");
-            dismiss();
-        });
+        }).setNegativeButton("cancel", (dialog, which) -> dismiss());
 
         return builder.create();
     }
-
-
 }

@@ -32,7 +32,7 @@ public class StationFavRunnable implements Runnable {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationFavRunnable.class);
 
-    // Objects
+
     private final StationFavoriteMethods mCallback;
 
     // Interface
@@ -65,9 +65,10 @@ public class StationFavRunnable implements Runnable {
         mCallback.setFavoriteThread(Thread.currentThread());
         try {
             if(Thread.interrupted()) throw new InterruptedException();
+            final String key = "F186170711";
             Call<FavStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
-                    .getStationInfoModel("F186170711", mCallback.getStationId(), "json");
+                    .getStationInfoModel(key, mCallback.getStationId(), "json");
 
             call.enqueue(new Callback<FavStationModel>() {
                 @Override
@@ -89,8 +90,6 @@ public class StationFavRunnable implements Runnable {
             e.printStackTrace();
         }
     }
-
-
 
     private static class RetrofitClient {
         private final RetrofitApi retrofitApi;

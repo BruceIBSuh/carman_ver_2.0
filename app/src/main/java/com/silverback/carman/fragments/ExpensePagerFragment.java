@@ -2,7 +2,6 @@ package com.silverback.carman.fragments;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -11,14 +10,11 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.silverback.carman.BaseActivity;
-import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.GasManagerDao;
 import com.silverback.carman.database.ServiceManagerDao;
 import com.silverback.carman.databinding.FragmentPagerExpenseBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
@@ -27,40 +23,19 @@ import java.util.List;
 
 public class ExpensePagerFragment extends Fragment {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(ExpensePagerFragment.class);
-
     private final static DecimalFormat df = BaseActivity.getDecimalFormatInstance();
-    // Objects
     private FragmentPagerExpenseBinding binding;
     private CarmanDatabase mRoom;
     private FragmentSharedModel fragmentModel;
     private List<GasManagerDao.RecentGasData> gasDataList;
     private List<ServiceManagerDao.RecentServiceData> serviceList;
 
-    // Fields
     private int autoId;
     private int page, category;
     private String lastInfo;
 
-    private ExpensePagerFragment(){
-        // Default Constructor. Leave this empty!
-    }
-    /*
-    private static class FragmentHolder {
-        private static final ExpensePagerFragment INSTANCE = new ExpensePagerFragment();
-    }
-    public static ExpensePagerFragment getInstance(int page) {
-        log.i("static init:%s", page);
-        Bundle args = new Bundle();
-        args.putInt("page", page);
-        FragmentHolder.INSTANCE.setArguments(args);
-        return FragmentHolder.INSTANCE;
-    }
-    */
+    private ExpensePagerFragment(){}
 
-    // Instantiate Singleton of ExpensePagerFragment using Eager Initialization. Other type of
-    // initialization should cause an error.
     public static ExpensePagerFragment getInstance(int pageNumber, int autoId) {
         ExpensePagerFragment instance = new ExpensePagerFragment();
         Bundle args = new Bundle();
@@ -77,7 +52,7 @@ public class ExpensePagerFragment extends Fragment {
             this.page = getArguments().getInt("page");
             this.autoId = getArguments().getInt("autoId");
         }
-        // Instantiate CarmanDatabase as a type of singleton instance
+
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
     }
@@ -85,6 +60,7 @@ public class ExpensePagerFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+
         binding = FragmentPagerExpenseBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -92,32 +68,24 @@ public class ExpensePagerFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // Observe if the fragment in the bottom viewpager changes b/w ExpenseGasFragment and
-        // ExpenseServiceFragment.
+
         fragmentModel.getCurrentFragment().observe(getViewLifecycleOwner(), category -> {
             this.category = category;
             dispRecentExpensePager(category, page);
         });
     }
 
-    /*
     @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if(item.getItemId() == R.id.save_expense){
-            return false;
-        } else return super.onOptionsItemSelected(item);
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
-     */
 
-    // @param:category - current page of the bottom viewpager
-    // @param:page - current page of the top viewpager
     public void dispRecentExpensePager(int category, int page) {
-        // Query the recent data as the type of LiveData using Room(query on worker thread)
         this.category = category;
         if(category == Constants.GAS) {
             mRoom.gasManagerModel().loadRecentGasData(autoId).observe(getViewLifecycleOwner(), data -> {
                 gasDataList = data;
-                log.i("data list: %s", gasDataList.size());
                 lastInfo = (data.size() > page)? displayLastInfo(page): getString(R.string.toast_expense_no_data);
                 binding.tvLastInfo.setText(lastInfo);
             });
@@ -130,11 +98,7 @@ public class ExpensePagerFragment extends Fragment {
         }
     }
 
-    //Display the last 5 info retrieved from SQLite DB in the ViewPager with 5 fragments
-    //@SuppressWarnings("ConstantConditions")
     private String displayLastInfo(int page) {
-        // The latest mileage should be retrieved from SharedPreferernces. Otherwise, the last mileage
-        // be retrieved from DB because the mileage value column in GasManagerTable and
         String format = requireContext().getResources().getString(R.string.date_format_1);
         String won = getString(R.string.unit_won);
         String liter = getString(R.string.unit_liter);
@@ -149,8 +113,7 @@ public class ExpensePagerFragment extends Fragment {
             return a + b + c + d + e;
 
         } else if(category == Constants.SVC) {
-            if(serviceList.size() == 0) return null; // Check it out why this method is invoked!!
-
+            if(serviceList == null || serviceList.size() == 0) return null;
             String date = BaseActivity.formatMilliseconds(format, serviceList.get(page).dateTime);
             String a = String.format("%-8s%s%s", getString(R.string.svc_label_date), date,"\n");
             String b = String.format("%-8s%s%s", getString(R.string.svc_label_provider), serviceList.get(page).svcName, "\n");

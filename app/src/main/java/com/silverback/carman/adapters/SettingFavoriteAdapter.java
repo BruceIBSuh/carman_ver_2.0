@@ -17,8 +17,6 @@ import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.CardviewSettingFavoriteBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
 
@@ -29,12 +27,11 @@ import java.util.List;
 public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavoriteAdapter.ViewHolder>
         implements ItemTouchHelperCallback.RecyclerItemMoveListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingFavoriteAdapter.class);
-
     private final List<FavProviderEntity> favoriteList;
     private final SparseArray<DocumentSnapshot> sparseSnapshotArray;
     private final OnFavoriteAdapterListener mListener;
     private ViewGroup parent;
+    private final int category;
 
 
     public interface OnFavoriteAdapterListener {
@@ -42,12 +39,11 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
         void deleteFavorite(int cqtegory, int position);
     }
 
-    // Constructor
-    public SettingFavoriteAdapter(List<FavProviderEntity> favoriteList,
+    public SettingFavoriteAdapter(int category, List<FavProviderEntity> favoriteList,
                                   SparseArray<DocumentSnapshot> snapshotArray,
                                   OnFavoriteAdapterListener listener) {
-
         mListener = listener;
+        this.category = category;
         this.favoriteList = favoriteList;
         this.sparseSnapshotArray = snapshotArray;
     }
@@ -72,12 +68,11 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
             if(!snapshot.exists()) return;
             EvaluateFavStation eval = snapshot.toObject(EvaluateFavStation.class);
             if(eval != null) {
-                long favNum = eval.favoriteNum;//getFavoriteNum();
-                long evalNum = eval.evalNum;//getEvalNum();
-                long evalSum = eval.evalSum;//getEvalSum();
-
+                long favNum = eval.favoriteNum;
                 binding.tvValueRegisterFavorite.setText(String.valueOf(favNum));
 
+                long evalNum = eval.evalNum;
+                long evalSum = eval.evalSum;
                 if(evalNum == 0) return;
                 float rating = (float)(evalSum / evalNum);
                 binding.rbFavorite.setStepSize(0.5f);
@@ -100,17 +95,14 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         final FavProviderEntity provider = favoriteList.get(position);
-        // Bind the favorite name and address
         holder.bindToFavorite(provider);
 
-        // Bind the favorite registration number and the rating, if any.
         if(sparseSnapshotArray.size() > 0 && sparseSnapshotArray.get(position) != null)
             holder.bindToEval(sparseSnapshotArray.get(position));
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads) {
-        // Indicate the first-row favorite with difference color.
         if (position == 0) holder.itemView.setBackgroundColor(Color.parseColor("#B0C4DE"));
         else holder.itemView.setBackgroundColor(Color.WHITE);
         
@@ -131,14 +123,11 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
         return favoriteList.size();
     }
 
-
-    // The following 2 callback methods
     @Override
     public void onDragItem(int from, int to) {
         DocumentSnapshot fromSnapshot;
         DocumentSnapshot toSnapshot;
 
-        // Drag an item down, swapping the positions.
         if (from < to) {
             fromSnapshot = sparseSnapshotArray.get(from);
             toSnapshot = sparseSnapshotArray.get(to);
@@ -146,10 +135,7 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
             sparseSnapshotArray.remove(to);
 
             for (int i = from; i < to; i++) {
-                // Swap the FavorteProviderEntity positioned at from with that positioned at to,
                 Collections.swap(favoriteList, i, i + 1);
-
-                // Swap the DocumentSnapshot positioned at the key of from and the key of to.
                 if(fromSnapshot != null) sparseSnapshotArray.put(to, fromSnapshot);
                 if(toSnapshot != null) sparseSnapshotArray.put(from, toSnapshot);
             }
@@ -162,20 +148,15 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
 
             for (int i = from; i > to; i--) {
                 Collections.swap(favoriteList, i, i - 1);
-                // Change a new key if the snapshot is not null.
                 if(fromSnapshot != null) sparseSnapshotArray.put(to, fromSnapshot);
                 if(toSnapshot != null) sparseSnapshotArray.put(from, toSnapshot);
             }
         }
 
         notifyItemMoved(from, to);
-
-        // Retain the eval data when dragging.
         notifyItemChanged(from, toSnapshot);
         notifyItemChanged(to, fromSnapshot);
 
-        // If an item is dragged up to the first place in the list, it is notified that a new favorite
-        // is set up to the first placeholder, ready to display the price in MainActivity.
         if(to == 0) {
             mListener.setFirstPlaceholder(Constants.GAS, favoriteList.get(to).stationId);
         }
@@ -183,13 +164,15 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
 
     @Override
     public void onDeleteItem(final int pos) {
-        Snackbar snackbar = Snackbar.make(parent, "Do you really remove this item?", Snackbar.LENGTH_SHORT);
-        snackbar.setAction("REMOVE", v -> {
-            mListener.deleteFavorite(Constants.GAS, pos);
-            //favoriteList.remove(pos);
-            //notifyItemRemoved(pos);
-            snackbar.dismiss();
+        String name = favoriteList.get(pos).stationName;
+        String msg = (category == 0)
+                ? parent.getContext().getString(R.string.pref_msg_delete_gas)
+                : parent.getContext().getString(R.string.pref_msg_delete_service);
 
+        Snackbar snackbar = Snackbar.make(parent, String.format(msg, name), Snackbar.LENGTH_SHORT);
+        snackbar.setAction(parent.getContext().getString(R.string.delete), v -> {
+            mListener.deleteFavorite(category, pos);
+            snackbar.dismiss();
 
         }).addCallback(new Snackbar.Callback() {
             @Override
@@ -203,18 +186,11 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
         snackbar.show();
     }
 
-    public List<FavProviderEntity> getFavoriteList() {
-        return favoriteList;
-    }
 
-    // Invoked from SettingFavListFragment/SettingFavSvcFragment as a provider has retrieved
-    // any evaluation data from Firestore.
     public void addSparseSnapshotArray(int position, DocumentSnapshot snapshot) {
         sparseSnapshotArray.put(position, snapshot);
     }
 
-    // @ProperyName marks a field to be renamed when serialized, with which specifies the name
-    // a Java property gets in the JSON of the document.
     public static class EvaluateFavStation {
         @PropertyName("eval_num")
         public long evalNum;
@@ -223,32 +199,6 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
         @PropertyName("favorite_num")
         public long favoriteNum;
 
-        public EvaluateFavStation() {
-            // Leave empty constructor
-        }
-
-        /*
-        public EvaluateFavStation(int evalNum, int evalSum, int favoriteNum) {
-            this.evalNum = evalNum;
-            this.evalSum = evalSum;
-            this.favoriteNum = favoriteNum;
-        }
-
-
-
-        @PropertyName("eval_num")
-        public long getEvalNum() {
-            return evalNum;
-        }
-        @PropertyName("eval_sum")
-        public long getEvalSum() {
-            return evalSum;
-        }
-        @PropertyName("favorite_num")
-        public long getFavoriteNum() {
-            return favoriteNum;
-        }
-
-         */
+        public EvaluateFavStation() {}
     }
 }

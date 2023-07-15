@@ -25,12 +25,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.R;
-import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SettingSvcItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.SettingFragmentChklstBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -44,10 +41,6 @@ import java.util.Objects;
 public class SettingSvcItemFragment extends Fragment implements
         SettingSvcItemAdapter.OnServiceItemAdapterCallback {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingSvcItemFragment.class);
-
-    // Objects
     private SettingFragmentChklstBinding binding;
     private CarmanDatabase mRoom;
     private FragmentSharedModel fragmentModel;
@@ -56,34 +49,25 @@ public class SettingSvcItemFragment extends Fragment implements
     private SettingSvcItemDlgFragment dlgFragment;
     private JSONArray jsonSvcItemArray;
 
-    public SettingSvcItemFragment() {
-        // Required empty public constructor
-    }
+    public SettingSvcItemFragment() {}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Indicate the fragment has the option menu, invoking onCreateOptionsMenu()
         requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-
-
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         dlgFragment = new SettingSvcItemDlgFragment();
 
         String json = mSettings.getString(Constants.SERVICE_ITEMS, null);
         String mileage = mSettings.getString(Constants.AVERAGE, "10,000");
-        //int average = Integer.parseInt(Objects.requireNonNull(mSettings.getString(Constants.AVERAGE, "10000")));
         int average = Integer.parseInt(Objects.requireNonNull(mileage).replace(",", ""));
         try {
             jsonSvcItemArray = new JSONArray(json);
             mAdapter = new SettingSvcItemAdapter(jsonSvcItemArray, average, this);
         } catch(JSONException e) { e.printStackTrace();}
 
-        // ViewModel to share data b/w SettingServiceItemFragment and SettingSvcItemDlgFragment.
-        // SettingServiceDlgFragmnt adds a service item with its mileage and time to check, data of
-        // which are passed here using FragmentSharedModel as the type of List<String>
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
     }
 
@@ -92,9 +76,7 @@ public class SettingSvcItemFragment extends Fragment implements
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
-        //View localView = inflater.inflate(R.layout.setting_fragment_chklst, container, false);
         binding = SettingFragmentChklstBinding.inflate(inflater, container, false);
-        ///recyclerView = localView.findViewById(R.id.recycler_chklist);
         binding.recyclerChklist.setHasFixedSize(true);
         binding.recyclerChklist.setLayoutManager(new LinearLayoutManager(getActivity()));
 
@@ -132,7 +114,6 @@ public class SettingSvcItemFragment extends Fragment implements
 
                 } else if (menuItem.getItemId() == R.id.action_add_user) {
                     dlgFragment.show(getChildFragmentManager(), null);
-                    // FragmentResult API to communicate b/w fragment and child fragment.
                     getChildFragmentManager().setFragmentResultListener("serviceItem",
                             getViewLifecycleOwner(), (requestKey, result) -> {
                                 if (requestKey.matches("serviceItem")) addNewItem(result);
@@ -154,8 +135,6 @@ public class SettingSvcItemFragment extends Fragment implements
             jsonSvcItemArray.put(from, toObject);
             jsonSvcItemArray.put(to, fromObject);
             mAdapter.notifyItemMoved(from, to);
-            // Partial binding to change the index number ahead of each item when dragging the item.
-            // notifyItemRangeChanged(int start, int count, Object payload)
             mAdapter.notifyItemRangeChanged(Math.min(from, to), Math.abs(from - to) + 1, true);
 
         } catch(JSONException e) { e.printStackTrace(); }
@@ -163,17 +142,12 @@ public class SettingSvcItemFragment extends Fragment implements
 
     @Override
     public void delServiceItem(int position) {
-        // Check if any maintenance history exists with this item.
         String itemName = jsonSvcItemArray.optJSONObject(position).optString("name");
         int itemId = mRoom.servicedItemModel().queryServicedItemByName(itemName);
-
-        // Split the Snackbar message according to whehter the history exists or not.
         String warning = (itemId > 0)
                 ? getString(R.string.pref_snackbar_delete_history)
                 :getString(R.string.pref_snackbar_delete_no_history);
 
-        // Set Snackbar action to remove the item from the list and the adapter should be rebound
-        // when clicking the confirm.
         Snackbar snackbar = Snackbar.make(binding.recyclerChklist, warning, Snackbar.LENGTH_LONG);
         snackbar.setAction("REMOVE", v -> {
             jsonSvcItemArray.remove(position);
@@ -191,8 +165,6 @@ public class SettingSvcItemFragment extends Fragment implements
         });
 
         snackbar.show();
-
-
     }
 
     @Override
@@ -210,7 +182,6 @@ public class SettingSvcItemFragment extends Fragment implements
         String itemName = result.getString("name");
         int mileage = result.getInt("mileage");
         int month = result.getInt("month");
-        log.i("add an item: %s, %s, %s", itemName, mileage, month);
         boolean isItemExist = false;
 
         try {

@@ -15,26 +15,21 @@ import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.database.GasManagerDao;
 import com.silverback.carman.databinding.MainContentPagerConfigBinding;
 import com.silverback.carman.databinding.MainContentPagerTotalBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
 public class MainExpensePagerFragment extends Fragment {
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainExpensePagerFragment.class);
 
     private static final int NumOfPrevMonths = 3;
     private enum ExpensePage { TotalExpense, ConfigExpense }
@@ -45,20 +40,13 @@ public class MainExpensePagerFragment extends Fragment {
     private ExpensePage expensePage;
     private Calendar calendar;
     private DecimalFormat df;
-    //private SimpleDateFormat sdf;
     private CarmanDatabase mRoom;
     private FragmentSharedModel fragmentSharedModel;
     private int position;
     private int autoId;
-
-    // LONG DISTANCE VOYAGER: MainActivity -> MainContentFragment -> MainContentFeedAdapter
-    // -> MainExpensePagerAdapter -> MainExpensePagerFragment: REFACTOR REQUIRED !!!
-    // The value is passed from MainContentFragment via FragmentViewModel.get
     private boolean isAnimated;
 
-    private MainExpensePagerFragment() {
-        // Required empty public constructor
-    }
+    private MainExpensePagerFragment() {}
 
     public static MainExpensePagerFragment newInstance(int position, int autoId) {
         MainExpensePagerFragment fragment = new MainExpensePagerFragment();
@@ -81,9 +69,6 @@ public class MainExpensePagerFragment extends Fragment {
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity());
         calendar = Calendar.getInstance(Locale.getDefault());
         fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
-        //sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
-        //SimpleDateFormat sdf2 = new SimpleDateFormat(getString(R.string.date_format_6), Locale.getDefault());
-        //df = new DecimalFormat("#,###");
         df = (DecimalFormat) NumberFormat.getInstance();
         df.applyPattern("#,###");
 
@@ -94,8 +79,6 @@ public class MainExpensePagerFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-
-        log.i("onCreateView");
         monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
         switch(expensePage){
             case TotalExpense:
@@ -111,21 +94,22 @@ public class MainExpensePagerFragment extends Fragment {
                 return expConfigBinding.getRoot();
         }
 
-
         return null;
     }
 
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        // The total expense number should be animated not only when the expense changes in
-        // ExpenseActivity but also when the auto changes in SettingActivity. However, when the
-        // content fragment replaces the station fragment, the total number animation does not work.
         fragmentSharedModel.isMainNumAnimated().observe(getViewLifecycleOwner(), b -> isAnimated = b);
     }
 
-    // Animate the number of total expense for this month.
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if(totalBinding != null) totalBinding = null;
+        if(expConfigBinding != null) expConfigBinding = null;
+    }
+
     private void animateTotalExpense(int targetExpense) {
         if(isAnimated) {
             ValueAnimator animator = ValueAnimator.ofInt(0, targetExpense);
@@ -137,11 +121,9 @@ public class MainExpensePagerFragment extends Fragment {
                 totalBinding.tvTotalExpense.setText(total);
             });
 
-
             animator.addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animation) {
-                    log.i("animation end");
                     super.onAnimationEnd(animation);
                     monthlyExpense.queryPrevMonthExpense();
                 }
@@ -155,7 +137,6 @@ public class MainExpensePagerFragment extends Fragment {
         }
     }
 
-    // Class for setting a month and query the expenses
     private class RecentMonthlyExpense {
         LifecycleOwner lifeCycleOwner;
         int[] arrExpense;
@@ -167,7 +148,6 @@ public class MainExpensePagerFragment extends Fragment {
             this.lifeCycleOwner = lifeCyclerOvwner;
             arrExpense = new int[NumOfPrevMonths];
             arrConfig = new int[4];
-            //totalExpense = 0;
             count = 1;
         }
 
@@ -180,7 +160,6 @@ public class MainExpensePagerFragment extends Fragment {
             return calendar.getTimeInMillis();
         }
 
-        // @paramm isStart : true - first day, false last day of the previous month
         long setPreviousMonth(boolean isStart) {
             if(isStart) {
                 calendar.add(Calendar.MONTH, -1);
@@ -199,12 +178,9 @@ public class MainExpensePagerFragment extends Fragment {
         }
 
         LiveData<List<ExpenseBaseDao.ExpenseByMonth>> queryMonthlyExpense(long start, long end) {
-            log.i("auto id in MainExpensePagerFragment: %s", autoId);
             return mRoom.expenseBaseModel().loadTotalExpenseByMonth(autoId, start, end);
         }
 
-        // Retrieve the total expense of this month, putting it in the array for the graph and
-        // animate the number.
         void queryThisMonthExpense() {
             long start = setThisMonth();
             long end = System.currentTimeMillis();
@@ -217,9 +193,6 @@ public class MainExpensePagerFragment extends Fragment {
             });
         }
 
-        // Query the expense data of previous months except the current one.
-        // BUGS AROUND HERE WHEN GETTING RESULT FROM saveExpense()!!!
-        // IllegalStateException: Can't access the Fragment View's LifecycleOwner when getView() is null.
         void queryPrevMonthExpense() {
             for(int i = 1; i < NumOfPrevMonths; i++) {
                 int index = i;
@@ -242,13 +215,10 @@ public class MainExpensePagerFragment extends Fragment {
             }
         }
 
-
         void setMonthlyExpenseConfig() {
             long start = setThisMonth();
             long end = System.currentTimeMillis();
 
-            // First, query the gas and serviee expense in the current month from ExpenseBaseEntity, then
-            // retrieve the wash expense from GasManagerEntity.
             mRoom.expenseBaseModel().queryExpenseConfig(autoId, start, end).observe(getViewLifecycleOwner(), configs -> {
                 gasTotal = 0;
                 svcTotal = 0;
@@ -265,16 +235,12 @@ public class MainExpensePagerFragment extends Fragment {
                         miscTotal += miscExpense.extraPayment;
                     }
 
-                    // Display this month's expense by Category only after querying gas, svc, and
-                    // wash done.
-                    log.i("config: %s, %s, %s", gasTotal, washTotal, miscTotal);
                     int gasOnly = gasTotal - washTotal - miscTotal;
                     expConfigBinding.tvExpenseGas.setText(df.format(gasOnly));
                     expConfigBinding.tvExpenseSvc.setText(df.format(svcTotal));
                     expConfigBinding.tvExpenseWash.setText(df.format(washTotal));
                     expConfigBinding.tvExpenseMisc.setText(df.format(miscTotal));
 
-                    // Pass the data to the custom graph view.
                     int[] data = {gasOnly, svcTotal, washTotal, miscTotal};
                     expConfigBinding.expenseConfigView.setExpenseConfigData(data);
                 });
