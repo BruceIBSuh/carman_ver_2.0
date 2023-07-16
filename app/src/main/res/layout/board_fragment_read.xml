@@ -28,9 +28,9 @@
                 android:layout_height="?attr/actionBarSize"
                 android:background="@color/bgToolbar"
                 android:elevation="2dp"
-                app:contentInsetLeft="8dp"
-                app:contentInsetStart="8dp"
-                app:titleMarginStart="16dp"
+                app:contentInsetLeft="0dp"
+                app:contentInsetStart="0dp"
+                app:contentInsetStartWithNavigation="0dp"
                 app:titleTextColor="#FFFFFF"
                 app:navigationIcon="?homeAsUpIndicator"
                 app:layout_collapseMode="pin">

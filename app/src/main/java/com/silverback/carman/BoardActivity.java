@@ -293,12 +293,15 @@ public class BoardActivity extends BaseActivity implements
         if(chkboxList.get(1) != null && chkboxList.get(1).isChecked()) {
             ssb.append(chkboxList.get(1).getText()).append(" ").append(chkboxList.get(0).getText());
             for(int i = 2; i < chkboxList.size(); i++) {
-                if(chkboxList.get(i).isChecked()) ssb.append(" ").append(chkboxList.get(i).getText());
+                if(chkboxList.get(i).isChecked()) {
+                    ssb.append(" ").append(chkboxList.get(i).getText());
+                }
             }
 
             int start = cbAutoFilter.get(1).length() + 1;
             int end = ssb.length();
             ssb.setSpan(new RelativeSizeSpan(0.6f), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
         } else { ssb.append(chkboxList.get(0).getText());}
 
         ssb.append(String.format("%4s", getString(R.string.board_filter_club)));

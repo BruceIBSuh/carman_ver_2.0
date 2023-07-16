@@ -197,11 +197,13 @@ public class BoardReadFragment extends DialogFragment implements
         if(postingObject.userId != null && postingObject.userId.equals(viewerId)) {
             binding.toolbarBoardRead.inflateMenu(R.menu.board_options_read);
             binding.toolbarBoardRead.setOnMenuItemClickListener(this);
+
+        } else if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
+            showAutoClubEmblem();
         }
 
-        setUserProfile(postingObject, binding.tvUsername, binding.imgUserpic);
 
-        showAutoClubEmblem(page);
+        setUserProfile(postingObject, binding.tvUsername, binding.imgUserpic);
         binding.tvPostTitle.setText(postingObject.postTitle);
 
         String dateFormat = getString(R.string.date_format_3);
@@ -522,8 +524,8 @@ public class BoardReadFragment extends DialogFragment implements
                 imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
                 final int range = totalRange / 6;
                 spannable.setSpan(new AbsoluteSizeSpan(range), 0, spannable.length(), flag);
-                binding.toolbarBoardRead.setTitle(spannable);
-                binding.toolbarBoardRead.setSubtitle(postingObject.userName);
+                binding.toolbarBoardRead.setTitle(" " + spannable);
+                binding.toolbarBoardRead.setSubtitle(" " + postingObject.userName);
                 binding.toolbarBoardRead.setNavigationIcon(null);
 
                 break;
@@ -637,8 +639,7 @@ public class BoardReadFragment extends DialogFragment implements
         }
     }
 
-    private void showAutoClubEmblem(int page) {
-        if(page != BoardActivity.PostingBoard.AUTOCLUB.ordinal()) return;
+    private void showAutoClubEmblem() {
         if(autofilter.get(0) != null  && !viewerId.matches(postOwnerId)) {
             ImageView imgview = binding.toobarEmblem;
             final int x = imgview.getMeasuredWidth();
@@ -648,13 +649,13 @@ public class BoardReadFragment extends DialogFragment implements
             else if(!TextUtils.isEmpty(autoEmblem)) {
                 Uri uri = Uri.parse(autoEmblem);
                 imgUtil.applyGlideToEmblem(uri, x, y, imgview);
+
             } else {
                 Glide.with(this).load((Uri) null)
                         .placeholder(R.drawable.ic_car_blank_white)
                         .fitCenter().circleCrop().into(imgview);
             }
         }
-
     }
 
 
