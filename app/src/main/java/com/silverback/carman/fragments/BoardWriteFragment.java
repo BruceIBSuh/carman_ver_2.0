@@ -68,6 +68,7 @@ public class BoardWriteFragment extends DialogFragment implements
     private FragmentSharedModel fragmentModel;
     private ImageViewModel imgViewModel;
 
+    private List<String> checkedItem;
     private List<Uri> uriImageList;
     private SparseArray<Uri> sparseUriArray;
     private List<String> cbAutoFilter;
@@ -76,6 +77,7 @@ public class BoardWriteFragment extends DialogFragment implements
     private String userId, userName, autofilter;
     private int marginPlus, page;
     private boolean isGeneral;
+    private boolean isLocked;
     private final int autoPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
 
     public BoardWriteFragment() {}
@@ -87,6 +89,8 @@ public class BoardWriteFragment extends DialogFragment implements
             userId = getArguments().getString("userId");
             userName = getArguments().getString("userName");
             page = getArguments().getInt("page");
+            isLocked = getArguments().getBoolean("isLocked");
+            checkedItem = getArguments().getStringArrayList("checkedList");
             if(page == autoPage) autofilter = getArguments().getString("autofilter");
         }
 
@@ -170,9 +174,10 @@ public class BoardWriteFragment extends DialogFragment implements
 
     @Override
     public void onDestroyView() {
+        super.onDestroyView();
         fragmentModel.getImageChooser().removeObservers(this);
         imgViewModel.getDownloadBitmapUri().removeObservers(this);
-        super.onDestroyView();
+        binding = null;
     }
 
     @Override
@@ -241,7 +246,7 @@ public class BoardWriteFragment extends DialogFragment implements
         binding.layoutAutofilter.addView(cbGeneral, params);
 
         jsonAutoArray.remove(2); //exclue the auto type
-        for(int i = 0; i < jsonAutoArray.length(); i++) { // Exclude the auto type.
+        for(int i = 0; i < jsonAutoArray.length(); i++) {
             CheckBox cbType = new CheckBox(getContext());
             cbType.setTag(i);
             cbType.setOnCheckedChangeListener(this);
@@ -259,6 +264,11 @@ public class BoardWriteFragment extends DialogFragment implements
                 if(i == 0) {
                     cbType.setChecked(true); // automatically invoke the listener.
                     cbType.setEnabled(false);
+                } else {
+                    cbType.setEnabled(!isLocked);
+                    if(checkedItem.contains(jsonAutoArray.optString(i))) {
+                        cbType.setChecked(true);
+                    }
                 }
             }
 

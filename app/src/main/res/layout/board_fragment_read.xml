@@ -28,9 +28,10 @@
                 android:layout_height="?attr/actionBarSize"
                 android:background="@color/bgToolbar"
                 android:elevation="2dp"
-                app:contentInsetLeft="0dp"
-                app:contentInsetStart="0dp"
+                app:contentInsetLeft="3dp"
+                app:contentInsetStart="3dp"
                 app:contentInsetStartWithNavigation="0dp"
+                app:titleMarginStart="8dp"
                 app:titleTextColor="#FFFFFF"
                 app:navigationIcon="?homeAsUpIndicator"
                 app:layout_collapseMode="pin">
@@ -113,12 +114,13 @@
                     android:layout_width="15dp"
                     android:layout_height="15dp"
                     android:layout_marginEnd="8dp"
-                    android:src="@drawable/img_compathy"
-                    android:scaleType="fitCenter"
                     android:contentDescription="@null"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_compathy"
+                    app:layout_constraintBottom_toBottomOf="@id/tv_posting_date"
                     app:layout_constraintEnd_toStartOf="@id/tv_cnt_compathy"
                     app:layout_constraintTop_toTopOf="@id/tv_posting_date"
-                    app:layout_constraintBottom_toBottomOf="@id/tv_posting_date"/>
+                    tools:ignore="ImageContrastCheck" />
 
                 <TextView
                     android:id="@+id/tv_cnt_compathy"

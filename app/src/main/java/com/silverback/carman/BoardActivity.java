@@ -262,6 +262,8 @@ public class BoardActivity extends BaseActivity implements
         args.putInt("page", postingPage);
         if(postingPage == PostingBoard.AUTOCLUB.ordinal()) {
             args.putString("autofilter", jsonAutoFilter);
+            args.putBoolean("isLocked", isLocked);
+            args.putStringArrayList("checkedList", cbAutoFilter);
         }
         writePostFragment.setArguments(args);
 

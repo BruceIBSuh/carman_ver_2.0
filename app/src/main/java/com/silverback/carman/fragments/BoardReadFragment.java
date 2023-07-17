@@ -68,6 +68,8 @@ import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.BoardCommentAdapter;
 import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.databinding.BoardFragmentReadBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -90,6 +92,8 @@ public class BoardReadFragment extends DialogFragment implements
         BoardReadFeedAdapter.ReadFeedAdapterCallback,
         BoardCommentAdapter.CommentAdapterListener,
         QueryPostPaginationUtil.OnQueryPaginationCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFragment.class);
 
     private static final int STATE_COLLAPSED = 0;
     private static final int STATE_EXPANDED = 1;
@@ -244,7 +248,16 @@ public class BoardReadFragment extends DialogFragment implements
         super.onViewCreated(view, savedInstanceState);
         imgViewModel.getGlideDrawableTarget().observe(this, drawable -> {
             binding.toolbarBoardRead.setLogo(drawable);
-            binding.toolbarBoardRead.setContentInsetStartWithNavigation(0);
+            binding.toolbarBoardRead.setLogoDescription("usreImage");
+
+            for(int i = 0; i < binding.toolbarBoardRead.getChildCount(); i++) {
+                View childView = binding.toolbarBoardRead.getChildAt(i);
+                log.i("childview: %s", childView.getContentDescription());
+                if(!TextUtils.isEmpty(childView.getContentDescription())) {
+                    childView.setOnClickListener(v -> dismiss());
+                    break;
+                }
+            }
         });
     }
 
@@ -484,6 +497,7 @@ public class BoardReadFragment extends DialogFragment implements
         checkUserName();
         if(!hasUserName) view.clearFocus();
     }
+
     private abstract class AppBarStateChangeListener implements AppBarLayout.OnOffsetChangedListener {
         abstract void onStateChanged(AppBarLayout appBarLayout, int state);
         int mCurrentState = STATE_IDLE;
@@ -524,8 +538,8 @@ public class BoardReadFragment extends DialogFragment implements
                 imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
                 final int range = totalRange / 6;
                 spannable.setSpan(new AbsoluteSizeSpan(range), 0, spannable.length(), flag);
-                binding.toolbarBoardRead.setTitle(" " + spannable);
-                binding.toolbarBoardRead.setSubtitle(" " + postingObject.userName);
+                binding.toolbarBoardRead.setTitle(spannable);
+                binding.toolbarBoardRead.setSubtitle(postingObject.userName);
                 binding.toolbarBoardRead.setNavigationIcon(null);
 
                 break;
