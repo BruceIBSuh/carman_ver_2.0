@@ -245,7 +245,7 @@ public class BoardWriteFragment extends DialogFragment implements
         cbGeneral.setOnCheckedChangeListener((chkbox, isChecked) -> isGeneral = isChecked);
         binding.layoutAutofilter.addView(cbGeneral, params);
 
-        jsonAutoArray.remove(2); //exclue the auto type
+        jsonAutoArray.remove(2);
         for(int i = 0; i < jsonAutoArray.length(); i++) {
             CheckBox cbType = new CheckBox(getContext());
             cbType.setTag(i);
@@ -262,7 +262,7 @@ public class BoardWriteFragment extends DialogFragment implements
             } else {
                 cbType.setText(jsonAutoArray.optString(i));
                 if(i == 0) {
-                    cbType.setChecked(true); // automatically invoke the listener.
+                    cbType.setChecked(true);
                     cbType.setEnabled(false);
                 } else {
                     cbType.setEnabled(!isLocked);

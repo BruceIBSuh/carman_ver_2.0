@@ -132,7 +132,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup parent, Bundle savedInstanceState){
         this.parentView = parent;
-
         return super.onCreateView(inflater, parent, savedInstanceState);
     }
 

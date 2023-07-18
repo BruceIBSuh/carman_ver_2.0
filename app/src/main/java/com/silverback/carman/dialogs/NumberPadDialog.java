@@ -1,73 +1,30 @@
 package com.silverback.carman.dialogs;
 
-
 import android.app.Dialog;
 import android.os.Bundle;
-
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
-
-import android.view.View;
-import android.widget.Button;
-import android.widget.TextView;
-import android.widget.Toast;
-
-import com.google.android.material.snackbar.Snackbar;
-import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogNumberPadBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.viewmodels.FragmentSharedModel;
-
-import java.lang.ref.WeakReference;
 import java.text.DecimalFormat;
+import java.text.NumberFormat;
 
-/**
- * A simple {@link Fragment} subclass.
- * This class subclasses DialogFragment to input numbers in a view of assocaited forms, no matter
- * what is currency or mileage, with params that receive a view title or unit name.
- */
 public class NumberPadDialog extends DialogFragment implements View.OnClickListener{
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(NumberPadDialog.class);
-
-    // Constants
     private final String[] arrNumber = { "100", "50", "10", "1"};
     private final String[] arrCurrency = { "5만", "1만", "5천", "1천" };
 
-    // Objects
     private DialogNumberPadBinding binding;
-    private FragmentSharedModel fragmentModel;
     private DecimalFormat df;
-
-    // UIs
-    private TextView tvValue, tvUnit;
-    private Button btnSign, btn1, btn2, btn3, btn4;
-
-    // Fields
     private int viewId;
     private int value;
-    private int totalMileage;
     private String initValue, itemLabel, numberType;
     private boolean isCurrency;
     private boolean isPlus;
-
-
-    /*
-    private static NumberPadDialog sNumPad;
-    private NumberPadDialog() {};
-    public static NumberPadDialog getInstance() {
-        //if(numpad == null) numpad = new WeakReference<>(new NumberPadDialog());
-        if(sNumPad == null) sNumPad = new NumberPadDialog();
-        return sNumPad;
-    }
-
-     */
 
     public NumberPadDialog() {}
 
@@ -79,28 +36,41 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
             initValue = getArguments().getString("initValue");
             itemLabel = getArguments().getString("title");
             numberType = getArguments().getString("type");
-            totalMileage = getArguments().getInt("totalMileage");
         }
 
-        fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
-        df = BaseActivity.getDecimalFormatInstance();
+        df = (DecimalFormat) NumberFormat.getNumberInstance();
+        df.applyPattern("#,###");
         value = 0;
         isPlus = true;
     }
 
-    //@SuppressWarnings("ConstantConditions")
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        //View localView = View.inflate(getContext(), R.layout.dialog_number_pad, null);
-        //LayoutInflater inflater = getLayoutInflater();
+
         binding = DialogNumberPadBinding.inflate(getLayoutInflater());
         binding.tvNumpadDefault.setText(initValue);
-        //binding.btnDirectInput.setVisibility(View.GONE);
 
+        binding.tvNumpadDefault.addTextChangedListener(new TextWatcher() {
+           @Override
+           public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+           @Override
+           public void onTextChanged(CharSequence s, int start, int before, int count) {}
+           @Override
+           public void afterTextChanged(Editable editable){
+               binding.tvNumpadDefault.removeTextChangedListener(this);
+               try {
+                   value = Integer.parseInt(editable.toString().replaceAll(",", ""));
+                   String formatted = df.format(value);
+                   binding.tvNumpadDefault.setText(formatted);
+                   binding.tvNumpadDefault.setSelection(formatted.length());
+               } catch(NumberFormatException e) { e.printStackTrace(); }
 
-        // Attach event listeners.
-        //numberPadBinding.tvNumpadDefault.setOnClickListener(click -> numberPadBinding.tvNumpadDefault.setText(initValue));
+               binding.tvNumpadDefault.addTextChangedListener(this);
+
+           }
+        });
+
         binding.imgbtnSign.setOnClickListener(this);
         binding.btnNumpadBtn1.setOnClickListener(this);
         binding.btnNumpadBtn2.setOnClickListener(this);
@@ -122,17 +92,14 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
 
         binding.tvNumpadTitle.setText(itemLabel);
 
-        // Set texts and values of the buttons on the pad in InputBtnPadView.
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setView(binding.getRoot())
                 .setPositiveButton(getString(R.string.btn_confirm), (dialog, which) -> {
-                    // To receive the total sum of the cost of input service items, ViewModel
                     Bundle result = new Bundle();
                     result.putInt("viewId", viewId);
                     result.putInt("number", value);
                     getParentFragmentManager().setFragmentResult("reqNumPad", result);
-                })
-                .setNegativeButton(getString(R.string.btn_cancel), (dialog, which) -> {});
+                }).setNegativeButton(getString(R.string.btn_cancel), (dialog, which) -> {});
 
         return builder.create();
 
@@ -148,15 +115,11 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
     public void onClick(View v) {
         int number = 0;
         try {
-            log.i("number: %s", binding.tvNumpadDefault.getText());
             value = Integer.parseInt(binding.tvNumpadDefault.getText().toString().replace(",", ""));
-            //selectedValue = Objects.requireNonNull(df.parse(binding.tvNumpadDefault.getText().toString())).intValue();
-            log.i("selected value: %s", value);
         } catch (NumberFormatException e) { e.printStackTrace(); }
 
         if(v.getId() == R.id.imgbtn_sign) {
             isPlus = !isPlus;
-            //String sign = (isPlus)? getString(R.string.sign_plus) : getString(R.string.sign_minus);
             int sign = (isPlus)? R.drawable.ic_plus : R.drawable.ic_minus;
             binding.imgbtnSign.setImageResource(sign);
         } else if(v.getId() == R.id.btn_numpad_btn1) {
@@ -169,8 +132,6 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
             number = (isCurrency) ? 1000 : 1;
         }
 
-        // Check if the sign is set to plus or minus and adds or substract a number unless the number
-        // is under zero, in which the number reverts to zero and the sign is set to plus.
         if((value = (isPlus)? value + number : value - number) < 0) {
             value = 0;
             isPlus = !isPlus;
@@ -182,7 +143,6 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
 
     }
 
-    // Set the button name and unit accroding to whether the unit is currency or amount
     private boolean setInputNumberPad(String[] name, String unit) {
         binding.btnNumpadBtn1.setText(name[0]);
         binding.btnNumpadBtn2.setText(name[1]);
@@ -191,5 +151,4 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
         binding.tvNumpadUnit.setText(unit);
         return unit.equals(getString(R.string.unit_won));
     }
-
 }

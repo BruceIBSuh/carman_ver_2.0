@@ -128,6 +128,12 @@ public class SettingSvcItemFragment extends Fragment implements
     }
 
     @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
+    @Override
     public void dragServiceItem(int from, int to) {
         JSONObject fromObject = jsonSvcItemArray.optJSONObject(from);
         JSONObject toObject = jsonSvcItemArray.optJSONObject(to);

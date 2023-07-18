@@ -143,6 +143,12 @@ public class MainStationFragment extends Fragment implements
     }
 
     @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
+    @Override
     public void onEvItemClicked(int position) {
         Intent evIntent = new Intent(getActivity(), StationMapActivity.class);
         evIntent.putExtra("station", FuelStation.EV.ordinal());

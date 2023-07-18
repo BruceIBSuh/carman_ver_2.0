@@ -120,6 +120,13 @@ public class MainPricePagerFragment extends Fragment {
         });
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        distBinding = null;
+        stnBinding = null;
+    }
+
     private void updateStationPrice(StationFavRunnable.Info info) {
         FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(
                 firstFav.favoriteName, firstFav.providerId);
