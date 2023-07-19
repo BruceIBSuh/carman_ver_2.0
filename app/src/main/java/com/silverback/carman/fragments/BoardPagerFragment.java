@@ -3,10 +3,10 @@ package com.silverback.carman.fragments;
 
 import static com.silverback.carman.BoardActivity.AD_VIEW_TYPE;
 import static com.silverback.carman.BoardActivity.PAGINATION;
+import static com.silverback.carman.utils.Constants.AD_POSITION;
 
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
-import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -33,7 +33,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -64,7 +63,7 @@ import java.util.Map;
 import java.util.Objects;
 
 public class BoardPagerFragment extends Fragment implements
-        QueryPostPaginationUtil.OnQueryPaginationCallback,//MenuProvider,
+        QueryPostPaginationUtil.OnQueryPaginationCallback,
         BoardPostingAdapter.OnPostingAdapterCallback {
 
     private FirebaseFirestore firestore;
@@ -74,11 +73,8 @@ public class BoardPagerFragment extends Fragment implements
     private ApplyImageResourceUtil imgutil;
     private FragmentSharedModel fragmentModel;
     private MenuHost menuHost;
-
     private BoardFragmentPagerBinding binding;
     private ProgressBar progbar;
-    private FloatingActionButton fabWrite;
-
     private List<MultiTypePostingItem> multiTypeItemList;
     private ArrayList<String> autofilter;
     private String automaker;
@@ -145,8 +141,6 @@ public class BoardPagerFragment extends Fragment implements
         binding.recyclerBoardPostings.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerBoardPostings.setAdapter(postingAdapter);
         binding.recyclerBoardPostings.addOnScrollListener(scrollListener);
-
-        fabWrite = ((BoardActivity)Objects.requireNonNull(requireActivity())).getFAB();
 
         return binding.getRoot();
     }
@@ -261,20 +255,12 @@ public class BoardPagerFragment extends Fragment implements
             binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
         } else {
-            if(binding.tvEmptyView.getVisibility() == View.VISIBLE) {
-                binding.tvEmptyView.setVisibility(View.GONE);
-                binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-            }
+            binding.tvEmptyView.setVisibility(View.GONE);
+            binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
 
             addPostByCategory(querySnapshot, false);
             isScrollable = true;
         }
-
-        /*
-        if(getActivity() != null && currentPage != BoardActivity.PostingBoard.NOTI.ordinal()) {
-            ((BoardActivity)getActivity()).getFAB().setVisibility(View.VISIBLE);
-        }
-         */
     }
 
     @Override
@@ -289,22 +275,14 @@ public class BoardPagerFragment extends Fragment implements
         isScrollable = false;
     }
 
-
     @Override
     public void getQueryErrorResult(Exception e) {
         progbar.setVisibility(View.GONE);
-        Toast.makeText(getActivity(), e.getMessage(), Toast.LENGTH_SHORT).show();
         isScrollable = false;
         binding.recyclerBoardPostings.removeOnScrollListener(scrollListener);
+        Toast.makeText(getActivity(), e.getMessage(), Toast.LENGTH_SHORT).show();
     }
 
-    @Override
-    public void onAttach(@NonNull Context context) {
-        super.onAttach(context);
-        if(currentPage != BoardActivity.PostingBoard.NOTI.ordinal()) {
-            ((BoardActivity)requireActivity()).getFAB().setVisibility(View.VISIBLE);
-        }
-    }
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
         for(DocumentSnapshot doc : querySnapshot) {
@@ -317,7 +295,7 @@ public class BoardPagerFragment extends Fragment implements
                 ArrayList<String> filters = new ArrayList<>(toObject.getAutofilter());
                 if(filters.containsAll(autofilter)) {
                     postingNumber++;
-                    if(postingNumber > 0 && (postingNumber % 5) == 0) {
+                    if(postingNumber > 0 && (postingNumber % AD_POSITION) == 0) {
                         multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
                     }
 
@@ -326,13 +304,13 @@ public class BoardPagerFragment extends Fragment implements
 
             } else {
                 postingNumber++;
-                if(postingNumber > 0 && (postingNumber % 5) == 0) {
+                if(postingNumber > 0 && (postingNumber % AD_POSITION) == 0) {
                     multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
                 }
+
                 multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNumber));
             }
         }
-
 
         if(currentPage == autoClubPage) {
             if (!isLast && multiTypeItemList.size() < PAGINATION) {
@@ -341,13 +319,11 @@ public class BoardPagerFragment extends Fragment implements
                 return;
             } else {
                 progbar.setVisibility(View.GONE);
-                addAdvertisePost();
                 postingAdapter.submitPostList(multiTypeItemList);
             }
 
         } else {
             progbar.setVisibility(View.GONE);
-            addAdvertisePost();
             postingAdapter.submitPostList(multiTypeItemList);
         }
 
@@ -417,7 +393,6 @@ public class BoardPagerFragment extends Fragment implements
         @Override
         public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
             super.onScrolled(recyclerView, dx, dy);
-            fabWrite.setAlpha(0.8f);
             LinearLayoutManager layout = (LinearLayoutManager)recyclerView.getLayoutManager();
 
             if (layout != null) {
@@ -488,11 +463,6 @@ public class BoardPagerFragment extends Fragment implements
             case "포르쉐": return R.drawable.emblem_porsche;
             default: return -1;
         }
-    }
-
-
-    private void addAdvertisePost() {
-        int adpos = Math.round((float)multiTypeItemList.size() / 2);
     }
 }
 

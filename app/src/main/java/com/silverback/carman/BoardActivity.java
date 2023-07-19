@@ -1,18 +1,3 @@
-/*
- * Copyright (C) 2012 The Carman Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package com.silverback.carman;
 
 import android.Manifest;
@@ -70,7 +55,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-
 
 public class BoardActivity extends BaseActivity implements
         View.OnClickListener,
@@ -205,6 +189,7 @@ public class BoardActivity extends BaseActivity implements
         public void onPageSelected(int position) {
             super.onPageSelected(position);
             postingPage = position;
+            binding.fabBoardWrite.setVisibility(View.VISIBLE);
 
             switch(PostingBoard.values()[position]) {
                 case RECENT: case POPULAR:
@@ -257,7 +242,7 @@ public class BoardActivity extends BaseActivity implements
 
         writePostFragment = new BoardWriteFragment();
         Bundle args = new Bundle();
-        args.putString("userId", userId); // userId defined in BaseActivity
+        args.putString("userId", userId);
         args.putString("userName", userName);
         args.putInt("page", postingPage);
         if(postingPage == PostingBoard.AUTOCLUB.ordinal()) {
@@ -356,7 +341,7 @@ public class BoardActivity extends BaseActivity implements
 
         isLocked = mSettings.getBoolean(Constants.AUTOCLUB_LOCK, false);
         switchFilterLockImg(isLocked);
-        jsonAutoArray.remove(2);//Exclude the auto type.
+        jsonAutoArray.remove(2);
 
         for(int i = 0; i < jsonAutoArray.length(); i++) {
             CheckBox cb = new CheckBox(this);
@@ -435,7 +420,7 @@ public class BoardActivity extends BaseActivity implements
                 String permission = Manifest.permission.CAMERA;
                 permCheckUtil.checkRuntimeSinglePerm(this, permission, rationale, () -> {
                     String fileName = new SimpleDateFormat("yyMMdd_HHmmss", Locale.US).format(new Date());
-                    File tmpFile = new File(getCacheDir(), fileName + ".jpg");//new SimpleDateFormat(
+                    File tmpFile = new File(getCacheDir(), fileName + ".jpg");
                     photoUri = FileProvider.getUriForFile(this, Constants.FILE_IMAGES, tmpFile);
                     mTakePicture.launch(photoUri);
                 });
@@ -500,10 +485,6 @@ public class BoardActivity extends BaseActivity implements
         }
     }
 
-
-    public FloatingActionButton getFAB() {
-        return binding.fabBoardWrite;
-    }
     public SpannableStringBuilder getAutoClubTitle() {
         return clubTitle;
     }

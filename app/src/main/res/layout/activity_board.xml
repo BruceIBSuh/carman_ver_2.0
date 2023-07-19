@@ -23,7 +23,7 @@
             android:layout_height="match_parent"
             app:contentScrim="?attr/colorPrimary"
             app:titleEnabled="false" >
-        <!--app:layout_scrollFlags="scroll|enterAlways|exitUntilCollapsed" -->
+
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/board_toolbar"
                 android:layout_width="match_parent"
@@ -93,56 +93,17 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior"/>
-    <!--
-    <FrameLayout
-        android:id="@+id/frame_contents"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
-        <androidx.viewpager2.widget.ViewPager2
-            android:id="@+id/board_pager"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-    </FrameLayout>
-    -->
-    <!--
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/nestedScrollView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true"
-        android:scrollbars="vertical"
-        android:elevation="4dp"
-        app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
-        <FrameLayout
-            android:id="@+id/frame_contents"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/board_pager"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-        </FrameLayout>
-    </androidx.core.widget.NestedScrollView>
-    -->
-    <!--
-    <ProgressBar style="@android:style/Widget.Holo.Light.ProgressBar.Large"
-        android:id="@+id/progbar_board_loading"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_centerInParent="true" />
-    -->
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_board_write"
-        android:visibility="gone"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
         android:src="@drawable/fab_write"
+        android:alpha="0.7"
         android:contentDescription="@null"
         app:borderWidth="0dp"
-        app:backgroundTint="@android:color/holo_green_dark"
+        app:backgroundTint="@android:color/holo_blue_dark"
         app:rippleColor="@color/colorPrimary"
         app:layout_anchor="@id/board_pager"
         app:layout_anchorGravity="end|bottom"/>
