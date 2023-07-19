@@ -124,7 +124,7 @@ public class MainActivity extends BaseActivity implements
     private boolean isGasPriceSaved;
     private boolean isFuelChanged;
     private int progbtnId;
-    private boolean bStnOrder = false; //false: distance true:price
+    private boolean bStnOrder = false;
     private int infoBoard = 0;
     private int prevBtnId = -1;
 
@@ -162,7 +162,7 @@ public class MainActivity extends BaseActivity implements
 
 
         ExecutorService executorService = Executors.newSingleThreadExecutor();
-        executorService.execute(() -> new CarmanAdManager(MainActivity.this).checkAdPostingPeriod("ending", 1));
+        executorService.execute(() -> new CarmanAdManager(MainActivity.this).checkAdPostingPeriod(1));
 
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(

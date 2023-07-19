@@ -8,22 +8,14 @@ import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
-
 import androidx.core.content.ContextCompat;
-
 import com.silverback.carman.R;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.utils.DisplayResolutionUtils;
-
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Locale;
 
 public class RecentExpenseView extends View {
-
-    public static LoggingHelper log = LoggingHelperFactory.create(RecentExpenseView.class);
 
     private static final float ACCELERATOR = 0.05f;
 
@@ -38,13 +30,12 @@ public class RecentExpenseView extends View {
     private int mViewHeight;
     private int barWidth;
     private int topMargin;
-    private int mSize; //number of previsiou months
+    private int mSize;
 
     private Paint[] arrPaint = new Paint[3];
     private final int[] arrBarColor = new int[3];
     private final String[] arrMonthName = new String[3];
 
-    //private List<Integer> expList;
     private final Runnable animator = new Runnable() {
         @Override
         public void run() {
@@ -70,7 +61,6 @@ public class RecentExpenseView extends View {
         }
     };
 
-    // Constructor
     public RecentExpenseView(Context context) {
         super(context);
         this.context = context;
@@ -90,9 +80,7 @@ public class RecentExpenseView extends View {
             arrBarColor[0] = typedArray.getColor(R.styleable.RecentExpenseView_graphBarColor1, 0);
             arrBarColor[1] = typedArray.getColor(R.styleable.RecentExpenseView_graphBarColor2, 0);
             arrBarColor[2] = typedArray.getColor(R.styleable.RecentExpenseView_graphBarColor3, 0);
-        } finally {
-            typedArray.recycle();
-        }
+        } finally { typedArray.recycle(); }
 
     }
 
@@ -104,17 +92,14 @@ public class RecentExpenseView extends View {
             arrPaint[i].setColor(arrBarColor[i]);
         }
 
-        // Set the graph bar width
-        barWidth = DisplayResolutionUtils.dip2px(context, 15);
-        topMargin = DisplayResolutionUtils.dip2px(context, 15);
-        int textSize = DisplayResolutionUtils.dip2px(context, 12);
+        barWidth = dip2px(context, 15);
+        topMargin = dip2px(context, 15);
+        int textSize = dip2px(context, 12);
 
-        // Set the background color of the graph
         Paint bgPaint = new Paint();
         bgPaint.setAntiAlias(true);
         bgPaint.setColor(Color.BLUE);
 
-        // Foreground color of the graph
         Paint fgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         fgPaint.setColor(ContextCompat.getColor(context, android.R.color.white));
 
@@ -139,13 +124,12 @@ public class RecentExpenseView extends View {
 
     private void setGraphBarHeight(int[] expenses, int max) {
         targetPercentList = new ArrayList<>();
-        if(max == 0) max = 1;//prevents the possibility to be divided by zero
+        if(max == 0) max = 1;
 
         for(Integer value : expenses) {
             targetPercentList.add(1f - (float)value / (float)max);
         }
 
-        // Make the ArrayList size equal to be sure percetList.size() == targetPerentList.size()
         if(percentList.isEmpty() || percentList.size() < targetPercentList.size()) {
             int temp = targetPercentList.size() - percentList.size();
             for(int i = 0; i < temp; i++) percentList.add(1f);
@@ -174,25 +158,17 @@ public class RecentExpenseView extends View {
         this.setBackgroundColor(ContextCompat.getColor(context, android.R.color.holo_blue_dark));
 
         float barOffset = (float)mViewWidth / mSize;
-        log.i("bar offset: %s", barOffset);
-
-        // Draw the column divider
         canvas.drawRect(barOffset - 1, 0, barOffset + 1, mViewHeight, dividerPaint);
         canvas.drawRect(barOffset * 2 - 1, 0, barOffset * 2 + 1, mViewHeight, dividerPaint);
 
-        // Draw each graph bar for last 3 months
         if(percentList != null && percentList.size() > 0) {
             for(int i = 0; i < 3; i++) {
                 int reverse = (mSize - 1) - i;
-                // Fine tuning of the month name position which should be located in the middle of
-                // the graph bar. The first month should be compensated because the viewwidth is
-                // smaller than the other ones due to the dividers.
                 float textOffset = textPaint.measureText(arrMonthName[i]);
                 if(reverse == 2) textOffset += 12;
                 float offset = (barOffset * i) + barOffset / 2;
                 int top = topMargin + (int)((mViewHeight - topMargin) * percentList.get(reverse));
                 canvas.drawRect(offset - barWidth, top, offset + barWidth, mViewHeight, arrPaint[i]);
-                //canvas.drawText(arrMonthName[reverse], offset - barWidth, mViewHeight - 15, textPaint);
                 canvas.drawText(arrMonthName[reverse], offset - (textOffset / 2), mViewHeight - 15, textPaint);
             }
         }
@@ -207,5 +183,10 @@ public class RecentExpenseView extends View {
         mViewHeight = resolveSizeAndState(minHeight, heightMeasureSpec, 1);
 
         setMeasuredDimension(mViewWidth, mViewHeight);
+    }
+
+    public int dip2px(Context context, float dipValue) {
+        final float scale = context.getResources().getDisplayMetrics().density;
+        return (int)(dipValue * scale + 0.5f);
     }
 }

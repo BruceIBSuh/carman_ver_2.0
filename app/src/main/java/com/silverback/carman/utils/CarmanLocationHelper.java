@@ -1,10 +1,8 @@
 package com.silverback.carman.utils;
 
 import android.content.Context;
-import android.location.Location;
-import com.google.android.gms.location.LocationCallback;
+import androidx.annotation.NonNull;
 import com.google.android.gms.location.LocationRequest;
-import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.LocationSettingsResponse;
@@ -13,26 +11,15 @@ import com.google.android.gms.location.SettingsClient;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
-import androidx.annotation.NonNull;
 
 public class CarmanLocationHelper implements OnSuccessListener<LocationSettingsResponse>, OnFailureListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(CarmanLocationHelper.class);
-    // Objects
-    //private static CarmanLocationHelper sLocationHelper;
-    private Location mLocation;
-    private CarmanLocationHelper() {
-        // Leave this empty for creating a singleton pattern
-        //mLocationRequest = LocationRequest.create();
-        //createLocationRequest();
-    }
-    // Instantiate the singleton class using LazyHolder type.
+    private CarmanLocationHelper() {}
+
     private static class CarmanInnerClazz {
         private static final CarmanLocationHelper sLocationInstance = new CarmanLocationHelper();
     }
+
     public static CarmanLocationHelper getLocationInstance() {
         return CarmanInnerClazz.sLocationInstance;
     }
@@ -56,27 +43,6 @@ public class CarmanLocationHelper implements OnSuccessListener<LocationSettingsR
         SettingsClient settingClient = LocationServices.getSettingsClient(context);
         return settingClient.checkLocationSettings(builder.build());
     }
-
-
-    public LocationCallback initLocationCallback() {
-        return new LocationCallback() {
-            @Override
-            public void onLocationResult(@NonNull LocationResult locationResult) {
-                log.i("onLocationResult");
-                for(Location location : locationResult.getLocations()) {
-                    log.i("Locations updated: $s, %s", location, System.currentTimeMillis());
-                }
-
-                mLocation = locationResult.getLastLocation();
-            }
-
-        };
-    }
-
-    public Location getLocation() {
-        return mLocation;
-    }
-
 
     @Override
     public void onSuccess(LocationSettingsResponse locationSettingsResponse) {

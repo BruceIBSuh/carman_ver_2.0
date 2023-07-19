@@ -6,20 +6,15 @@ import android.text.TextUtils;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.preference.Preference;
-
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
 import com.silverback.carman.databinding.DialogSettingSpinnerBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.DistrictDownloadRunnable;
 import com.silverback.carman.threads.DistSpinnerTask;
+import com.silverback.carman.threads.DistrictDownloadRunnable;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.OpinetViewModel;
@@ -30,24 +25,16 @@ import java.util.List;
 public class SettingDistSpinnerDialog extends DialogFragment implements
         AdapterView.OnItemSelectedListener {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingDistSpinnerDialog.class);
-
-    // Objects
-    //private Preference pref;
     private DialogSettingSpinnerBinding binding;
     private OpinetViewModel opinetModel;
     private DistSpinnerTask spinnerTask;
     private ArrayAdapter<CharSequence> sidoAdapter;
     private SigunSpinnerAdapter sigunAdapter;
     private FragmentSharedModel fragmentModel;
-    // Fields
     private int mSidoItemPos, mSigunItemPos, tmpSidoPos, tmpSigunPos;
     private final String distCode;
 
-    //public SettingDistSpinnerDialog(Preference pref, String distCode) {
     public SettingDistSpinnerDialog(String distCode) {
-        //this.pref = pref;
         this.distCode = distCode;
     }
 
@@ -74,7 +61,6 @@ public class SettingDistSpinnerDialog extends DialogFragment implements
                 .create();
         dialog.show();
 
-        // Integer.valueOf("01") fortunately translates into 1^^.
         if(!TextUtils.isEmpty(distCode)){
             int sidoCode = Integer.parseInt(distCode.substring(0, 2));
             mSidoItemPos = (sidoCode < 14) ? sidoCode - 1 : sidoCode - 3;
@@ -90,7 +76,6 @@ public class SettingDistSpinnerDialog extends DialogFragment implements
         sigunAdapter = new SigunSpinnerAdapter(getContext());
 
         opinetModel.getSpinnerDataList().observe(this, sigunList -> {
-            log.i("opinetModel: %s", sigunList);
             if(sigunAdapter.getCount() > 0) sigunAdapter.removeAll();
             sigunAdapter.addSigunList(sigunList);
             if(mSidoItemPos != tmpSidoPos) mSigunItemPos = 0;
@@ -119,9 +104,7 @@ public class SettingDistSpinnerDialog extends DialogFragment implements
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
         if(adapterView == binding.spinnerSido) {
-            // Retrieve a new Sigun code list with the Sido given by by the Sido spinner.
             spinnerTask = ThreadManager.loadDistSpinnerTask(getContext(), opinetModel, pos);
-            // The Sigun spinner is set to the first position if the Sido spinner changes.
             if(mSidoItemPos != pos) mSigunItemPos = 0;
             tmpSidoPos = pos;
         } else tmpSigunPos = pos;
@@ -139,8 +122,6 @@ public class SettingDistSpinnerDialog extends DialogFragment implements
         defaults.add(sigunAdapter.getItem(mSigunItemPos).getAreaName());
         defaults.add(sigunAdapter.getItem(mSigunItemPos).getAreaCd());
 
-        // Share the district names with SettingPreferenceFragemnt to display the names in
-        // the summary of the District preference.
         fragmentModel.getDefaultDistrict().setValue(defaults);
     }
 }

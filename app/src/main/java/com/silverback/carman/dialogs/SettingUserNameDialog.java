@@ -11,11 +11,9 @@ import android.text.TextWatcher;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.Timestamp;
-import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -24,19 +22,13 @@ import com.google.firebase.firestore.Transaction;
 import com.google.firebase.firestore.WriteBatch;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogSettingUsernameBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import java.util.Date;
 
 public class SettingUserNameDialog extends DialogFragment {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingUserNameDialog.class);
     private FirebaseFirestore firestore;
-    private CollectionReference colRef;
     private DialogSettingUsernameBinding binding;
-    private FragmentSharedModel fragmentModel;
     private String userName;
     private final String userId;
 
@@ -50,8 +42,6 @@ public class SettingUserNameDialog extends DialogFragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         firestore = FirebaseFirestore.getInstance();
-        colRef = firestore.collection("users").document(userId).collection("profile");
-        fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
     }
 
     @NonNull
@@ -75,7 +65,6 @@ public class SettingUserNameDialog extends DialogFragment {
         binding.etUserName.setSelection(userName.length());
         binding.etUserName.setOnClickListener(view -> binding.etUserName.getText().clear());
 
-        // Regular expression required to check if a user name should be valid.
         binding.etUserName.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after){}
@@ -87,8 +76,6 @@ public class SettingUserNameDialog extends DialogFragment {
             }
         });
 
-        // Check if the same username exists. Keep it in mind that this query is case sensitive and
-        // the user name policy should be researched.
         binding.btnVerify.setOnClickListener(v -> {
             String userName = binding.etUserName.getText().toString().trim();
             if(TextUtils.isEmpty(userName) || userName.equals(getString(R.string.pref_entry_void))) {
@@ -96,14 +83,9 @@ public class SettingUserNameDialog extends DialogFragment {
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
             }
-            // Query the name to check if there exists the same name in Firestore
-            // Firestore does not provide case insensitive query. To do so, make the full text search
-            // using a dedicated thrid party service such as Elastic, Algolia, or Typesense.
-            //Query query = firestore.collection("users").whereArrayContains("user_names", userName).limit(1);
-            //Query query = colRef.whereArrayContains("user_names", newName).limit(1);
+
             Query query = firestore.collection("users").whereArrayContains("user_names", userName);
             query.get().addOnSuccessListener(querySnapshot -> {
-                log.i("query the existing names");
                 if(querySnapshot.size() > 0) {
                     alertDialog.getButton(BUTTON_POSITIVE).setEnabled(false);
                     binding.btnVerify.setEnabled(false);
@@ -122,41 +104,24 @@ public class SettingUserNameDialog extends DialogFragment {
         return alertDialog;
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
     private void uploadUserProfile() {
         final DocumentReference docRef = firestore.collection("users").document(userId);
         Bundle result = new Bundle();
         result.putString("userName", userName);
         getParentFragmentManager().setFragmentResult("reqUserName", result);
-        //final DocumentReference docRef = colRef.document(autoId);
         firestore.runTransaction((Transaction.Function<Void>) transaction -> {
             WriteBatch batch = firestore.batch();
             Date regDate = Timestamp.now().toDate();
             batch.update(docRef, "user_names", FieldValue.arrayUnion(userName));
             batch.update(docRef, "reg_dates", FieldValue.arrayUnion(regDate));
 
-            batch.commit().addOnSuccessListener(aVoid -> {
-                log.i("transaction done");
-                //fragmentModel.getUserName().postValue(userName);
-
-            });/*.addOnFailureListener(e -> {
-                log.i("transaction failed: %s", e.getMessage());
-                firestore.collection("users").document(userId).get().addOnSuccessListener(doc -> {
-                    if(doc.exists()) {
-                        Map<String, Object> obj = new HashMap<>();
-                        List<String> autoNames = new ArrayList<>();
-                        List<Date> regDates = new ArrayList<>();
-                        autoNames.add(userName);
-                        regDates.add(regDate);
-                        obj.put("nicknames", autoNames);
-                        obj.put("reg_dates", regDates);
-
-                        colRef.document(autoId).set(obj).addOnSuccessListener(bVoid -> {
-                            fragmentModel.getUserName().postValue(userName);
-                        });
-                    }
-                });
-            });
-            */
+            batch.commit().addOnSuccessListener(aVoid -> {});
             return null;
         });
     }

@@ -11,14 +11,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogBottomNotipermBinding;
 
 public class PermBottomSheetDialog extends BottomSheetDialogFragment {
-    private StorageReference storageRef;
+
+    private DialogBottomNotipermBinding binding;
     private final String rationale;
+
     public PermBottomSheetDialog(String rationale) {
         setCancelable(false);
         this.rationale = rationale;
@@ -30,9 +30,7 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
 
-        storageRef = FirebaseStorage.getInstance().getReference();
-        DialogBottomNotipermBinding binding = DialogBottomNotipermBinding.inflate(inflater);
-
+        binding = DialogBottomNotipermBinding.inflate(inflater);
         binding.tvMsgRationale.setText(rationale);
         binding.tvMsgSetting.setText(Html.fromHtml(getString(R.string.msg_bottomsheet_perm)));
 
@@ -56,6 +54,12 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
     public Dialog onCreateDialog(Bundle savedIsntanceState) {
         setStyle(STYLE_NO_TITLE, R.style.AppBottomSheetDialogTheme);
         return super.onCreateDialog(savedIsntanceState);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 
 

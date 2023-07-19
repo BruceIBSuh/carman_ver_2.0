@@ -7,24 +7,14 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.view.View;
-
 import androidx.core.content.ContextCompat;
-
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.utils.DisplayResolutionUtils;
-
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 
 public class StatGraphView extends View {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(StatGraphView.class);
-
-    // Constants
     private static final String[] monthLabel = new String[] {
             "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"
     };
@@ -45,14 +35,14 @@ public class StatGraphView extends View {
     private int graphLabelColor;
 
     private int mViewWidth;
-    private int interval; // interval width with labels
+    private int interval;
     private int axisStroke;
 
     private int bottomTextDescent;
     private int bottomTextHeight;
 
-    private int GRAPH_SIDE_MARGIN; //set the margins of the graph axis and the parent view
-    private int WIDEN_FIRST_INTERVAL; //add more space to the first interval of the graph
+    private int GRAPH_SIDE_MARGIN;
+    private int WIDEN_FIRST_INTERVAL;
     private int TEXT_TOP_MARGIN;
 
     private final Runnable animator = new Runnable() {
@@ -80,7 +70,6 @@ public class StatGraphView extends View {
         }
     };
 
-    // Constructor
     public StatGraphView(Context context, AttributeSet attrs) {
         super(context, attrs);
         this.context = context;
@@ -88,92 +77,60 @@ public class StatGraphView extends View {
         init();
     }
 
-    // Get Attributes
     private void getAttributes(Context context, AttributeSet attrs) {
         TypedArray ta = context.getTheme().obtainStyledAttributes(attrs, R.styleable.StatGraphView, 0, 0);
         try {
             graphAxisColor = ta.getColor(R.styleable.StatGraphView_graphAxisColor, 0);
             graphLabelColor = ta.getColor(R.styleable.StatGraphView_graphLabelColor, 0);
-        } finally {
-            ta.recycle();
-        }
+        } finally { ta.recycle(); }
 
     }
 
     private void init() {
         int textSize = getResources().getDimensionPixelSize(R.dimen.extraSmallText);
-        GRAPH_SIDE_MARGIN = DisplayResolutionUtils.dip2px(context, 15);
-        WIDEN_FIRST_INTERVAL = DisplayResolutionUtils.dip2px(context, 5);
-        TEXT_TOP_MARGIN = DisplayResolutionUtils.dip2px(context, 5);
+        GRAPH_SIDE_MARGIN = dip2px(context, 15);
+        WIDEN_FIRST_INTERVAL = dip2px(context, 5);
+        TEXT_TOP_MARGIN = dip2px(context, 5);
 
-        // Set the top margin and the bar width of the graph
-        topMargin = DisplayResolutionUtils.dip2px(context, 30);
-        barWidth = DisplayResolutionUtils.dip2px(context, 15);
+        topMargin = dip2px(context, 30);
+        barWidth = dip2px(context, 15);
 
-        // Background color of the graph
-        /*
-        Paint bgPaint = new Paint();
-        bgPaint.setAntiAlias(true);
-        bgPaint.setColor(BACKGROUND_COLOR);
-        */
-
-        // Foreground color of the graph
         fgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        //fgPaint.setColor(graphAxisColor);
         fgPaint.setColor(ContextCompat.getColor(context, R.color.graphBarColor));
 
-        // Paint object for x-y axis
         axisPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         axisPaint.setColor(graphAxisColor);
         axisPaint.setStyle(Paint.Style.STROKE);
         axisPaint.setStrokeWidth(3);
 
-        // Paint for drawing the monthly total expense on top of each graph bar
         expenseNumPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         expenseNumPaint.setColor(graphLabelColor);
         expenseNumPaint.setTextSize(textSize);
         expenseNumPaint.setTextAlign(Paint.Align.CENTER);
 
-        // Paint for drawing the month labels below the x_axis of the graph.
         textPaint = new Paint();
         textPaint.setAntiAlias(true);
         textPaint.setTextSize(textSize);
         textPaint.setColor(graphLabelColor);
         textPaint.setTextAlign(Paint.Align.CENTER);
 
-        // Rectangle to draw the bar
         rect = new Rect();
         percentList = new ArrayList<>();
-
-        // value to be added when calculating the bottom position of the graph bars and the interval
         axisStroke = (int)axisPaint.getStrokeWidth();
     }
 
-
-    // Set the graph data and the label text, which is invoked from onPostExecute() of BarGraphTask
-    // in StatisticsActivity.
     public void setGraphData(int[] monthlyTotal){
-        // Get the max valaue out of the monthly total expense in a year, then pass it to setDataList()
-        // for setting the relative height of each bars based on the max value which is set to the hightest.
-        // Official idiomatic formula.
         int maxExpense = monthlyTotal[0];
         for(int i = 1; i < monthlyTotal.length; i++) {
             if(monthlyTotal[i] > maxExpense) maxExpense = monthlyTotal[i];
         }
 
         setDataList(monthlyTotal, maxExpense);
-        // Set the graph labels on the bottom of x-axis.
         setBottomTextList();
     }
 
-    // Set the size of label text based on the max value of text widths and heights
     public void setBottomTextList() {
-        Rect r = new Rect(); // Instance of rectangle containing Text
-        //boolean autoSetWidth = true;
-
-        // Set the label width to the max text width. Here, it's not currently necessary to loop
-        // to find the max width because each label has the same width, but remain not refactored
-        // just for update in the future.
+        Rect r = new Rect();
         for(String s : monthLabel) {
             textPaint.getTextBounds(s, 0, s.length(), r);
             if(bottomTextHeight < r.height()) {
@@ -188,29 +145,24 @@ public class StatGraphView extends View {
         }
 
         setMinimumWidth(2);
-        postInvalidate(); // call Draw() on non-UI thread
+        postInvalidate();
     }
 
-    // Refactor required because both of percentList and targetPercentList have the same size and
-    // doesn't need to loop to make both sizes checked.
     public void setDataList(int[] expense, int max) {
         targetPercentList = new ArrayList<>();
         monthlyExpense = expense;
-        if(max == 0) max = 1; //prevents the possibility to be divided by zero
+        if(max == 0) max = 1;
 
         for(Integer integer : expense) {
             targetPercentList.add(1 - (float)integer / (float)max);
         }
 
-        // Make the ArrayList size equal to be sure percetList.size() == targetPerentList.size()
         if(percentList.isEmpty() || percentList.size() < targetPercentList.size()) {
-            log.i("percent list empty or dismatch");
             int temp = targetPercentList.size() - percentList.size();
             for(int i = 0; i < temp; i++) {
                 percentList.add(1f);
             }
         } else if(percentList.size() > targetPercentList.size()) {
-            log.i("set percent list");
             int temp = percentList.size() - targetPercentList.size();
             for(int i = 0; i < temp; i++) {
                 percentList.remove(percentList.size() - 1);
@@ -224,34 +176,29 @@ public class StatGraphView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        // Interval width of X-axis calculated by ViewWidth minus graph margin of both sides, and
-        // minus y-axis width, then divided by 12 months
         interval = (mViewWidth - GRAPH_SIDE_MARGIN * 2 - axisStroke) / 12;
-        // Draw x_axis
-        canvas.drawLine(GRAPH_SIDE_MARGIN - WIDEN_FIRST_INTERVAL, // startX
-                getHeight() - bottomTextHeight - TEXT_TOP_MARGIN, // startY
-                mViewWidth - GRAPH_SIDE_MARGIN,                   // endX
-                getHeight() - bottomTextHeight - TEXT_TOP_MARGIN, // endY
-                axisPaint);                                       // Paint
-        // Draw y_axis
+        canvas.drawLine(GRAPH_SIDE_MARGIN - WIDEN_FIRST_INTERVAL,
+                getHeight() - bottomTextHeight - TEXT_TOP_MARGIN,
+                mViewWidth - GRAPH_SIDE_MARGIN,
+                getHeight() - bottomTextHeight - TEXT_TOP_MARGIN,
+                axisPaint);
+
         canvas.drawLine(GRAPH_SIDE_MARGIN - WIDEN_FIRST_INTERVAL,
                 getHeight() - bottomTextHeight - TEXT_TOP_MARGIN,
                 GRAPH_SIDE_MARGIN - WIDEN_FIRST_INTERVAL,
-                topMargin - 25, // topMargin currently set to 35
+                topMargin - 25,
                 axisPaint);
 
-        // Draw the graph bar
         if(percentList != null && !percentList.isEmpty()) {
             for(int index = 0; index < percentList.size(); index++) {
 
-                rect.set(GRAPH_SIDE_MARGIN + (interval * index) + interval / 2 - barWidth / 2, //Left
-                        topMargin + (int)((getHeight() - topMargin - bottomTextHeight - TEXT_TOP_MARGIN - axisStroke) * percentList.get(index)),//Top
-                        GRAPH_SIDE_MARGIN + (interval * index) + interval / 2 + barWidth / 2, //Right
-                        getHeight() - bottomTextHeight - TEXT_TOP_MARGIN - axisStroke); //Bottom
+                rect.set(GRAPH_SIDE_MARGIN + (interval * index) + interval / 2 - barWidth / 2,
+                        topMargin + (int)((getHeight() - topMargin - bottomTextHeight - TEXT_TOP_MARGIN - axisStroke) * percentList.get(index)),
+                        GRAPH_SIDE_MARGIN + (interval * index) + interval / 2 + barWidth / 2,
+                        getHeight() - bottomTextHeight - TEXT_TOP_MARGIN - axisStroke);
 
                 canvas.drawRect(rect, fgPaint);
 
-                // Draw the number of monthly total expense on the top of the graph bar.
                 if(monthlyExpense[index] > 0) {
                     canvas.drawText(df.format(monthlyExpense[index] / 1000),
                             GRAPH_SIDE_MARGIN + (interval * index) + (float)(interval / 2),
@@ -261,7 +208,6 @@ public class StatGraphView extends View {
             }
         }
 
-        // Draw the label text rigth under the x-axis
         int month = 0;
         for(String s : monthLabel) {
             canvas.drawText(s, GRAPH_SIDE_MARGIN + (interval * month) + (float)(interval / 2),
@@ -270,7 +216,6 @@ public class StatGraphView extends View {
             month++;
         }
 
-        // Draw the label unit of the x_axis and y_axis
         canvas.drawText(getResources().getString(R.string.graph_x_axis_month), mViewWidth - GRAPH_SIDE_MARGIN - 10, getHeight() - bottomTextDescent, textPaint);
         canvas.drawText(getResources().getString(R.string.graph_y_axis_unit), GRAPH_SIDE_MARGIN - WIDEN_FIRST_INTERVAL, topMargin - 45, textPaint);
     }
@@ -286,12 +231,7 @@ public class StatGraphView extends View {
 
 
     private int measureWidth(int measureSpec) {
-        //int preferred;
-        //if(monthLabel != null) {
-            int preferred = monthLabel.length * interval + GRAPH_SIDE_MARGIN * 2;
-            //Log.d(TAG, "Preferred Value: " + preferred);
-        //}
-
+        int preferred = monthLabel.length * interval + GRAPH_SIDE_MARGIN * 2;
         return getMeasurement(measureSpec, preferred);
     }
 
@@ -318,6 +258,11 @@ public class StatGraphView extends View {
         }
 
         return measurement;
+    }
+
+    private int dip2px(Context context, float dipValue) {
+        final float scale = context.getResources().getDisplayMetrics().density;
+        return (int)(dipValue * scale + 0.5f);
     }
 
 }

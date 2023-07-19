@@ -57,6 +57,8 @@ import java.util.Objects;
 
 public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAdapter.OnParentFragmentListener {
 
+
+
     private FragmentServiceManagerBinding binding;
     private SharedPreferences mSettings;
     private CarmanDatabase mRoom;
@@ -343,7 +345,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(name, id);
                 mRoom.favoriteModel().deleteProvider(entity);
 
-                firestore.collection("svc_eval").document(svcId).get().addOnSuccessListener(doc -> {
+                firestore.collection("svc_eval").document(id).get().addOnSuccessListener(doc -> {
                     if(doc.exists()) {
                         doc.getReference().update("favorite_num", FieldValue.increment(-1));
                     }

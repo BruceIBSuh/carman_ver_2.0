@@ -3,20 +3,15 @@ package com.silverback.carman.dialogs;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.text.InputType;
-import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 import com.silverback.carman.databinding.DialogSettingPreferenceBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.NumberTextWatcher;
 
 public class SettingEditDialog extends DialogFragment {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingEditDialog.class);
 
     private DialogSettingPreferenceBinding binding;
     private final String title;
@@ -58,6 +53,12 @@ public class SettingEditDialog extends DialogFragment {
             binding.etPrefValue.addTextChangedListener(new NumberTextWatcher(binding.etPrefValue));
         }
         return alertDialog;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 
     private void updatePreference() {

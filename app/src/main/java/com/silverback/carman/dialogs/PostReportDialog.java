@@ -2,33 +2,21 @@ package com.silverback.carman.dialogs;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
 import android.widget.CheckBox;
-import android.widget.CompoundButton;
-import android.widget.ListView;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
-
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardPostReportBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 public class PostReportDialog extends DialogFragment {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(PostReportDialog.class);
 
     private BoardPostReportBinding binding;
     private ReportArrayAdapter adapter;
@@ -57,7 +45,7 @@ public class PostReportDialog extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         LayoutInflater inflater = requireActivity().getLayoutInflater();
-        BoardPostReportBinding binding = BoardPostReportBinding.inflate(inflater);
+        binding = BoardPostReportBinding.inflate(inflater);
         View rootView = binding.getRoot();
 
         binding.tvReportPostcontent.setText(postContent);
@@ -72,7 +60,6 @@ public class PostReportDialog extends DialogFragment {
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     Bundle result = new Bundle();
                     result.putString("checkedItem", checkedItem);
-                    log.i("category: %s", category);
                     getParentFragmentManager().setFragmentResult(category, result);
 
                 }).setNegativeButton(android.R.string.no, (dialog, which) -> dismiss());
@@ -81,17 +68,21 @@ public class PostReportDialog extends DialogFragment {
 
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
     private class ReportArrayAdapter extends BaseAdapter {
 
         @Override
         public int getCount() {
-            log.i("item list: %s", itemList.size());
             return itemList.size();
         }
 
         @Override
         public Object getItem(int position) {
-            log.i("item: %s", itemList.get(position));
             return itemList.get(position);
         }
 
@@ -117,10 +108,9 @@ public class PostReportDialog extends DialogFragment {
             } else holder = (ViewHolder) convertView.getTag();
 
             holder.tvReportReason.setText(itemList.get(position));
-            holder.chkbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                log.i("reason checked: %s", position);
-                checkedItem = itemList.get(position);
-            });
+            holder.chkbox.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    checkedItem = itemList.get(position)
+            );
 
             return convertView;
         }

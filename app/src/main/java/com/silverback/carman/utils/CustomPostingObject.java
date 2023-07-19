@@ -1,16 +1,15 @@
 package com.silverback.carman.utils;
 
-
 import android.os.Parcel;
 import android.os.Parcelable;
-
+import androidx.annotation.Keep;
 import com.google.firebase.firestore.PropertyName;
-
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 public class CustomPostingObject implements Parcelable {
+    @Keep
+    public CustomPostingObject() {}
     @PropertyName("auto_filter")
     public List<String> autofilter;
     @PropertyName("cnt_comment")
@@ -38,61 +37,11 @@ public class CustomPostingObject implements Parcelable {
     @PropertyName("user_pic")
     public String userPic;
 
-    // If you are using ProGuard, make sure these constructors are not stripped
-    public CustomPostingObject() {}
-    /*
-    public CustomPostingObject(List<String> autofilter, int cntComment, int cntCompathy, int cntView,
-            boolean isAutoclub, boolean isGeneral, String postContent, List<String> postImages, String postTitle,
-            Date timestamp, String userId, String userName, String userPic)
-    {
-        this.autofilter= autofilter;
-        this.cntComment = cntComment;
-        this.cntCompathy = cntCompathy;
-        this.cntView = cntView;
-        this.isAutoclub = isAutoclub;
-        this.isGeneral = isGeneral;
-        this.postContent = postContent;
-        this.postImages = postImages;
-        this.postTitle = postTitle;
-        this.timestamp = timestamp;
-        this.userId= userId;
-        this.userName = userName;
-        this.userPic = userPic;
-    }
-
-    @PropertyName("auto_filter")
-    public List<String> getAutofilter() { return autofilter; }
-    @PropertyName("cnt_comment")
-    public int getCntComment() { return cntComment; }
-    @PropertyName("cnt_compathy")
-    public int getCntCompahty() { return cntCompathy;}
-    @PropertyName("cnt_view")
-    public int getCntView() { return cntView; }
-    @PropertyName("isAutoclub")
-    public boolean isAutoclub() { return isAutoclub; }
-    @PropertyName("isGeneral")
-    public boolean isGeneral() { return isGeneral; }
-    @PropertyName("post_content")
-    public String getPostContent() { return postContent; }
-    @PropertyName("post_images")
-    public List<String> getPostImages() { return postImages; }
-    @PropertyName("post_title")
-    public String getPostTitle() { return postTitle; }
-    @PropertyName("timestamp")
-    public Date getTimestamp() { return timestamp; }
-    @PropertyName("user_id")
-    public String getUserId() { return userId; }
-    @PropertyName("user_name")
-    public String getUserName() { return userName; }
-    @PropertyName("user_pic")
-    public String getUserPic() { return userPic; }
-    */
     @PropertyName("post_images")
     public List<String> getPostImages() { return postImages; }
     @PropertyName("auto_filter")
     public List<String> getAutofilter() { return autofilter; }
 
-    // Parcelize the object
     protected CustomPostingObject(Parcel in) {
         autofilter = in.createStringArrayList();
         cntComment = in.readInt();

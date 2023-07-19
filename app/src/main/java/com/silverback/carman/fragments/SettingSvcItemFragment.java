@@ -28,6 +28,8 @@ import com.silverback.carman.R;
 import com.silverback.carman.adapters.SettingSvcItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.SettingFragmentChklstBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -40,6 +42,8 @@ import java.util.Objects;
 
 public class SettingSvcItemFragment extends Fragment implements
         SettingSvcItemAdapter.OnServiceItemAdapterCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingSvcItemFragment.class);
 
     private SettingFragmentChklstBinding binding;
     private CarmanDatabase mRoom;
@@ -85,6 +89,12 @@ public class SettingSvcItemFragment extends Fragment implements
         itemTouchHelper.attachToRecyclerView(binding.recyclerChklist);
 
         binding.recyclerChklist.setAdapter(mAdapter);
+        binding.recyclerChklist.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) ->
+                {
+                    log.i("scroll: %s, %s, %s, %s", scrollX, scrollY, oldScrollX, oldScrollY);
+                    if(Math.abs(scrollY - oldScrollY) > 0) binding.imgviewGuide.setVisibility(View.GONE);
+                }
+        );
 
         return binding.getRoot();
     }
@@ -155,7 +165,7 @@ public class SettingSvcItemFragment extends Fragment implements
                 :getString(R.string.pref_snackbar_delete_no_history);
 
         Snackbar snackbar = Snackbar.make(binding.recyclerChklist, warning, Snackbar.LENGTH_LONG);
-        snackbar.setAction("REMOVE", v -> {
+        snackbar.setAction(getString(R.string.delete), v -> {
             jsonSvcItemArray.remove(position);
             mAdapter.notifyItemRemoved(position);
             mAdapter.notifyItemRangeChanged(position, jsonSvcItemArray.length() - position, true);
@@ -177,6 +187,7 @@ public class SettingSvcItemFragment extends Fragment implements
     public void changeServicePeriod(int position, SparseArray<String> sparseArray) {
         String mileage = sparseArray.valueAt(0);
         String month = sparseArray.valueAt(1);
+        log.i("service period: %s, %s", mileage, month);
         try {
             jsonSvcItemArray.getJSONObject(position).put("mileage", mileage);
             jsonSvcItemArray.getJSONObject(position).put("month", month);

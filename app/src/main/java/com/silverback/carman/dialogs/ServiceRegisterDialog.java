@@ -1,6 +1,5 @@
 package com.silverback.carman.dialogs;
 
-
 import android.Manifest;
 import android.app.Dialog;
 import android.content.Intent;
@@ -13,7 +12,6 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.ProgressBar;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -22,7 +20,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
@@ -40,8 +37,6 @@ import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.DialogRegisterProviderBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistSpinnerTask;
 import com.silverback.carman.threads.GeocoderReverseTask;
 import com.silverback.carman.threads.GeocoderTask;
@@ -56,13 +51,9 @@ import com.silverback.carman.viewmodels.OpinetViewModel;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * A simple {@link Fragment} subclass.
- */
+
 public class ServiceRegisterDialog extends DialogFragment implements
         AdapterView.OnItemSelectedListener {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(ServiceRegisterDialog.class);
 
     private DialogRegisterProviderBinding binding;
     private SharedPreferences mSettings;
@@ -77,7 +68,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
     private SigunSpinnerAdapter sigunAdapter;
     private AlertDialog dialog;
     private Location mLocation;
-    private ProgressBar progressBar;
     private PermissionCheckUtil permUtil;
     private String mAddress;
     private String svcName;
@@ -98,13 +88,8 @@ public class ServiceRegisterDialog extends DialogFragment implements
     private final ActivityResultLauncher<String[]> permLauncher2 = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
+    private ServiceRegisterDialog() {}
 
-    // Default constructor
-    private ServiceRegisterDialog() {
-        // Required empty public constructor
-    }
-
-    // Instantiate DialogFragment as a SingleTon which passes args to onCreate() as Bundle
     public static ServiceRegisterDialog newInstance(String name, String distCode) {
         ServiceRegisterDialog dialogFragment = new ServiceRegisterDialog();
         Bundle args = new Bundle();
@@ -123,7 +108,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         firestore = FirebaseFirestore.getInstance();
 
-        // ViewModel to fetch the sigun list of a given sido name
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
@@ -137,9 +121,8 @@ public class ServiceRegisterDialog extends DialogFragment implements
 
         userName = mSettings.getString(Constants.USER_NAME, null);
         binding.tvRegisterTitle.setText(svcName);
-        createDistrictSpinners();// Create the spinners for Sido, Sigun and entity.
+        createDistrictSpinners();
 
-        // Event Handlers
         binding.spinnerSido.setOnItemSelectedListener(this);
         binding.spinnerSigun.setOnItemSelectedListener(this);
         binding.btnCurrentLocation.setOnClickListener(view -> checkPermission());
@@ -159,16 +142,12 @@ public class ServiceRegisterDialog extends DialogFragment implements
             }
         });
 
-        // Create AlertDialog with a custom view
         dialog = new AlertDialog.Builder(requireContext())
                 .setView(binding.getRoot())
                 .setPositiveButton(R.string.dialog_btn_confirm, null)
                 .setNegativeButton(R.string.dialog_btn_cancel, null)
                 .create();
 
-        // Separately handle the button actions to prevent the dialog from closing when pressed
-        // to receive the location by getGeocoderLocation of LocationViewModel. On fetching the value,
-        // close the dialog using dismiss();
         dialog.setOnShowListener(dialogInterface -> {
             Button btn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             btn.setOnClickListener(view -> setGeocoderLocation());
@@ -177,14 +156,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
         return dialog;
     }
 
-    // Without onCreateView() defined in DialogFragment, onViewCreated will not be invokked!!!
-    /*
-    @Override
-    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-    }
-     */
-
     @Override
     public void onPause() {
         if(spinnerTask != null) spinnerTask = null;
@@ -192,6 +163,12 @@ public class ServiceRegisterDialog extends DialogFragment implements
         if(geoReverseTask != null) geoReverseTask = null;
         if(geocoderTask != null) geocoderTask = null;
         super.onPause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 
     @Override
@@ -205,32 +182,12 @@ public class ServiceRegisterDialog extends DialogFragment implements
     @Override
     public void onNothingSelected(AdapterView<?> parent) {}
 
-    // Create ProgressBar when clicking the confirm button on the Dialog.
-    /*
-    private void setRegisterProgressBar() {
-        progressBar = new ProgressBar(getContext(), null, android.R.attr.progressBarStyleSmall);
-        progressBar.setIndeterminate(true);
-        ConstraintLayout.LayoutParams  params = new ConstraintLayout.LayoutParams(50, 50);
-        params.topToTop = binding.getRoot().getId();
-        params.bottomToBottom = binding.getRoot().getId();
-        params.leftToLeft = binding.getRoot().getId();
-        params.rightToRight = binding.getRoot().getId();
-        params.horizontalBias = 0.5f;
-        params.verticalBias = 0.5f;
-        binding.rootviewRegister.addView(progressBar, params);
-    }
-
-     */
-
-    // Create the spinners which display the sido, sigun and company names respectively. The sigun
-    // name list depend on which sido to select, which works on a worker thread.
     private void createDistrictSpinners() {
         String sidoCode = distCode.substring(0, 2);
         String sigunCode = distCode.substring(2, 4);
-        mSidoItemPos = Integer.parseInt(sidoCode) - 1; // "01" is translated into 1 as Integer.
+        mSidoItemPos = Integer.parseInt(sidoCode) - 1;
         mSigunItemPos = Integer.parseInt(sigunCode) -1;
 
-        // Create the spinners for the Sido names.
         ArrayAdapter<CharSequence> sidoAdapter = ArrayAdapter.createFromResource(
                 requireContext(), R.array.sido_name, R.layout.spinner_settings_entry);
         sidoAdapter.setDropDownViewResource(R.layout.spinner_settings_dropdown);
@@ -241,19 +198,17 @@ public class ServiceRegisterDialog extends DialogFragment implements
             sigunAdapter = new SigunSpinnerAdapter(getContext());
             sigunAdapter.addSigunList(sigunList);
             binding.spinnerSigun.setAdapter(sigunAdapter);
+            binding.spinnerSigun.setSelection(mSigunItemPos);
         });
 
-        // Create the spinner for Comany list.
         ArrayAdapter<CharSequence> companyAdapter = ArrayAdapter.createFromResource(
                 requireContext(), R.array.svc_company, R.layout.spinner_settings_entry);
         companyAdapter.setDropDownViewResource(R.layout.spinner_settings_dropdown);
         binding.spinnerCompany.setAdapter(companyAdapter);
     }
 
-    // Make te reverse geocoding process to get the official address of an service station based on
-    // the current geo-location (latitude and longitude)
+
     private void setReverseGeocoderAddrs() {
-        //setRegisterProgressBar();
         binding.progbarLocation.setVisibility(View.VISIBLE);
         locationTask = ThreadManager.fetchLocationTask(getContext(), locationModel);
         locationModel.getLocation().observe(this, location -> {
@@ -268,11 +223,9 @@ public class ServiceRegisterDialog extends DialogFragment implements
             binding.progbarLocation.setVisibility(View.GONE);
         });
 
-        // Fetch the current address and split it for inputting sido and sigun name respectively into
-        // its TextViews which replace the Spinners. Using StringBuffer, insertAutoMaker the space between
-        // the remaining address names.
+
         locationModel.getAddress().observe(this, address -> {
-            binding.rootviewRegister.removeView(progressBar);
+            binding.rootviewRegister.removeView(binding.progbarLocation);
             mAddress = address;
             final String[] arrAddrs = TextUtils.split(address, "\\s+");
             final StringBuilder strbldr = new StringBuilder();
@@ -290,47 +243,34 @@ public class ServiceRegisterDialog extends DialogFragment implements
             binding.progbarLocation.setVisibility(View.GONE);
         });
 
-        locationModel.getGeocoderException().observe(this, msg -> {
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).show();
-        });
-
-
-
+        locationModel.getGeocoderException().observe(this, msg ->
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).show()
+        );
     }
 
-    // Make the geocoding process to get a location based on the address.
-    // Address should be translated into location latitude and longitude.
     private void setGeocoderLocation() {
-        //setRegisterProgressBar();
+
         if(isLocationFetched && mLocation != null && mAddress != null) registerService();
         else {
             mAddress = binding.spinnerSido.getSelectedItem() + " "
                     + sigunAdapter.getItem(tmpSigunPos).getAreaName() + " "
                     + binding.etAddrsDetail.getText();
-            // Initiate Geocoder to fetch Location based upon a given address name, the reuslt
-            // of which is to be sent to getGeocoderLocation of LocationViewModel as a LiveData.
+
             geocoderTask = ThreadManager.getInstance().startGeocoderTask(getContext(), locationModel, mAddress);
 
-            // Fetch the Location based on a given address name by using Geocoder, then pass the value
-            // to ExpenseServiceFragment and close the dialog.
+
             locationModel.getGeocoderLocation().observe(this, location -> {
                 mLocation = location;
-                // Pass the location and address of an service provider to ExpenseServiceFragment
-                // using FragmentSharedModel which enables Fragments to communicate each other.
-                log.i("Geocoder Location: %s, %s", mLocation, mAddress);
                 registerService();
             });
 
-            locationModel.getGeocoderException().observe(this, msg -> {
-                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).show();
-            });
+            locationModel.getGeocoderException().observe(this, msg ->
+                    Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).show()
+            );
 
         }
     }
 
-    // After querying the document with a service name, retrieve the geopoint to compare the current
-    // location, whatever it gets from the reverse geocoder or LocationServices, with the geopoint
-    // location. Then, if the distance is out of the preset distance, set the data to Firestore.
     private boolean checkNearArea(GeoPoint geoPoint) {
         if(mLocation == null || geoPoint == null) return false;
 
@@ -342,11 +282,11 @@ public class ServiceRegisterDialog extends DialogFragment implements
 
 
     private void registerService() {
-        // Do empty check.
         isRegistered = false;
+        binding.progbarRegister.setVisibility(View.VISIBLE);
         if(TextUtils.isEmpty(binding.etAddrsDetail.getText())) {
             Snackbar.make(binding.getRoot(), "Empty address", Snackbar.LENGTH_SHORT).show();
-            binding.rootviewRegister.removeView(progressBar);
+            binding.rootviewRegister.removeView(binding.progbarRegister);
             return;
         }
 
@@ -357,15 +297,10 @@ public class ServiceRegisterDialog extends DialogFragment implements
         svcData.put("address", mAddress);
         svcData.put("geopoint", new GeoPoint(mLocation.getLatitude(), mLocation.getLongitude()));
 
-        // Query the Service Station with service name. If the same name exists, check if the station
-        // is within the preset distance(50m), it should be regarded as the same one.
-        // Pay attention to the usage of whereGreaterThanOrEqualTo w/ String query.
         final CollectionReference colRef = firestore.collection("svc_station");
         colRef.whereGreaterThanOrEqualTo("svc_name", svcName).get().addOnSuccessListener(snapshot -> {
-        //colRef.whereEqualTo("svc_name", svcName).get().addOnSuccessListener(snapshot -> {
             if(snapshot.size() > 0) {
                 for(QueryDocumentSnapshot doc : snapshot) {
-                    log.i("servce name: %s", doc.get("svc_name"));
                     GeoPoint geoPoint = (GeoPoint)doc.get("geopoint");
                     isRegistered = checkNearArea(geoPoint);
                     uploadServiceComment(doc.getId());
@@ -373,7 +308,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
                 }
             }
 
-            // Upload the service center data to Firestore
             if(!isRegistered) {
                 firestore.collection("svc_station").add(svcData).addOnCompleteListener(docRef -> {
                     String docId = docRef.getResult().getId();
@@ -396,9 +330,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
         return svcEntity;
     }
 
-
-    // On having queried or set a service station, upload any rating or comments to the difference
-    // collection by WriteBatch.
     private void uploadServiceComment(String docId) {
         FavProviderEntity svcEntity = createFavServiceModel(docId);
         fragmentModel.getRegisteredSvcEntity().setValue(svcEntity);
@@ -423,12 +354,12 @@ public class ServiceRegisterDialog extends DialogFragment implements
         }
 
         batch.commit().addOnCompleteListener(task -> {
+            binding.progbarRegister.setVisibility(View.GONE);
             if(task.isSuccessful()) dialog.dismiss();
             else Snackbar.make(binding.getRoot(), "Fail to upload", Snackbar.LENGTH_SHORT).show();
         });
     }
 
-    // Invoked when the gas station find button initially clicks for granting the locaiton permission.
     private void checkPermission() {
         if(permUtil == null) permUtil = PermissionCheckUtil.getInstance();
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -453,7 +384,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {}
 
-    // Check if you set the user name. Otherwise, move to SettingActivity using ActivityResultLauncher.
     private void createUserName() {
         final String msg = getString(R.string.board_msg_username);
         Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG);
@@ -464,7 +394,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
         }).show();
     }
 
-    // Get the username back from SettingActivity.
     private void getSettingResultBack(ActivityResult result) {
         if (result.getData() == null) return;
         if (result.getResultCode() == Constants.REQUEST_EXPENSE_SETTING_USERNAME) {

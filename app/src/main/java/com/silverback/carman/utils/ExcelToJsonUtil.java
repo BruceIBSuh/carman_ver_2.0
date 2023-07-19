@@ -19,8 +19,6 @@ import java.util.List;
 
 public class ExcelToJsonUtil {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(ExcelToJsonUtil.class);
-
     private final List<HydroStationObj> hydroList;
     private Workbook workbook;
     private int numOfSheets;
@@ -28,9 +26,7 @@ public class ExcelToJsonUtil {
     private ExcelToJsonUtil() {
         hydroList = new ArrayList<>();
     }
-    private static class InnerClazz {
-        private static final ExcelToJsonUtil sInstance = new ExcelToJsonUtil();
-    }
+    private static class InnerClazz { private static final ExcelToJsonUtil sInstance = new ExcelToJsonUtil();}
     public static ExcelToJsonUtil getInstance() {
         return InnerClazz.sInstance;
     }
