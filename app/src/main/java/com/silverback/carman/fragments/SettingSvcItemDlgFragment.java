@@ -61,4 +61,10 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
         return builder.create();
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
 }

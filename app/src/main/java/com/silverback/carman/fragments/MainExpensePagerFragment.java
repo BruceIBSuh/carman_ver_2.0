@@ -202,8 +202,8 @@ public class MainExpensePagerFragment extends Fragment {
                     count++;
                     for(ExpenseBaseDao.ExpenseByMonth expense : expenses) {
                         switch(index) {
-                            case 1: arrExpense[1] += expense.totalExpense;break; //last month
-                            case 2: arrExpense[2] += expense.totalExpense;break; //two months ago
+                            case 1: arrExpense[1] += expense.totalExpense;break;
+                            case 2: arrExpense[2] += expense.totalExpense;break;
                             default: break;
                         }
                     }

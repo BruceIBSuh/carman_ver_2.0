@@ -96,7 +96,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private Calendar calendar;
     private PermissionCheckUtil permUtil;
 
-    // Fields
     private String stnName, stnId;
     private String userName;
     private String geoStnName, geoStnId;
@@ -107,12 +106,8 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private int autoId;
     private int totalMileage;
 
-    // Constructor
-    public ExpenseGasFragment() {
-        // Required empty public constructor
-    }
+    public ExpenseGasFragment() {}
 
-    // Getting preference values from SettingActivity
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
 
@@ -129,10 +124,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
         this.autoId = requireArguments().getInt("autoId");
         this.totalMileage = requireArguments().getInt("totalMileage");
-
-        // The parent activity gets started by tabbing the Geofence notification w/ the pendingintent
-        // that contains the station id, name, geofencing time, and category. The data will fill out
-        // the gas or service form acoording to the transferred category.
         final String action = requireActivity().getIntent().getAction();
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             isGeofenceIntent = true;
@@ -144,14 +135,12 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
         } else isGeofenceIntent = false;
 
-        // Instantiate objects
         firestore = FirebaseFirestore.getInstance();
         mRoom = CarmanDatabase.getDatabaseInstance(requireContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         fm = getParentFragmentManager();
 
         calendar = Calendar.getInstance(Locale.getDefault());
-        //df = ((BaseActivity)requireActivity()).getDecimalFormat();
         df = (DecimalFormat) NumberFormat.getInstance();
         df.applyPattern("#,###");
         sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
@@ -160,7 +149,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         stnListModel = new ViewModelProvider(requireActivity()).get(StationViewModel.class);
         locationModel = new ViewModelProvider(requireActivity()).get(LocationViewModel.class);
 
-        // Initialize fields
         userName = mSettings.getString(Constants.USER_NAME, null);
     }
 
@@ -169,11 +157,8 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                              Bundle savedInstanceState) {
 
         binding = FragmentGasManagerBinding.inflate(inflater, container, false);
-        // Check if it's possible to change the soft input mode on the fragment basis. Seems not work.
         requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
 
-        // In case the activity and this fragment get started by tabbing the geofence notification,
-        // the pendingintent passes the name, id, time.
         if(isGeofenceIntent && category == Constants.GAS) getGeofenceIntentAction();
 
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
@@ -182,9 +167,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_off);
         totalMileage = mRoom.settingPreferenceModel().getTotalMileage(autoId);
         binding.tvGasMileage.setText(df.format(totalMileage));
-        //binding.tvGasPayment.setText(mSettings.getString(Constants.PAYMENT, "0"));
 
-        // Attach the event listener
         binding.btnGasFavorite.setOnClickListener(imgbtn -> setGasFavorite());
         binding.etGasUnitPrice.addTextChangedListener(new NumberTextWatcher(binding.etGasUnitPrice));
         binding.btnResetRatingbar.setOnClickListener(view -> binding.rbGasStation.setRating(0f));
@@ -462,7 +445,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         gasEntity.extraDetail = binding.etExtraExpense.getText().toString();
         baseEntity.totalExpense = gasEntity.gasPayment + gasEntity.washPayment + gasEntity.extraPayment;
 
-        // Insert the data to the db.
         long rowId = mRoom.gasManagerModel().insertBoth(baseEntity, gasEntity);
         if(rowId >= 0) {
             int mileage = Integer.parseInt(binding.tvGasMileage.getText().toString().replace(",", ""));

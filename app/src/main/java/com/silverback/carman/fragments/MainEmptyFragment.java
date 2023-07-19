@@ -75,7 +75,6 @@ public class MainEmptyFragment extends Fragment {
             }
 
 
-            // In case the radius is already set to the maximum value(5000m), no need to change the value.
             if(gasDefaults[1].matches("5000")) {
                 msg = msg.substring(0, msg.indexOf("\n"));
                 return new SpannableString(String.format(msg, gasDefaults[1]));
@@ -106,26 +105,18 @@ public class MainEmptyFragment extends Fragment {
         } else {
             String message = getString(R.string.errror_no_network);
             spannableString = new SpannableString(message);
-            // Set the ClickableSpan range.
+
             String spanned = getString(R.string.error_index_retry);
             int start = message.indexOf(spanned);
             int end = start + spanned.length();
 
-            // Refactor required: move to network setting to check if it turns on.
             spannableString.setSpan(new ClickableSpan() {
                 @Override
-                public void onClick(@NonNull View widget) {
-                    /*
-                    Intent networkIntent = new Intent(Settings.ACTION_NETWORK_OPERATOR_SETTINGS);
-                    activityResultLauncher.launch(networkIntent);
-
-                     */
-                }
+                public void onClick(@NonNull View widget) {}
             }, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
 
         return spannableString;
-
     }
 
 }

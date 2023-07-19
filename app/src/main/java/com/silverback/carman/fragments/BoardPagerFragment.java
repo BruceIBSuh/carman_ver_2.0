@@ -76,7 +76,6 @@ public class BoardPagerFragment extends Fragment implements
     private MenuHost menuHost;
 
     private BoardFragmentPagerBinding binding;
-    //private Menu menu;
     private ProgressBar progbar;
     private FloatingActionButton fabWrite;
 
@@ -164,7 +163,6 @@ public class BoardPagerFragment extends Fragment implements
         menuHost.addMenuProvider(new MenuProvider() {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
-                //BoardPagerFragment.this.menu = menu;
                 menuInflater.inflate(R.menu.board_options, menu);
             }
 
@@ -450,7 +448,6 @@ public class BoardPagerFragment extends Fragment implements
                     docref.update("cnt_view", FieldValue.increment(1));
                     Map<String, Object> data = new HashMap<>();
                     data.put("timestamp", FieldValue.serverTimestamp());
-                    //data.put("viewer_ip", "192.0.0.255"); // code for getting the viewer id required.
                     docref.collection("viewers").document(viewerId).set(data, SetOptions.merge())
                             .addOnSuccessListener(aVoid -> docref.get().addOnSuccessListener(doc ->
                                 postingAdapter.notifyItemChanged(pos, doc.getLong("cnt_view"))
@@ -493,10 +490,9 @@ public class BoardPagerFragment extends Fragment implements
         }
     }
 
-    // Have the ad post set in the post list.
+
     private void addAdvertisePost() {
         int adpos = Math.round((float)multiTypeItemList.size() / 2);
-        //multiTypeItemList.add(adpos, new MultiTypePostingItem(AD_VIEW_TYPE));
     }
 }
 

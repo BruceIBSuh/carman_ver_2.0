@@ -42,7 +42,6 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected abstract void setAutoMakerSnapshot(DocumentSnapshot makershot);
     protected abstract void setAutoModelSnapshot(DocumentSnapshot modelshot);
 
-    // Constructor
     public SettingBaseFragment() {
         super();
         firestore = FirebaseFirestore.getInstance();

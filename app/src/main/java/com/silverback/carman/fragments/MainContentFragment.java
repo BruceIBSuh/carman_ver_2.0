@@ -27,7 +27,7 @@ public class MainContentFragment extends Fragment {
     private LocationViewModel locationViewModel;
     private FragmentSharedModel fragmentSharedModel;
     private int autoId;
-    private boolean isAnimActive; // Total number animation control
+    private boolean isAnimActive;
 
     public MainContentFragment() {}
 

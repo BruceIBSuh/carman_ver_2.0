@@ -1,39 +1,22 @@
 package com.silverback.carman.dialogs;
 
-
 import android.app.Dialog;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
-
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import com.silverback.carman.R;
-import com.silverback.carman.databinding.DialogServiceMemoBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.viewmodels.FragmentSharedModel;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.DialogFragment;
 
-/**
- * A simple {@link Fragment} subclass.
- */
+import com.silverback.carman.R;
+
 public class MemoPadDialog extends DialogFragment {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MemoPadDialog.class);
-
-    private int viewId;
     private String title, memo;
 
-    public MemoPadDialog() {
-        // Required empty public constructor
-    }
+    public MemoPadDialog() {}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -47,9 +30,7 @@ public class MemoPadDialog extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle bundle) {
-        //View localView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_service_memo, null);
         View localView = View.inflate(getContext(), R.layout.dialog_service_memo, null);
-        // Prevent this dialog from closing by clicking outside of the dialog
         setCancelable(false);
 
         TextView tvItemName = localView.findViewById(R.id.tv_memo_title);
@@ -65,7 +46,6 @@ public class MemoPadDialog extends DialogFragment {
                 .setPositiveButton(R.string.dialog_btn_confirm, (dialog, which) -> {
                     String memo = etMemo.getText().toString();
                     Bundle result = new Bundle();
-                    result.putInt("viewId", viewId);
                     result.putString("memo", memo);
                     getParentFragmentManager().setFragmentResult("requestMemo", result);
                     dismiss();
