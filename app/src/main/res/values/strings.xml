@@ -174,6 +174,7 @@
     <string name="toast_unit_price">리터당 가격을 입력해 주세요</string>
     <string name="toast_save_success">저장하였습니다</string>
     <string name="toast_save_fail">저장하지 못하였습니다</string>
+    <string name="msg_noti_favorite">알림모드에서는 즐겨찾기를 편집할 수 없습니다</string>
     <string name="gas_hint_no_station">주유소 위치가 아닙니다</string>
     <string name="gas_hint_extra_expense">지출내역</string>
     <string name="gas_msg_empty_name">주유소 이름을 입력해 주세요</string>

@@ -45,6 +45,8 @@ import com.silverback.carman.database.ExpenseBaseEntity;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.GasManagerEntity;
 import com.silverback.carman.databinding.FragmentGasManagerBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationFavTask;
@@ -74,6 +76,8 @@ import java.util.Objects;
 
 public class ExpenseGasFragment extends Fragment implements View.OnClickListener {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGasFragment.class);
+
     private FragmentManager fm;
     private FragmentGasManagerBinding binding;
     private CarmanDatabase mRoom;
@@ -98,7 +102,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
     private String stnName, stnId;
     private String userName;
-    private String geoStnName, geoStnId;
     private long geoTime;
     private int geoPrice;
     private boolean isGeofenceIntent, isFavoriteGas;
@@ -125,10 +128,12 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         this.autoId = requireArguments().getInt("autoId");
         this.totalMileage = requireArguments().getInt("totalMileage");
         final String action = requireActivity().getIntent().getAction();
+
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
+            log.i("geofence process");
             isGeofenceIntent = true;
-            geoStnName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
-            geoStnId = requireActivity().getIntent().getStringExtra(Constants.GEO_ID);
+            stnName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
+            stnId = requireActivity().getIntent().getStringExtra(Constants.GEO_ID);
             geoTime = requireActivity().getIntent().getLongExtra(Constants.GEO_TIME, -1);
             geoPrice = requireActivity().getIntent().getIntExtra(Constants.GEO_OILPRICE, 0);
             category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
@@ -163,8 +168,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvGasDatetime.setText(sdf.format(visitTime));
-
-        binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_off);
         totalMileage = mRoom.settingPreferenceModel().getTotalMileage(autoId);
         binding.tvGasMileage.setText(df.format(totalMileage));
 
@@ -198,11 +201,10 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if(!isGeofenceIntent) checkLocationPermByVersion();
+        else return;
 
-        checkLocationPermByVersion();
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
-            if(isGeofenceIntent) return;
-
             String[] defaultParams = ((ExpenseActivity)requireActivity()).getNearStationParams();
             defaultParams[1] = String.valueOf(Constants.GEOFENCE_RADIUS);
 
@@ -310,6 +312,20 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, title, type);
     }
 
+    private void initLocation() {
+        locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
+        binding.pbSearchStation.setVisibility(View.VISIBLE);
+        binding.imgbtnGasSearch.setVisibility(View.GONE);
+    }
+
+    private void getGeofenceIntentAction() {
+        isFavoriteGas = true;
+        binding.etStationName.setText(stnName);
+        binding.etGasUnitPrice.setText(df.format(geoPrice));
+        binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
+        binding.btnGasDatetime.setVisibility(View.GONE);
+    }
+
     private void setCurrentStation(StationGasRunnable.Item info) {
         if(info != null) {
             this.stnInfo = info;
@@ -336,7 +352,10 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     }
 
     public void setGasFavorite() {
-        if(isGeofenceIntent) return;
+        if(isGeofenceIntent) {
+            Toast.makeText(getContext(), getString(R.string.msg_noti_favorite), Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         if(TextUtils.isEmpty(stnName)) {
             ExpenseFavListFragment.newInstance(getString(R.string.exp_title_fav_gas), Constants.GAS)
@@ -398,6 +417,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                 favorite.put("favorite_num", 1);
                 firestore.collection("gas_eval").document(stnId).set(favorite);
             }
+
         }).addOnFailureListener(Throwable::printStackTrace);
     }
 
@@ -529,16 +549,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         }
     }
 
-    private void getGeofenceIntentAction() {
-        binding.etStationName.setText(geoStnName);
-        binding.etGasUnitPrice.setText(df.format(geoPrice));
-        stnId = geoStnId;
-        isFavoriteGas = true;
 
-        binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
-        binding.pbSearchStation.setVisibility(View.GONE);
-        binding.btnGasDatetime.setVisibility(View.GONE);
-    }
 
     private void updateFavroiteProvider(StationFavRunnable.Info info) {
         FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(info.stationName, info.stationId);
@@ -569,7 +580,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
     private void checkLocationPermByVersion() {
         if(permUtil == null) permUtil = PermissionCheckUtil.getInstance();
-
         final String rationale = getString(R.string.perm_fine_location);
         final String[] permissions = {
                 Manifest.permission.ACCESS_FINE_LOCATION,
@@ -597,9 +607,5 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         if(isGranted) initLocation();
     }
 
-    private void initLocation() {
-        locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
-        binding.pbSearchStation.setVisibility(View.VISIBLE);
-        binding.imgbtnGasSearch.setVisibility(View.GONE);
-    }
+
 }

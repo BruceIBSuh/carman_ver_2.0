@@ -120,10 +120,10 @@
         <ProgressBar
             android:id="@+id/pb_search_station"
             style="?android:attr/progressBarStyle"
+            android:visibility="gone"
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:layout_marginEnd="3dp"
-            android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="@id/et_station_name"
             app:layout_constraintEnd_toStartOf="@id/imgbtn_gas_search"
             app:layout_constraintTop_toTopOf="@id/et_station_name" />

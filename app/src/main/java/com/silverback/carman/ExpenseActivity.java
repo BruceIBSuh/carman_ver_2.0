@@ -50,7 +50,6 @@ public class ExpenseActivity extends BaseActivity {
         int getHeight() {return height;}
     }
 
-
     private enum AppbarState { Collapsed, Expanded, Idle }
 
     private ActivityExpenseBinding binding;
