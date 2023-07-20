@@ -32,11 +32,13 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
     private final OnFavoriteAdapterListener mListener;
     private ViewGroup parent;
     private final int category;
+    private boolean isFirstClick;
 
 
     public interface OnFavoriteAdapterListener {
         void setFirstPlaceholder(int category, String stnId);
         void deleteFavorite(int cqtegory, int position);
+        void onFavItemClick();
     }
 
     public SettingFavoriteAdapter(int category, List<FavProviderEntity> favoriteList,
@@ -46,6 +48,7 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
         this.category = category;
         this.favoriteList = favoriteList;
         this.sparseSnapshotArray = snapshotArray;
+        this.isFirstClick = true;
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -94,6 +97,11 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        holder.itemView.setOnClickListener(v -> {
+            if(isFirstClick) mListener.onFavItemClick();
+            isFirstClick = false;
+        });
+
         final FavProviderEntity provider = favoriteList.get(position);
         holder.bindToFavorite(provider);
 

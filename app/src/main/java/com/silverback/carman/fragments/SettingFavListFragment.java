@@ -73,6 +73,7 @@ public class SettingFavListFragment extends Fragment implements
             this.favList = favList;
             int view = (favList.size() == 0)? 0 : 1;
             binding.viewswitcher.setDisplayedChild(view);
+            if(favList.size() > 0) binding.imgviewGuide.setVisibility(View.VISIBLE);
 
             if(view == 0) {
                 String emptyMsg = (category == Constants.GAS) ?
@@ -149,6 +150,11 @@ public class SettingFavListFragment extends Fragment implements
     }
 
     @Override
+    public void onFavItemClick() {
+        binding.imgviewGuide.setVisibility(View.GONE);
+    }
+
+    @Override
     public void setFirstPlaceholder(int category, String stnId) {}
 
     @Override
@@ -161,4 +167,6 @@ public class SettingFavListFragment extends Fragment implements
         favList.remove(position);
         mAdapter.notifyItemRemoved(position);
     }
+
+
 }

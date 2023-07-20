@@ -1,6 +1,5 @@
 package com.silverback.carman.adapters;
 
-import android.content.Context;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -10,61 +9,39 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.SettingCardviewChecklistBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
-
 import org.json.JSONArray;
 import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.util.ArrayList;
 import java.util.List;
 
 public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAdapter.ViewHolder>
         implements ItemTouchHelperCallback.RecyclerItemMoveListener {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingSvcItemAdapter.class);
+    private final JSONArray jsonSvcItemArray;
+    private final OnServiceItemAdapterCallback mCallback;
+    private final SparseArray<String> sparseItemArray;
+    private final int average;
+    private boolean isFirstClick;
 
-    // Objects & UIs
-    private Context mContext;
-    private List<JSONObject> svcItemList;
-    private JSONArray jsonSvcItemArray;
-    private OnServiceItemAdapterCallback mCallback;
-    //private OnAdapterCallback mListener;
-
-    private SparseArray<String> sparseItemArray;
-    private int average;
-    //private ViewGroup parent;
-
-
-    // Interface
     public interface OnServiceItemAdapterCallback {
         void dragServiceItem(int from, int to);
         void delServiceItem(int position);
         void changeServicePeriod(int position, SparseArray<String> value);
+        void onServiceItemClick();
     }
 
-    // Constructor
     public SettingSvcItemAdapter(JSONArray jsonArray, int average,
                                  OnServiceItemAdapterCallback callback) {
 
         this.average = average;
         mCallback = callback;
         jsonSvcItemArray = jsonArray;
-        svcItemList = new ArrayList<>();
         sparseItemArray = new SparseArray<>();
-
-        for(int i = 0; i < jsonSvcItemArray.length(); i++) {
-            svcItemList.add(jsonSvcItemArray.optJSONObject(i));
-        }
+        isFirstClick = true;
     }
 
     protected static class ViewHolder extends RecyclerView.ViewHolder {
@@ -90,6 +67,11 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        holder.itemView.setOnClickListener(v -> {
+            if(isFirstClick) mCallback.onServiceItemClick();
+            isFirstClick = false;
+        });
+
         try {
             holder.getNumber().setText(String.valueOf(position + 1));
             holder.getItemName().setText(jsonSvcItemArray.getJSONObject(position).getString("name"));
@@ -98,18 +80,12 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
 
             holder.getMileage().setOnFocusChangeListener((v, hasFocus) -> {
                 if (hasFocus) setServiceMileage(holder.getMileage(), holder.getMonth());
-                else {
-                    log.i("lose mileage focus: %s", position);
-                    mCallback.changeServicePeriod(position, sparseItemArray);
-                }
+                else mCallback.changeServicePeriod(position, sparseItemArray);
             });
 
             holder.getMonth().setOnFocusChangeListener((v, hasFocus) -> {
                 if(hasFocus) setServicePeriod(holder.getMonth(), holder.getMileage());
-                else {
-                    log.i("lose month focus: %s", position);
-                    mCallback.changeServicePeriod(position, sparseItemArray);
-                }
+                else mCallback.changeServicePeriod(position, sparseItemArray);
             });
 
         } catch(JSONException e) { e.printStackTrace();}
@@ -117,8 +93,6 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads) {
-        // Invalidte the textview for changing the number accroding to a new position as a oil of
-        // dragging.
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
             for(Object obj : payloads) {
@@ -127,49 +101,21 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
                 }
             }
         }
-
     }
 
     @Override
     public int getItemCount() {
-        // Kind of cheat coding to add a new item to ServiceItemList.
-        svcItemList.add(jsonSvcItemArray.optJSONObject(jsonSvcItemArray.length()));
         return jsonSvcItemArray.length();
-
     }
 
-    // The following 2 callback methods are invoked by ItemTouchHelperCallback.RecyclerItemMoveListener
-    // to drag or swipe of the RecycerView items.
     @Override
     public void onDragItem(int from, int to) {
-        /*
-        if (from < to) for (int i = from; i < to; i++) Collections.swap(svcItemList, i, i + 1);
-        else for (int i = from; i > to; i--) Collections.swap(svcItemList, i, i - 1);
-         */
-        //notifyItemRangeChanged(to, Math.abs(from - to) + 1, true);
         mCallback.dragServiceItem(from, to);
     }
 
     @Override
     public void onDeleteItem(final int pos) {
         mCallback.delServiceItem(pos);
-        /*
-        Snackbar snackbar = Snackbar.make(parent, "Do you really remove this item?", Snackbar.LENGTH_LONG);
-        snackbar.setAction("REMOVE", v -> {
-            mCallback.delServiceItem(pos);
-            snackbar.dismiss();
-
-        }).addCallback(new Snackbar.Callback() {
-            @Override
-            public void onDismissed(Snackbar snackkbar, int event) {
-                if(event == Snackbar.Callback.DISMISS_EVENT_TIMEOUT) {
-                    notifyItemChanged(pos);
-                }
-            }
-        });
-
-        snackbar.show();
-        */
     }
 
     private void setServiceMileage(EditText etMileage, EditText etMonth) {
@@ -183,7 +129,6 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
                 String mileage = (TextUtils.isEmpty(etMileage.getText()))
                         ? etMileage.getHint().toString()
                         : etMileage.getText().toString();
-                log.i("mileage: %s", mileage);
                 int month = (Integer.parseInt(mileage) * 12) / average;
                 if(month > 0) {
                     etMonth.setText(String.valueOf(month));
@@ -206,14 +151,10 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
                 String month = (TextUtils.isEmpty(etMonth.getText())
                         ? etMonth.getHint().toString()
                         : etMonth.getText().toString());
-                log.i("month: %s", month);
                 sparseItemArray.clear();
                 sparseItemArray.put(0, etMileage.getHint().toString());
                 sparseItemArray.put(1, month);
             }
         });
     }
-
-
-
 }

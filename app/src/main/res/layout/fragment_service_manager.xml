@@ -67,10 +67,13 @@ ConstraintLayout is used as the root layout.
 
     <ImageButton
         android:id="@+id/btn_svc_favorite"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:layout_alignTop="@id/et_service_provider"
-        android:layout_toEndOf="@id/tv_label_provider"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_below="@id/tv_label_date"
+        android:layout_alignParentStart="true"
+        android:layout_marginStart="56dp"
+        android:layout_marginTop="6dp"
+        android:padding="8dp"
         android:background="@android:color/transparent"
         android:contentDescription="@null"
         android:scaleType="center" />
