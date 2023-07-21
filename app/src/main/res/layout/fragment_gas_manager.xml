@@ -67,14 +67,16 @@
 
         <Button
             android:id="@+id/btn_gas_datetime"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginStart="8dp"
-            android:background="@color/bgToolbar"
+            android:padding="8dp"
+            android:background="@android:color/transparent"
             android:onClick="setCustomTime"
             android:text="@string/svc_btn_modify"
             android:textColor="@android:color/white"
-            android:textSize="@dimen/btnText"
+            android:textSize="@dimen/mediumText"
+            android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@+id/tv_gas_datetime"
             app:layout_constraintStart_toEndOf="@+id/tv_gas_datetime"
             app:layout_constraintTop_toTopOf="@+id/tv_gas_datetime" />
@@ -93,13 +95,13 @@
             android:id="@+id/btn_gas_favorite"
             android:layout_width="40dp"
             android:layout_height="40dp"
+            android:layout_marginStart="40dp"
             android:background="@android:color/transparent"
             android:contentDescription="@null"
             android:padding="8dp"
             android:scaleType="center"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_name"
-            app:layout_constraintEnd_toStartOf="@+id/guideline5"
-            app:layout_constraintStart_toEndOf="@id/tv_label_name"
             app:layout_constraintTop_toTopOf="@id/tv_label_name" />
 
         <EditText style="@style/MainMediumBody"

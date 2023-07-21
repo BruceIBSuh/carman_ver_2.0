@@ -164,7 +164,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         binding = FragmentGasManagerBinding.inflate(inflater, container, false);
         requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
 
-        if(isGeofenceIntent && category == Constants.GAS) getGeofenceIntentAction();
+        if(isGeofenceIntent && category == Constants.GAS) initGeofenceIntentAction();
 
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvGasDatetime.setText(sdf.format(visitTime));
@@ -318,7 +318,8 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         binding.imgbtnGasSearch.setVisibility(View.GONE);
     }
 
-    private void getGeofenceIntentAction() {
+    private void initGeofenceIntentAction() {
+        log.i("init goefence action");
         isFavoriteGas = true;
         binding.etStationName.setText(stnName);
         binding.etGasUnitPrice.setText(df.format(geoPrice));

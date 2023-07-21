@@ -37,6 +37,8 @@ import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.DialogRegisterProviderBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistSpinnerTask;
 import com.silverback.carman.threads.GeocoderReverseTask;
 import com.silverback.carman.threads.GeocoderTask;
@@ -54,6 +56,8 @@ import java.util.Map;
 
 public class ServiceRegisterDialog extends DialogFragment implements
         AdapterView.OnItemSelectedListener {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(ServiceRegisterDialog.class);
 
     private DialogRegisterProviderBinding binding;
     private SharedPreferences mSettings;
@@ -239,7 +243,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
             binding.tvSido.setText(arrAddrs[0]);
             binding.tvSigun.setText(arrAddrs[1]);
             binding.etAddrsDetail.setText(strbldr.toString());
-
             binding.progbarLocation.setVisibility(View.GONE);
         });
 
@@ -249,7 +252,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
     }
 
     private void setGeocoderLocation() {
-
         if(isLocationFetched && mLocation != null && mAddress != null) registerService();
         else {
             mAddress = binding.spinnerSido.getSelectedItem() + " "
@@ -257,8 +259,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
                     + binding.etAddrsDetail.getText();
 
             geocoderTask = ThreadManager.getInstance().startGeocoderTask(getContext(), locationModel, mAddress);
-
-
             locationModel.getGeocoderLocation().observe(this, location -> {
                 mLocation = location;
                 registerService();
@@ -271,38 +271,38 @@ public class ServiceRegisterDialog extends DialogFragment implements
         }
     }
 
-    private boolean checkNearArea(GeoPoint geoPoint) {
+    private boolean checkGeofenceArea(GeoPoint geoPoint) {
         if(mLocation == null || geoPoint == null) return false;
-
         Location geoLocation = new Location("geopoint");
         geoLocation.setLatitude(geoPoint.getLatitude());
         geoLocation.setLongitude(geoPoint.getLongitude());
         return mLocation.distanceTo(geoLocation) < Constants.UPDATE_GAS_DISTANCE;
     }
 
-
     private void registerService() {
         isRegistered = false;
         binding.progbarRegister.setVisibility(View.VISIBLE);
+
         if(TextUtils.isEmpty(binding.etAddrsDetail.getText())) {
-            Snackbar.make(binding.getRoot(), "Empty address", Snackbar.LENGTH_SHORT).show();
+            final String msg = getString(R.string.svc_no_addrs_detail);
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             binding.rootviewRegister.removeView(binding.progbarRegister);
             return;
         }
 
         Map<String, Object> svcData = new HashMap<>();
         svcData.put("svc_name", svcName);
-        svcData.put("svc_entity", binding.spinnerCompany.getSelectedItem().toString());
+        svcData.put("svc_company", binding.spinnerCompany.getSelectedItem().toString());
         svcData.put("phone", binding.etPhone.getText().toString());
         svcData.put("address", mAddress);
         svcData.put("geopoint", new GeoPoint(mLocation.getLatitude(), mLocation.getLongitude()));
 
         final CollectionReference colRef = firestore.collection("svc_station");
-        colRef.whereGreaterThanOrEqualTo("svc_name", svcName).get().addOnSuccessListener(snapshot -> {
+        colRef.whereEqualTo("svc_name", svcName).get().addOnSuccessListener(snapshot -> {
             if(snapshot.size() > 0) {
                 for(QueryDocumentSnapshot doc : snapshot) {
                     GeoPoint geoPoint = (GeoPoint)doc.get("geopoint");
-                    isRegistered = checkNearArea(geoPoint);
+                    isRegistered = checkGeofenceArea(geoPoint);
                     uploadServiceComment(doc.getId());
                     break;
                 }
@@ -314,6 +314,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
                     uploadServiceComment(docId);
                 });
             }
+
         }).addOnFailureListener(Throwable::printStackTrace);
 
     }

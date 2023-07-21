@@ -79,4 +79,10 @@ public class ExpenseFavListFragment extends DialogFragment {
         builder.setView(binding.getRoot()).setPositiveButton("CANCEL", (dialog, which) -> dismiss());
         return builder.create();
     }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
 }

@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RadioGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -35,6 +36,8 @@ import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.FragmentServiceManagerBinding;
 import com.silverback.carman.dialogs.MemoPadDialog;
 import com.silverback.carman.dialogs.ServiceRegisterDialog;
+import com.silverback.carman.threads.LocationTask;
+import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
@@ -70,6 +73,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
     private FragmentManager fm;
     private FragmentSharedModel fragmentModel;
+    private LocationTask locationTask;
     private LocationViewModel locationModel;
     private FavoriteGeofenceHelper geofenceHelper;
     private ExpenseSvcItemAdapter mAdapter;
@@ -84,7 +88,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private boolean isSvcFavorite;
     private String svcId;
     private String svcName;
-    private String geoSvcName;
+    //private String geoSvcName;
     private long geoTime;
     private int category;
     private int autoId;
@@ -111,10 +115,11 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         this.autoId = requireArguments().getInt("autoId");
         this.totalMileage = requireArguments().getInt("totalMileage");
 
-        String action = requireActivity().getIntent().getAction();
+        final String action = requireActivity().getIntent().getAction();
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             isGeofenceIntent = true;
-            geoSvcName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
+            svcName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
+            svcId = requireActivity().getIntent().getStringExtra(Constants.GEO_ID);
             geoTime = requireActivity().getIntent().getLongExtra(Constants.GEO_TIME, -1);
             category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
         }
@@ -125,7 +130,12 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                              Bundle savedInstanceState) {
 
         binding = FragmentServiceManagerBinding.inflate(inflater);
-        if(isGeofenceIntent && category == Constants.SVC) setSvcGeofenceAction();
+        if(isGeofenceIntent && category == Constants.SVC) initSvcGeofenceAction();
+        else {
+            locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
+            binding.pbSearchStation.setVisibility(View.VISIBLE);
+        }
+
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
 
         String period = mSettings.getString(Constants.SERVICE_PERIOD, getString(R.string.pref_svc_period_mileage));
@@ -133,8 +143,10 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
         binding.tvServiceDate.setText(sdf.format(visitTime));
         binding.tvSvcPayment.setText("0");
+
+        totalMileage = mRoom.settingPreferenceModel().getTotalMileage(autoId);
         binding.tvSvcMileage.setText(df.format(totalMileage));
-        binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_off);
+
         binding.radioMileage.setChecked(option == 0);
         binding.radioMonth.setChecked(option == 1);
 
@@ -179,6 +191,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         locationModel.getLocation().observe(getViewLifecycleOwner(), currentLocation -> {
+            binding.pbSearchStation.setVisibility(View.GONE);
+            binding.btnRegisterService.setVisibility(View.VISIBLE);
             if(currentLocation != null) setCurrentStation(currentLocation);
         });
 
@@ -188,12 +202,12 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         });
 
         fragmentModel.getFavoriteSvcEntity().observe(getViewLifecycleOwner(), entity -> {
-            svcName = entity.stationName;
-            svcId = entity.stationId;
+            this.svcName = entity.stationName;
+            this.svcId = entity.stationId;
 
+            isSvcFavorite = true;
             binding.etServiceProvider.setText(svcName);
             binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
-            isSvcFavorite = true;
         });
 
         fragmentModel.getRegisteredSvcEntity().observe(getViewLifecycleOwner(), data -> {
@@ -253,6 +267,15 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         );
     }
 
+    private void initSvcGeofenceAction() {
+        binding.etServiceProvider.setText(svcName);
+        binding.etServiceProvider.clearFocus();
+        isSvcFavorite = true;
+
+        binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
+        binding.btnResetDatetime.setVisibility(View.GONE);
+    }
+
     public void setTotalServicePayment(int payment) {
         mAdapter.notifyItemChanged(itemPos, payment);
         serviceTotal += payment;
@@ -268,9 +291,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             catch(JSONException e) { e.printStackTrace(); }
 
             mRoom.serviceManagerModel().loadServiceData(autoId, name).observe(getViewLifecycleOwner(), data -> {
-                if(data != null) {
-                    mAdapter.setLatestService(position, data);
-                }
+                if(data != null) mAdapter.setLatestService(position, data);
             });
         }
     }
@@ -283,6 +304,8 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 favLocation.setLongitude(entity.longitude);
                 if(currentLocation.distanceTo(favLocation) < Constants.GEOFENCE_RADIUS) {
                     this.svcEntity = entity;
+                    this.svcName = entity.stationName;
+                    this.svcId = entity.stationId;
                     binding.etServiceProvider.setText(entity.stationName);
                     binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
                     isSvcFavorite = true;
@@ -292,14 +315,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         });
     }
 
-    private void setSvcGeofenceAction() {
-        binding.etServiceProvider.setText(geoSvcName);
-        binding.etServiceProvider.clearFocus();
-        isSvcFavorite = true;
 
-        binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
-        binding.btnResetDatetime.setVisibility(View.GONE);
-    }
 
     private void switchServiceSpanType(RadioGroup group, int checkedId) {
         if(checkedId == R.id.radio_mileage) mAdapter.setSvcPeriodOption(0);
@@ -323,13 +339,15 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 String distCode = (String)jsonArray.get(2);
                 serviceRegisterDialog = ServiceRegisterDialog.newInstance(svcName, distCode);
                 serviceRegisterDialog.show(getChildFragmentManager(), null);
-
             } catch(JSONException e) { e.printStackTrace(); }
         }
     }
 
     public void setServiceFavorite() {
-        if(isGeofenceIntent) return;
+        if(isGeofenceIntent) {
+            Toast.makeText(getContext(), getString(R.string.msg_noti_favorite), Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         if(TextUtils.isEmpty(binding.etServiceProvider.getText())) {
             ExpenseFavListFragment.newInstance(getString(R.string.exp_title_fav_svc), Constants.SVC)
@@ -387,6 +405,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                     }
 
                     final String svcId = svcEntity.stationId;
+
+
+
                     firestore.collection("svc_eval").document(svcId).get().addOnSuccessListener(doc -> {
                         if(doc.exists()) {
                             doc.getReference().update("favorite_num", FieldValue.increment(1));
