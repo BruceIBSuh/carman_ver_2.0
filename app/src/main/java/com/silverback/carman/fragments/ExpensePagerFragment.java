@@ -19,16 +19,17 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
 import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.util.List;
 
 public class ExpensePagerFragment extends Fragment {
 
-    private final static DecimalFormat df = BaseActivity.getDecimalFormatInstance();
     private FragmentPagerExpenseBinding binding;
     private CarmanDatabase mRoom;
     private FragmentSharedModel fragmentModel;
     private List<GasManagerDao.RecentGasData> gasDataList;
     private List<ServiceManagerDao.RecentServiceData> serviceList;
+    private DecimalFormat df;
 
     private int autoId;
     private int page, category;
@@ -55,6 +56,8 @@ public class ExpensePagerFragment extends Fragment {
 
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+        df = (DecimalFormat) NumberFormat.getInstance();
+        df.applyPattern("#,###");
     }
 
     @Override

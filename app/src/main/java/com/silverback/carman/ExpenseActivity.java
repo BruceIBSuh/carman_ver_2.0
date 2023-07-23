@@ -39,6 +39,8 @@ import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.utils.Constants;
 
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.util.Objects;
 
 public class ExpenseActivity extends BaseActivity {
@@ -348,14 +350,19 @@ public class ExpenseActivity extends BaseActivity {
         numPad = new NumberPadDialog();
         if (numPad.isAdded()) return;
 
+        if(df == null) {
+            df = (DecimalFormat) NumberFormat.getInstance();
+            df.applyPattern("#,###");
+        }
+
         Bundle args = new Bundle();
         String value =((TextView)view).getText().toString();
         args.putInt("viewId", view.getId());
         args.putString("initValue", value);
         args.putString("title", title);
         args.putString("type", type);
-
         numPad.setArguments(args);
+        numPad.show(fm, numPad.getTag());
 
         fm.setFragmentResultListener("reqNumPad", this, (req, res) -> {
             int number = res.getInt("number");
@@ -364,20 +371,14 @@ public class ExpenseActivity extends BaseActivity {
 
             if(obj instanceof ExpenseGasFragment) {
                 ((ExpenseGasFragment)obj).calculateGasAmount();
-
             } else if(obj instanceof ExpenseServiceFragment) {
                 ((ExpenseServiceFragment)obj).setTotalServicePayment(number);
-
             } else if(obj instanceof ExpenseStmtsDialog) {
                 ((ExpenseStmtsDialog)obj).setGasTotalPayment(view, number);
-
             } else if(obj instanceof ExpenseStmtsDialog.ServicedItemListAdapter) {
                 ((ExpenseStmtsDialog.ServicedItemListAdapter)obj).setServicedItemPayment(title, number);
             }
-
         });
-
-        numPad.show(fm, numPad.getTag());
     }
 
     private void saveExpenseData() {

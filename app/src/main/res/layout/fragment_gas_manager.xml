@@ -96,6 +96,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginStart="40dp"
+            android:src="@drawable/ic_favorite_off"
             android:background="@android:color/transparent"
             android:contentDescription="@null"
             android:padding="8dp"
@@ -114,7 +115,7 @@
             android:labelFor="@id/tv_label_name"
             android:inputType="text"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_name"
-            app:layout_constraintEnd_toStartOf="@id/et_gas_unit_price"
+            app:layout_constraintEnd_toStartOf="@id/et_liter_price"
             app:layout_constraintStart_toStartOf="@id/tv_gas_datetime"
             app:layout_constraintTop_toTopOf="@id/tv_label_name"
             tools:ignore="AutoFill" />
@@ -143,7 +144,7 @@
             app:srcCompat="@android:drawable/ic_menu_search" />
 
         <EditText style="@style/MainMediumBody"
-            android:id="@+id/et_gas_unit_price"
+            android:id="@+id/et_liter_price"
             android:layout_width="60dp"
             android:layout_height="wrap_content"
             android:background="@drawable/state_view_focus"

@@ -146,7 +146,6 @@ public class GeofenceNotiWorker extends Worker {
     // Make the notification title and bigText(contentText and extendedText).
     private void createNotification(int notiId, String providerId, String name, String addrs,
                                     int category, int geoPrice, long visitTime) {
-
         String title = null;
         String extendedText = null;
 
