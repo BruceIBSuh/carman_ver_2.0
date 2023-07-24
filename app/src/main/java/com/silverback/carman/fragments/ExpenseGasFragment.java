@@ -82,14 +82,11 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private FragmentGasManagerBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
-
     private StationGasRunnable.Item stnInfo;
     private StationFavRunnable.Info favInfo;
-
     private StationViewModel stnListModel;
     private LocationViewModel locationModel;
     private FragmentSharedModel fragmentModel;
-
     private FavoriteGeofenceHelper geofenceHelper;
     private LocationTask locationTask;
     private StationGasTask stnListTask;
@@ -99,7 +96,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private DecimalFormat df;
     private Calendar calendar;
     private PermissionCheckUtil permUtil;
-
     private String stnName, stnId;
     private String userName;
     private long geoTime;
@@ -108,8 +104,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private int category;
     private int autoId;
     private int totalMileage;
-
-    private CharSequence literPrice;;
+    private CharSequence literPrice;
 
 
     public ExpenseGasFragment() {}
@@ -174,18 +169,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         totalMileage = mRoom.settingPreferenceModel().getTotalMileage(autoId);
         binding.tvGasMileage.setText(df.format(totalMileage));
 
-
-        binding.etLiterPrice.setOnFocusChangeListener((v, hasFocus) -> {
-            if(hasFocus) {
-                binding.etLiterPrice.getText().clear();
-            } else {
-                if(!TextUtils.isEmpty(binding.etLiterPrice.getHint())) {
-                    log.i("literPrice: %s", literPrice);
-                    binding.etLiterPrice.setText(literPrice);
-                }
-
-            }
-        });
+        binding.etLiterPrice.setOnFocusChangeListener((v, hasFocus) -> setLiterPriceByFocus(hasFocus));
         binding.etLiterPrice.addTextChangedListener(new NumberTextWatcher(binding.etLiterPrice));
         binding.btnGasFavorite.setOnClickListener(imgbtn -> setGasFavorite());
         binding.btnResetRatingbar.setOnClickListener(view -> binding.rbGasStation.setRating(0f));
@@ -267,15 +251,13 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                 List<StationFavRunnable.OilPrice> priceList = data.oilPriceList;
                 for(StationFavRunnable.OilPrice price : priceList) {
                     if(fuelCode.matches(price.getOilCode())) {
+                        log.i("get favorite station price");
                         binding.etLiterPrice.setText(this.literPrice = df.format(price.getPrice()));
                         break;
                     }
                 }
 
                 if(isFavoriteGas) updateFavroiteProvider(data);
-                //binding.etGasUnitPrice.setCursorVisible(false);
-
-
             });
         });
     }
@@ -336,9 +318,9 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         log.i("init goefence action");
         isFavoriteGas = true;
         binding.etStationName.setText(stnName);
-        binding.etLiterPrice.setText(df.format(geoPrice));
+        binding.etLiterPrice.setText(this.literPrice = df.format(geoPrice));
         binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
-        binding.btnGasDatetime.setVisibility(View.GONE);
+        //binding.btnGasDatetime.setVisibility(View.GONE);
     }
 
     private void setCurrentStation(StationGasRunnable.Item info) {
@@ -348,7 +330,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             stnId = info.stnId;
             binding.etStationName.setText(stnName);
             binding.etLiterPrice.setText(this.literPrice = String.valueOf(info.gasPrice));
-            //binding.etLiterPrice.setCursorVisible(false);
 
             mRoom.favoriteModel().findFavStation(stnName, stnId, Constants.GAS).observe(
                     getViewLifecycleOwner(), stnName -> {
@@ -363,6 +344,15 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                     binding.pbSearchStation.setVisibility(View.GONE);
                     binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
                 });
+        }
+    }
+
+    private void setLiterPriceByFocus(boolean hasFocus) {
+        if(hasFocus) binding.etLiterPrice.getText().clear();
+        else {
+            if(TextUtils.isEmpty(binding.etLiterPrice.getText())) {
+                binding.etLiterPrice.setText(literPrice);
+            }
         }
     }
 

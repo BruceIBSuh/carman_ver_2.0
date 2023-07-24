@@ -8,8 +8,9 @@
     android:layout_height="match_parent"
     android:padding="3dp"
     android:fillViewport="true"
-    android:scrollbars="vertical"
+
     android:background="@android:color/white"
+    android:paddingHorizontal="8dp"
     app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -69,12 +70,10 @@
             android:id="@+id/btn_gas_datetime"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:layout_marginStart="8dp"
-            android:padding="8dp"
             android:background="@android:color/transparent"
             android:onClick="setCustomTime"
             android:text="@string/svc_btn_modify"
-            android:textColor="@android:color/white"
+            android:textColor="@android:color/holo_blue_light"
             android:textSize="@dimen/mediumText"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@+id/tv_gas_datetime"
@@ -174,7 +173,7 @@
             android:background="@drawable/state_view_focus"
             android:gravity="end|center_vertical"
             android:padding="5dp"
-            android:onClick="showNumPad"
+
             app:layout_constraintBottom_toBottomOf="@id/tv_label_mileage"
             app:layout_constraintStart_toStartOf="@id/et_station_name"
             app:layout_constraintTop_toTopOf="@id/tv_label_mileage"
@@ -208,7 +207,7 @@
             android:gravity="end|center_vertical"
             android:text="@string/gas_value_null"
             android:padding="5dp"
-            android:onClick="showNumPad"
+
             app:layout_constraintBottom_toBottomOf="@id/tv_label_payment"
             app:layout_constraintStart_toStartOf="@id/tv_gas_mileage"
             app:layout_constraintTop_toTopOf="@id/tv_label_payment" />
@@ -305,7 +304,7 @@
             android:text="@string/gas_value_null"
             android:padding="5dp"
             android:textSize="@dimen/contentNormal"
-            android:onClick="showNumPad"
+
             app:layout_constraintBottom_toBottomOf="@id/tv_label_carwash"
             app:layout_constraintStart_toStartOf="@id/guideline5"
             app:layout_constraintTop_toTopOf="@id/tv_label_carwash"
@@ -341,7 +340,7 @@
             android:padding="5dp"
             android:textAlignment="viewEnd"
             android:textSize="@dimen/contentNormal"
-            android:onClick="showNumPad"
+
             app:layout_constraintBottom_toBottomOf="@id/tv_label_extra"
             app:layout_constraintStart_toStartOf="@id/tv_carwash"
             app:layout_constraintTop_toTopOf="@id/tv_label_extra"
