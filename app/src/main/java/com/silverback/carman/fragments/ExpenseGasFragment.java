@@ -109,6 +109,9 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private int autoId;
     private int totalMileage;
 
+    private CharSequence literPrice;;
+
+
     public ExpenseGasFragment() {}
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
@@ -130,7 +133,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         final String action = requireActivity().getIntent().getAction();
 
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
-            log.i("geofence process");
             isGeofenceIntent = true;
             stnName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
             stnId = requireActivity().getIntent().getStringExtra(Constants.GEO_ID);
@@ -168,14 +170,26 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvGasDatetime.setText(sdf.format(visitTime));
+
         totalMileage = mRoom.settingPreferenceModel().getTotalMileage(autoId);
         binding.tvGasMileage.setText(df.format(totalMileage));
 
+
+        binding.etLiterPrice.setOnFocusChangeListener((v, hasFocus) -> {
+            if(hasFocus) {
+                binding.etLiterPrice.getText().clear();
+            } else {
+                if(!TextUtils.isEmpty(binding.etLiterPrice.getHint())) {
+                    log.i("literPrice: %s", literPrice);
+                    binding.etLiterPrice.setText(literPrice);
+                }
+
+            }
+        });
+        binding.etLiterPrice.addTextChangedListener(new NumberTextWatcher(binding.etLiterPrice));
         binding.btnGasFavorite.setOnClickListener(imgbtn -> setGasFavorite());
-        binding.etGasUnitPrice.addTextChangedListener(new NumberTextWatcher(binding.etGasUnitPrice));
         binding.btnResetRatingbar.setOnClickListener(view -> binding.rbGasStation.setRating(0f));
         binding.imgbtnGasSearch.setOnClickListener(view -> checkLocationPermByVersion());
-
         binding.tvGasMileage.setOnClickListener(this);
         binding.tvGasPayment.setOnClickListener(this);
         binding.tvCarwash.setOnClickListener(this);
@@ -210,11 +224,9 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
             stnListTask = ThreadManager.startGasStationTask(stnListModel, location, defaultParams);
             stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), info -> {
+                binding.pbSearchStation.setVisibility(View.GONE);
                 if(info != null) this.stnInfo = info;
-                else {
-                    binding.pbSearchStation.setVisibility(View.GONE);
-                    binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
-                }
+                else binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
             });
 
             stnListModel.getGasExceptionMessage().observe(getViewLifecycleOwner(), msg -> {
@@ -255,13 +267,15 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                 List<StationFavRunnable.OilPrice> priceList = data.oilPriceList;
                 for(StationFavRunnable.OilPrice price : priceList) {
                     if(fuelCode.matches(price.getOilCode())) {
-                        binding.etGasUnitPrice.setText(df.format(price.getPrice()));
+                        binding.etLiterPrice.setText(this.literPrice = df.format(price.getPrice()));
                         break;
                     }
                 }
 
                 if(isFavoriteGas) updateFavroiteProvider(data);
-                binding.etGasUnitPrice.setCursorVisible(false);
+                //binding.etGasUnitPrice.setCursorVisible(false);
+
+
             });
         });
     }
@@ -322,7 +336,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         log.i("init goefence action");
         isFavoriteGas = true;
         binding.etStationName.setText(stnName);
-        binding.etGasUnitPrice.setText(df.format(geoPrice));
+        binding.etLiterPrice.setText(df.format(geoPrice));
         binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
         binding.btnGasDatetime.setVisibility(View.GONE);
     }
@@ -333,8 +347,8 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             stnName = info.stnName;
             stnId = info.stnId;
             binding.etStationName.setText(stnName);
-            binding.etGasUnitPrice.setText(String.valueOf(info.gasPrice));
-            binding.etGasUnitPrice.setCursorVisible(false);
+            binding.etLiterPrice.setText(this.literPrice = String.valueOf(info.gasPrice));
+            //binding.etLiterPrice.setCursorVisible(false);
 
             mRoom.favoriteModel().findFavStation(stnName, stnId, Constants.GAS).observe(
                     getViewLifecycleOwner(), stnName -> {
@@ -460,7 +474,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         gasEntity.stnId = stnId;
         gasEntity.gasPayment = Integer.parseInt(binding.tvGasPayment.getText().toString().replaceAll(",", ""));
         gasEntity.gasAmount = Integer.parseInt(binding.tvGasAmount.getText().toString().replaceAll(",", ""));
-        gasEntity.unitPrice = Integer.parseInt(binding.etGasUnitPrice.getText().toString().replaceAll(",", ""));
+        gasEntity.unitPrice = Integer.parseInt(binding.etLiterPrice.getText().toString().replaceAll(",", ""));
         gasEntity.washPayment = Integer.parseInt(binding.tvCarwash.getText().toString().replaceAll(",", ""));
         gasEntity.extraPayment = Integer.parseInt(binding.tvExtraPayment.getText().toString().replaceAll(",", ""));
         gasEntity.extraDetail = binding.etExtraExpense.getText().toString();
@@ -516,10 +530,10 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             return false;
         }
 
-        if(TextUtils.isEmpty(binding.etGasUnitPrice.getText())) {
+        if(TextUtils.isEmpty(binding.etLiterPrice.getText())) {
             String msg = getResources().getString(R.string.toast_unit_price);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-            binding.etGasUnitPrice.requestFocus();
+            binding.etLiterPrice.requestFocus();
             return false;
         }
 
@@ -533,12 +547,12 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     }
 
     public void calculateGasAmount() {
-        if(TextUtils.isEmpty(binding.etGasUnitPrice.getText())) {
+        if(TextUtils.isEmpty(binding.etLiterPrice.getText())) {
             Toast.makeText(getActivity(), R.string.toast_unit_price, Toast.LENGTH_SHORT).show();
-        } else if(!TextUtils.isEmpty(binding.etGasUnitPrice.getText()) &&
+        } else if(!TextUtils.isEmpty(binding.etLiterPrice.getText()) &&
                 !TextUtils.isEmpty(binding.tvGasPayment.getText())) {
             try {
-                final String unitPrice = binding.etGasUnitPrice.getText().toString();
+                final String unitPrice = binding.etLiterPrice.getText().toString();
                 final String payment = binding.tvGasPayment.getText().toString();
                 int price = Objects.requireNonNull(df.parse(unitPrice)).intValue();
                 int paid = Objects.requireNonNull(df.parse(payment)).intValue();

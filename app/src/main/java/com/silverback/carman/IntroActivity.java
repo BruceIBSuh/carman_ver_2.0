@@ -216,6 +216,7 @@ public class IntroActivity extends BaseActivity  {
                     if(isSaved) {
                         mSettings.edit().putLong(Constants.OPINET_UPDATE, System.currentTimeMillis()).apply();
                     } else throw new FileNotFoundException();
+
                 } catch (FileNotFoundException e) { e.printStackTrace();}
 
                 mainIntent.putExtra("isGasPriceSaved", isSaved);
