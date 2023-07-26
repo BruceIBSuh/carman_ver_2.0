@@ -8,32 +8,15 @@ import android.view.LayoutInflater;
 import com.silverback.carman.R;
 import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.databinding.ViewStationPriceBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationFavRunnable;
 
 import java.util.List;
 
-/**
- * Custom view extending OpinetPriceView which is an abstract class having setColoredTextView() as
- * an abstract method.
- */
 public class OpinetStationPriceView extends OpinetPriceView {
-
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(OpinetStationPriceView.class);
 
     private ViewStationPriceBinding binding;
     private List<StationFavRunnable.OilPrice> savedPriceList;
-    //private CarmanDatabase mRoom;
-    //private FavProviderDao.FirstSetFavorite firstFav;
-    //private TextView tvStnName, tvStnPrice;
-    //private float currentPrice, priceDiff, prevPrice;
-    //private String stnName;
-    //private List<StationFavRunnable.OilPrice> prevPriceList;
-    //private List<StationFavRunnable.OilPrice> curPriceList;
 
-    // Constructors of 3 different types. Here, it mainly uses the second one.
     public OpinetStationPriceView(Context context) {
         super(context);
     }
@@ -47,33 +30,25 @@ public class OpinetStationPriceView extends OpinetPriceView {
     }
 
     protected void getAttributes(Context context, AttributeSet attrs) {
-        //LayoutInflater.from(context).inflate(R.layout.main_pager_view_station, this, true);
         binding = ViewStationPriceBinding.inflate(LayoutInflater.from(context), this, true);
-        //this.tvStnName = findViewById(R.id.tv_fav_name);
-        //this.tvStnPrice = findViewById(R.id.tv_fav_price);
 
         TypedArray ta = context.obtainStyledAttributes(attrs, R.styleable.OpinetStationPriceView);
         try {
             priceUpColor = ta.getColor(R.styleable.OpinetStationPriceView_stnPriceUp, 0);
             priceDownColor = ta.getColor(R.styleable.OpinetStationPriceView_stnPriceDown, 0);
-        } finally {
-            ta.recycle();
-        }
+        } finally { ta.recycle(); }
 
     }
 
     public void addPriceView(String oilCode, FavProviderDao.FirstSetFavorite firstFav) {
         if(firstFav != null) {
             binding.tvFavName.setText(firstFav.favoriteName);
-
             List<StationFavRunnable.OilPrice> curList = firstFav.convJsonToList(firstFav.oilPrices);
             List<StationFavRunnable.OilPrice> prevList = firstFav.convJsonToList(firstFav.prevPrices);
-            log.i("prevPrcies: %s", prevList);
 
             for(StationFavRunnable.OilPrice curPrice : curList){
                 if(curPrice.getOilCode().matches(oilCode)) {
                     if(prevList == null) {
-                        log.i("previous price list null");
                         setColoredTextView(binding.tvFavPrice, curPrice.getPrice(), 0);
                         break;
                     } else {
@@ -85,7 +60,9 @@ public class OpinetStationPriceView extends OpinetPriceView {
                             }
                         }
                     }
+
                     break;
+
                 } else binding.tvFavPrice.setText("N/A");
             }
 

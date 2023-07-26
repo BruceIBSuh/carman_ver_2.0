@@ -14,19 +14,14 @@ import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.viewmodels.Opinet;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -59,7 +54,6 @@ public class GasPriceRunnable implements Runnable {
 
     // Objects
     private final Context context;
-    //private final XmlPullParserHandler xmlHandler;
     private final OpinetPriceListMethods task;
 
     // Fields
@@ -110,8 +104,6 @@ public class GasPriceRunnable implements Runnable {
         this.category = category;
         this.task = task;
 
-        //CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(context);
-        //xmlHandler = new XmlPullParserHandler();
     }
 
     private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
@@ -374,47 +366,6 @@ public class GasPriceRunnable implements Runnable {
         } catch (IOException e) { e.printStackTrace();}
     }
 
-    // As with the first-placeholder favorite station, compare the current station id with the id
-    // from saved in the internal file storage to check whether it has unchanged.
-    // If it remains unchanged, calculate the difference b/w the current and the previously saved price
-    // and pass it to setPriceDiff() in Opinet.StationPrice, then save the object. Otherwise, jgasust
-    // save the object the same as the other prices.
-    private void saveStationPriceDiff(Opinet.StationPrice stnPrice) {
-        final String fileName = Constants.FILE_FAVORITE_PRICE;
-        //final File stnFile = new File(context.getFilesDir(), fileName);
-        try(FileInputStream fis = context.openFileInput(fileName);
-            ObjectInputStream ois = new ObjectInputStream(fis)) {
-            Opinet.StationPrice savedStn = (Opinet.StationPrice)ois.readObject();
-            // The first favorite station has not changed.
-            if(stnPrice.getStnId().equalsIgnoreCase(savedStn.getStnId())) {
-                log.i("Same favorite station");
-                Map<String, Float> current = stnPrice.getStnPrice();
-                Map<String, Float> prev = savedStn.getStnPrice();
-                Map<String, Float> diffPrice = new HashMap<>();
-                // Calculate the price differences based on the fuel codes.
-                for (String key : current.keySet()) {
-                    Float currentValue = current.get(key);
-                    Float prevValue = prev.get(key);
-                    // Throw the exception if the price is null.
-                    if(currentValue == null) throw new NullPointerException();
-                    if(prevValue == null) throw new NullPointerException();
-                    // Get the price difference of both prices.
-                    diffPrice.put(key, currentValue - prevValue);
-                    stnPrice.setPriceDiff(diffPrice);
-                }
-            }
-
-        // If no file initially exists, throws IOException, then create new filew.
-        } catch(IOException | ClassNotFoundException | NullPointerException e) {e.printStackTrace();}
-
-        // Once getting the price difference b/w the current and previous price, save Opinet.StationPrice
-        // in the internal storage to display the price view in the viewpager of GeneralFragment.
-        try(FileOutputStream fos = context.openFileOutput(fileName, Context.MODE_PRIVATE);
-            ObjectOutputStream oos = new ObjectOutputStream(fos)) {
-            oos.writeObject(stnPrice);
-        } catch(IOException e){e.printStackTrace();}
-
-    }
 
 
 }

@@ -9,8 +9,6 @@ import android.widget.PopupWindow;
 
 import androidx.core.content.ContextCompat;
 
-import com.google.firebase.firestore.DocumentSnapshot;
-
 import java.lang.ref.WeakReference;
 
 public class PopupDropdownUtil extends PopupWindow {

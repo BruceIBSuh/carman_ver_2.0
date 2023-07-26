@@ -54,11 +54,13 @@ public class CustomDialogFragment extends DialogFragment {
         builder.setView(binding.getRoot()).setPositiveButton("confirm", (dialog, which) -> {
             switch(category) {
                 case Constants.GAS:
-                    fragmentModel.setAlertGasResult(true);
+                    //fragmentModel.setAlertGasResult(true);
+                    fragmentModel.getAlertGasResult().setValue(true);
                     break;
 
                 case Constants.SVC:
-                    fragmentModel.setAlertSvcResult(true);
+                    //fragmentModel.setAlertSvcResult(true);
+                    fragmentModel.getAlertSvcResult().setValue(true);
                     break;
 
                 case Constants.BOARD:

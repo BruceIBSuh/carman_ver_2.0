@@ -6,17 +6,8 @@ import android.view.View;
 
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
-/**
- * Custom recyclerview
- */
 public class PostingRecyclerView extends RecyclerView {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(PostingRecyclerView.class);
-
-    // Objects
     private View mEmptyView;
 
     public PostingRecyclerView(Context context) {
@@ -33,8 +24,6 @@ public class PostingRecyclerView extends RecyclerView {
         if(mEmptyView != null) {
             int emptyView = (getAdapter() == null || getAdapter().getItemCount() == 0)? VISIBLE : GONE;
             int thisView = (getAdapter() == null || getAdapter().getItemCount() == 0)? GONE : VISIBLE;
-            log.i("Visibility control: %s, %s", emptyView, thisView);
-
             mEmptyView.setVisibility(emptyView);
             PostingRecyclerView.this.setVisibility(thisView);
         }
@@ -43,21 +32,18 @@ public class PostingRecyclerView extends RecyclerView {
     AdapterDataObserver dataObserver = new AdapterDataObserver(){
         @Override
         public void onChanged(){
-            log.i("onChanged");
             super.onChanged();
             initEmptyView();
         }
 
         @Override
         public void onItemRangeInserted(int positionStart, int itemCount) {
-            log.i("onItemRangeInserted");
             super.onItemRangeInserted(positionStart, itemCount);
             initEmptyView();
         }
 
         @Override
         public void onItemRangeRemoved(int positionStart, int itemCount) {
-            log.i("onItemRangeRemoved");
             super.onItemRangeRemoved(positionStart, itemCount);
             initEmptyView();
         }
@@ -65,8 +51,7 @@ public class PostingRecyclerView extends RecyclerView {
 
     @Override
     public void setAdapter(Adapter adapter) {
-        // The adapter fetched by getAdapter() should be one right before a new adapter is created.
-        Adapter oldAdapter = getAdapter();
+        Adapter<?> oldAdapter = getAdapter();
         super.setAdapter(adapter);
 
         if (oldAdapter != null) {
@@ -76,10 +61,5 @@ public class PostingRecyclerView extends RecyclerView {
         if (adapter != null) {
             adapter.registerAdapterDataObserver(dataObserver);
         }
-    }
-
-    public void setEmptyView(View view) {
-        this.mEmptyView = view;
-        initEmptyView();
     }
 }

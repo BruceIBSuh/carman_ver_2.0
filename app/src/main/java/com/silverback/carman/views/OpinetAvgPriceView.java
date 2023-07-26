@@ -6,14 +6,10 @@ import android.graphics.Canvas;
 import android.net.Uri;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
-
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ViewAvgPriceBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.utils.Constants;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -22,18 +18,10 @@ import java.util.List;
 
 public class OpinetAvgPriceView extends OpinetPriceView {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(OpinetAvgPriceView.class);
-
-    // Objects
     private ViewAvgPriceBinding avgBinding;
-    //private WeakReference<View> mThisView;
     private float price;
     private float diff;
-    // Fields
-    //private int priceUpColor, priceDownColor; //Inherited from OpinetPriceView
 
-    // Constructors of 3 different types. Here, it mainly uses the second one.
     public OpinetAvgPriceView(Context context) {
         super(context);
     }
@@ -47,18 +35,12 @@ public class OpinetAvgPriceView extends OpinetPriceView {
     }
 
     protected void getAttributes(Context context, AttributeSet attrs) {
-        //LayoutInflater inflater = (LayoutInflater)getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        //linearLayout = (LinearLayout)inflater.inflate(R.layout.view_avg_price, this, true);
-        //LayoutInflater.from(context).inflate(R.layout.view_avg_price, this, true);
         avgBinding = ViewAvgPriceBinding.inflate(LayoutInflater.from(context), this, true);
-
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.OpinetAvgPriceView);
         try {
             priceUpColor = typedArray.getColor(R.styleable.OpinetAvgPriceView_avgPriceUp, 0);
             priceDownColor = typedArray.getColor(R.styleable.OpinetAvgPriceView_avgPriceDown, 0);
-        } finally {
-            typedArray.recycle();
-        }
+        } finally { typedArray.recycle(); }
     }
 
     public void addPriceView(String gasCode){
@@ -92,14 +74,6 @@ public class OpinetAvgPriceView extends OpinetPriceView {
 
     @Override
     protected void onDetachedFromWindow() {
-        /*
-        if(mThisView != null) {
-            mThisView.clear();
-            mThisView = null;
-        }
-
-         */
-
         super.onDetachedFromWindow();
     }
 }

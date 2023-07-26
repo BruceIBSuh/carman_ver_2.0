@@ -7,10 +7,6 @@ import androidx.lifecycle.ViewModel;
 
 public class LocationViewModel extends ViewModel {
 
-    // Logging
-    //private static final LoggingHelper log = LoggingHelperFactory.create(LocationViewModel.class);
-
-    // Objects
     private MutableLiveData<Location> location;
     private MutableLiveData<String> address;
     private MutableLiveData<Location> geocoderLocation;
@@ -41,7 +37,4 @@ public class LocationViewModel extends ViewModel {
         if(geocoderException == null) geocoderException = new MutableLiveData<>();
         return geocoderException;
     }
-
-
-
 }

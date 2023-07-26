@@ -5,29 +5,12 @@ import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.style.ForegroundColorSpan;
 import android.util.AttributeSet;
-import android.widget.LinearLayout;
 import android.widget.TextView;
-
 import androidx.constraintlayout.widget.ConstraintLayout;
-
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
-/**
- * The abstract class is subclassed by OpinetAvgPriceView, OpinetSidoPriceView, OpinetSigunPriceView
- * and OpinetStationPriceView, inheriting setColoredTextView() which makes the color of price
- * difference colored according to whether the price is up or down.
- */
 
 public abstract class OpinetPriceView extends ConstraintLayout {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(OpinetPriceView.class);
-
-    // Objects
     protected int priceUpColor, priceDownColor;
-
-    // Constructors of 3 different types. Here, it mainly uses the second one.
     public OpinetPriceView(Context context) {
         super(context);
     }
@@ -40,14 +23,9 @@ public abstract class OpinetPriceView extends ConstraintLayout {
         getAttributes(context, attrs);
     }
 
-    // Abstract Methods
     abstract void getAttributes(Context context, AttributeSet attrs);
-    //public abstract void addPriceView(String fuelCode);
-
-    // Methods to switch the text color according to whether the price gets higher or lower.
     void setColoredTextView(TextView textView, float price, float diff) {
         int colorDiff = (diff > 0)? priceUpColor : priceDownColor;
-        // Create SpannableStringBuilder to change the text color in the spanned price difference.
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         ssb.append(Float.toString(price)).append("(");
         int start = ssb.length();

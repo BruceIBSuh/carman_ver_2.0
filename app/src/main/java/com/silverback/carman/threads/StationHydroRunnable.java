@@ -10,7 +10,6 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.utils.ExcelToJsonUtil;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,7 +22,7 @@ public class StationHydroRunnable implements Runnable {
 
     private FirebaseFirestore mDB;
     private List<HydroStationObj> hydroList;
-    private final ExcelToJsonUtil excelToJsonUtil;
+    //private final ExcelToJsonUtil excelToJsonUtil;
     private final HydroStationCallback callback;
     private final Context context;
 
@@ -45,7 +44,7 @@ public class StationHydroRunnable implements Runnable {
     public StationHydroRunnable(Context context, HydroStationCallback callback) {
         this.callback = callback;
         this.context = context;
-        excelToJsonUtil = ExcelToJsonUtil.getInstance();
+        //excelToJsonUtil = ExcelToJsonUtil.getInstance();
         mDB = FirebaseFirestore.getInstance();
         hydroList = new ArrayList<>();
     }

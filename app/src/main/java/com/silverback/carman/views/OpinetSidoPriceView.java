@@ -21,14 +21,9 @@ import java.io.ObjectInputStream;
 
 public class OpinetSidoPriceView extends OpinetPriceView {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(OpinetSidoPriceView.class);
-    // Objects
     private ViewSidoPriceBinding sidoBinding;
     private TextView tvSidoName, tvSidoPrice;
-    private float price, diff;
-    private String sidoName;
-    // Constructors of 3 different types. Here, it mainly uses the second one.
+
     public OpinetSidoPriceView(Context context) {
         super(context);
     }
@@ -42,24 +37,14 @@ public class OpinetSidoPriceView extends OpinetPriceView {
     }
 
     protected void getAttributes(Context context, AttributeSet attrs) {
-        //LayoutInflater inflater = (LayoutInflater)getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        //linearLayout = (LinearLayout)inflater.inflate(R.layout.view_avg_price, this, true);
-        //LayoutInflater.from(context).inflate(R.layout.view_sido_price, this, true);
         sidoBinding = ViewSidoPriceBinding.inflate(LayoutInflater.from(context), this, true);
-        //tvSidoName = findViewById(R.id.tv_sido_name);
-        //tvSidoPrice = findViewById(R.id.tv_sido_price);
-
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.OpinetSidoPriceView);
         try {
             priceUpColor = typedArray.getColor(R.styleable.OpinetSidoPriceView_sidoPriceUp, 0);
             priceDownColor = typedArray.getColor(R.styleable.OpinetSidoPriceView_sidoPriceDown, 0);
 
-        } finally {
-            typedArray.recycle();
-        }
-
+        } finally { typedArray.recycle(); }
     }
-
 
     public void addPriceView(String fuelCode) {
         File sidoFile = new File(getContext().getCacheDir(), Constants.SIDO_PRICE);
@@ -70,24 +55,14 @@ public class OpinetSidoPriceView extends OpinetPriceView {
             Iterable<?> itr = (Iterable<?>)obj;
             for(Object sido : itr) {
                 GasPriceRunnable.SidoPrice sidoPrice = (GasPriceRunnable.SidoPrice) sido;
-                sidoName = sidoPrice.sidoName;
+                String sidoName = sidoPrice.sidoName;
                 sidoBinding.tvSidoName.setText(sidoName);
                 if(sidoPrice.prodCd.matches(fuelCode)) {
-                    price = Float.parseFloat(sidoPrice.price);
-                    diff = Float.parseFloat(sidoPrice.diff);
+                    float price = Float.parseFloat(sidoPrice.price);
+                    float diff = Float.parseFloat(sidoPrice.diff);
                     setColoredTextView(sidoBinding.tvSidoPrice, price, diff);
                 }
             }
         } catch(IOException | ClassNotFoundException e) { e.printStackTrace();}
     }
-
-    /*
-    public float[] getSidoGasPrice() {
-        return new float[] { this.price, this.diff };
-    }
-    public String getSidoName() {
-        return this.sidoName;
-    }
-     */
-
 }

@@ -5,8 +5,6 @@ import android.util.SparseArray;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
@@ -17,34 +15,18 @@ import java.util.List;
 
 public class StationViewModel extends ViewModel {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationViewModel.class);
-
-    // Objects
-    //private MutableLiveData<List<Opinet.GasStnParcelable>> stnList;
     private MutableLiveData<List<StationGasRunnable.Item>> stnList;
     private MutableLiveData<SparseArray<StationInfoRunnable.Info>> stationInfoList;
     private MutableLiveData<StationFavRunnable.Info> favStationInfo;
-
-    //private MutableLiveData<Opinet.GasStnParcelable> currentStation;
     private MutableLiveData<StationGasRunnable.Item> currentStation;
-    private MutableLiveData<Opinet.GasStationInfo> stnInfo;
-
-
     private MutableLiveData<List<StationEvRunnable.Item>> evStationList;
     private MutableLiveData<List<StationHydroRunnable.HydroStationObj>> hydroStationList;
-
     private MutableLiveData<String> gasExceptionMsg;
     private MutableLiveData<String> evExceptionMsg;
     private MutableLiveData<String> hydroExceptionMsg;
 
-    // Get a station list stationos of which are located within a given radius conditions.
-    //public MutableLiveData<List<Opinet.GasStnParcelable>> getNearStationList() {
     public MutableLiveData<List<StationGasRunnable.Item>> getNearStationList() {
-        if(stnList == null) {
-            stnList = new MutableLiveData<>();
-        }
-
+        if(stnList == null) stnList = new MutableLiveData<>();
         return stnList;
     }
 
@@ -53,14 +35,12 @@ public class StationViewModel extends ViewModel {
         return stnList;
     }
 
-    // Get a current station which is located within MIN_RADIUS
     public MutableLiveData<StationGasRunnable.Item> getCurrentStation() {
         if(currentStation == null) {
             currentStation = new MutableLiveData<>();
         }
         return currentStation;
     }
-
 
     public MutableLiveData<SparseArray<StationInfoRunnable.Info>> getStationInfoArray() {
         if(stationInfoList == null) stationInfoList = new MutableLiveData<>();

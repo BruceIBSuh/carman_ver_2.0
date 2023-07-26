@@ -5,10 +5,6 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.widget.EditText;
 
-import com.silverback.carman.BaseActivity;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.text.ParseException;
@@ -18,7 +14,6 @@ public class NumberTextWatcher implements TextWatcher {
 
     private final DecimalFormat df;
     private final EditText editText;
-    private CharSequence number;
 
     public NumberTextWatcher(EditText editText) {
         this.editText = editText;

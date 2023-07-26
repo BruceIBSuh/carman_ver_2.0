@@ -6,15 +6,8 @@ import android.util.AttributeSet;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
 public class ServiceItemRecyclerView extends RecyclerView {
 
-    // Logging
-    //private static final LoggingHelper log = LoggingHelperFactory.create(ServiceItemRecyclerView.class);
-
-    // Constructor
     public ServiceItemRecyclerView(Context context) {
         super(context);
     }

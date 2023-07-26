@@ -9,20 +9,13 @@ import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.widget.LinearLayout;
 import android.widget.Toast;
-
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
-
-import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ViewProgressButtonBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class StationProgressButton extends LinearLayout {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationProgressButton.class);
 
     private enum MultiButton { GAS, SERVICE, EV, HYDRO }
 
@@ -63,15 +56,11 @@ public class StationProgressButton extends LinearLayout {
 
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.imgview.setBackground(imgRef);
-
-        // Check if the button is active first. Active button invokes the method defined in MainActivity.
-        // Otherwise, show the message.
         binding.getRoot().setOnClickListener(button -> {
             boolean isActive = true;
             String msg = null;
             MultiButton btn = MultiButton.values()[btnId];
             switch(btn) {
-                // Temporarily, the service button is disabled.
                 case SERVICE:
                     isActive = false;
                     msg = context.getString(R.string.main_msg_btn_svc);
@@ -104,13 +93,10 @@ public class StationProgressButton extends LinearLayout {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
 
-    // Refactor required. setScale should not be used. Instead, setIndeterminateDrawableDrawable
-    // be used to increase the progress indicator height.
     public void setProgress() {
         binding.progressBar.setIndeterminate(true);
         binding.progressBar.setScaleY(4f);
         this.isProgress = true;
-        //binding.button.setClickable(false);
     }
 
     public void stopProgress() {
@@ -118,7 +104,6 @@ public class StationProgressButton extends LinearLayout {
         pbColorRef = ContextCompat.getColor(context, android.R.color.holo_red_light);
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.progressBar.setScaleY(1f);
-        //binding.button.setClickable(true);
         isProgress = false;
     }
 
@@ -127,23 +112,7 @@ public class StationProgressButton extends LinearLayout {
         pbColorRef = ContextCompat.getColor(context, android.R.color.white);
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.progressBar.setScaleY(1f);
-        //binding.button.setClickable(true);
         isProgress = false;
-    }
-
-    public boolean getIsProgress() {
-        return isProgress;
-    }
-
-    private void setProgButtonEvent(int type){
-        //exclude temporarily the service button
-        if(type == 1) {
-            String msg = context.getString(R.string.main_general_no_service);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-            return;
-        }
-
-        ((MainActivity)context).onStationProgressButtonClick(type);
     }
 
 }

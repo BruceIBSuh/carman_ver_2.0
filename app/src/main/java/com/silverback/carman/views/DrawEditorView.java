@@ -21,29 +21,16 @@ import android.widget.ImageView;
 import android.widget.Toast;
 
 import com.silverback.carman.R;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.io.IOException;
 import java.util.ArrayList;
 
-/**
- * This class is a custom view which draws the cropping area in CropImageActivity, managing to resize
- * the shape of rectangle or circle by the mode the user set(rectangle currently not wokring).
- */
 public class DrawEditorView extends View {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(DrawEditorView.class);
+    private static final int INIT_SIZE = 200;
 
-    // Constants
-    private static final int CROP_MODE_RECTANGLE = 1;
-    private static final int CROP_MODE_CIRCLE = 2;
-    private static final int INIT_SIZE = 200; // deault size of EdgeDots
-
-    // Objects
     private final Context context;
     private Bitmap mBitmap;
-
     private Paint paint, canvasPaint;
     private ArrayList<EdgeDots> arrDots;
     private RectF boundaryRectF, cropRectF;
@@ -51,19 +38,13 @@ public class DrawEditorView extends View {
     private Point p2, p4;
     private Point initPoint;
     private float[] coords;
-
-    // Fields
-    //private float density;
     private float imgViewWidth, imgViewHeight;
     private float offsetX, offsetY;
     private float scale;
     private int radius;
     private int groupId = 2;
     private int dotId = -1;
-
-    private int dotRds; // radius of the dots
-    private final int cropMode = CROP_MODE_CIRCLE;
-
+    private int dotRds;
     private boolean isBoundary;
     private int toolbarHeight;
 
@@ -84,8 +65,6 @@ public class DrawEditorView extends View {
         this.context = context;
         init();
     }
-
-    // Set the offset of the toolbar height invoked in CropImageActivity. Refac required.
     public void setToolbarHeight(int height) {
         toolbarHeight = height;
     }
@@ -96,7 +75,7 @@ public class DrawEditorView extends View {
         canvasPaint = new Paint();
 
         Xfermode xfermode = new PorterDuffXfermode(PorterDuff.Mode.CLEAR);
-        canvasPaint.setColor(Color.parseColor("#AA000000")); //darken the background.
+        canvasPaint.setColor(Color.parseColor("#AA000000"));
 
         paint.setAntiAlias(true);
         paint.setDither(true);
@@ -119,13 +98,8 @@ public class DrawEditorView extends View {
 
     }
 
-    // View invokes this only once during layout when the size of this view has changed,
-    // to have the rectangle centered in the screen.
     @Override
     public void onSizeChanged(int newX, int newY, int oldX, int oldY) {
-        //rectPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_IN));
-        log.i("Toolbar height: %s", toolbarHeight);
-        // Set the initial points of each dotRds dots.
         p1.x = (newX - INIT_SIZE) / 2;
         p1.y = (newY - toolbarHeight - INIT_SIZE) / 2;
         p2.x = p1.x + INIT_SIZE;
@@ -147,17 +121,11 @@ public class DrawEditorView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-
         canvas.drawPaint(canvasPaint);
         int cx, cy;
-        // Draw the 4 dots on every dotRds surrounding the circle.
         for(EdgeDots dot : arrDots) canvas.drawBitmap(dot.getBitmap(), dot.getX(), dot.getY(), null);
 
-        // Get the size of EdgeDot(any dot is equal in size) in order for the rectangle to move
-        // as long as half the width of the dot size for being center-located.
         dotRds = arrDots.get(0).getDotWidth() / 2;
-
-        // When the rect is resized by dragging it on P1, P3(group1), it is transformed changing P2, P4 coords.
         if (groupId == 1) {
             if(p1.x < p3.x && p1.y < p3.y) {
                 coords[0] = p1.x + dotRds;
@@ -172,7 +140,6 @@ public class DrawEditorView extends View {
                 coords[1] = p3.y + dotRds;
                 coords[2] = p1.x + dotRds;
                 coords[3] = p1.y + dotRds;
-                //cropRectF.set(p3.x + dotRds, p3.y + dotRds, p1.x + dotRds, p1.y + dotRds);
 
                 cx = p1.x + dotRds - radius;
                 cy = p3.y + dotRds + radius;
@@ -199,41 +166,29 @@ public class DrawEditorView extends View {
 
         cropRectF.set(coords[0], coords[1], coords[2], coords[3]);
         isBoundary = boundaryRectF.contains(cropRectF);
-
-        switch(cropMode) {
-            case CROP_MODE_RECTANGLE:
-                canvas.drawRect(cropRectF, paint);
-                break;
-            case CROP_MODE_CIRCLE:
-                canvas.drawCircle(cx, cy, radius, paint);
-                break;
-        }
+        canvas.drawCircle(cx, cy, radius, paint);
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
 
-        int X = (int)(event.getX() /* * density*/);
-        int Y = (int)(event.getY() /* * density*/);
+        int X = (int)(event.getX());
+        int Y = (int)(event.getY());
         int action = event.getAction();
-
 
         radius = (groupId == 1) ? Math.abs(p2.x - p4.x) / 2 : Math.abs(p1.x - p3.x) / 2;
         isBoundary = boundaryRectF.contains(cropRectF);
 
         switch(action) {
-
             case MotionEvent.ACTION_DOWN:
                 initPoint = new Point(X, Y);
                 dotId = -1;
 
-                // Check if the init point is within any arrDots
                 for(EdgeDots dot : arrDots) {
                     int dotX = dot.getX() + dot.getDotWidth() / 2;
                     int dotY = dot.getY() + dot.getDotHeight() / 2;
 
-                    double dotRadius = Math.sqrt((double)((dotX - X) * (dotX - X) + (dotY - Y) * (dotY - Y)));
-
+                    double dotRadius = Math.sqrt(((dotX - X) * (dotX - X) + (dotY - Y) * (dotY - Y)));
                     if(dotRadius < dot.getDotWidth()) {
                         dotId = dot.getID();
                         groupId = (dotId == 1 || dotId == 3) ? 2 : 1;
@@ -244,33 +199,14 @@ public class DrawEditorView extends View {
                 break;
 
             case MotionEvent.ACTION_MOVE:
-                // Check if the cropping region is within the image.
-
-                // Transform the crop region
                 if(dotId > -1) {
-                    // Allow to transform any type of rectangle
-                    switch(cropMode) {
-
-                        case CROP_MODE_RECTANGLE:
-                            arrDots.get(dotId).setX(X);
-                            arrDots.get(dotId).setY(Y);
-
-                            break;
-
-                        case CROP_MODE_CIRCLE:
-                            // Force to maintain the shape as square by setting the diff to x coords.
-                            int prevX = arrDots.get(dotId).getX();
-                            int prevY = arrDots.get(dotId).getY();
-                            arrDots.get(dotId).setX(X);
-                            arrDots.get(dotId).setY(Y);
-                            // if p1 and p3 or p2 and p4 are crossed over
-                            int diffXY = (groupId == 1) ? arrDots.get(dotId).getX() - prevX :
-                                    prevX - arrDots.get(dotId).getX();
-                            // Fix getY() to getX() for enforcing the square shape.
-                            arrDots.get(dotId).setY(prevY + diffXY); // Fix the shape to square
-
-                            break;
-                    }
+                    int prevX = arrDots.get(dotId).getX();
+                    int prevY = arrDots.get(dotId).getY();
+                    arrDots.get(dotId).setX(X);
+                    arrDots.get(dotId).setY(Y);
+                    int diffXY = (groupId == 1) ? arrDots.get(dotId).getX() - prevX :
+                            prevX - arrDots.get(dotId).getX();
+                    arrDots.get(dotId).setY(prevY + diffXY);
 
                     switch(dotId) {
                         case 0:
@@ -291,8 +227,6 @@ public class DrawEditorView extends View {
                             break;
                     }
 
-
-                    // Move the crop region w/o transforming
                 } else {
                     if(initPoint != null) {
                         int diffX = X - initPoint.x;
@@ -313,8 +247,6 @@ public class DrawEditorView extends View {
                 break;
 
             case MotionEvent.ACTION_UP:
-                // The cropping region is foreced to move  within the image.
-                //invalidate();
                 if(!isBoundary) {
                     if(coords[0] < offsetX) for(EdgeDots dot : arrDots) dot.moveX((int)(offsetX - coords[0] + 1));
                     if(coords[1] < offsetY) for(EdgeDots dot : arrDots) dot.moveY((int)(offsetY - coords[1] + 1));
@@ -346,11 +278,8 @@ public class DrawEditorView extends View {
      *
      *
      */
-    // Invoked by ViewTreeObserver.OnPreDrawListener
-    // Scale and translate the bitmap fitting to the ImageView
-    //public void setScaleMatrix(Uri uri, int bmX, int bmY, final ImageView imageView){
+
     public void setScaleMatrix(DisplayMetrics metrics, Uri uri, ImageView imageView){
-        //public void setScaleMatrix(Uri uri, ImageView imageView) {
         imgViewWidth = imageView.getWidth();
         imgViewHeight = imageView.getHeight();
 
@@ -358,13 +287,10 @@ public class DrawEditorView extends View {
         opts.inJustDecodeBounds = true;
         opts.inScreenDensity = metrics.densityDpi;
         opts.inTargetDensity =  metrics.densityDpi;
-        //opts.inDensity = DisplayMetrics.DENSITY_DEFAULT;
-        try {
-            BitmapFactory.decodeStream(context.getContentResolver().openInputStream(uri), null, opts);
-        } catch(IOException e) {
-            log.e("IOException: %s", e.getMessage());
-        }
-        // Calculate inSampeSize and downscale the image
+
+        try {BitmapFactory.decodeStream(context.getContentResolver().openInputStream(uri), null, opts);}
+        catch(IOException e) { e.printStackTrace(); }
+
         int bmpWidth = opts.outWidth;
         int bmpHeight = opts.outHeight;
         int reqWidth = (int)imgViewWidth / 2;
@@ -378,47 +304,32 @@ public class DrawEditorView extends View {
                 inSampleSize *= 2;
             }
         }
-        // Draw the downscaled bitmap
+
         opts.inJustDecodeBounds = false;
         opts.inSampleSize = inSampleSize;
-        //opts.inScreenDensity = metrics.densityDpi;
-        //opts.inTargetDensity =  metrics.densityDpi;
-        //opts.inDensity = DisplayMetrics.DENSITY_DEFAULT;
 
         try {
             mBitmap = BitmapFactory.decodeStream(context.getContentResolver().openInputStream(uri), null, opts);
         } catch(IOException e) { e.printStackTrace(); }
 
-        // Get the scale when the image scales up or down to fit the screen size(match_parent)
         if(mBitmap == null) return;
         scale = Math.min(imgViewWidth / mBitmap.getWidth(), imgViewHeight / mBitmap.getHeight());
 
-
-        // Apply the matrix to the ImageView and set the image.
-        // isEmulator() is to detect whether the phone is emulator or real one. Required to erase when
-        // relealsed.
         Matrix matrix = new Matrix();
-
         matrix.postScale(scale, scale);
         offsetX = (imgViewWidth - mBitmap.getWidth() * scale) / 2;
         offsetY = (imgViewHeight - mBitmap.getHeight() * scale) / 2;
         matrix.postTranslate(offsetX, offsetY);
 
-        //Matrix.postTranslate() is ignored in Bitmap#createBitmap()
         imageView.setImageMatrix(matrix);
-        //imageView.setImageURI(uri);
         imageView.setImageBitmap(mBitmap);
-
-        // Set the image boundary with RectF
         boundaryRectF.set(offsetX, offsetY, imgViewWidth - offsetX, imgViewHeight - offsetY);
     }
 
-
-    //public Bitmap getCroppedBitmap(Bitmap mBitmap, float x, float y, float scale) {
     public Bitmap getCroppedBitmap() {
-        // Should be reprogrammed in such a manner that the out-of-bound region should be auto-cropped
         if(!isBoundary) {
-            Toast.makeText(getContext(), "Out of bounds", Toast.LENGTH_SHORT).show();
+            String msg = context.getString(R.string.pref_img_outofbounds);
+            Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
             return null;
         }
 
@@ -440,20 +351,16 @@ public class DrawEditorView extends View {
 
         RectF scaledRectF = new RectF(left, top, right, bottom);
         cropMatrix.mapRect(scaledRectF);
-
-        // Target size based on the circle size
         float dest = (radius * 2) / scale;
 
         return Bitmap.createBitmap(mBitmap, (int)left, (int)top, (int)dest, (int)dest, cropMatrix, false);
     }
 
-    // Draw the area-indicating dots
     private static class EdgeDots {
         private final Bitmap bitmap;
         private final Point point;
         private final int id;
 
-        // Constructor
         EdgeDots(Context context, int resId, Point point, int id) {
             this.id = id;
             this.point = point;

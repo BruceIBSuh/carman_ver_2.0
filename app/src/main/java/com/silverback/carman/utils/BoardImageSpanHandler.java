@@ -165,6 +165,4 @@ public class BoardImageSpanHandler implements SpanWatcher {
             tag++;
         }
     }
-
-
 }

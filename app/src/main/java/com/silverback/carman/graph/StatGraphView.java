@@ -8,10 +8,11 @@ import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.view.View;
 import androidx.core.content.ContextCompat;
-import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class StatGraphView extends View {
 
@@ -19,11 +20,11 @@ public class StatGraphView extends View {
             "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"
     };
 
-    private static final DecimalFormat df = BaseActivity.getDecimalFormatInstance();
-    private final Context context;
 
+    private final Context context;
     private ArrayList<Float> percentList;
     private ArrayList<Float> targetPercentList;
+    private DecimalFormat df;
     private int[] monthlyExpense;
 
     private Paint textPaint, fgPaint, axisPaint, expenseNumPaint;
@@ -92,6 +93,8 @@ public class StatGraphView extends View {
         WIDEN_FIRST_INTERVAL = dip2px(context, 5);
         TEXT_TOP_MARGIN = dip2px(context, 5);
 
+        df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
+        df.applyPattern("#,###");
         topMargin = dip2px(context, 30);
         barWidth = dip2px(context, 15);
 

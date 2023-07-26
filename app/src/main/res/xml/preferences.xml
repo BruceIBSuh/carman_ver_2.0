@@ -71,7 +71,6 @@
         app:title="@string/pref_category_location"
         app:key="pref_location"
         app:icon="@drawable/ic_setting_location">
-        <!--<com.silverback.carman.views.SpinnerDialogPreference-->
         <Preference
             app:title="@string/pref_dialog_district"
             app:key="carman_pref_district"

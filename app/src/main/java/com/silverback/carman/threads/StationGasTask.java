@@ -128,15 +128,6 @@ public class StationGasTask extends ThreadTask implements
         return stationId;
     }
 
-    // FirestoreGetRunnable invokes this for having the near stations retrieved by StationGasRunnable,
-    // each of which is queried for whether it has the carwash or has been visited.
-    /*
-    @Override
-    public List<Opinet.GasStnParcelable> getStationList() {
-        return mStationList;
-    }
-     */
-
     public List<StationGasRunnable.Item> getStationList() {
         return mStationList;
     }
