@@ -45,7 +45,6 @@ import retrofit2.http.Query;
 
 public class GeofenceNotiWorker extends Worker {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(GeofenceNotiWorker.class);
     private enum Sender {Geofence, Snooze}
 
     private final Context context;
@@ -299,13 +298,19 @@ public class GeofenceNotiWorker extends Worker {
     private static class OilPrice implements Serializable {
         @SerializedName("PRODCD")
         public String oilCode;
+
         @SerializedName("PRICE")
         public int price;
+
+        /*
         @SerializedName("TRADE_DT")
         @Expose
         public String tradeDate;
+
         @SerializedName("TRADE_TM")
         @Expose
         public String tradeTime;
+
+         */
     }
 }

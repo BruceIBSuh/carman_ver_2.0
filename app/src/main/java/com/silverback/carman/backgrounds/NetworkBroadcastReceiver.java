@@ -14,12 +14,7 @@ import androidx.work.WorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
 public class NetworkBroadcastReceiver extends BroadcastReceiver {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(NetworkBroadcastReceiver.class);
 
     private static NetworkViewModel networkViewModel;
     public NetworkBroadcastReceiver(NetworkViewModel viewModel) {

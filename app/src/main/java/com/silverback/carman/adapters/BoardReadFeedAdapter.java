@@ -2,6 +2,7 @@ package com.silverback.carman.adapters;
 
 import static com.silverback.carman.BoardActivity.PAGING_COMMENT;
 import static com.silverback.carman.utils.Constants.MAX_COMMENT_LENGTH;
+
 import android.content.Context;
 import android.graphics.Color;
 import android.text.Editable;
@@ -23,7 +24,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.widget.SwitchCompat;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.content.ContextCompat;
@@ -41,8 +41,6 @@ import com.silverback.carman.databinding.BoardReadCommentBinding;
 import com.silverback.carman.databinding.BoardReadHeaderBinding;
 import com.silverback.carman.databinding.BoardReadPostBinding;
 import com.silverback.carman.databinding.MainContentAdsBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
@@ -54,17 +52,7 @@ import java.util.regex.Pattern;
 public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  implements
         CompoundButton.OnCheckedChangeListener, TextWatcher {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFeedAdapter.class);
-
-    private final static int NUM_FEED = 4;
-
-    public enum PostFeed {
-        POST_CONTENT,
-        AD,
-        COMMENT_HEADER,
-        COMMENT_LIST,
-        DUMMY
-    }
+    private static final int NUM_FEED = 4;
 
     public static final int POST_CONTENT = 0;
     public static final int BANNER_ADMOB = 1;
@@ -79,7 +67,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     private final CustomPostingObject postingObj;
 
     private BoardReadPostBinding postBinding;
-    private BoardReadHeaderBinding headerBinding;
     private BoardReadCommentBinding commentBinding;
     private MainContentAdsBinding adBinding;
 
@@ -107,17 +94,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
     }
 
-    /*
-    private static class PostEvalViewHolder extends RecyclerView.ViewHolder {
-        BoardReadEvalBinding evalBinding;
-        public PostEvalViewHolder(View itemView) {
-            super(itemView);
-            this.evalBinding = BoardReadEvalBinding.bind(itemView);
-        }
-    }
-
-     */
-
     private static class CommentHeaderViewHolder extends RecyclerView.ViewHolder {
         BoardReadHeaderBinding headerBinding;
         public CommentHeaderViewHolder(View itemView) {
@@ -133,7 +109,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         TextView getTextNumber() { return headerBinding.tvNumText; }
         ImageButton getLikeButton() { return headerBinding.imgbtnLike; }
         ImageButton getDislikeButton() { return headerBinding.imgbtnDislike; }
-        SwitchCompat getCommentSwitch() { return headerBinding.switchComment; }
     }
 
 
@@ -147,9 +122,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             this.commentBinding = BoardReadCommentBinding.bind(itemView);
         }
 
-        RecyclerView getCommentRecyclerView() {
-            return commentBinding.recyclerComments;
-        }
         Button getLoadComment() { return commentBinding.btnLoadComment; }
     }
 
@@ -177,7 +149,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 return new PostContentViewHolder(postBinding.getRoot());
 
             case COMMENT_HEADER:
-                headerBinding = BoardReadHeaderBinding.inflate(inflater, parent, false);
+                com.silverback.carman.databinding.BoardReadHeaderBinding headerBinding = BoardReadHeaderBinding.inflate(inflater, parent, false);
                 headerBinding.switchComment.setOnCheckedChangeListener(this);
                 headerBinding.etComment.addTextChangedListener(this);
                 headerBinding.etComment.setOnFocusChangeListener((v, b) -> callback.onCommentFocused(v));
@@ -193,7 +165,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 LinearLayoutManager layout = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
                 RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST,
                         0, ContextCompat.getColor(context, R.color.recyclerDivider));
-                commentBinding.recyclerComments.setHasFixedSize(false); //due to banner plugin
+                commentBinding.recyclerComments.setHasFixedSize(false);
                 commentBinding.recyclerComments.setLayoutManager(layout);
                 commentBinding.recyclerComments.addItemDecoration(divider);
                 commentBinding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
@@ -227,16 +199,11 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 });
                 headerHolder.getLikeButton().setOnClickListener(v -> callback.onPostEvaluation(true));
                 headerHolder.getDislikeButton().setOnClickListener(v -> callback.onPostEvaluation(false));
-
                 break;
 
             case COMMENT_LIST:
                 final CommentListViewHolder commentHolder = (CommentListViewHolder)holder;
-                //commentHolder.getCommentRecyclerView().setAdapter(commentAdapter);
-                commentHolder.getLoadComment().setOnClickListener(v -> {
-                    callback.onLoadComment();
-                });
-
+                commentHolder.getLoadComment().setOnClickListener(v -> callback.onLoadComment());
                 break;
 
             case BANNER_ADMOB:
@@ -257,7 +224,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 AdRequest adRequest = new AdRequest.Builder().build();
                 adView.setAdSize(adSize);
                 adView.loadAd(adRequest);
-
                 break;
         }
     }
@@ -321,17 +287,12 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     @Override
     public void afterTextChanged(Editable s) {}
 
-
-    // Implement OnCheckedChangeListener of the comment switch button in the header, the value of
-    // which is passed to onCommentSwitchChanged() of BoardReadFragment to expand and scroll the
-    // fragment appbar and recyclerview.
     @Override
     public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
         if(isChecked) {
             commentBinding.recyclerComments.setVisibility(View.VISIBLE);
 
-            // Handle the visibility of the comment loading button in the bottom
-            final String count = headerBinding.headerCommentCnt.getText().toString();
+            //final String count = headerBinding.headerCommentCnt.getText().toString();
             if(postingObj.cntComment > PAGING_COMMENT) {
                 commentBinding.btnLoadComment.setVisibility(View.VISIBLE);
             }
@@ -347,9 +308,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
 
     private void readPostContent(CustomPostingObject obj) {
-        // When an image is attached as the post writes, the line separator is supposed to put in at
-        // before and after the image. That's why the regex contains the line separator in order to
-        // get the right end position
         final String content = obj.postContent;
         final String REGEX_MARKUP = "\\[image_\\d]";
         final Matcher m = Pattern.compile(REGEX_MARKUP).matcher(content);
@@ -360,15 +318,10 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         int target;
         int prevImageId = 0;
 
-        // Create LayoutParams using LinearLayout(RelativeLayout).LayoutParams, not using Constraint
-        // Layout.LayoutParams. WHY?
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
 
-        // If the content contains images, which means any markup(s) exists in the content, the content
-        // is split into parts of texts and images and connected to ConstraintSet separately.
         while(m.find()) {
-            // Check whether the content starts w/ text or image, which depends on the value of start.
             String paragraph = content.substring(start, m.start());
             TextView tv = new TextView(context);
             tv.setId(View.generateViewId());
@@ -395,7 +348,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             imgSet.connect(imgView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
             imgSet.applyTo(parent);
 
-            // Consider to apply Glide thumbnail() method.
             Glide.with(context).asBitmap().load(obj.getPostImages().get(index))
                     .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).fitCenter().into(imgView);
 
@@ -403,9 +355,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             index++;
         }
 
-        // Coordinate the position b/w the last part, no matter what is imageview or textview in the content,
-        // and the following recyclerview which shows any comment
-        // Simple text w/o any image
         if(start == 0) {
             TextView simpleText = new TextView(context);
             simpleText.setId(View.generateViewId());
@@ -419,10 +368,8 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             tvSet.connect(simpleText.getId(), ConstraintSet.TOP, postBinding.guideline.getId(), ConstraintSet.BOTTOM, 16);
             tvSet.applyTo(parent);
 
-        // Text after an image
         } else if(start < content.length()) {
             String lastParagraph = content.substring(start);
-            log.i("text after an image: %s", lastParagraph.length());
             TextView lastView = new TextView(context);
             lastView.setId(View.generateViewId());
             lastView.setText(lastParagraph);
@@ -435,9 +382,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             tvSet.connect(lastView.getId(), ConstraintSet.TOP, prevImageId, ConstraintSet.BOTTOM, 0);
             tvSet.applyTo(parent);
 
-        // No text after the last image
         } else if(start == content.length()) {
-            log.i("image positioned at the last");
             ConstraintSet imageSet = new ConstraintSet();
             imageSet.clone(parent);
             imageSet.connect(parent.getId(), ConstraintSet.TOP, prevImageId, ConstraintSet.BOTTOM, 0);

@@ -3,14 +3,13 @@
 The RecyclerView in the last position, which shows service items, would be cut off when
 ConstraintLayout is used as the root layout.
 -->
-<RelativeLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/fragment_svc"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="3dp"
-    android:background="@android:color/white">
+    android:background="@android:color/white"
+    android:padding="3dp">
 
     <View
         android:id="@+id/view_boxing"
@@ -22,41 +21,42 @@ ConstraintLayout is used as the root layout.
         android:layout_marginTop="0dp"
         android:background="@drawable/bg_service_boxing" />
 
-    <TextView style="@style/MainLabel"
+    <TextView
         android:id="@+id/tv_label_date"
+        style="@style/MainLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
         android:layout_marginStart="5dp"
         android:layout_marginTop="8dp"
         android:minWidth="80dp"
         android:text="@string/svc_label_date"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentStart="true"
-        tools:ignore="RelativeOverlap"/>
+        tools:ignore="RelativeOverlap" />
 
-    <TextView style="@style/ExpenseInput"
+    <TextView
         android:id="@+id/tv_service_date"
-        android:layout_marginStart="8dp"
-        android:layout_toEndOf="@id/tv_label_date"
+        style="@style/ExpenseInput"
         android:layout_alignBaseline="@id/tv_label_date"
-        tools:ignore="RelativeOverlap"/>
+        android:layout_toEndOf="@id/tv_label_date"
+        android:layout_marginStart="8dp"
+        tools:ignore="RelativeOverlap" />
 
     <Button
         android:id="@+id/btn_reset_datetime"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:layout_marginStart="8dp"
-        android:text="@string/svc_btn_modify"
-        android:textSize="@dimen/btnText"
-        android:textColor="@android:color/white"
-        android:background="@color/bgToolbar"
-        android:layout_toEndOf="@id/tv_service_date"
-        android:layout_alignBottom="@id/tv_label_date"
+        android:layout_width="35dp"
+        android:layout_height="20dp"
         android:layout_alignTop="@id/tv_label_date"
-        android:onClick="setCustomTime"/>
+        android:layout_toEndOf="@id/tv_service_date"
+        android:background="@color/bgToolbar"
+        android:onClick="setCustomTime"
+        android:text="@string/svc_btn_modify"
+        android:textColor="@android:color/white"
+        android:textSize="12sp" />
 
-    <TextView style="@style/MainLabel"
+    <TextView
         android:id="@+id/tv_label_provider"
+        style="@style/MainLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@id/tv_label_date"
@@ -73,51 +73,52 @@ ConstraintLayout is used as the root layout.
         android:layout_alignParentStart="true"
         android:layout_marginStart="56dp"
         android:layout_marginTop="6dp"
-        android:padding="8dp"
-        android:src="@drawable/ic_favorite_off"
         android:background="@android:color/transparent"
         android:contentDescription="@null"
-        android:scaleType="center" />
-        <!--android:onClick="checkBackgroundLocationPermission"-->
+        android:padding="8dp"
+        android:scaleType="center"
+        android:src="@drawable/ic_favorite_off" />
 
-    <EditText style="@style/ExpenseInput"
+    <EditText
         android:id="@+id/et_service_provider"
-        android:layout_marginEnd="8dp"
-        android:background="@drawable/state_view_focus"
-        android:inputType="textMultiLine"
-        android:layout_toEndOf="@id/btn_svc_favorite"
+        style="@style/ExpenseInput"
+        android:layout_alignBaseline="@id/tv_label_provider"
         android:layout_alignStart="@id/tv_service_date"
         android:layout_alignParentEnd="true"
-        android:layout_alignBaseline="@id/tv_label_provider"
+        android:layout_marginEnd="8dp"
+        android:layout_toEndOf="@id/btn_svc_favorite"
+        android:background="@drawable/state_view_focus"
+        android:inputType="textMultiLine"
         tools:ignore="Autofill" />
 
     <Button
         android:id="@+id/btn_register_service"
-        android:visibility="gone"
         android:layout_width="35dp"
         android:layout_height="20dp"
-        android:padding="0dp"
         android:layout_alignTop="@id/et_service_provider"
-        android:layout_alignBottom="@id/et_service_provider"
         android:layout_alignEnd="@id/et_service_provider"
+        android:layout_alignBottom="@id/et_service_provider"
         android:background="@color/bgToolbar"
+        android:padding="0dp"
         android:text="@string/svc_btn_eval"
         android:textColor="@android:color/white"
-        android:textSize="@dimen/btnText" />
+        android:textSize="@dimen/btnText"
+        android:visibility="gone" />
 
     <ProgressBar
         android:id="@+id/pb_search_station"
         style="?android:attr/progressBarStyle"
-        android:visibility="gone"
         android:layout_width="20dp"
         android:layout_height="20dp"
-        android:layout_marginEnd="3dp"
         android:layout_alignTop="@id/et_service_provider"
+        android:layout_alignEnd="@id/et_service_provider"
         android:layout_alignBottom="@id/et_service_provider"
-        android:layout_alignEnd="@id/et_service_provider" />
+        android:layout_marginEnd="3dp"
+        android:visibility="gone" />
 
-    <TextView style="@style/MainLabel"
+    <TextView
         android:id="@+id/tv_label_mileage"
+        style="@style/MainLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@id/tv_label_provider"
@@ -127,29 +128,30 @@ ConstraintLayout is used as the root layout.
         android:minWidth="80dp"
         android:text="@string/svc_label_mileage" />
 
-    <TextView style="@style/ExpenseInput"
+    <TextView
         android:id="@+id/tv_svc_mileage"
+        style="@style/ExpenseInput"
         android:layout_width="100dp"
+        android:layout_alignBaseline="@id/tv_label_mileage"
+        android:layout_alignStart="@id/tv_service_date"
+        android:layout_toEndOf="@id/tv_label_mileage"
         android:background="@drawable/state_view_focus"
         android:textAlignment="viewEnd"
-        android:onClick="showNumPad"
-        android:layout_toEndOf="@id/tv_label_mileage"
-        android:layout_alignStart="@id/tv_service_date"
-        android:layout_alignBaseline="@id/tv_label_mileage"
         tools:ignore="Autofill" />
 
     <TextView
         android:id="@+id/tv_unit_km"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_alignBaseline="@id/tv_svc_mileage"
         android:layout_marginStart="8dp"
-        android:text="@string/unit_km"
-        android:textSize="@dimen/contentNormal"
         android:layout_toEndOf="@id/tv_svc_mileage"
-        android:layout_alignBaseline="@id/tv_svc_mileage"/>
+        android:text="@string/unit_km"
+        android:textSize="@dimen/contentNormal" />
 
-    <TextView style="@style/MainLabel"
+    <TextView
         android:id="@+id/tv_label_payment"
+        style="@style/MainLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@id/tv_label_mileage"
@@ -159,46 +161,49 @@ ConstraintLayout is used as the root layout.
         android:minWidth="80dp"
         android:text="@string/svc_label_payment" />
 
-    <TextView style="@style/ExpenseInput"
+    <TextView
         android:id="@+id/tv_svc_payment"
+        style="@style/ExpenseInput"
         android:layout_width="100dp"
+        android:layout_alignBaseline="@id/tv_label_payment"
+        android:layout_alignStart="@id/tv_service_date"
+        android:layout_toEndOf="@id/tv_label_payment"
         android:background="@drawable/state_view_focus"
         android:textAlignment="viewEnd"
-        android:layout_toEndOf="@id/tv_label_payment"
-        android:layout_alignStart="@id/tv_service_date"
-        android:layout_alignBaseline="@id/tv_label_payment"
         tools:ignore="Autofill" />
 
     <TextView
         android:id="@+id/tv_unit_won"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_alignBaseline="@id/tv_svc_payment"
         android:layout_marginStart="8dp"
-        android:text="@string/unit_won"
-        android:textSize="@dimen/contentNormal"
         android:layout_toEndOf="@id/tv_svc_payment"
-        android:layout_alignBaseline="@id/tv_svc_payment"/>
+        android:text="@string/unit_won"
+        android:textSize="@dimen/contentNormal" />
 
-    <TextView style="@style/MainSubTitle"
+    <TextView
         android:id="@+id/tv_subtitle_stmts"
+        style="@style/MainSubTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_below="@id/view_boxing"
+        android:layout_alignParentStart="true"
         android:layout_marginStart="5dp"
         android:layout_marginTop="16dp"
-        android:text="@string/svc_subtitle_stmts"
-        android:layout_alignParentStart="true"
-        android:layout_below="@id/view_boxing" />
+        android:text="@string/svc_subtitle_stmts" />
 
     <RadioGroup
         android:id="@+id/radioGroup_period"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_below="@+id/view_boxing"
+        android:layout_alignParentEnd="true"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="5dp"
         android:orientation="horizontal"
-        android:layout_below="@+id/view_boxing"
-        android:layout_alignParentEnd="true"
-        tools:ignore="RelativeOverlap" >
+        tools:ignore="RelativeOverlap">
+
         <RadioButton
             android:id="@+id/radio_mileage"
             android:layout_width="wrap_content"
@@ -206,6 +211,7 @@ ConstraintLayout is used as the root layout.
             android:checked="true"
             android:text="@string/svc_radiobtn_mileage"
             android:textSize="@dimen/contentSmall" />
+
         <RadioButton
             android:id="@+id/radio_month"
             android:layout_width="wrap_content"
@@ -238,20 +244,20 @@ ConstraintLayout is used as the root layout.
         android:id="@+id/view_underline_stmts"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="3dp"
+        android:layout_below="@id/tv_subtitle_stmts"
         android:layout_alignParentStart="true"
         android:layout_alignParentEnd="true"
-        android:layout_below="@id/tv_subtitle_stmts"
+        android:layout_marginTop="3dp"
         android:background="@android:color/holo_blue_light" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_service_items"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="8dp"
         android:layout_below="@id/view_underline_stmts"
         android:layout_alignParentStart="true"
-        android:layout_alignParentEnd="true" />
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="8dp" />
 
 </RelativeLayout>
 

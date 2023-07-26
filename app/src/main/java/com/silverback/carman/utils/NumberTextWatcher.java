@@ -15,7 +15,6 @@ import java.text.ParseException;
 import java.util.Locale;
 
 public class NumberTextWatcher implements TextWatcher {
-    private static final LoggingHelper log = LoggingHelperFactory.create(NumberTextWatcher.class);
 
     private final DecimalFormat df;
     private final EditText editText;
@@ -30,8 +29,7 @@ public class NumberTextWatcher implements TextWatcher {
     public void afterTextChanged(Editable editable) {
         editText.removeTextChangedListener(this);
         String text = editable.toString();
-        log.i("liter price: %s", text);
-        //if(TextUtils.isEmpty(text)) text = "";
+
         if(TextUtils.isEmpty(editable)) {
             editText.addTextChangedListener(this);
             return;
@@ -40,12 +38,11 @@ public class NumberTextWatcher implements TextWatcher {
         int firstLength, lastLength;
         try {
             firstLength = text.length();
-            //if(text.contains(",")) text = text.replaceAll(",", "");
             Number n = df.parse(text);
+
             int cursorPosition = editText.getSelectionStart();
             editText.setText(df.format(n));
 
-            // Move the cursor at the end of number awaiting number input.
             lastLength = editText.getText().length();
             int selection = (cursorPosition + (lastLength - firstLength));
 
@@ -55,15 +52,14 @@ public class NumberTextWatcher implements TextWatcher {
                 editText.setSelection(editText.getText().length());
             }
 
-        } catch (NumberFormatException | ParseException e) {
-            e.printStackTrace();
-        }
+        } catch (NumberFormatException | ParseException e) { e.printStackTrace(); }
 
         editText.addTextChangedListener(this);
     }
 
     @Override
     public void beforeTextChanged(CharSequence charSequence, int start, int count, int after) {}
+
     @Override
     public void onTextChanged(CharSequence s, int i, int i1, int i2) {}
 }

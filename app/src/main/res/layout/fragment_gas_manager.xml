@@ -8,7 +8,6 @@
     android:layout_height="match_parent"
     android:padding="3dp"
     android:fillViewport="true"
-
     android:background="@android:color/white"
     android:paddingHorizontal="8dp"
     app:layout_behavior="@string/appbar_scrolling_view_behavior">
@@ -68,14 +67,13 @@
 
         <Button
             android:id="@+id/btn_gas_datetime"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@android:color/transparent"
-            android:onClick="setCustomTime"
+            android:layout_width="35dp"
+            android:layout_height="20dp"
+            android:background="@color/bgToolbar"
             android:text="@string/svc_btn_modify"
-            android:textColor="@android:color/holo_blue_light"
-            android:textSize="@dimen/mediumText"
-            android:textStyle="bold"
+            android:textSize="12sp"
+            android:textColor="@android:color/white"
+            android:onClick="setCustomTime"
             app:layout_constraintBottom_toBottomOf="@+id/tv_gas_datetime"
             app:layout_constraintStart_toEndOf="@+id/tv_gas_datetime"
             app:layout_constraintTop_toTopOf="@+id/tv_gas_datetime" />
@@ -207,7 +205,6 @@
             android:gravity="end|center_vertical"
             android:text="@string/gas_value_null"
             android:padding="5dp"
-
             app:layout_constraintBottom_toBottomOf="@id/tv_label_payment"
             app:layout_constraintStart_toStartOf="@id/tv_gas_mileage"
             app:layout_constraintTop_toTopOf="@id/tv_label_payment" />
@@ -432,7 +429,7 @@
         <Button
             android:id="@+id/btn_reset_ratingbar"
             android:layout_width="35dp"
-            android:layout_height="18dp"
+            android:layout_height="20dp"
             android:background="@color/bgToolbar"
             android:padding="0dp"
             android:text="@string/exp_ratingbar_reset"

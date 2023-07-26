@@ -60,8 +60,6 @@ import java.util.Objects;
 
 public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAdapter.OnParentFragmentListener {
 
-
-
     private FragmentServiceManagerBinding binding;
     private SharedPreferences mSettings;
     private CarmanDatabase mRoom;
@@ -184,6 +182,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     public void onPause() {
         super.onPause();
         if(serviceRegisterDialog != null) serviceRegisterDialog = null;
+        if(locationTask != null) locationTask = null;
         fragmentModel.getCurrentFragment().removeObservers(this);
     }
 

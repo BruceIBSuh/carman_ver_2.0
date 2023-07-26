@@ -1,7 +1,6 @@
 package com.silverback.carman.adapters;
 
 import android.content.Context;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,8 +11,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerHydroBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationHydroRunnable;
 
 import java.text.DecimalFormat;
@@ -21,10 +18,8 @@ import java.util.List;
 
 public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapter.ViewHolder> {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroAdapter.class);
-
     private Context context;
-    private OnHydroItemClickListener callback;
+    private final OnHydroItemClickListener callback;
     private List<StationHydroRunnable.HydroStationObj> hydroList;
     private final DecimalFormat df;
     private String distUnit;
@@ -35,7 +30,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     public StationHydroAdapter(OnHydroItemClickListener callback) {
         this.callback = callback;
-        //this.hydroList = hydroList;
         this.df = (DecimalFormat) DecimalFormat.getInstance();
 
     }
@@ -52,7 +46,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         }
 
         TextView getHydroNameView() { return binding.tvHydroName; }
-        //TextView getHydroAddrsView() { return binding.tvHydroAddrs; }
         TextView getHydroBizhourView() { return binding.tvHydroBizhour; }
         TextView getHydroPriceView() { return binding.tvHydroPrice; }
         TextView getHydroChgrNumView() { return binding.tvChgrNum; }
@@ -73,13 +66,9 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     @Override
     public void onBindViewHolder(@NonNull StationHydroAdapter.ViewHolder holder, int position) {
         StationHydroRunnable.HydroStationObj obj = hydroList.get(position);
-        String addrs = obj.getAddrs();
-        if(TextUtils.isEmpty(addrs)) addrs = context.getString(R.string.main_hydro_close);
 
         float distance = Math.round((float)obj.getDistance()/100) / 10f;
-
         holder.getHydroNameView().setText(obj.getName());
-        //holder.getHydroAddrsView().setText(addrs);
         holder.getHydroPriceView().setText(String.format(
                 "%s/%s", obj.getPrice(), context.getString(R.string.unit_kg)));
         holder.getHydroChgrNumView().setText(String.format(

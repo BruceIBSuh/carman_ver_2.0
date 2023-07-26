@@ -10,19 +10,12 @@ import android.widget.TextView;
 
 import com.silverback.carman.R;
 import com.silverback.carman.database.FavProviderEntity;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 
 public class FavoriteListAdapter extends BaseAdapter {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(FavoriteListAdapter.class);
-
-    // Objects
     private final List<FavProviderEntity> favoriteList;
-
-    // Constructor
     public FavoriteListAdapter(List<FavProviderEntity> list) {
         favoriteList = list;
     }
@@ -67,6 +60,4 @@ public class FavoriteListAdapter extends BaseAdapter {
 
         return convertView;
     }
-
-
 }

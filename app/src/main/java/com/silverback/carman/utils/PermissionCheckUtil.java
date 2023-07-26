@@ -10,31 +10,12 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
-
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.dialogs.PermBottomSheetDialog;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * On Android 12 (API level 31) or higher, users can request that your app retrieve only approximate
- * location information, even when your app requests the ACCESS_FINE_LOCATION runtime permission.
- *
- * To handle this potential user behavior, don't request the ACCESS_FINE_LOCATION permission by itself.
- * Instead, request both the ACCESS_FINE_LOCATION permission and the ACCESS_COARSE_LOCATION permission
- * in a single runtime request. If you try to request only ACCESS_FINE_LOCATION, the system ignores the
- * request on some releases of Android 12. If your app targets Android 12 or higher, the system logs
- * the following error message in Logcat:
- * ACCESS_FINE_LOCATION must be requested with ACCESS_COARSE_LOCATION.
- *
- */
-
 public class PermissionCheckUtil {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(PermissionCheckUtil.class);
 
     private ActivityResultLauncher<String[]> multiLauncher;
     private ActivityResultLauncher<String> singleLauncher;
@@ -44,11 +25,12 @@ public class PermissionCheckUtil {
         void performAction();
     }
 
-    // Thread-safe Singleton Instance
     private PermissionCheckUtil() {}
+
     private static class LazyHolder {
         private static final PermissionCheckUtil sInstance = new PermissionCheckUtil();
     }
+
     public static PermissionCheckUtil getInstance() {
         return LazyHolder.sInstance;
     }
@@ -69,11 +51,10 @@ public class PermissionCheckUtil {
             bottomSheetDialog = new PermBottomSheetDialog(rationale);
             FragmentManager fragmentManager = activity.getSupportFragmentManager();
             fragmentManager.setFragmentResultListener("permission", activity, (req, res) -> {
-                log.i("permission dialog result:%s", res.getBoolean("isGranted"));
                 if(!req.matches("permission")) return;
+
                 if(res.getBoolean("isGranted")) singleLauncher.launch(perm);
                 else {
-                    log.i("rationale dialog canceled");
                     if(activity instanceof SettingActivity) {
                         ((SettingActivity)activity).cancelBackgroundLocationPerm();
                     }

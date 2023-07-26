@@ -2,37 +2,24 @@ package com.silverback.carman.utils;
 
 import static com.silverback.carman.BoardActivity.PAGINATION;
 import static com.silverback.carman.BoardActivity.PAGING_COMMENT;
-import static com.silverback.carman.BoardActivity.PAGING_REPLY;
-
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
-import com.google.firebase.firestore.Source;
 import com.silverback.carman.BoardActivity;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class QueryPostPaginationUtil {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(QueryPostPaginationUtil.class);
-
-    // Objects
     private final OnQueryPaginationCallback mCallback;
     private final FirebaseFirestore firestore;
     private CollectionReference colRef;
     private Query query;
-    private Source source;
     private QuerySnapshot querySnapshot;
-
-    // Fields
-    //private int category;
     private boolean isViewOrder;
     private String field;
 
-    // Interface
     public interface OnQueryPaginationCallback {
         void getFirstQueryResult(QuerySnapshot postShots);
         void getNextQueryResult(QuerySnapshot nextShots);
@@ -40,26 +27,18 @@ public class QueryPostPaginationUtil {
         void getQueryErrorResult(Exception e);
     }
 
-    // Constructor
     public QueryPostPaginationUtil(FirebaseFirestore firestore, OnQueryPaginationCallback callback) {
         this.firestore = firestore;
         mCallback = callback;
     }
 
-    // Initial param to set the autoclub order.
     public void setAutoClubOrder(boolean b) {
         this.isViewOrder = b;
     }
 
-    // Make an initial query for the posting board by category. Recent and popular board are made of
-    // composite index in Firestore. Autoclub board once queries posts, then filters them with given
-    // keyword in the client side.
     public void setPostQuery(CollectionReference colRef, int category) {
-    //public ListenerRegistration setPostQuery(CollectionReference colRef, int category) {
         this.querySnapshot = null;
-        //this.category = category;
         this.colRef = colRef;
-        //BoardActivity.PostingBoard postingBoard = BoardActivity.PostingBoard.values()[category];
         switch(BoardActivity.PostingBoard.values()[category]){
             case RECENT:
                 this.field = "timestamp";
@@ -78,21 +57,7 @@ public class QueryPostPaginationUtil {
                 query = firestore.collection("admin_post").orderBy(field, Query.Direction.DESCENDING);
                 break;
         }
-        /*
-        return query.limit(PAGINATION).addSnapshotListener((querySnapshot, e) -> {
-            if(e != null || querySnapshot == null) return;
-            this.querySnapshot = querySnapshot;
-            // firebase.firestore.FieldValue.serverTimestamp() gives a document a timestamp, then
-            // onSnaphot will fire twice. This seem to be because when you add a new document to
-            // your database onSnapshot will fire, but the serverTimestamp has not run yet. After
-            // a few milliseconds serverTimestamp will run and update you document => onSnapshot
-            // will fire again. For avoiding the repeated call, hasPendingWrite() of the meta data
-            // should be alternatively set.
-            if(!querySnapshot.getMetadata().hasPendingWrites()) {
-                mCallback.getFirstQueryResult(querySnapshot);
-            }
-        });
-        */
+
         query.limit(PAGINATION).get().addOnSuccessListener(querySnapshot -> {
             this.querySnapshot = querySnapshot;
             mCallback.getFirstQueryResult(querySnapshot);
@@ -100,7 +65,6 @@ public class QueryPostPaginationUtil {
     }
 
     public void setAutofilterQuery(String field) {
-        log.i("autofilter query");
         this.querySnapshot = null;
         this.field = field;
         colRef.whereEqualTo("isAutoClub", true).orderBy(field, Query.Direction.DESCENDING)
@@ -108,30 +72,11 @@ public class QueryPostPaginationUtil {
                 .addOnSuccessListener(querySnapshot -> {
                     this.querySnapshot = querySnapshot;
                     mCallback.getFirstQueryResult(querySnapshot);
-                    //if(!querySnapshot.getMetadata().hasPendingWrites()) {}
                 }).addOnFailureListener(Throwable::printStackTrace);
     }
 
-    // The recyclerview scorll listener notifies that the view scrolls down to the last item and needs
-    // to make an next query, which will be repeated until query comes to the last page.
     public void setNextPostQuery() {
-        log.i("next query");
         DocumentSnapshot lastVisible = querySnapshot.getDocuments().get(querySnapshot.size() - 1);
-        /*
-        switch(category) {
-            case RECENT: case POPULAR:
-                query = colRef.whereEqualTo("isGeneral", true).orderBy(field, Query.Direction.DESCENDING);
-                break;
-            case AUTOCLUB:
-                query = colRef.whereEqualTo("isAutoClub", true).orderBy(field, Query.Direction.DESCENDING);
-                break;
-            case NOTIFICATION:
-                query = firestore.collection("admin_post").orderBy(field, Query.Direction.DESCENDING);
-                break;
-        }
-
-         */
-
         query.startAfter(lastVisible).limit(PAGINATION).get().addOnSuccessListener(nextshots -> {
             this.querySnapshot = nextshots;
             if(nextshots.size() >= PAGINATION) mCallback.getNextQueryResult(nextshots);
@@ -140,17 +85,6 @@ public class QueryPostPaginationUtil {
         }).addOnFailureListener(mCallback::getQueryErrorResult);
     }
 
-    /**
-     * BoardReadFragment implements OnQueryPaginationCallback interface which has the following
-     * three methods
-     * getFirstQueryResult()
-     * getNextQueryResult()
-     * getLastQueryResult()
-     * getQueryErrorResult()
-     */
-
-    //
-    // Make an initial query of comments in BoardReadFragment.
     public void setCommentQuery(DocumentReference docRef, String field){
         querySnapshot = null;
         this.field = field;
@@ -164,30 +98,10 @@ public class QueryPostPaginationUtil {
     public void setNextCommentQuery() {
         DocumentSnapshot lastVisible = querySnapshot.getDocuments().get(querySnapshot.size() - 1);
         query.startAfter(lastVisible).limit(PAGING_COMMENT).get().addOnSuccessListener(comments ->{
-            log.i("comments: %s", comments.size());
             this.querySnapshot = comments;
             if(comments.size() >= PAGING_COMMENT) mCallback.getNextQueryResult(querySnapshot);
             else mCallback.getLastQueryResult(querySnapshot);
 
-        }).addOnFailureListener(mCallback::getQueryErrorResult);
-    }
-
-    public void setCommentReplyQuery(DocumentReference commentRef, String field) {
-        querySnapshot = null;
-        this.field = field;
-        query = commentRef.collection("replies").orderBy(field, Query.Direction.DESCENDING).limit(PAGING_REPLY);
-        query.get().addOnSuccessListener(queryReplyShot -> {
-            this.querySnapshot = queryReplyShot;
-            mCallback.getFirstQueryResult(queryReplyShot);
-        }).addOnFailureListener(mCallback::getQueryErrorResult);
-    }
-
-    public void setNextCommentReplyQuery() {
-        DocumentSnapshot lastVisible = querySnapshot.getDocuments().get(querySnapshot.size() - 1);
-        query.startAfter(lastVisible).limit(PAGING_REPLY).get().addOnSuccessListener(replies ->{
-            this.querySnapshot = replies;
-            if(replies.size() >= PAGING_REPLY) mCallback.getNextQueryResult(replies);
-            else mCallback.getLastQueryResult(querySnapshot);
         }).addOnFailureListener(mCallback::getQueryErrorResult);
     }
 }

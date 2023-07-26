@@ -45,12 +45,8 @@ public class CarmanLocationHelper implements OnSuccessListener<LocationSettingsR
     }
 
     @Override
-    public void onSuccess(LocationSettingsResponse locationSettingsResponse) {
-
-    }
+    public void onSuccess(LocationSettingsResponse locationSettingsResponse) {}
 
     @Override
-    public void onFailure(@NonNull Exception e){
-
-    }
+    public void onFailure(@NonNull Exception e){ e.printStackTrace();}
 }

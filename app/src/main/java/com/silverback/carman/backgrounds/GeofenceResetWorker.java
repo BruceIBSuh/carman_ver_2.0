@@ -18,31 +18,12 @@ import com.google.android.gms.location.GeofencingRequest;
 import com.google.android.gms.location.LocationServices;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/*
- * This class subclasses Worker class to re-register previously registered geofences. Registered
- * geofences are kept in the com.google.process.location process owned by com.google.android.gms.
- * However, when the device is rebooted, reinstalled, or the app data is cleard, registered geofences
- * must be re-registered.
- *
- * To do so, WorkManager is appropriate to reset the geofences, which is first required to create
- * a custom class subclassing Worker class, then define WorkRequest which contains the work class
- * as param in the constructor. To submit the workrequest to the system, WorkManager should be
- * instantiated with putting the workrequest in enqueue(workrequest).
- *
- * The time the workmanager is going to be executed depends upon the constraints used in WorkRequest
- * and system optimization as well.
- */
-
 public class GeofenceResetWorker extends Worker {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(GeofenceResetWorker.class);
 
     private final Context context;
     private final List<Geofence> geofenceList;
@@ -73,8 +54,7 @@ public class GeofenceResetWorker extends Worker {
         final int permGranted = ContextCompat.checkSelfPermission(context, perm);
         if(permGranted == PackageManager.PERMISSION_GRANTED) {
             List<FavProviderEntity> favoriteList = mDB.favoriteModel().loadAllFavProviders();
-            log.i("reset geofence: %s", favoriteList.size());
-            // Registered geofences have been saved in FavProviderEntity of the Room database,
+
             for (FavProviderEntity entity : favoriteList) {
                 geofenceList.add(new Geofence.Builder()
                         .setRequestId(entity.stationId)
@@ -86,8 +66,8 @@ public class GeofenceResetWorker extends Worker {
             }
 
             geofencingClient.addGeofences(getGeofencingRequest(), getGeofencePendingIntent())
-                    .addOnSuccessListener(Void -> log.i("Add geofences successfully"))
-                    .addOnFailureListener(e -> log.e("Adding geofences failed"));
+                    .addOnSuccessListener(Void -> {})
+                    .addOnFailureListener(Throwable::printStackTrace);
 
         }
 

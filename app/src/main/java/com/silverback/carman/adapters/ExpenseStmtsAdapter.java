@@ -16,9 +16,6 @@ import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.databinding.ItemviewExpenseStmtsBinding;
-import com.silverback.carman.dialogs.ExpenseStmtsDialog;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import java.util.List;
@@ -26,30 +23,16 @@ import java.util.Objects;
 
 public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapter.ViewHolder> {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsAdapter.class);
-
     public interface ParentFragmentCallback {
         void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts);
     }
 
-    //private final Context context;
     private final ParentFragmentCallback callback;
     private final AsyncListDiffer<ExpenseBaseDao.ExpenseStatement> mDiffer;
-    private List<ExpenseBaseDao.ExpenseStatement> stmtList;
     private String dateFormat;
-
-    /*
-    public ExpenseStmtsAdapter(Context context, List<ExpenseBaseDao.ExpenseStatement> stmtList) {
-        this.context = context;
-        this.stmtList = stmtList;
-        dateFormat = context.getResources().getString(R.string.date_format_8);
-    }
-
-     */
 
     public ExpenseStmtsAdapter(ParentFragmentCallback callback){
         super();
-        //this.context = context;
         this.callback = callback;
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
 
@@ -77,7 +60,6 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        //LayoutInflater inflater = LayoutInflater.from(context);
         LayoutInflater inflater = (LayoutInflater)parent.getContext()
                 .getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         View view = inflater.inflate(R.layout.itemview_expense_stmts, parent, false);
@@ -105,12 +87,7 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
         holder.getStmtsExpenseView().setText(total);
         holder.getProviderView().setText(name);
 
-        holder.binding.getRoot().setOnClickListener(view -> {
-            log.i("stmt: %s, %s", stmt.category, stmt.rowId);
-            callback.onExpenseStmtClcked(position, stmt);
-        });
-
-
+        holder.binding.getRoot().setOnClickListener(view -> callback.onExpenseStmtClcked(position, stmt));
     }
 
     @Override

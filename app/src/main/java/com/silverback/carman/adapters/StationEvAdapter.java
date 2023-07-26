@@ -8,31 +8,25 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.google.common.collect.Lists;
 import com.silverback.carman.BaseActivity;
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerEvCollapsedBinding;
 import com.silverback.carman.databinding.MainRecyclerEvExpandedBinding;
 import com.silverback.carman.fragments.MainStationFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
-
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 
 public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationEvAdapter.class);
+
     public static final int VIEW_COLLAPSED = 0;
     public static final int VIEW_EXPANDED = 1;
 
@@ -72,10 +66,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         }
         TextView getDistanceView() { return binding.tvDistance;}
         TextView getCntChgrView() { return binding.tvCntChgr; }
-        TextView getStationTypeView() { return binding.tvStationType; }
-        //TextView getLimitDetailView() { return binding.tvLimitDetail; }
         TextView getChgrTypeView() { return binding.tvChgrType;}
-        //TextView getChgrBizInfo() { return binding.tvBizInfo; }
         ImageView getImageView() { return binding.imgviewExpand; }
         View getExpandIconView() { return binding.frameExpand; }
     }
@@ -121,35 +112,22 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 CollapsedViewHolder holder = (CollapsedViewHolder)viewHolder;
                 holder.getChgrStateView().setImageDrawable(getCollapsedDrawable(info));
 
-                // Set the number of chargers available to charge
                 if(info.getCntOpen() > 0) {
                     final String cntChargerOpen = String.valueOf(info.getCntOpen());
                     holder.getOpenChgrCountView().setText(cntChargerOpen);
                 } else holder.getOpenChgrCountView().setText("");
 
-                // Reset the ev station name w/
                 String stnName = info.statNm.replaceAll(MainStationFragment.regexEvName, "");
                 holder.getEvStationName().setText(stnName);
-
-                // TEMP CODE: station type which should be refactored.
-                holder.getStationTypeView().setVisibility(View.GONE);
-                //String stnType = String.format("%s, %s: %s", info.busiNm, info.getStnType(), info.getStnTypeDetail());
-                //holder.getStationTypeView().setText(stnType);
 
                 holder.getDistanceView().setText(df.format(info.getDistance()));
                 holder.getChgrTypeView().setText(info.getChgrType());
 
-                // Set the number of chargers in an EV station and the multi-charger image overlapped.
-                // Click event handler is set to expand chargers in an Ev station.
                 holder.getCntChgrView().setText(String.valueOf(info.getCntCharger()));
                 int res = (info.getCntCharger() > 1)
                         ? R.drawable.main_ev_expand_multi
                         : R.drawable.main_ev_expand_single;
                 holder.getImageView().setImageResource(res);
-
-//                holder.getImageView().setOnClickListener(view -> callback.onEvExpandIconClicked(
-//                        stnName, holder.getBindingAdapterPosition(), info.getCntCharger()
-//                ));
 
                 holder.getExpandIconView().setOnClickListener(v -> callback.onEvExpandIconClicked(
                         stnName, holder.getBindingAdapterPosition(), info.getCntCharger()
@@ -189,7 +167,6 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
         if (payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
-        else log.i("partial binding: %s, %s", payloads, payloads.size());
 
     }
 
@@ -247,7 +224,6 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
 
                 int chgrHour = Integer.parseInt(info.nowTsdt.substring(8, 10));
                 int chgrMin = Integer.parseInt(info.nowTsdt.substring(10, 12));
-                log.i("charger occupied time: %s, %s", chgrHour, chgrMin);
 
                 String currentTime = BaseActivity.formatMilliseconds("HH:mm", System.currentTimeMillis());
                 int curHour = Integer.parseInt(currentTime.substring(0, 2));
@@ -305,7 +281,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         MAL_COMMUNICATION(1), CHARGER_READY(2), CHARGER_OCCUPIED(3), CHARGER_CLOSED(4),
         CHARGER_CHECK(5), CHARGER_UNKNOWN(9);
 
-        int state;
+        final int state;
         ChargerState(int state) {
             this.state = state;
         }

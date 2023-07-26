@@ -4,27 +4,18 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.preference.PreferenceManager;
-
 import androidx.core.app.NotificationManagerCompat;
 import androidx.work.Constraints;
 import androidx.work.Data;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
-
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-
 import java.util.concurrent.TimeUnit;
 
 public class SnoozeBroadcastReceiver extends BroadcastReceiver {
-    private static LoggingHelper log = LoggingHelperFactory.create(SnoozeBroadcastReceiver.class);
 
-    //private static final LoggingHelper log = LoggingHelperFactory.create(SnoozeBroadcastReceiver.class);
     @Override
     public void onReceive(Context context, Intent intent) {
-        // Get the snooze duration from sharedpreferences, the preference of which should be made
-        // in SettingPreferenceActivity.
         int pause = PreferenceManager.getDefaultSharedPreferences(context).getInt(
                 "snoozeDuration", Constants.SNOOZE_DURATION);
         String providerId = intent.getStringExtra(Constants.GEO_ID);
@@ -35,8 +26,6 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
         int oilPrice = intent.getIntExtra(Constants.GEO_OILPRICE, -1);
         long visitTime = intent.getLongExtra(Constants.GEO_TIME, -1);
 
-        // Create Constraints and Data, both of which are applied to (OneTime)WorkRequest. The WorkRequest
-        // is created with Worker class and WorkManager enqueue the request.
         Constraints constraints = new Constraints.Builder().build();
         Data geoData = new Data.Builder()
                 .putInt("geofence", 1)
@@ -51,14 +40,12 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
 
         OneTimeWorkRequest snoozeWorkRequest = new OneTimeWorkRequest.Builder(GeofenceNotiWorker.class)
                 .setConstraints(constraints)
-                .setInitialDelay(pause, TimeUnit.MINUTES) //set the snooze duration by hours.
+                .setInitialDelay(pause, TimeUnit.MINUTES)
                 .setInputData(geoData)
                 .addTag(String.valueOf(notiId))
                 .build();
 
         WorkManager.getInstance(context).enqueue(snoozeWorkRequest);
-        // Cancel the notification with its id passed from the intent.
         NotificationManagerCompat.from(context).cancel(notiId);
     }
-
 }

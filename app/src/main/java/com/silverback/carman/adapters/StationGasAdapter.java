@@ -1,7 +1,5 @@
 package com.silverback.carman.adapters;
 
-import static android.media.CamcorderProfile.get;
-
 import android.content.Context;
 import android.os.Build;
 import android.util.SparseArray;
@@ -10,21 +8,16 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.google.common.collect.Lists;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerGasBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationInfoRunnable;
-
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.Collections;
@@ -34,23 +27,16 @@ import java.util.Locale;
 
 public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.ViewHolder> {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationGasAdapter.class);
-
-    // Objects
     private Context context;
     private List<StationGasRunnable.Item> stationList;
     private final AsyncListDiffer<StationGasRunnable.Item> mDiffer;
     private final OnGasAdapterListener mListener;
     private final DecimalFormat df;
 
-    // Interface
     public interface OnGasAdapterListener {
         void onGasItemClicked(int logo, StationGasRunnable.Item gasStationInfo);
-        void onGasStationListSorted();
     }
 
-    // Constructor
     public StationGasAdapter(OnGasAdapterListener listener) {
         super();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_GAS);
@@ -92,19 +78,15 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
 
     @Override
     public void onBindViewHolder(@NonNull StationGasAdapter.ViewHolder holder, int position) {
-        //final StationGasRunnable.Item data = stationList.get(position);
         final StationGasRunnable.Item data = mDiffer.getCurrentList().get(position);
 
-        //String stnId = data.getStnId(); // Pass Station ID when clicking a cardview item.
         int resLogo = getGasStationImage(data.stnCompany);
-        //String carwash = (data.getIsCarWash())?context.getString(R.string.general_carwash_yes):context.getString(R.string.general_carwash_no);
 
         holder.getLogoImageView().setImageDrawable(ContextCompat.getDrawable(context, resLogo));
         holder.getNameView().setText(data.stnName);
         holder.getPriceView().setText(String.format("%s%2s", df.format(data.gasPrice), context.getString(R.string.unit_won)));
         holder.getDistanceView().setText(String.format("%s%2s", df.format(data.distance), context.getString(R.string.unit_meter)));
-        
-        // Set the visibility of the facility icons.
+
         int washVisible = (data.isCarWash)? View.VISIBLE : View.GONE;
         int cvsVisible = (data.isCVS)? View.VISIBLE : View.GONE;
         int svcVisible = (data.isService)? View.VISIBLE : View.GONE;
@@ -114,7 +96,6 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
         holder.getSvcView().setVisibility(svcVisible);
 
         holder.itemView.setOnClickListener(view -> {
-            //if(mListener != null) mListener.onGasItemClicked(position);
             if(mListener != null) mListener.onGasItemClicked(resLogo, stationList.get(position));
         });
     }
@@ -138,7 +119,6 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
 
     @Override
     public int getItemCount() {
-        //return stationList.size();
         return mDiffer.getCurrentList().size();
     }
 
@@ -167,17 +147,18 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
                 Collections.sort(stationList, Comparator.comparingInt(t -> (int) t.distance));
             }
 
-        } else {
+        }
+
+        /*
+        else {
             if (isPriceOrder) {
-                Collections.sort(stationList, (t1, t2) ->
-                        Integer.compare((int) t1.gasPrice, (int) t2.gasPrice));
+                Collections.sort(stationList, (t1, t2) -> Integer.compare((int) t1.gasPrice, (int) t2.gasPrice));
             } else {
-                Collections.sort(stationList, (t1, t2) ->
-                        Integer.compare((int) t1.distance, (int) t2.distance));
+                Collections.sort(stationList, (t1, t2) -> Integer.compare((int) t1.distance, (int) t2.distance));
             }
         }
 
-        //mListener.onGasStationListSorted();
+         */
 
         return stationList;
     }

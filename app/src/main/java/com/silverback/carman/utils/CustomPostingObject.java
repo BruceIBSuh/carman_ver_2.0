@@ -8,37 +8,52 @@ import java.util.Date;
 import java.util.List;
 
 public class CustomPostingObject implements Parcelable {
+
     @Keep
     public CustomPostingObject() {}
+
     @PropertyName("auto_filter")
     public List<String> autofilter;
+
     @PropertyName("cnt_comment")
     public int cntComment;
+
     @PropertyName("cnt_compathy")
     public int cntCompathy;
+
     @PropertyName("cnt_view")
     public int cntView;
+
     @PropertyName("isAutoclub")
     public boolean isAutoclub;
+
     @PropertyName("isGeneral")
     public boolean isGeneral;
+
     @PropertyName("post_content")
     public String postContent;
+
     @PropertyName("post_images")
     public List<String> postImages;
+
     @PropertyName("post_title")
     public String postTitle;
+
     @PropertyName("timestamp")
     public Date timestamp;
+
     @PropertyName("user_id")
     public String userId;
+
     @PropertyName("user_name")
     public String userName;
+
     @PropertyName("user_pic")
     public String userPic;
 
     @PropertyName("post_images")
     public List<String> getPostImages() { return postImages; }
+
     @PropertyName("auto_filter")
     public List<String> getAutofilter() { return autofilter; }
 

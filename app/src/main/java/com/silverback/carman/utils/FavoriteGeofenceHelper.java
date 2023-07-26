@@ -18,7 +18,6 @@ import com.silverback.carman.database.FavProviderEntity;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class FavoriteGeofenceHelper {
 
     private final Context context;

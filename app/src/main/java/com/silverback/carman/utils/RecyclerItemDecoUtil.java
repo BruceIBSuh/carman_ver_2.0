@@ -9,12 +9,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
 public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
-
-    public static LoggingHelper log = LoggingHelperFactory.create(RecyclerItemDecoUtil.class);
 
     private RecyclerStickyHeaderListener mListener;
     private final int dividerHeight;
@@ -43,7 +38,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         paint.setColor(color);
     }
 
-    // Unless this is overrided, the divider partially hides recycler items.
     @Override
     public void getItemOffsets(@NonNull Rect outrect, @NonNull View view,
                                @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
@@ -51,20 +45,16 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         outrect.bottom = dividerHeight;
     }
 
-    // Draw before itemview
     @Override
     public void onDraw(@NonNull Canvas c, @NonNull RecyclerView parent,
                        @NonNull RecyclerView.State state) {
-        log.i("onDraw");
     }
 
-    // Draw after itemview
     @Override
     public void onDrawOver(@NonNull Canvas c, @NonNull RecyclerView parent,
                            @NonNull RecyclerView.State state) {
         super.onDrawOver(c, parent, state);
 
-        // Draw the recycler divider between items.
         float left = parent.getPaddingStart() + padding;
         float right = parent.getWidth() - parent.getPaddingEnd() - padding;
         RecyclerView.LayoutParams params;
@@ -77,14 +67,11 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
             c.drawRect(left, top, right, bottom, paint);
         }
 
-        // Set the first item as the sticky holder.
         if(mListener != null) {
             View topChild = parent.getChildAt(0);
             int topChildPos = parent.getChildAdapterPosition(topChild);
             if(topChildPos == RecyclerView.NO_POSITION) return;
 
-            // Ge the first header view, set the layout, the height of which is sent to the activity
-            // to give it to the appbar margin bottom for occupying where the header resides in.
             View currentHeader = mListener.getHeaderLayoutView(parent, topChildPos);
             fixLayoutSize(parent, currentHeader);
             mListener.setHeaderHeight(currentHeader.getMeasuredHeight() + dividerHeight * 2);
@@ -95,7 +82,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
             if(childAdapterPos == RecyclerView.NO_POSITION) return;
 
             if (mListener.isHeader(parent.getChildAdapterPosition(childInContact))) {
-                //moveHeader(c, currentHeader, childInContact);
                 return;
             }
 
@@ -127,31 +113,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
                     break;
                 }
             }
-            /*
-            //measure height tolerance with child if child is another header
-            if (currentHeaderPos != i) {
-                boolean isChildHeader = mListener.isHeader(parent.getChildAdapterPosition(child));
-                if (isChildHeader) {
-                    heightTolerance = mStickyHeaderHeight - child.getHeight();
-                }
-            }
-
-            //add heightTolerance if child top be in display area
-            int childBottomPosition;
-            if (child.getTop() > 0) {
-                childBottomPosition = child.getBottom() + heightTolerance;
-            } else {
-                childBottomPosition = child.getBottom();
-            }
-
-            if (childBottomPosition > contactPoint) {
-                if (child.getTop() <= contactPoint) {
-                    // This child overlaps the contactPoint
-                    childInContact = child;
-                    break;
-                }
-            }
-             */
         }
         return childInContact;
     }
@@ -162,13 +123,4 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         header.draw(c);
         c.restore();
     }
-
-    private void moveHeader(Canvas c, View currentHeader, View nextHeader) {
-        c.save();
-        c.translate(0, nextHeader.getTop() - currentHeader.getHeight());
-        currentHeader.draw(c);
-        c.restore();
-    }
-
-
 }

@@ -7,19 +7,14 @@ public class MultiTypePostingItem {
     private final int viewType;
     private int itemIndex;
 
-    // constructor for the type of DocumentSnapshot
     public MultiTypePostingItem(DocumentSnapshot snapshot, int viewType, int index) {
         this.snapshot = snapshot;
         this.viewType = viewType;
         this.itemIndex = index;
     }
-    // constructor for the type of AD
+
     public MultiTypePostingItem(int viewType){
         this.viewType = viewType;
-    }
-
-    public void setItemIndex(int index) {
-        this.itemIndex = index;
     }
 
     public DocumentSnapshot getDocument() {

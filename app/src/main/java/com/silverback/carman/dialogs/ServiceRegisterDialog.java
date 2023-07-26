@@ -37,8 +37,6 @@ import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.DialogRegisterProviderBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistSpinnerTask;
 import com.silverback.carman.threads.GeocoderReverseTask;
 import com.silverback.carman.threads.GeocoderTask;
@@ -56,8 +54,6 @@ import java.util.Map;
 
 public class ServiceRegisterDialog extends DialogFragment implements
         AdapterView.OnItemSelectedListener {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(ServiceRegisterDialog.class);
 
     private DialogRegisterProviderBinding binding;
     private SharedPreferences mSettings;

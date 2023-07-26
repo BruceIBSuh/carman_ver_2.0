@@ -3,7 +3,6 @@ package com.silverback.carman.adapters;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
@@ -30,8 +29,6 @@ import com.silverback.carman.StationMapActivity;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.MapGasCommentBinding;
 import com.silverback.carman.databinding.MapGasInfoBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -40,16 +37,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-/**
- * RecyclerView is composed of three viewholders of HeaderView, CommentView, and Adview.
- */
-
 public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationCommentAdapter.class);
+
     public enum ItemType {HEADER_STN_INFO, COMMENT, AD }
 
-    //private final DocumentReference docRef;
     private final Context context;
     private final FirebaseFirestore firestore;
     private final AsyncListDiffer<StationMapActivity.MultiTypeCommentItem> mDiffer;
@@ -59,7 +50,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     private int totalCommentNum;
     private int logo;
 
-    public StationCommentAdapter(Context context) {//}, List<StationMapActivity.MultiTypeCommentItem> multiTypeCommentList) {
+    public StationCommentAdapter(Context context) {
         this.context = context;
         firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_COMMENT);
@@ -79,10 +70,8 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
     public void setStationLogo(int logo) {
         this.logo = logo;
-        log.i("station logo: %s", logo);
     }
 
-    // HeaderView of recyclerview
     private static class HeaderViewHolder extends RecyclerView.ViewHolder {
         private final MapGasInfoBinding binding;
         public HeaderViewHolder(View headerView){
@@ -100,10 +89,8 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         RatingBar getRatingBarView() { return binding.rbGasEval; }
         ImageView getStationImgView() { return binding.imgStation; }
         Button getCopyButton() { return binding.btnCopy; }
-        //ImageView getStationImageView() { return binding.imgStation; }
     }
 
-    // ViewHolder
     private static class CommentViewHolder extends RecyclerView.ViewHolder {
         private final MapGasCommentBinding binding;
         public CommentViewHolder(View itemView) {
@@ -174,7 +161,6 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 header.getCopyButton().setOnClickListener(v -> {
                    ClipData clip = ClipData.newPlainText("address", item.getStationInfo().addrsNew);
                    clipboardManager.setPrimaryClip(clip);
-                   // Confirm feedback. As of Android 13, it has been embeded.
                    if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
                        View rootView = ((StationMapActivity)context).findViewById(R.id.root_stationMap);
                        String copy = item.getStationInfo().stnName + " " + context.getString(R.string.map_copy_addrs);
@@ -271,7 +257,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 @Override
                 public boolean areContentsTheSame(@NonNull StationMapActivity.MultiTypeCommentItem oldItem,
                                                   @NonNull StationMapActivity.MultiTypeCommentItem newItem) {
-                    if(oldItem.getViewType() == ItemType.HEADER_STN_INFO.ordinal()) return true;//?
+                    if(oldItem.getViewType() == ItemType.HEADER_STN_INFO.ordinal()) return true;
 
                     else if(oldItem.getViewType() == newItem.getViewType()) {
                         if(oldItem.getViewType() == ItemType.COMMENT.ordinal()) {

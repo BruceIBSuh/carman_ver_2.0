@@ -44,7 +44,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         FOOTER
     }
 
-    // Objects
     private Context context;
     private ContentType contentType;
     private final MainContentAdapterListener mCallback;

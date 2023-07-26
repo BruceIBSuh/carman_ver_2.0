@@ -438,12 +438,6 @@ public class MainActivity extends BaseActivity implements
     }
 
     @Override
-    public void onGasStationListSorted() {
-        binding.appbar.setExpanded(true, true);
-        mainStationFragment.setRecyclerStationViewScroll();
-    }
-
-    @Override
     public void onSpanClick() {
         getSupportFragmentManager().beginTransaction().remove(mainEmptyFragment);
         int requestCode = Constants.REQUEST_MAIN_SETTING_RADIUS;
@@ -713,7 +707,8 @@ public class MainActivity extends BaseActivity implements
         }
 
         if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
-            mainContentFragment.setRecyclerViewScroll();
+            ((MainContentFragment) binding.navHostFragment.getFragment()).setRecyclerViewScroll();
+
         } else if(binding.navHostFragment.getFragment() instanceof MainStationFragment){
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.nav_host_fragment, MainContentFragment.class, null)

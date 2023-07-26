@@ -1,26 +1,18 @@
 package com.silverback.carman.adapters;
 
 import android.content.Context;
-import android.database.DataSetObserver;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.TextView;
-
 import com.silverback.carman.R;
-import com.silverback.carman.database.SettingPreferenceDao;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
 import java.util.List;
 
 public class SettingAutoSpinnerAdapter extends BaseAdapter {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingAutoSpinnerAdapter.class);
-
     private final Context context;
-    private List<String> autoNameList;
+    private final List<String> autoNameList;
     private SpinnerViewHolder viewHolder;
     private final ItemClickListener mListener;
 
@@ -30,7 +22,6 @@ public class SettingAutoSpinnerAdapter extends BaseAdapter {
     }
 
     private static class SpinnerViewHolder {
-        //ImageView autoIcon;
         TextView autoName;
     }
 
@@ -83,14 +74,8 @@ public class SettingAutoSpinnerAdapter extends BaseAdapter {
 
         viewHolder.autoName.setText(autoNameList.get(position));
 
-        // OnLongClickListener, OnClickListener event handler
-        dropdownView.setOnClickListener(view -> {
-            log.i("click listener: %s", position);
-            mListener.onItemClicked(viewHolder.autoName, position);
-        });
-
+        dropdownView.setOnClickListener(view -> mListener.onItemClicked(viewHolder.autoName, position));
         dropdownView.setOnLongClickListener(view -> {
-            log.i("long click listener");
             mListener.onItemLongClicked(viewHolder.autoName, position);
             return true;
         });
@@ -107,14 +92,4 @@ public class SettingAutoSpinnerAdapter extends BaseAdapter {
     public void removeItem(String autoName) {
         this.autoNameList.remove(autoName);
     }
-
-
-
-//    public void addAll(List<String> autoNameList) {
-//        this.autoNameList = autoNameList;
-//    }
-//    public void clear() {
-//        autoNameList.clear();
-//    }
-
 }

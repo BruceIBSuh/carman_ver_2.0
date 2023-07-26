@@ -11,29 +11,20 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.bumptech.glide.Glide;
-
-
 import com.google.android.gms.ads.AdRequest;
 import com.google.common.collect.Lists;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
-
 import com.silverback.carman.databinding.BoardItemviewPostBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.MultiTypePostingItem;
-
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -43,23 +34,16 @@ import java.util.Objects;
 
 public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPostingAdapter.class);
-
-    // Objects
     private Context context;
     private final FirebaseFirestore firestore;
     private final OnPostingAdapterCallback postingAdapterCallback;
     private final AsyncListDiffer<MultiTypePostingItem> mDiffer;
     private final SimpleDateFormat sdf;
-    private BoardActivity.PostViewType postViewType;
 
     public interface OnPostingAdapterCallback {
         void onPostItemClicked(DocumentSnapshot snapshot, int position);
-        //void onSubmitPostingListDone();
     }
 
-    // Constructor
     public BoardPostingAdapter(OnPostingAdapterCallback callback) {
         super();
         this.postingAdapterCallback = callback;
@@ -68,29 +52,10 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());
     }
 
-    // Update the adapter using AsyncListDiffer.ItemCallback<T> which uses the background thread.
-    /*
-    public void submitPostList(List<DocumentSnapshot> snapshotList) {
-        mDiffer.submitList(Lists.newArrayList(snapshotList), postingAdapterCallback::onSubmitPostingListDone);
-    }
-     */
     public void submitPostList(List<MultiTypePostingItem> multiTypeList) {
-        mDiffer.submitList(Lists.newArrayList(multiTypeList)/*, postingAdapterCallback::onSubmitPostingListDone*/);
+        mDiffer.submitList(Lists.newArrayList(multiTypeList));
     }
 
-    // Upadte the adapter using DiffUtil.Callback which uses the main thread.
-    /*
-    public void updatePostList(List<DocumentSnapshot> newPostList) {
-        final BoardDiffUtilCallback diffUtilCallback = new BoardDiffUtilCallback(snapshotList, newPostList);
-        final DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(diffUtilCallback);
-        if(snapshotList.size() > 0) snapshotList.clear();
-        snapshotList.addAll(newPostList);
-
-        diffResult.dispatchUpdatesTo(this);
-    }
-     */
-
-    // Multi-type viewholder:PostViewHolder and AdViewHolder
     private static class PostViewHolder extends RecyclerView.ViewHolder {
         BoardItemviewPostBinding postBinding;
         PostViewHolder(View itemView) {
@@ -116,8 +81,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         }
     }
 
-    // Create 2 difference viewholders, one of which is to display the general post content and
-    // the other is to display the plug-in content which will be used for
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -147,15 +110,9 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 final PostViewHolder postHolder = (PostViewHolder)holder;
                 MultiTypePostingItem multiTypeItem = mDiffer.getCurrentList().get(position);
                 DocumentSnapshot snapshot = multiTypeItem.getDocument();
-
-                //((PostViewHolder)holder).bindPostingItem(snapshot, position);
-                // Calculate the index number by taking the plugin at the end of the pagination
-                // into account.
-                //int index = multiTypeItemList.get(position).getItemIndex();
                 postHolder.getPostTitleView().setText(snapshot.getString("post_title"));
                 postHolder.getPostNumView().setText(String.valueOf(multiTypeItem.getItemIndex()));
 
-                // Refactor considered: day based format as like today, yesterday format, 2 days ago.
                 if(snapshot.getDate("timestamp") != null) {
                     Date date = snapshot.getDate("timestamp");
                     postHolder.getPostDateView().setText(sdf.format(Objects.requireNonNull(date)));
@@ -164,16 +121,12 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 postHolder.getViewerCountView().setText(String.valueOf(snapshot.getLong("cnt_view")));
                 postHolder.getCommentCountView().setText(String.valueOf(snapshot.getLong("cnt_comment")));
 
-                // Set the user name and image which should be fetched from the user collection to
-                // be updated. Noti Page posted by the admin should be separately handled because
-                // there is no user id; instead it has the admin id.
                 final String userId = snapshot.getString("user_id");
                 if(TextUtils.isEmpty(userId)) {
                     postHolder.getPostOwner().setText(snapshot.getString("user_name"));
                     Glide.with(context).load(R.drawable.ic_user_blank_white).into(postHolder.getUserImageView());
                 } else setPostUserProfile(userId, postHolder.getPostOwner(), postHolder.getUserImageView());
 
-                // Set the attached image in the post, if any.
                 if(snapshot.get("post_images") != null) {
                     List<?> postImageList = (List<?>)snapshot.get("post_images");
                     assert postImageList != null;
@@ -182,7 +135,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     Glide.with(context).load(uri).fitCenter().into(postHolder.getAttachedImageView());
                 } else Glide.with(context).clear(postHolder.getAttachedImageView());
 
-                // Set the listener for clicking the item with position
                 holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked(
                         snapshot, holder.getBindingAdapterPosition()));
                 break;
@@ -192,75 +144,32 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 AdRequest adRequest = new AdRequest.Builder().build();
                 adViewHolder.adBinding.adView.loadAd(adRequest);
 
-                /*
-                AdViewHolder adViewHolder = (AdViewHolder)holder;
-                AdView adView = new AdView(context);
-                adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
-                adViewHolder.adBinding.getRoot().addView(adView);
-
-                WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
-                Display display = wm.getDefaultDisplay();
-                DisplayMetrics outMetrics = new DisplayMetrics();
-                display.getMetrics(outMetrics);
-                float pxWidth = outMetrics.widthPixels;
-                float density = outMetrics.density;
-
-                int adWidth = (int) (pxWidth / density);
-                AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context,adWidth);
-
-
-                AdRequest adRequest = new AdRequest.Builder().build();
-                adView.setAdSize(adSize);
-                adView.loadAd(adRequest);
-
-                 */
                 break;
         }
     }
 
-    // Do a partial binding for updating either the view count or the comment count, which is passed
-    // with payloads. No payload performs the full binding.
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
-        //holder.setIsRecyclable(false);
+
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
-            log.i("partial binding: %s", payloads);
             if(mDiffer.getCurrentList().get(position).getViewType() == AD_VIEW_TYPE) return;
 
             PostViewHolder postHolder = (PostViewHolder)holder;
-            //for(Object payload : payloads) {
                if(payloads.get(0) instanceof Long) {
                     postHolder.getViewerCountView().setText(String.valueOf(payloads.get(0)));
                } else if(payloads.get(0) instanceof Integer) {
-                   log.i("comment count update: %s", payloads.get(0));
                    postHolder.getCommentCountView().setText(String.valueOf(payloads.get(0)));
                } else if(((String)payloads.get(0)).matches("postIndex")) {
-                   //if(postHolder.getPostNumView() != null) {
-                       int num = postHolder.getBindingAdapterPosition() + 1;
-                       postHolder.getPostNumView().setText(String.valueOf(num));
-                   //}
-
+                   int num = postHolder.getBindingAdapterPosition() + 1;
+                   postHolder.getPostNumView().setText(String.valueOf(num));
                }
-
-               /*
-                } else if(payloads.get(0) instanceof String) {
-                   log.i("update the posting index number");
-                   String bindingPos = String.valueOf(holder.getBindingAdapterPosition() + 1);
-                   postHolder.getPostNumView().setText(bindingPos);
-
-                }
-                */
-            //}
         }
     }
 
     @Override
     public long getItemId(int position) {
-        //return position;
-        //return snapshotList.get(position).hashCode();
-        //return mDiffer.getCurrentList().get(position).hashCode();
         MultiTypePostingItem multiItem = mDiffer.getCurrentList().get(position);
         return (long)multiItem.getViewId();
     }
@@ -276,7 +185,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         return mDiffer.getCurrentList().size();
     }
 
-    // Set the user(post owner) profile
     private void setPostUserProfile(String userId, TextView textView, ImageView imageView) {
         firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
             if(user.exists()) {
@@ -292,27 +200,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     .circleCrop().into(imageView);
         });
     }
-
-
-    // AsyncListDiffer which helps compute the dfference b/w two lists via DiffUtil on a background
-    // thread.
-    /*
-    private static final DiffUtil.ItemCallback<DocumentSnapshot> DIFF_CALLBACK_POST =
-        new DiffUtil.ItemCallback<DocumentSnapshot>() {
-            @Override
-            public boolean areItemsTheSame(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
-                return oldItem.getId().equals(newItem.getId());
-            }
-            @Override
-            public boolean areContentsTheSame(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
-                return oldItem.equals(newItem);
-            }
-            public Object getChangePayload(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
-                return super.getChangePayload(oldItem, newItem);
-            }
-        };
-
-     */
 
     private static final DiffUtil.ItemCallback<MultiTypePostingItem> DIFF_CALLBACK_POST =
             new DiffUtil.ItemCallback<MultiTypePostingItem>() {
@@ -342,35 +229,4 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     return super.getChangePayload(oldItem, newItem);
                 }
             };
-
-    /*
-    private static class BoardDiffUtilCallback extends DiffUtil.Callback {
-        List<DocumentSnapshot> oldList, newList;
-        public BoardDiffUtilCallback(List<DocumentSnapshot> oldList, List<DocumentSnapshot> newList) {
-            this.oldList = oldList;
-            this.newList = newList;
-        }
-        @Override
-        public int getOldListSize() {
-            return oldList.size();
-        }
-        @Override
-        public int getNewListSize() {
-            return newList.size();
-        }
-        @Override
-        public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-            return oldList.get(oldItemPosition).getId().equals(newList.get(newItemPosition).getId());
-        }
-        @Override
-        public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-            return oldList.get(oldItemPosition) == newList.get(newItemPosition);
-        }
-        @Override
-        public Object getChangePayload(int oldItemPosition, int newItemPosition) {
-            return super.getChangePayload(oldItemPosition, newItemPosition);
-        }
-    }
-
-     */
 }

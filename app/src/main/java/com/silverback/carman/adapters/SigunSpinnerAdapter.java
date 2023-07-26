@@ -8,28 +8,17 @@ import android.widget.BaseAdapter;
 import android.widget.TextView;
 
 import com.silverback.carman.R;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadRunnable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * This apdater extends BaseAdapter that implements not only ListAdapter for ListView but also
- * SpinnerPreferenceAdapter for Spinner, used in ServiceRegisterDialog and SettingSpinnerDlgFragment as well
- * in order to enlist Sigun names based on a selected Sido.
- */
 public class SigunSpinnerAdapter extends BaseAdapter {
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(SigunSpinnerAdapter.class);
 
-    // Object references
     private List<DistrictDownloadRunnable.Area> mDistCodeList;
     private final LayoutInflater inflater;
     private SpinnerViewHolder viewHolder;
 
-    // Constructor
     public SigunSpinnerAdapter(Context context){
         mDistCodeList = new ArrayList<>();
         inflater = LayoutInflater.from(context);
@@ -76,13 +65,10 @@ public class SigunSpinnerAdapter extends BaseAdapter {
         return dropdownView;
     }
 
-    // ViewHolder class
     private static class SpinnerViewHolder {
         TextView distName;
     }
 
-    // The following methods are invoked by the parent fragment of SettingSpinnerDlgFragment or
-    // ServiceRegisterDialog as well.
     public void addSigunList(List<DistrictDownloadRunnable.Area> sigunList) {
         mDistCodeList = sigunList;
     }

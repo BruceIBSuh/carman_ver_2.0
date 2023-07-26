@@ -13,18 +13,13 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ItemviewMainRecentPostBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class MainRecentPostAdapter extends RecyclerView.Adapter<MainRecentPostAdapter.ViewHolder> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainRecentPostAdapter.class);
 
     private final QuerySnapshot querySnapshot;
     private final MainContentFeedAdapter.MainContentAdapterListener callback;
     private final int category;
 
-    // Custom ViewHolder
     public static class ViewHolder extends RecyclerView.ViewHolder {
         private final ItemviewMainRecentPostBinding binding;
         public ViewHolder(View view) {
@@ -38,7 +33,6 @@ public class MainRecentPostAdapter extends RecyclerView.Adapter<MainRecentPostAd
         private ImageView getImageAttachView() { return binding.imgAttach; }
     }
 
-    // Constructor
     public MainRecentPostAdapter(QuerySnapshot querySnapshot, int category,
                                  MainContentFeedAdapter.MainContentAdapterListener callback) {
         this.querySnapshot = querySnapshot;
@@ -65,9 +59,9 @@ public class MainRecentPostAdapter extends RecyclerView.Adapter<MainRecentPostAd
             holder.getImageAttachView().setVisibility(View.VISIBLE);
         } else holder.getImageAttachView().setVisibility(View.INVISIBLE);
 
-        holder.getTitleView().setOnClickListener(view -> {
-            callback.onClickPostingTitle(snapshot, category, position);
-        });
+        holder.getTitleView().setOnClickListener(view ->
+                callback.onClickPostingTitle(snapshot, category, position)
+        );
 
     }
 

@@ -22,8 +22,6 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.common.collect.Lists;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
@@ -37,8 +35,6 @@ import com.silverback.carman.databinding.BoardCommentPopupBinding;
 import com.silverback.carman.databinding.BoardItemviewReplyBinding;
 import com.silverback.carman.dialogs.PostBlockDialog;
 import com.silverback.carman.dialogs.PostReportDialog;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.PopupDropdownUtil;
 
 import org.json.JSONObject;
@@ -55,8 +51,6 @@ import java.util.Objects;
 
 public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.ViewHolder> {
 
-    final LoggingHelper log = LoggingHelperFactory.create(BoardReplyAdapter.class);
-
     private WeakReference<Context> weakContextRef;
     private FirebaseFirestore firestore;
     private ReplyCallback replyCallback;
@@ -71,16 +65,8 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     private LifecycleOwner lifecycleOwner;
     private SimpleDateFormat sdf;
     private String viewerId;
-    private PopupDropdownUtil popupDropdownUtil;
-    private BoardCommentPopupBinding popupBinding;
-
-    private String block, unblock, replyContent;
     private String viewerName;
-
-    // This boolean value is used to update the content when notifyItemRangeChanged() is called by
-    // clicking the popup window block item.
     private boolean isBlocked;
-
     private boolean isReplyReported;
 
     public interface ReplyCallback {
@@ -89,7 +75,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         void notifyReplyBlock(String replyId, boolean isBlocked);
     }
 
-    // static instance using the lazy holder class which should be safe for multi-thread.
     private static class InnerReplyAdapterClazz {
         private static final BoardReplyAdapter sInstance = new BoardReplyAdapter();
     }
@@ -115,21 +100,15 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
 
         viewerRef = firestore.collection("users").document(viewerId);
         viewerRef.get().addOnSuccessListener(doc -> {
-            // Bug here when the user hasn't set the user name yet.
             List<?> viewerNames = (List<?>)doc.get("user_names");
             if(viewerNames != null) {
-                log.i("viewer(user) name: %s", viewerName);
                 viewerName = (String)viewerNames.get(0);
             }
-//            assert viewerNames != null;
-//            viewerName = (String)viewerNames.get(0);
         });
     }
 
-    // AsyncListDiffer which computes the difference between two lists via DiffUtil on a background
-    // thread.
     public void submitReplyList(List<DocumentSnapshot> replyList){
-        mDiffer.submitList(Lists.newArrayList(replyList));//, recyclerListener::onRecyclerUpdateDone);
+        mDiffer.submitList(Lists.newArrayList(replyList));
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -152,16 +131,12 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         View replyView = LayoutInflater.from(parent.getContext()).inflate(
                 R.layout.board_itemview_reply, parent, false
         );
-
         weakContextRef = new WeakReference<>(parent.getContext());
-        block = weakContextRef.get().getString(R.string.board_popup_block);
-        unblock = weakContextRef.get().getString(R.string.board_popup_unblock);
         return new ViewHolder(replyView);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        log.i("binding");
         DocumentSnapshot doc = mDiffer.getCurrentList().get(position);
         String replyId = doc.getString("user_id");
         assert replyId != null;
@@ -169,8 +144,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
 
         setReplyUserProfile(replyId, holder.getUserNameView(), holder.getReplyUserImage());
         checkReplyUserIdBlocked(holder, replyId, replyContent);
-        //holder.getReplyContentView().setText(replyContent);
-        //checkReplyOwnerBlocked(replyId, replyContent, holder.getReplyContentView());
 
         final Date date = doc.getDate("timestamp");
         if(date != null) holder.getTimestampView().setText(sdf.format(date));
@@ -183,15 +156,12 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     public void onBindViewHolder(@NonNull ViewHolder holder, int pos, @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
         else {
-            log.i("partial binding");
-
             for(Object obj : payloads) {
                 if(obj instanceof String) {
                     DocumentSnapshot doc = mDiffer.getCurrentList().get(pos);
                     String commentId = (String)obj;
 
                     if(commentId.equals(doc.getString("user_id"))) {
-                        log.i("isBlocked: %s", this.isBlocked);
                         if(isBlocked) {
                             String msg = weakContextRef.get().getString(R.string.board_blocked_post);
                             holder.replyBinding.tvReplyContent.setText(Html.fromHtml(msg));
@@ -220,7 +190,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
             if(querySnapshot.isEmpty()) return;
             this.querySnapshot = querySnapshot;
 
-            log.i("queried replyshot: %s", querySnapshot.size());
             for(DocumentSnapshot doc : querySnapshot) replyList.add(doc);
             submitReplyList(replyList);
         });
@@ -261,19 +230,17 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         final String replyId = doc.getString("user_id");
         final String replyOwner = holder.getUserNameView().getText().toString();
 
-        popupDropdownUtil = PopupDropdownUtil.getInstance();
-        popupDropdownUtil.setInitParams(contentView, holder.getOverflowView(), doc);
+        PopupDropdownUtil popupDropdownUtil = PopupDropdownUtil.getInstance();
+        popupDropdownUtil.setInitParams(contentView, holder.getOverflowView());
         PopupWindow dropdown = popupDropdownUtil.createPopupWindow();
 
-        popupBinding = BoardCommentPopupBinding.bind(contentView);
+        com.silverback.carman.databinding.BoardCommentPopupBinding popupBinding = BoardCommentPopupBinding.bind(contentView);
         isBlocked = (boolean)holder.itemView.getTag();
-        // Set the item name of the popup window according to whether the post owner is enlisted in
-        // the viewer's blocklist.
+
         String item = (isBlocked) ? weakContextRef.get().getString(R.string.board_popup_item2_unblock)
                 : weakContextRef.get().getString(R.string.board_popup_item2_block);
         popupBinding.tvPopup2.setText(item);
 
-        // Check if the report has been done by the user(viewer)
         checkReplyReported(doc.getReference().getPath(), viewerId);
 
         if(viewerId.equals(replyId)) {
@@ -293,7 +260,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
             });
 
         } else {
-            // Block or unblock a reply
             popupBinding.tvPopup2.setOnClickListener(v -> {
                 PostBlockDialog blockDialog = new PostBlockDialog();
                 Bundle args = new Bundle();
@@ -304,7 +270,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                 blockDialog.show(fragmentManager, blockDialog.getTag());
 
                 fragmentManager.setFragmentResultListener("reply", lifecycleOwner, (req, res) -> {
-                    // Update the reply if the reply id equals the
                     this.isBlocked = res.getBoolean("isBlocked");
                     notifyItemRangeChanged(0, getItemCount(), replyId);
                     replyCallback.notifyReplyBlock(replyId, isBlocked);
@@ -313,7 +278,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                 dropdown.dismiss();
             });
 
-            // Report a reply
             popupBinding.tvPopup3.setOnClickListener(v -> {
 
                 if(isReplyReported) {
@@ -394,23 +358,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                     } else holder.getReplyContentView().setText(content);
 
                 }).addOnFailureListener(Throwable::printStackTrace);
-
-        /*
-        viewerRef.collection("blocklist").document(replyUserId).get().addOnCompleteListener(task -> {
-            if(task.isComplete()) {
-                DocumentSnapshot blockshot = task.getResult();
-                this.isBlocked = blockshot.exists() && Objects.requireNonNull(blockshot.getBoolean("isBlocked"));
-                // Tag is used to switch the popup window block item name b/w blocked and unblocked
-                holder.itemView.setTag(isBlocked);
-
-                if(isBlocked) {
-                    String blocked = weakContextRef.get().getString(R.string.board_blocked_post);
-                    holder.getReplyContentView().setText(Html.fromHtml(blocked));
-                } else holder.getReplyContentView().setText(content);
-            }
-        });
-
-         */
     }
 
     private void checkReplyReported(String replyPath, String viewerId) {
