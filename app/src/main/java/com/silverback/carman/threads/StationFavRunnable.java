@@ -5,19 +5,14 @@ import static com.silverback.carman.threads.StationFavRunnable.RetrofitApi.BASE_
 
 import android.os.Process;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
-import com.google.gson.reflect.TypeToken;
-import com.silverback.carman.database.FavProviderEntity;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.utils.Constants;
 
-import java.lang.reflect.Type;
 import java.util.List;
 
 import retrofit2.Call;
@@ -30,16 +25,11 @@ import retrofit2.http.Query;
 
 public class StationFavRunnable implements Runnable {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationFavRunnable.class);
-
-
     private final StationFavoriteMethods mCallback;
 
-    // Interface
     public interface StationFavoriteMethods {
         void setFavoriteThread(Thread thread);
         String getStationId();
-        //boolean getIsFirst();//if true, the station will be viewed in MainActivity w/ the price.
         void setFavoriteInfo(Info info);
     }
 
@@ -51,10 +41,8 @@ public class StationFavRunnable implements Runnable {
                 @Query("id") String id,
                 @Query("out") String out
         );
-
     }
 
-    // Constructor
     public StationFavRunnable(StationFavoriteMethods callback) {
         mCallback = callback;
     }
@@ -82,7 +70,7 @@ public class StationFavRunnable implements Runnable {
 
                 @Override
                 public void onFailure(@NonNull Call<FavStationModel> call, @NonNull Throwable t) {
-                    // Exception handling required.
+                    t.printStackTrace();
                 }
             });
 
@@ -94,7 +82,7 @@ public class StationFavRunnable implements Runnable {
     private static class RetrofitClient {
         private final RetrofitApi retrofitApi;
         private RetrofitClient() {
-            Gson gson = new GsonBuilder().setLenient().create(); //make it less strict
+            Gson gson = new GsonBuilder().setLenient().create();
             Retrofit retrofit = new Retrofit.Builder()
                     .baseUrl(BASE_URL)
                     .addConverterFactory(GsonConverterFactory.create(gson))
@@ -102,7 +90,6 @@ public class StationFavRunnable implements Runnable {
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
 
-        // Bill-Pugh Singleton instance
         private static class LazyHolder {
             private static final RetrofitClient sInstance = new RetrofitClient();
         }
@@ -127,81 +114,68 @@ public class StationFavRunnable implements Runnable {
     }
 
     public static class Info {
+        public Info() {}
+
         @SerializedName("UNI_ID")
-        @Expose
         public String stationId;
+
         @SerializedName("OS_NM")
         public String stationName;
-        @SerializedName("POLL_DIV_CD")
-        @Expose
-        public String companyCode;
-        @SerializedName("VAN_ADR")
-        @Expose
-        public String addrsOld;
-        @SerializedName("NEW_ADR")
-        @Expose
-        public String addrsNew;
-        @SerializedName("CAR_WASH_YN")
-        @Expose
-        public String carWashYN;
-        @SerializedName("CVS_YN")
-        @Expose
-        public String cvsYN;
-        @SerializedName("MAINT_YN")
-        @Expose
-        public String maintYN;
-        @SerializedName("GIS_X_COOR")
-        @Expose
-        public double x;
-        @SerializedName("GIS_Y_COOR")
-        @Expose
-        public double y;
-        @SerializedName("OIL_PRICE")
-        @Expose
-        public List<OilPrice> oilPriceList;
-        //@Expose
-        //private Map<String, Integer> priceDiff;
-        /*
-        public String getStationid() { return stationId; }
-        public String getStationName() { return stationName; }
-        public String getCompanyCode() { return companyCode;}
-        public String getAddrsOld() { return addrsOld; }
-        public String getAddrsNew() { return addrsNew; }
-        public List<OilPrice> getOilPriceList() { return oilPriceList; }
 
-         */
+        @Keep
+        @SerializedName("POLL_DIV_CD")
+        public String companyCode;
+
+        @Keep
+        @SerializedName("VAN_ADR")
+        public String addrsOld;
+
+        @SerializedName("NEW_ADR")
+        public String addrsNew;
+
+        @Keep
+        @SerializedName("CAR_WASH_YN")
+        public String carWashYN;
+
+        @Keep
+        @SerializedName("CVS_YN")
+        public String cvsYN;
+
+        @Keep
+        @SerializedName("MAINT_YN")
+        public String maintYN;
+
+        @SerializedName("GIS_X_COOR")
+        public double x;
+
+        @SerializedName("GIS_Y_COOR")
+        public double y;
+
+        @SerializedName("OIL_PRICE")
+        public List<OilPrice> oilPriceList;
+
     }
 
 
     public static class OilPrice {
+        public OilPrice() {}
+        @Keep
         @SerializedName("PRODCD")
         private String oilCode;
+        @Keep
         @SerializedName("PRICE")
         private int price;
+        @Keep
         @SerializedName("TRADE_DT")
         private String tradeDate;
+        @Keep
         @SerializedName("TRADE_TM")
         private String tradeTime;
 
         public String getOilCode() { return oilCode; }
         public int getPrice() { return price; }
         public String getTradeDate() { return tradeDate; }
+        @Keep
         public String getTradeTime() { return tradeTime; }
     }
-
-    /*
-    private FavProviderEntity updateFavProvider(Info info) {
-        FavProviderEntity entity = new FavProviderEntity();
-        entity.stationId = info.stationId;
-        entity.stationName = info.stationName;
-        entity.category = Constants.GAS;
-
-        Gson gson = new Gson();
-        Type type = new TypeToken<List<OilPrice>>(){}.getType();
-        entity.oilPrices = gson.toJson(info.oilPriceList, type);;
-
-        return entity;
-    }
-
-     */
 }

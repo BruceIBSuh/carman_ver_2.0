@@ -2,11 +2,7 @@ package com.silverback.carman.threads;
 
 import android.location.Location;
 import android.util.SparseArray;
-
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.StationViewModel;
-
 import java.util.List;
 
 public class StationGasTask extends ThreadTask implements
@@ -14,17 +10,13 @@ public class StationGasTask extends ThreadTask implements
         StationInfoRunnable.StationInfoMethods,
         StationFavRunnable.StationFavoriteMethods {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationGasTask.class);
-
-    // Constants
     static final int DOWNLOAD_NEAR_STATIONS = 1;
     static final int DOWNLOAD_CURRENT_STATION = 2;
     static final int DOWNLOAD_STATION_INFO = 3;
     static final int DOWNLOAD_NEAR_STATIONS_FAIL = -1;
     static final int DOWNLOAD_CURRENT_STATION_FAIL = -2;
     static final int TASK_FAILED = -3;
-    // Objects
+
     private StationViewModel viewModel;
     private final Runnable mStnListRunnable;
     private List<StationGasRunnable.Item> mStationList;
@@ -34,7 +26,6 @@ public class StationGasTask extends ThreadTask implements
     private String stationId;
     private int count;
 
-    // Constructor
     public StationGasTask() {
         super();
         mStnListRunnable = new StationGasRunnable(this);
@@ -47,7 +38,6 @@ public class StationGasTask extends ThreadTask implements
         this.viewModel = viewModel;
     }
 
-    // Get Runnables to be called in ThreadPool.executor()
     Runnable getStnListRunnable() { return mStnListRunnable; }
 
     Runnable getStnInfoRunnable(int index) {
@@ -58,13 +48,8 @@ public class StationGasTask extends ThreadTask implements
     Runnable getFavoriteRunnable() { return new StationFavRunnable(this); }
 
 
-    // MUST BE careful to recycle variables. Otherwise, the app may break down.
-    void recycle() {
-        log.i("recycle task");
-    }
+    void recycle() {}
 
-    // The following  callbacks are invoked by StationGasRunnable to retrieve stations within
-    // a radius and location, then give them back by setStationList().
     @Override
     public String[] getDefaultParam() {
         return defaultParams;
@@ -75,8 +60,6 @@ public class StationGasTask extends ThreadTask implements
         return mLocation;
     }
 
-    // Callback invoked by StationGasRunnable and StationInfoRunnable as well to set the current
-    // thread of each Runnables.
     @Override
     public void setStationTaskThread(Thread thread) {
         setCurrentThread(thread);
@@ -118,7 +101,6 @@ public class StationGasTask extends ThreadTask implements
 
     @Override
     public void notifyException(String msg) {
-        //log.i("Exception occurred: %s", msg);
         viewModel.getGasExceptionMessage().postValue(msg);
     }
 
@@ -134,7 +116,7 @@ public class StationGasTask extends ThreadTask implements
 
     @Override
     public void handleTaskState(int state) {
-        int outState = -1;
+        int outState = 0;
         switch (state) {
             case DOWNLOAD_NEAR_STATIONS:
                 outState = sThreadManager.DOWNLOAD_NEAR_STATIONS;
@@ -149,13 +131,8 @@ public class StationGasTask extends ThreadTask implements
                 break;
 
             case DOWNLOAD_NEAR_STATIONS_FAIL:
-                //viewModel.getNearStationList().postValue(mStationList);
-                //outState = ThreadManager.DOWNLOAD_STATION_FAILED;
-                //break;
-
             case DOWNLOAD_CURRENT_STATION_FAIL:
-                //viewModel.getCurrentStation().postValue(null);
-                //outState = ThreadManager.DOWNLOAD_STATION_FAILED;
+                outState = sThreadManager.TASK_FAIL;
                 break;
 
             default: break;

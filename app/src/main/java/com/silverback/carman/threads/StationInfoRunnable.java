@@ -3,14 +3,13 @@ package com.silverback.carman.threads;
 import static com.silverback.carman.threads.StationGasTask.DOWNLOAD_STATION_INFO;
 import static com.silverback.carman.threads.StationGasTask.TASK_FAILED;
 import static com.silverback.carman.threads.StationInfoRunnable.RetrofitApi.BASE_URL;
+
 import android.os.Process;
 import androidx.annotation.NonNull;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import java.util.List;
 import java.util.Objects;
 import retrofit2.Call;
@@ -22,9 +21,6 @@ import retrofit2.http.GET;
 import retrofit2.http.Query;
 
 public class StationInfoRunnable implements Runnable {
-
-   // Constants
-   private static final LoggingHelper log = LoggingHelperFactory.create(StationInfoRunnable.class);
 
    private final StationInfoMethods callback;
    private final StationGasRunnable.Item gasStation;
@@ -52,7 +48,6 @@ public class StationInfoRunnable implements Runnable {
          if (Thread.interrupted()) throw new InterruptedException();
          Call<StationInfoModel> call = RetrofitClient.getIntance()
                   .getRetrofitApi()
-                  //.getStationInfoModel("F186170711", gasStation.getStnId(), "json");
                   .getStationInfoModel("F186170711", gasStation.stnId, "json");
 
          call.enqueue(new Callback<StationInfoModel>() {
@@ -77,7 +72,6 @@ public class StationInfoRunnable implements Runnable {
 
             @Override
             public void onFailure(@NonNull Call<StationInfoModel> call, @NonNull Throwable t) {
-               log.i("call failed: %s", t);
                callback.handleTaskState(TASK_FAILED);
             }
          });
@@ -99,7 +93,7 @@ public class StationInfoRunnable implements Runnable {
    private static class RetrofitClient {
       private final RetrofitApi retrofitApi;
       private RetrofitClient() {
-         Gson gson = new GsonBuilder().setLenient().create(); //make it less strict
+         Gson gson = new GsonBuilder().setLenient().create();
          Retrofit retrofit = new Retrofit.Builder()
                  .baseUrl(BASE_URL)
                  .addConverterFactory(GsonConverterFactory.create(gson))
@@ -107,7 +101,6 @@ public class StationInfoRunnable implements Runnable {
          retrofitApi = retrofit.create(RetrofitApi.class);
       }
 
-      // Bill-Pugh Singleton instance
       private static class LazyHolder {
          private static final RetrofitClient sInstance = new RetrofitClient();
       }

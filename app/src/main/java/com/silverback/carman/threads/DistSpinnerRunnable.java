@@ -3,8 +3,6 @@ package com.silverback.carman.threads;
 import android.content.Context;
 import android.net.Uri;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import java.io.File;
@@ -16,14 +14,9 @@ import java.util.List;
 
 public class DistSpinnerRunnable implements Runnable {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(DistSpinnerRunnable.class);
-
-    // Constants
     static final int SPINNER_DIST_CODE_COMPLETE = 1;
     static final int SPINNER_DIST_CODE_FAIL = -1;
 
-    // Objects
     private final Context context;
     private final DistCodeMethods task;
 
@@ -44,7 +37,6 @@ public class DistSpinnerRunnable implements Runnable {
         task.setSpinnerDistCodeThread(Thread.currentThread());
         int code = task.getSidoCode();
 
-        // Make int position to String sidoCode
         final String sidoCode = convertCode(code);
         List<DistrictDownloadRunnable.Area> distCodeList = new ArrayList<>();
 
@@ -52,8 +44,6 @@ public class DistSpinnerRunnable implements Runnable {
         Uri uri = Uri.fromFile(file);
         try(InputStream is = context.getContentResolver().openInputStream(uri);
             ObjectInputStream ois = new ObjectInputStream(is)) {
-            // To prevent ObjectInputStream.readObject() from incurring unchecked cast when the object
-            // is directly cast to List<Opinet.DistrictCode>, the object should be deserialized first.
             Object objList = ois.readObject();
             if(objList instanceof ArrayList<?>) {
                 for(Object distcode : (ArrayList<?>)objList) {
@@ -64,13 +54,8 @@ public class DistSpinnerRunnable implements Runnable {
                 }
             }
 
-            log.i("distcodelist: %s", distCodeList.size());
             task.setSigunCode(distCodeList);
             task.handleDistCodeSpinnerTask(SPINNER_DIST_CODE_COMPLETE);
-
-            // Post(Set) value in SpinnerDistriceModel, which is notified to the parent fragment,
-            // SettingSpinnerDlgFragment as LiveData.
-            //task.getSpinnerDistrictModel().getSpinnerDataList().postValue(distCodeList);
 
         } catch (IOException | ClassNotFoundException | ClassCastException e) {
             e.printStackTrace();
@@ -78,10 +63,8 @@ public class DistSpinnerRunnable implements Runnable {
         }
     }
 
-    // Converts a position set by SidoSpinner to a Sido string format to handle exceptions that the
-    // item position is not identical with the Sido code.
     private String convertCode(int code) {
-        String sidoCode = "01"; //default value in case the method fails to receive any code.
+        String sidoCode = "01";
         switch(code) {
             case 0: sidoCode = "01"; break; case 1: sidoCode = "02"; break;
             case 2: sidoCode = "03"; break; case 3: sidoCode = "04"; break;

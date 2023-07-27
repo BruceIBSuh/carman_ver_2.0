@@ -1,6 +1,5 @@
 package com.silverback.carman.threads;
 
-import android.content.Context;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
@@ -8,17 +7,12 @@ import android.os.Process;
 import android.view.animation.Animation;
 import android.view.animation.Transformation;
 import android.widget.ProgressBar;
-
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.ExpenseSvcItemAdapter;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 class ServiceProgressRunnable implements Runnable {
-    private static final LoggingHelper log = LoggingHelperFactory.create(ServiceProgressRunnable.class);
 
     private final ServiceProgressCallback callback;
     private final RecyclerView.ViewHolder viewHolder;
@@ -57,12 +51,10 @@ class ServiceProgressRunnable implements Runnable {
     }
 
     private void setServiceProgressBar(ProgressBar progbar, int lapse, int maxValue) {
-        log.i("setServiceProgressBar");
         final int progColor = (lapse > maxValue * 0.5)? warningColor : safeColor;
         Drawable progressDrawable = ((LayerDrawable)progbar.getProgressDrawable()).getDrawable(1);
         progressDrawable.setColorFilter(progColor, PorterDuff.Mode.SRC_IN);
 
-        // Animate the progress
         ProgressBarAnimation pbAnim = new ProgressBarAnimation(progbar, 0, lapse);
         pbAnim.setDuration(500);
         progbar.setMax(maxValue);
@@ -70,14 +62,11 @@ class ServiceProgressRunnable implements Runnable {
         progbar.startAnimation(pbAnim);
     }
 
-
-    // ProgressBar Animation class referenced from StackOverflow
     private static class ProgressBarAnimation extends Animation {
         private final ProgressBar progbar;
         private final float from;
         private final float to;
 
-        //ProgressBarAnimation(ProgressBar progressBar, float from, float to) {
         ProgressBarAnimation(ProgressBar progressBar, float from, float to) {
             super();
             this.progbar = progressBar;

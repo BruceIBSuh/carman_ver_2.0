@@ -3,25 +3,17 @@ package com.silverback.carman.threads;
 import android.content.Context;
 import android.net.Uri;
 import android.util.SparseArray;
-
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.ImageViewModel;
-
 import java.lang.ref.WeakReference;
 
 public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable.BitmapResizeMethods{
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(UploadBitmapTask.class);
-
-    // Objects
     private WeakReference<ImageViewModel> weakReference;
     private final Runnable mBitmapUploadRunnable;
     private final SparseArray<Uri> sparseImageArray;
     private Uri imageUri;
     private int position;
 
-    // Constructor
     UploadBitmapTask(Context context) {
         mBitmapUploadRunnable = new UploadBitmapRunnable(context, this);
         sparseImageArray = new SparseArray<>();
@@ -31,7 +23,6 @@ public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable
         imageUri = uri;
         this.position = position;
         weakReference = new WeakReference<>(model);
-        //this.model = model;
     }
 
     Runnable getBitmapUploadRunnable() {
@@ -64,7 +55,7 @@ public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable
 
     @Override
     public void handleUploadBitmapState(int state) {
-        int outState = -1;
+        int outState = 0;
         switch(state) {
             case UploadBitmapRunnable.UPLOAD_BITMAP_COMPLETE:
                 outState = sThreadManager.TASK_COMPLETE;
@@ -84,6 +75,5 @@ public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable
             weakReference.clear();
             weakReference = null;
         }
-
     }
 }

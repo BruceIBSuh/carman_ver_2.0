@@ -111,7 +111,7 @@
         android:id="@+id/et_odometer"
         style="@style/ExpenseDialog.Input"
         android:minWidth="50dp"
-        android:gravity="end"
+        android:gravity="center"
         android:autofillHints="@null"
         android:inputType="number"
         android:focusable="false"
@@ -148,7 +148,7 @@
         style="@style/ExpenseDialog.Input"
         android:minWidth="50dp"
         android:layout_marginStart="16dp"
-        android:gravity="end"
+        android:gravity="center"
         android:autofillHints="@null"
         app:layout_constraintBottom_toBottomOf="@+id/label_payment"
         app:layout_constraintStart_toEndOf="@+id/label_payment"
@@ -174,15 +174,15 @@
 
     <LinearLayout
         android:id="@+id/layout_gas"
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="8dp"
-        android:gravity="center"
+        android:layout_marginStart="8dp"
+        android:gravity="start"
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/label_detail"
-        app:layout_constraintTop_toBottomOf="@+id/label_detail"
-        tools:visibility="gone">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/label_detail" >
 
         <TextView
             android:id="@+id/tv_gas_payment"

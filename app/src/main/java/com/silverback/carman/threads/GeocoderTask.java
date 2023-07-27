@@ -7,13 +7,11 @@ import com.silverback.carman.viewmodels.LocationViewModel;
 
 public class GeocoderTask extends ThreadTask implements GeocoderRunnable.GeocoderMethods {
 
-    private Context context;
-    private Runnable mGeocoderRunnable;
+    private final Runnable mGeocoderRunnable;
     private LocationViewModel model;
     private String addrs;
 
     GeocoderTask(Context context) {
-        this.context = context;
         mGeocoderRunnable = new GeocoderRunnable(context, this);
     }
 

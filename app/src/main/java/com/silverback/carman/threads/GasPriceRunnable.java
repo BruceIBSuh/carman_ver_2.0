@@ -6,13 +6,12 @@ import static com.silverback.carman.threads.GasPriceTask.TASK_FAIL;
 import android.content.Context;
 import android.os.Process;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import java.io.File;
@@ -33,47 +32,27 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
 
-/*
- * This Runnable class is to retrieve the price data from the Opinet server and save the district
- * price data in the cache directory and the station data in the internal file directory.
- */
 public class GasPriceRunnable implements Runnable {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(GasPriceRunnable.class);
-
     private static final String API_KEY = "F186170711";
-    // API 29 and higher requires http to be https.
     private static final String BASE_URL = "https://www.opinet.co.kr/api/";
-
 
     static final int AVG = 0;
     static final int SIDO = 1;
     static final int SIGUN = 2;
-    //static final int STATION = 3;
 
-    // Objects
     private final Context context;
     private final OpinetPriceListMethods task;
-
-    // Fields
     private final int category;
 
-    /*
-     * An interface that defines methods that ThreadTask implements. An instance of
-     * ThreadTask passes itself to an GasPriceRunnable instance through the
-     * GasPriceRunnable constructor, after which the two instances can access each other's
-     * variables.
-     */
+
     public interface OpinetPriceListMethods {
         void setGasPriceThread(Thread currentThread);
-        //void setFavStationInfo(FavoriteInfo info);
         void setErrorMessage(String error);
         void handlePriceTaskState(int state);
         String getDistrictCode();
     }
 
-    // Retrofit API.
     public interface RetrofitApi {
         @GET("avgAllPrice.do")
         Call<AvgPriceModel> getAvgPriceModel (
@@ -97,13 +76,10 @@ public class GasPriceRunnable implements Runnable {
         );
     }
 
-
-    // Constructor
-    GasPriceRunnable(Context context, OpinetPriceListMethods task, int category) {
+    GasPriceRunnable(Context context, int category, OpinetPriceListMethods task) {
         this.context = context;
         this.category = category;
         this.task = task;
-
     }
 
     private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
@@ -114,7 +90,7 @@ public class GasPriceRunnable implements Runnable {
     private static class RetrofitClient {
         private final RetrofitApi retrofitApi;
         private RetrofitClient() {
-            Gson gson = new GsonBuilder()/*.setLenient()*/.create(); //make it less strict
+            Gson gson = new GsonBuilder()/*.setLenient()*/.create();
             Retrofit retrofit = new Retrofit.Builder()
                     .baseUrl(BASE_URL)
                     .client(okHttpClient)
@@ -124,7 +100,6 @@ public class GasPriceRunnable implements Runnable {
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
 
-        // Cosntructor: Bill-Pugh thread-safte Singleton instance
         private static class LazyHolder { private static final RetrofitClient sInstance = new RetrofitClient(); }
         public static RetrofitClient getIntance() { return RetrofitClient.LazyHolder.sInstance; }
         public RetrofitApi getRetrofitApi() { return retrofitApi;}
@@ -133,12 +108,10 @@ public class GasPriceRunnable implements Runnable {
     @Override
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
-        //String stnId = task.getStationId();
         try {
             switch(category) {
                 case AVG:
                     task.setGasPriceThread(Thread.currentThread());
-                    log.i("avg thread:%s", Thread.currentThread());
                     if(Thread.interrupted()) throw new InterruptedException();
 
                     Call<AvgPriceModel> avgCall = RetrofitClient.getIntance()
@@ -152,46 +125,28 @@ public class GasPriceRunnable implements Runnable {
                             AvgPriceModel avgModel = response.body();
                             assert avgModel != null;
                             List<AvgPrice> avgPriceList = new ArrayList<>(avgModel.result.avgPriceList);
-                            log.i("avg price list: %s", avgPriceList.size());
                             if(!avgPriceList.isEmpty()) {
-                                avgPriceList.remove(avgPriceList.get(3)); // Exclude Kerotene
+                                avgPriceList.remove(avgPriceList.get(3));
                                 savePriceInfo(avgPriceList, Constants.AVG_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
                             } else {
                                 task.setErrorMessage("empty list");
                                 task.handlePriceTaskState(TASK_FAIL);
-                                //Thread.currentThread().interrupt();
                             }
 
                         }
 
                         @Override
                         public void onFailure(@NonNull Call<AvgPriceModel> call, @NonNull Throwable t) {
-                            log.e("Average price retrofit failed: %s", t.toString());
                             task.setErrorMessage(t.toString());
                             task.handlePriceTaskState(TASK_FAIL);
-                            //Thread.currentThread().interrupt();
                         }
                     });
 
-                    /*
-                    URL avgURL = new URL(URLavg);
-                    HttpURLConnection avgConn = (HttpURLConnection)avgURL.openConnection();
-
-                    try(InputStream avgIn = avgConn.getInputStream()) {
-                        List<Opinet.OilPrice> avgList = xmlHandler.parseOilPrice(avgIn);
-                        if (!avgList.isEmpty()) {
-                            avgList.remove(avgList.get(3)); // Exclude Kerotene
-                            savePriceInfo(avgList, Constants.FILE_CACHED_AVG_PRICE);
-                            task.handlePriceTaskState(DOWNLOAD_PRICE_COMPLETE);
-                        } else task.handlePriceTaskState(DOWNLOAD_PRICE_FAILED);
-                    } finally {avgConn.disconnect();}
-                    */
                     break;
 
                 case SIDO:
                     task.setGasPriceThread(Thread.currentThread());
-                    log.i("sido thread: %s", Thread.currentThread());
                     if(Thread.interrupted()) throw new InterruptedException();
                     final String sidoCode = task.getDistrictCode().substring(0, 2);
                     Call<SidoPriceModel> sidoCall = RetrofitClient.getIntance()
@@ -205,44 +160,28 @@ public class GasPriceRunnable implements Runnable {
                             SidoPriceModel sidoModel = response.body();
                             assert sidoModel != null;
                             List<SidoPrice> sidoPriceList = new ArrayList<>(sidoModel.result.sidoPriceList);
-                            log.i("sido pricelist: %s", sidoPriceList.size());
+
                             if(!sidoPriceList.isEmpty()) {
-                                log.i("sidoPriceList is not empty");
                                 savePriceInfo(sidoPriceList, Constants.SIDO_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
                             } else {
                                 task.setErrorMessage("empty list");
                                 task.handlePriceTaskState(TASK_FAIL);
-                                //Thread.currentThread().interrupt();
 
                             }
                         }
 
                         @Override
                         public void onFailure(@NonNull Call<SidoPriceModel> call, @NonNull Throwable t) {
-                            log.e("SidoPrice reftrofit failed: %s", t);
                             task.setErrorMessage(t.toString());
                             task.handlePriceTaskState(TASK_FAIL);
-                            //Thread.currentThread().interrupt();
                         }
                     });
-                    /*
-                    URL sidoURL = new URL(URLsido + sidoCode);
-                    HttpURLConnection sidoConn = (HttpURLConnection)sidoURL.openConnection();
 
-                    try(InputStream sidoIn = sidoConn.getInputStream()) {
-                        List<Opinet.SidoPrice> sidoList = xmlHandler.parseSidoPrice(sidoIn);
-                        if (sidoList.size() > 0) {
-                            savePriceInfo(sidoList, Constants.FILE_CACHED_SIDO_PRICE);
-                            task.handlePriceTaskState(DOWNLOAD_PRICE_COMPLETE);
-                        } else task.handlePriceTaskState(DOWNLOAD_PRICE_FAILED);
-                    } finally {sidoConn.disconnect();}
-                    */
                     break;
 
                 case SIGUN:
                     task.setGasPriceThread(Thread.currentThread());
-                    log.i("sigun thread: %s", Thread.currentThread());
                     if(Thread.interrupted()) throw new InterruptedException();
 
                     final String sigunCode = task.getDistrictCode();
@@ -257,25 +196,23 @@ public class GasPriceRunnable implements Runnable {
                             SigunPriceModel sigunModel = response.body();
                             assert sigunModel != null;
                             List<SigunPrice> sigunPriceList = new ArrayList<>(sigunModel.result.sigunPriceList);
-                            log.i("sigun pricelist: %s", sigunPriceList.size());
+
                             if(!sigunPriceList.isEmpty()) {
                                 savePriceInfo(sigunPriceList, Constants.SIGUN_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
                             } else {
                                 task.setErrorMessage("empty list");
                                 task.handlePriceTaskState(TASK_FAIL);
-                                //Thread.currentThread().interrupt();
                             }
                         }
 
                         @Override
                         public void onFailure(@NonNull Call<SigunPriceModel> call, @NonNull Throwable t) {
-                            log.e("sigun price retrofit failed: %s", t);
                             task.setErrorMessage(t.toString());
                             task.handlePriceTaskState(TASK_FAIL);
-                            //Thread.currentThread().interrupt();
                         }
                     });
+
                     break;
             }
 
@@ -297,14 +234,20 @@ public class GasPriceRunnable implements Runnable {
     }
 
     public static class AvgPrice implements Serializable {
+        @Keep
         @SerializedName("TRADE_DT")
         public String tradeDt;
+
         @SerializedName("PRODCD")
         public String prodCd;
+
+        @Keep
         @SerializedName("PRODNM")
         public String prodNm;
+
         @SerializedName("PRICE")
         public String price;
+
         @SerializedName("DIFF")
         public String diff;
     }
@@ -320,14 +263,19 @@ public class GasPriceRunnable implements Runnable {
     }
 
     public static class SidoPrice implements Serializable{
+        @Keep
         @SerializedName("SIDOCD")
         public String sidoCd;
+
         @SerializedName("SIDONM")
         public String sidoName;
+
         @SerializedName("PRODCD")
         public String prodCd;
+
         @SerializedName("PRICE")
         public String price;
+
         @SerializedName("DIFF")
         public String diff;
     }
@@ -343,21 +291,24 @@ public class GasPriceRunnable implements Runnable {
     }
 
     public static class SigunPrice implements Serializable {
+        @Keep
         @SerializedName("SIGUNCD")
         public String sigunCd;
+
         @SerializedName("SIGUNNM")
         public String sigunName;
+
         @SerializedName("PRODCD")
         public String prodCd;
+
         @SerializedName("PRICE")
         public String price;
+
         @SerializedName("DIFF")
         public String diff;
 
     }
 
-    // Save the district price data in the cache directory to avoid frequent access to the Optinet
-    // server, which should be deleted when leaving the app.
     private synchronized void savePriceInfo(Object obj, String fName) {
         File file = new File(context.getCacheDir(), fName);
         try (FileOutputStream fos = new FileOutputStream(file);

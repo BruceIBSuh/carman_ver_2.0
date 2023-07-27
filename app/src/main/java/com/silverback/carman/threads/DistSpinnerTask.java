@@ -2,8 +2,6 @@ package com.silverback.carman.threads;
 
 import android.content.Context;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.OpinetViewModel;
 
 import java.util.List;
@@ -11,15 +9,10 @@ import java.util.List;
 public class DistSpinnerTask extends ThreadTask implements
         DistSpinnerRunnable.DistCodeMethods {
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(DistSpinnerTask.class);
-
-    // Objects
     private OpinetViewModel model;
     private final DistSpinnerRunnable distSpinnerRunnable;
     private int sidoCode;
 
-    // Constructor
     DistSpinnerTask(Context context) {
         distSpinnerRunnable = new DistSpinnerRunnable(context, this);
     }
@@ -27,7 +20,6 @@ public class DistSpinnerTask extends ThreadTask implements
     void initSpinnerDistCodeTask(OpinetViewModel model, int sidoCode) {
         this.sidoCode = sidoCode;
         this.model = model;
-        log.i("sido code in task: %s", sidoCode);
     }
 
     Runnable getDistCodeSpinnerRunnable() {
@@ -48,28 +40,14 @@ public class DistSpinnerTask extends ThreadTask implements
         return sidoCode;
     }
 
-    // Post(Set) value in SpinnerDistriceModel, which is notified to the parent fragment,
-    // SettingSpinnerDlgFragment as LiveData.
     @Override
     public void setSigunCode(List<DistrictDownloadRunnable.Area> distCode) {
-        log.i("Dist Code: %s", distCode.size());
         model.getSpinnerDataList().postValue(distCode);
     }
 
     @Override
-    public void handleDistCodeSpinnerTask(int state) {
-        int outState = -1;
-        switch(state) {
-            case DistSpinnerRunnable.SPINNER_DIST_CODE_COMPLETE:
-                //outState = ThreadManager.LOAD_SPINNER_DIST_CODE_COMPLETE;
-                break;
-            case DistSpinnerRunnable.SPINNER_DIST_CODE_FAIL:
-                //outState = ThreadManager.LOAD_SPINNER_DIST_CODE_FAILED;
-                break;
-        }
-        sThreadManager.handleState(this, outState);
+    public void handleDistCodeSpinnerTask(int outstate) {
+        sThreadManager.handleState(this, outstate);
     }
-
-
 
 }

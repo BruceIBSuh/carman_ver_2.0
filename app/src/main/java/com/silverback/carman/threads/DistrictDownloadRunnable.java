@@ -1,4 +1,5 @@
 package com.silverback.carman.threads;
+
 import android.content.Context;
 import android.os.Build;
 import android.os.Process;
@@ -7,8 +8,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.R;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -18,7 +17,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -28,36 +26,26 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
 
-/*
- * This class is to get the Sigun codes based on the Sido code defined in the string-array from the
- * Opinet. Once downloading the Sigun codes completes, it will be saved in the internal storage.
- */
 public class DistrictDownloadRunnable implements Runnable {
 
-    // Logging
-    private final LoggingHelper log = LoggingHelperFactory.create(DistrictDownloadRunnable.class);
     static final int TASK_COMPLETE = 1;
     static final int TASK_FAIL = -1;
 
     final String opinetKey = "F186170711";
-    // Constants. API 29 and higher requires http to be https.
     private static final String BASE_URL = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
             ? "https://www.opinet.co.kr/api/"
             : "http://www.opinet.co.kr/api/";
 
-    // Objects
     private final Context context;
     private final OpinetDistCodeMethods mTask;
     private int index;
 
-    // Interface
     public interface OpinetDistCodeMethods {
         void setDistCodeDownloadThread(Thread currentThread);
         void hasDistCodeSaved(boolean b);
         void handleDistCodeTask(int state);
     }
 
-    // Retrofit API.
     public interface RetrofitApi {
         @GET("areaCode.do")
         Call<AreaCodeModel> getAreaCodeModel (
@@ -67,7 +55,6 @@ public class DistrictDownloadRunnable implements Runnable {
         );
     }
 
-    // Constructor
     DistrictDownloadRunnable(Context context, OpinetDistCodeMethods task) {
         this.context = context;
         mTask = task;
@@ -121,7 +108,7 @@ public class DistrictDownloadRunnable implements Runnable {
     private static class RetrofitClient {
         private final RetrofitApi retrofitApi;
         private RetrofitClient() {
-            Gson gson = new GsonBuilder().setLenient().create(); //make it less strict
+            Gson gson = new GsonBuilder().setLenient().create();
             Retrofit retrofit = new Retrofit.Builder()
                     .baseUrl(BASE_URL)
                     .client(okHttpClient)
@@ -130,7 +117,7 @@ public class DistrictDownloadRunnable implements Runnable {
 
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
-        // Bill-Pugh Singleton instance
+
         private static class LazyHolder { private static final RetrofitClient sInstance = new RetrofitClient();}
         public static RetrofitClient getIntance() {
             return RetrofitClient.LazyHolder.sInstance;
@@ -163,7 +150,7 @@ public class DistrictDownloadRunnable implements Runnable {
             return areaName;
         }
     }
-    // Method to save the district code downloaded from the Opinet in the internal storage
+
     private boolean saveDistCode(List<Area> list) {
         File file = new File(context.getFilesDir(), Constants.FILE_DISTRICT_CODE);
         try(FileOutputStream fos = new FileOutputStream(file);

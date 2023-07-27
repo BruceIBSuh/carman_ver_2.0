@@ -1,11 +1,5 @@
 package com.silverback.carman.coords;
 
-/**
- * @author aquilegia
- *
- * The code based on hyosang(http://hyosang.kr/tc/96) and aero's blog ((http://aero.sarang.net/map/analysis.html)
- *	License:  LGPL : http://www.gnu.org/copyleft/lesser.html
- */
 public class GeoTrans {
 
     public static final int GEO=0;
@@ -13,23 +7,23 @@ public class GeoTrans {
     public static final int TM=2;
     public static final int GRS80=3;
 
-    private static double[] m_Ind = new double[3];
-    private static double[] m_Es = new double[3];
-    private static double[] m_Esp = new double[3];
-    private static double[] src_m = new double[3];
-    private static double[] dst_m = new double[3];
+    private static final double[] m_Ind = new double[3];
+    private static final double[] m_Es = new double[3];
+    private static final double[] m_Esp = new double[3];
+    private static final double[] src_m = new double[3];
+    private static final double[] dst_m = new double[3];
 
-    private static double EPSLN = 0.0000000001;
-    private static double[] m_arMajor = new double[3];
-    private static double[] m_arMinor = new double[3];
+    private static final double EPSLN = 0.0000000001;
+    private static final double[] m_arMajor = new double[3];
+    private static final double[] m_arMinor = new double[3];
 
-    private static double[] m_arScaleFactor = new double[3];
-    private static double[] m_arLonCenter = new double[3];
-    private static double[] m_arLatCenter = new double[3];
-    private static double[] m_arFalseNorthing = new double[3];
-    private static double[] m_arFalseEasting = new double[3];
+    private static final double[] m_arScaleFactor = new double[3];
+    private static final double[] m_arLonCenter = new double[3];
+    private static final double[] m_arLatCenter = new double[3];
+    private static final double[] m_arFalseNorthing = new double[3];
+    private static final double[] m_arFalseEasting = new double[3];
 
-    private static double[] datum_params = new double[3];
+    private static final double[] datum_params = new double[3];
 
     static {
         m_arScaleFactor[GEO] = 1;
@@ -508,14 +502,14 @@ public class GeoTrans {
     private static void geocentric_from_wgs84(GeoPoint p) {
 
         //if( defn.datum_type == PJD_3PARAM )
-        {
+        //{
             //if( x[io] == HUGE_VAL )
             //    continue;
             p.x -= datum_params[0];
             p.y -= datum_params[1];
             p.z -= datum_params[2];
 
-        }
+        //}
     } //geocentric_from_wgs84()
 
 }

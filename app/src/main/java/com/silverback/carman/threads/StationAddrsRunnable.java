@@ -4,20 +4,15 @@ import static com.silverback.carman.threads.StationEvTask.EV_ADDRS_TASK_SUCCESS;
 
 import android.location.Location;
 import android.os.Process;
-
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
-
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.gson.annotations.SerializedName;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -29,7 +24,7 @@ import retrofit2.http.Headers;
 import retrofit2.http.Query;
 
 public class StationAddrsRunnable implements Runnable {
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationAddrsRunnable.class);
+
     private static final String endPoint = "https://naveropenapi.apigw.ntruss.com";
     private final StationAddrsCallback callback;
     private final CollectionReference colRef;
@@ -37,7 +32,6 @@ public class StationAddrsRunnable implements Runnable {
     public interface StationAddrsCallback {
         Location getEvStationLocation();
         void setStationAddrsThread(Thread thread);
-        //void setSigunCode(String sigunCode);
         void setEvRequest(EvStationRequest evRequest);
         void handleTaskState(int state);
     }
@@ -70,13 +64,14 @@ public class StationAddrsRunnable implements Runnable {
                 Area area = addressList.get(0).area;
                 final String sido = area.area_1.name;
                 final String sigun = area.area_2.name;
-                //final String addrs = area.area_3.name;
+
                 querySigunCode(sido, sigun);
             }
 
             @Override
-            public void onFailure(@NonNull Call<NaverGeoModel> call, @NonNull Throwable t)
-            {t.printStackTrace();}
+            public void onFailure(@NonNull Call<NaverGeoModel> call, @NonNull Throwable t) {
+                t.printStackTrace();
+            }
         });
     }
 
@@ -105,13 +100,10 @@ public class StationAddrsRunnable implements Runnable {
                     .baseUrl(endPoint)
                     .client(okHttpClient)
                     .addConverterFactory(GsonConverterFactory.create())
-                    //.addCallAdapterFactory(RxJava2CallAdapterFactory.create())
-                    //.addConverterFactory(TikXmlConverterFactory.create(new TikXml.Builder().exceptionOnUnreadXml(false).build()))
                     .build();
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
 
-        // Bill-Pugh Singleton instance
         private static class LazyHolder { static final RetrofitClient sInstance = new RetrofitClient();}
         public static RetrofitClient getInstance() { return RetrofitClient.LazyHolder.sInstance;}
         public RetrofitApi getRetrofitApi() { return retrofitApi; }
@@ -129,14 +121,16 @@ public class StationAddrsRunnable implements Runnable {
         public Area area;
     }
 
-    // area0:korea area1:sido area2:sigun area3:dong area4:no defined
     public static class Area {
         @SerializedName("area1")
         public AreaInfo area_1;
+
         @SerializedName("area2")
         public AreaInfo area_2;
-        //@SerializedName("area3")
-        //public AreaInfo area_3;
+
+        @Keep
+        @SerializedName("area3")
+        public AreaInfo area_3;
     }
 
     public static class AreaInfo {
@@ -151,8 +145,6 @@ public class StationAddrsRunnable implements Runnable {
                         .addOnSuccessListener(evShots -> {
                             for(QueryDocumentSnapshot snapshot : evShots) {
                                 EvStationRequest evRequest = snapshot.toObject(EvStationRequest.class);
-                                //String sigunCode = snapshot.getString("sigun_ev_code");
-                                //callback.setSigunCode(sigunCode);
                                 callback.setEvRequest(evRequest);
                                 callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
                                 break;
@@ -163,17 +155,20 @@ public class StationAddrsRunnable implements Runnable {
     }
 
     public static class EvStationRequest {
-        @PropertyName("sigun_name")
-        public String sigunName;
-        @PropertyName("sigun_ev_code")
-        public String sigunCode;
-        @PropertyName("max_number")
-        public int maxNumber;
-        @PropertyName("srch_radius")
-        public int searchRadius;
-
         public EvStationRequest() {}
 
+        @PropertyName("sigun_name")
+        public String sigunName;
+        @Keep
+        @PropertyName("sigun_ev_code")
+        public String sigunCode;
+        @Keep
+        @PropertyName("max_number")
+        public int maxNumber;
+        @Keep
+        @PropertyName("srch_radius")
+        public int searchRadius;
+        @Keep
         public String getSigunName() { return sigunName; }
         public String getSigunCode() { return sigunCode; }
         public int getMaxNumber() { return maxNumber; }

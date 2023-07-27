@@ -31,7 +31,6 @@ import java.util.Objects;
 public abstract class CarmanDatabase extends RoomDatabase {
     private static CarmanDatabase INSTANCE;
     // Abstract methods that has 0 arguments and returns the class that is annotated w/ @Dao.
-    public abstract AutoDataDao autoDataModel();
     public abstract ExpenseBaseDao expenseBaseModel();
     public abstract GasManagerDao gasManagerModel();
     public abstract ServiceManagerDao serviceManagerModel();

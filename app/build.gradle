@@ -21,6 +21,7 @@ android {
 
     buildTypes {
         debug {
+            debuggable true
             minifyEnabled false
             proguardFile getDefaultProguardFile('proguard-android-optimize.txt')
             proguardFile 'proguard-rules.pro'
@@ -61,6 +62,10 @@ dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation files('libs/poi-3.17.jar')
     implementation files('libs/poi-ooxml-3.17.jar')
+
+    configurations.implementation {
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+    }
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.5.2'
@@ -103,12 +108,7 @@ dependencies {
     }
 
     implementation 'com.github.bumptech.glide:glide:4.14.2'
-
     implementation 'com.google.android.gms:play-services-ads:22.2.0'
-
-    configurations.implementation {
-        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
-    }
 }
 
 

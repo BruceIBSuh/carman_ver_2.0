@@ -3,18 +3,14 @@ package com.silverback.carman.threads;
 import android.content.Context;
 import android.location.Location;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.LocationViewModel;
 
 public class GeocoderReverseTask extends ThreadTask implements GeocoderReverseRunnable.GeocoderMethods {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(GeocoderReverseTask.class);
     static final int GEOCODER_REVERSE_SUCCESS = 1;
     static final int GEOCODER_REVERSE_FAIL = -1;
 
-    // Objects
-    private Context context;
+    private final Context context;
     private Runnable mGeocoderReverseRunnable;
     private LocationViewModel model;
     private Location location;
@@ -57,18 +53,7 @@ public class GeocoderReverseTask extends ThreadTask implements GeocoderReverseRu
 
     @Override
     public void handleGeocoderReverseTask(int state) {
-        int outstate = 0;
-        switch(state) {
-            case GEOCODER_REVERSE_SUCCESS:
-                outstate = sThreadManager.TASK_COMPLETE;
-                break;
-
-            case GEOCODER_REVERSE_FAIL:
-                outstate = sThreadManager.TASK_FAIL;
-                break;
-        }
-
-        sThreadManager.handleState(this, outstate);
+        sThreadManager.handleState(this, state);
     }
 
 

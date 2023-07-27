@@ -9,22 +9,16 @@ import android.location.Location;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.os.Process;
-
 import androidx.annotation.NonNull;
-
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
-
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -36,14 +30,8 @@ import retrofit2.http.Query;
 
 public class StationGasRunnable implements Runnable{
 
-    // Logging
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationGasRunnable.class);
-
-    // Objects
-    //private FirebaseFirestore fireStore;
     private final StationListMethod mTask;
 
-    // Interface
     public interface StationListMethod {
         String[] getDefaultParam();
         Location getStationLocation();
@@ -54,14 +42,13 @@ public class StationGasRunnable implements Runnable{
         void handleTaskState(int state);
     }
 
-    // Retrofit2 interface
     public interface RetrofitApi {
         String BASE_URL = "https://www.opinet.co.kr/api/";
         @GET("aroundAll.do")
         Call<StationAroundModel> getGasStationAroundModel (
                 @Query("code") String code,
-                @Query("x") float x, // KATEC provided
-                @Query("y") float y, // KATEC provided
+                @Query("x") float x,
+                @Query("y") float y,
                 @Query("radius") int radius,
                 @Query("sort") int sort,
                 @Query("prodcd") String prodCd,
@@ -69,7 +56,6 @@ public class StationGasRunnable implements Runnable{
         );
     }
 
-    // Constructor
     public StationGasRunnable(StationListMethod task) {
         mTask = task;
     }
@@ -78,21 +64,16 @@ public class StationGasRunnable implements Runnable{
     public void run() {
         mTask.setStationTaskThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
-        log.i("statinlistrunnable thread: %s", Thread.currentThread());
 
         String[] defaultParams = mTask.getDefaultParam();
         Location location = mTask.getStationLocation();
 
-        // Get the default params and location passed over here from MainActivity
         String fuelCode = defaultParams[0];
         String radius = defaultParams[1].replace(",", "");
 
         int rad = Integer.parseInt(radius);
         int order = Integer.parseInt(defaultParams[2]);
 
-        // Convert longitute and latitude-based location to TM(Transverse Mercator), then again to
-        // Katec location using the coords package, which is distributed over internet^^.
-        // Opinet provides the goe data as Katec.
         GeoPoint in_pt = new GeoPoint(location.getLongitude(), location.getLatitude());
         GeoPoint tm_pt = GeoTrans.convert(GeoTrans.GEO, GeoTrans.TM, in_pt);
         GeoPoint katec_pt = GeoTrans.convert(GeoTrans.TM, GeoTrans.KATEC, tm_pt);
@@ -107,22 +88,15 @@ public class StationGasRunnable implements Runnable{
             @Override
             public void onResponse(@NonNull Call<StationAroundModel> call,
                                    @NonNull Response<StationAroundModel> response) {
-                // Retrofit2 Error Handling.
-                // Retrofit2 has a different concept of handling "successful" requests than Retrofit.
-                // In Retrofit2, all requests that can be executed(sent to the API) and for which
-                // you're receiving a response are seen as "successful", meaning that you need to
-                // manually check whether the request is actually successful(status: 200 - 299) or
-                // not(status 400-599)
+
                 StationAroundModel model = response.body();
                 assert model != null;
                 List<Item> itemList = model.result.oilList;
 
                 if(itemList.size() > 0) {
-                    // Get the current staton which should be within the geofence radius
                     if (radius.equals(String.valueOf(Constants.GEOFENCE_RADIUS))) {
                         mTask.setCurrentStation(itemList.get(0));
                         mTask.handleTaskState(DOWNLOAD_CURRENT_STATION);
-                    // Get the neighboring stations w/ the given radius
                     } else {
                         mTask.setNearStationList(itemList);
                         mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS);
@@ -159,7 +133,7 @@ public class StationGasRunnable implements Runnable{
     private static class RetrofitClient {
         private final RetrofitApi retrofitApi;
         private RetrofitClient() {
-            Gson gson = new GsonBuilder().setLenient().create(); //make it less strict
+            Gson gson = new GsonBuilder().setLenient().create();
             Retrofit retrofit = new Retrofit.Builder()
                     .baseUrl(RetrofitApi.BASE_URL)
                     .client(okHttpClient)
@@ -169,7 +143,6 @@ public class StationGasRunnable implements Runnable{
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
 
-        // Bill-Pugh Singleton instance(Thread-safe singleton)
         private static class LazyHolder { static final RetrofitClient sInstance = new RetrofitClient();}
         public static RetrofitClient getIntance() {
             return RetrofitClient.LazyHolder.sInstance;
@@ -179,9 +152,7 @@ public class StationGasRunnable implements Runnable{
         }
     }
 
-    // Gson Annotation
-    // @SerializedName: matched field name when serializing JSON
-    // @Expose: leave out a field when it has null value.
+
     public static class StationAroundModel {
         @SerializedName("RESULT")
         @Expose
@@ -194,59 +165,39 @@ public class StationGasRunnable implements Runnable{
         public List<Item> oilList;
     }
 
-    // MainActivity to StationMapActivity needs parcelable as params
     public static class Item implements Parcelable {
         @SerializedName("UNI_ID")
-        @Expose
         public String stnId;
         @SerializedName("OS_NM")
-        @Expose
         public String stnName;
         @SerializedName("POLL_DIV_CD")
-        @Expose
         public String stnCompany;
         @SerializedName("PRICE")
-        @Expose
         public int gasPrice;
         @SerializedName("DISTANCE")
-        @Expose
         public float distance;
         @SerializedName("GIS_X_COOR")
-        @Expose
         public double x;
         @SerializedName("GIS_Y_COOR")
-        @Expose
         public double y;
 
         public boolean isCarWash;
         public void setIsCarWash(boolean isCarWash) {
             this.isCarWash = isCarWash;
         }
-        /*
-        public boolean getIsCarWash() {
-            return isCarWash;
-        }
-         */
 
         public boolean isCVS;
         public void setIsCVS(boolean isCVS) { this.isCVS = isCVS; }
-        /*
-        public boolean getIsCVS() { return isCVS; }
-        */
+
         public boolean isService;
         public void setIsService(boolean isService) { this.isService = isService; }
-        /*public boolean getIsService() { return isService; }*/
 
         public String addrsNew;
         public void setAddrsNew(String addrsNew) { this.addrsNew = addrsNew;}
-        /*public String getAddrsNew() { return addrsNew; }*/
 
         public String addrsOld;
         public void setAddrsOld(String addrsOld) { this.addrsOld = addrsOld;}
-        /*public String getAddrsOld() { return addrsOld; }*/
 
-        //Item() {}
-        // Parcelize
         protected Item(Parcel in) {
             stnId = in.readString();
             stnName = in.readString();

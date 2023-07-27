@@ -5,8 +5,7 @@ import android.widget.ProgressBar;
 
 import androidx.recyclerview.widget.RecyclerView;
 
-public class ServiceProgressTask extends ThreadTask implements
-        ServiceProgressRunnable.ServiceProgressCallback {
+public class ServiceProgressTask extends ThreadTask implements ServiceProgressRunnable.ServiceProgressCallback {
 
     private final int lapse;
     private final int max;

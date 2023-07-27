@@ -68,12 +68,12 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         StationHydroRunnable.HydroStationObj obj = hydroList.get(position);
 
         float distance = Math.round((float)obj.getDistance()/100) / 10f;
-        holder.getHydroNameView().setText(obj.getName());
+        holder.getHydroNameView().setText(obj.name);
         holder.getHydroPriceView().setText(String.format(
-                "%s/%s", obj.getPrice(), context.getString(R.string.unit_kg)));
+                "%s/%s", obj.price, context.getString(R.string.unit_kg)));
         holder.getHydroChgrNumView().setText(String.format(
                 "%s %s", obj.charger, context.getString(R.string.unit_chgr)));
-        holder.getHydroBizhourView().setText(obj.getBizhour());
+        holder.getHydroBizhourView().setText(obj.bizhour);
         holder.getHydroPhone().setText(df.format(distance).concat(distUnit));
 
         holder.itemView.setOnClickListener(item -> callback.onHydroItemClicked(position));

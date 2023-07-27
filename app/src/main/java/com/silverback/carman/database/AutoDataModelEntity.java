@@ -7,7 +7,6 @@ import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-
 @Entity(foreignKeys = @ForeignKey(
         entity = AutoDataMakerEntity.class, parentColumns = "_id", childColumns = "parent_id"),
         indices = @Index("parent_id"))

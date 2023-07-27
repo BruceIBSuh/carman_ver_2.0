@@ -5,22 +5,15 @@ import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
 import android.os.Process;
-
-import com.silverback.carman.R;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
 public class GeocoderRunnable implements Runnable {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(GeocoderRunnable.class);
-
-    private Context context;
-    private GeocoderMethods geocoderTask;
-    private Location geocoderLocation;
+    private final Context context;
+    private final GeocoderMethods geocoderTask;
+    private final Location geocoderLocation;
 
     interface GeocoderMethods {
         void setGeocoderThread(Thread thread);
@@ -29,9 +22,9 @@ public class GeocoderRunnable implements Runnable {
         String getGeocoderAddress();
     }
 
-    GeocoderRunnable(Context context, GeocoderMethods task) {
+    GeocoderRunnable(Context context, GeocoderMethods geocoderTask) {
        this.context = context;
-       geocoderTask = task;
+       this.geocoderTask = geocoderTask;
        geocoderLocation = new Location("geocoderLocation");
     }
 
@@ -42,8 +35,6 @@ public class GeocoderRunnable implements Runnable {
         geocoderTask.setGeocoderThread(Thread.currentThread());
 
         String locationName = geocoderTask.getGeocoderAddress();
-        log.i("Location Name: %s", locationName);
-
         Geocoder geocoder = new Geocoder(context, Locale.getDefault());
 
         try {
@@ -51,18 +42,15 @@ public class GeocoderRunnable implements Runnable {
             if(addrsList == null || addrsList.size() == 0) return;
 
             for(Address addrs : addrsList) {
-                log.i("Geocoder Address: %s", addrs);
                 if(addrs.hasLatitude() && addrs.hasLongitude()) {
                     geocoderLocation.setLatitude(addrs.getLatitude());
                     geocoderLocation.setLongitude(addrs.getLongitude());
-                    log.i("Geocoder Location: %s", geocoderLocation);
                     geocoderTask.setGeocoderLocation(geocoderLocation);
                     break;
                 }
             }
 
         } catch(IOException e) {
-            log.e("Geocoder IOException: %s", e.getMessage());
             geocoderTask.setGeocoderException(e.getMessage());
         }
 
