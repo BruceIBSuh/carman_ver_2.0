@@ -324,8 +324,8 @@ public class MainActivity extends BaseActivity implements
         FinishAppDialogFragment finishDialog = new FinishAppDialogFragment();
         finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
 
-        getSupportFragmentManager().setFragmentResultListener("reqFinish", finishDialog, (req, res) -> {
-            if(req.matches("reqFinish") && res.getInt("resultKey") == 0) {
+        getSupportFragmentManager().setFragmentResultListener("finish", finishDialog, (req, res) -> {
+            if(req.matches("finish") && res.getInt("resultKey") == 0) {
                 File cacheDir = getCacheDir();
                 if(cacheDir.exists()) {
                     for(File file : Objects.requireNonNull(cacheDir.listFiles())) {
@@ -812,13 +812,14 @@ public class MainActivity extends BaseActivity implements
         if(fullSizeDialog == null) fullSizeDialog = FullSizeDialogUtil.getInstance(title, content);
         else fullSizeDialog.dismiss();
 
+        fullSizeDialog.show(getSupportFragmentManager(), fullSizeDialog.getTag());
         getSupportFragmentManager().setFragmentResultListener("fullSizeDialog", this, (req, res) -> {
             if(res.getBoolean("confirm")) {
                 binding.appbar.setExpanded(true, true);
                 fullSizeDialog = null;
             }
         });
-        fullSizeDialog.show(getSupportFragmentManager(), fullSizeDialog.getTag());
+
     }
 
     private void showPermisionGuide(String title, String content) {
