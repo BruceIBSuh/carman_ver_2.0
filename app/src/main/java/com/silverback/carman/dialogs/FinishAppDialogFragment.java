@@ -82,7 +82,7 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
         if(view.getId() == R.id.btn_exit) {
             Bundle bundle = new Bundle();
             bundle.putInt("resultKey", 0);
-            getParentFragmentManager().setFragmentResult("reqFinish", bundle);
+            getParentFragmentManager().setFragmentResult("finish", bundle);
         }
 
         this.dismiss();
