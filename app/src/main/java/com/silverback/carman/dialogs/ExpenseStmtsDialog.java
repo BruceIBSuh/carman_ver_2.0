@@ -12,7 +12,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
-import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -24,6 +23,8 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.ExpenseActivity;
@@ -32,6 +33,7 @@ import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.database.ServicedItemDao;
 import com.silverback.carman.database.ServicedItemEntity;
+import com.silverback.carman.databinding.DialogExpenseStmtItemsBinding;
 import com.silverback.carman.databinding.DialogExpenseStmtsBinding;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -62,10 +64,12 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     private FragmentSharedModel fragmentViewModel;
     private FragmentManager fm;
     private SimpleDateFormat sdf;
-    private static DecimalFormat df;
+    private DecimalFormat df;
+
     private List<Integer> etList;
     private List<String> spinnerList;
-    private ServicedItemListAdapter mAdapter;
+    //private ServicedItemListAdapter mAdapter;
+    private ServicedStmtsAdapter mAdapter;
     private ArrayAdapter<String> spinnerAdapter;
 
     private long serviceId;
@@ -74,6 +78,17 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     private String tempString;
 
     public ExpenseStmtsDialog() {}
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if(dialog != null) {
+//            int width = ViewGroup.LayoutParams.MATCH_PARENT;
+//            int height = ViewGroup.LayoutParams.MATCH_PARENT;
+//            Objects.requireNonNull(dialog.getWindow()).setLayout(width, height);
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+        }
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -85,6 +100,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         fragmentViewModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         fm = getChildFragmentManager();
         df = (DecimalFormat) NumberFormat.getInstance();
+        df.applyPattern("#,###");
         etList = new ArrayList<>();
 
         this.position = requireArguments().getInt("position");
@@ -96,6 +112,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     public Dialog onCreateDialog(Bundle bundle) {
         super.onCreateDialog(bundle);
         setCancelable(false);
+
 
         binding = DialogExpenseStmtsBinding.inflate(getLayoutInflater());
         for(View view : binding.getRoot().getTouchables()) {
@@ -115,7 +132,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             case GasExpense:
                 binding.layoutGas.setVisibility(View.VISIBLE);
                 binding.layoutMemo.setVisibility(View.VISIBLE);
-                binding.listviewServicedItem.setVisibility(View.GONE);
+                binding.recyclerServicedItem.setVisibility(View.GONE);
                 binding.imgbtnAddItem.setVisibility(View.GONE);
                 binding.spinnerSvcitem.setVisibility(View.GONE);
 
@@ -141,7 +158,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             case ServiceExpense:
                 binding.layoutGas.setVisibility(View.GONE);
                 binding.layoutMemo.setVisibility(View.GONE);
-                binding.listviewServicedItem.setVisibility(View.VISIBLE);
+                binding.recyclerServicedItem.setVisibility(View.VISIBLE);
                 binding.imgbtnAddItem.setVisibility(View.VISIBLE);
                 binding.spinnerSvcitem.setVisibility(View.VISIBLE);
 
@@ -155,9 +172,11 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 binding.imgbtnAddItem.setEnabled(false);
                 binding.spinnerSvcitem.setEnabled(false);
 
-                mAdapter = new ServicedItemListAdapter();
-                mAdapter.setViewEnabled(false);
-                binding.listviewServicedItem.setAdapter(mAdapter);
+                binding.recyclerServicedItem.setLayoutManager(new LinearLayoutManager(requireContext()));
+                binding.recyclerServicedItem.setHasFixedSize(false);
+                binding.recyclerServicedItem.setAdapter(mAdapter);
+                mAdapter = new ServicedStmtsAdapter();
+                binding.recyclerServicedItem.setAdapter(mAdapter);
 
                 try {
                     spinnerAdapter = createServiceItemSpinner();
@@ -254,11 +273,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         return dialog;
     }
 
-    @Override
-    public void onStart() {
-        super.onStart();
-        if(dialog != null) dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-    }
+
 
     @Override
     public void onDestroyView() {
@@ -296,8 +311,9 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 binding.imgbtnAddItem.setEnabled(isEditMode);
 
                 if(mAdapter != null) {
-                    mAdapter.setViewEnabled(isEditMode);
-                    mAdapter.notifyDataSetChanged();
+                    mAdapter.setEditModeEnabled(isEditMode);
+                    //mAdapter.notifyDataSetChanged();
+                    mAdapter.notifyItemRangeChanged(0, itemList.size());
                 }
 
             } else if(v.getId() == R.id.imgbtn_trash) {
@@ -323,7 +339,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 item.itemName = binding.spinnerSvcitem.getSelectedItem().toString();
                 item.itemPrice = 0;
                 item.itemMemo = null;
-                if(!mAdapter.isEnabled) mAdapter.setViewEnabled(true);
+                if(!mAdapter.isEnabled) mAdapter.setEditModeEnabled(true);
                 mAdapter.addServicedItem(item);
 
                 ServicedItemEntity entity = new ServicedItemEntity();
@@ -369,8 +385,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         binding.tvPayment.setText(df.format(total));
     }
 
-
-
     private ArrayAdapter<String> createServiceItemSpinner() throws JSONException {
         String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
         JSONArray jsonArray = new JSONArray(jsonServiceItems);
@@ -387,6 +401,131 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         return spinnerAdapter;
     }
 
+    public class ServicedStmtsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+        DialogExpenseStmtItemsBinding servicedBinding;
+        private ArrayAdapter<String> spinnerAdapter;
+        private final List<String> removedItemList;
+        private final FragmentManager fm;
+        private final TextView tvTotalPayment;
+        private boolean isEnabled;
+
+        private class ServicedItemHolder extends RecyclerView.ViewHolder {
+
+            public ServicedItemHolder(@NonNull View itemView) {
+                super(itemView);
+                servicedBinding = DialogExpenseStmtItemsBinding.bind(itemView);
+            }
+
+            TextView getItemName() { return servicedBinding.tvServicedName; }
+            TextView getItemPrice() { return servicedBinding.etServicedPrice; }
+            TextView getItemMemo() { return servicedBinding.etServicedMemo; }
+            ImageButton getItemDelete() { return servicedBinding.btnDelItem; }
+
+        }
+
+        public ServicedStmtsAdapter () {
+            this.tvTotalPayment = binding.tvPayment;
+            this.removedItemList = new ArrayList<>();
+            this.fm = getChildFragmentManager();
+        }
+
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(context).inflate(R.layout.dialog_expense_stmt_items, parent, false);
+            return new ServicedItemHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int pos) {
+            final ServicedItemHolder servicedItemHolder = (ServicedItemHolder) holder;
+            servicedItemHolder.getItemName().setText(itemList.get(pos).itemName);
+            servicedItemHolder.getItemName().setLabelFor(R.id.et_serviced_price);
+            servicedItemHolder.getItemPrice().setText(df.format(itemList.get(pos).itemPrice));
+            servicedItemHolder.getItemMemo().setText(itemList.get(pos).itemMemo);
+
+            servicedItemHolder.getItemPrice().setEnabled(isEnabled);
+            servicedItemHolder.getItemMemo().setEnabled(isEnabled);
+            servicedItemHolder.getItemDelete().setEnabled(isEnabled);
+            int bgImgbtnDel = (isEnabled)?R.drawable.btn_del_on:R.drawable.btn_del_off;
+            servicedItemHolder.getItemDelete().setBackgroundResource(bgImgbtnDel);
+
+            int bgOutline = (isEnabled)?R.drawable.state_view_focus:android.R.color.transparent;
+            servicedItemHolder.getItemPrice().setBackgroundResource(bgOutline);
+            servicedItemHolder.getItemMemo().setBackgroundResource(bgOutline);
+
+            servicedItemHolder.getItemPrice().setFocusable(false);
+
+            servicedItemHolder.getItemPrice().setOnClickListener(v -> {
+                String name = itemList.get(pos).itemName;
+                ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, name, "payment");
+            });
+
+            /*
+            servicedItemHolder.getItemMemo().setOnFocusChangeListener((view, hasFocus) -> {
+                EditText et = (EditText)view;
+                if(hasFocus) et.getText().clear();
+                else {
+                    if(TextUtils.isEmpty(et.getText())) et.setText(itemList.get(pos).itemMemo);
+                    else itemList.get(pos).itemMemo = servicedItemHolder.getItemMemo().getText().toString();
+                }
+            });
+
+             */
+
+            servicedItemHolder.getItemDelete().setOnClickListener(view -> {
+                if(view.getId() == R.id.btn_del_item) {
+                    String itemName = itemList.get(pos).itemName;
+                    if(!TextUtils.isEmpty(itemName)) removedItemList.add(itemName);
+
+                    int removedPrice = itemList.get(pos).itemPrice;
+                    int total = Integer.parseInt(tvTotalPayment.getText().toString().replace(",", ""));
+                    tvTotalPayment.setText(df.format(total - removedPrice));
+
+                    spinnerAdapter.add(itemName);
+                    spinnerAdapter.notifyDataSetChanged();
+
+                    itemList.remove(pos);
+                    notifyItemRangeChanged(0, itemList.size());
+                }
+            });
+
+
+
+        }
+
+        @Override
+        public int getItemCount() {
+            return itemList.size();
+        }
+
+        void setEditModeEnabled(boolean isEnabled) {
+            this.isEnabled = isEnabled;
+            notifyItemRangeChanged(0, itemList.size());
+        }
+
+        void addServicedItem(ServicedItemDao.ServicedItem item) {
+            itemList.add(item);
+            notifyItemRangeChanged(0, itemList.size());
+        }
+
+        void setSpinnerAdapter(ArrayAdapter<String> adapter) {
+            this.spinnerAdapter = adapter;
+        }
+
+        public void setServicedItemPayment(String itemName, int payment) {
+            int total = 0;
+            for(int i = 0; i < itemList.size(); i++) {
+                if (itemList.get(i).itemName.equals(itemName)) itemList.get(i).itemPrice = payment;
+                total += itemList.get(i).itemPrice;
+            }
+
+            this.tvTotalPayment.setText(df.format(total));
+        }
+    }
+
+    /*
     public class ServicedItemListAdapter extends BaseAdapter {
         private ArrayAdapter<String> spinnerAdapter;
         private final List<String> removedItemList;
@@ -416,7 +555,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         }
 
 
-        void setViewEnabled(boolean isEnabled) {
+        void setEditModeEnabled(boolean isEnabled) {
             this.isEnabled = isEnabled;
             notifyDataSetChanged();
         }
@@ -511,4 +650,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             this.tvTotalPayment.setText(df.format(total));
         }
     }
+
+     */
 }

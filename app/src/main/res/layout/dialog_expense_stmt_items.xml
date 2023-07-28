@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content" >
+    android:layout_height="wrap_content"
+    android:layout_marginVertical="8dp">
     <!-- android:minHeight="?android:attr/listPreferredItemHeight"> -->
 
     <TextView
@@ -11,7 +12,6 @@
         style="@style/ExpenseLabel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
         android:ellipsize="end"
         android:singleLine="true"
         android:textSize="14sp"
@@ -25,7 +25,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.32603407" />
+        app:layout_constraintGuide_percent="0.3" />
 
     <EditText
         android:id="@+id/et_serviced_price"
@@ -56,22 +56,24 @@
 
     <EditText
         android:id="@+id/et_serviced_memo"
-        style="@style/ExpenseDialog.Input"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
+        android:padding="3dp"
         android:autofillHints="@null"
+        android:background="@null"
         android:gravity="start"
         android:hint="@string/service_dialog_label_memo"
-        android:inputType="text|textMultiLine"
+        android:inputType="textMultiLine"
         android:maxLines="3"
         android:scrollbars="vertical"
         android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btn_del_item"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toEndOf="@+id/tv_unit_won"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.428" />
 
     <ImageButton
         android:id="@+id/btn_del_item"
@@ -81,7 +83,7 @@
         android:contentDescription="@null"
         android:padding="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/et_serviced_memo"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
