@@ -376,8 +376,8 @@ public class ExpenseActivity extends BaseActivity {
             } else if(obj instanceof ExpenseStmtsDialog) {
                 ((ExpenseStmtsDialog) obj).setGasTotalPayment(view, number);
                 //} else if(obj instanceof ExpenseStmtsDialog.ServicedItemListAdapter) {
-            } else if(obj instanceof ExpenseStmtsDialog.ServicedStmtsAdapter) {
-                ((ExpenseStmtsDialog.ServicedStmtsAdapter)obj).setServicedItemPayment(title, number);
+            } else if(obj instanceof ExpenseStmtsDialog.ServicedItemListAdapter) {
+                ((ExpenseStmtsDialog.ServicedItemListAdapter)obj).setServicedItemPayment(title, number);
             }
         });
     }

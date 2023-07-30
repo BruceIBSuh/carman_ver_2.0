@@ -12,6 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
+import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -23,8 +24,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.ExpenseActivity;
@@ -33,8 +32,9 @@ import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.database.ServicedItemDao;
 import com.silverback.carman.database.ServicedItemEntity;
-import com.silverback.carman.databinding.DialogExpenseStmtItemsBinding;
 import com.silverback.carman.databinding.DialogExpenseStmtsBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
@@ -47,8 +47,11 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickListener  {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsDialog.class);
 
     private enum Category { GasExpense, ServiceExpense }
 
@@ -68,8 +71,8 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
     private List<Integer> etList;
     private List<String> spinnerList;
-    //private ServicedItemListAdapter mAdapter;
-    private ServicedStmtsAdapter mAdapter;
+    private ServicedItemListAdapter mAdapter;
+    //private ServicedStmtsAdapter mAdapter;
     private ArrayAdapter<String> spinnerAdapter;
 
     private long serviceId;
@@ -99,12 +102,13 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         mSettings = PreferenceManager.getDefaultSharedPreferences(context);
         fragmentViewModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         fm = getChildFragmentManager();
-        df = (DecimalFormat) NumberFormat.getInstance();
+        df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
         df.applyPattern("#,###");
         etList = new ArrayList<>();
 
         this.position = requireArguments().getInt("position");
         this.stmts = requireArguments().getParcelable("stmts");
+        this.isEditMode = false;
     }
 
     @NonNull
@@ -112,7 +116,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     public Dialog onCreateDialog(Bundle bundle) {
         super.onCreateDialog(bundle);
         setCancelable(false);
-
 
         binding = DialogExpenseStmtsBinding.inflate(getLayoutInflater());
         for(View view : binding.getRoot().getTouchables()) {
@@ -127,18 +130,34 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         binding.etOdometer.setText(df.format(stmts.mileage));
         binding.tvPayment.setText(df.format(stmts.totalExpense));
 
+        binding.imgbtnEdit.setOnClickListener(this);
+        binding.imgbtnTrash.setOnClickListener(this);
+        binding.etOdometer.setOnClickListener(this);
+        binding.etDatetime.setOnClickListener(v -> {
+            ((ExpenseActivity)requireActivity()).setCustomTime(binding.getRoot());
+            fragmentViewModel.getCustomDateAndTime().observe(this, calendar -> {
+                binding.etDatetime.setText(sdf.format(calendar.getTimeInMillis()));
+                stmts.dateTime = calendar.getTimeInMillis();
+            });
+        });
+
+
         category = Category.values()[stmts.category];
         switch(category) {
             case GasExpense:
                 binding.layoutGas.setVisibility(View.VISIBLE);
                 binding.layoutMemo.setVisibility(View.VISIBLE);
-                binding.recyclerServicedItem.setVisibility(View.GONE);
+
+                binding.listviewServicedItem.setVisibility(View.GONE);
                 binding.imgbtnAddItem.setVisibility(View.GONE);
                 binding.spinnerSvcitem.setVisibility(View.GONE);
 
                 binding.labelStnName.setText(getString(R.string.stat_dlg_stn_gas));
                 binding.etStation.setText(stmts.stnName);
 
+                binding.etGasPayment.setOnClickListener(this);
+                binding.etCarwashPayment.setOnClickListener(this);
+                binding.etMiscPayment.setOnClickListener(this);
 
                 mRoom.gasManagerModel().loadGasExpense(stmts.rowId).observe(this ,data -> {
                     binding.etGasPayment.setText(df.format(data.gasPayment));
@@ -148,9 +167,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 });
 
                 for(View view : binding.layoutGas.getTouchables()) {
-                    if(view instanceof EditText) {
-                        etList.add(view.getId());
-                    }
+                    if(view instanceof EditText) etList.add(view.getId());
                 }
 
                 break;
@@ -158,7 +175,8 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             case ServiceExpense:
                 binding.layoutGas.setVisibility(View.GONE);
                 binding.layoutMemo.setVisibility(View.GONE);
-                binding.recyclerServicedItem.setVisibility(View.VISIBLE);
+
+                binding.listviewServicedItem.setVisibility(View.VISIBLE);
                 binding.imgbtnAddItem.setVisibility(View.VISIBLE);
                 binding.spinnerSvcitem.setVisibility(View.VISIBLE);
 
@@ -172,11 +190,8 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 binding.imgbtnAddItem.setEnabled(false);
                 binding.spinnerSvcitem.setEnabled(false);
 
-                binding.recyclerServicedItem.setLayoutManager(new LinearLayoutManager(requireContext()));
-                binding.recyclerServicedItem.setHasFixedSize(false);
-                binding.recyclerServicedItem.setAdapter(mAdapter);
-                mAdapter = new ServicedStmtsAdapter();
-                binding.recyclerServicedItem.setAdapter(mAdapter);
+                mAdapter = new ServicedItemListAdapter();
+                binding.listviewServicedItem.setAdapter(mAdapter);
 
                 try {
                     spinnerAdapter = createServiceItemSpinner();
@@ -205,23 +220,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
         dialog.setCancelable(false);
         dialog.setView(binding.getRoot());
-
-        binding.imgbtnEdit.setOnClickListener(this);
-        binding.imgbtnTrash.setOnClickListener(this);
-        binding.etDatetime.setOnClickListener(this);
-        binding.etOdometer.setOnClickListener(this);
-        binding.etGasPayment.setOnClickListener(this);
-        binding.etCarwashPayment.setOnClickListener(this);
-        binding.etMiscPayment.setOnClickListener(this);
-
-        binding.etDatetime.setOnClickListener(v -> {
-            ((ExpenseActivity)requireActivity()).setCustomTime(binding.getRoot());
-            fragmentViewModel.getCustomDateAndTime().observe(this, calendar -> {
-                binding.etDatetime.setText(sdf.format(calendar.getTimeInMillis()));
-                stmts.dateTime = calendar.getTimeInMillis();
-            });
-        });
-
         dialog.setButton(DialogInterface.BUTTON_NEGATIVE, getString(R.string.btn_cancel), (dlg, which) -> dialog.dismiss());
         dialog.setButton(DialogInterface.BUTTON_POSITIVE, getString(R.string.btn_confirm), (dlg, which) -> {
             stmts.mileage = Integer.parseInt(binding.etOdometer.getText().toString().replace(",", ""));
@@ -266,7 +264,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             result.putString("mode", "update");
             result.putParcelable("parcelable", stmts);
             getParentFragmentManager().setFragmentResult("requestExpense", result);
-
             dialog.dismiss();
         });
 
@@ -289,16 +286,16 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         if(v instanceof ImageButton) {
             if(v.getId() == R.id.imgbtn_edit) {
                 isEditMode = !isEditMode;
-
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(isEditMode);
                 int bgAddItem = (isEditMode)? R.drawable.btn_add_on : R.drawable.btn_add_off;
-                binding.imgbtnAddItem.setBackgroundResource(bgAddItem);
+                int bg = (isEditMode)?R.drawable.state_view_focus:android.R.color.transparent;
 
+                binding.imgbtnAddItem.setBackgroundResource(bgAddItem);
                 for(int id : etList) {
                     EditText editText = binding.getRoot().findViewById(id);
                     editText.setEnabled(isEditMode);
-                    int bg = (isEditMode)?R.drawable.state_view_focus:android.R.color.transparent;
                     editText.setBackground(ContextCompat.getDrawable(context, bg));
+
                     editText.setOnFocusChangeListener((view, hasFocus) -> {
                         if(hasFocus) {
                             tempString = editText.getText().toString();
@@ -307,17 +304,14 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                     });
                 }
 
-                binding.spinnerSvcitem.setEnabled(isEditMode);
-                binding.imgbtnAddItem.setEnabled(isEditMode);
-
-                if(mAdapter != null) {
+                if(category == Category.ServiceExpense) {
+                    log.i("serviced item");
+                    binding.spinnerSvcitem.setEnabled(isEditMode);
+                    binding.imgbtnAddItem.setEnabled(isEditMode);
                     mAdapter.setEditModeEnabled(isEditMode);
-                    //mAdapter.notifyDataSetChanged();
-                    mAdapter.notifyItemRangeChanged(0, itemList.size());
                 }
 
             } else if(v.getId() == R.id.imgbtn_trash) {
-
                 String expense = (category == Category.GasExpense)?
                         getString(R.string.stat_dlg_exp_gas) : getString(R.string.stat_spinner_service);
                 String msgWarning = String.format(getString(R.string.stat_dlg_delete_data), expense);
@@ -333,15 +327,13 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 snackbar.show();
 
             } else if(v.getId() == R.id.imgbtn_add_item) {
-                if(addedItemList == null) addedItemList = new ArrayList<>();
-
                 ServicedItemDao.ServicedItem item = new ServicedItemDao.ServicedItem();
                 item.itemName = binding.spinnerSvcitem.getSelectedItem().toString();
                 item.itemPrice = 0;
                 item.itemMemo = null;
-                if(!mAdapter.isEnabled) mAdapter.setEditModeEnabled(true);
                 mAdapter.addServicedItem(item);
 
+                if(addedItemList == null) addedItemList = new ArrayList<>();
                 ServicedItemEntity entity = new ServicedItemEntity();
                 entity.svcId = serviceId;
                 entity.itemName = item.itemName;
@@ -382,6 +374,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 total += Integer.parseInt(number);
             }
         }
+
         binding.tvPayment.setText(df.format(total));
     }
 
@@ -401,131 +394,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         return spinnerAdapter;
     }
 
-    public class ServicedStmtsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-
-        DialogExpenseStmtItemsBinding servicedBinding;
-        private ArrayAdapter<String> spinnerAdapter;
-        private final List<String> removedItemList;
-        private final FragmentManager fm;
-        private final TextView tvTotalPayment;
-        private boolean isEnabled;
-
-        private class ServicedItemHolder extends RecyclerView.ViewHolder {
-
-            public ServicedItemHolder(@NonNull View itemView) {
-                super(itemView);
-                servicedBinding = DialogExpenseStmtItemsBinding.bind(itemView);
-            }
-
-            TextView getItemName() { return servicedBinding.tvServicedName; }
-            TextView getItemPrice() { return servicedBinding.etServicedPrice; }
-            TextView getItemMemo() { return servicedBinding.etServicedMemo; }
-            ImageButton getItemDelete() { return servicedBinding.btnDelItem; }
-
-        }
-
-        public ServicedStmtsAdapter () {
-            this.tvTotalPayment = binding.tvPayment;
-            this.removedItemList = new ArrayList<>();
-            this.fm = getChildFragmentManager();
-        }
-
-        @NonNull
-        @Override
-        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View view = LayoutInflater.from(context).inflate(R.layout.dialog_expense_stmt_items, parent, false);
-            return new ServicedItemHolder(view);
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int pos) {
-            final ServicedItemHolder servicedItemHolder = (ServicedItemHolder) holder;
-            servicedItemHolder.getItemName().setText(itemList.get(pos).itemName);
-            servicedItemHolder.getItemName().setLabelFor(R.id.et_serviced_price);
-            servicedItemHolder.getItemPrice().setText(df.format(itemList.get(pos).itemPrice));
-            servicedItemHolder.getItemMemo().setText(itemList.get(pos).itemMemo);
-
-            servicedItemHolder.getItemPrice().setEnabled(isEnabled);
-            servicedItemHolder.getItemMemo().setEnabled(isEnabled);
-            servicedItemHolder.getItemDelete().setEnabled(isEnabled);
-            int bgImgbtnDel = (isEnabled)?R.drawable.btn_del_on:R.drawable.btn_del_off;
-            servicedItemHolder.getItemDelete().setBackgroundResource(bgImgbtnDel);
-
-            int bgOutline = (isEnabled)?R.drawable.state_view_focus:android.R.color.transparent;
-            servicedItemHolder.getItemPrice().setBackgroundResource(bgOutline);
-            servicedItemHolder.getItemMemo().setBackgroundResource(bgOutline);
-
-            servicedItemHolder.getItemPrice().setFocusable(false);
-
-            servicedItemHolder.getItemPrice().setOnClickListener(v -> {
-                String name = itemList.get(pos).itemName;
-                ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, name, "payment");
-            });
-
-            /*
-            servicedItemHolder.getItemMemo().setOnFocusChangeListener((view, hasFocus) -> {
-                EditText et = (EditText)view;
-                if(hasFocus) et.getText().clear();
-                else {
-                    if(TextUtils.isEmpty(et.getText())) et.setText(itemList.get(pos).itemMemo);
-                    else itemList.get(pos).itemMemo = servicedItemHolder.getItemMemo().getText().toString();
-                }
-            });
-
-             */
-
-            servicedItemHolder.getItemDelete().setOnClickListener(view -> {
-                if(view.getId() == R.id.btn_del_item) {
-                    String itemName = itemList.get(pos).itemName;
-                    if(!TextUtils.isEmpty(itemName)) removedItemList.add(itemName);
-
-                    int removedPrice = itemList.get(pos).itemPrice;
-                    int total = Integer.parseInt(tvTotalPayment.getText().toString().replace(",", ""));
-                    tvTotalPayment.setText(df.format(total - removedPrice));
-
-                    spinnerAdapter.add(itemName);
-                    spinnerAdapter.notifyDataSetChanged();
-
-                    itemList.remove(pos);
-                    notifyItemRangeChanged(0, itemList.size());
-                }
-            });
-
-
-
-        }
-
-        @Override
-        public int getItemCount() {
-            return itemList.size();
-        }
-
-        void setEditModeEnabled(boolean isEnabled) {
-            this.isEnabled = isEnabled;
-            notifyItemRangeChanged(0, itemList.size());
-        }
-
-        void addServicedItem(ServicedItemDao.ServicedItem item) {
-            itemList.add(item);
-            notifyItemRangeChanged(0, itemList.size());
-        }
-
-        void setSpinnerAdapter(ArrayAdapter<String> adapter) {
-            this.spinnerAdapter = adapter;
-        }
-
-        public void setServicedItemPayment(String itemName, int payment) {
-            int total = 0;
-            for(int i = 0; i < itemList.size(); i++) {
-                if (itemList.get(i).itemName.equals(itemName)) itemList.get(i).itemPrice = payment;
-                total += itemList.get(i).itemPrice;
-            }
-
-            this.tvTotalPayment.setText(df.format(total));
-        }
-    }
-
-    /*
     public class ServicedItemListAdapter extends BaseAdapter {
         private ArrayAdapter<String> spinnerAdapter;
         private final List<String> removedItemList;
@@ -547,8 +415,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             }
         }
 
-        public ServicedItemListAdapter()
-        {
+        public ServicedItemListAdapter() {
             this.tvTotalPayment = binding.tvPayment;
             this.removedItemList = new ArrayList<>();
             this.fm = getChildFragmentManager();
@@ -611,6 +478,12 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, name, "payment");
             });
 
+            holder.itemMemo.setOnClickListener(v -> {
+                String memo = itemList.get(pos).itemMemo;
+                ((ExpenseActivity)requireActivity()).
+            });
+
+            /*
             holder.itemMemo.setOnFocusChangeListener((view, hasFocus) -> {
                 EditText et = (EditText)view;
                 if(hasFocus) et.getText().clear();
@@ -619,6 +492,8 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                     else itemList.get(pos).itemMemo = holder.itemMemo.getText().toString();
                 }
             });
+
+             */
 
             holder.imgbtnDel.setOnClickListener(view -> {
                 if(view.getId() == R.id.btn_del_item) {
@@ -650,6 +525,4 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             this.tvTotalPayment.setText(df.format(total));
         }
     }
-
-     */
 }
