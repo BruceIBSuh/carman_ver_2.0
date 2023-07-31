@@ -149,7 +149,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 return new PostContentViewHolder(postBinding.getRoot());
 
             case COMMENT_HEADER:
-                com.silverback.carman.databinding.BoardReadHeaderBinding headerBinding = BoardReadHeaderBinding.inflate(inflater, parent, false);
+                BoardReadHeaderBinding headerBinding = BoardReadHeaderBinding.inflate(inflater, parent, false);
                 headerBinding.switchComment.setOnCheckedChangeListener(this);
                 headerBinding.etComment.addTextChangedListener(this);
                 headerBinding.etComment.setOnFocusChangeListener((v, b) -> callback.onCommentFocused(v));

@@ -47,7 +47,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickListener  {
 
@@ -403,8 +402,8 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
         private class ViewHolder {
             TextView itemName;
-            EditText itemPrice;
-            EditText itemMemo;
+            TextView itemPrice;
+            TextView itemMemo;
             ImageButton imgbtnDel;
 
             ViewHolder(View view) {
@@ -473,27 +472,21 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             holder.itemMemo.setBackgroundResource(bgOutline);
 
             holder.itemPrice.setFocusable(false);
-            holder.itemPrice.setOnClickListener(v -> {
-                String name = itemList.get(pos).itemName;
-                ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, name, "payment");
-            });
+            holder.itemMemo.setFocusable(false);
+
+            String name = itemList.get(pos).itemName;
+            holder.itemPrice.setOnClickListener(v ->
+                    ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, name, "payment")
+            );
 
             holder.itemMemo.setOnClickListener(v -> {
-                String memo = itemList.get(pos).itemMemo;
-                ((ExpenseActivity)requireActivity()).
+                ((ExpenseActivity) requireActivity()).showMemoPad(fm, v, name);
+                fm.setFragmentResultListener("memoPad", ExpenseStmtsDialog.this, (req, res) -> {
+                    holder.itemMemo.setText(res.getString("memo"));
+                    itemList.get(pos).itemMemo = res.getString("memo");
+                });
             });
 
-            /*
-            holder.itemMemo.setOnFocusChangeListener((view, hasFocus) -> {
-                EditText et = (EditText)view;
-                if(hasFocus) et.getText().clear();
-                else {
-                    if(TextUtils.isEmpty(et.getText())) et.setText(itemList.get(pos).itemMemo);
-                    else itemList.get(pos).itemMemo = holder.itemMemo.getText().toString();
-                }
-            });
-
-             */
 
             holder.imgbtnDel.setOnClickListener(view -> {
                 if(view.getId() == R.id.btn_del_item) {
@@ -524,5 +517,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
             this.tvTotalPayment.setText(df.format(total));
         }
+
+
     }
 }

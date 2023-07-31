@@ -98,7 +98,7 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
                     Bundle result = new Bundle();
                     result.putInt("viewId", viewId);
                     result.putInt("number", value);
-                    getParentFragmentManager().setFragmentResult("reqNumPad", result);
+                    getParentFragmentManager().setFragmentResult("numpad", result);
                 }).setNegativeButton(getString(R.string.btn_cancel), (dialog, which) -> {});
 
         return builder.create();

@@ -9,7 +9,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RadioGroup;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -255,13 +254,14 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
     @Override
     public void setItemMemoTitle(String itemName, View view) {
-        String memo = ((TextView)view).getText().toString();
-        Bundle args = new Bundle();
-        args.putString("title", itemName);
-        args.putString("memo", memo);
-        memoPad.setArguments(args);
-        memoPad.show(getChildFragmentManager(), memoPad.getTag());
-        getChildFragmentManager().setFragmentResultListener("requestMemo", this, (req, res) ->
+//        String memo = ((TextView)view).getText().toString();
+//        Bundle args = new Bundle();
+//        args.putString("title", itemName);
+//        args.putString("memo", memo);
+//        memoPad.setArguments(args);
+//        memoPad.show(getChildFragmentManager(), memoPad.getTag());
+        ((ExpenseActivity)requireActivity()).showMemoPad(getChildFragmentManager(), view, itemName);
+        getChildFragmentManager().setFragmentResultListener("memoPad", this, (req, res) ->
                 mAdapter.notifyItemChanged(itemPos, res.getString("memo"))
         );
     }

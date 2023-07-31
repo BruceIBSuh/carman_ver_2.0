@@ -178,6 +178,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
         android:gravity="start"
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
@@ -281,10 +282,11 @@
     <ListView
         android:id="@+id/listview_serviced_item"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="150dp"
         android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
         android:divider="@null"
-        android:dividerHeight="3dp"
+        android:dividerHeight="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/label_detail"
         app:layout_constraintTop_toBottomOf="@+id/label_detail" />

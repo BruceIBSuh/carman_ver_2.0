@@ -31,6 +31,7 @@ import com.silverback.carman.adapters.ExpenseRecentAdapter;
 import com.silverback.carman.databinding.ActivityExpenseBinding;
 import com.silverback.carman.dialogs.DateSetDialog;
 import com.silverback.carman.dialogs.ExpenseStmtsDialog;
+import com.silverback.carman.dialogs.MemoPadDialog;
 import com.silverback.carman.dialogs.NumberPadDialog;
 import com.silverback.carman.fragments.ExpenseGasFragment;
 import com.silverback.carman.fragments.ExpenseGraphFragment;
@@ -57,6 +58,7 @@ public class ExpenseActivity extends BaseActivity {
     private ActivityExpenseBinding binding;
     private ExpensePagerAdapter pagerAdapter;
     private NumberPadDialog numPad;
+    private MemoPadDialog memoPad;
 
     private ViewPager2 recentExpensePager;
     private MenuItem menuSave;
@@ -97,7 +99,7 @@ public class ExpenseActivity extends BaseActivity {
             }
         });
 
-        numPad = new NumberPadDialog();
+        //numPad = new NumberPadDialog();
 
         String action = getIntent().getAction();
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
@@ -332,6 +334,33 @@ public class ExpenseActivity extends BaseActivity {
         });
     }
 
+
+
+    private void saveExpenseData() {
+        int totalExpense = 0;
+
+        Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
+        if(fragment instanceof ExpenseGasFragment) {
+            totalExpense = ((ExpenseGasFragment)fragment).saveGasData(userId, autoId);
+        } else if(fragment instanceof ExpenseServiceFragment) {
+            totalExpense = ((ExpenseServiceFragment)fragment).saveServiceData(autoId);
+        }
+
+        if(totalExpense > 0) {
+            if(isGeofencing) {
+                Intent restartIntent = new Intent(this, IntroActivity.class);
+                restartIntent.putExtra("isGeofencing", true);
+                startActivity(restartIntent);
+            } else {
+                Intent resultIntent = new Intent();
+                resultIntent.putExtra("expense", totalExpense);
+                setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
+            }
+
+            finish();
+        }
+    }
+
     public final String[] getNearStationParams() {
         String[] defaultParams = new String[3];
         defaultParams[0] = mSettings.getString(Constants.FUEL, "B027");
@@ -364,7 +393,7 @@ public class ExpenseActivity extends BaseActivity {
         numPad.setArguments(args);
         numPad.show(fm, numPad.getTag());
 
-        fm.setFragmentResultListener("reqNumPad", this, (req, res) -> {
+        fm.setFragmentResultListener("numpad", this, (req, res) -> {
             int number = res.getInt("number");
             ((TextView)view).setText(df.format(number));
             if(type.equals("distance")) return;
@@ -381,29 +410,15 @@ public class ExpenseActivity extends BaseActivity {
             }
         });
     }
+    
+    public void showMemoPad(FragmentManager fm, View view, String itemName) {
+        if(memoPad == null) memoPad = new MemoPadDialog();
+        if(memoPad.isAdded()) return;
 
-    private void saveExpenseData() {
-        int totalExpense = 0;
-
-        Fragment fragment = pagerAdapter.getCurrentFragment(currentPage);
-        if(fragment instanceof ExpenseGasFragment) {
-            totalExpense = ((ExpenseGasFragment)fragment).saveGasData(userId, autoId);
-        } else if(fragment instanceof ExpenseServiceFragment) {
-            totalExpense = ((ExpenseServiceFragment)fragment).saveServiceData(autoId);
-        }
-
-        if(totalExpense > 0) {
-            if(isGeofencing) {
-                Intent restartIntent = new Intent(this, IntroActivity.class);
-                restartIntent.putExtra("isGeofencing", true);
-                startActivity(restartIntent);
-            } else {
-                Intent resultIntent = new Intent();
-                resultIntent.putExtra("expense", totalExpense);
-                setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
-            }
-
-            finish();
-        }
+        Bundle args = new Bundle();
+        args.putString("title", itemName);
+        args.putString("memo", ((TextView)view).getText().toString());
+        memoPad.setArguments(args);
+        memoPad.show(fm, memoPad.getTag());
     }
 }

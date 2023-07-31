@@ -179,6 +179,17 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         binding.tvCarwash.setOnClickListener(this);
         binding.tvExtraPayment.setOnClickListener(this);
 
+        binding.tvExtraExpenseStmts.setOnClickListener(v -> {
+            String title = getString(R.string.gas_hint_extra_expense);
+            ((ExpenseActivity) requireActivity()).showMemoPad(getChildFragmentManager(), v, title);
+
+            getChildFragmentManager().setFragmentResultListener("memoPad", this, (req, res) -> {
+                if(!TextUtils.isEmpty(res.getString("memo"))) {
+                    binding.tvExtraExpenseStmts.setText(res.getString("memo"));
+                } else binding.tvExtraExpenseStmts.setHint(title);
+            });
+        });
+
         binding.rbGasStation.setOnRatingBarChangeListener((rb, rating, user) -> {
             if(TextUtils.isEmpty(userName) && rating > 0) {
                 binding.rbGasStation.setRating(0f);
@@ -467,7 +478,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         gasEntity.unitPrice = Integer.parseInt(binding.etLiterPrice.getText().toString().replaceAll(",", ""));
         gasEntity.washPayment = Integer.parseInt(binding.tvCarwash.getText().toString().replaceAll(",", ""));
         gasEntity.extraPayment = Integer.parseInt(binding.tvExtraPayment.getText().toString().replaceAll(",", ""));
-        gasEntity.extraDetail = binding.etExtraExpense.getText().toString();
+        gasEntity.extraDetail = binding.tvExtraExpenseStmts.getText().toString();
         baseEntity.totalExpense = gasEntity.gasPayment + gasEntity.washPayment + gasEntity.extraPayment;
 
         long rowId = mRoom.gasManagerModel().insertBoth(baseEntity, gasEntity);

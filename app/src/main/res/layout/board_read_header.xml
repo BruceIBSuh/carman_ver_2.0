@@ -86,19 +86,6 @@
             android:textSize="16sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/header_comment_cnt"
-            android:layout_width="100dp"
-            android:layout_height="wrap_content"
-            android:layout_alignParentTop="true"
-            android:layout_alignParentBottom="true"
-            android:layout_toEndOf="@id/tv_comment_label"
-            android:layout_marginStart="8dp"
-            android:gravity="start|center_vertical"
-            android:text="@null"
-            android:textColor="@android:color/holo_blue_light"
-            android:textSize="16sp" />
-
         <!--style="@style/BoardSwitchCompat"-->
         <!--Overall switch height is controlled by android:track shape height
             Overall switch width is controlled by android:switchTextAppearance
@@ -117,6 +104,19 @@
             android:track="@drawable/switch_selector_tracks"
             android:scaleX="0.8"
             android:scaleY="0.8" />
+
+        <TextView
+            android:id="@+id/header_comment_cnt"
+            android:layout_width="100dp"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentBottom="true"
+            android:layout_toEndOf="@id/tv_comment_label"
+            android:layout_marginStart="8dp"
+            android:gravity="start|center_vertical"
+            android:text="@null"
+            android:textColor="@android:color/holo_blue_light"
+            android:textSize="16sp" />
 
     </RelativeLayout>
 

@@ -353,21 +353,17 @@
             app:layout_constraintStart_toEndOf="@id/tv_extra_payment"
             app:layout_constraintTop_toTopOf="@id/tv_extra_payment" />
 
-        <EditText
-            android:id="@+id/et_extra_expense"
+        <TextView
+            android:id="@+id/tv_extra_expense_stmts"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:background="@drawable/state_view_focus"
-            android:ems="10"
             android:hint="@string/gas_hint_extra_expense"
-            android:inputType="textMultiLine"
             android:padding="5dp"
-            android:textSize="@dimen/contentNormal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/tv_extra_payment"
-            app:layout_constraintTop_toBottomOf="@id/tv_extra_payment"
-            tools:ignore="Autofill" />
+            app:layout_constraintTop_toBottomOf="@id/tv_extra_payment" />
 
         <View
             android:id="@+id/view9"
@@ -377,7 +373,7 @@
             android:background="@color/recyclerDivider"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/et_extra_expense" />
+            app:layout_constraintTop_toBottomOf="@id/tv_extra_expense_stmts" />
 
         <TextView style="@style/MainSubTitle"
             android:id="@+id/tv_subtitle_evaluation"
