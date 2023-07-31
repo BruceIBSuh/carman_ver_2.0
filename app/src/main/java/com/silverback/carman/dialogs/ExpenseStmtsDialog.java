@@ -140,7 +140,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             });
         });
 
-
         category = Category.values()[stmts.category];
         switch(category) {
             case GasExpense:
@@ -283,6 +282,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     @Override
     public void onClick(View v) {
         if(v instanceof ImageButton) {
+            log.i("image button");
             if(v.getId() == R.id.imgbtn_edit) {
                 isEditMode = !isEditMode;
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(isEditMode);
