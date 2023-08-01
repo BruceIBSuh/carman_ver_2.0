@@ -61,6 +61,7 @@ public class QueryPostPaginationUtil {
         query.limit(PAGINATION).get().addOnSuccessListener(querySnapshot -> {
             this.querySnapshot = querySnapshot;
             mCallback.getFirstQueryResult(querySnapshot);
+
         }).addOnFailureListener(Throwable::printStackTrace);
     }
 

@@ -62,7 +62,6 @@ public class BoardActivity extends BaseActivity implements
         AppBarLayout.OnOffsetChangedListener {
 
     public enum PostingBoard { RECENT, POPULAR, AUTOCLUB, NOTI }
-    public enum PostViewType { POST, AD, NOTI }
     public enum Media { GALLEARY, CAMERA, NO_IMAGE }
     public enum AutoFilter { AUTOMAKER, MODELNAME, ENGINETYPE, AUTOYEAR }
 
@@ -109,11 +108,14 @@ public class BoardActivity extends BaseActivity implements
             BoardReadFragment readPostFragment = new BoardReadFragment();
             Bundle bundle = getIntent().getExtras();
             readPostFragment.setArguments(bundle);
+
             getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
                     .add(android.R.id.content, readPostFragment)
                     .commit();
+
             return;
         }
+
 
         setSupportActionBar(binding.boardToolbar);
         assert getSupportActionBar() != null;
@@ -123,23 +125,19 @@ public class BoardActivity extends BaseActivity implements
 
         chkboxList = new ArrayList<>();
         cbAutoFilter = new ArrayList<>();
-        postingPage = PostingBoard.RECENT.ordinal();
 
         pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), userId, cbAutoFilter);
         binding.boardPager.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
         binding.boardPager.setAdapter(pagerAdapter);
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
+        postingPage = getIntent().getIntExtra("category", PostingBoard.RECENT.ordinal());
+        binding.boardPager.setCurrentItem(postingPage);
 
         if(autoId >= 0) {
             mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
                 jsonAutoFilter = autoData;
                 createAutoFilter(jsonAutoFilter);
             });
-        }
-
-        int page = getIntent().getIntExtra("category", 0);
-        if(page == PostingBoard.AUTOCLUB.ordinal()) {
-            binding.boardPager.setCurrentItem(page);
         }
 
         List<String> titles = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));

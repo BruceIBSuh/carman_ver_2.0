@@ -84,12 +84,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     @Override
     public void onStart() {
         super.onStart();
-        if(dialog != null) {
-//            int width = ViewGroup.LayoutParams.MATCH_PARENT;
-//            int height = ViewGroup.LayoutParams.MATCH_PARENT;
-//            Objects.requireNonNull(dialog.getWindow()).setLayout(width, height);
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-        }
+        if(dialog != null) dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
     }
 
     @Override
@@ -387,7 +382,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         for(int i = 0; i < jsonArray.length(); i++) spinnerList.add(jsonArray.optJSONObject(i).optString("name"));
         spinnerList.removeAll(servicedItemList);
 
-        spinnerAdapter = new ArrayAdapter<>(context, R.layout.expense_dialog_spinner, spinnerList);
+        spinnerAdapter = new ArrayAdapter<>(context, R.layout.spinner_expense_stmts, spinnerList);
         binding.spinnerSvcitem.setAdapter(spinnerAdapter);
 
         return spinnerAdapter;

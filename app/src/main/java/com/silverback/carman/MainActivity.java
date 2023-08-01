@@ -371,7 +371,6 @@ public class MainActivity extends BaseActivity implements
         FirebaseFirestore.getInstance().runTransaction(transaction -> {
             DocumentSnapshot viewershot = transaction.get(viewerRef);
             if(!viewershot.exists()) {
-
                 snapshot.getReference().update("cnt_view", FieldValue.increment(1));
                 Map<String, Object> data = new HashMap<>();
                 data.put("timestamp", FieldValue.serverTimestamp());

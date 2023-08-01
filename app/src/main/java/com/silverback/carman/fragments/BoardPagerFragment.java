@@ -125,7 +125,7 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        binding = BoardFragmentPagerBinding.inflate(inflater);
+        binding = BoardFragmentPagerBinding.inflate(inflater, container, false);
         progbar = binding.progbarBoardLoading;
         progbar.getIndeterminateDrawable().setColorFilter(
                 ContextCompat.getColor(requireContext(), android.R.color.holo_blue_light),
@@ -251,16 +251,13 @@ public class BoardPagerFragment extends Fragment implements
         multiTypeItemList.clear();
         progbar.setVisibility(View.GONE);
 
-        if(querySnapshot.size() == 0) {
+        if(querySnapshot.isEmpty() || querySnapshot.size() == 0) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
-        } else {
-            binding.tvEmptyView.setVisibility(View.GONE);
-            binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-
-            addPostByCategory(querySnapshot, false);
-            isScrollable = true;
         }
+
+        addPostByCategory(querySnapshot, false);
+        isScrollable = true;
     }
 
     @Override

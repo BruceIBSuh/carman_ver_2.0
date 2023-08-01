@@ -10,6 +10,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -106,7 +108,7 @@ public class BoardReadFragment extends DialogFragment implements
     private String autoEmblem;
     private int emblemRes;
     private int page, position;
-    private int appbarOffset;
+    private int appbarOffset, totalRange;
     private int cntComment, cntCompathy;
     private boolean isCommentVisible;
     private boolean hasCompathy;
@@ -172,17 +174,15 @@ public class BoardReadFragment extends DialogFragment implements
 
         binding.toolbarBoardRead.setNavigationOnClickListener(view -> {
             if(isReadMode) startActivity(new Intent(requireActivity(), MainActivity.class));
-            dismiss();
+            else dismiss();
         });
 
         pageTitle = getResources().getStringArray(R.array.board_tab_title)[page];
         autoTitle = ((BoardActivity)requireActivity()).getAutoClubTitle();
 
-
         if(postingObject.userId != null && postingObject.userId.equals(viewerId)) {
             binding.toolbarBoardRead.inflateMenu(R.menu.board_options_read);
             binding.toolbarBoardRead.setOnMenuItemClickListener(this);
-
         } else if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
             showAutoClubEmblem();
         }
@@ -208,8 +208,9 @@ public class BoardReadFragment extends DialogFragment implements
         binding.appbarBoardRead.addOnOffsetChangedListener(new AppBarStateChangeListener() {
             @Override
             public void onStateChanged(AppBarLayout appBarLayout, int state) {
-                int totalRange = appBarLayout.getTotalScrollRange();
+                totalRange = appBarLayout.getTotalScrollRange();
                 animToolbarTitleIcon(totalRange, state);
+
             }
         });
 
@@ -234,7 +235,11 @@ public class BoardReadFragment extends DialogFragment implements
             for(int i = 0; i < binding.toolbarBoardRead.getChildCount(); i++) {
                 View childView = binding.toolbarBoardRead.getChildAt(i);
                 if(!TextUtils.isEmpty(childView.getContentDescription())) {
-                    childView.setOnClickListener(v -> dismiss());
+                    childView.setOnClickListener(v -> {
+                        if(isReadMode) startActivity(new Intent(requireActivity(), MainActivity.class));
+                        else dismiss();
+                    });
+
                     break;
                 }
             }
@@ -249,6 +254,9 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onPause() {
         super.onPause();
+        if(isReadMode) {
+            new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 100);
+        }
     }
 
     @Override
@@ -483,6 +491,7 @@ public class BoardReadFragment extends DialogFragment implements
 
         @Override
         public final void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
+
             if (verticalOffset == 0) {
                 if (mCurrentState != STATE_EXPANDED) onStateChanged(appBarLayout, STATE_EXPANDED);
                 mCurrentState = STATE_EXPANDED;
@@ -492,12 +501,11 @@ public class BoardReadFragment extends DialogFragment implements
                 mCurrentState = STATE_COLLAPSED;
 
             } else {
-                if(appbarOffset != verticalOffset) {
-                    appbarOffset = verticalOffset;
-                    onStateChanged(appBarLayout, STATE_IDLE);
-                }
+                if(mCurrentState != STATE_IDLE) onStateChanged(appBarLayout, STATE_IDLE);
+                appbarOffset = verticalOffset;
                 mCurrentState = STATE_IDLE;
             }
+
         }
     }
 

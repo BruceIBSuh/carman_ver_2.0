@@ -1,15 +1,18 @@
 package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.Spannable;
+import android.text.SpannableString;
 import android.text.TextWatcher;
-import android.widget.Toast;
-
+import android.text.style.ForegroundColorSpan;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
-
+import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogMemoPadBinding;
 import com.silverback.carman.utils.Constants;
@@ -17,7 +20,8 @@ import com.silverback.carman.utils.Constants;
 public class MemoPadDialog extends DialogFragment implements TextWatcher {
 
     private DialogMemoPadBinding binding;
-    private String title, memo;
+    private String title;
+    private String memo;
 
     public MemoPadDialog() {}
 
@@ -62,15 +66,29 @@ public class MemoPadDialog extends DialogFragment implements TextWatcher {
 
     @Override
     public void onTextChanged(CharSequence s, int start, int before, int count) {
-        if(s.length() <= Constants.MAX_MEMO_LENGTH) {
-            String cntMemo = String.format("%s/%s", s.length(), Constants.MAX_MEMO_LENGTH);
+        String cntMemo = String.format("%s/%s", s.length(), Constants.MAX_MEMO_LENGTH);
+        SpannableString spannable = new SpannableString(cntMemo);
+
+        if(s.length() <= Constants.MAX_MEMO_LENGTH - 10) {
             binding.tvCntMemo.setText(cntMemo);
+
+        } else if(s.length() > Constants.MAX_MEMO_LENGTH - 10 && s.length() <= Constants.MAX_MEMO_LENGTH) {
+            spannable.setSpan(new ForegroundColorSpan(Color.RED), 0, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            binding.tvCntMemo.setText(spannable);
+
         } else {
             binding.etItemMemo.setText(s.toString().substring(0, s.length() - 1));
             binding.etItemMemo.setSelection(s.length() - 1);
+            binding.etItemMemo.setEnabled(false);
 
             final String msg = getString(R.string.dialog_memo_limit);
-            Toast.makeText(requireActivity(), msg, Toast.LENGTH_SHORT).show();
+            Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_INDEFINITE);
+            snackbar.setActionTextColor(ContextCompat.getColor(requireContext(), R.color.white));
+            snackbar.setAction(getString(R.string.confirm), v -> {
+                binding.etItemMemo.setEnabled(true);
+                snackbar.dismiss();
+            });
+            snackbar.show();
         }
     }
 
