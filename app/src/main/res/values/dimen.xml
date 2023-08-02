@@ -1,33 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <dimen name="content">16sp</dimen>
-
-
-    <dimen name="divider">1dp</dimen>
-
-    <dimen name="borderWidth">1dp</dimen>
-    <dimen name="label">14sp</dimen>
-
-    <dimen name="contentNormal">13sp</dimen>
-    <dimen name="contentSmall">12sp</dimen>
-    <dimen name="btnText">11sp</dimen>
-
-    <dimen name="boardTab">14sp</dimen>
-    <dimen name="tableHeader">14sp</dimen>
     <dimen name="extraLargeText">16sp</dimen>
     <dimen name="largeText">15sp</dimen>
     <dimen name="mediumText">14sp</dimen>
     <dimen name="smallText">13sp</dimen>
     <dimen name="extraSmallText">12sp</dimen>
     <dimen name="smallestText">11sp</dimen>
+
+
+    <dimen name="content">16sp</dimen>
+    <dimen name="divider">1dp</dimen>
+    <dimen name="borderWidth">1dp</dimen>
+    <dimen name="label">14sp</dimen>
+    <dimen name="contentNormal">13sp</dimen>
+    <dimen name="contentSmall">12sp</dimen>
+    <dimen name="btnText">11sp</dimen>
+    <dimen name="boardTab">14sp</dimen>
+    <dimen name="tableHeader">14sp</dimen>
     <dimen name="boxlineWidth">1dp</dimen>
     <dimen name="underlineWidth">1dp</dimen>
 
-
-
     <dimen name="dlg_title">18sp</dimen>
-
     <dimen name="pricebar">14sp</dimen>
     <dimen name="evbar">15sp</dimen>
     <dimen name="spinner">15sp</dimen>

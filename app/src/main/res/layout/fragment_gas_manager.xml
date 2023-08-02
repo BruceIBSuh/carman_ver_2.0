@@ -300,8 +300,7 @@
             android:gravity="end|center_vertical"
             android:text="@string/gas_value_null"
             android:padding="5dp"
-            android:textSize="@dimen/contentNormal"
-
+            android:textSize="@dimen/mediumText"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_carwash"
             app:layout_constraintStart_toStartOf="@id/guideline5"
             app:layout_constraintTop_toTopOf="@id/tv_label_carwash"
@@ -336,8 +335,7 @@
             android:text="@string/gas_value_null"
             android:padding="5dp"
             android:textAlignment="viewEnd"
-            android:textSize="@dimen/contentNormal"
-
+            android:textSize="@dimen/mediumText"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_extra"
             app:layout_constraintStart_toStartOf="@id/tv_carwash"
             app:layout_constraintTop_toTopOf="@id/tv_label_extra"
@@ -361,6 +359,7 @@
             android:background="@drawable/state_view_focus"
             android:hint="@string/gas_hint_extra_expense"
             android:padding="5dp"
+            android:textSize="@dimen/mediumText"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/tv_extra_payment"
             app:layout_constraintTop_toBottomOf="@id/tv_extra_payment" />

@@ -177,86 +177,115 @@
         app:layout_constraintStart_toStartOf="@+id/label_mileage"
         app:layout_constraintTop_toBottomOf="@+id/label_mileage" />
 
-    <LinearLayout
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/layout_gas"
-        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
-        android:gravity="start"
+        android:layout_margin="8dp"
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/label_detail" >
-
-        <TextView
-            android:id="@+id/tv_gas_payment"
-            style="@style/ExpenseLabel"
-            android:labelFor="@id/et_gas_payment"
-            android:text="@string/stat_dlg_exp_gas" />
-        <EditText
-            android:id="@+id/et_gas_payment"
-            style="@style/ExpenseDialog.Input"
-            android:minWidth="60dp"
-            android:gravity="end"
-            android:focusable="false"
-            android:background="@android:color/transparent"
-            android:inputType="numberDecimal"
-            tools:ignore="Autofill"/>
-
-        <TextView
-            android:id="@+id/tv_gas_won"
+        <RelativeLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/unit_won" />
-
-        <TextView
-            android:id="@+id/tv_carwash_payment"
-            style="@style/ExpenseLabel"
-            android:layout_marginStart="8dp"
-            android:labelFor="@id/et_carwash_payment"
-            android:text="@string/stat_dlg_exp_wash" />
-
-        <EditText
-            android:id="@+id/et_carwash_payment"
-            style="@style/ExpenseDialog.Input"
-            android:minWidth="60dp"
-            android:gravity="end"
-            android:focusable="false"
-            android:background="@android:color/transparent"
-            android:inputType="numberDecimal"
-            tools:ignore="Autofill" />
-
-        <TextView
-            android:id="@+id/tv_wash_won"
+            android:layout_weight="1"
+            android:gravity="center" >
+            <TextView
+                android:id="@+id/tv_gas_payment"
+                style="@style/ExpenseLabel"
+                android:labelFor="@id/et_gas_payment"
+                android:text="@string/stat_dlg_exp_gas"
+                android:layout_alignParentStart="true"
+                android:layout_alignParentTop="true"/>
+            <EditText
+                android:id="@+id/et_gas_payment"
+                style="@style/ExpenseDialog.Input"
+                android:layout_toEndOf="@id/tv_gas_payment"
+                android:layout_alignBaseline="@id/tv_gas_payment"
+                android:layout_marginStart="3dp"
+                android:minWidth="60dp"
+                android:gravity="end"
+                android:focusable="false"
+                android:background="@android:color/transparent"
+                android:inputType="numberDecimal"
+                tools:ignore="Autofill"/>
+            <TextView
+                android:id="@+id/tv_gas_won"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/et_gas_payment"
+                android:layout_alignBaseline="@id/tv_gas_payment"
+                android:text="@string/unit_won" />
+        </RelativeLayout>
+        <RelativeLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/unit_won" />
-
-        <TextView
-            android:id="@+id/tv_misc_payment"
-            style="@style/ExpenseLabel"
-            android:layout_marginStart="8dp"
-            android:text="@string/stat_dlg_exp_misc" />
-
-        <EditText
-            android:id="@+id/et_misc_payment"
-            style="@style/ExpenseDialog.Input"
-            android:minWidth="60dp"
-            android:gravity="end"
-            android:focusable="false"
-            android:background="@android:color/transparent"
-            android:inputType="numberDecimal"
-            tools:ignore="Autofill" />
-        <TextView
-            android:id="@+id/tv_misc_won"
+            android:layout_weight="1"
+            android:gravity="center" >
+            <TextView
+                android:id="@+id/tv_carwash_payment"
+                style="@style/ExpenseLabel"
+                android:layout_alignParentStart="true"
+                android:layout_alignParentTop="true"
+                android:labelFor="@id/et_carwash_payment"
+                android:text="@string/stat_dlg_exp_wash" />
+            <EditText
+                android:id="@+id/et_carwash_payment"
+                style="@style/ExpenseDialog.Input"
+                android:minWidth="60dp"
+                android:layout_toEndOf="@id/tv_carwash_payment"
+                android:layout_alignBaseline="@id/tv_carwash_payment"
+                android:layout_marginStart="3dp"
+                android:gravity="end"
+                android:focusable="false"
+                android:background="@android:color/transparent"
+                android:inputType="numberDecimal"
+                tools:ignore="Autofill" />
+            <TextView
+                android:id="@+id/tv_wash_won"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/et_carwash_payment"
+                android:layout_alignBaseline="@id/tv_carwash_payment"
+                android:text="@string/unit_won" />
+        </RelativeLayout>
+        <RelativeLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/unit_won" />
-    </LinearLayout>
+            android:layout_weight="1"
+            android:gravity="center" >
+            <TextView
+                android:id="@+id/tv_misc_payment"
+                style="@style/ExpenseLabel"
+                android:layout_alignParentStart="true"
+                android:layout_alignParentTop="true"
+                android:layout_marginStart="8dp"
+                android:text="@string/stat_dlg_exp_misc" />
 
-    <LinearLayout
+            <EditText
+                android:id="@+id/et_misc_payment"
+                style="@style/ExpenseDialog.Input"
+                android:minWidth="60dp"
+                android:layout_toEndOf="@id/tv_misc_payment"
+                android:layout_alignBaseline="@id/tv_misc_payment"
+                android:layout_marginStart="3dp"
+                android:gravity="end"
+                android:focusable="false"
+                android:background="@android:color/transparent"
+                android:inputType="numberDecimal"
+                tools:ignore="Autofill" />
+            <TextView
+                android:id="@+id/tv_misc_won"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/et_misc_payment"
+                android:layout_alignBaseline="@id/tv_misc_payment"
+                android:text="@string/unit_won" />
+        </RelativeLayout>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/layout_memo"
         android:layout_width="0dp"
         android:layout_height="match_parent"
@@ -266,23 +295,19 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/layout_gas"
         tools:visibility="gone">
-
         <TextView
             android:id="@+id/label_memo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/stat_dlg_label_memo"
             android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/et_misc_detail"
+        <TextView
+            android:id="@+id/tv_misc_memo"
             style="@style/ExpenseDialog.Input"
             android:layout_width="match_parent"
             android:layout_marginStart="8dp"
-            android:inputType="text"
             tools:ignore="Autofill" />
-    </LinearLayout>
-
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
     <ListView
         android:id="@+id/listview_serviced_item"

@@ -25,13 +25,18 @@ public class CarmanLocationHelper implements OnSuccessListener<LocationSettingsR
     }
 
     public LocationRequest createLocationRequest() {
-        LocationRequest locationRequest = LocationRequest.create();
-        locationRequest.setInterval(Constants.INTERVAL);
-        locationRequest.setFastestInterval(Constants.FASTEST_INTERVAL);
-        locationRequest.setMaxWaitTime(Constants.MAX_WAIT);
-        locationRequest.setPriority(Priority.PRIORITY_HIGH_ACCURACY);
+        LocationRequest.Builder builder =new LocationRequest.Builder(
+                Priority.PRIORITY_HIGH_ACCURACY, Constants.INTERVAL
+        );
+        //builder.setPriority(Priority.PRIORITY_HIGH_ACCURACY);
+        //builder.setIntervalMillis(Constants.INTERVAL);
 
-        return locationRequest;
+//        locationRequest.setInterval(Constants.INTERVAL);
+//        locationRequest.setFastestInterval(Constants.FASTEST_INTERVAL);
+//        locationRequest.setMaxWaitTime(Constants.MAX_WAIT);
+//        locationRequest.setPriority(Priority.PRIORITY_HIGH_ACCURACY);
+
+        return builder.build();
     }
 
     public Task<LocationSettingsResponse> createLocationSetting(

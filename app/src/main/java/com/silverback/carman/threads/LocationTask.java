@@ -9,17 +9,18 @@ public class LocationTask extends ThreadTask implements LocationRunnable.Locatio
     static final int LOCATION_TASK_COMPLETE = 1;
     static final int LOCATION_TASK_FAIL = -1;
 
-    private LocationViewModel viewModel;
+    private final LocationViewModel viewModel;
     private final Runnable mLocationRunnable;
 
-    LocationTask(Context context) {
+    LocationTask(Context context, LocationViewModel viewModel) {
         super();
+        this.viewModel = viewModel;
         mLocationRunnable = new LocationRunnable(context, this);
     }
 
-    void initLocationTask(LocationViewModel viewModel) {
-        this.viewModel = viewModel;
-    }
+//    void initLocationTask(LocationViewModel viewModel) {
+//        this.viewModel = viewModel;
+//    }
 
     Runnable getLocationRunnable() {
         return mLocationRunnable;

@@ -179,8 +179,8 @@ public class ThreadManager {
 
     public static LocationTask fetchLocationTask(Context context, LocationViewModel model){
         LocationTask locationTask = (LocationTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
-        if(locationTask == null) locationTask = new LocationTask(context);
-        locationTask.initLocationTask(model);
+        if(locationTask == null) locationTask = new LocationTask(context, model);
+        //locationTask.initLocationTask(model);
         InnerClazz.sInstance.threadPoolExecutor.execute(locationTask.getLocationRunnable());
         return locationTask;
     }

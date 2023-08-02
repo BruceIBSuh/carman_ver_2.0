@@ -467,7 +467,9 @@ public class MainActivity extends BaseActivity implements
     }
 
 
-    private void requestPermCallback(Boolean isGranted) {}
+    private void requestPermCallback(Boolean isGranted) {
+        if(isGranted) locateStations(prevBtnId);
+    }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
