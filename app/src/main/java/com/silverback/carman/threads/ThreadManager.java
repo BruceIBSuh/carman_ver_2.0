@@ -75,8 +75,8 @@ public class ThreadManager {
             case DOWNLOAD_NEAR_STATIONS:
                 List<StationGasRunnable.Item> stationList = ((StationGasTask)task).getStationList();
                 for(int i = 0; i < stationList.size(); i++) {
-                    InnerClazz.sInstance.threadPoolExecutor.execute(
-                            ((StationGasTask)task).getStnInfoRunnable(i));
+                    InnerClazz.sInstance.threadPoolExecutor
+                            .execute(((StationGasTask)task).getStnInfoRunnable(i));
                 }
                 break;
 

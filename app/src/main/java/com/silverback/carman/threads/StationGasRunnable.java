@@ -16,6 +16,8 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -29,6 +31,8 @@ import retrofit2.http.GET;
 import retrofit2.http.Query;
 
 public class StationGasRunnable implements Runnable{
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationGasRunnable.class);
 
     private final StationListMethod mTask;
 
@@ -117,6 +121,7 @@ public class StationGasRunnable implements Runnable{
 
             @Override
             public void onFailure(@NonNull Call<StationAroundModel> call, @NonNull Throwable t) {
+                log.i("Opinet connection failed");
                 mTask.notifyException(t.getMessage());
                 mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS_FAIL);
                 Thread.currentThread().interrupt();

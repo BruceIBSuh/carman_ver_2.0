@@ -7,11 +7,14 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.IntentSender;
 import android.location.Location;
+import android.os.Looper;
 import android.os.Process;
 import androidx.annotation.NonNull;
 import com.google.android.gms.common.api.ResolvableApiException;
 import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsResponse;
 import com.google.android.gms.location.LocationSettingsStates;
@@ -21,11 +24,14 @@ import com.google.android.gms.tasks.CancellationTokenSource;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.silverback.carman.R;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.CarmanLocationHelper;
 
 public class LocationRunnable implements Runnable,
         OnFailureListener, OnSuccessListener<LocationSettingsResponse> {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(LocationRunnable.class);
     private static final int REQUEST_CHECK_LOCATION_SETTINGS = 1000;
 
     private final Context context;
@@ -58,6 +64,7 @@ public class LocationRunnable implements Runnable,
                     .createLocationSetting(context, locationRequest)
                     .addOnSuccessListener(this)
                     .addOnFailureListener(this);
+
         } catch(InterruptedException e) { e.printStackTrace(); }
 
     }
@@ -77,8 +84,10 @@ public class LocationRunnable implements Runnable,
             try {
                 final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
                 final CancellationToken token = new CancellationTokenSource().getToken();
+
                 mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
                     if(location != null) {
+                        log.i("location in runnable: %s", location);
                         task.setCurrentLocation(location);
                         task.handleLocationTask(LOCATION_TASK_COMPLETE);
                     } else {
@@ -88,10 +97,31 @@ public class LocationRunnable implements Runnable,
                     }
                 });
 
+
+                /*
+                mFusedLocationClient.requestLocationUpdates(locationRequest, new LocationCallback() {
+                    @Override
+                    public void onLocationResult(@NonNull LocationResult locationResult) {
+                        super.onLocationResult(locationResult);
+                        for(Location location : locationResult.getLocations()) {
+                            log.i("location update: %s", location);
+                            task.setCurrentLocation(location);
+                            task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                        }
+                    }
+
+                    }, Looper.getMainLooper()
+                );
+
+                 */
+
+
+
             } catch (SecurityException e) {
                 task.notifyLocationException(context.getString(R.string.location_exception_security));
                 task.handleLocationTask(LOCATION_TASK_FAIL);
             }
+
         }
     }
 

@@ -64,7 +64,9 @@ public class MainPricePagerFragment extends Fragment {
     }
 
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedStateInstance) {
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             ViewGroup container, Bundle savedStateInstance) {
+
         PagerEnum fragment = PagerEnum.values()[page];
         switch(fragment) {
             case DISTRICT:
@@ -86,7 +88,6 @@ public class MainPricePagerFragment extends Fragment {
                                 break;
                             }
                         }
-
                     } else stnBinding.stnPriceView.addPriceView(fuelCode, null);
                 });
 

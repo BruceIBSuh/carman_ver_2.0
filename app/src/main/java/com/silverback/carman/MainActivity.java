@@ -49,6 +49,8 @@ import com.silverback.carman.dialogs.PermGuideDialog;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -87,6 +89,8 @@ public class MainActivity extends BaseActivity implements
         MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     private enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
@@ -212,10 +216,14 @@ public class MainActivity extends BaseActivity implements
         binding.mainTopFrame.spinnerGas.setOnItemSelectedListener(this);
         binding.mainFab.setOnClickListener(view -> onFabClick());
 
-        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
-        if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
-            locationTask = ThreadManager.fetchLocationTask(this, locationModel);
-        }
+//        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
+//        if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
+//            locationTask = ThreadManager.fetchLocationTask(this, locationModel);
+//            locationModel.getLocation().observe(this, location -> {
+//                log.i("initial location: %s", location);
+//                //mLastLocation = location;
+//            });
+//        }
 
         binding.imgbtnClub.setOnClickListener(v -> {
             Intent boardIntent = new Intent(this, BoardActivity.class);
@@ -308,10 +316,12 @@ public class MainActivity extends BaseActivity implements
         if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
             gasStationParams[0] = gasCode;
             stnGasTask = ThreadManager.startGasStationTask(stationViewModel, mLastLocation, gasStationParams);
-            stationViewModel.updateNearStationList().observe(this, stationList -> {
-                if(stationList != null && stationList.size() > 0) gasAdapter.submitGasStationList(stationList);
-                else addEmptyStationFragment();
-            });
+//            stationViewModel.updateNearStationList().observe(this, stnList -> {
+//                if(stnList != null && stnList.size() > 0) gasAdapter.submitGasStationList(stnList);
+//                else addEmptyStationFragment();
+//            });
+
+
         }
     }
 
@@ -468,7 +478,10 @@ public class MainActivity extends BaseActivity implements
 
 
     private void requestPermCallback(Boolean isGranted) {
-        if(isGranted) locateStations(prevBtnId);
+        if(isGranted) {
+            locationTask = ThreadManager.fetchLocationTask(this, locationModel);
+            locationModel.getLocation().observe(this, location -> mLastLocation = location);
+        }
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
@@ -523,9 +536,10 @@ public class MainActivity extends BaseActivity implements
 
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         progbtnList.get(progbtnId).setProgress();
-
-        if(locationTask == null) locationTask = ThreadManager.fetchLocationTask(this, locationModel);
+        //if(locationTask == null)
+        locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         locationObserver = location -> {
+            //log.i("LOCATION: %s, %s, %s", mLastLocation, location, mLastLocation.distanceTo(location));
             final FuelStation station = FuelStation.values()[progbtnId];
             switch (station) {
                 case GAS:
@@ -550,7 +564,8 @@ public class MainActivity extends BaseActivity implements
     private void locateGasStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
         gasStationParams[0] = gasCode;
-        if(stnGasTask == null) {
+
+        if(stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
             stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
             mLastLocation = location;
         }
@@ -562,7 +577,10 @@ public class MainActivity extends BaseActivity implements
                         .replace(R.id.nav_host_fragment, mainStationFragment, mainStationFragment.getTag())
                         .commit();
 
-                if(isFuelChanged) gasAdapter.submitGasStationList(stationList);
+                //if(isFuelChanged) {
+                    log.i("station list should be renewed");
+                    gasAdapter.submitGasStationList(stationList);
+                //}
 
             } else {
                 stnGasTask = null;
@@ -581,7 +599,7 @@ public class MainActivity extends BaseActivity implements
         locationModel.getLocation().removeObserver(locationObserver);
         binding.mainFab.setVisibility(View.GONE);
 
-        if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_GAS_DISTANCE) {
+        if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
         }

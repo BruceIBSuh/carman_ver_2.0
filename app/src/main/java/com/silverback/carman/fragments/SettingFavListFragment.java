@@ -26,7 +26,6 @@ import com.silverback.carman.adapters.SettingFavoriteAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.SettingFragmentFavoriteBinding;
-import com.silverback.carman.threads.StationFavTask;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.FavoriteGeofenceHelper;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
@@ -42,7 +41,7 @@ public class SettingFavListFragment extends Fragment implements
     private FavoriteGeofenceHelper geofenceHelper;
     private SettingFavoriteAdapter mAdapter;
     private SparseArray<DocumentSnapshot> sparseSnapshotArray;
-    private StationFavTask favStationTask;
+    //private StationFavTask favStationTask;
     private List<FavProviderEntity> favList;
     private int category;
 
@@ -113,7 +112,7 @@ public class SettingFavListFragment extends Fragment implements
     @Override
     public void onPause() {
         super.onPause();
-        if(favStationTask != null) favStationTask = null;
+        //if(favStationTask != null) favStationTask = null;
     }
 
     @Override

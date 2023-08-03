@@ -12,7 +12,10 @@ import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 
-public class CarmanLocationHelper implements OnSuccessListener<LocationSettingsResponse>, OnFailureListener {
+public class CarmanLocationHelper implements
+        OnSuccessListener<LocationSettingsResponse>, OnFailureListener {
+
+    private LocationRequest locationRequest;
 
     private CarmanLocationHelper() {}
 
@@ -25,7 +28,7 @@ public class CarmanLocationHelper implements OnSuccessListener<LocationSettingsR
     }
 
     public LocationRequest createLocationRequest() {
-        LocationRequest.Builder builder =new LocationRequest.Builder(
+        LocationRequest.Builder builder = new LocationRequest.Builder(
                 Priority.PRIORITY_HIGH_ACCURACY, Constants.INTERVAL
         );
         //builder.setPriority(Priority.PRIORITY_HIGH_ACCURACY);

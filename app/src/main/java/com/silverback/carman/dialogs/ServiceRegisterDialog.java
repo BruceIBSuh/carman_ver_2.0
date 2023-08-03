@@ -272,7 +272,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
         Location geoLocation = new Location("geopoint");
         geoLocation.setLatitude(geoPoint.getLatitude());
         geoLocation.setLongitude(geoPoint.getLongitude());
-        return mLocation.distanceTo(geoLocation) < Constants.UPDATE_GAS_DISTANCE;
+        return mLocation.distanceTo(geoLocation) < Constants.GEOFENCE_RADIUS;
     }
 
     private void registerService() {
@@ -310,7 +310,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
                     uploadServiceComment(docId);
                 });
             }
-
         }).addOnFailureListener(Throwable::printStackTrace);
 
     }

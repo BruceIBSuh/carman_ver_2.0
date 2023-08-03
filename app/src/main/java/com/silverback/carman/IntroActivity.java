@@ -209,7 +209,6 @@ public class IntroActivity extends BaseActivity  {
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();
             String sigunCode = (json == null) ? defaultDistrict[2] : json.optString(2);
-
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, sigunCode);
             opinetModel.districtPriceDone().observe(this, isSaved -> {
                 try {
