@@ -25,10 +25,12 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         GeofencingEvent geofencingEvent = GeofencingEvent.fromIntent(intent);
+
         if(geofencingEvent == null) {
             String errMsg = context.getString(R.string.err_geofence_null);
             Toast.makeText(context, errMsg, Toast.LENGTH_LONG).show();
             return;
+
         } else if(geofencingEvent.hasError()) {
             String errMsg = GeofenceStatusCodes.getStatusCodeString(geofencingEvent.getErrorCode());
             Toast.makeText(context, errMsg, Toast.LENGTH_LONG).show();

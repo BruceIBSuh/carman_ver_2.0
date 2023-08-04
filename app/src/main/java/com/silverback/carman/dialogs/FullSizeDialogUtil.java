@@ -2,6 +2,7 @@ package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.os.Bundle;
+import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,12 +19,13 @@ public class FullSizeDialogUtil extends DialogFragment {
     private String title;
     private String content;
 
-    public static FullSizeDialogUtil getInstance(String title, String content) {
+    public static FullSizeDialogUtil getInstance(String title, String content, boolean isHtml) {
         if(dialogUtil == null) dialogUtil = new FullSizeDialogUtil();
 
         Bundle args = new Bundle();
         args.putString("title", title);
         args.putString("content", content);
+        args.putBoolean("isHtml", isHtml);
         dialogUtil.setArguments(args);
 
         return dialogUtil;
@@ -34,8 +36,11 @@ public class FullSizeDialogUtil extends DialogFragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         this.title = requireArguments().getString("title");
-        this.content = requireArguments().getString("content");
+        this.content = (requireArguments().getBoolean("isHtml"))?
+                Html.fromHtml(requireArguments().getString("content")).toString() :
+                requireArguments().getString("content");
     }
 
     @Override

@@ -36,6 +36,7 @@ public class LocationRunnable implements Runnable,
 
     private final Context context;
     private final LocationMethods task;
+    private LocationRequest locationRequest;
     private FusedLocationProviderClient mFusedLocationClient;
 
     public interface LocationMethods {
@@ -96,26 +97,6 @@ public class LocationRunnable implements Runnable,
                         task.handleLocationTask(LOCATION_TASK_FAIL);
                     }
                 });
-
-
-                /*
-                mFusedLocationClient.requestLocationUpdates(locationRequest, new LocationCallback() {
-                    @Override
-                    public void onLocationResult(@NonNull LocationResult locationResult) {
-                        super.onLocationResult(locationResult);
-                        for(Location location : locationResult.getLocations()) {
-                            log.i("location update: %s", location);
-                            task.setCurrentLocation(location);
-                            task.handleLocationTask(LOCATION_TASK_COMPLETE);
-                        }
-                    }
-
-                    }, Looper.getMainLooper()
-                );
-
-                 */
-
-
 
             } catch (SecurityException e) {
                 task.notifyLocationException(context.getString(R.string.location_exception_security));
