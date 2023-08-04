@@ -51,6 +51,7 @@ public class StationFavRunnable implements Runnable {
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
         mCallback.setFavoriteThread(Thread.currentThread());
+
         try {
             if(Thread.interrupted()) throw new InterruptedException();
             final String key = "F186170711";
@@ -63,20 +64,20 @@ public class StationFavRunnable implements Runnable {
                 public void onResponse(@NonNull Call<FavStationModel> call,
                                        @NonNull Response<FavStationModel> response) {
                     FavStationModel model = response.body();
-                    assert model != null;
-                    Info info = model.result.info.get(0);
-                    mCallback.setFavoriteInfo(info);
+                    if(model != null && model.result.info.size() > 0) {
+                        Info info = model.result.info.get(0);
+                        mCallback.setFavoriteInfo(info);
+                    }
                 }
 
                 @Override
                 public void onFailure(@NonNull Call<FavStationModel> call, @NonNull Throwable t) {
+                    Thread.currentThread().interrupt();
                     t.printStackTrace();
                 }
             });
 
-        } catch(InterruptedException e){
-            e.printStackTrace();
-        }
+        } catch(InterruptedException e) { e.printStackTrace(); }
     }
 
     private static class RetrofitClient {

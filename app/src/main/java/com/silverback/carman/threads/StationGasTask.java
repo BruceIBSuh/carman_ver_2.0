@@ -47,7 +47,6 @@ public class StationGasTask extends ThreadTask implements
 
     Runnable getFavoriteRunnable() { return new StationFavRunnable(this); }
 
-
     void recycle() {}
 
     @Override

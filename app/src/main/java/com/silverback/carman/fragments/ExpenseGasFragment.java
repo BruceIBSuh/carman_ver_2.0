@@ -76,8 +76,6 @@ import java.util.Objects;
 
 public class ExpenseGasFragment extends Fragment implements View.OnClickListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGasFragment.class);
-
     private FragmentManager fm;
     private FragmentGasManagerBinding binding;
     private CarmanDatabase mRoom;
@@ -262,7 +260,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                 List<StationFavRunnable.OilPrice> priceList = data.oilPriceList;
                 for(StationFavRunnable.OilPrice price : priceList) {
                     if(fuelCode.matches(price.getOilCode())) {
-                        log.i("get favorite station price");
                         binding.etLiterPrice.setText(this.literPrice = df.format(price.getPrice()));
                         break;
                     }
@@ -326,7 +323,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     }
 
     private void initGeofenceIntentAction() {
-        log.i("init goefence action");
         isFavoriteGas = true;
         binding.etStationName.setText(stnName);
         binding.etLiterPrice.setText(this.literPrice = df.format(geoPrice));
