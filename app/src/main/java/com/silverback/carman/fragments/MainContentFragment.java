@@ -39,9 +39,6 @@ public class MainContentFragment extends Fragment {
             this.isAnimActive = getArguments().getBoolean("isAnimActive", true);
         }
 
-        mAdapter = new MainContentFeedAdapter(requireActivity(), this);
-        mAdapter.setExpenseFeedParams(autoId);
-
         locationViewModel = new ViewModelProvider(this).get(LocationViewModel.class);
         fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         fragmentSharedModel.isMainNumAnimated().setValue(isAnimActive);
@@ -53,6 +50,9 @@ public class MainContentFragment extends Fragment {
         binding = FragmentMainContentBinding.inflate(inflater, container, false);
         final int divColor = ContextCompat.getColor(requireContext(), R.color.recyclerDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
+
+        mAdapter = new MainContentFeedAdapter(requireActivity(), this);
+        mAdapter.setExpenseFeedParams(autoId);
 
         binding.recyclerContent.addItemDecoration(divider);
         binding.recyclerContent.setLayoutManager(new LinearLayoutManager(getActivity()));

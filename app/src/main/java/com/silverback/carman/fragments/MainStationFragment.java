@@ -33,13 +33,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainStationFragment extends Fragment implements
-        StationGasAdapter.OnGasAdapterListener,
         StationEvAdapter.OnEvItemClickListener,
         StationHydroAdapter.OnHydroItemClickListener {
 
     public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
-
-
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     private final OnStationFragmentCallback callback;
@@ -48,14 +45,12 @@ public class MainStationFragment extends Fragment implements
     private StationGasAdapter gasListAdapter;
     private StationEvAdapter evListAdapter;
     private StationHydroAdapter hydroAdapter;
-
     private List<StationGasRunnable.Item> gasStationList;
     private List<StationEvRunnable.Item> evStationList;
     private List<StationEvRunnable.Item> evFullList;
     private List<MultiTypeEvItem> evSimpleList;
     private List<StationHydroRunnable.HydroStationObj> hydroList;
     private int progbtnId;
-
     private int prevEvPos = -1;
     private int prevEvCount = -1;
 
@@ -89,7 +84,6 @@ public class MainStationFragment extends Fragment implements
     public void setGasStationList(List<StationGasRunnable.Item> gasStationList, int btnId) {
         this.gasStationList = gasStationList;
         this.progbtnId = btnId;
-        gasListAdapter = new StationGasAdapter(this);
     }
 
     public void setEvStationList(List<StationEvRunnable.Item> evStationList, int btnId) {
@@ -107,7 +101,6 @@ public class MainStationFragment extends Fragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        gasStationList = new ArrayList<>();
         evFullList = new ArrayList<>();
         evSimpleList = new ArrayList<>();
     }
@@ -129,44 +122,25 @@ public class MainStationFragment extends Fragment implements
 
         final FuelStation station = FuelStation.values()[progbtnId];
         switch(station) {
-            case GAS:
-                setGasStations();
-                break;
-
-            case EV:
-                setEvStations();
-                break;
-
-            case HYDRO:
-                setHydroStations();
-                break;
-
+            case GAS: setGasStations(); break;
+            case EV: setEvStations(); break;
+            case HYDRO: setHydroStations(); break;
             default:break;
         }
+
         return binding.getRoot();
     }
+
 
     @Override
     public void onPause() {
         super.onPause();
-        if(gasStationList != null) gasStationList.clear();
-        if(evStationList != null) evStationList.clear();
-        if(hydroList != null) hydroList.clear();
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
-    }
-
-    @Override
-    public void onGasItemClicked(int logo, StationGasRunnable.Item gasStationInfo) {
-        Intent gasIntent = new Intent(requireActivity(), StationMapActivity.class);
-        gasIntent.putExtra("logo", logo);
-        gasIntent.putExtra("station", FuelStation.GAS.ordinal());
-        gasIntent.putExtra("gasInfo", gasStationInfo);
-        startActivity(gasIntent);
     }
 
     @Override
@@ -178,7 +152,6 @@ public class MainStationFragment extends Fragment implements
         StationEvRunnable.Item evItem = evSimpleList.get(position).getItem();
         evExtra.putDouble("lat", evItem.lat);
         evExtra.putDouble("lng", evItem.lng);
-
         evExtra.putString("name", evItem.statNm);
         evExtra.putString("addrs", evItem.addr);
         evExtra.putString("company", evItem.busiNm);
