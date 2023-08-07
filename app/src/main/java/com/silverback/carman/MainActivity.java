@@ -239,6 +239,8 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onResume() {
         super.onResume();
+        log.i("onResume");
+        getViewModelStore().clear();
 
         if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
             binding.appbar.setExpanded(true, true);
@@ -260,6 +262,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onPause() {
         super.onPause();
+        log.i("onPause");
     }
 
     @Override
@@ -538,6 +541,7 @@ public class MainActivity extends BaseActivity implements
         progbtnList.get(progbtnId).setProgress();
 
         locationTask = ThreadManager.fetchLocationTask(this, locationModel);
+
         locationObserver = location -> {
             log.i("Location Observer: %s", location);
             final FuelStation station = FuelStation.values()[progbtnId];
@@ -604,6 +608,13 @@ public class MainActivity extends BaseActivity implements
         binding.mainFab.setVisibility(View.GONE);
 
 
+        if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
+            stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
+            mLastLocation = location;
+
+
+        }
+
         evObserver = evList -> {
             if (evList != null && evList.size() > 0) {
                 log.i("ev list: %s", evList.size());
@@ -618,14 +629,10 @@ public class MainActivity extends BaseActivity implements
                 stnEvTask = null;
                 progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
             }
-        };
-
-        if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
-            stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
-            mLastLocation = location;
 
             locationModel.getLocation().removeObserver(locationObserver);
-        }
+            log.i("Location in MainActivity: %s", location);
+        };
 
         stationViewModel.getEvStationList().observe(this, evObserver);
         stationViewModel.getEvExceptionMessage().observe(this, err -> {
