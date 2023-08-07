@@ -27,6 +27,7 @@ import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.CarmanLocationHelper;
+import com.silverback.carman.utils.Constants;
 
 public class LocationRunnable implements Runnable,
         OnFailureListener, OnSuccessListener<LocationSettingsResponse> {
@@ -37,6 +38,7 @@ public class LocationRunnable implements Runnable,
     private final Context context;
     private final LocationMethods task;
     private LocationRequest locationRequest;
+    private Location mCurrentLocation;
     private FusedLocationProviderClient mFusedLocationClient;
 
     public interface LocationMethods {
@@ -59,7 +61,7 @@ public class LocationRunnable implements Runnable,
         try {
             if(Thread.interrupted()) throw new InterruptedException();
             mFusedLocationClient = LocationServices.getFusedLocationProviderClient(context);
-            LocationRequest locationRequest = CarmanLocationHelper.getLocationInstance().createLocationRequest();
+            locationRequest = CarmanLocationHelper.getLocationInstance().createLocationRequest();
 
             CarmanLocationHelper.getLocationInstance()
                     .createLocationSetting(context, locationRequest)
@@ -86,17 +88,39 @@ public class LocationRunnable implements Runnable,
                 final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
                 final CancellationToken token = new CancellationTokenSource().getToken();
 
+                mFusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
+                   log.i("last location: %s", location);
+                   mCurrentLocation = location;
+                });
+
+                /*
                 mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
                     if(location != null) {
-                        log.i("location in runnable: %s", location);
-                        task.setCurrentLocation(location);
-                        task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                        log.i("current location: %s", location);
+                        mCurrentLocation = location;
+                        //task.setCurrentLocation(location);
+                        //task.handleLocationTask(LOCATION_TASK_COMPLETE);
                     } else {
                         task.notifyLocationException(context.getString(R.string.location_null));
                         Thread.currentThread().interrupt();
                         task.handleLocationTask(LOCATION_TASK_FAIL);
                     }
                 });
+                 */
+
+                mFusedLocationClient.requestLocationUpdates(locationRequest, new LocationCallback() {
+                    @Override
+                    public void onLocationResult(@NonNull LocationResult locationResult) {
+                        super.onLocationResult(locationResult);
+                        for(Location location : locationResult.getLocations()) {
+                            log.i("request updates: %s", location);
+                            task.setCurrentLocation(location);
+                            task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                        }
+
+                        mFusedLocationClient.removeLocationUpdates(this);
+                    }
+                }, Looper.getMainLooper());
 
             } catch (SecurityException e) {
                 task.notifyLocationException(context.getString(R.string.location_exception_security));

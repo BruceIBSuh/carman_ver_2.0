@@ -231,7 +231,7 @@ public class MainActivity extends BaseActivity implements
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
-            locationTask = ThreadManager.fetchLocationTask(this, locationModel);
+            //locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
 
     }
@@ -539,6 +539,7 @@ public class MainActivity extends BaseActivity implements
 
         locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         locationObserver = location -> {
+            log.i("Location Observer: %s", location);
             final FuelStation station = FuelStation.values()[progbtnId];
             switch (station) {
                 case GAS:
@@ -601,7 +602,7 @@ public class MainActivity extends BaseActivity implements
 
     private void locateEvStations(Location location) {
         binding.mainFab.setVisibility(View.GONE);
-        locationModel.getLocation().removeObserver(locationObserver);
+
 
         evObserver = evList -> {
             if (evList != null && evList.size() > 0) {
@@ -622,6 +623,8 @@ public class MainActivity extends BaseActivity implements
         if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
+
+            locationModel.getLocation().removeObserver(locationObserver);
         }
 
         stationViewModel.getEvStationList().observe(this, evObserver);
