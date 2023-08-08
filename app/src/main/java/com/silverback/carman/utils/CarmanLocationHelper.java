@@ -15,8 +15,6 @@ import com.google.android.gms.tasks.Task;
 public class CarmanLocationHelper implements
         OnSuccessListener<LocationSettingsResponse>, OnFailureListener {
 
-    private LocationRequest locationRequest;
-
     private CarmanLocationHelper() {}
 
     private static class CarmanInnerClazz {
@@ -31,13 +29,6 @@ public class CarmanLocationHelper implements
         LocationRequest.Builder builder = new LocationRequest.Builder(
                 Priority.PRIORITY_HIGH_ACCURACY, Constants.INTERVAL
         );
-        //builder.setPriority(Priority.PRIORITY_HIGH_ACCURACY);
-        //builder.setIntervalMillis(Constants.INTERVAL);
-
-//        locationRequest.setInterval(Constants.INTERVAL);
-//        locationRequest.setFastestInterval(Constants.FASTEST_INTERVAL);
-//        locationRequest.setMaxWaitTime(Constants.MAX_WAIT);
-//        locationRequest.setPriority(Priority.PRIORITY_HIGH_ACCURACY);
 
         return builder.build();
     }

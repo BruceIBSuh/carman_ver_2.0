@@ -135,6 +135,9 @@ public class MainStationFragment extends Fragment implements
     @Override
     public void onPause() {
         super.onPause();
+        if(evFullList != null) evFullList.clear();
+        if(evSimpleList != null) evSimpleList.clear();
+        if(hydroList != null) hydroList.clear();
     }
 
     @Override
@@ -277,4 +280,5 @@ public class MainStationFragment extends Fragment implements
     public void setRecyclerStationViewScroll() {
          binding.recyclerStation.smoothScrollToPosition(0);
     }
+
 }

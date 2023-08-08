@@ -29,7 +29,6 @@ public class GeocoderReverseTask extends ThreadTask implements GeocoderReverseRu
         return mGeocoderReverseRunnable;
     }
 
-    void recycle() {}
 
     @Override
     public Location getLocation() {

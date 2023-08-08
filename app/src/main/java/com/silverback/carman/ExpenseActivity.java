@@ -91,7 +91,6 @@ public class ExpenseActivity extends BaseActivity {
         createTabLayout();
         createExpenseViewPager();
 
-
         binding.appbar.addOnOffsetChangedListener(new AppBarStateChangeListener() {
             @Override
             public void onStateChanged(AppBarLayout appBarLayout, AppbarState state) {

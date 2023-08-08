@@ -33,7 +33,6 @@ import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.ServiceManagerEntity;
 import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.FragmentServiceManagerBinding;
-import com.silverback.carman.dialogs.MemoPadDialog;
 import com.silverback.carman.dialogs.ServiceRegisterDialog;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.ThreadManager;
@@ -64,10 +63,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
     private Calendar calendar;
-
-    private MemoPadDialog memoPad;
     private ServiceRegisterDialog serviceRegisterDialog;
-
     private FragmentManager fm;
     private FragmentSharedModel fragmentModel;
     private LocationTask locationTask;
@@ -78,14 +74,12 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private SimpleDateFormat sdf;
     private JSONArray jsonServiceArray;
     private FavProviderEntity svcEntity;
-
     private int itemPos;
     private int serviceTotal;
     private boolean isGeofenceIntent;
     private boolean isSvcFavorite;
     private String svcId;
     private String svcName;
-    //private String geoSvcName;
     private long geoTime;
     private int category;
     private int autoId;
@@ -103,7 +97,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         calendar = Calendar.getInstance(Locale.getDefault());
         sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         df = BaseActivity.getDecimalFormatInstance();
-        memoPad = new MemoPadDialog();
         fm = getParentFragmentManager();
 
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
@@ -254,12 +247,6 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
     @Override
     public void setItemMemoTitle(String itemName, View view) {
-//        String memo = ((TextView)view).getText().toString();
-//        Bundle args = new Bundle();
-//        args.putString("title", itemName);
-//        args.putString("memo", memo);
-//        memoPad.setArguments(args);
-//        memoPad.show(getChildFragmentManager(), memoPad.getTag());
         ((ExpenseActivity)requireActivity()).showMemoPad(getChildFragmentManager(), view, itemName);
         getChildFragmentManager().setFragmentResultListener("memoPad", this, (req, res) ->
                 mAdapter.notifyItemChanged(itemPos, res.getString("memo"))

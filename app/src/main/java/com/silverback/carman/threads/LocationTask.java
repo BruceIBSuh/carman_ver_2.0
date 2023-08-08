@@ -18,10 +18,6 @@ public class LocationTask extends ThreadTask implements LocationRunnable.Locatio
         mLocationRunnable = new LocationRunnable(context, this);
     }
 
-//    void initLocationTask(LocationViewModel viewModel) {
-//        this.viewModel = viewModel;
-//    }
-
     Runnable getLocationRunnable() {
         return mLocationRunnable;
     }

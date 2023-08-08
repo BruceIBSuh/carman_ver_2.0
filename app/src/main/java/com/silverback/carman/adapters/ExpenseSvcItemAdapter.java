@@ -46,7 +46,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private enum ServicePeriod { MILEAGE, MONTH }
 
     private final OnParentFragmentListener callback;
-    private ServiceProgressTask progressTask;
+    //private ServiceProgressTask progressTask;
     private final JSONArray jsonArray;
     private final DecimalFormat df;
     private final SimpleDateFormat sdf;
@@ -199,7 +199,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     @Override
     public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
-       if(progressTask != null) progressTask = null;
+       //if(progressTask != null) progressTask = null;
     }
 
     private void animSlideUpAndDown(View target, int startValue, int endValue) {

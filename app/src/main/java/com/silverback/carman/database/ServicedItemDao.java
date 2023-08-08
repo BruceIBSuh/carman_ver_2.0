@@ -1,24 +1,15 @@
 package com.silverback.carman.database;
 
-import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
-import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
-import androidx.room.Update;
-
-import com.google.firebase.firestore.PropertyName;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 
 @Dao
 public abstract class ServicedItemDao {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(ServicedItemDao.class);
 
     @Query("SELECT item_id FROM ServicedItemEntity WHERE item_name=:name")
     public abstract int queryServicedItemByName(String name);

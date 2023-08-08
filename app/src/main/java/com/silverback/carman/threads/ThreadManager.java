@@ -91,10 +91,12 @@ public class ThreadManager {
                 if(task instanceof StationEvTask) {
                     Message evMessage = mMainHandler.obtainMessage(state, task);
                     evMessage.sendToTarget();
-                } else if(task instanceof ServiceProgressTask) {
-                    Message svcProgressMessage = mMainHandler.obtainMessage(state, task);
-                    svcProgressMessage.sendToTarget();
                 }
+
+//                else if(task instanceof ServiceProgressTask) {
+//                    Message svcProgressMessage = mMainHandler.obtainMessage(state, task);
+//                    svcProgressMessage.sendToTarget();
+//                }
                 break;
 
             case TASK_FAIL:

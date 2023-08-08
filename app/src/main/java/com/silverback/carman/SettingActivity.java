@@ -138,6 +138,7 @@ public class SettingActivity extends BaseActivity implements
 
         if(getIntent() != null) requestCode = getIntent().getIntExtra("caller", -1);
         resultIntent = new Intent();
+
         jsonDistArray = getDefaultDistrict();
         entity = new SettingPreferenceEntity();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);

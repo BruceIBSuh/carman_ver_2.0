@@ -1,18 +1,9 @@
 package com.silverback.carman.database;
 
-import android.os.Parcel;
-import android.os.Parcelable;
-
-import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
-import androidx.room.Fts4;
-import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
-import com.silverback.carman.utils.CustomPostingObject;
-
-//@Fts4
 @Entity
 public class SettingPreferenceEntity  {
    @PrimaryKey

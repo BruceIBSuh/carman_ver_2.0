@@ -8,25 +8,15 @@ import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
 import androidx.room.Insert;
-import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
-
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 
 @Dao
 public abstract class SettingPreferenceDao {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingPreferenceDao.class);
-
     @Query("SELECT rowid FROM SettingPreferenceEntity ORDER BY rowid DESC LIMIT 1")
     public abstract int getLastRowId();
-
-
-    @Query("SELECT auto_name FROM SettingPreferenceEntity")
-    public abstract LiveData<List<String>> loadAutoNames();
 
     @Query("SELECT rowid, auto_name FROM SettingPreferenceEntity ORDER BY rowid ASC")
     public abstract LiveData<List<AutoNameId>> loadAutoNameId();
@@ -34,11 +24,6 @@ public abstract class SettingPreferenceDao {
     @Query("SELECT auto_name, auto_info, fuel_type, total_mileage, avg_mileage " +
             "FROM SettingPreferenceEntity WHERE rowid=:autoId")
     public abstract LiveData<SettingPreference> loadAutoPreference(int autoId);
-
-    /*
-    @Query("SELECT * FROM SettingPreferenceEntity WHERE rowid=:autoId")
-    public abstract SettingPreference getAutoPreference(int autoId);
-    */
 
     @Query("SELECT auto_name FROM SettingPreferenceEntity WHERE rowid=:autoId")
     public abstract String getAutoName(int autoId);
@@ -52,7 +37,6 @@ public abstract class SettingPreferenceDao {
     @Query("SELECT auto_info FROM SettingPreferenceEntity WHERE rowid=:autoId")
     public abstract LiveData<String> loadAutoInfo(int autoId);
 
-    // Update an field separately.
     @Query("UPDATE SettingPreferenceEntity SET auto_name=:autoName WHERE rowid=:autoId")
     public abstract void updateAutoName(int autoId, String autoName);
 
@@ -71,7 +55,7 @@ public abstract class SettingPreferenceDao {
     @Query("DELETE FROM SettingPreferenceEntity WHERE rowid=:autoId")
     public abstract void deleteAutoPreference(int autoId);
 
-    @Insert//(onConflict=OnConflictStrategy.REPLACE)
+    @Insert
     public abstract void insertAuto(SettingPreferenceEntity auto);
 
     public static class SettingPreference implements Parcelable {
