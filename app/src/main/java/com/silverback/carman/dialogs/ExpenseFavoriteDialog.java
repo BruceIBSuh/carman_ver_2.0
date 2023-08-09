@@ -1,4 +1,4 @@
-package com.silverback.carman.fragments;
+package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.os.Bundle;
@@ -15,7 +15,7 @@ import com.silverback.carman.databinding.DialogFavoriteListBinding;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
-public class ExpenseFavListFragment extends DialogFragment {
+public class ExpenseFavoriteDialog extends DialogFragment {
 
     private DialogFavoriteListBinding binding;
     private FavoriteListAdapter mAdapter;
@@ -25,13 +25,11 @@ public class ExpenseFavListFragment extends DialogFragment {
     private String title;
     private int category;
 
-    private ExpenseFavListFragment() {}
-
+    private ExpenseFavoriteDialog() {}
     private static class LazyHolder {
-        static final ExpenseFavListFragment INSTANCE = new ExpenseFavListFragment();
+        static final ExpenseFavoriteDialog INSTANCE = new ExpenseFavoriteDialog();
     }
-
-    public static ExpenseFavListFragment newInstance(String title, int category) {
+    public static ExpenseFavoriteDialog newInstance(String title, int category) {
         Bundle args = new Bundle();
         args.putString("title", title);
         args.putInt("category", category);

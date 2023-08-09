@@ -45,6 +45,7 @@ import com.silverback.carman.database.ExpenseBaseEntity;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.GasManagerEntity;
 import com.silverback.carman.databinding.FragmentGasManagerBinding;
+import com.silverback.carman.dialogs.ExpenseFavoriteDialog;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationFavTask;
@@ -215,14 +216,18 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
             stnListTask = ThreadManager.startGasStationTask(stnListModel, location, defaultParams);
             stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), info -> {
-                binding.pbSearchStation.setVisibility(View.GONE);
                 if(info != null) this.stnInfo = info;
-                else binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
+
+                binding.pbSearchStation.setVisibility(View.GONE);
+                binding.btnGasFavorite.setVisibility(View.VISIBLE);
+                binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
             });
 
             stnListModel.getGasExceptionMessage().observe(getViewLifecycleOwner(), msg -> {
                 binding.pbSearchStation.setVisibility(View.GONE);
+                binding.btnGasFavorite.setVisibility(View.VISIBLE);
                 binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
+
                 String err = getString(R.string.err_no_server);
                 Snackbar snackbar = Snackbar.make(binding.getRoot(), err, Snackbar.LENGTH_INDEFINITE);
                 snackbar.setAction(R.string.btn_confirm, v -> {});
@@ -314,10 +319,14 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         ((ExpenseActivity)requireActivity()).showNumberPad(this, fm, v, title, type);
     }
 
-    private void initLocation() {
+    private void initLocationTask() {
         locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
+
+        binding.etStationName.getText().clear();
         binding.pbSearchStation.setVisibility(View.VISIBLE);
         binding.imgbtnGasSearch.setVisibility(View.GONE);
+        binding.btnGasFavorite.setVisibility(View.GONE);
+        binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_off);
     }
 
     private void initGeofenceIntentAction() {
@@ -325,7 +334,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         binding.etStationName.setText(stnName);
         binding.etLiterPrice.setText(this.literPrice = df.format(geoPrice));
         binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
-        //binding.btnGasDatetime.setVisibility(View.GONE);
     }
 
     private void setCurrentStation(StationGasRunnable.Item info) {
@@ -338,6 +346,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
             mRoom.favoriteModel().findFavStation(stnName, stnId, Constants.GAS).observe(
                     getViewLifecycleOwner(), stnName -> {
+                        binding.btnGasFavorite.setVisibility(View.VISIBLE);
                         if (TextUtils.isEmpty(stnName)) {
                             isFavoriteGas = false;
                             binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_off);
@@ -345,10 +354,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                             isFavoriteGas = true;
                             binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
                         }
-
-                    binding.pbSearchStation.setVisibility(View.GONE);
-                    binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
-                });
+                    });
         }
     }
 
@@ -363,12 +369,13 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
     public void setGasFavorite() {
         if(isGeofenceIntent) {
-            Toast.makeText(getContext(), getString(R.string.msg_noti_favorite), Toast.LENGTH_SHORT).show();
+            String msg = getString(R.string.msg_noti_favorite);
+            Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
             return;
         }
 
         if(TextUtils.isEmpty(stnName)) {
-            ExpenseFavListFragment.newInstance(getString(R.string.exp_title_fav_gas), Constants.GAS)
+            ExpenseFavoriteDialog.newInstance(getString(R.string.exp_title_fav_gas), Constants.GAS)
                     .show(requireActivity().getSupportFragmentManager(), null);
 
             mRoom.favoriteModel().queryFavProviders(Constants.GAS).observe(
@@ -563,6 +570,8 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
     private void updateFavroiteProvider(StationFavRunnable.Info info) {
         FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(info.stationName, info.stationId);
+        if(entity == null) return;
+
         entity.prevPrices = entity.oilPrices;
         Gson gson = new Gson();
         Type type = new TypeToken<List<StationFavRunnable.OilPrice>>(){}.getType();
@@ -598,23 +607,23 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil.setPermissionLauncher(singlePermLauncher, multiPermLauncher);
-            permUtil.checkRuntimeMultiPerm(requireActivity(), permissions, rationale, this::initLocation);
+            permUtil.checkRuntimeMultiPerm(requireActivity(), permissions, rationale, this::initLocationTask);
 
         } else {
             permUtil.setPermissionLauncher(singlePermLauncher, null);
-            permUtil.checkRuntimeSinglePerm(requireActivity(), permissions[0], rationale, this::initLocation);
+            permUtil.checkRuntimeSinglePerm(requireActivity(), permissions[0], rationale, this::initLocationTask);
         }
     }
 
     private void requestPermCallback(boolean isGranted) {
-        if(isGranted) initLocation();
+        if(isGranted) initLocationTask();
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
         boolean isGranted = false;
         for(Boolean b : result.values()) isGranted = b;
-        if(isGranted) initLocation();
+        if(isGranted) initLocationTask();
     }
 
 

@@ -30,7 +30,6 @@ import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.ServiceManagerDao;
 import com.silverback.carman.databinding.ItemviewExpenseSvcitemBinding;
-import com.silverback.carman.threads.ServiceProgressTask;
 import com.silverback.carman.utils.Constants;
 
 import org.json.JSONArray;
@@ -46,7 +45,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private enum ServicePeriod { MILEAGE, MONTH }
 
     private final OnParentFragmentListener callback;
-    //private ServiceProgressTask progressTask;
     private final JSONArray jsonArray;
     private final DecimalFormat df;
     private final SimpleDateFormat sdf;

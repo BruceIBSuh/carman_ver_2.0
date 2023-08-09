@@ -236,7 +236,6 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onResume() {
         super.onResume();
-        getViewModelStore().clear();
 
         if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
             binding.appbar.setExpanded(true, true);
@@ -530,7 +529,6 @@ public class MainActivity extends BaseActivity implements
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         progbtnList.get(progbtnId).setProgress();
 
-        locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         locationObserver = location -> {
             final FuelStation station = FuelStation.values()[progbtnId];
             switch (station) {
@@ -551,14 +549,26 @@ public class MainActivity extends BaseActivity implements
             String msg = getString(R.string.general_no_location);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
         });
+
+        locationTask = ThreadManager.fetchLocationTask(this, locationModel);
     }
 
     private void locateGasStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
         gasStationParams[0] = gasCode;
 
+        if (stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
+            stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
+            mLastLocation = location;
+        }
+
         gasObserver = stationList -> {
             if(stationList != null && stationList.size() > 0) {
+                //if(gasAdapter == null) {
+                    //gasAdapter = new StationGasAdapter(this);
+                    //mainStationFragment.setGasStationAdapter(gasAdapter);
+                //}
+
                 mainStationFragment.setGasStationList(stationList, FuelStation.GAS.ordinal());
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainStationFragment, mainStationFragment.getTag())
@@ -579,13 +589,10 @@ public class MainActivity extends BaseActivity implements
             );
         };
 
-
-        if (stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
-            stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
-            mLastLocation = location;
-        }
-
         stationViewModel.getNearStationList().observe(this, gasObserver);
+
+
+
     }
 
     private void locateEvStations(Location location) {

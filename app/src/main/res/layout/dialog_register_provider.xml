@@ -63,7 +63,7 @@
         android:layout_height="20dp"
         android:indeterminate="true"
         android:indeterminateTintMode="src_atop"
-        android:indeterminateTint="@android:color/darker_gray"
+        android:indeterminateTint="@android:color/white"
         app:layout_constraintBottom_toBottomOf="@+id/btn_current_location"
         app:layout_constraintEnd_toEndOf="@+id/btn_current_location"
         app:layout_constraintStart_toStartOf="@+id/btn_current_location"

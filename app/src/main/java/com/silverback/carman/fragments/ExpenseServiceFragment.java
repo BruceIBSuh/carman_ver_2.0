@@ -33,6 +33,7 @@ import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.ServiceManagerEntity;
 import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.FragmentServiceManagerBinding;
+import com.silverback.carman.dialogs.ExpenseFavoriteDialog;
 import com.silverback.carman.dialogs.ServiceRegisterDialog;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.ThreadManager;
@@ -336,7 +337,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
         }
 
         if(TextUtils.isEmpty(binding.etServiceProvider.getText())) {
-            ExpenseFavListFragment.newInstance(getString(R.string.exp_title_fav_svc), Constants.SVC)
+            ExpenseFavoriteDialog.newInstance(getString(R.string.exp_title_fav_svc), Constants.SVC)
                     .show(requireActivity().getSupportFragmentManager(), null);
 
         } else if(isSvcFavorite) {

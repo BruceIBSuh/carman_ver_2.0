@@ -30,11 +30,6 @@ public class StationViewModel extends ViewModel {
         return stnList;
     }
 
-    public MutableLiveData<List<StationGasRunnable.Item>> updateNearStationList() {
-        if(stnList == null) stnList = new MutableLiveData<>();
-        return stnList;
-    }
-
     public MutableLiveData<StationGasRunnable.Item> getCurrentStation() {
         if(currentStation == null) {
             currentStation = new MutableLiveData<>();

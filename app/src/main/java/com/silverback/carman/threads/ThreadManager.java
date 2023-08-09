@@ -92,11 +92,6 @@ public class ThreadManager {
                     Message evMessage = mMainHandler.obtainMessage(state, task);
                     evMessage.sendToTarget();
                 }
-
-//                else if(task instanceof ServiceProgressTask) {
-//                    Message svcProgressMessage = mMainHandler.obtainMessage(state, task);
-//                    svcProgressMessage.sendToTarget();
-//                }
                 break;
 
             case TASK_FAIL:

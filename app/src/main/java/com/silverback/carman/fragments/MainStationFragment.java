@@ -222,6 +222,7 @@ public class MainStationFragment extends Fragment implements
         gasListAdapter.submitGasStationList(gasStationList);
         callback.onStationsSet(FuelStation.GAS.ordinal());
     }
+
     public void setGasStationFacility(SparseArray<StationInfoRunnable.Info> sparseInfoArray) {
         gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray);
     }
