@@ -29,10 +29,12 @@ public class LocationTask extends ThreadTask implements LocationRunnable.Locatio
         setCurrentThread(thread);
     }
 
+
     @Override
     public void setCurrentLocation(Location location) {
         viewModel.getLocation().postValue(location);
     }
+
 
     @Override
     public void notifyLocationException(String msg) {

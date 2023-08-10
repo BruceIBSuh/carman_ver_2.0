@@ -71,7 +71,6 @@ public class LocationRunnable implements Runnable,
 
         } catch(InterruptedException e) {
             e.printStackTrace();
-            log.e("interrupted: %s", Thread.currentThread().isInterrupted());
         }
 
     }
@@ -88,39 +87,23 @@ public class LocationRunnable implements Runnable,
             Thread.currentThread().interrupt();
 
         } else {
-            try {
-                mFusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
-                   mLastLocation = location;
-                   log.i("Last Location: %s", mLastLocation);
-                });
 
-                final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
-                final CancellationToken token = new CancellationTokenSource().getToken();
-                mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
-                    log.i("Current Location: %s", location);
-                });
+            try {
 
                 mFusedLocationClient.requestLocationUpdates(locationRequest, new LocationCallback() {
                     @Override
                     public void onLocationResult(@NonNull LocationResult locationResult) {
                         super.onLocationResult(locationResult);
-                        for(Location location : locationResult.getLocations()) {
-                            log.i("request location updates: %s", location);
-                            if(!location.equals(mLastLocation)) {
-                                task.setCurrentLocation(location);
-                                task.handleLocationTask(LOCATION_TASK_COMPLETE);
-                                mFusedLocationClient.removeLocationUpdates(this);
-                            }
+                        for (Location location : locationResult.getLocations()) {
+                            log.i("request location update: %s", location);
+                            task.setCurrentLocation(location);
+                            task.handleLocationTask(LOCATION_TASK_COMPLETE);
                         }
 
-
+                        //mFusedLocationClient.removeLocationUpdates(this);
                     }
 
-
-
                 }, Looper.getMainLooper());
-
-
 
             } catch (SecurityException e) {
                 task.notifyLocationException(context.getString(R.string.location_exception_security));
