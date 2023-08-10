@@ -564,11 +564,6 @@ public class MainActivity extends BaseActivity implements
 
         gasObserver = stationList -> {
             if(stationList != null && stationList.size() > 0) {
-                //if(gasAdapter == null) {
-                    //gasAdapter = new StationGasAdapter(this);
-                    //mainStationFragment.setGasStationAdapter(gasAdapter);
-                //}
-
                 mainStationFragment.setGasStationList(stationList, FuelStation.GAS.ordinal());
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainStationFragment, mainStationFragment.getTag())
@@ -590,8 +585,6 @@ public class MainActivity extends BaseActivity implements
         };
 
         stationViewModel.getNearStationList().observe(this, gasObserver);
-
-
 
     }
 

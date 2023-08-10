@@ -100,7 +100,6 @@ public class LocationRunnable implements Runnable,
                     log.i("Current Location: %s", location);
                 });
 
-
                 mFusedLocationClient.requestLocationUpdates(locationRequest, new LocationCallback() {
                     @Override
                     public void onLocationResult(@NonNull LocationResult locationResult) {
