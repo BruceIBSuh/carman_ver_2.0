@@ -131,13 +131,11 @@ public class MainStationFragment extends Fragment implements
         return binding.getRoot();
     }
 
-
     @Override
     public void onPause() {
         super.onPause();
-        if(evFullList != null) evFullList.clear();
-        if(evSimpleList != null) evSimpleList.clear();
-        if(hydroList != null) hydroList.clear();
+        //if(evFullList != null) evFullList.clear();
+        //if(evSimpleList != null) evSimpleList.clear();
     }
 
     @Override

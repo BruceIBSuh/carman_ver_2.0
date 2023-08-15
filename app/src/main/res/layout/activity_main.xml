@@ -90,7 +90,6 @@
         android:layout_gravity="bottom"
         android:background="@color/recyclerDivider"
         app:layout_insetEdge="bottom">
-
         <com.silverback.carman.views.StationProgressButton
             android:id="@+id/progbtn_svc"
             android:layout_width="wrap_content"
@@ -120,7 +119,6 @@
             app:imgRef="@drawable/bg_hydrogen_station"
             app:btnId="hydro" />
 
-        <!-- Leave empty space centered in the bottom -->
         <View
             android:id="@+id/bottom_view2"
             android:visibility="invisible"

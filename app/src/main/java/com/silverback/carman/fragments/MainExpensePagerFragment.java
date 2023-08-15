@@ -198,7 +198,7 @@ public class MainExpensePagerFragment extends Fragment {
                 int index = i;
                 long start = setPreviousMonth(true);
                 long end = setPreviousMonth(false);
-                queryMonthlyExpense(start, end).observe(getViewLifecycleOwner(), expenses -> {
+                queryMonthlyExpense(start, end).observe(lifeCycleOwner, expenses -> {
                     count++;
                     for(ExpenseBaseDao.ExpenseByMonth expense : expenses) {
                         switch(index) {

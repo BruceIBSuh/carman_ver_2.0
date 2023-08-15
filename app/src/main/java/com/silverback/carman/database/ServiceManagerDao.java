@@ -4,6 +4,7 @@ import androidx.annotation.Keep;
 import androidx.lifecycle.LiveData;
 import androidx.room.ColumnInfo;
 import androidx.room.Dao;
+import androidx.room.Ignore;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
@@ -78,10 +79,12 @@ public abstract class ServiceManagerDao {
     }
 
     public static class LatestServiceData {
+        /*
         @Keep
+        @Ignore
         @ColumnInfo(name = "item_name")
         public String itemName;
-
+        */
         @ColumnInfo(name = "date_time")
         public long dateTime;
 
@@ -89,10 +92,12 @@ public abstract class ServiceManagerDao {
         public int mileage;
 
         @Keep
+        @Ignore
         @ColumnInfo(name = "service_center")
         public String serviceCenter;
 
         @Keep
+        @Ignore
         @ColumnInfo(name = "item_price")
         public String itemPrice;
 

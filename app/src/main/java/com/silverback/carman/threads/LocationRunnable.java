@@ -41,6 +41,7 @@ public class LocationRunnable implements Runnable,
     private LocationRequest locationRequest;
     private FusedLocationProviderClient mFusedLocationClient;
     private Location mLastLocation, mCurrentLocation;
+    private int index = 0;
 
     public interface LocationMethods {
         void setLocationThread(Thread thread);
@@ -69,9 +70,7 @@ public class LocationRunnable implements Runnable,
                     .addOnSuccessListener(this)
                     .addOnFailureListener(this);
 
-        } catch(InterruptedException e) {
-            e.printStackTrace();
-        }
+        } catch(InterruptedException e) { e.printStackTrace();}
 
     }
 
@@ -87,22 +86,38 @@ public class LocationRunnable implements Runnable,
             Thread.currentThread().interrupt();
 
         } else {
-
             try {
+
+                /*
+                mFusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
+                    log.i("get LastLocation: %s", location);
+                    mLastLocation = location;
+                    task.setCurrentLocation(location);
+                    task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                });
+
+                final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
+                final CancellationToken token = new CancellationTokenSource().getToken();
+                mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
+                    log.i("get CurrentLocation: %s", location);
+                    mCurrentLocation = location;
+                    task.setCurrentLocation(location);
+                    task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                });
+
+                 */
 
                 mFusedLocationClient.requestLocationUpdates(locationRequest, new LocationCallback() {
                     @Override
                     public void onLocationResult(@NonNull LocationResult locationResult) {
                         super.onLocationResult(locationResult);
                         for (Location location : locationResult.getLocations()) {
-                            log.i("request location update: %s", location);
+                            log.i("request location updates: %s, %s", index, location);
                             task.setCurrentLocation(location);
                             task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                            mFusedLocationClient.removeLocationUpdates(this);
                         }
-
-                        //mFusedLocationClient.removeLocationUpdates(this);
                     }
-
                 }, Looper.getMainLooper());
 
             } catch (SecurityException e) {

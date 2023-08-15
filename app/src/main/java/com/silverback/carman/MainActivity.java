@@ -30,6 +30,7 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -40,6 +41,7 @@ import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
+import com.silverback.carman.adapters.StationEvAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
@@ -120,11 +122,16 @@ public class MainActivity extends BaseActivity implements
     private StationGasTask stnGasTask;
     private StationEvTask stnEvTask;
     private StationHydroTask stnHydroTask;
+
+    private List<StationGasRunnable.Item> gasStationList;
+    private List<StationEvRunnable.Item> evStationList;
+
     private MainPricePagerAdapter mainPricePagerAdapter;
     private MainContentFragment mainContentFragment;
     private MainStationFragment mainStationFragment;
     private MainEmptyFragment mainEmptyFragment;
     private StationGasAdapter gasAdapter;
+    private StationEvAdapter evAdapter;
 
     private ApplyImageResourceUtil imgResUtil;
 
@@ -134,10 +141,13 @@ public class MainActivity extends BaseActivity implements
     private File tempFile;
     private boolean isGasPriceSaved;
     private boolean isFuelChanged;
-    private int progbtnId;
+    private boolean isStationUpdated;
     private boolean bStnOrder = false;
+
+    private int progbtnId;
     private int infoBoard = 0;
     private int prevBtnId = -1;
+
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getMainActivityResult);
@@ -201,8 +211,8 @@ public class MainActivity extends BaseActivity implements
             args.putBoolean("isAnimActive", true);
             mainContentFragment.setArguments(args);
             getSupportFragmentManager().beginTransaction()
-                    //.addToBackStack(null)
-                    .replace(R.id.nav_host_fragment, mainContentFragment, mainContentFragment.getTag())
+                    .addToBackStack(null)
+                    .replace(R.id.nav_host_fragment, mainContentFragment)
                     .commit();
         }).start();
 
@@ -232,7 +242,7 @@ public class MainActivity extends BaseActivity implements
 
         final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
         if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
-            locationTask = ThreadManager.fetchLocationTask(this, locationModel);
+            //locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         }
 
     }
@@ -320,7 +330,7 @@ public class MainActivity extends BaseActivity implements
         if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
             gasStationParams[0] = gasCode;
             stnGasTask = ThreadManager.startGasStationTask(stationViewModel, mLastLocation, gasStationParams);
-            stationViewModel.getNearStationList().observe(this, gasObserver);
+            //stationViewModel.getNearStationList().observe(this, gasObserver);
         }
     }
 
@@ -527,28 +537,29 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void locateStations(int progbtnId) {
-        mainStationFragment = new MainStationFragment(this);
+        log.i("progress button: %s", progbtnId);
         this.progbtnId = progbtnId;
-
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         progbtnList.get(progbtnId).setProgress();
 
+        mainStationFragment = new MainStationFragment(this);
+        final FuelStation station = FuelStation.values()[progbtnId];
+        if(station == FuelStation.GAS) {
+            this.gasAdapter = new StationGasAdapter(this);
+            mainStationFragment.setGasStationAdapter(gasAdapter);
+        }
+
+        locationTask = ThreadManager.fetchLocationTask(this, locationModel);
+        isStationUpdated = false;
 
         locationObserver = location -> {
-            log.i("Location in MainActivity: %s", location);
-            final FuelStation station = FuelStation.values()[progbtnId];
+            log.i("station: %s", station);
             switch (station) {
-                case GAS:
-                    this.gasAdapter = new StationGasAdapter(this);
-                    mainStationFragment.setGasStationAdapter(gasAdapter);
-                    locateGasStations(location);
-                    break;
+                case GAS: locateGasStations(location); break;
                 case SERVICE: locateSvcStations(location); break;
                 case EV: locateEvStations(location); break;
                 case HYDRO: locateHydroStations(location); break;
             }
-
-
         };
 
         locationModel.getLocation().observe(this, locationObserver);
@@ -557,28 +568,35 @@ public class MainActivity extends BaseActivity implements
             String msg = getString(R.string.general_no_location);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
         });
-
-        locationTask = ThreadManager.fetchLocationTask(this, locationModel);
     }
 
     private void locateGasStations(Location location) {
         gasStationParams[0] = gasCode;
+        //isStationUpdated = false;
+        if (stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
+            locationModel.getLocation().removeObserver(locationObserver);
+            stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
+            mLastLocation = location;
+            stationViewModel.getNearStationList().observe(this, this::updateGasStations);
 
-        log.i("Location in Gas Stations: %s, %s", mLastLocation, location);
+        } else {
+            if(!isStationUpdated) {
+                log.i("same place");
+                updateGasStations(gasStationList);
+                isStationUpdated = true;
+            }
+        }
 
-        gasObserver = stationList -> {
-            if(stationList != null && stationList.size() > 0) {
-                log.i("station list: %s", stationList.size());
-                locationModel.getLocation().removeObserver(locationObserver);
-                mainStationFragment.setGasStationList(stationList, FuelStation.GAS.ordinal());
+        /*
+        gasObserver = gasStationList -> {
+            if (gasStationList != null && gasStationList.size() > 0) {
+                mainStationFragment.setGasStationList(gasStationList, FuelStation.GAS.ordinal());
                 getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.nav_host_fragment, mainStationFragment, mainStationFragment.getTag())
+                        .replace(R.id.nav_host_fragment, mainStationFragment)
                         .setReorderingAllowed(true)
                         .addToBackStack(null)
                         .commit();
-
-                gasAdapter.submitGasStationList(stationList);
-
+                if (isFuelChanged) gasAdapter.submitGasStationList(gasStationList);
 
             } else {
                 stnGasTask = null;
@@ -586,74 +604,156 @@ public class MainActivity extends BaseActivity implements
                 addEmptyStationFragment();
             }
 
-            stationViewModel.getStationInfoArray().observe(MainActivity.this, sparseInfoArray ->
-                    mainStationFragment.setGasStationFacility(sparseInfoArray)
-            );
-
-            stationViewModel.getNearStationList().removeObserver(gasObserver);
+            stationViewModel.getStationInfoArray().observe(this, sparseInfoArray -> {
+                mainStationFragment.setGasStationFacility(sparseInfoArray);
+            });
         };
 
-        if (stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
-            log.i("start gas station task");
-            stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
-            mLastLocation = location;
-            stationViewModel.getNearStationList().observe(this, stationList -> {
-                locationModel.getLocation().removeObserver(locationObserver);
-                mainStationFragment.setGasStationList(stationList, FuelStation.GAS.ordinal());
-                getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.nav_host_fragment, mainStationFragment, mainStationFragment.getTag())
-                        .setReorderingAllowed(true)
-                        .addToBackStack(null)
-                        .commit();
-                gasAdapter.submitGasStationList(stationList);
+        stationViewModel.getNearStationList().observe(this, gasObserver);
+
+         */
+    }
+
+    private void updateGasStations(List<StationGasRunnable.Item> gasStationList) {
+        if (gasStationList != null && gasStationList.size() > 0) {
+            this.gasStationList = gasStationList;
+            mainStationFragment.setGasStationList(gasStationList, FuelStation.GAS.ordinal());
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.nav_host_fragment, mainStationFragment)
+                    .setReorderingAllowed(true)
+                    .addToBackStack(null)
+                    .commit();
+            //if (isFuelChanged)
+            gasAdapter.submitGasStationList(gasStationList);
+
+            stationViewModel.getStationInfoArray().observe(this, sparseInfoArray -> {
+                mainStationFragment.setGasStationFacility(sparseInfoArray);
             });
 
-        } else stationViewModel.getNearStationList().observe(this, gasObserver);
+        } else {
+            stnGasTask = null;
+            progbtnList.get(FuelStation.GAS.ordinal()).stopProgress();
+            addEmptyStationFragment();
+        }
     }
 
     private void locateEvStations(Location location) {
         binding.mainFab.setVisibility(View.GONE);
-        locationModel.getLocation().removeObserver(locationObserver);
-
+        /*
         if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
+            log.i("location out of distance");
+            //locationModel.getLocation().removeObserver(locationObserver);
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
         }
 
-        evObserver = evList -> {
+        stationViewModel.getEvStationList().observe(this, evList -> {
             if (evList != null && evList.size() > 0) {
-                stationViewModel.getEvStationList().removeObserver(evObserver);
                 mainStationFragment.setEvStationList(evList, progbtnId);
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainStationFragment)
-                        //.addToBackStack(null)
-                        //.setReorderingAllowed(true)
+                        .addToBackStack(null)
+                        .setReorderingAllowed(true)
+                        .commit();
+                //progbtnList.get(btnId).stopProgress();
+            } else {
+                log.i("no ev stations exists");
+                stnEvTask = null;
+                progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
+            }
+        });
+
+        stationViewModel.getEvExceptionMessage().observe(this, err -> {
+            stnEvTask = null;
+            progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
+        });
+
+        evObserver = evList -> {
+            if (evList != null && evList.size() > 0) {
+                mainStationFragment.setEvStationList(evList, progbtnId);
+                getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.nav_host_fragment, mainStationFragment)
+                        .addToBackStack(null)
+                        .setReorderingAllowed(true)
                         .commit();
             } else {
                 stnEvTask = null;
                 progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
             }
-
-
         };
 
-        stationViewModel.getEvStationList().observe(this, evObserver);
+         */
+
+        evObserver = this::updateEvStations;
+        if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
+            log.i("location out of distance");
+            locationModel.getLocation().removeObserver(locationObserver);
+            stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
+            mLastLocation = location;
+            stationViewModel.getEvStationList().observe(this, evObserver);
+        } else updateEvStations(evStationList);
+
         stationViewModel.getEvExceptionMessage().observe(this, err -> {
             stnEvTask = null;
             progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
         });
     }
 
+    private void updateEvStations(List<StationEvRunnable.Item> evStationList) {
+        if (evStationList != null && evStationList.size() > 0) {
+            log.i("update ev stations: %s", evStationList.size());
+            this.evStationList = evStationList;
+            mainStationFragment.setEvStationList(evStationList, progbtnId);
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.nav_host_fragment, mainStationFragment)
+                    .addToBackStack(null)
+                    .setReorderingAllowed(true)
+                    .commit();
+
+
+        } else {
+            stnEvTask = null;
+            progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
+        }
+    }
+
 
     private void locateHydroStations(Location location) {
         locationModel.getLocation().removeObserver(locationObserver);
 
-        hydroObserver = hydroList -> {
+        if(stnHydroTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
+            locationModel.getLocation().removeObserver(locationObserver);
+            stnHydroTask = ThreadManager.startHydroStationTask(this, stationViewModel, location);
+            mLastLocation = location;
+        }
+
+        stationViewModel.getHydroStationList().observe(this, hydroList -> {
             if(hydroList != null && hydroList.size() > 0) {
-                stationViewModel.getHydroStationList().removeObserver(hydroObserver);
                 mainStationFragment.setHydroStationList(hydroList, progbtnId);
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainStationFragment)
+                        .addToBackStack(null)
+                        .setReorderingAllowed(true)
+                        .commit();
+            } else {
+                stnHydroTask = null;
+                progbtnList.get(FuelStation.HYDRO.ordinal()).stopProgress();
+            }
+        });
+
+        stationViewModel.getHydroExceptionMessage().observe(this, err -> {
+            stnHydroTask = null;
+            progbtnList.get(progbtnId).stopProgress();
+        });
+
+        /*
+        hydroObserver = hydroList -> {
+            if(hydroList != null && hydroList.size() > 0) {
+                mainStationFragment.setHydroStationList(hydroList, progbtnId);
+                getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.nav_host_fragment, mainStationFragment)
+                        //.addToBackStack(null)
+                        //.setReorderingAllowed(true)
                         .commit();
             } else {
                 stnHydroTask = null;
@@ -662,16 +762,13 @@ public class MainActivity extends BaseActivity implements
 
         };
 
-        if(stnHydroTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
-            stnHydroTask = ThreadManager.startHydroStationTask(this, stationViewModel, location);
-            mLastLocation = location;
-        }
-
         stationViewModel.getHydroStationList().observe(this, hydroObserver);
         stationViewModel.getHydroExceptionMessage().observe(this, err -> {
             stnHydroTask = null;
             progbtnList.get(progbtnId).stopProgress();
         });
+
+         */
     }
 
     private void locateSvcStations(Location location) {

@@ -8,6 +8,9 @@ import android.os.Looper;
 import android.os.Message;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.ImageViewModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 import com.silverback.carman.viewmodels.OpinetViewModel;
@@ -19,6 +22,8 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 public class ThreadManager {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(ThreadManager.class);
 
     public final int TASK_COMPLETE = 1;
     public final int TASK_FAIL = -1;
@@ -91,6 +96,10 @@ public class ThreadManager {
                 if(task instanceof StationEvTask) {
                     Message evMessage = mMainHandler.obtainMessage(state, task);
                     evMessage.sendToTarget();
+
+                } else if(task instanceof LocationTask) {
+                    Message locationMessage = mMainHandler.obtainMessage(state, task);
+                    locationMessage.sendToTarget();
                 }
                 break;
 

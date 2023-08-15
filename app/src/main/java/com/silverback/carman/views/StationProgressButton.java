@@ -24,7 +24,6 @@ public class StationProgressButton extends LinearLayout {
     private Context context;
     private int pbColorRef;
     private int btnId;
-    private boolean isProgress;
 
     public StationProgressButton(Context context) {
         super(context);
@@ -43,7 +42,6 @@ public class StationProgressButton extends LinearLayout {
     private void getAttribute(Context context, AttributeSet attrs) {
         binding = ViewProgressButtonBinding.inflate(LayoutInflater.from(context), this, true);
         this.context = context;
-        this.isProgress = false;
         mSettings = PreferenceManager.getDefaultSharedPreferences(context);
 
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.StationProgressButton);
@@ -94,9 +92,9 @@ public class StationProgressButton extends LinearLayout {
     }
 
     public void setProgress() {
+        binding.progressBar.setBackgroundColor(pbColorRef);
         binding.progressBar.setIndeterminate(true);
         binding.progressBar.setScaleY(4f);
-        this.isProgress = true;
     }
 
     public void stopProgress() {
@@ -104,15 +102,13 @@ public class StationProgressButton extends LinearLayout {
         pbColorRef = ContextCompat.getColor(context, android.R.color.holo_red_light);
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.progressBar.setScaleY(1f);
-        isProgress = false;
     }
 
     public void resetProgress(){
         binding.progressBar.setIndeterminate(false);
-        pbColorRef = ContextCompat.getColor(context, android.R.color.white);
+        pbColorRef = ContextCompat.getColor(context, R.color.recyclerDivider);
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.progressBar.setScaleY(1f);
-        isProgress = false;
     }
 
 }
