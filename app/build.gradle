@@ -16,6 +16,7 @@ android {
         targetSdkVersion 33
         versionCode 1
         versionName "alpha_1.0"
+        vectorDrawables.useSupportLibrary = true;
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 

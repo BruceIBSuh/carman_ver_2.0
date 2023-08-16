@@ -30,7 +30,6 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -41,7 +40,6 @@ import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
-import com.silverback.carman.adapters.StationEvAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
@@ -113,10 +111,6 @@ public class MainActivity extends BaseActivity implements
     private StationViewModel stationViewModel;
     private Observer<Location> locationObserver;
 
-    private Observer<List<StationGasRunnable.Item>> gasObserver;
-    private Observer<List<StationEvRunnable.Item>> evObserver;
-    private Observer<List<StationHydroRunnable.HydroStationObj>> hydroObserver;
-
     private Location mLastLocation;
     private GasPriceTask gasPriceTask;
     private LocationTask locationTask;
@@ -133,8 +127,6 @@ public class MainActivity extends BaseActivity implements
     private MainStationFragment mainStationFragment;
     private MainEmptyFragment mainEmptyFragment;
     private StationGasAdapter gasAdapter;
-    private StationEvAdapter evAdapter;
-
     private ApplyImageResourceUtil imgResUtil;
 
     private List<StationProgressButton> progbtnList;
@@ -544,7 +536,6 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void locateStations(int progbtnId) {
-        log.i("progress button: %s", progbtnId);
         mainStationFragment = new MainStationFragment(this);
         getViewModelStore().clear();
         isStationUpdated = false;
@@ -586,40 +577,12 @@ public class MainActivity extends BaseActivity implements
 
             stationViewModel.getNearStationList().observe(this, this::updateGasStations);
 
-
         } else {
             if(this.progbtnId == FuelStation.GAS.ordinal() && !isStationUpdated) {
-                log.i("gas stations within the radius");
                 updateGasStations(gasStationList);
                 isStationUpdated = true;
             }
         }
-
-        /*
-        gasObserver = gasStationList -> {
-            if (gasStationList != null && gasStationList.size() > 0) {
-                mainStationFragment.setGasStationList(gasStationList, FuelStation.GAS.ordinal());
-                getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.nav_host_fragment, mainStationFragment)
-                        .setReorderingAllowed(true)
-                        .addToBackStack(null)
-                        .commit();
-                if (isFuelChanged) gasAdapter.submitGasStationList(gasStationList);
-
-            } else {
-                stnGasTask = null;
-                progbtnList.get(FuelStation.GAS.ordinal()).stopProgress();
-                addEmptyStationFragment();
-            }
-
-            stationViewModel.getStationInfoArray().observe(this, sparseInfoArray -> {
-                mainStationFragment.setGasStationFacility(sparseInfoArray);
-            });
-        };
-
-        stationViewModel.getNearStationList().observe(this, gasObserver);
-
-         */
     }
 
     private void updateGasStations(List<StationGasRunnable.Item> gasStationList) {
@@ -631,8 +594,7 @@ public class MainActivity extends BaseActivity implements
                     .setReorderingAllowed(true)
                     .addToBackStack(null)
                     .commit();
-            //if (isFuelChanged)
-            gasAdapter.submitGasStationList(gasStationList);
+            if(isFuelChanged) gasAdapter.submitGasStationList(gasStationList);
 
             stationViewModel.getStationInfoArray().observe(this, sparseInfoArray -> {
                 if(this.progbtnId == FuelStation.GAS.ordinal())
@@ -648,53 +610,8 @@ public class MainActivity extends BaseActivity implements
 
     private void locateEvStations(Location location) {
         binding.mainFab.setVisibility(View.GONE);
-        /*
-        if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
-            log.i("location out of distance");
-            //locationModel.getLocation().removeObserver(locationObserver);
-            stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
-            mLastLocation = location;
-        }
-
-        stationViewModel.getEvStationList().observe(this, evList -> {
-            if (evList != null && evList.size() > 0) {
-                mainStationFragment.setEvStationList(evList, progbtnId);
-                getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.nav_host_fragment, mainStationFragment)
-                        .addToBackStack(null)
-                        .setReorderingAllowed(true)
-                        .commit();
-                //progbtnList.get(btnId).stopProgress();
-            } else {
-                log.i("no ev stations exists");
-                stnEvTask = null;
-                progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
-            }
-        });
-
-        stationViewModel.getEvExceptionMessage().observe(this, err -> {
-            stnEvTask = null;
-            progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
-        });
-
-        evObserver = evList -> {
-            if (evList != null && evList.size() > 0) {
-                mainStationFragment.setEvStationList(evList, progbtnId);
-                getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.nav_host_fragment, mainStationFragment)
-                        .addToBackStack(null)
-                        .setReorderingAllowed(true)
-                        .commit();
-            } else {
-                stnEvTask = null;
-                progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
-            }
-        };
-
-         */
 
         if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
-            log.i("location out of distance");
             locationModel.getLocation().removeObserver(locationObserver);
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
@@ -707,7 +624,6 @@ public class MainActivity extends BaseActivity implements
 
         } else {
             if(this.progbtnId == FuelStation.EV.ordinal() && !isStationUpdated) {
-                log.i("ev stations within the radius");
                 updateEvStations(evStationList);
                 isStationUpdated = true;
             }
@@ -716,7 +632,6 @@ public class MainActivity extends BaseActivity implements
 
     private void updateEvStations(List<StationEvRunnable.Item> evStationList) {
         if (evStationList != null && evStationList.size() > 0) {
-            log.i("update ev stations: %s", evStationList.size());
             this.evStationList = evStationList;
             mainStationFragment.setEvStationList(evStationList, progbtnId);
             getSupportFragmentManager().beginTransaction()
@@ -745,58 +660,15 @@ public class MainActivity extends BaseActivity implements
 
         } else {
             if(this.progbtnId == FuelStation.HYDRO.ordinal() && !isStationUpdated) {
-                log.i("hydro stations within the radius");
                 updateHydroStations(hydroStationList);
                 isStationUpdated = true;
             }
         }
-
-        /*
-        stationViewModel.getHydroStationList().observe(this, hydroList -> {
-            if(hydroList != null && hydroList.size() > 0) {
-                mainStationFragment.setHydroStationList(hydroList, progbtnId);
-                getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.nav_host_fragment, mainStationFragment)
-                        .addToBackStack(null)
-                        .setReorderingAllowed(true)
-                        .commit();
-            } else {
-                stnHydroTask = null;
-                progbtnList.get(FuelStation.HYDRO.ordinal()).stopProgress();
-            }
-        });
-
-        stationViewModel.getHydroExceptionMessage().observe(this, err -> {
-            stnHydroTask = null;
-            progbtnList.get(progbtnId).stopProgress();
-        });
-
-        hydroObserver = hydroList -> {
-            if(hydroList != null && hydroList.size() > 0) {
-                mainStationFragment.setHydroStationList(hydroList, progbtnId);
-                getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.nav_host_fragment, mainStationFragment)
-                        //.addToBackStack(null)
-                        //.setReorderingAllowed(true)
-                        .commit();
-            } else {
-                stnHydroTask = null;
-                progbtnList.get(FuelStation.HYDRO.ordinal()).stopProgress();
-            }
-
-        };
-
-        stationViewModel.getHydroStationList().observe(this, hydroObserver);
-        stationViewModel.getHydroExceptionMessage().observe(this, err -> {
-            stnHydroTask = null;
-            progbtnList.get(progbtnId).stopProgress();
-        });
-
-         */
     }
 
     private void updateHydroStations(List<StationHydroRunnable.HydroStationObj> hydroStations) {
         if(hydroStations != null && hydroStations.size() > 0) {
+            this.hydroStationList = hydroStations;
             mainStationFragment.setHydroStationList(hydroStations, progbtnId);
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.nav_host_fragment, mainStationFragment)
@@ -963,31 +835,41 @@ public class MainActivity extends BaseActivity implements
         StorageReference childRef = storageRef.child(path);
         boolean isHtml = path.contains(".html");
 
-        try {
-            tempFile = File.createTempFile("tmpContent", "txt");
-            childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
-                try (InputStream is = new FileInputStream(tempFile.getPath());
-                     BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
-                    String line;
-                    while ((line = br.readLine()) != null) {
-                        sb.append(line).append("\n");
+        if(isHtml) {
+            log.i("url: %s", childRef);
+            final String strUrl = "https://firebasestorage.googleapis.com/v0/b/carman-sib.appspot.com/o/" +
+                    "admin_docs%2Fprivacy.html?alt=media&token=74298b1e-7a06-47fd-9a86-e506af679ee0";
+            showFooterItem(title, strUrl, true);
+
+        } else {
+            try {
+                tempFile = File.createTempFile("tmpContent", "txt");
+                childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
+                    try (InputStream is = new FileInputStream(tempFile.getPath());
+                         BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            sb.append(line).append("\n");
+                        }
+
+                        if (!tempFile.delete()) {
+                            String msg = getString(R.string.main_footer_delete_tempFile);
+                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (IOException e) {
+                        e.printStackTrace();
                     }
 
-                    if (!tempFile.delete()) {
-                        String msg = getString(R.string.main_footer_delete_tempFile);
-                        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
-                    }
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+                    if (isFullScreen) showFooterItem(title, sb.toString(), false);
+                    else showPermisionGuide(title, sb.toString());
+                });
 
-                if (isFullScreen) showFooterItem(title, sb.toString(), isHtml);
-                else showPermisionGuide(title, sb.toString());
-            });
-
-        } catch (IOException e) {
-            e.printStackTrace();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
+
+
     }
 
     private void showFooterItem(String title, String content, boolean isHtml) {

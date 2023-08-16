@@ -18,21 +18,14 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsResponse;
 import com.google.android.gms.location.LocationSettingsStates;
-import com.google.android.gms.location.Priority;
-import com.google.android.gms.tasks.CancellationToken;
-import com.google.android.gms.tasks.CancellationTokenSource;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.silverback.carman.R;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.CarmanLocationHelper;
 import com.silverback.carman.utils.Constants;
 
 public class LocationRunnable implements Runnable,
         OnFailureListener, OnSuccessListener<LocationSettingsResponse> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(LocationRunnable.class);
 
     private static final int REQUEST_CHECK_LOCATION_SETTINGS = 1000;
 
@@ -40,7 +33,7 @@ public class LocationRunnable implements Runnable,
     private final LocationMethods task;
     private LocationRequest locationRequest;
     private FusedLocationProviderClient mFusedLocationClient;
-    private Location mLastLocation, mCurrentLocation;
+    private Location mLastLocation;
     private int index = 0;
 
     public interface LocationMethods {
@@ -88,33 +81,24 @@ public class LocationRunnable implements Runnable,
         } else {
             try {
                 mFusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
-                    log.i("get LastLocation: %s", location);
-                    mLastLocation = location;
-                    task.setCurrentLocation(location);
-                    task.handleLocationTask(LOCATION_TASK_COMPLETE);
-                });
-                /*
-                final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
-                final CancellationToken token = new CancellationTokenSource().getToken();
-                mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
-                    log.i("get CurrentLocation: %s", location);
-                    mCurrentLocation = location;
-                    task.setCurrentLocation(location);
-                    task.handleLocationTask(LOCATION_TASK_COMPLETE);
-                });
+                    if(location != null) {
+                        mLastLocation = location;
+                        task.setCurrentLocation(location);
+                        task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                    }
 
-                 */
+                });
 
                 mFusedLocationClient.requestLocationUpdates(locationRequest, new LocationCallback() {
                     @Override
                     public void onLocationResult(@NonNull LocationResult locationResult) {
                         super.onLocationResult(locationResult);
                         for (Location location : locationResult.getLocations()) {
-                            log.i("request location updates: %s, %s", index, location);
                             if(mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
                                 task.setCurrentLocation(location);
                                 task.handleLocationTask(LOCATION_TASK_COMPLETE);
                                 mFusedLocationClient.removeLocationUpdates(this);
+                                break;
                             }
                         }
 

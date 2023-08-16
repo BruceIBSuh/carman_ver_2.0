@@ -2,16 +2,9 @@ package com.silverback.carman.threads;
 
 import android.content.Context;
 import android.location.Location;
-
-import com.google.android.gms.location.FusedLocationProviderClient;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.LocationViewModel;
 
 public class LocationTask extends ThreadTask implements LocationRunnable.LocationMethods {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(LocationTask.class);
-
     static final int LOCATION_TASK_COMPLETE = 1;
     static final int LOCATION_TASK_FAIL = -1;
 

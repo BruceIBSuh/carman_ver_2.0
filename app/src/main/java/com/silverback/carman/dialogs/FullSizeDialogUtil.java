@@ -19,6 +19,8 @@ public class FullSizeDialogUtil extends DialogFragment {
     private String title;
     private String content;
 
+    private boolean isHTML;
+
     public static FullSizeDialogUtil getInstance(String title, String content, boolean isHtml) {
         if(dialogUtil == null) dialogUtil = new FullSizeDialogUtil();
 
@@ -36,11 +38,11 @@ public class FullSizeDialogUtil extends DialogFragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
+        this.isHTML = requireArguments().getBoolean("isHtml");
         this.title = requireArguments().getString("title");
-        this.content = (requireArguments().getBoolean("isHtml"))?
-                Html.fromHtml(requireArguments().getString("content")).toString() :
-                requireArguments().getString("content");
+        this.content = isHTML
+                ? Html.fromHtml(requireArguments().getString("content")).toString()
+                : requireArguments().getString("content");
     }
 
     @Override
@@ -49,7 +51,13 @@ public class FullSizeDialogUtil extends DialogFragment {
 
         binding = DialogFullScreenBinding.inflate(inflater, container, false);
         binding.tvTitle.setText(title);
-        binding.tvContent.setText(content);
+        if(isHTML) {
+            binding.webview.setVisibility(View.VISIBLE);
+            binding.webview.loadUrl(content);
+        } else {
+            binding.tvContent.setVisibility(View.VISIBLE);
+            binding.tvContent.setText(content);
+        }
 
         binding.btnConfirm.setOnClickListener(v -> {
             Bundle result = new Bundle();

@@ -107,7 +107,7 @@
 
     <string name="main_subtitle_collapsed">평균</string>
     <string name="main_footer_terms">이용약관</string>
-    <string name="main_footer_policy">개인정보보호정책</string>
+    <string name="main_footer_policy">개인정보 보호정책</string>
     <string name="main_footer_services">전체서비스</string>
     <string name="main_footer_company">SILVERBACK TRUST</string>
     <string name="main_footer_delete_tempFile">임시파일 삭제 실패</string>
@@ -594,7 +594,7 @@
     <string name="err_expense_mileage">입력 주행거리가 현재 주행거리보다 클 수 없습니다</string>
 
     <!-- Server Connection Error -->
-    <string name="server_error_opinet_price">서버 연결에 실패해서 가격 정보를 받지 못했습니다</string>
+    <string name="server_error_opinet_price">서버 연결에 실패해서 실시간 가격 정보를 받지 못했습니다</string>
 
 
     <!-- ContentDescription -->
