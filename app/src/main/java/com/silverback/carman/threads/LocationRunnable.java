@@ -87,15 +87,13 @@ public class LocationRunnable implements Runnable,
 
         } else {
             try {
-
-                /*
                 mFusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
                     log.i("get LastLocation: %s", location);
                     mLastLocation = location;
                     task.setCurrentLocation(location);
                     task.handleLocationTask(LOCATION_TASK_COMPLETE);
                 });
-
+                /*
                 final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
                 final CancellationToken token = new CancellationTokenSource().getToken();
                 mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
@@ -113,10 +111,15 @@ public class LocationRunnable implements Runnable,
                         super.onLocationResult(locationResult);
                         for (Location location : locationResult.getLocations()) {
                             log.i("request location updates: %s, %s", index, location);
-                            task.setCurrentLocation(location);
-                            task.handleLocationTask(LOCATION_TASK_COMPLETE);
-                            mFusedLocationClient.removeLocationUpdates(this);
+                            if(mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
+                                task.setCurrentLocation(location);
+                                task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                                mFusedLocationClient.removeLocationUpdates(this);
+                            }
                         }
+
+                        if(index == 2) mFusedLocationClient.removeLocationUpdates(this);
+                        else index ++;
                     }
                 }, Looper.getMainLooper());
 
