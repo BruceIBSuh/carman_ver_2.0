@@ -94,7 +94,8 @@ public class LocationRunnable implements Runnable,
                     public void onLocationResult(@NonNull LocationResult locationResult) {
                         super.onLocationResult(locationResult);
                         for (Location location : locationResult.getLocations()) {
-                            if(mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
+                            if(mLastLocation == null) mLastLocation = location;
+                            else if(mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION){
                                 task.setCurrentLocation(location);
                                 task.handleLocationTask(LOCATION_TASK_COMPLETE);
                                 mFusedLocationClient.removeLocationUpdates(this);
