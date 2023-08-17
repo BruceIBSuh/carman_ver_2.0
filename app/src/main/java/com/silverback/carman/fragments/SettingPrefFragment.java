@@ -1,11 +1,6 @@
 package com.silverback.carman.fragments;
 
 
-import static com.silverback.carman.SettingActivity.PREF_AUTODATA;
-import static com.silverback.carman.SettingActivity.PREF_AUTONAME;
-import static com.silverback.carman.SettingActivity.PREF_USERNAME;
-import static com.silverback.carman.SettingActivity.PREF_USER_IMAGE;
-
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
@@ -166,7 +161,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         } else permUtil.setPermissionLauncher(singleLauncher, null);
 
         userInfo = findPreference("category_userinfo");
-        String uri = mSettings.getString(PREF_USER_IMAGE, null);
+        String uri = mSettings.getString(Constants.USER_IMAGE, null);
         if(!TextUtils.isEmpty(uri)) glideUserImageToIcon(Uri.parse(uri));
 
         Preference userImgPref = findPreference("userImage");
@@ -179,21 +174,21 @@ public class SettingPrefFragment extends SettingBaseFragment {
             return true;
         });
 
-        userNamePref = findPreference(PREF_USERNAME);
-        String userName = mSettings.getString(PREF_USERNAME, getString(R.string.pref_entry_void));
+        userNamePref = findPreference(Constants.USER_NAME);
+        String userName = mSettings.getString(Constants.USER_NAME, getString(R.string.pref_entry_void));
         userNamePref.setSummary(userName);
         userNamePref.setOnPreferenceClickListener(view -> {
             SettingUserNameDialog userNameDialog = new SettingUserNameDialog(userName, userId);
             getChildFragmentManager().setFragmentResultListener("reqUserName", this, (req, res) -> {
                 String result = res.getString("userName", getString(R.string.pref_entry_void));
                 userNamePref.setSummary(result);
-                mSettings.edit().putString(PREF_USERNAME, result).apply();
+                mSettings.edit().putString(Constants.USER_NAME, result).apply();
             });
             userNameDialog.show(getChildFragmentManager(), userNameDialog.getTag());
             return true;
         });
 
-        autoNamePref = findPreference(PREF_AUTONAME);
+        autoNamePref = findPreference(Constants.AUTO_NAME);
         assert autoNamePref != null;
         autoNamePref.setSummary(autoPref.autoName);
         autoNamePref.setOnPreferenceClickListener(preference -> {
@@ -201,7 +196,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
             return true;
         });
 
-        autoInfoPref = findPreference(PREF_AUTODATA);
+        autoInfoPref = findPreference(Constants.AUTO_DATA);
         assert autoInfoPref != null;
         if(!TextUtils.isEmpty(autoPref.autoInfo)) {
             parseAutoData(autoPref.autoInfo);
@@ -480,7 +475,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 Snackbar.make(parentView, msg, Snackbar.LENGTH_SHORT).show();
 
                 userRef.update("user_pic", null).addOnSuccessListener(bVoid -> {
-                    mSettings.edit().putString(PREF_USER_IMAGE, null).apply();
+                    mSettings.edit().putString(Constants.USER_IMAGE, null).apply();
                     updatePostUserImage(null);
                 }).addOnFailureListener(Throwable::printStackTrace);
 
@@ -502,7 +497,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
                 userRef.set(uriUserImage, SetOptions.merge()).addOnCompleteListener(userimgTask -> {
                     if(userimgTask.isSuccessful()) {
-                        mSettings.edit().putString(PREF_USER_IMAGE, uri.toString()).apply();
+                        mSettings.edit().putString(Constants.USER_IMAGE, uri.toString()).apply();
                     }
                 });
 

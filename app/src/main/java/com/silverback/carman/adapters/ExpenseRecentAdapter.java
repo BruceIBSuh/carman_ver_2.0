@@ -38,7 +38,7 @@ public class ExpenseRecentAdapter extends FragmentStateAdapter{
 
     @Override
     public int getItemCount() {
-        return Constants.NUM_RECENT_PAGES;
+        return Constants.NUM_RECENT_EXPENSES;
     }
 
 }

@@ -55,6 +55,7 @@ import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.BoardCommentAdapter;
 import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.databinding.BoardFragmentReadBinding;
+import com.silverback.carman.dialogs.CustomDialogFragment;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;

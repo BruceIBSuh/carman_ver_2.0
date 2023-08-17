@@ -233,21 +233,21 @@ public class SettingActivity extends BaseActivity implements
         binding.spinner.setVisibility(View.GONE);
 
         switch(pref.getKey()) {
-            case PREF_FAVORITE_GAS:
+            case Constants.FAVORITE_GAS:
                 args.putInt("category", Constants.GAS);
                 title = getString(R.string.pref_favorite_gas);
                 break;
-            case PREF_FAVORITE_SVC:
+            case Constants.FAVORITE_SVC:
                 args.putInt("category", Constants.SVC);
                 title = getString(R.string.pref_favorite_svc);
                 break;
-            case PREF_AUTODATA:
+            case Constants.AUTO_DATA:
                 title = getString(R.string.pref_auto_title);
                 args.putInt("autoId", autoId);
                 args.putString("autoInfo", autoInfo);
 
                 break;
-            case PREF_SVC_ITEMS:
+            case Constants.SERVICE_CHKLIST:
                 title = getString(R.string.pref_service_chklist);
                 break;
             default: title = null;
@@ -268,7 +268,7 @@ public class SettingActivity extends BaseActivity implements
     public void onAutoPreferenceChanged(Preference preference, Object value) {
         resultIntent.putExtra("autoId", autoId);
         switch(preference.getKey()) {
-            case PREF_AUTONAME:
+            case Constants.AUTO_NAME:
                 spinnerAdapter.changeItem(autoNameArray.indexOfKey(autoId), (String) value);
                 spinnerAdapter.notifyDataSetChanged();
                 resultIntent.putExtra("autoName", (String)value);
@@ -289,7 +289,7 @@ public class SettingActivity extends BaseActivity implements
                 mRoom.settingPreferenceModel().updateFuelType(autoId, (String)value);
                 break;
 
-            case "carman_pref_autodata":
+            case Constants.AUTO_DATA:
                 this.autoInfo = (String)value;
                 if(autoInfo != null) resultIntent.putExtra("autofilter", autoInfo);
                 break;
@@ -302,12 +302,12 @@ public class SettingActivity extends BaseActivity implements
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         resultIntent.putExtra("autoId", autoId);
         switch(key) {
-            case PREF_USERNAME:
+            case Constants.USER_NAME:
                 String userName = sharedPreferences.getString(key, null);
                 if(!TextUtils.isEmpty(userName)) resultIntent.putExtra("userName", userName);
                 break;
 
-            case PREF_DISTRICT:
+            case Constants.DISTRICT:
                 try {
                     String jsonDist = sharedPreferences.getString(key, null);
                     JSONArray jsonDistArray = new JSONArray(jsonDist);
@@ -316,12 +316,12 @@ public class SettingActivity extends BaseActivity implements
                 } catch(JSONException e) {e.printStackTrace();}
                 break;
 
-            case PREF_SEARCH_RADIUS:
+            case Constants.SEARCH_RADIUS:
                 String radius = sharedPreferences.getString(key, null);
                 resultIntent.putExtra("searchRadius", radius);
                 break;
 
-            case PREF_GEOFENCE_NOTI:
+            case Constants.GEOFENCE_NOTI:
                 switchPref = settingFragment.findPreference(key);
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
 
@@ -337,7 +337,7 @@ public class SettingActivity extends BaseActivity implements
 
                 break;
 
-            case PREF_USER_IMAGE:
+            case Constants.USER_IMAGE:
                 String userImage = sharedPreferences.getString(key, null);
                 resultIntent.putExtra("userImage", userImage);
                 break;
@@ -520,12 +520,12 @@ public class SettingActivity extends BaseActivity implements
                 break;
 
             case Constants.REQUEST_BOARD_SETTING_AUTOCLUB:
-                Preference autoPref = fragment.findPreference(PREF_AUTODATA);
+                Preference autoPref = fragment.findPreference(Constants.AUTO_DATA);
                 Objects.requireNonNull(autoPref).setIcon(R.drawable.setting_arrow_indicator);
                 break;
 
             case Constants.REQUEST_MAIN_SETTING_RADIUS:
-                Preference radiusPref = fragment.findPreference(PREF_SEARCH_RADIUS);
+                Preference radiusPref = fragment.findPreference(Constants.SEARCH_RADIUS);
                 Objects.requireNonNull(radiusPref).setIcon(R.drawable.setting_arrow_indicator);
                 break;
         }

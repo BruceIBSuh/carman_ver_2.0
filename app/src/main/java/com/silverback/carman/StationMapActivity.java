@@ -67,7 +67,6 @@ public class StationMapActivity extends AppCompatActivity implements
     }
     public enum ItemType { STATION_INFO, COMMENT, AD }
     public enum State { EXPANDED, COLLAPSED, IDLE }
-    private static final int PAGINATION = Constants.MAP_COMMENT_NUM;
 
     private ActivityStationMapBinding binding;
     private LocationManager locationManager;
@@ -364,7 +363,7 @@ public class StationMapActivity extends AppCompatActivity implements
         // Query comments with the station id, which should be paginated.
         final DocumentReference docref = firestore.collection("gas_eval").document(stnId);
         queryComment = docref.collection("comments").orderBy("timestamp", Query.Direction.DESCENDING);
-        queryComment.limit(PAGINATION).get().addOnSuccessListener(querySnapshot -> {
+        queryComment.limit(Constants.MAP_COMMENT_PAGINATION).get().addOnSuccessListener(querySnapshot -> {
             this.queryCommentShot = querySnapshot;
             final int commentItemType = ItemType.COMMENT.ordinal();
             for(DocumentSnapshot document : querySnapshot) {
@@ -519,7 +518,7 @@ public class StationMapActivity extends AppCompatActivity implements
 
     private void setNextQuery() {
         DocumentSnapshot lastVisible = queryCommentShot.getDocuments().get(queryCommentShot.size() - 1);
-        queryComment.startAfter(lastVisible).limit(PAGINATION).get()
+        queryComment.startAfter(lastVisible).limit(Constants.MAP_COMMENT_PAGINATION).get()
                 .addOnSuccessListener(nextShot -> {
                     if(nextShot.size() > 0) {
                         final int itemType = ItemType.COMMENT.ordinal();

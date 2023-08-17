@@ -92,9 +92,10 @@ public class MainExpensePagerFragment extends Fragment {
                 expConfigBinding = MainContentPagerConfigBinding.inflate(inflater, container, false);
                 monthlyExpense.setMonthlyExpenseConfig();
                 return expConfigBinding.getRoot();
-        }
 
-        return null;
+            default: return null;
+
+        }
     }
 
     @Override

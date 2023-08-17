@@ -213,7 +213,7 @@ public class IntroActivity extends BaseActivity  {
             opinetModel.districtPriceDone().observe(this, isSaved -> {
                 try {
                     if(isSaved) {
-                        mSettings.edit().putLong(Constants.OPINET_UPDATE, System.currentTimeMillis()).apply();
+                        mSettings.edit().putLong(Constants.OPINET_PRICE_UPDATE, System.currentTimeMillis()).apply();
                     } else throw new FileNotFoundException();
 
                 } catch (FileNotFoundException e) { e.printStackTrace();}
@@ -262,7 +262,7 @@ public class IntroActivity extends BaseActivity  {
 
     public boolean checkPriceUpdate() {
         long currentTime = System.currentTimeMillis();
-        long lastUpdate = mSettings.getLong(Constants.OPINET_UPDATE, 0L);
+        long lastUpdate = mSettings.getLong(Constants.OPINET_PRICE_UPDATE, 0L);
         return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
     }
 

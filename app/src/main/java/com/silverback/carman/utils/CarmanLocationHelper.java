@@ -27,7 +27,7 @@ public class CarmanLocationHelper implements
 
     public LocationRequest createLocationRequest() {
         LocationRequest.Builder builder = new LocationRequest.Builder(
-                Priority.PRIORITY_HIGH_ACCURACY, Constants.INTERVAL
+                Priority.PRIORITY_HIGH_ACCURACY, Constants.LOCATION_INTERVAL
         );
 
         return builder.build();

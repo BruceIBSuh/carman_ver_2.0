@@ -1,8 +1,5 @@
 package com.silverback.carman;
 
-import static com.silverback.carman.SettingActivity.PREF_USERNAME;
-import static com.silverback.carman.SettingActivity.PREF_USER_IMAGE;
-
 import android.Manifest;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
@@ -253,12 +250,12 @@ public class MainActivity extends BaseActivity implements
             //mainContentFragment.setRecyclerViewScroll();
         }
 
-        String userName = mSettings.getString(PREF_USERNAME, "Carman");
+        String userName = mSettings.getString(Constants.USER_NAME, "Carman");
         String autoName = mRoom.settingPreferenceModel().getAutoName(autoId);
         actionBar.setTitle(userName);
         actionBar.setSubtitle(autoName);
 
-        String userImg = mSettings.getString(PREF_USER_IMAGE, null);
+        String userImg = mSettings.getString(Constants.USER_IMAGE, null);
         String imgPath = "android.resource://com.silverback.carman/drawable/";
         String imgUri = (TextUtils.isEmpty(userImg))? imgPath + "ic_user_blank_gray": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
@@ -404,13 +401,13 @@ public class MainActivity extends BaseActivity implements
     public void onClickFooterItem(FooterItem footerItem) {
         switch(footerItem) {
             case TERMS:
-                String termsTitle = getString(R.string.main_footer_terms);
-                downloadDialogContent(termsTitle, "admin_docs/TermsAndConditions", true);
+                String termsOfUse = getString(R.string.main_footer_terms);
+                downloadDialogContent(termsOfUse, "admin_docs/TermsAndConditions", true);
                 break;
 
             case POLICY:
-                String privacyTitle = getString(R.string.main_footer_policy);
-                downloadDialogContent(privacyTitle, "admin_docs/carman_privacy.txt", true);
+                String privacyPolicy = getString(R.string.main_footer_policy);
+                downloadDialogContent(privacyPolicy, "admin_docs/carman_privacy.txt", true);
                 break;
 
             case MENUTREE:
@@ -540,6 +537,7 @@ public class MainActivity extends BaseActivity implements
         getViewModelStore().clear();
         isStationUpdated = false;
 
+
         this.progbtnId = progbtnId;
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         progbtnList.get(progbtnId).setProgress();
@@ -570,17 +568,21 @@ public class MainActivity extends BaseActivity implements
 
     private void locateGasStations(Location location) {
         gasStationParams[0] = gasCode;
-        if (stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
+        if (stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_STATION_DISTANCE) {
+            log.i("locate gas station out of the radius");
             locationModel.getLocation().removeObserver(locationObserver);
-            stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
-            mLastLocation = location;
 
-            stationViewModel.getNearStationList().observe(this, this::updateGasStations);
+            if(!isStationUpdated) {
+                stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
+                mLastLocation = location;
+                stationViewModel.getNearStationList().observe(this, this::updateGasStations);
+                isStationUpdated = true;
+            }
 
         } else {
             if(this.progbtnId == FuelStation.GAS.ordinal() && !isStationUpdated) {
                 updateGasStations(gasStationList);
-                isStationUpdated = true;
+                isStationUpdated = false;
             }
         }
     }
@@ -594,10 +596,11 @@ public class MainActivity extends BaseActivity implements
                     .setReorderingAllowed(true)
                     .addToBackStack(null)
                     .commit();
-            if(isFuelChanged) gasAdapter.submitGasStationList(gasStationList);
+
+            if(isFuelChanged || isStationUpdated) gasAdapter.submitGasStationList(gasStationList);
 
             stationViewModel.getStationInfoArray().observe(this, sparseInfoArray -> {
-                if(this.progbtnId == FuelStation.GAS.ordinal())
+                if(this.progbtnId == FuelStation.GAS.ordinal() && isStationUpdated)
                     mainStationFragment.setGasStationFacility(sparseInfoArray);
             });
 
@@ -611,7 +614,7 @@ public class MainActivity extends BaseActivity implements
     private void locateEvStations(Location location) {
         binding.mainFab.setVisibility(View.GONE);
 
-        if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
+        if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_STATION_DISTANCE) {
             locationModel.getLocation().removeObserver(locationObserver);
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
@@ -647,7 +650,7 @@ public class MainActivity extends BaseActivity implements
 
 
     private void locateHydroStations(Location location) {
-        if(stnHydroTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_LOCATION) {
+        if(stnHydroTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_STATION_DISTANCE) {
             locationModel.getLocation().removeObserver(locationObserver);
             stnHydroTask = ThreadManager.startHydroStationTask(this, stationViewModel, location);
             mLastLocation = location;
@@ -831,19 +834,19 @@ public class MainActivity extends BaseActivity implements
 
     private void downloadDialogContent(String title, String path, boolean isFullScreen) {
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
-        StringBuffer sb = new StringBuffer();
         StorageReference childRef = storageRef.child(path);
         boolean isHtml = path.contains(".html");
 
         if(isHtml) {
-            log.i("url: %s", childRef);
             final String strUrl = "https://firebasestorage.googleapis.com/v0/b/carman-sib.appspot.com/o/" +
                     "admin_docs%2Fprivacy.html?alt=media&token=74298b1e-7a06-47fd-9a86-e506af679ee0";
-            showFooterItem(title, strUrl, true);
+            if(isFullScreen) showFooterItem(title, strUrl, true);
 
         } else {
             try {
+                StringBuffer sb = new StringBuffer();
                 tempFile = File.createTempFile("tmpContent", "txt");
+
                 childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
                     try (InputStream is = new FileInputStream(tempFile.getPath());
                          BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
@@ -923,7 +926,7 @@ public class MainActivity extends BaseActivity implements
         String fuel = (TextUtils.isEmpty(type))? "B027" : type;
         return new String[]{
                 fuel,
-                mSettings.getString(Constants.SEARCHING_RADIUS, "2500"),
+                mSettings.getString(Constants.SEARCH_RADIUS, "2500"),
                 mSettings.getString(Constants.ORDER, "2")
         };
     }

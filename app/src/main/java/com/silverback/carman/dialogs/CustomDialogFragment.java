@@ -1,4 +1,4 @@
-package com.silverback.carman.fragments;
+package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.os.Bundle;
@@ -54,12 +54,10 @@ public class CustomDialogFragment extends DialogFragment {
         builder.setView(binding.getRoot()).setPositiveButton("confirm", (dialog, which) -> {
             switch(category) {
                 case Constants.GAS:
-                    //fragmentModel.setAlertGasResult(true);
                     fragmentModel.getAlertGasResult().setValue(true);
                     break;
 
                 case Constants.SVC:
-                    //fragmentModel.setAlertSvcResult(true);
                     fragmentModel.getAlertSvcResult().setValue(true);
                     break;
 

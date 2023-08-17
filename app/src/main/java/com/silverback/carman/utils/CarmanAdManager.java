@@ -104,7 +104,7 @@ public class CarmanAdManager {
             streamLength = bmpByteArray.length;
             compressDensity -= 5;
 
-        } while (streamLength >= Constants.MAX_ENDINGAD_SIZE);
+        } while (streamLength >= Constants.MAX_CLOSING_AD_SIZE);
 
         return bmpByteArray;
     }

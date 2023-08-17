@@ -79,7 +79,7 @@
             app:negativeButtonText="@string/dialog_btn_cancel" />
         <ListPreference
             app:title="@string/pref_location_radius"
-            app:key="carman_pref_searching_radius"
+            app:key="carman_pref_search_radius"
             app:entries="@array/list_station_radius_name"
             app:entryValues="@array/list_station_radius_value"
             app:defaultValue="1,000"

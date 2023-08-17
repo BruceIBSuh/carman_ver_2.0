@@ -22,7 +22,7 @@ public abstract class ServiceManagerDao {
             "FROM ServiceManagerEntity " +
             "INNER JOIN ExpenseBaseEntity ON ServiceManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "WHERE ExpenseBaseEntity.autoId=:autoId ORDER BY date_time DESC " +
-            "LIMIT " + Constants.NUM_RECENT_PAGES)
+            "LIMIT " + Constants.NUM_RECENT_EXPENSES)
 
     @SuppressWarnings(RoomWarnings.CURSOR_MISMATCH)
     public abstract LiveData<List<RecentServiceData>> loadRecentServiceData(int autoId);

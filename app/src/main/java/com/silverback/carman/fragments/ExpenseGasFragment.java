@@ -217,7 +217,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             stnListTask = ThreadManager.startGasStationTask(stnListModel, location, defaultParams);
             stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), info -> {
                 if(info != null) this.stnInfo = info;
-
                 binding.pbSearchStation.setVisibility(View.GONE);
                 binding.btnGasFavorite.setVisibility(View.VISIBLE);
                 binding.imgbtnGasSearch.setVisibility(View.VISIBLE);

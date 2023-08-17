@@ -363,7 +363,7 @@ public class ExpenseActivity extends BaseActivity {
     public final String[] getNearStationParams() {
         String[] defaultParams = new String[3];
         defaultParams[0] = mSettings.getString(Constants.FUEL, "B027");
-        defaultParams[1] = mSettings.getString(Constants.SEARCHING_RADIUS, "2500");
+        defaultParams[1] = mSettings.getString(Constants.SEARCH_RADIUS, "2500");
         defaultParams[2] = mSettings.getString(Constants.ORDER, "2");
 
         return defaultParams;

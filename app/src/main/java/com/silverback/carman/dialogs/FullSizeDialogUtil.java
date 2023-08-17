@@ -1,5 +1,6 @@
 package com.silverback.carman.dialogs;
 
+import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.text.Html;
@@ -10,6 +11,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
 
+import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogFullScreenBinding;
 
 public class FullSizeDialogUtil extends DialogFragment {
@@ -40,9 +42,7 @@ public class FullSizeDialogUtil extends DialogFragment {
         super.onCreate(savedInstanceState);
         this.isHTML = requireArguments().getBoolean("isHtml");
         this.title = requireArguments().getString("title");
-        this.content = isHTML
-                ? Html.fromHtml(requireArguments().getString("content")).toString()
-                : requireArguments().getString("content");
+        this.content = requireArguments().getString("content");
     }
 
     @Override
@@ -52,10 +52,12 @@ public class FullSizeDialogUtil extends DialogFragment {
         binding = DialogFullScreenBinding.inflate(inflater, container, false);
         binding.tvTitle.setText(title);
         if(isHTML) {
+            binding.scrollview.setVisibility(View.GONE);
             binding.webview.setVisibility(View.VISIBLE);
             binding.webview.loadUrl(content);
         } else {
-            binding.tvContent.setVisibility(View.VISIBLE);
+            binding.webview.setVisibility(View.GONE);
+            binding.scrollview.setVisibility(View.VISIBLE);
             binding.tvContent.setText(content);
         }
 
@@ -80,5 +82,4 @@ public class FullSizeDialogUtil extends DialogFragment {
         super.onDestroyView();
         binding = null;
     }
-
 }

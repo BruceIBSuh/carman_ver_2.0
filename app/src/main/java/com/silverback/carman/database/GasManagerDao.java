@@ -18,7 +18,7 @@ public abstract class GasManagerDao {
     @Query("SELECT date_time, mileage, stn_name, gas_payment, gas_amount FROM GasManagerEntity  " +
             "INNER JOIN ExpenseBaseEntity ON GasManagerEntity.base_id = ExpenseBaseEntity.rowid " +
             "WHERE ExpenseBaseEntity.autoId=:autoId ORDER BY date_time DESC " +
-            "LIMIT " + Constants.NUM_RECENT_PAGES)
+            "LIMIT " + Constants.NUM_RECENT_EXPENSES)
     public abstract LiveData<List<RecentGasData>> loadRecentGasData(int autoId);
 
     @Query("SELECT wash_payment, extra_payment FROM ExpenseBaseEntity " +
