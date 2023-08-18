@@ -230,10 +230,10 @@ public class MainActivity extends BaseActivity implements
             startActivity(boardIntent);
         });
 
-        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
-        if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
-            locationTask = ThreadManager.fetchLocationTask(this, locationModel);
-        }
+//        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
+//        if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
+//            locationTask = ThreadManager.fetchLocationTask(this, locationModel);
+//        }
 
     }
 
@@ -244,11 +244,12 @@ public class MainActivity extends BaseActivity implements
         if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
             binding.appbar.setExpanded(true, true);
             mainStationFragment.setRecyclerStationViewScroll();
-
-        } else {
-            locationModel.getLocation().removeObserver(locationObserver);
-            //mainContentFragment.setRecyclerViewScroll();
         }
+
+//        } else {
+//            locationModel.getLocation().removeObserver(locationObserver);
+//            //mainContentFragment.setRecyclerViewScroll();
+//        }
 
         String userName = mSettings.getString(Constants.USER_NAME, "Carman");
         String autoName = mRoom.settingPreferenceModel().getAutoName(autoId);
@@ -571,7 +572,6 @@ public class MainActivity extends BaseActivity implements
         if (stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_STATION_DISTANCE) {
             log.i("locate gas station out of the radius");
             locationModel.getLocation().removeObserver(locationObserver);
-
             if(!isStationUpdated) {
                 stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
                 mLastLocation = location;
@@ -814,16 +814,18 @@ public class MainActivity extends BaseActivity implements
 
         String district = resultIntent.getStringExtra("distCode");
         String searchRadius = resultIntent.getStringExtra("searchRadius");
-
+        log.i("setting distrCode result: %s", district);
         if(!TextUtils.isEmpty(searchRadius)) {
             stnGasTask = null;
             gasStationParams[1] = searchRadius;
         }
 
         if(!TextUtils.isEmpty(district)) {
+            log.i("opinet gas price done");
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, district);
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
+                    log.i("opinet gas price done");
                     setGasSpinnerSelection(gasCode);
                     createGasInfoBar();
                     mainPricePagerAdapter.notifyItemChanged(0, gasCode);

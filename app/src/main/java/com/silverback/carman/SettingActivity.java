@@ -60,27 +60,7 @@ public class SettingActivity extends BaseActivity implements
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
         SharedPreferences.OnSharedPreferenceChangeListener {
 
-    public static final String PREF_USERNAME = "carman_pref_username";
-    public static final String PREF_AUTONAME = "carman_pref_autoname";
-    public static final String PREF_AUTODATA = "carman_pref_autodata";
-    //public static final String PREF_AUTOMODEL = "carman_pref_automodel";
-    //public static final String PREF_AUTOMAKER = "carman_pref_automaker";
-    //public static final String PREF_AUTOTYPE = "carman_pref_autotype";
-    //public static final String PREF_AUTOYEAR = "carman_pref_autoyear";
-    //public static final String PREF_ENGINETYPE = "carman_pref_enginetype";
-    public static final String PREF_ODOMETER = "carman_pref_odometer";
-    public static final String PREF_MILEAGE_YEAR = "carman_pref_avg_mileage";
-    public static final String PREF_DISTRICT ="carman_pref_district";
-    public static final String PREF_FUELTYPE = "carman_pref_ls_fuel";
-    public static final String PREF_SEARCH_RADIUS = "carman_pref_searching_radius";
     public static final String PREF_GEOFENCE_NOTI = "carman_pref_geofence_notification";
-    public static final String PREF_USER_IMAGE = "carman_pref_userpic";
-    //public static final String PREF_FAVORITE = "carman_pref_favorite_provider";
-    public static final String PREF_FAVORITE_GAS = "carman_pref_favorite_gas";
-    public static final String PREF_FAVORITE_SVC = "carman_pref_favorite_svc";
-    public static final String PREF_SVC_ITEMS = "carman_pref_svc_chklist";
-
-    public static final int REQUEST_CODE_CROP = 12;
     public static final int REQUEST_PERM_CAMERA = 1000;
 
     private Intent resultIntent;
@@ -94,8 +74,6 @@ public class SettingActivity extends BaseActivity implements
     private SettingAutoSpinnerAdapter spinnerAdapter;
     private SparseArray<String> autoNameArray;
     private JSONArray jsonDistArray;
-
-
     private ActivitySettingsBinding binding;
     private CarmanSwitchPreference switchPref;
     private LiveData<SettingPreferenceDao.SettingPreference> prefLiveData;

@@ -1,6 +1,7 @@
 package com.silverback.carman.threads;
 
 import android.content.Context;
+
 import com.silverback.carman.viewmodels.OpinetViewModel;
 
 public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetPriceListMethods {
@@ -65,9 +66,7 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
                     isSaved = false;
                     break;
 
-                default:
-                    isSaved = true;
-                    break;
+                default: isSaved = true; break;
             }
 
             viewModel.districtPriceDone().postValue(isSaved);

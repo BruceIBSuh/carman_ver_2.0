@@ -5,7 +5,9 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.adapter.FragmentViewHolder;
+
 import com.silverback.carman.fragments.MainPricePagerFragment;
+
 import java.util.List;
 
 public class MainPricePagerAdapter extends FragmentStateAdapter {

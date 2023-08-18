@@ -90,7 +90,7 @@ public class GasPriceRunnable implements Runnable {
     private static class RetrofitClient {
         private final RetrofitApi retrofitApi;
         private RetrofitClient() {
-            Gson gson = new GsonBuilder()/*.setLenient()*/.create();
+            Gson gson = new GsonBuilder().create();
             Retrofit retrofit = new Retrofit.Builder()
                     .baseUrl(BASE_URL)
                     .client(okHttpClient)
@@ -148,6 +148,7 @@ public class GasPriceRunnable implements Runnable {
                 case SIDO:
                     task.setGasPriceThread(Thread.currentThread());
                     if(Thread.interrupted()) throw new InterruptedException();
+
                     final String sidoCode = task.getDistrictCode().substring(0, 2);
                     Call<SidoPriceModel> sidoCall = RetrofitClient.getIntance()
                             .getRetrofitApi()
@@ -167,7 +168,6 @@ public class GasPriceRunnable implements Runnable {
                             } else {
                                 task.setErrorMessage("empty list");
                                 task.handlePriceTaskState(TASK_FAIL);
-
                             }
                         }
 
