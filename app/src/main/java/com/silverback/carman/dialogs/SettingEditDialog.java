@@ -3,6 +3,7 @@ package com.silverback.carman.dialogs;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.text.InputType;
+import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -63,7 +64,11 @@ public class SettingEditDialog extends DialogFragment {
 
     private void updatePreference() {
         Bundle result = new Bundle();
-        result.putString("summary", binding.etPrefValue.getText().toString().trim());
+        String value;
+        if(TextUtils.isEmpty(binding.etPrefValue.getText())) value = summary;
+        else value = binding.etPrefValue.getText().toString();
+
+        result.putString("summary", value.trim());
         getParentFragmentManager().setFragmentResult("preference", result);
         dismiss();
     }

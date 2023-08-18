@@ -3,6 +3,7 @@ package com.silverback.carman.fragments;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -116,7 +117,10 @@ public class SettingSvcItemFragment extends Fragment implements
                     dlgFragment.show(getChildFragmentManager(), null);
                     getChildFragmentManager().setFragmentResultListener("serviceItem",
                             getViewLifecycleOwner(), (requestKey, result) -> {
-                                if (requestKey.matches("serviceItem")) addNewItem(result);
+                                if (requestKey.matches("serviceItem")) {
+                                    if(TextUtils.isEmpty(result.getString("name"))) addNewItem(result);
+                                }
+
                             });
 
                     return true;

@@ -52,22 +52,18 @@ public class FullSizeDialogUtil extends DialogFragment {
         binding = DialogFullScreenBinding.inflate(inflater, container, false);
         binding.tvTitle.setText(title);
         if(isHTML) {
-            binding.scrollview.setVisibility(View.GONE);
-            binding.webview.setVisibility(View.VISIBLE);
-            binding.webview.loadUrl(content);
+            binding.layoutTextview.setVisibility(View.GONE);
+            binding.layoutWebview.setVisibility(View.VISIBLE);
+            binding.webviewContent.loadUrl(content);
+            binding.btnWebview.setOnClickListener(v -> closeFullSizeDialog());
         } else {
-            binding.webview.setVisibility(View.GONE);
-            binding.scrollview.setVisibility(View.VISIBLE);
+            binding.layoutWebview.setVisibility(View.GONE);
+            binding.layoutTextview.setVisibility(View.VISIBLE);
             binding.tvContent.setText(content);
+            binding.btnTextview.setOnClickListener(v -> closeFullSizeDialog());
         }
 
-        binding.btnConfirm.setOnClickListener(v -> {
-            Bundle result = new Bundle();
-            result.putBoolean("confirm", true);
-            getParentFragmentManager().setFragmentResult("fullSizeDialog", result);
-            this.dismiss();
-        });
-
+        binding.imgviewClose.setOnClickListener(v -> closeFullSizeDialog());
         return binding.getRoot();
     }
 
@@ -81,5 +77,12 @@ public class FullSizeDialogUtil extends DialogFragment {
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+    }
+
+    private void closeFullSizeDialog() {
+        Bundle result = new Bundle();
+        result.putBoolean("confirm", true);
+        getParentFragmentManager().setFragmentResult("fullSizeDialog", result);
+        this.dismiss();
     }
 }

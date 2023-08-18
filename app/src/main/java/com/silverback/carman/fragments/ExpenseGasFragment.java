@@ -557,7 +557,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                 final String payment = binding.tvGasPayment.getText().toString();
                 int price = Objects.requireNonNull(df.parse(unitPrice)).intValue();
                 int paid = Objects.requireNonNull(df.parse(payment)).intValue();
-                String gasAmount = String.valueOf(paid/price);
+                String gasAmount = String.valueOf(paid / price);
                 binding.tvGasAmount.setText(gasAmount);
             } catch(ParseException | NullPointerException e) {
                 e.printStackTrace();

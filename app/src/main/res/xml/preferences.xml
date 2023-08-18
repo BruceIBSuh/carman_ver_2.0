@@ -44,27 +44,6 @@
             app:key="avgMileage"
             app:title="@string/pref_title_avgMileage"
             app:defaultValue="5000" />
-
-        <!--
-        <ListPreference
-            app:title="연료"
-            app:key="carman_pref_ls_fuel"
-            app:entries="@array/spinner_fuel_name"
-            app:entryValues="@array/spinner_fuel_code"
-            app:defaultValue="@string/default_fuel_code" />
-
-        <EditTextPreference
-            app:key="carman_pref_odometer"
-            app:title="누적 주행거리(Odometer)"
-            app:defaultValue="@string/default_odometer"
-            app:useSimpleSummaryProvider="false"/>
-
-        <EditTextPreference
-            app:key="carman_pref_avg_mileage"
-            app:title="연간 평균 주행거리(Mileage)"
-            app:defaultValue="@string/default_mileage"
-            app:useSimpleSummaryProvider="false"/>
-        -->
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -114,13 +93,6 @@
             app:summaryOn="@string/pref_app_geofnece_on"
             app:summaryOff= "@string/pref_app_geofence_off"
             app:layout="@layout/view_switch_pref" />
-
-<!--        <SwitchPreferenceCompat-->
-<!--            app:title="@string/pref_app_geofence_title"-->
-<!--            app:key="carman_pref_geofence_notification"-->
-<!--            app:defaultValue= "false"-->
-<!--            app:summaryOn="@string/pref_app_geofnece_on"-->
-<!--            app:summaryOff= "@string/pref_app_geofence_off" />-->
 
     </PreferenceCategory>
 

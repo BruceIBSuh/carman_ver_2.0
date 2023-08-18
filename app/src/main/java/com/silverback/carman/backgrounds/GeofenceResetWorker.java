@@ -73,10 +73,6 @@ public class GeofenceResetWorker extends Worker {
 
     }
 
-
-    // GeofencingRequest and its nested GeofencingRequestBuilder is to specify the geofences to monitor
-    // and to set how related geofence events are triggered.
-    // Initial trigger should be preferred to set INITIAL_TRIGGER_DWELL for reducing alert spam.
     private GeofencingRequest getGeofencingRequest() {
         GeofencingRequest.Builder requestBuilder = new GeofencingRequest.Builder();
         requestBuilder.setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER);
@@ -86,8 +82,6 @@ public class GeofenceResetWorker extends Worker {
 
     private PendingIntent getGeofencePendingIntent() {
         if(mGeofencePendingIntent != null) return mGeofencePendingIntent;
-        // To get the same pending intent back when calling addGeofences() and removeGeofences(),
-        // use FLAG_UPDATE_CURRENT.
         Intent geoIntent = new Intent(context, GeofenceBroadcastReceiver.class);
         geoIntent.setAction(Constants.GEOFENCE_NOTI);
         mGeofencePendingIntent = PendingIntent.getBroadcast (context, 0, geoIntent,

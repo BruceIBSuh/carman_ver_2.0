@@ -3,7 +3,6 @@ package com.silverback.carman;
 import android.Manifest;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
@@ -46,8 +45,6 @@ import com.silverback.carman.dialogs.PermGuideDialog;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -88,8 +85,6 @@ public class MainActivity extends BaseActivity implements
         MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     private enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
@@ -229,12 +224,6 @@ public class MainActivity extends BaseActivity implements
             boardIntent.putExtra("category", BoardActivity.PostingBoard.AUTOCLUB.ordinal());
             startActivity(boardIntent);
         });
-
-//        final String perm = Manifest.permission.ACCESS_FINE_LOCATION;
-//        if(ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
-//            locationTask = ThreadManager.fetchLocationTask(this, locationModel);
-//        }
-
     }
 
     @Override
@@ -245,11 +234,6 @@ public class MainActivity extends BaseActivity implements
             binding.appbar.setExpanded(true, true);
             mainStationFragment.setRecyclerStationViewScroll();
         }
-
-//        } else {
-//            locationModel.getLocation().removeObserver(locationObserver);
-//            //mainContentFragment.setRecyclerViewScroll();
-//        }
 
         String userName = mSettings.getString(Constants.USER_NAME, "Carman");
         String autoName = mRoom.settingPreferenceModel().getAutoName(autoId);
@@ -327,7 +311,6 @@ public class MainActivity extends BaseActivity implements
         if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
             gasStationParams[0] = gasCode;
             stnGasTask = ThreadManager.startGasStationTask(stationViewModel, mLastLocation, gasStationParams);
-            //stationViewModel.getNearStationList().observe(this, gasObserver);
         }
     }
 
@@ -570,7 +553,6 @@ public class MainActivity extends BaseActivity implements
     private void locateGasStations(Location location) {
         gasStationParams[0] = gasCode;
         if (stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_STATION_DISTANCE) {
-            log.i("locate gas station out of the radius");
             locationModel.getLocation().removeObserver(locationObserver);
             if(!isStationUpdated) {
                 stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
@@ -814,18 +796,15 @@ public class MainActivity extends BaseActivity implements
 
         String district = resultIntent.getStringExtra("distCode");
         String searchRadius = resultIntent.getStringExtra("searchRadius");
-        log.i("setting distrCode result: %s", district);
         if(!TextUtils.isEmpty(searchRadius)) {
             stnGasTask = null;
             gasStationParams[1] = searchRadius;
         }
 
         if(!TextUtils.isEmpty(district)) {
-            log.i("opinet gas price done");
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, district);
             opinetModel.districtPriceDone().observe(this, isDone -> {
                 if(isDone) {
-                    log.i("opinet gas price done");
                     setGasSpinnerSelection(gasCode);
                     createGasInfoBar();
                     mainPricePagerAdapter.notifyItemChanged(0, gasCode);

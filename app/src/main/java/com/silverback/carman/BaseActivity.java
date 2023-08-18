@@ -144,9 +144,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         );
     }
 
-    // Check a state of the network: refactor -> WorkManager here to keep checking the connectivity
-    // until it is connected, then procced to the next step.
-
     public boolean checkNetworkConnected(Context context) {
         ConnectivityManager connManager = (ConnectivityManager)context
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -192,7 +189,6 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     }
 
-    // Measures the size of an android attribute based on ?attr/actionBarSize
     public float getActionbarHeight() {
         TypedValue typedValue = new TypedValue();
         if(getTheme().resolveAttribute(android.R.attr.actionBarSize, typedValue, true)) {
@@ -201,7 +197,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         return -1;
     }
 
-    // Match the gas station with its logo image by the station code.
     public static int getGasStationImage(String name) {
         int resId = -1;
         switch(name) {

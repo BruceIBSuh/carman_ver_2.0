@@ -11,6 +11,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceManager;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogSettingServiceBinding;
 import com.silverback.carman.utils.Constants;
@@ -66,5 +67,4 @@ public class SettingSvcItemDlgFragment extends DialogFragment {
         super.onDestroyView();
         binding = null;
     }
-
 }

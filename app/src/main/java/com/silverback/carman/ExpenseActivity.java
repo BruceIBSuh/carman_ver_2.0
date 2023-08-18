@@ -98,8 +98,6 @@ public class ExpenseActivity extends BaseActivity {
             }
         });
 
-        //numPad = new NumberPadDialog();
-
         String action = getIntent().getAction();
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
@@ -204,14 +202,6 @@ public class ExpenseActivity extends BaseActivity {
 
     private ViewPager2.OnPageChangeCallback addPageChangeCallback() {
         return new ViewPager2.OnPageChangeCallback() {
-            /*
-            int state;// 0 -> idle, 1 -> dragging 2 -> settling
-            @Override
-            public void onPageScrollStateChanged(int state) {
-                super.onPageScrollStateChanged(state);
-                this.state = state;
-            }
-             */
             @Override
             public void onPageSelected(int position) {
                 super.onPageSelected(position);
@@ -403,7 +393,6 @@ public class ExpenseActivity extends BaseActivity {
                 ((ExpenseServiceFragment)obj).setTotalServicePayment(number);
             } else if(obj instanceof ExpenseStmtsDialog) {
                 ((ExpenseStmtsDialog) obj).setGasTotalPayment(view, number);
-                //} else if(obj instanceof ExpenseStmtsDialog.ServicedItemListAdapter) {
             } else if(obj instanceof ExpenseStmtsDialog.ServicedItemListAdapter) {
                 ((ExpenseStmtsDialog.ServicedItemListAdapter)obj).setServicedItemPayment(title, number);
             }

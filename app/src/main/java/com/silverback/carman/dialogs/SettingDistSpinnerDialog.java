@@ -99,8 +99,6 @@ public class SettingDistSpinnerDialog extends DialogFragment implements
         if(spinnerTask != null) spinnerTask = null;
     }
 
-
-
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
         if(adapterView == binding.spinnerSido) {

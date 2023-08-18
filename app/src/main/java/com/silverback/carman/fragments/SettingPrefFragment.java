@@ -351,8 +351,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     preference.setSummary(result);
                     preferenceCallback.onAutoPreferenceChanged(preference, result);
                     break;
-                case "totalMileage":
-                case "avgMileage":
+                case "totalMileage": case "avgMileage":
                     preference.setSummary(String.format("%s%4s", result, "km"));
                     assert result != null;
                     int mileage = Integer.parseInt(result.replace(",",""));

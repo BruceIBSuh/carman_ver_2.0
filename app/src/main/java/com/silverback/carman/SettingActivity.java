@@ -435,10 +435,6 @@ public class SettingActivity extends BaseActivity implements
         binding.spinner.setSelection(mSpinnerPos);
     }
 
-    // Spinner is supposed to use View.OnItemSelectedListener, which closes the dropdown view
-    // when clicking an item. Here, for the purpose of using View.OnLongClickListener, this
-    // spinner uses the click listener, which requires to manually close the dropdown view using
-    // the Spinner protected method.
     private void closeDropDownView() {
         try {
             Method method = Spinner.class.getDeclaredMethod("onDetachedFromWindow");

@@ -17,7 +17,6 @@ import androidx.work.WorkerParameters;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.ExpenseActivity;
@@ -25,8 +24,6 @@ import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import java.io.Serializable;
@@ -215,27 +212,21 @@ public class GeofenceNotiWorker extends Worker {
         resultIntent.putExtra(Constants.GEO_TIME, visitTime);
         resultIntent.putExtra(Constants.GEO_OILPRICE, geoPrice);
 
-        // Create the TaskStackBuilder and add the intent, which inflates the back stack.
         TaskStackBuilder stackBuilder = TaskStackBuilder.create(context);
         stackBuilder.addNextIntentWithParentStack(resultIntent);
         stackBuilder.addParentStack(MainActivity.class);
         stackBuilder.addNextIntent(resultIntent);
-        // More research on what this works for.
-        resultIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
 
-        // Get the PendingIntent containing the entire back stack
+        resultIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         int flag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ?
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE :
                 PendingIntent.FLAG_UPDATE_CURRENT;
         return stackBuilder.getPendingIntent(notiId, flag);
     }
 
-    // When clicking the snooze button, renturn an PendingIntent that sends an broadcast to create
-    // WorkManager to make an snooze work delated for a fixed period.
     private PendingIntent createSnoozePendingIntent(int snoozeId, String id, String name,
                                                     int category, String addrs, int geoPrice,
                                                     long visitTime ) {
-
         Intent snoozeIntent = new Intent(context, SnoozeBroadcastReceiver.class);
         snoozeIntent.setAction(Constants.NOTI_SNOOZE);
         snoozeIntent.putExtra(Constants.GEO_ID, id);
@@ -246,23 +237,18 @@ public class GeofenceNotiWorker extends Worker {
         snoozeIntent.putExtra(Constants.GEO_OILPRICE, geoPrice);
         snoozeIntent.putExtra(Constants.NOTI_ID,  snoozeId);
 
-        //return PendingIntent.getBroadcast(context, notiId, snoozeIntent, 0);
         return PendingIntent.getBroadcast(context, snoozeId, snoozeIntent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
         );
     }
 
-    // Create a unique notification id using the current time.
     private int createID() {
         Calendar calendar = Calendar.getInstance();
         return Integer.parseInt(new SimpleDateFormat("ddHHmmss", Locale.getDefault()).format(calendar.getTime()));
 
     }
 
-    // Create Notification Channel only for Android 8+
     private NotificationChannel createNotificationChannel() {
-        // Create the NotificationChannel, but only on API 26+ because the NotificationChannel class
-        // is newly introduced, not in the support library
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             CharSequence name = context.getString(R.string.noti_ch_name);
             String description = context.getString(R.string.noti_ch_description);
@@ -270,7 +256,6 @@ public class GeofenceNotiWorker extends Worker {
             NotificationChannel channel = new NotificationChannel(Constants.CHANNEL_ID, name, importance);
             channel.setDescription(description);
 
-            //NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
             if (notiManager != null) notiManager.createNotificationChannel(channel);
             return channel;
         }
@@ -281,17 +266,14 @@ public class GeofenceNotiWorker extends Worker {
 
     private static class FavPriceModel {
         @SerializedName("RESULT")
-        //@Expose
         public RetrofitResult result;
     }
     private static class RetrofitResult {
         @SerializedName("OIL")
-        //@Expose
         public List<PriceInfo> info;
     }
     private static class PriceInfo {
         @SerializedName("OIL_PRICE")
-        //@Expose
         public List<OilPrice> oilPriceList;
     }
 
@@ -301,16 +283,5 @@ public class GeofenceNotiWorker extends Worker {
 
         @SerializedName("PRICE")
         public int price;
-
-        /*
-        @SerializedName("TRADE_DT")
-        @Expose
-        public String tradeDate;
-
-        @SerializedName("TRADE_TM")
-        @Expose
-        public String tradeTime;
-
-         */
     }
 }

@@ -197,15 +197,8 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public void onStart() {
         super.onStart();
-        // In fact, the location permission check should be required b/c it has been already granted
-        // in the previous sesstion. This code is for just in case and should be removed when it
-        // is safely performed.
         if (locationManager != null) {
             try {
-                // @param String provider
-                // @param float minTimeMs
-                // @param float minDistanceM
-                // @param LocationListener locationListener
                 locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, this);
             } catch(SecurityException e) {e.printStackTrace();}
         }
@@ -229,34 +222,17 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
         if (verticalOffset == 0) {
-            //if (mCurrentState != State.EXPANDED) onStateChanged(appBarLayout, State.EXPANDED);
             mCurrentState = State.EXPANDED;
             binding.fabCollapse.setImageResource(R.drawable.ic_arrow_up);
 
         } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
-            //if (mCurrentState != State.COLLAPSED) onStateChanged(appBarLayout, State.COLLAPSED);
             mCurrentState = State.COLLAPSED;
             binding.fabCollapse.setImageResource(R.drawable.ic_arrow_down);
-
-            /* Better to remove the ad item from the recyclerview items to improve performance.
-            int adPosition = Math.round((float)multiTypeCommentItemList.size() / 2);
-            final int adItemType = ItemType.AD.ordinal();
-            multiTypeCommentItemList.add(adPosition, new MultiTypeCommentItem(adItemType));
-            commentAdapter.submitPostList(multiTypeCommentItemList);
-             */
-
-
         } else {
-            //if (mCurrentState != State.IDLE) onStateChanged(appBarLayout, State.IDLE);
             mCurrentState = State.IDLE;
         }
     }
 
-    //public void onStateChanged(AppBarLayout appBarLayout, State state) {}
-
-
-    // Implement RecyclerItemDecoUtil.RecyclerStickyHeaderListener to display the header view
-    // of the station comment recyclerview when collapsed.
     @Override
     public boolean isHeader(int position) {
         return commentAdapter.isHeader(position);
@@ -267,22 +243,16 @@ public class StationMapActivity extends AppCompatActivity implements
         return commentAdapter.getHeaderView(recyclerView, position);
     }
 
-    // Set the stick header height to give it to the app margin height when
     @Override
     public void setHeaderHeight(int height) {
         appbarParams.setMargins(0, 0, 0, height);
         createNaverMap();
     }
 
-    // Instantiate the Naver map with the CUSTOM LocationSource to prevent the version conflict
-    // between Google play services: location and Naver Map api.
     @Override
     public void onMapReady(@NonNull NaverMap naverMap) {
         this.naverMap = naverMap;
         naverMap.setLayerGroupEnabled(NaverMap.LAYER_GROUP_TRAFFIC, false);
-
-        // Viersion dismatch issue w/ LocationSource and LocationTrackingMode. A custom LocationSource
-        // is required to dissolve the issue.
         naverMap.setLocationSource(this);
         naverMap.setLocationTrackingMode(LocationTrackingMode.Face);
         displayMap(lng, lat);
@@ -318,7 +288,6 @@ public class StationMapActivity extends AppCompatActivity implements
         naverMap.moveCamera(CameraUpdate.scrollTo(coord));
     }
 
-    // Create MapFragment and set the map option. When implementing getMapAsync(), invoke onMapReady.
     private void createNaverMap() {
         mapFragment = (MapFragment)getSupportFragmentManager().findFragmentById(R.id.frame_map);
         if(mapFragment == null) {
@@ -331,8 +300,6 @@ public class StationMapActivity extends AppCompatActivity implements
             mapFragment = MapFragment.newInstance(options);
             getSupportFragmentManager().beginTransaction().add(R.id.frame_map, mapFragment).commit();
         }
-
-        // Invoke onMapReady(NaverMap)
         mapFragment.getMapAsync(this);
     }
 
@@ -356,11 +323,9 @@ public class StationMapActivity extends AppCompatActivity implements
         this.lng = item.x;
         this.lat = item.y;
 
-        // Add the recyclerview header that shows the station info to MultiTypeCommentItem
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
 
-        // Query comments with the station id, which should be paginated.
         final DocumentReference docref = firestore.collection("gas_eval").document(stnId);
         queryComment = docref.collection("comments").orderBy("timestamp", Query.Direction.DESCENDING);
         queryComment.limit(Constants.MAP_COMMENT_PAGINATION).get().addOnSuccessListener(querySnapshot -> {
@@ -431,9 +396,8 @@ public class StationMapActivity extends AppCompatActivity implements
         binding.inclEv.btnEvCopy.setOnClickListener(v -> {
             ClipData clip = ClipData.newPlainText("address", extras.getString("addrs"));
             clipboardManager.setPrimaryClip(clip);
-            // Confirm feedback. As of Android 13, it has been embeded.
+
             if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
-                //View rootView = findViewById(R.id.root_stationMap);
                 String sb = extras.getString("name") + " " + extras.getString("addrs");
                 Snackbar.make(binding.getRoot(), sb, Snackbar.LENGTH_SHORT).show();
             }
@@ -456,7 +420,6 @@ public class StationMapActivity extends AppCompatActivity implements
     }
 
     private void showHydroStationInfo(Bundle extras) {
-        // Disable the collapsingtoolbar scrolling
         toolbarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
         binding.collapsingToolbar.setLayoutParams(toolbarParams);
 
@@ -469,9 +432,7 @@ public class StationMapActivity extends AppCompatActivity implements
         binding.inclHydro.btnHydroCopy.setOnClickListener(v -> {
             ClipData clip = ClipData.newPlainText("address", extras.getString("addrs"));
             clipboardManager.setPrimaryClip(clip);
-            // Confirm feedback. As of Android 13, it has been embeded.
             if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
-                //View rootView = ((StationMapActivity)context).findViewById(R.id.root_stationMap);
                 String sb = extras.getString("name") + " " + getString(R.string.map_copy_addrs);
                 Snackbar.make(binding.getRoot(), sb, Snackbar.LENGTH_SHORT).show();
             }
@@ -491,7 +452,6 @@ public class StationMapActivity extends AppCompatActivity implements
         });
     }
 
-    // Translate GeoPoint into the katec coordinates which Naver map requires.
     private void convMapCoord(double x, double y) {
         GeoPoint in_pt = new GeoPoint(x, y);
         GeoPoint tm_pt = GeoTrans.convert(GeoTrans.GEO, GeoTrans.TM, in_pt);

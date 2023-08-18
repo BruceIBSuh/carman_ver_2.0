@@ -9,7 +9,9 @@ import android.content.IntentSender;
 import android.location.Location;
 import android.os.Looper;
 import android.os.Process;
+
 import androidx.annotation.NonNull;
+
 import com.google.android.gms.common.api.ResolvableApiException;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
@@ -24,15 +26,10 @@ import com.google.android.gms.tasks.CancellationTokenSource;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.silverback.carman.R;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.CarmanLocationHelper;
-import com.silverback.carman.utils.Constants;
 
 public class LocationRunnable implements Runnable,
         OnFailureListener, OnSuccessListener<LocationSettingsResponse> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(LocationRunnable.class);
 
     private static final int REQUEST_CHECK_LOCATION_SETTINGS = 1000;
 
@@ -40,8 +37,7 @@ public class LocationRunnable implements Runnable,
     private final LocationMethods task;
     private LocationRequest locationRequest;
     private FusedLocationProviderClient mFusedLocationClient;
-    private Location mLastLocation;
-    private int index = 0;
+    private Location mCurrentLocation;
 
     public interface LocationMethods {
         void setLocationThread(Thread thread);
@@ -87,53 +83,33 @@ public class LocationRunnable implements Runnable,
 
         } else {
             try {
-                /*
-                mFusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
-                    if(location != null) {
-                        log.i("Last Location: %s", location);
-                        mLastLocation = location;
-                        task.setCurrentLocation(location);
-                        task.handleLocationTask(LOCATION_TASK_COMPLETE);
+                mFusedLocationClient.requestLocationUpdates(locationRequest, new LocationCallback() {
+                    @Override
+                    public void onLocationResult(@NonNull LocationResult locationResult) {
+                        super.onLocationResult(locationResult);
+                        for(Location location : locationResult.getLocations()) {
+                            mCurrentLocation = location;
+                        }
+                        mFusedLocationClient.removeLocationUpdates(this);
                     }
+                }, Looper.getMainLooper());
 
-                });
-                 */
 
                 final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
                 final CancellationToken token = new CancellationTokenSource().getToken();
                 mFusedLocationClient.getCurrentLocation(priority, token).addOnSuccessListener(location -> {
                     if(location != null) {
-                        log.i("location successfully fetched");
-                        task.setCurrentLocation(location);
+                        if(mCurrentLocation == null) {
+                            mCurrentLocation = location;
+                        }
+                        task.setCurrentLocation(mCurrentLocation);
                         task.handleLocationTask(LOCATION_TASK_COMPLETE);
                     } else {
-                        log.i("Fused Location failed");
                         task.notifyLocationException(context.getString(R.string.location_null));
                         task.handleLocationTask(LOCATION_TASK_FAIL);
                         Thread.currentThread().interrupt();
                     }
                 });
-
-
-                mFusedLocationClient.requestLocationUpdates(locationRequest, new LocationCallback() {
-                    @Override
-                    public void onLocationResult(@NonNull LocationResult locationResult) {
-                        super.onLocationResult(locationResult);
-                        for (Location location : locationResult.getLocations()) {
-                            //if(mLastLocation == null) break;
-                            //else if(mLastLocation.distanceTo(location) > Constants.UPDATE_STATION_DISTANCE){
-                                log.i("request location update: %s", location);
-                                //task.setCurrentLocation(location);
-                                //task.handleLocationTask(LOCATION_TASK_COMPLETE);
-
-                                //break;
-                            //}
-                        }
-                        mFusedLocationClient.removeLocationUpdates(this);
-//                        if(index == 2) mFusedLocationClient.removeLocationUpdates(this);
-//                        else index ++;
-                    }
-                }, Looper.getMainLooper());
 
             } catch (SecurityException e) {
                 task.notifyLocationException(context.getString(R.string.location_exception_security));

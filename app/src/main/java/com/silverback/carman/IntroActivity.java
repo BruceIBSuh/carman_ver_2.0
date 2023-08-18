@@ -137,7 +137,6 @@ public class IntroActivity extends BaseActivity  {
                 this.isFirstInit = true;
                 this.userId = mAuth.getUid();
 
-                // Upload basic data to Firestore and save the user id
                 Map<String, Object> userData = new HashMap<>();
                 userData.put("install", FieldValue.serverTimestamp());
                 userData.put("device", Arrays.asList(Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT));
@@ -213,7 +212,7 @@ public class IntroActivity extends BaseActivity  {
             opinetModel.districtPriceDone().observe(this, isSaved -> {
                 try {
                     if(isSaved) {
-                        mSettings.edit().putLong(Constants.OPINET_PRICE_UPDATE, System.currentTimeMillis()).apply();
+                        mSettings.edit().putLong(Constants.OPINET_UPDATE_TIME, System.currentTimeMillis()).apply();
                     } else throw new FileNotFoundException();
 
                 } catch (FileNotFoundException e) { e.printStackTrace();}
@@ -262,7 +261,7 @@ public class IntroActivity extends BaseActivity  {
 
     public boolean checkPriceUpdate() {
         long currentTime = System.currentTimeMillis();
-        long lastUpdate = mSettings.getLong(Constants.OPINET_PRICE_UPDATE, 0L);
+        long lastUpdate = mSettings.getLong(Constants.OPINET_UPDATE_TIME, 0L);
         return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
     }
 

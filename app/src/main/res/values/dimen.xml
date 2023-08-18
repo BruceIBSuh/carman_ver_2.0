@@ -39,8 +39,8 @@
     <dimen name="xxLarge">18sp</dimen>
     <dimen name="xxxLarge">19sp</dimen>
 
-    <dimen name="title">20sp</dimen>
-    <dimen name="subtitle">@dimen/xxLarge</dimen>
+    <dimen name="title">@dimen/xxLarge</dimen>
+    <dimen name="subtitle">@dimen/xLarge</dimen>
 
 
 </resources>
