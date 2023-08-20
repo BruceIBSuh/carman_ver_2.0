@@ -23,12 +23,14 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.SettingSvcItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.SettingFragmentChklstBinding;
+import com.silverback.carman.dialogs.SettingServiceItemDialog;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -47,7 +49,7 @@ public class SettingSvcItemFragment extends Fragment implements
     private FragmentSharedModel fragmentModel;
     private SharedPreferences mSettings;
     private SettingSvcItemAdapter mAdapter;
-    private SettingSvcItemDlgFragment dlgFragment;
+    private SettingServiceItemDialog dlgFragment;
     private JSONArray jsonSvcItemArray;
 
     public SettingSvcItemFragment() {}
@@ -59,7 +61,6 @@ public class SettingSvcItemFragment extends Fragment implements
         requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
-        dlgFragment = new SettingSvcItemDlgFragment();
 
         String json = mSettings.getString(Constants.SERVICE_ITEMS, null);
         String mileage = mSettings.getString(Constants.AVERAGE, "10,000");
@@ -86,6 +87,13 @@ public class SettingSvcItemFragment extends Fragment implements
         itemTouchHelper.attachToRecyclerView(binding.recyclerChklist);
 
         binding.recyclerChklist.setAdapter(mAdapter);
+        binding.recyclerChklist.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                super.onScrollStateChanged(recyclerView, newState);
+                binding.imgviewGuide.setVisibility(View.GONE);
+            }
+        });
 
         return binding.getRoot();
     }
@@ -114,15 +122,12 @@ public class SettingSvcItemFragment extends Fragment implements
                     return true;
 
                 } else if (menuItem.getItemId() == R.id.action_add_user) {
+                    if(dlgFragment == null)  dlgFragment = new SettingServiceItemDialog();
                     dlgFragment.show(getChildFragmentManager(), null);
                     getChildFragmentManager().setFragmentResultListener("serviceItem",
                             getViewLifecycleOwner(), (requestKey, result) -> {
-                                if (requestKey.matches("serviceItem")) {
-                                    if(TextUtils.isEmpty(result.getString("name"))) addNewItem(result);
-                                }
-
+                                if(!TextUtils.isEmpty(result.getString("name"))) addNewItem(result);
                             });
-
                     return true;
                 }
 
@@ -135,11 +140,6 @@ public class SettingSvcItemFragment extends Fragment implements
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
-    }
-
-    @Override
-    public void onServiceItemClick() {
-        binding.imgviewGuide.setVisibility(View.GONE);
     }
 
     @Override
@@ -184,18 +184,18 @@ public class SettingSvcItemFragment extends Fragment implements
 
     @Override
     public void changeServicePeriod(int position, SparseArray<String> sparseArray) {
+        if(sparseArray == null || sparseArray.size() == 0) return;
         String mileage = sparseArray.valueAt(0);
         String month = sparseArray.valueAt(1);
         try {
             jsonSvcItemArray.getJSONObject(position).put("mileage", mileage);
             jsonSvcItemArray.getJSONObject(position).put("month", month);
         } catch(JSONException e) {e.printStackTrace();}
+
     }
 
-
-
     private void addNewItem(Bundle result) {
-        String itemName = result.getString("name");
+        String newItem = result.getString("name");
         int mileage = result.getInt("mileage");
         int month = result.getInt("month");
         boolean isItemExist = false;
@@ -203,14 +203,14 @@ public class SettingSvcItemFragment extends Fragment implements
         try {
             for (int i = 0; i < jsonSvcItemArray.length(); i++) {
                 String name = jsonSvcItemArray.optJSONObject(i).getString("name");
-                assert itemName != null;
-                isItemExist = itemName.matches(name);
+                assert newItem != null;
+                isItemExist = newItem.matches(name);
                 if(isItemExist) break;
             }
 
             if(!isItemExist) {
                 JSONObject jsonObject = new JSONObject();
-                jsonObject.put("name", itemName);
+                jsonObject.put("name", newItem);
                 jsonObject.put("mileage", mileage);
                 jsonObject.put("month", month);
                 jsonSvcItemArray.put(jsonObject);
@@ -225,7 +225,6 @@ public class SettingSvcItemFragment extends Fragment implements
                 tvMessage.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
                 snackbar.show();
             }
-
         } catch (JSONException | NullPointerException e) { e.printStackTrace(); }
     }
 }

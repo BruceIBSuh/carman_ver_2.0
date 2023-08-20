@@ -14,7 +14,7 @@ public class Constants {
     public static final int SVC = 1;
     public static final int BOARD = 2;
 
-    public static final int MAX_REGIT_AUTO = 5;
+    public static final int MAX_REGIT_AUTO = 3;
     public static final int NUM_FEED_EXPENSE = 2;
     public static final int NUM_RECENT_EXPENSES = 5;
 
@@ -48,7 +48,7 @@ public class Constants {
     public static final int MAIN_NOTI_POST_NUM = 3;
     public static final int MAIN_RECENT_POST_NUM = 3;
 
-    public static final int AD_POSITION = 10;
+    public static final int AD_POSITION = 50;
     public static final int BOARD_RECENT = 0;
     public static final int BOARD_NOTIFICATION = 1;
     public static final int MAX_IMAGE_NUMS = 5;

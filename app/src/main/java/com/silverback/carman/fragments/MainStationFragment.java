@@ -132,13 +132,6 @@ public class MainStationFragment extends Fragment implements
     }
 
     @Override
-    public void onPause() {
-        super.onPause();
-        //if(evFullList != null) evFullList.clear();
-        //if(evSimpleList != null) evSimpleList.clear();
-    }
-
-    @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;

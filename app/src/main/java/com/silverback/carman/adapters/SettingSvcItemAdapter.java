@@ -13,6 +13,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.SettingCardviewChecklistBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -21,27 +23,25 @@ import java.util.List;
 public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAdapter.ViewHolder>
         implements ItemTouchHelperCallback.RecyclerItemMoveListener {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingSvcItemAdapter.class);
+
     private final JSONArray jsonSvcItemArray;
     private final OnServiceItemAdapterCallback mCallback;
     private final SparseArray<String> sparseItemArray;
     private final int average;
-    private boolean isFirstClick;
 
     public interface OnServiceItemAdapterCallback {
         void dragServiceItem(int from, int to);
         void delServiceItem(int position);
         void changeServicePeriod(int position, SparseArray<String> value);
-        void onServiceItemClick();
     }
 
     public SettingSvcItemAdapter(JSONArray jsonArray, int average,
                                  OnServiceItemAdapterCallback callback) {
-
         this.average = average;
         mCallback = callback;
         jsonSvcItemArray = jsonArray;
         sparseItemArray = new SparseArray<>();
-        isFirstClick = true;
     }
 
     protected static class ViewHolder extends RecyclerView.ViewHolder {
@@ -67,11 +67,6 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.itemView.setOnClickListener(v -> {
-            if(isFirstClick) mCallback.onServiceItemClick();
-            isFirstClick = false;
-        });
-
         try {
             holder.getNumber().setText(String.valueOf(position + 1));
             holder.getItemName().setText(jsonSvcItemArray.getJSONObject(position).getString("name"));
@@ -80,12 +75,22 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
 
             holder.getMileage().setOnFocusChangeListener((v, hasFocus) -> {
                 if (hasFocus) setServiceMileage(holder.getMileage(), holder.getMonth());
-                else mCallback.changeServicePeriod(position, sparseItemArray);
+                else {
+                    log.i("sparseItemArray: %s", sparseItemArray);
+                    if(sparseItemArray.size() > 0) {
+                        mCallback.changeServicePeriod(position, sparseItemArray);
+                    }
+                }
             });
 
             holder.getMonth().setOnFocusChangeListener((v, hasFocus) -> {
                 if(hasFocus) setServicePeriod(holder.getMonth(), holder.getMileage());
-                else mCallback.changeServicePeriod(position, sparseItemArray);
+                else {
+                    if(sparseItemArray.size() > 0) {
+                        mCallback.changeServicePeriod(position, sparseItemArray);
+                    }
+
+                }
             });
 
         } catch(JSONException e) { e.printStackTrace();}

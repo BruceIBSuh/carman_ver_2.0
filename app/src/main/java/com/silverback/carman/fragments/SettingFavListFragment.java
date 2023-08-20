@@ -41,7 +41,6 @@ public class SettingFavListFragment extends Fragment implements
     private FavoriteGeofenceHelper geofenceHelper;
     private SettingFavoriteAdapter mAdapter;
     private SparseArray<DocumentSnapshot> sparseSnapshotArray;
-    //private StationFavTask favStationTask;
     private List<FavProviderEntity> favList;
     private int category;
 
@@ -87,6 +86,13 @@ public class SettingFavListFragment extends Fragment implements
             ItemTouchHelper itemTouchHelper = new ItemTouchHelper(callback);
             itemTouchHelper.attachToRecyclerView(binding.recyclerFavorite);
             binding.recyclerFavorite.setAdapter(mAdapter);
+            binding.recyclerFavorite.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                @Override
+                public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                    super.onScrollStateChanged(recyclerView, newState);
+                    binding.imgviewGuide.setVisibility(View.GONE);
+                }
+            });
 
             final String colName = (category == Constants.GAS) ? "gas_eval" : "svc_eval";
             for(int i = 0; i < favList.size(); i++) {
@@ -112,7 +118,6 @@ public class SettingFavListFragment extends Fragment implements
     @Override
     public void onPause() {
         super.onPause();
-        //if(favStationTask != null) favStationTask = null;
     }
 
     @Override

@@ -103,7 +103,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private int totalMileage;
     private CharSequence literPrice;
 
-
     public ExpenseGasFragment() {}
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
@@ -158,7 +157,9 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         binding = FragmentGasManagerBinding.inflate(inflater, container, false);
         requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
 
-        if(isGeofenceIntent && category == Constants.GAS) initGeofenceIntentAction();
+        if(isGeofenceIntent && category == Constants.GAS) {
+            initGeofenceIntentAction();
+        }
 
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvGasDatetime.setText(sdf.format(visitTime));

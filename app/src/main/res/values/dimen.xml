@@ -41,6 +41,7 @@
 
     <dimen name="title">@dimen/xxLarge</dimen>
     <dimen name="subtitle">@dimen/xLarge</dimen>
+    <dimen name="lable">@dimen/medium</dimen>
 
 
 </resources>

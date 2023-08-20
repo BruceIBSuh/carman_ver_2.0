@@ -579,7 +579,9 @@ public class MainActivity extends BaseActivity implements
                     .addToBackStack(null)
                     .commit();
 
-            if(isFuelChanged || isStationUpdated) gasAdapter.submitGasStationList(gasStationList);
+            if(isFuelChanged || isStationUpdated) {
+                gasAdapter.submitGasStationList(gasStationList);
+            }
 
             stationViewModel.getStationInfoArray().observe(this, sparseInfoArray -> {
                 if(this.progbtnId == FuelStation.GAS.ordinal() && isStationUpdated)
