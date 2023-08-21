@@ -21,13 +21,21 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
+import com.google.firebase.remoteconfig.ConfigUpdate;
+import com.google.firebase.remoteconfig.ConfigUpdateListener;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigException;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.silverback.carman.backgrounds.NetworkBroadcastReceiver;
 import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PermissionCheckUtil;
 
@@ -115,7 +123,6 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         return super.dispatchTouchEvent(event);
     }
-
 
     public void checkNetworkState(Context context) {
         NetworkBroadcastReceiver receiver = new NetworkBroadcastReceiver(networkViewModel);

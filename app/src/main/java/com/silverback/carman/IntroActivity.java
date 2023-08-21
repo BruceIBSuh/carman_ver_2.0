@@ -4,17 +4,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.graphics.PorterDuff;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
-import android.widget.ProgressBar;
 import android.widget.Toast;
-import android.widget.ViewFlipper;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.ads.MobileAds;
@@ -24,10 +21,15 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.remoteconfig.ConfigUpdate;
+import com.google.firebase.remoteconfig.ConfigUpdateListener;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigException;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadTask;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.ThreadManager;
@@ -41,13 +43,14 @@ import org.json.JSONObject;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class IntroActivity extends BaseActivity  {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
+
     private ActivityIntroBinding binding;
     private FirebaseAuth mAuth;
     private FirebaseFirestore firestore;
@@ -55,7 +58,6 @@ public class IntroActivity extends BaseActivity  {
     private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
     private AlertDialog alertDialog;
-    private ViewFlipper flipper;
     private String[] defaultDistrict;
     private boolean isFirstInit;
 
@@ -71,18 +73,14 @@ public class IntroActivity extends BaseActivity  {
 
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
+        updateRemoteConfigDefaults();
+
 
         if(getIntent().getBooleanExtra("isGeofencing", false)) {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
-        } else {
-            if(!TextUtils.isEmpty(userId)) {
-                final int color = ContextCompat.getColor(this, R.color.progbar);
-                final PorterDuff.Mode filter = PorterDuff.Mode.MULTIPLY;
-                binding.progbarNotification.getIndeterminateDrawable().setColorFilter(color, filter);
-                showNotiTitleByFlipper(binding.progbarNotification);
-            }
         }
+
 
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         defaultDistrict = getResources().getStringArray(R.array.default_district);
@@ -265,30 +263,6 @@ public class IntroActivity extends BaseActivity  {
         return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
     }
 
-    private void showNotiTitleByFlipper(ProgressBar progbar) {
-        flipper = binding.introViewFlipper;
-        flipper.setInAnimation(this, R.anim.flipper_slidedown_in);
-        flipper.setOutAnimation(this, R.anim.flipper_slidedown_out);
-        List<String> flipperList = new ArrayList<>();
-
-        Query query = firestore.collection("admin_post").orderBy("timestamp", Query.Direction.DESCENDING).limit(3);
-        query.get().addOnSuccessListener(queryDocumentSnapshots -> {
-            progbar.setVisibility(View.GONE);
-            for(QueryDocumentSnapshot doc : queryDocumentSnapshots) {
-                if(doc.exists()) flipperList.add(doc.getString("post_title"));
-                else break;
-            }
-
-            binding.flipperFirst.setText(flipperList.get(0));
-            binding.flipperSecond.setText(flipperList.get(1));
-            binding.flipperThird.setText(flipperList.get(2));
-
-            flipper.setFlipInterval(5000);
-            flipper.startFlipping();
-
-        }).addOnFailureListener(Throwable::printStackTrace);
-    }
-
     private String getPackageVersionName() {
         try {
             PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
@@ -298,4 +272,51 @@ public class IntroActivity extends BaseActivity  {
             return getString(R.string.map_ev_void);
         }
     }
+
+    private void updateRemoteConfigDefaults() {
+        FirebaseRemoteConfig mFirebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
+        FirebaseRemoteConfigSettings configSettings = new FirebaseRemoteConfigSettings.Builder()
+                .setMinimumFetchIntervalInSeconds(3600)
+                .build();
+        mFirebaseRemoteConfig.setConfigSettingsAsync(configSettings);
+
+        mFirebaseRemoteConfig.setDefaultsAsync(R.xml.remote_config_defaults);
+        Constants.AD_POSITION = (int)mFirebaseRemoteConfig.getLong("ad_insert_position");
+        Constants.GEOFENCE_RADIUS = (int)mFirebaseRemoteConfig.getLong("geofence_radius");
+        Constants.UPDATE_STATION_DISTANCE = (int)mFirebaseRemoteConfig.getLong("update_station_distance");
+        Constants.MAX_REGIT_AUTO = (int)mFirebaseRemoteConfig.getLong("max_regit_auto");
+        Constants.MAX_FAVORITE = (int)mFirebaseRemoteConfig.getLong("max_fav_stations");
+        Constants.MAP_GAS_SCALE = (int)mFirebaseRemoteConfig.getLong("map_gas_scale");
+        Constants.MAP_EV_SCALE = (int)mFirebaseRemoteConfig.getLong("map_ev_scale");
+        Constants.MAP_HYDRO_SCALE = (int)mFirebaseRemoteConfig.getLong("map_hydro_scale");
+        Constants.GEOFENCE_SNOOZE_DURATION = (int)mFirebaseRemoteConfig.getLong("geofence_snooze");
+        Constants.OPINET_UPDATE_INTERVAL = mFirebaseRemoteConfig.getLong("opinet_update_interval");
+
+
+        mFirebaseRemoteConfig.fetchAndActivate().addOnCompleteListener(this, task -> {
+
+            if(task.isSuccessful()) {
+                boolean updated = task.getResult();
+            } else {
+                log.i("fetch and activate failed");
+            }
+        });
+
+        mFirebaseRemoteConfig.addOnConfigUpdateListener(new ConfigUpdateListener() {
+            @Override
+            public void onUpdate(@NonNull ConfigUpdate configUpdate) {
+                log.i("Updated keys: %s", configUpdate.getUpdatedKeys());
+                mFirebaseRemoteConfig.activate().addOnCompleteListener(task -> {
+                    if(task.isComplete()) log.i("listen to the updated defaults");
+                });
+            }
+
+            @Override
+            public void onError(@NonNull FirebaseRemoteConfigException error) {
+
+            }
+        });
+    }
+
+
 }

@@ -40,10 +40,13 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardPostingAdapter;
 import com.silverback.carman.databinding.BoardFragmentPagerBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -65,6 +68,8 @@ import java.util.Objects;
 public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
         BoardPostingAdapter.OnPostingAdapterCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
 
     private FirebaseFirestore firestore;
     private CollectionReference colRef;
@@ -282,6 +287,10 @@ public class BoardPagerFragment extends Fragment implements
 
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
+        FirebaseRemoteConfig config = FirebaseRemoteConfig.getInstance();
+        int adInsert = (int)config.getLong("ad_insert_position");
+        log.i("ad insert position: %s", adInsert);
+
         for(DocumentSnapshot doc : querySnapshot) {
             if(currentPage == autoClubPage) {
                 if(autofilter == null || autofilter.size() == 0) break;

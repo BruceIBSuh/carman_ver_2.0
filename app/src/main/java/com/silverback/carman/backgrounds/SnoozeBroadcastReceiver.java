@@ -17,7 +17,7 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         int pause = PreferenceManager.getDefaultSharedPreferences(context).getInt(
-                "snoozeDuration", Constants.SNOOZE_DURATION);
+                "snoozeDuration", Constants.GEOFENCE_SNOOZE_DURATION);
         String providerId = intent.getStringExtra(Constants.GEO_ID);
         String providerName = intent.getStringExtra(Constants.GEO_NAME);
         String providerAddrs = intent.getStringExtra(Constants.GEO_ADDRS);
