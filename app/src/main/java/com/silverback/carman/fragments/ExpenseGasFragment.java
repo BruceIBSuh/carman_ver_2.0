@@ -33,6 +33,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.WriteBatch;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.silverback.carman.ExpenseActivity;
@@ -102,6 +103,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private int autoId;
     private int totalMileage;
     private CharSequence literPrice;
+    private int GEOFENCE_RADIUS, MAX_FAVORITE;
 
     public ExpenseGasFragment() {}
 
@@ -148,6 +150,8 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         locationModel = new ViewModelProvider(requireActivity()).get(LocationViewModel.class);
 
         userName = mSettings.getString(Constants.USER_NAME, null);
+        GEOFENCE_RADIUS= (int)FirebaseRemoteConfig.getInstance().getLong("geofence_radius");
+        MAX_FAVORITE = (int) FirebaseRemoteConfig.getInstance().getLong("max_fav_stations");
     }
 
     @Override
@@ -213,7 +217,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
             String[] defaultParams = ((ExpenseActivity)requireActivity()).getNearStationParams();
-            defaultParams[1] = String.valueOf(Constants.GEOFENCE_RADIUS);
+            defaultParams[1] = String.valueOf(GEOFENCE_RADIUS);
 
             stnListTask = ThreadManager.startGasStationTask(stnListModel, location, defaultParams);
             stnListModel.getCurrentStation().observe(getViewLifecycleOwner(), info -> {
@@ -390,7 +394,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
         } else {
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
-            if (placeholder > Constants.MAX_FAVORITE) {
+            if (placeholder > MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             } else addFavStation(placeholder);

@@ -9,7 +9,9 @@ import android.location.Location;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.os.Process;
+
 import androidx.annotation.NonNull;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
@@ -18,9 +20,10 @@ import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.utils.Constants;
+
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -35,6 +38,7 @@ public class StationGasRunnable implements Runnable{
     private static final LoggingHelper log = LoggingHelperFactory.create(StationGasRunnable.class);
 
     private final StationListMethod mTask;
+    private final int GEOFENCE_RADIUS;
 
     public interface StationListMethod {
         String[] getDefaultParam();
@@ -62,6 +66,7 @@ public class StationGasRunnable implements Runnable{
 
     public StationGasRunnable(StationListMethod task) {
         mTask = task;
+        GEOFENCE_RADIUS = (int) FirebaseRemoteConfig.getInstance().getLong("geofence_radius");
     }
 
     @Override
@@ -98,7 +103,7 @@ public class StationGasRunnable implements Runnable{
                 List<Item> itemList = model.result.oilList;
 
                 if(itemList.size() > 0) {
-                    if (radius.equals(String.valueOf(Constants.GEOFENCE_RADIUS))) {
+                    if (radius.equals(String.valueOf(GEOFENCE_RADIUS))) {
                         mTask.setCurrentStation(itemList.get(0));
                         mTask.handleTaskState(DOWNLOAD_CURRENT_STATION);
                     } else {
@@ -107,7 +112,7 @@ public class StationGasRunnable implements Runnable{
                     }
 
                 } else {
-                    if (radius.equals(String.valueOf(Constants.GEOFENCE_RADIUS))) {
+                    if (radius.equals(String.valueOf(GEOFENCE_RADIUS))) {
                         mTask.setCurrentStation(null);
                         mTask.handleTaskState(DOWNLOAD_CURRENT_STATION_FAIL);
 

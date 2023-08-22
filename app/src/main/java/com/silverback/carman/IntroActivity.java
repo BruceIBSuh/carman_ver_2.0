@@ -4,17 +4,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.graphics.PorterDuff;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
-import android.widget.ProgressBar;
 import android.widget.Toast;
-import android.widget.ViewFlipper;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.ads.MobileAds;
@@ -24,8 +21,11 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.remoteconfig.ConfigUpdate;
+import com.google.firebase.remoteconfig.ConfigUpdateListener;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigException;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
 import com.silverback.carman.threads.DistrictDownloadTask;
@@ -41,21 +41,20 @@ import org.json.JSONObject;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class IntroActivity extends BaseActivity  {
+
     private ActivityIntroBinding binding;
     private FirebaseAuth mAuth;
     private FirebaseFirestore firestore;
+    private FirebaseRemoteConfig firebaseRemoteConfig;
     private GasPriceTask gasPriceTask;
     private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
     private AlertDialog alertDialog;
-    private ViewFlipper flipper;
     private String[] defaultDistrict;
     private boolean isFirstInit;
 
@@ -71,18 +70,14 @@ public class IntroActivity extends BaseActivity  {
 
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
+        updateRemoteConfigDefaults();
+
 
         if(getIntent().getBooleanExtra("isGeofencing", false)) {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
-        } else {
-            if(!TextUtils.isEmpty(userId)) {
-                final int color = ContextCompat.getColor(this, R.color.progbar);
-                final PorterDuff.Mode filter = PorterDuff.Mode.MULTIPLY;
-                binding.progbarNotification.getIndeterminateDrawable().setColorFilter(color, filter);
-                showNotiTitleByFlipper(binding.progbarNotification);
-            }
         }
+
 
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         defaultDistrict = getResources().getStringArray(R.array.default_district);
@@ -262,31 +257,7 @@ public class IntroActivity extends BaseActivity  {
     public boolean checkPriceUpdate() {
         long currentTime = System.currentTimeMillis();
         long lastUpdate = mSettings.getLong(Constants.OPINET_UPDATE_TIME, 0L);
-        return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
-    }
-
-    private void showNotiTitleByFlipper(ProgressBar progbar) {
-        flipper = binding.introViewFlipper;
-        flipper.setInAnimation(this, R.anim.flipper_slidedown_in);
-        flipper.setOutAnimation(this, R.anim.flipper_slidedown_out);
-        List<String> flipperList = new ArrayList<>();
-
-        Query query = firestore.collection("admin_post").orderBy("timestamp", Query.Direction.DESCENDING).limit(3);
-        query.get().addOnSuccessListener(queryDocumentSnapshots -> {
-            progbar.setVisibility(View.GONE);
-            for(QueryDocumentSnapshot doc : queryDocumentSnapshots) {
-                if(doc.exists()) flipperList.add(doc.getString("post_title"));
-                else break;
-            }
-
-            binding.flipperFirst.setText(flipperList.get(0));
-            binding.flipperSecond.setText(flipperList.get(1));
-            binding.flipperThird.setText(flipperList.get(2));
-
-            flipper.setFlipInterval(5000);
-            flipper.startFlipping();
-
-        }).addOnFailureListener(Throwable::printStackTrace);
+        return (currentTime - lastUpdate) > firebaseRemoteConfig.getLong("opinet_update_interval");
     }
 
     private String getPackageVersionName() {
@@ -298,4 +269,24 @@ public class IntroActivity extends BaseActivity  {
             return getString(R.string.map_ev_void);
         }
     }
+
+    private void updateRemoteConfigDefaults() {
+        firebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
+        FirebaseRemoteConfigSettings configSettings = new FirebaseRemoteConfigSettings.Builder()
+                .setMinimumFetchIntervalInSeconds(3600)
+                .build();
+        firebaseRemoteConfig.setConfigSettingsAsync(configSettings);
+        firebaseRemoteConfig.setDefaultsAsync(R.xml.remote_config_defaults);
+        firebaseRemoteConfig.fetchAndActivate().addOnCompleteListener(this, task -> {});
+        firebaseRemoteConfig.addOnConfigUpdateListener(new ConfigUpdateListener() {
+            @Override
+            public void onUpdate(@NonNull ConfigUpdate configUpdate) {
+                firebaseRemoteConfig.activate().addOnCompleteListener(task -> {});
+            }
+            @Override
+            public void onError(@NonNull FirebaseRemoteConfigException e) { e.printStackTrace(); }
+        });
+    }
+
+
 }

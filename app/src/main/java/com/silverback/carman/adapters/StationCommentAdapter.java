@@ -193,7 +193,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 final String userId = doc.getString("userId");
                 if(TextUtils.isEmpty(userId)) {
                     comment.getUserNameView().setText(doc.getString("user_name"));
-                    Glide.with(context).load(R.drawable.ic_user_blank_white).into(comment.getUserImageView());
+                    Glide.with(context).load(R.drawable.ic_user_blank).into(comment.getUserImageView());
                 } else setPostUserProfile(userId, comment.getUserNameView(), comment.getUserImageView());
 
                 break;
@@ -241,7 +241,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
             String image = user.getString("user_pic");
             Uri uri = (!TextUtils.isEmpty(image))? Uri.parse(image) : null;
-            Glide.with(context).load(uri).placeholder(R.drawable.ic_user_blank_white).fitCenter()
+            Glide.with(context).load(uri).placeholder(R.drawable.ic_user_blank).fitCenter()
                     .circleCrop().into(imageView);
         });
     }

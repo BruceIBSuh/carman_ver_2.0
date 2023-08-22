@@ -31,6 +31,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.adapters.SettingAutoSpinnerAdapter;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.SettingPreferenceDao;
@@ -83,6 +84,8 @@ public class SettingActivity extends BaseActivity implements
     private String rationale;
     private String autoInfo;
 
+    private int MAX_REGIT_AUTO;
+
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::reqPermCallback);
 
@@ -121,7 +124,10 @@ public class SettingActivity extends BaseActivity implements
         entity = new SettingPreferenceEntity();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
 
-        autoNameArray = new SparseArray<>(Constants.MAX_REGIT_AUTO);
+        MAX_REGIT_AUTO = (int) FirebaseRemoteConfig.getInstance().getLong("max_regit_auto");
+        if(MAX_REGIT_AUTO > 0) autoNameArray = new SparseArray<>(MAX_REGIT_AUTO);
+        else autoNameArray = new SparseArray<>(3);
+
         mRoom.settingPreferenceModel().loadAutoNameId().observe(this, autoList -> {
             List<String> tempList = new ArrayList<>();
             for(int i = 0; i < autoList.size(); i++) {
@@ -367,16 +373,16 @@ public class SettingActivity extends BaseActivity implements
             Bundle args = new Bundle();
             args.putBoolean("longclick", false);
 
-            if (spinnerAdapter.getCount() > Constants.MAX_REGIT_AUTO) {
+            if (spinnerAdapter.getCount() > MAX_REGIT_AUTO) {
                 args.putInt("reference", spinnerAdapter.getCount());
                 args.putString("title", getString(R.string.setting_add_auto_title));
                 String msg = getString(R.string.setting_msg_no_auto_added);
-                args.putString("message", String.format(msg, Constants.MAX_REGIT_AUTO));
+                args.putString("message", String.format(msg, MAX_REGIT_AUTO));
             } else {
                 args.putInt("reference", position);
                 args.putString("title", getString(R.string.setting_add_auto_title));
                 String msg = getString(R.string.setting_add_auto_msg);
-                args.putString("message", String.format(msg, Constants.MAX_REGIT_AUTO));
+                args.putString("message", String.format(msg, MAX_REGIT_AUTO));
             }
 
             registerDialog.setArguments(args);

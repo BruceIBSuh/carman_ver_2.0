@@ -16,6 +16,7 @@ import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofencingClient;
 import com.google.android.gms.location.GeofencingRequest;
 import com.google.android.gms.location.LocationServices;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.utils.Constants;
@@ -26,10 +27,12 @@ import java.util.List;
 public class GeofenceResetWorker extends Worker {
 
     private final Context context;
+    private FirebaseRemoteConfig config;
     private final List<Geofence> geofenceList;
     private final CarmanDatabase mDB;
     private final GeofencingClient geofencingClient;
     private PendingIntent mGeofencePendingIntent;
+    private final int GEOFENCE_RADIUS;
 
     public GeofenceResetWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
@@ -37,6 +40,7 @@ public class GeofenceResetWorker extends Worker {
         geofenceList = new ArrayList<>();
         geofencingClient = LocationServices.getGeofencingClient(context);
         mDB = CarmanDatabase.getDatabaseInstance(context);
+        GEOFENCE_RADIUS = (int)FirebaseRemoteConfig.getInstance().getLong("geofence_radius");
     }
 
     @NonNull
@@ -58,7 +62,7 @@ public class GeofenceResetWorker extends Worker {
             for (FavProviderEntity entity : favoriteList) {
                 geofenceList.add(new Geofence.Builder()
                         .setRequestId(entity.stationId)
-                        .setCircularRegion(entity.latitude, entity.longitude, Constants.GEOFENCE_RADIUS)
+                        .setCircularRegion(entity.latitude, entity.longitude, GEOFENCE_RADIUS)
                         .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)
                         .setExpirationDuration(Geofence.NEVER_EXPIRE)
                         .setLoiteringDelay(Constants.GEOFENCE_LOITERING_TIME)

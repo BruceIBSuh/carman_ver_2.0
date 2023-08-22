@@ -12,6 +12,7 @@ import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofencingClient;
 import com.google.android.gms.location.GeofencingRequest;
 import com.google.android.gms.location.LocationServices;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.backgrounds.GeofenceBroadcastReceiver;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.database.FavProviderEntity;
@@ -24,11 +25,13 @@ public class FavoriteGeofenceHelper {
     private final GeofencingClient mGeofencingClient;
     private List<Geofence> mGeofenceList;
     private PendingIntent geofencePendingIntent;
+    private final int GEOFENCE_RADIUS;
 
 
     public FavoriteGeofenceHelper(Context context) {
         this.context = context;
         mGeofencingClient = LocationServices.getGeofencingClient(context);
+        GEOFENCE_RADIUS = (int) FirebaseRemoteConfig.getInstance().getLong("geofence_radius");
     }
 
     private GeofencingRequest getGeofencingRequest() {
@@ -58,7 +61,7 @@ public class FavoriteGeofenceHelper {
         if(mGeofenceList == null) mGeofenceList = new ArrayList<>();
         mGeofenceList.add(new Geofence.Builder()
                 .setRequestId(entity.stationId)
-                .setCircularRegion(geoPoint.getY(), geoPoint.getX(), Constants.GEOFENCE_RADIUS)
+                .setCircularRegion(geoPoint.getY(), geoPoint.getX(), GEOFENCE_RADIUS)
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
                 .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER|Geofence.GEOFENCE_TRANSITION_EXIT)
                 .setLoiteringDelay(Constants.GEOFENCE_LOITERING_TIME)

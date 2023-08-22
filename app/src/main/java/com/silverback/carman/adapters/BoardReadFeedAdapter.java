@@ -1,6 +1,5 @@
 package com.silverback.carman.adapters;
 
-import static com.silverback.carman.BoardActivity.PAGING_COMMENT;
 import static com.silverback.carman.utils.Constants.MAX_COMMENT_LENGTH;
 
 import android.content.Context;
@@ -36,6 +35,7 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardReadCommentBinding;
 import com.silverback.carman.databinding.BoardReadHeaderBinding;
@@ -71,6 +71,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     private MainContentAdsBinding adBinding;
 
     private String comment;
+    private final int pagingComment;
 
     public interface ReadFeedAdapterCallback {
         void onPostEvaluation(boolean isLike);
@@ -80,12 +81,15 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         void onLoadComment();
     }
 
-    public BoardReadFeedAdapter(CustomPostingObject postingObj, BoardCommentAdapter commentAdapter,
+    public BoardReadFeedAdapter(CustomPostingObject postingObj,
+                                FirebaseRemoteConfig config,
+                                BoardCommentAdapter commentAdapter,
                                 ReadFeedAdapterCallback callback) {
 
         this.postingObj = postingObj;
         this.callback = callback;
         this.commentAdapter = commentAdapter;
+        this.pagingComment = (int)config.getLong("paging_comment");
     }
 
     private static class PostContentViewHolder extends RecyclerView.ViewHolder {
@@ -293,7 +297,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             commentBinding.recyclerComments.setVisibility(View.VISIBLE);
 
             //final String count = headerBinding.headerCommentCnt.getText().toString();
-            if(postingObj.cntComment > PAGING_COMMENT) {
+            if(postingObj.cntComment > pagingComment) {
                 commentBinding.btnLoadComment.setVisibility(View.VISIBLE);
             }
 

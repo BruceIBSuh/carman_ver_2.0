@@ -5,12 +5,9 @@ import android.content.res.TypedArray;
 import android.net.Uri;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
-import android.widget.TextView;
 
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ViewSidoPriceBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.utils.Constants;
 
@@ -22,7 +19,6 @@ import java.io.ObjectInputStream;
 public class OpinetSidoPriceView extends OpinetPriceView {
 
     private ViewSidoPriceBinding sidoBinding;
-    private TextView tvSidoName, tvSidoPrice;
 
     public OpinetSidoPriceView(Context context) {
         super(context);

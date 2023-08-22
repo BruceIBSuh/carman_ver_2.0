@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
@@ -85,6 +86,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
     private int category;
     private int autoId;
     private int totalMileage;
+    private int GEOFENCE_RADIUS, MAX_FAVORITE;
 
     public ExpenseServiceFragment() {}
 
@@ -114,6 +116,9 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
             geoTime = requireActivity().getIntent().getLongExtra(Constants.GEO_TIME, -1);
             category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
         }
+
+        GEOFENCE_RADIUS = (int) FirebaseRemoteConfig.getInstance().getLong("geofence_radius");
+        MAX_FAVORITE = (int) FirebaseRemoteConfig.getInstance().getLong("max_fav_stations");
     }
 
     @Override
@@ -289,7 +294,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                 Location favLocation = new Location("favLocation");
                 favLocation.setLatitude(entity.latitude);
                 favLocation.setLongitude(entity.longitude);
-                if(currentLocation.distanceTo(favLocation) < Constants.GEOFENCE_RADIUS) {
+                if(currentLocation.distanceTo(favLocation) < GEOFENCE_RADIUS) {
                     this.svcEntity = entity;
                     this.svcName = entity.stationName;
                     this.svcId = entity.stationId;
@@ -372,7 +377,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
 
             } else {
                 int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.SVC);
-                if (placeholder > Constants.MAX_FAVORITE) {
+                if (placeholder > MAX_FAVORITE) {
                     final String msg = getString(R.string.exp_snackbar_favorite_limit);
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 } else {

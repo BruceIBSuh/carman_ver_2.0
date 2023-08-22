@@ -2,8 +2,6 @@ package com.silverback.carman.fragments;
 
 
 import static com.silverback.carman.BoardActivity.AD_VIEW_TYPE;
-import static com.silverback.carman.BoardActivity.PAGINATION;
-import static com.silverback.carman.utils.Constants.AD_POSITION;
 
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
@@ -40,6 +38,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardPostingAdapter;
@@ -82,10 +81,13 @@ public class BoardPagerFragment extends Fragment implements
     private int currentPage;
     private boolean isViewOrder;
     private boolean isScrollable;
-    private int postingNumber;
-    private final int autoClubPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
+    private int postingNum;
+    private int autoClubPage;// = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
     private String autoEmblem;
     private int emblemRes;
+    private int AD_POSITION;
+    private boolean IS_AD_FIRST;
+    private int PAGINATION;
 
     public static BoardPagerFragment newInstance(int page, String userId, ArrayList<String> values){
         BoardPagerFragment fragment = new BoardPagerFragment();
@@ -112,9 +114,14 @@ public class BoardPagerFragment extends Fragment implements
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         multiTypeItemList = new ArrayList<>();
         postingAdapter = new BoardPostingAdapter(this);
-        postingNumber = 0;
+        autoClubPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
 
-        queryPagingUtil = new QueryPostPaginationUtil(firestore, this);
+        FirebaseRemoteConfig config = FirebaseRemoteConfig.getInstance();
+        AD_POSITION = (int)config.getLong("ad_insert_position");
+        IS_AD_FIRST = config.getBoolean("ad_insert_first");
+        PAGINATION = (int)config.getLong("paging_post");
+
+        queryPagingUtil = new QueryPostPaginationUtil(firestore, config, this);
         colRef = firestore.collection("user_post");
         if(currentPage == autoClubPage) queryPagingUtil.setAutoClubOrder(isViewOrder);
 
@@ -247,7 +254,8 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
-        postingNumber = 0;
+        isScrollable = true;
+        postingNum = 0;
         multiTypeItemList.clear();
         progbar.setVisibility(View.GONE);
 
@@ -257,25 +265,24 @@ public class BoardPagerFragment extends Fragment implements
         }
 
         addPostByCategory(querySnapshot, false);
-        isScrollable = true;
     }
 
     @Override
     public void getNextQueryResult(QuerySnapshot nextShots) {
-        addPostByCategory(nextShots, false);
         isScrollable = true;
+        addPostByCategory(nextShots, false);
     }
 
     @Override
     public void getLastQueryResult(QuerySnapshot lastShots) {
-        addPostByCategory(lastShots, true);
         isScrollable = false;
+        addPostByCategory(lastShots, true);
     }
 
     @Override
     public void getQueryErrorResult(Exception e) {
-        progbar.setVisibility(View.GONE);
         isScrollable = false;
+        progbar.setVisibility(View.GONE);
         binding.recyclerBoardPostings.removeOnScrollListener(scrollListener);
         Toast.makeText(getActivity(), e.getMessage(), Toast.LENGTH_SHORT).show();
     }
@@ -291,28 +298,29 @@ public class BoardPagerFragment extends Fragment implements
 
                 ArrayList<String> filters = new ArrayList<>(toObject.getAutofilter());
                 if(filters.containsAll(autofilter)) {
-                    postingNumber++;
-                    if(postingNumber > 0 && (postingNumber % AD_POSITION) == 0) {
+                    if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
                         multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
                     }
+                    postingNum++;
+                    multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNum));
 
-                    multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNumber));
+
                 }
 
             } else {
-                postingNumber++;
-                if(postingNumber > 0 && (postingNumber % AD_POSITION) == 0) {
+                if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
                     multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
                 }
 
-                multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNumber));
+                postingNum++;
+                multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNum));
             }
         }
 
         if(currentPage == autoClubPage) {
             if (!isLast && multiTypeItemList.size() < PAGINATION) {
-                queryPagingUtil.setNextPostQuery();
                 isScrollable = false;
+                queryPagingUtil.setNextPostQuery();
                 return;
             } else {
                 progbar.setVisibility(View.GONE);
@@ -322,6 +330,7 @@ public class BoardPagerFragment extends Fragment implements
         } else {
             progbar.setVisibility(View.GONE);
             postingAdapter.submitPostList(multiTypeItemList);
+            binding.recyclerBoardPostings.scrollToPosition(postingNum);
         }
 
         if(isLast && multiTypeItemList.size() == 0) {
@@ -332,18 +341,24 @@ public class BoardPagerFragment extends Fragment implements
                 String msg = getString(R.string.board_emptyview_autoclub);
                 binding.tvEmptyView.setText(msg);
             }
+
         } else {
-            binding.tvEmptyView.setVisibility(View.GONE);
-            binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-            binding.recyclerBoardPostings.smoothScrollToPosition(0);
+            try {
+                binding.tvEmptyView.setVisibility(View.GONE);
+                binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
+                binding.recyclerBoardPostings.smoothScrollToPosition(0);
+            } catch (NullPointerException e) {
+                binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
+                binding.recyclerBoardPostings.smoothScrollToPosition(0);
+            }
         }
 
     }
 
     public void resetAutoFilter(ArrayList<String> autofilter) {
+        isScrollable = false;
         this.autofilter = autofilter;
         this.automaker = autofilter.get(0);
-        isScrollable = false;
         String field = (isViewOrder) ? "cnt_view" : "timestamp";
         queryPagingUtil.setAutofilterQuery(field);
 
@@ -397,7 +412,7 @@ public class BoardPagerFragment extends Fragment implements
                 int visiblePostCount = layout.getChildCount();
                 int totalPostCount = layout.getItemCount();
 
-                if (isScrollable && (firstVisibleProductPosition + visiblePostCount == totalPostCount)) {
+                if (isScrollable && (firstVisibleProductPosition + visiblePostCount >= (totalPostCount))) {
                     isScrollable = false;
                     if(currentPage != autoClubPage && totalPostCount >= PAGINATION) {
                         queryPagingUtil.setNextPostQuery();

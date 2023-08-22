@@ -32,6 +32,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
@@ -133,6 +134,7 @@ public class MainActivity extends BaseActivity implements
     private int progbtnId;
     private int infoBoard = 0;
     private int prevBtnId = -1;
+    private int UPDATE_STATION_DISTANCE;
 
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
@@ -224,6 +226,8 @@ public class MainActivity extends BaseActivity implements
             boardIntent.putExtra("category", BoardActivity.PostingBoard.AUTOCLUB.ordinal());
             startActivity(boardIntent);
         });
+
+        UPDATE_STATION_DISTANCE= (int) FirebaseRemoteConfig.getInstance().getLong("update_station_distance");
     }
 
     @Override
@@ -242,7 +246,7 @@ public class MainActivity extends BaseActivity implements
 
         String userImg = mSettings.getString(Constants.USER_IMAGE, null);
         String imgPath = "android.resource://com.silverback.carman/drawable/";
-        String imgUri = (TextUtils.isEmpty(userImg))? imgPath + "ic_user_blank_gray": userImg;
+        String imgUri = (TextUtils.isEmpty(userImg))? imgPath + "ic_user_blank": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
     }
@@ -255,13 +259,18 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onStop() {
         super.onStop();
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
         if(gasPriceTask != null) gasPriceTask = null;
         if(locationTask != null) locationTask = null;
         if(stnGasTask != null) stnGasTask = null;
         if(stnEvTask != null) stnEvTask = null;
         if(stnHydroTask != null) stnHydroTask = null;
-    }
 
+    }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.main_options, menu);
@@ -473,7 +482,11 @@ public class MainActivity extends BaseActivity implements
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
-        if(Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) return;
+        if(Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) {
+            locateStations(progbtnId);
+            return;
+        }
+
         Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             Uri uri = Uri.fromParts("package", getPackageName(), null);
@@ -552,7 +565,7 @@ public class MainActivity extends BaseActivity implements
 
     private void locateGasStations(Location location) {
         gasStationParams[0] = gasCode;
-        if (stnGasTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_STATION_DISTANCE) {
+        if (stnGasTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             locationModel.getLocation().removeObserver(locationObserver);
             if(!isStationUpdated) {
                 stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
@@ -598,7 +611,7 @@ public class MainActivity extends BaseActivity implements
     private void locateEvStations(Location location) {
         binding.mainFab.setVisibility(View.GONE);
 
-        if (stnEvTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_STATION_DISTANCE) {
+        if (stnEvTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             locationModel.getLocation().removeObserver(locationObserver);
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
@@ -634,7 +647,7 @@ public class MainActivity extends BaseActivity implements
 
 
     private void locateHydroStations(Location location) {
-        if(stnHydroTask == null || mLastLocation.distanceTo(location) > Constants.UPDATE_STATION_DISTANCE) {
+        if(stnHydroTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             locationModel.getLocation().removeObserver(locationObserver);
             stnHydroTask = ThreadManager.startHydroStationTask(this, stationViewModel, location);
             mLastLocation = location;
