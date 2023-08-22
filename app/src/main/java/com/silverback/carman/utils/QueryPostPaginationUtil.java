@@ -1,5 +1,8 @@
 package com.silverback.carman.utils;
 
+import androidx.annotation.NonNull;
+
+import com.google.android.gms.tasks.OnFailureListener;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -69,7 +72,7 @@ public class QueryPostPaginationUtil {
             this.querySnapshot = querySnapshot;
             mCallback.getFirstQueryResult(querySnapshot);
 
-        }).addOnFailureListener(Throwable::printStackTrace);
+        }).addOnFailureListener(mCallback::getQueryErrorResult);
     }
 
     public void setAutofilterQuery(String field) {
@@ -80,7 +83,7 @@ public class QueryPostPaginationUtil {
                 .addOnSuccessListener(querySnapshot -> {
                     this.querySnapshot = querySnapshot;
                     mCallback.getFirstQueryResult(querySnapshot);
-                }).addOnFailureListener(Throwable::printStackTrace);
+                }).addOnFailureListener(mCallback::getQueryErrorResult);
     }
 
     public void setNextPostQuery() {

@@ -31,7 +31,7 @@ public class FavoriteGeofenceHelper {
     public FavoriteGeofenceHelper(Context context) {
         this.context = context;
         mGeofencingClient = LocationServices.getGeofencingClient(context);
-        GEOFENCE_RADIUS = (int) FirebaseRemoteConfig.getInstance().getLong("geofence_radius");
+        GEOFENCE_RADIUS = (int)FirebaseRemoteConfig.getInstance().getLong("geofence_radius");
     }
 
     private GeofencingRequest getGeofencingRequest() {
