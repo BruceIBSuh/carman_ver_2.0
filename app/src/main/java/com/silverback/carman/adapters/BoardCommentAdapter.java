@@ -1,7 +1,6 @@
 package com.silverback.carman.adapters;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
-import static com.silverback.carman.BoardActivity.PAGING_REPLY;
 
 import android.content.Context;
 import android.net.Uri;
@@ -38,6 +37,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardCommentPopupBinding;
 import com.silverback.carman.databinding.BoardItemviewCommentBinding;
@@ -63,6 +63,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
     private final CommentAdapterListener commentListener;
     private final FirebaseFirestore firestore;
+    private final FirebaseRemoteConfig config;
     private final AsyncListDiffer<DocumentSnapshot> mDiffer;
     private final List<DocumentSnapshot> commentList;
     private final RecyclerItemDecoUtil divider;
@@ -80,6 +81,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     private int checkedPos;
     private boolean isBlocked;
     private boolean isCommentReported;
+    private final int pagingReply;
 
     public interface CommentAdapterListener {
         void deleteComment(DocumentSnapshot snapshot);
@@ -90,15 +92,22 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         void onReplyContentFocused(View view);
     }
 
-    public BoardCommentAdapter(BoardReadFragment fragment, List<DocumentSnapshot> commentList,
+    public BoardCommentAdapter(BoardReadFragment fragment,
+                               FirebaseFirestore firestore, FirebaseRemoteConfig config,
+                               List<DocumentSnapshot> commentList,
                                String viewerId) {
+
         this.context = fragment.getContext();
+        this.firestore = firestore;
+        this.config = config;
         this.commentList = commentList;
-        this.commentListener = (CommentAdapterListener)fragment;
+        this.commentListener = fragment;
         this.viewerId = viewerId;
         fragmentManager = fragment.getChildFragmentManager();
 
-        firestore = FirebaseFirestore.getInstance();
+        pagingReply = (int)config.getLong("paging_reply");
+
+
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_COMMENT);
         popupUtil = PopupDropdownUtil.getInstance();
         sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());
@@ -260,7 +269,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             Uri userImage = null;
             if(user.getString("user_pic") != null) userImage = Uri.parse(user.getString("user_pic"));
             Glide.with(context).load(userImage)
-                    .placeholder(R.drawable.ic_user_blank_white)
+                    .placeholder(R.drawable.ic_user_blank)
                     .fitCenter().circleCrop().into(imageView);
         });
     }
@@ -269,7 +278,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                                   LifecycleOwner lifecycleOwner) {
         if(isChecked) {
             replyAdapter = BoardReplyAdapter.getInstance();
-            replyAdapter.initReplyAdapter(this, fragmentManager, holder, viewerId, lifecycleOwner);
+            replyAdapter.initReplyAdapter(this, firestore, config, fragmentManager, holder, viewerId, lifecycleOwner);
 
             LinearLayoutManager layout = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
             holder.getRecyclerReplyView().setLayoutManager(layout);
@@ -283,7 +292,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             final long cntReply = Objects.requireNonNull(doc.getLong("cnt_reply"));
             if(cntReply > 0) replyAdapter.queryCommentReply(doc.getReference(), "timestamp");
 
-            int visible = (cntReply > PAGING_REPLY) ? View.VISIBLE : View.GONE;
+            int visible = (cntReply > pagingReply) ? View.VISIBLE : View.GONE;
             holder.commentBinding.btnLoadReply.setVisibility(visible);
 
             if(checkedPos != holder.getBindingAdapterPosition()){

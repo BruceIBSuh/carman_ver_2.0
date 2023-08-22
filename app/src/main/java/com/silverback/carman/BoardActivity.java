@@ -67,11 +67,7 @@ public class BoardActivity extends BaseActivity implements
 
     public static final int CONTENT_VIEW_TYPE = 0;
     public static final int AD_VIEW_TYPE = 1;
-
     public static final int NUM_BOARD_PAGES = 4;
-    public static final int PAGINATION = 20;
-    public static final int PAGING_COMMENT = 3;
-    public static final int PAGING_REPLY = 3;
 
     private ActivityBoardBinding binding;
     private BoardPagerAdapter pagerAdapter;

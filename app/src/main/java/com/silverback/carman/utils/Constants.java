@@ -14,24 +14,12 @@ public class Constants {
     public static final int GAS = 0;
     public static final int SVC = 1;
     public static final int BOARD = 2;
-
-    public static int MAX_REGIT_AUTO = 3;
-    public static int MAX_FAVORITE = 10;
-    public static int GEOFENCE_RADIUS = 200;
-    public static float UPDATE_STATION_DISTANCE = 50;
-    public static int GEOFENCE_SNOOZE_DURATION = 10;
-    public static int MAP_GAS_SCALE = 14;
-    public static int MAP_EV_SCALE = 15;
-    public static int MAP_HYDRO_SCALE = 10;
-    public static int AD_POSITION = 50;
-    public static long OPINET_UPDATE_INTERVAL = 1000 * 60 * 60;
-
-
     public static final int NUM_FEED_EXPENSE = 2;
     public static final int NUM_RECENT_EXPENSES = 5;
     public static final int GEOFENCE_LOITERING_TIME = 60000;
     public static final int GEOFENCE_RESPONSE_TIME = 60000;
     public static final int LOCATION_UPDATE_INTERVAL = 1000;
+
     public static final int ICON_SIZE_TOOLBAR_USERPIC = 45;
     public static final int ICON_SIZE_PREFERENCE = 40;
     public static final int IMAGESPAN_THUMBNAIL_SIZE = 36;

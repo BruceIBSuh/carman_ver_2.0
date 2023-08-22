@@ -2,11 +2,13 @@ package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.os.Bundle;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
+
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.R;
-import com.silverback.carman.utils.Constants;
 
 public class RegisterAutotDialog extends DialogFragment {
 
@@ -14,6 +16,7 @@ public class RegisterAutotDialog extends DialogFragment {
     private String title;
     private String message;
     private int reference;
+    private int MAX_REGIT_AUTO;
 
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -21,6 +24,7 @@ public class RegisterAutotDialog extends DialogFragment {
         title = requireArguments().getString("title");
         message = requireArguments().getString("message");
         reference = requireArguments().getInt("reference");
+        MAX_REGIT_AUTO = (int) FirebaseRemoteConfig.getInstance().getLong("max_regit_auto");
     }
 
     @NonNull
@@ -31,7 +35,7 @@ public class RegisterAutotDialog extends DialogFragment {
                 .setTitle(title)
                 .setMessage(message);
 
-        if(reference > 0 && reference <= Constants.MAX_REGIT_AUTO) {
+        if(reference > 0 && reference <= MAX_REGIT_AUTO) {
             Bundle result = new Bundle();
             builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
                 if(longclick) getParentFragmentManager().setFragmentResult("delete", result);

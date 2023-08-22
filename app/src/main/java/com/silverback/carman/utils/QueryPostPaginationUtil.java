@@ -1,13 +1,12 @@
 package com.silverback.carman.utils;
 
-import static com.silverback.carman.BoardActivity.PAGINATION;
-import static com.silverback.carman.BoardActivity.PAGING_COMMENT;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BoardActivity;
 
 public class QueryPostPaginationUtil {
@@ -19,6 +18,8 @@ public class QueryPostPaginationUtil {
     private QuerySnapshot querySnapshot;
     private boolean isViewOrder;
     private String field;
+    private final int PAGINATION;
+    private final int PAGING_COMMENT;
 
     public interface OnQueryPaginationCallback {
         void getFirstQueryResult(QuerySnapshot postShots);
@@ -27,9 +28,14 @@ public class QueryPostPaginationUtil {
         void getQueryErrorResult(Exception e);
     }
 
-    public QueryPostPaginationUtil(FirebaseFirestore firestore, OnQueryPaginationCallback callback) {
+    public QueryPostPaginationUtil(FirebaseFirestore firestore,
+                                   FirebaseRemoteConfig config,
+                                   OnQueryPaginationCallback callback) {
         this.firestore = firestore;
         mCallback = callback;
+
+        PAGINATION = (int)config.getLong("paging_post");
+        PAGING_COMMENT = (int)config.getLong("paging_comment");
     }
 
     public void setAutoClubOrder(boolean b) {
@@ -39,6 +45,7 @@ public class QueryPostPaginationUtil {
     public void setPostQuery(CollectionReference colRef, int category) {
         this.querySnapshot = null;
         this.colRef = colRef;
+
         switch(BoardActivity.PostingBoard.values()[category]){
             case RECENT:
                 this.field = "timestamp";

@@ -4,7 +4,7 @@
     <PreferenceCategory
         app:key="category_userinfo"
         app:title="@string/pref_category_userinfo"
-        app:icon="@drawable/ic_user_blank_white" >
+        app:icon="@drawable/ic_user_blank" >
         <Preference
             app:key="carman_pref_username"
             app:title="@string/pref_title_username"

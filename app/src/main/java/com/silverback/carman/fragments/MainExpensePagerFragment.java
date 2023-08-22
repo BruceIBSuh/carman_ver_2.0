@@ -107,8 +107,6 @@ public class MainExpensePagerFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        totalBinding = null;
-        expConfigBinding = null;
     }
 
     private void animateTotalExpense(int targetExpense) {

@@ -124,7 +124,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 final String userId = snapshot.getString("user_id");
                 if(TextUtils.isEmpty(userId)) {
                     postHolder.getPostOwner().setText(snapshot.getString("user_name"));
-                    Glide.with(context).load(R.drawable.ic_user_blank_white).into(postHolder.getUserImageView());
+                    Glide.with(context).load(R.drawable.ic_user_blank).into(postHolder.getUserImageView());
                 } else setPostUserProfile(userId, postHolder.getPostOwner(), postHolder.getUserImageView());
 
                 if(snapshot.get("post_images") != null) {
@@ -171,7 +171,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     @Override
     public long getItemId(int position) {
         MultiTypePostingItem multiItem = mDiffer.getCurrentList().get(position);
-        return (long)multiItem.getViewId();
+        return multiItem.getViewId();
     }
 
 
@@ -196,7 +196,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
             String image = user.getString("user_pic");
             Uri uri = (!TextUtils.isEmpty(image))? Uri.parse(image) : null;
-            Glide.with(context).load(uri).placeholder(R.drawable.ic_user_blank_white).fitCenter()
+            Glide.with(context).load(uri).placeholder(R.drawable.ic_user_blank).fitCenter()
                     .circleCrop().into(imageView);
         });
     }

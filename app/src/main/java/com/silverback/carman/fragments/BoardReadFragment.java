@@ -48,6 +48,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
@@ -149,18 +150,21 @@ public class BoardReadFragment extends DialogFragment implements
             }
         }
 
+        FirebaseRemoteConfig config = FirebaseRemoteConfig.getInstance();
         firestore = FirebaseFirestore.getInstance();
+
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         imgUtil = new ApplyImageResourceUtil(requireContext());
         imm = (InputMethodManager) requireContext().getSystemService(INPUT_METHOD_SERVICE);
+
         sharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         imgViewModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
 
-        queryPaginationUtil = new QueryPostPaginationUtil(firestore, this);
+        queryPaginationUtil = new QueryPostPaginationUtil(firestore, config, this);
         commentShotList = new ArrayList<>();
 
-        commentAdapter = new BoardCommentAdapter(this, commentShotList, viewerId);
-        boardReadFeedAdapter = new BoardReadFeedAdapter(postingObject, commentAdapter, this);
+        commentAdapter = new BoardCommentAdapter(this, firestore, config, commentShotList, viewerId);
+        boardReadFeedAdapter = new BoardReadFeedAdapter(postingObject, config, commentAdapter, this);
 
         String target = (page == BoardActivity.PostingBoard.NOTI.ordinal())?"admin_post":"user_post";
         postRef = firestore.collection(target).document(documentId);
@@ -520,7 +524,7 @@ public class BoardReadFragment extends DialogFragment implements
         switch(state) {
             case STATE_COLLAPSED:
                 String userPic = TextUtils.isEmpty(postingObject.userPic)
-                        ? Constants.imgPath + "ic_user_blank_gray"
+                        ? Constants.imgPath + "ic_user_blank"
                         : postingObject.userPic;
 
                 imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
@@ -627,7 +631,7 @@ public class BoardReadFragment extends DialogFragment implements
     public void setUserProfile(CustomPostingObject obj, TextView textView, ImageView imgView) {
         if(TextUtils.isEmpty(obj.userId)) {
             textView.setText(getString(R.string.board_posting_admin));
-            Glide.with(this).load((Uri) null).placeholder(R.drawable.ic_user_blank_white)
+            Glide.with(this).load((Uri) null).placeholder(R.drawable.ic_user_blank)
                     .fitCenter().circleCrop().into(imgView);
         } else {
             textView.setText(obj.userName);
@@ -635,7 +639,7 @@ public class BoardReadFragment extends DialogFragment implements
                 Uri imguri = Uri.parse(obj.userPic);
                 Glide.with(this).load(imguri).fitCenter().circleCrop().into(imgView);
             } else {
-                Glide.with(this).load((Uri)null).placeholder(R.drawable.ic_user_blank_white)
+                Glide.with(this).load((Uri)null).placeholder(R.drawable.ic_user_blank)
                         .fitCenter().circleCrop().into(imgView);
             }
         }

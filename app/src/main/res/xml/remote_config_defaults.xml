@@ -1,12 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <defaults>
   <entry>
-    <key>opinet_update_interval</key>
-    <value>3600000</value>
+    <key>ad_insert_position</key>
+    <value>10</value>
   </entry>
   <entry>
-    <key>map_gas_scale</key>
-    <value>14</value>
+    <key>paging_post</key>
+    <value>10</value>
+  </entry>
+  <entry>
+    <key>paging_comment</key>
+    <value>3</value>
+  </entry>
+  <entry>
+    <key>paging_reply</key>
+    <value>3</value>
+  </entry>
+
+  <entry>
+    <key>ad_insert_first</key>
+    <value>true</value>
   </entry>
   <entry>
     <key>geofence_radius</key>
@@ -29,15 +42,23 @@
     <value>3</value>
   </entry>
   <entry>
+    <key>opinet_update_interval</key>
+    <value>3600000</value>
+  </entry>
+  <entry>
+    <key>map_gas_scale</key>
+    <value>14</value>
+  </entry>
+  <entry>
     <key>map_ev_scale</key>
     <value>15</value>
   </entry>
   <entry>
     <key>map_hydro_scale</key>
-    <value>10</value>
+    <value>9</value>
   </entry>
   <entry>
-    <key>ad_insert_position</key>
-    <value>25</value>
+    <key>map_svc_scale</key>
+    <value>14</value>
   </entry>
 </defaults>

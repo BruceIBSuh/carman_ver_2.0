@@ -32,6 +32,7 @@ import com.google.firebase.firestore.GeoPoint;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.WriteBatch;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
@@ -77,6 +78,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
     private int mSidoItemPos, mSigunItemPos, tmpSigunPos;
     private boolean isLocationFetched;
     private boolean isRegistered;
+    private int GEOFENCE_RADIUS;
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
@@ -111,6 +113,8 @@ public class ServiceRegisterDialog extends DialogFragment implements
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
+
+        GEOFENCE_RADIUS = (int)FirebaseRemoteConfig.getInstance().getLong("geofence_radius");
     }
 
     @NonNull
@@ -272,7 +276,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
         Location geoLocation = new Location("geopoint");
         geoLocation.setLatitude(geoPoint.getLatitude());
         geoLocation.setLongitude(geoPoint.getLongitude());
-        return mLocation.distanceTo(geoLocation) < Constants.GEOFENCE_RADIUS;
+        return mLocation.distanceTo(geoLocation) < GEOFENCE_RADIUS;
     }
 
     private void registerService() {

@@ -28,8 +28,6 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfigException;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadTask;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.ThreadManager;
@@ -49,11 +47,10 @@ import java.util.Map;
 
 public class IntroActivity extends BaseActivity  {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
-
     private ActivityIntroBinding binding;
     private FirebaseAuth mAuth;
     private FirebaseFirestore firestore;
+    private FirebaseRemoteConfig firebaseRemoteConfig;
     private GasPriceTask gasPriceTask;
     private DistrictDownloadTask distCodeTask;
     private OpinetViewModel opinetModel;
@@ -260,7 +257,7 @@ public class IntroActivity extends BaseActivity  {
     public boolean checkPriceUpdate() {
         long currentTime = System.currentTimeMillis();
         long lastUpdate = mSettings.getLong(Constants.OPINET_UPDATE_TIME, 0L);
-        return (currentTime - lastUpdate) > Constants.OPINET_UPDATE_INTERVAL;
+        return (currentTime - lastUpdate) > firebaseRemoteConfig.getLong("opinet_update_interval");
     }
 
     private String getPackageVersionName() {
@@ -274,47 +271,20 @@ public class IntroActivity extends BaseActivity  {
     }
 
     private void updateRemoteConfigDefaults() {
-        FirebaseRemoteConfig mFirebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
+        firebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
         FirebaseRemoteConfigSettings configSettings = new FirebaseRemoteConfigSettings.Builder()
                 .setMinimumFetchIntervalInSeconds(3600)
                 .build();
-        mFirebaseRemoteConfig.setConfigSettingsAsync(configSettings);
-
-        mFirebaseRemoteConfig.setDefaultsAsync(R.xml.remote_config_defaults);
-        Constants.AD_POSITION = (int)mFirebaseRemoteConfig.getLong("ad_insert_position");
-        Constants.GEOFENCE_RADIUS = (int)mFirebaseRemoteConfig.getLong("geofence_radius");
-        Constants.UPDATE_STATION_DISTANCE = (int)mFirebaseRemoteConfig.getLong("update_station_distance");
-        Constants.MAX_REGIT_AUTO = (int)mFirebaseRemoteConfig.getLong("max_regit_auto");
-        Constants.MAX_FAVORITE = (int)mFirebaseRemoteConfig.getLong("max_fav_stations");
-        Constants.MAP_GAS_SCALE = (int)mFirebaseRemoteConfig.getLong("map_gas_scale");
-        Constants.MAP_EV_SCALE = (int)mFirebaseRemoteConfig.getLong("map_ev_scale");
-        Constants.MAP_HYDRO_SCALE = (int)mFirebaseRemoteConfig.getLong("map_hydro_scale");
-        Constants.GEOFENCE_SNOOZE_DURATION = (int)mFirebaseRemoteConfig.getLong("geofence_snooze");
-        Constants.OPINET_UPDATE_INTERVAL = mFirebaseRemoteConfig.getLong("opinet_update_interval");
-
-
-        mFirebaseRemoteConfig.fetchAndActivate().addOnCompleteListener(this, task -> {
-
-            if(task.isSuccessful()) {
-                boolean updated = task.getResult();
-            } else {
-                log.i("fetch and activate failed");
-            }
-        });
-
-        mFirebaseRemoteConfig.addOnConfigUpdateListener(new ConfigUpdateListener() {
+        firebaseRemoteConfig.setConfigSettingsAsync(configSettings);
+        firebaseRemoteConfig.setDefaultsAsync(R.xml.remote_config_defaults);
+        firebaseRemoteConfig.fetchAndActivate().addOnCompleteListener(this, task -> {});
+        firebaseRemoteConfig.addOnConfigUpdateListener(new ConfigUpdateListener() {
             @Override
             public void onUpdate(@NonNull ConfigUpdate configUpdate) {
-                log.i("Updated keys: %s", configUpdate.getUpdatedKeys());
-                mFirebaseRemoteConfig.activate().addOnCompleteListener(task -> {
-                    if(task.isComplete()) log.i("listen to the updated defaults");
-                });
+                firebaseRemoteConfig.activate().addOnCompleteListener(task -> {});
             }
-
             @Override
-            public void onError(@NonNull FirebaseRemoteConfigException error) {
-
-            }
+            public void onError(@NonNull FirebaseRemoteConfigException e) { e.printStackTrace(); }
         });
     }
 

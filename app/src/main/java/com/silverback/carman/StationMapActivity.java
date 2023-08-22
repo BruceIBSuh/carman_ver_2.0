@@ -31,6 +31,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.geometry.Tm128;
 import com.naver.maps.map.CameraUpdate;
@@ -58,13 +59,10 @@ public class StationMapActivity extends AppCompatActivity implements
         OnMapReadyCallback,
         RecyclerItemDecoUtil.RecyclerStickyHeaderListener,
         AppBarLayout.OnOffsetChangedListener,
-        LocationSource, LocationListener {
+        LocationSource, LocationListener
+{
 
-    public enum Station {
-        GAS(Constants.MAP_GAS_SCALE), SVC(10), EV(Constants.MAP_EV_SCALE), HYDRO(Constants.MAP_HYDRO_SCALE);
-        final int scale;
-        Station(int scale) {this.scale = scale;}
-    }
+    public enum StationMap { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }
     public enum State { EXPANDED, COLLAPSED, IDLE }
 
@@ -130,11 +128,12 @@ public class StationMapActivity extends AppCompatActivity implements
 
         if(getIntent() != null) {
             int category = getIntent().getIntExtra("station", 0);
-            Station stn = Station.values()[category];
-            mapScale = stn.scale;
+            StationMap stn = StationMap.values()[category];
+            //mapScale = stn.scale;
 
             switch(stn) {
                 case GAS:
+                    mapScale = (int)FirebaseRemoteConfig.getInstance().getLong("map_gas_scale");
                     actionBar.setTitle(getString(R.string.map_title_gas));
                     StationGasRunnable.Item gasItem = getIntent().getParcelableExtra("gasInfo");
                     int logo = getIntent().getIntExtra("logo", -1);
@@ -163,6 +162,7 @@ public class StationMapActivity extends AppCompatActivity implements
                     break;
 
                 case EV:
+                    mapScale = (int)FirebaseRemoteConfig.getInstance().getLong("map_ev_scale");
                     actionBar.setTitle(getString(R.string.map_title_ev));
                     Bundle evBundle = getIntent().getExtras();
                     binding.inclEv.getRoot().setVisibility(View.VISIBLE);
@@ -170,13 +170,16 @@ public class StationMapActivity extends AppCompatActivity implements
                     break;
 
                 case HYDRO:
+                    mapScale = (int)FirebaseRemoteConfig.getInstance().getLong("map_hydro_scale");
                     actionBar.setTitle(getString(R.string.map_title_hydro));
                     Bundle hydroBundle = getIntent().getExtras();
                     if(hydroBundle != null) showHydroStationInfo(hydroBundle);
                     binding.inclHydro.getRoot().setVisibility(View.VISIBLE);
                     break;
 
-                case SVC: break;
+                case SVC:
+                    mapScale = (int)FirebaseRemoteConfig.getInstance().getLong("map_svc_scale");
+                    break;
             }
         }
     }

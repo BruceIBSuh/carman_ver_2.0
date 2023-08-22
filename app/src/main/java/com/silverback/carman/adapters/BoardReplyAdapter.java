@@ -1,6 +1,5 @@
 package com.silverback.carman.adapters;
 
-import static com.silverback.carman.BoardActivity.PAGING_REPLY;
 
 import android.content.Context;
 import android.net.Uri;
@@ -30,6 +29,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardCommentPopupBinding;
 import com.silverback.carman.databinding.BoardItemviewReplyBinding;
@@ -68,6 +68,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     private String viewerName;
     private boolean isBlocked;
     private boolean isReplyReported;
+    private int pagingReply;
 
     public interface ReplyCallback {
         void onReplyRemoved(BoardCommentAdapter.ViewHolder holder);
@@ -83,7 +84,9 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         return InnerReplyAdapterClazz.sInstance;
     }
 
-    public void initReplyAdapter(ReplyCallback callback, FragmentManager fragmentManager,
+    public void initReplyAdapter(ReplyCallback callback,
+                                 FirebaseFirestore firestore, FirebaseRemoteConfig config,
+                                 FragmentManager fragmentManager,
                                  BoardCommentAdapter.ViewHolder holder, String viewerId,
                                  LifecycleOwner lifecycleOwner) {
 
@@ -93,7 +96,9 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         this.fragmentManager = fragmentManager;
         this.lifecycleOwner = lifecycleOwner;
 
-        firestore = FirebaseFirestore.getInstance();
+        this.firestore = firestore;
+        this.pagingReply = (int)config.getLong("paging_reply");
+
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_REPLY);
         replyList = new ArrayList<>();
         sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());
@@ -186,7 +191,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         replyList.clear();
 
         query = commentRef.collection("replies").orderBy(field, Query.Direction.DESCENDING);
-        query.limit(PAGING_REPLY).get().addOnSuccessListener(querySnapshot -> {
+        query.limit(pagingReply).get().addOnSuccessListener(querySnapshot -> {
             if(querySnapshot.isEmpty()) return;
             this.querySnapshot = querySnapshot;
 
@@ -199,7 +204,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
 
     public void queryNextReply() {
         DocumentSnapshot lastVisible = querySnapshot.getDocuments().get(querySnapshot.size() - 1);
-        query.startAfter(lastVisible).limit(PAGING_REPLY).get().addOnSuccessListener(nextShots -> {
+        query.startAfter(lastVisible).limit(pagingReply).get().addOnSuccessListener(nextShots -> {
             this.querySnapshot = nextShots;
             for(DocumentSnapshot comment : nextShots) replyList.add(comment);
             submitReplyList(replyList);
@@ -218,7 +223,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
             Uri userImage = null;
             if(user.getString("user_pic") != null) userImage = Uri.parse(user.getString("user_pic"));
             Glide.with(weakContextRef.get()).load(userImage)
-                    .placeholder(R.drawable.ic_user_blank_white)
+                    .placeholder(R.drawable.ic_user_blank)
                     .fitCenter().circleCrop().into(imageView);
        });
     }
