@@ -285,8 +285,9 @@
     <string name="board_msg_no_title">글의 제목을 넣어주세요</string>
     <string name="board_msg_no_content">글의 본문이 없습니다</string>
     <string name="board_msg_optimize_image">첨부이미지 최적화</string>
-    <string name="board_msg_uploading">업로드 진행중입니다</string>
+    <string name="board_msg_uploading">업로드 진행중입니다</string>드
     <string name="board_msg_downsize_image">이미지 최적화중입니다</string>
+    <string name="board_post_upload">업로드</string>
     <!--BoardActivity$BoardReadFragment-->
     <string name="board_header_club">오토클럽:</string>
     <string name="board_comment_header">댓 글</string>
@@ -512,7 +513,7 @@
     <string name="title_activity_station_maps">Map</string>
     <string name="title_activity_maps">Map</string>
 
-    <string name="zero">0</string>
+    <!--<string name="zero">0</string>-->
     <string name="unit_km">km</string>
     <string name="unit_meter">m</string> <!--\u0020 for put in the whitespace-->
     <string name="unit_kw">\u0020kw</string>
@@ -521,6 +522,7 @@
     <string name="unit_month">개월</string>
     <string name="liter_price">원/리터</string>
     <string name="value_zero">0</string>
+    <string name="value_one">1</string>
     <string name="sign_plus"><b>+</b></string>
     <string name="sign_minus"><b>-</b></string>
     <string name="unit_hour">시</string>

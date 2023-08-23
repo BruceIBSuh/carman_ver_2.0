@@ -21,17 +21,6 @@
             app:contentScrim="?attr/colorPrimary"
             app:layout_scrollFlags="scroll|snap|exitUntilCollapsed"
             app:titleEnabled="false" >
-            <!--
-            FrameLayout contains the viewpager which shows the 5 recent expenses of gas or service
-            management. At the same time, the layout is replaced with the custom graphview when it
-            comes to the stat fragment in the tab pager.
-
-            Initially, the layout is right down with the toolbar by setting top margin and as the
-            tab is sliding down, it moves down as well to the extent of the tab height, which is
-            defined equal to the toolbar height, actually. As long as the layout moves down, it will
-            be covered with the bottom layout, which should be compentsated by setting the bottm
-            margin.
-            -->
             <LinearLayout
                 android:id="@+id/topFrame"
                 android:layout_width="match_parent"
@@ -55,7 +44,7 @@
                     app:tabGravity="center"
                     app:tabIndicatorHeight="0dp" />
             </LinearLayout>
-            <!-- tabMaxWidth="0dp" makes the tab expand to the full width -->
+
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tab_expense"
                 android:layout_width="match_parent"

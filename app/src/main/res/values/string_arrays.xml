@@ -5,7 +5,6 @@
         <item>@string/toolbar_login</item>
     </string-array>
 
-    <!-- Inital Sido and Sigun code -->
     <string-array name="default_district">
         <item>@string/def_sido</item>
         <item>@string/def_sigun</item>
@@ -16,7 +15,6 @@
         <item>@string/tab_gas</item>
         <item>@string/tab_service</item>
         <item>@string/tab_stat</item>
-        <!--<item>@string/tab_setting</item>-->
     </string-array>
 
     <string-array name="board_tab_title">
@@ -58,7 +56,6 @@
         <item>D047</item>
         <item>K015</item>
         <item>B034</item>
-        <!--<item>ELEC</item>-->
     </string-array>
 
     <string-array name="svc_company">
@@ -121,9 +118,6 @@
         <item>14</item><item>15</item><item>16</item><item>17</item><item>18</item><item>19</item>
     </string-array>
 
-
-
-    <!-- SettingPreferenceActivity -->
     <string-array name="pref_svc_period">
         <item>@string/pref_svc_period_mileage</item>
         <item>@string/pref_svc_period_month</item>
@@ -135,9 +129,6 @@
         <item>@string/pref_edit_image_delete</item>
     </string-array>
 
-
-    <!-- Default Service Item List -->
-    <!-- Service item In ServiceManagerActivityvity -->
     <string-array name="service_item_list">
         <item>@string/service_item_engine_oll</item>
         <item>@string/service_item_aircleaner</item>

@@ -85,19 +85,7 @@
                     android:textSize="@dimen/contentNormal"
                     app:layout_constraintStart_toEndOf="@+id/img_userpic"
                     app:layout_constraintTop_toTopOf="@+id/img_userpic" />
-                <!--
-                <TextView
-                    android:id="@+id/tv_autoinfo"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginEnd="8dp"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/smallText"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="@id/tv_username"
-                    app:layout_constraintBottom_toBottomOf="@id/tv_username"/>
-                -->
+
                 <TextView
                     android:id="@+id/tv_posting_date"
                     android:layout_width="0dp"

@@ -31,25 +31,6 @@
         </attr>
     </declare-styleable>
 
-    <declare-styleable name="MainStatusView">
-        <attr name="progbtn" format="enum">
-            <enum name="gas" value="0" />
-            <enum name="svc" value="1" />
-            <enum name="ev" value="2" />
-            <enum name="hydro" value="3" />
-        </attr>
-    </declare-styleable>
-
-
-    <declare-styleable name="NearGasStationsView">
-        <attr name="recyclerview" format="reference" />
-        <attr name="textview" format="reference" />
-    </declare-styleable>
-
-    <declare-styleable name="ExpenseViewPager">
-        <attr name="pagerAdapter" format="reference" />
-    </declare-styleable>
-
     <declare-styleable name="RecentExpenseView">
         <attr name="graphBarColor1" format="color|reference" />
         <attr name="graphBarColor2" format="color|reference" />
@@ -68,50 +49,9 @@
         <attr name="graphLabelColor" format="color|reference" />
     </declare-styleable>
 
-    <declare-styleable name="ProgressImagePreference">
-        <attr name="titleId" format="integer|reference" />
-        <attr name="progbar" format="reference" />
-        <attr name="icon" format="reference" />
-    </declare-styleable>
-
-    <declare-styleable name="InputBtnPadView">
-        <attr name="btn1" format="string|reference" />
-        <attr name="btn2" format="string|reference" />
-        <attr name="btn3" format="string|reference" />
-        <attr name="btn4" format="string|reference" />
-    </declare-styleable>
-
-    <declare-styleable name="SpinnerDialogPref">
-        <attr name="siguncode" format="string" />
-        <attr name="sidoSpinner" format="reference|color" />
-        <attr name="sigunSpinner" format="reference|color" />
-    </declare-styleable>
-
-    <declare-styleable name="NameDialogPreference">
-        <attr name="indicator" format="reference" />
-    </declare-styleable>
-
     <declare-styleable name="AutoDataPreference">
         <attr name="pbAutoData" format="reference" />
         <attr name="showIndicator" format="boolean" />
     </declare-styleable>
-
-    <declare-styleable name="UserImagePreference" >
-
-    </declare-styleable>
-
-    <declare-styleable name="ViewPagerWithIndicator">
-
-    </declare-styleable>
-    <declare-styleable name="FullscreenAttrs">
-        <attr name="fullscreenBackgroundColor" format="color" />
-        <attr name="fullscreenTextColor" format="color" />
-    </declare-styleable>
-
-<!--    <declare-styleable name="CarmanSwitchPreference">-->
-<!--        <attr name="bgLocation" format="string|reference" />-->
-<!--        <attr name="fineLocation" format="string|reference" />-->
-<!--        <attr name="notification" format="string|reference" />-->
-<!--    </declare-styleable>-->
 
 </resources>

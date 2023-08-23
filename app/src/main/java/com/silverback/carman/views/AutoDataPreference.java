@@ -13,7 +13,6 @@ public class AutoDataPreference extends Preference {
     public AutoDataPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
         getAttributes(context, attrs);
-
     }
 
     protected void getAttributes(Context context, AttributeSet attrs) {

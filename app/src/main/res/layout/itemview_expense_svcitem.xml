@@ -44,17 +44,7 @@
             app:layout_constraintBottom_toBottomOf="@+id/tv_item_name"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@+id/tv_item_name" />
-        <!--
-        <TextView
-            android:id="@+id/tv_label_period"
-            style="@style/ExpenseServicePeriod"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/svc_label_period"
-            app:layout_constraintStart_toStartOf="@+id/tv_item_name"
-            app:layout_constraintTop_toBottomOf="@+id/tv_item_name" />
-        -->
+
         <TextView
             android:id="@+id/tv_default_period"
             style="@style/ExpenseServicePeriod"
@@ -64,11 +54,7 @@
             android:layout_marginTop="8dp"
             app:layout_constraintStart_toStartOf="@+id/tv_item_name"
             app:layout_constraintTop_toBottomOf="@+id/tv_item_name" />
-        <!--
-            app:layout_constraintBottom_toBottomOf="@+id/tv_label_period"
-            app:layout_constraintStart_toEndOf="@+id/tv_label_period"
-            app:layout_constraintTop_toTopOf="@+id/tv_label_period" />
-        -->
+
         <ProgressBar
             android:id="@+id/progbar"
             style="?android:attr/progressBarStyleHorizontal"

@@ -103,7 +103,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="24dp"
-        android:text="1"
+        android:text="@string/value_one"
         android:textSize="@dimen/smallText"
         app:layout_constraintBottom_toBottomOf="@+id/img_icon_count_comment"
         app:layout_constraintEnd_toStartOf="@+id/img_attached"

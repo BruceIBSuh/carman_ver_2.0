@@ -540,7 +540,6 @@ public class MainActivity extends BaseActivity implements
         getViewModelStore().clear();
         isStationUpdated = false;
 
-
         this.progbtnId = progbtnId;
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
         progbtnList.get(progbtnId).setProgress();

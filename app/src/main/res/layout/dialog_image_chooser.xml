@@ -6,21 +6,6 @@
     android:layout_height="wrap_content"
     android:padding="8dp"
     tools:context=".dialogs.ImageChooserFragment">
-    <!--
-    <TextView
-        android:id="@+id/tv_title"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:text="@string/pref_userpic_title"
-        android:textColor="@android:color/white"
-        android:textSize="@dimen/title"
-        android:textStyle="bold"
-        android:background="@android:color/holo_blue_light"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-    -->
 
     <ImageView
         android:id="@+id/imageView"

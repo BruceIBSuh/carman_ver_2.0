@@ -2,7 +2,6 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root_stationMap"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -43,7 +42,6 @@
         android:background="@drawable/bg_colored_border"
         app:layout_insetEdge="bottom"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
-        <!--android:measureAllChildren="false"-->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_comments"
             android:visibility="gone"
@@ -52,30 +50,17 @@
             app:layout_insetEdge="bottom"
             app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
 
-        <!--app:behavior_overlapTop="100dp"-->
-        <!-- Display Ev Station -->
         <include
             layout="@layout/map_ev_info"
             android:id="@+id/incl_ev"
             android:visibility="gone"
             android:background="@android:color/transparent"/>
-            <!--
-            android:id="@+id/incl_ev"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
-            -->
+
         <include
             layout="@layout/map_hydro_info"
             android:id="@+id/incl_hydro"
             android:visibility="gone"
             android:background="@android:color/transparent"/>
-            <!--
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
-            -->
 
     </FrameLayout>
 
