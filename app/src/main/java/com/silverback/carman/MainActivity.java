@@ -91,6 +91,7 @@ public class MainActivity extends BaseActivity implements
     public enum FooterItem { TERMS, POLICY, MENUTREE }
     private enum InfoBoard { GasInfo, EvInfo }
 
+
     private FullSizeDialogUtil fullSizeDialog;
     private StorageReference storageRef;
 
@@ -226,7 +227,7 @@ public class MainActivity extends BaseActivity implements
             startActivity(boardIntent);
         });
 
-        UPDATE_STATION_DISTANCE= (int)FirebaseRemoteConfig.getInstance().getLong("update_station_distance");
+        UPDATE_STATION_DISTANCE= (int) FirebaseRemoteConfig.getInstance().getLong("update_station_distance");
     }
 
     @Override
@@ -476,16 +477,22 @@ public class MainActivity extends BaseActivity implements
 
 
     private void requestPermCallback(Boolean isGranted) {
-        if(isGranted && prevBtnId > 0) locateStations(prevBtnId);
+        //if(isGranted) locateStations(progbtnId);
+        if(!isGranted) showLocationPermissionAlert();
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
         if(Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) {
-            if(prevBtnId > 0) locateStations(prevBtnId);
+            //locateStations(progbtnId);
             return;
         }
 
+        showLocationPermissionAlert();
+
+    }
+
+    private void showLocationPermissionAlert() {
         Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             Uri uri = Uri.fromParts("package", getPackageName(), null);
@@ -520,22 +527,11 @@ public class MainActivity extends BaseActivity implements
         final String rationale = getString(R.string.perm_fine_location);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
-            permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, () -> {
-                for(String perm : perms) {
-                    if(Objects.equals(perm, Manifest.permission.ACCESS_FINE_LOCATION)) {
-                        locateStations(btnId);
-                    }
-                }
-
-            });
+            permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, () -> locateStations(btnId));
 
         } else {
             permCheckUtil.setPermissionLauncher(singleLauncher, null);
-            permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, () -> {
-                if(Objects.equals(perms[0], Manifest.permission.ACCESS_FINE_LOCATION)) {
-                    locateStations(btnId);
-                }
-            });
+            permCheckUtil.checkRuntimeSinglePerm(this, perms[0], rationale, () -> locateStations(btnId));
         }
     }
 
@@ -543,6 +539,7 @@ public class MainActivity extends BaseActivity implements
         mainStationFragment = new MainStationFragment(this);
         getViewModelStore().clear();
         isStationUpdated = false;
+
 
         this.progbtnId = progbtnId;
         if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
