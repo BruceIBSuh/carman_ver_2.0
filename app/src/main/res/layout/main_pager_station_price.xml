@@ -18,28 +18,5 @@
         app:layout_constraintTop_toTopOf="parent"
         app:stnPriceDown="@color/priceDown"
         app:stnPriceUp="@color/priceUp" />
-    <!--
-    <ViewSwitcher
-        android:id="@+id/viewswitcher_stnPrice"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" >
-        <TextView
-            android:id="@+id/tv_empty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:text="@string/main_pricepager_no_favorite"
-            android:textSize="@dimen/extraSmallText" />
-        <com.silverback.carman.views.OpinetStationPriceView
-            android:id="@+id/stnPriceView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:stnPriceDown="@color/priceDown"
-            app:stnPriceUp="@color/priceUp" />
-    </ViewSwitcher>
-    -->
+
 </androidx.constraintlayout.widget.ConstraintLayout>

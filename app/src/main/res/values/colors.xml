@@ -3,100 +3,32 @@
     <color name="colorPrimary">@android:color/holo_blue_light</color>
     <color name="colorPrimaryDark">#00574B</color>
     <color name="colorAccent">#D81B60</color>
-
     <color name="mainPrimary">#FFFFFF</color>
     <color name="primaryColor">#778899</color>
     <color name="secondaryColor">#B0C4DE</color>
     <color name="white">#F3F3F3</color>
-    <color name="progbar">#C0C0C0</color>
-
-    <!-- RecyclerItemDecoUtil-->
-    <!--<color name="recyclerDivider">#F9F9F9</color>-->
     <color name="recyclerDivider">#F3F3F3</color>
-    <color name="recyclerColorDivider">#99CCFF</color>
-
-    <!-- ExpenseActivity -->
-    <color name="gasThemeColor">#FF9900</color>
-    <color name="serviceThemeColor">#808000</color>
-    <color name="svcItemExpense">#D3D3D3</color>
-
-    <!-- BoardActivity -->
     <color name="bgToolbar">#778899</color>
-    <!--<color name="bgBoardComment">#F5F5F5</color>-->
-    <!--<color name="bgBoardComment2">#B0C4DE</color>-->
-    <color name="bgBoardBottom">#F5F5DC</color>
-    <color name="bgBoardHeader">#F5F5DC</color>
     <color name="bgBoardTab">#A9A9A9</color>
-    <color name="bgBoardWriteTitle">#E0E0E0</color>
     <color name="bgDarkerGray">@android:color/darker_gray</color>
-
-    <color name="switch_tracK_solid">#66B2FF</color>
-    <color name="switch_track_stroke">#3399FF</color>
-    <color name="switch_track_off">#F5F5F5</color>
-
-
-    <!--<color name="subBorder">#FFCE00</color>--> <!-- National Geographic color -->
-    <color name="subBorder">#778899</color>
-
     <color name="priceUp">#FF0000</color>
     <color name="priceDown">#0080FF</color>
-
-    <color name="mainThemeColor">#1EA4FF</color>
-
-    <!-- MainExpensePagerFragment.ExpenseConfigView -->
     <color name="expconfig_gas">@android:color/holo_green_light</color>
     <color name="expconfig_svc">@android:color/holo_blue_bright</color>
     <color name="expconfig_wash">@android:color/holo_orange_light</color>
     <color name="expconfig_misc">@android:color/holo_red_light</color>
-
-
     <color name="statThemeColor">#7D1540</color>
-    <color name="settingThemeColor">#009900</color>
-    <color name="settingItemThemeColor">#999900</color>
-
-    <!--<color name="boardTabColor">#ADD8E6</color>-->
-
-
     <color name="etBorderColor">#A0A0A0</color>
-    <color name="etBorderColorFocused">#1EA4FF</color>
-
-    <!-- NumberPadDialog -->
     <color name="bgNumPadTitle">#778899</color>
-    <!-- MemoPadDialog -->
     <color name="bgMemoPadTitle">#778899</color>
-
-    <!-- ExpenseStmtsFragment$StatGraphView -->
-    <!--StatActivity$BarGraphView-->
     <color name="graphBarColor">@color/statThemeColor</color>
     <color name="graphLabelColor">#202020</color>
     <color name="graphAxisColor">#202020</color>
-    <color name="bgRecentExp">#999900</color>
     <color name="pbSafe">#66CC00</color>
     <color name="pbWarning">#FF3333</color>
-
-    <!--Update Color -->
-    <!-- MainActivity$MainContentFragment$RecentExpenseView -->
     <color name="barColor1">#66CC00</color>
     <color name="barColor2">#CCCC00</color>
     <color name="barColor3">#FF3333</color>
-
-    <!-- MainActivity: Price Dashboard -->
-    <color name="bgAvgPrice">#A5D6A7</color>
-    <color name="bgStnPrice">#C5E1A5</color>
-    <color name="bgHeader">#C0CA33</color>
-    <color name="light_blue_600">#FF039BE5</color>
-    <color name="light_blue_900">#FF01579B</color>
-    <color name="light_blue_A200">#FF40C4FF</color>
-    <color name="light_blue_A400">#FF00B0FF</color>
-    <color name="black_overlay">#66000000</color>
-
-    <!--Setting -->
     <color name="regit_num">#3399FF</color>
-
-    <!-- MainActivity -->
     <color name="main_fav_price">#FFB266</color>
-
-
-
-
 </resources>

@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">Carman</string>
 
-    <!--IntroActivity-->
     <string name="def_sido">서울</string>
     <string name="def_sigun">종로구</string>
     <string name="def_code">0101</string>
@@ -46,7 +45,7 @@
     <string name="general_label_svc_payment">서비스비용:</string>셋
     <string name="general_no_gas_history">최근 주유 이력이 없습니다</string>
     <string name="general_no_svc_history">최근 정비 이력이 없습니다</string>
-    <!--MainActivity$GeneralFragment$StatonRecyclerView-->
+
     <string name="mainl_no_station">주유소 없습니다</string>
     <string name="main_stn_price">가격:</string>
     <string name="main_stn_distance">거리:</string>
@@ -83,7 +82,6 @@
     <string name="main_gas_no_premium">%sm 반경내에 고급휘발유 주유소가 없습니다\n 탐색 반경을 변경해 주세요</string>
     <string name="main_gas_no_lpg">%sm 반경내에 LPG 충전소가 없습니다\n 탐색 반경을 변경해 주세요</string>
 
-    <!-- MainActivity updated version-->
     <string name="main_subtitle_news">알립니다</string>
     <string name="main_subtitle_expense">월 지출</string>상
     <string name="main_subtitle_exp_config">지출 구성</string>
@@ -114,8 +112,6 @@
 
     <string name="main_msg_preparing">준비중입니다</string>
 
-
-    <!--StationMapActivity-->
     <string name="map_title_gas">주유소 위치 및 정보</string>
     <string name="map_title_ev">전기충전소 위치 및 정보</string>
     <string name="map_title_hydro">수소충전소 위치 및 정보</string>
@@ -140,8 +136,6 @@
     <string name="map_gas_rate">평가</string>
     <string name="map_copy_addrs">주소를 복사하였습니다</string>
 
-
-    <!-- ExpenseActivity -->
     <string name="exp_toolbar_title">내차 관리</string>
     <string name="exp_title_gas">주유/세차 관리</string>
     <string name="exp_title_fav_gas">즐겨찾는 주유소</string>
@@ -152,9 +146,7 @@
     <string name="exp_menu_save">저장</string>
     <string name="exp_snackbar_favorite_limit">즐겨찾기는 10개까지 지정할 수 있습니다</string>
     <string name="exp_ratingbar_reset">취소</string>
-    <!--ExpenseActivity$ExpensPagerFragment-->
     <string name="toast_expense_no_data">최근 데이터가 없습니다</string>
-    <!--ExpenseActivity$GasMangerFragment-->
     <string name="gas_subtitle_expense">주유 지출</string>
     <string name="gas_label_date">주유날짜</string>
     <string name="gas_label_station">주 유 소</string>
@@ -183,8 +175,6 @@
     <string name="gas_snackbar_alert_remove_favorite">즐겨찾는 주유소에서 제외합니다</string>
     <string name="gas_snackbar_favorite_removed">즐겨찾는 주유소에서 제외되었습니다</string>
     <string name="gas_snackbar_action_confirm">확인</string>
-
-    <!--ExpenseActivity$ExpenseServiceFragment-->
     <string name="svc_label_date">정비 일자</string>
     <string name="svc_label_provider">정비 업체</string>
     <string name="svc_label_mileage">운행 거리</string>
@@ -214,15 +204,13 @@
     <string name="svc_register_title">즐겨찾는 서비스센터</string>
     <string name="svc_radiobtn_period">기간</string>
     <string name="svc_radiobtn_mileage">거리</string>
-
-    <!--ExpenseActivity$ServiceRegisterDialog-->
     <string name="dialog_label_location">현재위치</string>
     <string name="dialog_label_district">지 역</string>
     <string name="dialog_label_addrs">상세주소</string>
     <string name="dialog_label_company">회사이름</string>
     <string name="dialog_label_phone">연락처</string>
     <string name="dialog_label_evaluation">서비스평가</string>
-    <!--ExpenseActivity$ExpenseStmtsFragment-->
+
     <string name="graph_x_axis_month">월</string>
     <string name="graph_y_axis_unit">천원</string>
     <string name="stat_subtitle">지출 내역</string>
@@ -247,8 +235,6 @@
     <string name="stat_dlg_label_memo">[메 모]</string>
     <string name="stat_dlg_delete_data">%s 데이터를 삭제합니다</string>
 
-
-    <!--BoardActivity-->
     <string name="board_general_title">카르맨 라운지</string>
     <string name="board_title_write">포스트 작성</string>
     <string name="board_title_edit">포스트 편집</string>
@@ -275,7 +261,6 @@
     <string name="board_emptyview_noset"><b>설정</b>에서 차량 정보를 입력하면 보유차량의 클럽에 가입됩니다</string>
     <string name="board_msg_cancel_write">포스트 작성을 취소합니다</string>
     <string name="board_msg_cancel_edit">포스트 편집을 취소합니다</string>
-    <!--BoardActivity$BoardWriteFragment/$BoardEditFragment-->
     <string name="board_write_toolbar_title">게시글 작성</string>
     <string name="board_edit_toolbar_title">게시글 편집</string>
     <string name="board_write_post_title">제 목:</string>
@@ -285,9 +270,9 @@
     <string name="board_msg_no_title">글의 제목을 넣어주세요</string>
     <string name="board_msg_no_content">글의 본문이 없습니다</string>
     <string name="board_msg_optimize_image">첨부이미지 최적화</string>
-    <string name="board_msg_uploading">업로드 진행중입니다</string>
+    <string name="board_msg_uploading">업로드 진행중입니다</string>드
     <string name="board_msg_downsize_image">이미지 최적화중입니다</string>
-    <!--BoardActivity$BoardReadFragment-->
+    <string name="board_post_upload">업로드</string>
     <string name="board_header_club">오토클럽:</string>
     <string name="board_comment_header">댓 글</string>
     <string name="board_comment_switch">보임/가림</string>
@@ -307,7 +292,7 @@
     <string name="board_msg_no_replies">더 이상 답글이 없습니다</string>
     <string name="board_post_like">좋아요</string>
     <string name="board_post_dislike">별로에요</string>
-    <!--BoardActivity$BoardCommentAdapter-->
+
     <string name="board_popup_item1">삭 제</string>
     <string name="board_popup_item2_block">차 단</string>
     <string name="board_popup_item2_unblock">해 제</string>
@@ -336,23 +321,17 @@
     <string name="board_block_post">%s 님의 모든 댓글과 답글을 %s합니다</string>
     <string name="board_blocked_post"><![CDATA[<font color=#33B5E5>차단된 글입니다</font>]]></string>
 
-
-    <!--SettingPreferenceActivity-->
     <string name="setting_toolbar_title">앱 설정 및 정보 </string>
     <string name="setting_toolbar_menu_add">추가</string>
     <string name="setting_toolbar_menu_edit">편집</string>
     <string name="setting_msg_upload_image">이미지 업로드</string>
     <string name="setting_msg_remove_image">이미지 삭제</string>
-
-
-    <!--SettingActivity$RegisterAutoDialog -->
     <string name="setting_add_auto_title">관리차량 추가</string>
     <string name="setting_add_auto_msg">관리 차량을 추가하시겠습니까? 관리차량은 최대 <b>%d 대</b> 까지 추가 가능합니다.</string>
     <string name="setting_delete_default">첫번째 차량은 기본 관리 차량으로서 삭제할 수 없습니다</string>
     <string name="setting_delete_auto">등록차량을 삭제하면 주유 및 정비 등 <b>관련 데이터는 모두 삭제</b>되고 복구될 수 없습니다.\n삭제하시겠습니까?</string>
     <string name="setting_msg_no_auto_added">관리차량을 더 이상 추가할 수 없습니다. 관리차량은 <b>최대 %d 대</b> 까지 추가할 수 있습니다.</string>
 
-    <!--SettingPreferenceActivity$SettingPrefFragment$preferences.xml-->
     <string name="pref_category_userinfo">사용자정보</string>
     <string name="pref_category_auto_info">차량정보</string>
     <string name="pref_category_appinfo">앱 정보</string>
@@ -426,7 +405,6 @@
     <string name="pref_snackbar_image_deleted">사용자 이미지를 삭제하였습니다</string>
     <string name="pref_snackbar_edit_image">먼저 내차 이름을 정해주세요</string>
 
-    <!--SettingPreferenceActivity$DistrictCode-->
     <string name="pref_spinner_sido_seoul">서울시</string>
     <string name="pref_spinner_sido_gyunggi">경기도</string>
     <string name="pref_spinner_sido_gwangwon">강원도</string>
@@ -445,10 +423,10 @@
     <string name="pref_spinner_sido_ulsan">울산시</string>
     <string name="pref_spinner_sido_sejong">세종시</string>
     <string name="setting_null">지정안함</string>
-    <!--SettingPreferenceActivity$SettingUserNameDialog-->
+
     <string name="pref_username_msg_invalid">이미 사용중입니다</string>
     <string name="pref_username_msg_available">사용 가능합니다</string>
-    <!--SettingPreferenceActivity$SettingAutoFragment-->
+
     <string name="pref_auto_title">나의 오토클럽(차량정보)</string>
     <string name="pref_auto_maker">제조사/브랜드</string>
     <string name="pref_auto_type">차량 타입</string>
@@ -461,18 +439,16 @@
     <string name="pref_userpic_gallery">갤러리</string>
     <string name="pref_userpic_camera">카메라</string>
     <string name="pref_no_userpic">설정하지 않음</string>
-    <!--SettingPreferenceActivity$SettingUserNameDialog -->
+
     <string name="pref_hint_username">사용자/자동차 이름을 넣어주세요</string>
     <string name="setting_fav_gas">즐겨찾기로 설정한 주유소가 없습니다</string>
     <string name="setting_fav_svc">즐겨찾기로 설정한 서비스센터가 없습니다</string>
 
-    <!-- Threads -->
     <string name="location_notify_gps">gps 활성화에 실패하였습니다. 잠시뒤에 다시 시도해 주세요</string>
     <string name="location_notify_network">네트워크 연결에 실패하였습니다. 네트워크를 확인해 주세요</string>
     <string name="location_null">현재 위치를 찾지 못했습니다.\n버튼을 눌러서 현재 위치를 업데이트 해주세요</string>
     <string name="location_exception_security">보안문제가 발생하였습니다</string>
 
-    <!--DialogFragment-->
     <string name="msg_bottomsheet_perm"><b>설정 > 앱 > 카르맨 > 알림</b>에서 직접 변경할 수 있습니다</string>
     <string name="dlg_main_permguide">카르맨 권한 설정 안내</string>
     <string name="msg_finish_app">카르맨을 종료하시겠습니까?</string>
@@ -481,7 +457,6 @@
     <string name="dialog_btn_verify">인증</string>
     <string name="dialog_memo_limit">제한 글자 수를 초과하였습니다</string>
 
-    <!--GeofenceTransitionService-->
     <string name="noti_geofence_title_gas">주유정보:</string>
     <string name="noti_geofence_title_svc">서비스정보:</string>
     <string name="noti_geofence_content_gas">주유정보 페이지로 바로 이동합니다</string>
@@ -491,36 +466,29 @@
     <string name="noti_ch_name">geofence_carman</string>
     <string name="noti_ch_description">frequently_visited_station</string>
 
-    <!-- Menu -->
     <string name="option_main_switch">차량 전환</string>
 
-    <!--Time Formatter-->
     <string name="date_format_1">yyyy년 MM월dd일(E) HH시 mm분</string>
     <string name="date_format_2">yy/MM/dd(E)HH:mm</string>
     <string name="date_format_3">yy.MM.dd.HH:mm</string>
-    <!--<string name="date_format_3">%d년%d월%d일(%s)</string>-->
     <string name="date_format_4">yy년MM월dd일</string>
     <string name="date_format_5">MM월dd일</string>
     <string name="date_format_6">MM월dd일(E) HH시mm분</string>
     <string name="date_format_7">yy/MM/dd(E)HH:mm</string>
     <string name="date_format_8">yy.MM.dd</string>
-    <!--<string name="time_format_1">%d시%d분</string>-->제
     <string name="filename_attached_image">yyMMddHHmmss</string>
 
-    <!--Miscellany-->
-    <string name="textview">TextView</string>
     <string name="title_activity_station_maps">Map</string>
     <string name="title_activity_maps">Map</string>
 
-    <string name="zero">0</string>
     <string name="unit_km">km</string>
-    <string name="unit_meter">m</string> <!--\u0020 for put in the whitespace-->
-    <string name="unit_kw">\u0020kw</string>
+    <string name="unit_meter">m</string>
     <string name="unit_liter">리터</string>
     <string name="unit_won">원</string>
     <string name="unit_month">개월</string>
     <string name="liter_price">원/리터</string>
     <string name="value_zero">0</string>
+    <string name="value_one">1</string>
     <string name="sign_plus"><b>+</b></string>
     <string name="sign_minus"><b>-</b></string>
     <string name="unit_hour">시</string>
@@ -530,8 +498,6 @@
     <string name="unit_kg">kg</string>
     <string name="alert">경 고</string>
 
-
-    <!-- Default Service Item List shared in ServiceRecyclerView and SettingPreferenceActivity -->
     <string name="service_item_engine_oll">엔진오일 및 오일필터</string>
     <string name="service_item_aircleaner">에어클리너</string>
     <string name="service_item_aircon_filter">에어컨 필터</string>
@@ -549,7 +515,6 @@
     <string name="service_item_price_header">소요 비용</string>
     <string name="service_item_memo">추가정보</string>
 
-    <!-- BUTTON TEXT-->
     <string name="confirm">확인</string>
     <string name="delete">삭제</string>
     <string name="btn_confirm">확인</string>
@@ -561,12 +526,10 @@
     <string name="btn_regit_reply">답글등록</string>
     <string name="btn_board_load_comment">댓글 더보기</string>
 
-    <!-- Menu -->
     <string name="menu_edit">수정</string>
     <string name="menu_delete">삭제</string>
     <string name="menu_emblem">엠블렘</string>
 
-    <!-- Permission Rationale Message -->
     <string name="perm_msg_camera">카메라 기능을 사용할 수 없습니다. 권한 설정을 확인해 주세요</string>
     <string name="perm_background_location">즐겨찾기 자동 알림을 사용하려면\n백그라운드 위치 권한 설정이 필요합니다.</string>
     <string name="perm_bg_location">백그라운드 위치 권한 설정이 필요합니다\n</string>
@@ -577,7 +540,6 @@
     <string name="rationale_notification">즐겨찾기 알림 권한 설정이 필요합니다</string>
     <string name="rationale_post_noti">1.즐겨찾는 주요소, 충전소 방문 알림 등을 위한 권한 설정\n 2.기타 중요 공지 사항 알림을 위한 권한 설정</string>
 
-    <!-- Error Messages -->
     <string name="err_title_network">네트워크 연결 오류</string>
     <string name="errror_no_network">네트워크 연결에 실패하였습니다. 확인 후 다시 연결해 주세요</string>
     <string name="error_no_network_upload_fail">네트워크를 찾을 수 없습니다</string>
@@ -593,15 +555,7 @@
     <string name="err_intro_distcode">지역코드 내려받기를 실패하였습니다</string>
     <string name="err_expense_mileage">입력 주행거리가 현재 주행거리보다 클 수 없습니다</string>
 
-    <!-- Server Connection Error -->
     <string name="server_error_opinet_price">서버 연결에 실패해서 실시간 가격 정보를 받지 못했습니다</string>
-
-
-    <!-- ContentDescription -->
     <string name="intro_btn_start">시작버튼</string>
-    <string name="test">TEST</string>
-
-
-    <!-- Dialog Message -->
 
 </resources>

@@ -6,7 +6,6 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content" >
 
-    <!-- Post Evalutation -->
     <RelativeLayout
         android:id="@+id/layout_post_eval"
         android:layout_width="match_parent"
@@ -64,8 +63,6 @@
             android:src="@drawable/imgbtn_dislike" />
     </RelativeLayout>
 
-    <!-- Comment Header -->
-    <!--android:background="@drawable/bg_colored_border"-->
     <RelativeLayout
         android:id="@+id/header_comment"
         android:layout_width="match_parent"
@@ -86,12 +83,6 @@
             android:textSize="16sp"
             android:textStyle="bold" />
 
-        <!--style="@style/BoardSwitchCompat"-->
-        <!--Overall switch height is controlled by android:track shape height
-            Overall switch width is controlled by android:switchTextAppearance
-            The height of the thumb's drawable is only important to the shape of the thumb.
-            It does not effect the height of the switch.
-        -->
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switch_comment"
             android:layout_width="wrap_content"

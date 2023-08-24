@@ -63,7 +63,6 @@
             app:entryValues="@array/list_station_radius_value"
             app:defaultValue="1,000"
             app:useSimpleSummaryProvider="true"/>
-        <!--@string/default_search_radius"-->
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -141,29 +140,6 @@
             app:summaryOn="@string/pref_btn_on"
             app:summaryOff="@string/pref_btn_off"
             app:layout="@layout/view_switch_pref" />
-
-        <!--
-        <SwitchPreferenceCompat
-            app:title="@string/pref_svc_title"
-            app:key="carman_btn_svc"
-            app:defaultValue="true"
-            app:summaryOn="@string/pref_btn_on"
-            app:summaryOff="@string/pref_btn_off" />
-
-        <SwitchPreferenceCompat
-            app:title="@string/pref_ev_title"
-            app:key="carman_btn_ev"
-            app:defaultValue="true"
-            app:summaryOn="@string/pref_btn_on"
-            app:summaryOff="@string/pref_btn_off" />
-
-        <SwitchPreferenceCompat
-            app:title="@string/pref_hydro_title"
-            app:key="carman_btn_hydro"
-            app:defaultValue="true"
-            app:summaryOn="@string/pref_btn_on"
-            app:summaryOff="@string/pref_btn_off" />
-        -->
     </PreferenceCategory>
 
     <PreferenceCategory

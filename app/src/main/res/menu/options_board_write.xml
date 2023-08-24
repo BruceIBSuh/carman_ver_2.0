@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_upload_post"
-        android:title="upload"
+        android:title="@string/board_post_upload"
         android:icon="@drawable/ic_board_upload"
         android:visible="true"
         app:showAsAction="ifRoom|withText" />

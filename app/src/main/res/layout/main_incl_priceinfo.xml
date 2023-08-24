@@ -21,7 +21,6 @@
         app:layout_constraintTop_toTopOf="parent" >
 
     </com.silverback.carman.views.OpinetAvgPriceView>
-    <!-- android:background="#A5D6A7" -->
     <View
         android:id="@+id/view_subtitle_spinner"
         android:layout_width="0dp"
@@ -69,7 +68,5 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/view_subtitle_spinner"
         app:layout_constraintTop_toBottomOf="@+id/view_subtitle_spinner" />
-    <!--android:background="#C5E1A5" -->
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>

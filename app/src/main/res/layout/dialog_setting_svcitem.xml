@@ -19,7 +19,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="TextContrastCheck" />
 
     <TextView
         android:id="@+id/tv_item_name"
@@ -47,7 +48,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/tv_item_name"
         app:layout_constraintTop_toTopOf="@+id/tv_item_name"
-        tools:ignore="AutoFill" />
+        tools:ignore="AutoFill,TouchTargetSizeCheck,DuplicateSpeakableTextCheck" />
 
     <TextView
         android:id="@+id/tv_label_period"
@@ -77,7 +78,7 @@
         app:layout_constraintStart_toEndOf="@+id/tv_label_period"
         app:layout_constraintTop_toTopOf="@+id/tv_label_period"
         app:layout_constraintVertical_bias="0.0"
-        tools:ignore="AutoFill" />
+        tools:ignore="AutoFill,TouchTargetSizeCheck,DuplicateSpeakableTextCheck,TextContrastCheck" />
 
     <TextView
         android:id="@+id/textView7"
@@ -105,7 +106,7 @@
         app:layout_constraintEnd_toStartOf="@+id/textView8"
         app:layout_constraintTop_toTopOf="@+id/tv_label_period"
         app:layout_constraintVertical_bias="0.0"
-        tools:ignore="AutoFill" />
+        tools:ignore="AutoFill,TouchTargetSizeCheck,TextContrastCheck" />
 
     <TextView
         android:id="@+id/textView8"

@@ -84,6 +84,7 @@ public class SettingUserNameDialog extends DialogFragment {
                 return;
             }
 
+
             Query query = firestore.collection("users").whereArrayContains("user_names", userName);
             query.get().addOnSuccessListener(querySnapshot -> {
                 if(querySnapshot.size() > 0) {

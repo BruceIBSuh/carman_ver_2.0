@@ -167,10 +167,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
         Preference userImgPref = findPreference("userImage");
         Objects.requireNonNull(userImgPref).setOnPreferenceClickListener(pref -> {
             DialogFragment fragment = new ImageChooserFragment();
+            fragment.show(getChildFragmentManager(), fragment.getTag());
             getChildFragmentManager().setFragmentResultListener("requestMedia", fragment, (req, res) -> {
                 if(req.matches("requestMedia")) selectImageMedia(res.getInt("mediaType"));
             });
-            fragment.show(getChildFragmentManager(), fragment.getTag());
             return true;
         });
 
@@ -179,12 +179,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
         userNamePref.setSummary(userName);
         userNamePref.setOnPreferenceClickListener(view -> {
             SettingUserNameDialog userNameDialog = new SettingUserNameDialog(userName, userId);
+            userNameDialog.show(getChildFragmentManager(), userNameDialog.getTag());
             getChildFragmentManager().setFragmentResultListener("reqUserName", this, (req, res) -> {
                 String result = res.getString("userName", getString(R.string.pref_entry_void));
                 userNamePref.setSummary(result);
                 mSettings.edit().putString(Constants.USER_NAME, result).apply();
             });
-            userNameDialog.show(getChildFragmentManager(), userNameDialog.getTag());
             return true;
         });
 
@@ -451,6 +451,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private void glideUserImageToIcon(Uri uri) {
         final float scale = requireContext().getResources().getDisplayMetrics().density;
         final int size = (int)(Constants.ICON_SIZE_PREFERENCE * scale + 0.5f);
+
         Glide.with(this).load(uri).override(size)
                 .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
                 .fitCenter()

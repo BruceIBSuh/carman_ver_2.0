@@ -66,26 +66,7 @@
         app:layout_constraintBottom_toBottomOf="@+id/frame_indicator"
         app:layout_constraintStart_toEndOf="@+id/frame_indicator"
         app:layout_constraintTop_toTopOf="@+id/frame_indicator" />
-   -->
-    <!--
-    <TextView
-        android:id="@+id/tv_chgrId"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_evName"
-        app:layout_constraintStart_toEndOf="@+id/tv_evName"
-        app:layout_constraintTop_toTopOf="@+id/tv_evName" />
-    -->
 
-    <!--
-    <TextView
-        android:id="@+id/tv_station_type"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        app:layout_constraintStart_toStartOf="@+id/tv_evName"
-        app:layout_constraintTop_toBottomOf="@+id/tv_evName" />
-    -->
     <TextView
         android:id="@+id/tv_label_distance"
         android:layout_width="wrap_content"
@@ -132,45 +113,5 @@
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_charger"
         app:layout_constraintStart_toEndOf="@+id/tv_label_charger"
         app:layout_constraintTop_toTopOf="@+id/tv_label_charger" />
-
-
-    <!--
-    <TextView
-        android:id="@+id/tv_label_limit"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/main_ev_access_limt"
-        app:layout_constraintStart_toStartOf="@+id/tv_evName"
-        app:layout_constraintTop_toBottomOf="@+id/tv_label_biz" />
-
-    <TextView
-        android:id="@+id/tv_limit_detail"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="3dp"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_label_limit"
-        app:layout_constraintStart_toEndOf="@+id/tv_label_limit"
-        app:layout_constraintTop_toTopOf="@+id/tv_label_limit" />
-
-    <TextView
-        android:id="@+id/tv_label_biz"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/main_chgr_biz"
-        app:layout_constraintStart_toStartOf="@+id/tv_evName"
-        app:layout_constraintTop_toBottomOf="@+id/tv_label_distance" />
-
-    <TextView
-        android:id="@+id/tv_biz_info"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="3dp"
-        android:text="TextView"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_label_biz"
-        app:layout_constraintStart_toEndOf="@+id/tv_label_biz"
-        app:layout_constraintTop_toTopOf="@+id/tv_label_biz" />
-    -->
 
 </androidx.constraintlayout.widget.ConstraintLayout>
