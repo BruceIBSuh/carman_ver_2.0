@@ -189,9 +189,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
             if(user.exists()) {
                 List<?> names = (List<?>)user.get("user_names");
-                if(names == null || names.size() == 0) {
-                    return;
-                } else textView.setText((String)names.get(names.size() - 1));
+                if(names == null || names.size() == 0) return;
+                else textView.setText((String)names.get(names.size() - 1));
             }
 
             String image = user.getString("user_pic");

@@ -68,7 +68,6 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
         });
     }
 
-    @SuppressWarnings("ResultOfMethodCallIgnored")
     @Override
     public void onClick(View v) {
         if(v.getId() == R.id.btn_editor_confirm) {
@@ -87,7 +86,7 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             } else {
                 for(File file : Objects.requireNonNull(imagePath.listFiles())) {
                     if(file.getName().contains("userImage")) {
-                        file.delete();
+                        getApplicationContext().deleteFile(file.getName());
                     }
                 }
             }
@@ -97,6 +96,7 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             File imgFile = new File(imagePath, "userImage_" + filename + ".jpg");
 
             byte[] byteUserImage = scaleDownCroppedBitmap(croppedBitmap);
+
             try(FileOutputStream fos = new FileOutputStream(imgFile);
                 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
                 bos.write(byteUserImage);
@@ -111,14 +111,16 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
                 setResult(RESULT_OK, resultIntent);
                 finish();
             }
+
         } else finish();
     }
 
-    private byte[] scaleDownCroppedBitmap(final Bitmap bitmap)  {
+    private byte[] scaleDownCroppedBitmap(final Bitmap bitmap) throws IllegalArgumentException {
         int compressDensity = 100;
         int streamLength;
         ByteArrayOutputStream baos;
         byte[] bmpByteArray;
+
         do {
             baos = new ByteArrayOutputStream();
             bitmap.compress(Bitmap.CompressFormat.JPEG, compressDensity, baos);
