@@ -326,19 +326,17 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onNothingSelected(AdapterView<?> adapterView) {}
 
-    @SuppressWarnings("ResultOfMethodCallIgnored")
     @Override
     public void onBackPressed() {
         FinishAppDialogFragment finishDialog = new FinishAppDialogFragment();
         finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
-
         getSupportFragmentManager().setFragmentResultListener("finish", finishDialog, (req, res) -> {
             if(req.matches("finish") && res.getInt("resultKey") == 0) {
                 File cacheDir = getCacheDir();
                 if(cacheDir.exists()) {
                     for(File file : Objects.requireNonNull(cacheDir.listFiles())) {
                         if(!file.isDirectory() && !file.getName().contains("_PRICE")) {
-                            file.delete();
+                            getApplicationContext().deleteFile(file.getName());
                         }
                     }
                 }
@@ -400,7 +398,7 @@ public class MainActivity extends BaseActivity implements
 
             case POLICY:
                 String privacyPolicy = getString(R.string.main_footer_policy);
-                downloadDialogContent(privacyPolicy, "admin_docs/carman_privacy.txt", true);
+                downloadDialogContent(privacyPolicy, "admin_docs/privacy.txt", true);
                 break;
 
             case MENUTREE:

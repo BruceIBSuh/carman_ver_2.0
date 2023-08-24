@@ -48,14 +48,9 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     DocumentSnapshot snapshot = queryDocumentSnapshots.getDocuments().get(0);
                     String adLink = snapshot.getString("ad_link");
-
                     if(!TextUtils.isEmpty(adLink)) {
                         Intent adIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(adLink));
                         startActivity(adIntent);
-                    } else {
-                       String refLink = "m.naver.com";
-                       Intent defaultIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(refLink));
-                       startActivity(defaultIntent);
                     }
                 }));
 
