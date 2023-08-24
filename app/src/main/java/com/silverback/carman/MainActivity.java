@@ -32,6 +32,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
+
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
@@ -226,7 +227,7 @@ public class MainActivity extends BaseActivity implements
             startActivity(boardIntent);
         });
 
-        UPDATE_STATION_DISTANCE= (int)FirebaseRemoteConfig.getInstance().getLong("update_station_distance");
+        UPDATE_STATION_DISTANCE= (int) FirebaseRemoteConfig.getInstance().getLong("update_station_distance");
     }
 
     @Override
@@ -524,9 +525,9 @@ public class MainActivity extends BaseActivity implements
                 for(String perm : perms) {
                     if(Objects.equals(perm, Manifest.permission.ACCESS_FINE_LOCATION)) {
                         locateStations(btnId);
+                        break;
                     }
                 }
-
             });
 
         } else {
