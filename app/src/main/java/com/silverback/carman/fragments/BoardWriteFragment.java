@@ -20,6 +20,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -145,7 +146,6 @@ public class BoardWriteFragment extends DialogFragment implements
     @Override
     public void onResume() {
         super.onResume();
-
         if(page == autoPage) {
             setWriteAutofilter(autofilter);
             binding.scrollAutofilter.setVisibility(View.VISIBLE);
@@ -159,7 +159,6 @@ public class BoardWriteFragment extends DialogFragment implements
                 }
             });
         } else binding.scrollAutofilter.setVisibility(View.GONE);
-
     }
 
     @Override
@@ -364,13 +363,20 @@ public class BoardWriteFragment extends DialogFragment implements
                     binding.progbarBoardUploading.setVisibility(View.GONE);
                     fragmentModel.getNewPosting().setValue(postRef);
                     dismiss();
-                }).addOnFailureListener(Throwable::printStackTrace);
+                }).addOnFailureListener(e -> {
+                    e.printStackTrace();
+                    binding.progbarBoardUploading.setVisibility(View.GONE);
+                    Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
+                    dismiss();
+                });
             }
             return null;
 
         }).addOnFailureListener(e -> {
             e.printStackTrace();
             binding.progbarBoardUploading.setVisibility(View.GONE);
+            Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
+            dismiss();
         });
     }
 
