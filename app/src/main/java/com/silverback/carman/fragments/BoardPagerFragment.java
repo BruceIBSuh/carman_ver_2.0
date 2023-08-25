@@ -2,6 +2,7 @@ package com.silverback.carman.fragments;
 
 
 import static com.silverback.carman.BoardActivity.AD_VIEW_TYPE;
+import static com.silverback.carman.BoardActivity.CONTENT_VIEW_TYPE;
 
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
@@ -31,6 +32,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -43,6 +45,8 @@ import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardPostingAdapter;
 import com.silverback.carman.databinding.BoardFragmentPagerBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -64,6 +68,8 @@ import java.util.Objects;
 public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
         BoardPostingAdapter.OnPostingAdapterCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
 
     private FirebaseFirestore firestore;
     private CollectionReference colRef;
@@ -88,6 +94,7 @@ public class BoardPagerFragment extends Fragment implements
     private int AD_POSITION;
     private boolean IS_AD_FIRST;
     private int PAGINATION;
+    private boolean isUpdated;
 
     public static BoardPagerFragment newInstance(int page, String userId, ArrayList<String> values){
         BoardPagerFragment fragment = new BoardPagerFragment();
@@ -203,13 +210,34 @@ public class BoardPagerFragment extends Fragment implements
         fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef ->
                 postRef.get().addOnSuccessListener(doc -> {
                     if(doc.exists()) {
-                        queryPagingUtil.setPostQuery(colRef, currentPage);
+                        int position = (IS_AD_FIRST) ? 1 : 0;
+                        int num = 1;
+                        multiTypeItemList.add(position, new MultiTypePostingItem(doc, CONTENT_VIEW_TYPE, num));
+
+                        postingAdapter.submitPostList(multiTypeItemList);
+                        postingAdapter.notifyItemRangeChanged(position, multiTypeItemList.size(), "postNumber");
+                        //queryPagingUtil.setPostQuery(colRef, currentPage);
                     }
                 })
         );
 
-        fragmentModel.getNotifyPostChanged().observe(getViewLifecycleOwner(), isRemoved -> {
-            if(isRemoved) queryPagingUtil.setPostQuery(colRef, currentPage);
+//        fragmentModel.getNotifyPostChanged().observe(getViewLifecycleOwner(), isRemoved -> {
+//            if(isRemoved) {
+//                isUpdated = true;
+//                queryPagingUtil.setPostQuery(colRef, currentPage);
+//            }
+//        });
+        fragmentModel.getNotifyPostRemoved().observe(getViewLifecycleOwner(), postRef -> {
+            postRef.get().addOnSuccessListener(doc -> {
+                int index = 1;
+                for(MultiTypePostingItem item : multiTypeItemList) {
+                    if(doc.equals(item.getDocument())){
+                        log.i("removed item");
+                        multiTypeItemList.remove(item);
+                    } else item.setItemIndex(index);
+                }
+                postingAdapter.submitPostList(multiTypeItemList);
+            });
         });
 
         fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray -> {
@@ -302,9 +330,7 @@ public class BoardPagerFragment extends Fragment implements
                         multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
                     }
                     postingNum++;
-                    multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNum));
-
-
+                    multiTypeItemList.add(new MultiTypePostingItem(doc, CONTENT_VIEW_TYPE, postingNum));
                 }
 
             } else {
@@ -313,7 +339,7 @@ public class BoardPagerFragment extends Fragment implements
                 }
 
                 postingNum++;
-                multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNum));
+                multiTypeItemList.add(new MultiTypePostingItem(doc, CONTENT_VIEW_TYPE, postingNum));
             }
         }
 
@@ -330,7 +356,8 @@ public class BoardPagerFragment extends Fragment implements
         } else {
             progbar.setVisibility(View.GONE);
             postingAdapter.submitPostList(multiTypeItemList);
-            binding.recyclerBoardPostings.scrollToPosition(postingNum);
+            if(isUpdated) binding.recyclerBoardPostings.smoothScrollToPosition(0);
+            //binding.recyclerBoardPostings.scrollToPosition(postingNum);
         }
 
         if(isLast && multiTypeItemList.size() == 0) {
@@ -346,10 +373,10 @@ public class BoardPagerFragment extends Fragment implements
             try {
                 binding.tvEmptyView.setVisibility(View.GONE);
                 binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-                binding.recyclerBoardPostings.smoothScrollToPosition(0);
+                //binding.recyclerBoardPostings.smoothScrollToPosition(0);
             } catch (NullPointerException e) {
                 binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-                binding.recyclerBoardPostings.smoothScrollToPosition(0);
+                //binding.recyclerBoardPostings.smoothScrollToPosition(0);
             }
         }
 

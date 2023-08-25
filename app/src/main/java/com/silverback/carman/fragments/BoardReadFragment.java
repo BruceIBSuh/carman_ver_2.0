@@ -306,10 +306,14 @@ public class BoardReadFragment extends DialogFragment implements
             String msg = getString(R.string.board_alert_msg);
 
             DialogFragment fragment = CustomDialogFragment.newInstance(title, msg, Constants.BOARD);
+            fragment.show(getChildFragmentManager(), "removePost");
+
             getChildFragmentManager().setFragmentResultListener("removePost", fragment, (req, res) -> {
                 if(res.getBoolean("confirmed")) {
                     postRef.delete().addOnSuccessListener(Void -> {
-                        sharedModel.getNotifyPostChanged().setValue(true);
+                        //sharedModel.getNotifyPostChanged().setValue(true);
+
+                        sharedModel.getNotifyPostRemoved().setValue(postRef);
                         dismiss();
                     }).addOnFailureListener(e -> {
                         sharedModel.getNotifyPostChanged().setValue(false);
@@ -319,7 +323,7 @@ public class BoardReadFragment extends DialogFragment implements
                 }
             });
 
-            fragment.show(getChildFragmentManager(), "removePost");
+
             return true;
 
         } else return false;

@@ -22,6 +22,7 @@ import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -78,7 +79,7 @@ public class BoardWriteFragment extends DialogFragment implements
     private int marginPlus, page;
     private boolean isGeneral;
     private boolean isLocked;
-    private final int autoPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
+    private int autoPage;
 
     public BoardWriteFragment() {}
 
@@ -99,6 +100,7 @@ public class BoardWriteFragment extends DialogFragment implements
         sparseUriArray = new SparseArray<>();
         cbAutoFilter = new ArrayList<>();
         imageAdapter = new BoardImageAdapter(getContext(), uriImageList, this);
+        autoPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
 
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         imgViewModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
@@ -114,6 +116,10 @@ public class BoardWriteFragment extends DialogFragment implements
         binding.toolbarBoardWrite.setTitle(getString(R.string.board_write_toolbar_title));
         binding.toolbarBoardWrite.setNavigationOnClickListener(view -> dismiss());
         binding.tvWriteGuide.setText(getString(R.string.board_posting_guide));
+
+        binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(
+                ContextCompat.getColor(requireContext(), android.R.color.holo_blue_light),
+                android.graphics.PorterDuff.Mode.SRC_IN);
 
         createPostWriteMenu();
 

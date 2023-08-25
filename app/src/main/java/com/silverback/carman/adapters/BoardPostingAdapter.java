@@ -23,6 +23,8 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.BoardItemviewPostBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.MultiTypePostingItem;
 import java.text.SimpleDateFormat;
@@ -33,6 +35,8 @@ import java.util.Objects;
 
 
 public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPostingAdapter.class);
 
     private Context context;
     private final FirebaseFirestore firestore;
@@ -148,22 +152,27 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         }
     }
 
+    int postNumber = 0;
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
-
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
-            if(mDiffer.getCurrentList().get(position).getViewType() == AD_VIEW_TYPE) return;
+            if(mDiffer.getCurrentList().get(position).getViewType() == AD_VIEW_TYPE) {
+                return;
+            }
 
             PostViewHolder postHolder = (PostViewHolder)holder;
                if(payloads.get(0) instanceof Long) {
                     postHolder.getViewerCountView().setText(String.valueOf(payloads.get(0)));
+
                } else if(payloads.get(0) instanceof Integer) {
                    postHolder.getCommentCountView().setText(String.valueOf(payloads.get(0)));
-               } else if(((String)payloads.get(0)).matches("postIndex")) {
-                   int num = postHolder.getBindingAdapterPosition() + 1;
-                   postHolder.getPostNumView().setText(String.valueOf(num));
+
+               } else if(((String)payloads.get(0)).matches("postNumber")) {
+                   log.i("index number: %s", position);
+                   //int num = postHolder.getBindingAdapterPosition() + 1;
+                   postHolder.getPostNumView().setText(String.valueOf(position + 1));
                }
         }
     }
@@ -205,13 +214,12 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 @Override
                 public boolean areItemsTheSame(@NonNull MultiTypePostingItem oldItem,
                                                @NonNull MultiTypePostingItem newItem) {
-                    return oldItem.getViewId() == newItem.getViewId();
+                    return oldItem.getId() == newItem.getId();
                 }
 
                 @Override
                 public boolean areContentsTheSame(@NonNull MultiTypePostingItem oldItem,
                                                   @NonNull MultiTypePostingItem newItem) {
-
                     if(oldItem.getViewType() == newItem.getViewType()) {
                         if(oldItem.getViewType() == CONTENT_VIEW_TYPE) {
                             return oldItem.getDocument().equals(newItem.getDocument());

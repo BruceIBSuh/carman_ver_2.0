@@ -6,15 +6,21 @@ public class MultiTypePostingItem {
     private DocumentSnapshot snapshot;
     private final int viewType;
     private int itemIndex;
+    private int itemId;
 
     public MultiTypePostingItem(DocumentSnapshot snapshot, int viewType, int index) {
         this.snapshot = snapshot;
         this.viewType = viewType;
         this.itemIndex = index;
+        this.itemId = hashCode();
     }
 
     public MultiTypePostingItem(int viewType){
         this.viewType = viewType;
+    }
+
+    public void setItemIndex(int index) {
+        this.itemIndex = index;
     }
 
     public DocumentSnapshot getDocument() {
@@ -26,6 +32,7 @@ public class MultiTypePostingItem {
     public int getViewId() {
         return this.hashCode();
     }
+    public int getId() { return this.itemId; }
     public int getItemIndex() { return this.itemIndex; }
 
 }
