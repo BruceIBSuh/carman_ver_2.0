@@ -303,8 +303,6 @@ public class BoardPagerFragment extends Fragment implements
                     }
                     postingNum++;
                     multiTypeItemList.add(new MultiTypePostingItem(doc, 0, postingNum));
-
-
                 }
 
             } else {
