@@ -28,11 +28,9 @@ import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -45,8 +43,6 @@ import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardPostingAdapter;
 import com.silverback.carman.databinding.BoardFragmentPagerBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -69,8 +65,6 @@ public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
         BoardPostingAdapter.OnPostingAdapterCallback {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
-
     private FirebaseFirestore firestore;
     private CollectionReference colRef;
     private QueryPostPaginationUtil queryPagingUtil;
@@ -88,13 +82,13 @@ public class BoardPagerFragment extends Fragment implements
     private boolean isViewOrder;
     private boolean isScrollable;
     private int postingNum;
-    private int autoClubPage;// = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
+    private int autoClubPage;
     private String autoEmblem;
     private int emblemRes;
     private int AD_POSITION;
     private boolean IS_AD_FIRST;
     private int PAGINATION;
-    private boolean isUpdated;
+    private boolean isItemChanged;
 
     public static BoardPagerFragment newInstance(int page, String userId, ArrayList<String> values){
         BoardPagerFragment fragment = new BoardPagerFragment();
@@ -134,6 +128,8 @@ public class BoardPagerFragment extends Fragment implements
 
         queryPagingUtil.setPostQuery(colRef, currentPage);
         isScrollable = false;
+        isItemChanged = false;
+
     }
 
     @Override
@@ -152,7 +148,7 @@ public class BoardPagerFragment extends Fragment implements
         binding.recyclerBoardPostings.setHasFixedSize(false);
         binding.recyclerBoardPostings.setLayoutManager(layout);
         binding.recyclerBoardPostings.addItemDecoration(divider);
-        binding.recyclerBoardPostings.setItemAnimator(new DefaultItemAnimator());
+        //binding.recyclerBoardPostings.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerBoardPostings.setAdapter(postingAdapter);
         binding.recyclerBoardPostings.addOnScrollListener(scrollListener);
 
@@ -162,6 +158,7 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onResume() {
         super.onResume();
+        binding.recyclerBoardPostings.smoothScrollToPosition(0);
     }
 
     @Override
@@ -210,39 +207,25 @@ public class BoardPagerFragment extends Fragment implements
         fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef ->
                 postRef.get().addOnSuccessListener(doc -> {
                     if(doc.exists()) {
-                        int position = (IS_AD_FIRST) ? 1 : 0;
-                        int num = 1;
-                        multiTypeItemList.add(position, new MultiTypePostingItem(doc, CONTENT_VIEW_TYPE, num));
-
-                        postingAdapter.submitPostList(multiTypeItemList);
-                        postingAdapter.notifyItemRangeChanged(position, multiTypeItemList.size(), "postNumber");
-                        //queryPagingUtil.setPostQuery(colRef, currentPage);
+                        isItemChanged = true;
+                        queryPagingUtil.setPostQuery(colRef, currentPage);
                     }
                 })
         );
 
-//        fragmentModel.getNotifyPostChanged().observe(getViewLifecycleOwner(), isRemoved -> {
-//            if(isRemoved) {
-//                isUpdated = true;
-//                queryPagingUtil.setPostQuery(colRef, currentPage);
-//            }
-//        });
-        fragmentModel.getNotifyPostRemoved().observe(getViewLifecycleOwner(), postRef -> {
-            postRef.get().addOnSuccessListener(doc -> {
-                int index = 1;
-                for(MultiTypePostingItem item : multiTypeItemList) {
-                    if(doc.equals(item.getDocument())){
-                        log.i("removed item");
-                        multiTypeItemList.remove(item);
-                    } else item.setItemIndex(index);
-                }
-                postingAdapter.submitPostList(multiTypeItemList);
-            });
+        fragmentModel.getNotifyPostChanged().observe(getViewLifecycleOwner(), isRemoved -> {
+            if(isRemoved) {
+                isItemChanged = true;
+                queryPagingUtil.setPostQuery(colRef, currentPage);
+            }
         });
 
         fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray -> {
             final DocumentReference docRef = (DocumentReference)sparseArray.valueAt(0);
-            docRef.get().addOnSuccessListener(doc -> queryPagingUtil.setPostQuery(colRef, currentPage));
+            docRef.get().addOnSuccessListener(doc -> {
+                isItemChanged = true;
+                queryPagingUtil.setPostQuery(colRef, currentPage);
+            });
         });
 
         fragmentModel.getCommentCount().observe(getViewLifecycleOwner(), sparseArray -> {
@@ -282,10 +265,10 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
+        progbar.setVisibility(View.GONE);
         isScrollable = true;
         postingNum = 0;
-        multiTypeItemList.clear();
-        progbar.setVisibility(View.GONE);
+        if(isItemChanged) multiTypeItemList.clear();
 
         if(querySnapshot.isEmpty() || querySnapshot.size() == 0) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
@@ -351,13 +334,21 @@ public class BoardPagerFragment extends Fragment implements
             } else {
                 progbar.setVisibility(View.GONE);
                 postingAdapter.submitPostList(multiTypeItemList);
+
+                if(isItemChanged) {
+                    binding.recyclerBoardPostings.smoothScrollToPosition(0);
+                    isItemChanged = false;
+                }
             }
 
         } else {
             progbar.setVisibility(View.GONE);
             postingAdapter.submitPostList(multiTypeItemList);
-            if(isUpdated) binding.recyclerBoardPostings.smoothScrollToPosition(0);
-            //binding.recyclerBoardPostings.scrollToPosition(postingNum);
+
+            if(isItemChanged) {
+                binding.recyclerBoardPostings.smoothScrollToPosition(0);
+                isItemChanged = false;
+            }
         }
 
         if(isLast && multiTypeItemList.size() == 0) {
@@ -433,7 +424,6 @@ public class BoardPagerFragment extends Fragment implements
         public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
             super.onScrolled(recyclerView, dx, dy);
             LinearLayoutManager layout = (LinearLayoutManager)recyclerView.getLayoutManager();
-
             if (layout != null) {
                 int firstVisibleProductPosition = layout.findFirstVisibleItemPosition();
                 int visiblePostCount = layout.getChildCount();
@@ -442,6 +432,7 @@ public class BoardPagerFragment extends Fragment implements
                 if (isScrollable && (firstVisibleProductPosition + visiblePostCount >= (totalPostCount))) {
                     isScrollable = false;
                     if(currentPage != autoClubPage && totalPostCount >= PAGINATION) {
+                        progbar.setVisibility(View.VISIBLE);
                         queryPagingUtil.setNextPostQuery();
                     }
                 }
@@ -470,6 +461,7 @@ public class BoardPagerFragment extends Fragment implements
 
                 return null;
             });
+
         } catch(IOException e) { e.printStackTrace();}
     }
 

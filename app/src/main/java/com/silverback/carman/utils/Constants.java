@@ -67,12 +67,12 @@ public class Constants {
     public static final String ORDER = "carman_pref_ls_station_order";
     public static final String SERVICE_PERIOD = "carman_pref_svc_period";
     public static final String SERVICE_CHKLIST = "carman_pref_svc_chklist";
+    public static final String GEOFENCE_SWITCH = "carman_pref_geofence_notification";
 
     public static final String CHANNEL_ID = "com.silverback.carman";
     public static final String NOTI_ID = "com.silverback.carman.notiId";
     public static final String GEOFENCE_NOTI = "com.silverback.carman.geofencetranstionservice.geofencing";
     public static final String NOTI_SNOOZE = "com.silverback.carman.geofencetransitionservice.snooze";
-
     public static final String GEO_CATEGORY = "com.silverback.carman.geofence.category";
     public static final String GEO_NAME = "com.silverback.carman.geofence.name";
     public static final String GEO_ID = "com.silverback.carman.geofence.id";

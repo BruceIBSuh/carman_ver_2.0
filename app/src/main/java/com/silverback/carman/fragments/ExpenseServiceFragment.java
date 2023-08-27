@@ -26,7 +26,6 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.ExpenseSvcItemAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseEntity;
@@ -58,7 +57,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAdapter.OnParentFragmentListener {
+public class ExpenseServiceFragment extends Fragment implements
+        ExpenseSvcItemAdapter.OnParentFragmentListener {
 
     private FragmentServiceManagerBinding binding;
     private SharedPreferences mSettings;
@@ -390,7 +390,7 @@ public class ExpenseServiceFragment extends Fragment implements ExpenseSvcItemAd
                     String msg = getString(R.string.svc_msg_add_favorite);
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
 
-                    boolean isGeofence = mSettings.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, false);
+                    boolean isGeofence = mSettings.getBoolean(Constants.GEOFENCE_SWITCH, false);
                     if(isGeofence) {
                         if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
                         geofenceHelper.addFavoriteGeofence(svcEntity);

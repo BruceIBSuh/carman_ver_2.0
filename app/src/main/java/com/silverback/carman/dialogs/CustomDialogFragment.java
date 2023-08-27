@@ -7,6 +7,8 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
+
+import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogAlertGeneralBinding;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
@@ -51,7 +53,7 @@ public class CustomDialogFragment extends DialogFragment {
         binding.tvMessage.setText(message);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
-        builder.setView(binding.getRoot()).setPositiveButton("confirm", (dialog, which) -> {
+        builder.setView(binding.getRoot()).setPositiveButton(getString(R.string.btn_confirm), (dialog, which) -> {
             switch(category) {
                 case Constants.GAS:
                     fragmentModel.getAlertGasResult().setValue(true);
@@ -70,7 +72,7 @@ public class CustomDialogFragment extends DialogFragment {
 
             dismiss();
 
-        }).setNegativeButton("cancel", (dialog, which) -> dismiss());
+        }).setNegativeButton(getString(R.string.btn_cancel), (dialog, which) -> dismiss());
 
         return builder.create();
     }

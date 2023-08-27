@@ -1,7 +1,5 @@
 package com.silverback.carman.views;
 
-import static com.silverback.carman.SettingActivity.PREF_GEOFENCE_NOTI;
-
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -9,26 +7,26 @@ import android.os.Build;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.TextView;
+
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceViewHolder;
 import androidx.preference.SwitchPreferenceCompat;
+
 import com.silverback.carman.R;
+import com.silverback.carman.utils.Constants;
+
 import org.checkerframework.checker.nullness.qual.NonNull;
 
 public class CarmanSwitchPreference extends SwitchPreferenceCompat {
 
-    private Context context;
+    private final Context context;
     private SwitchCompat switchCompat;
     private TextView switchSummary;
 
     public CarmanSwitchPreference(@NonNull Context context, @Nullable AttributeSet attributeSet)  {
         super(context, attributeSet);
-        getAttributes(context, attributeSet);
-    }
-
-    protected void getAttributes(Context context, AttributeSet attrs) {
         this.context = context;
     }
 
@@ -45,13 +43,13 @@ public class CarmanSwitchPreference extends SwitchPreferenceCompat {
         if(titleView instanceof TextView) ((TextView)titleView).setText(getTitle());
         switchCompat.setChecked(isChecked());
 
-        if(getKey().equals(PREF_GEOFENCE_NOTI)) setSummaryByPermission();
+        if(getKey().equals(Constants.GEOFENCE_SWITCH)) setSummaryByPermission();
         else switchSummary.setText((isChecked())? getSummaryOn() : getSummaryOff());
 
         holder.itemView.setOnClickListener(v -> switchCompat.setChecked(!isChecked()));
 
         switchCompat.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if(getKey().equals(PREF_GEOFENCE_NOTI)) setSummaryByPermission();
+            if(getKey().equals(Constants.GEOFENCE_SWITCH)) setSummaryByPermission();
             else switchSummary.setText((isChecked)? getSummaryOn() : getSummaryOff());
 
             CarmanSwitchPreference.this.setChecked(isChecked);

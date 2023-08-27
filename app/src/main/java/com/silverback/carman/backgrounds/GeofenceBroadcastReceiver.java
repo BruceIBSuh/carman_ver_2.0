@@ -1,5 +1,4 @@
 package com.silverback.carman.backgrounds;
-
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -14,9 +13,7 @@ import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofenceStatusCodes;
 import com.google.android.gms.location.GeofencingEvent;
 import com.silverback.carman.R;
-import com.silverback.carman.SettingActivity;
 import com.silverback.carman.utils.Constants;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,7 +46,7 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
         assert geofenceLocation != null;
 
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        boolean isGeofence = sharedPreferences.getBoolean(SettingActivity.PREF_GEOFENCE_NOTI, true);
+        boolean isGeofence = sharedPreferences.getBoolean(Constants.GEOFENCE_SWITCH, true);
         String fuelCode = sharedPreferences.getString(Constants.FUEL, "B027");
 
         if(isGeofence) {
@@ -57,7 +54,7 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
                     .putInt("geofence", 0)
                     .putString("fuelCode", fuelCode)
                     .putLong("visitTime", System.currentTimeMillis())
-                    .putStringArray("requestId", reqList.toArray(new String[0]))//freesized array
+                    .putStringArray("requestId", reqList.toArray(new String[0]))
                     .build();
 
             OneTimeWorkRequest workRequest = new OneTimeWorkRequest.Builder(GeofenceNotiWorker.class)

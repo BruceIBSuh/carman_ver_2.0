@@ -17,7 +17,6 @@ public class FragmentSharedModel extends ViewModel {
     private MutableLiveData<DocumentReference> newPosting;
     private MutableLiveData<SparseArray<Object>> editedPosting;
     private MutableLiveData<Boolean> notifyPostChanged;
-    private MutableLiveData<DocumentReference> removePosting;
     private MutableLiveData<SparseIntArray> commentCount;
     private MutableLiveData<FavProviderEntity> registeredService;
     private MutableLiveData<FavProviderEntity> favoriteGasEntity;
@@ -85,11 +84,6 @@ public class FragmentSharedModel extends ViewModel {
     public MutableLiveData<Boolean> getNotifyPostChanged(){
         if(notifyPostChanged == null) notifyPostChanged = new MutableLiveData<>();
         return notifyPostChanged;
-    }
-
-    public MutableLiveData<DocumentReference> getNotifyPostRemoved() {
-        if(removePosting == null) removePosting = new MutableLiveData<>();
-        return removePosting;
     }
 
     public MutableLiveData<SparseIntArray> getCommentCount() {

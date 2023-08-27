@@ -11,10 +11,12 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.bumptech.glide.Glide;
 import com.google.android.gms.ads.AdRequest;
 import com.google.common.collect.Lists;
@@ -23,10 +25,9 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.BoardItemviewPostBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.MultiTypePostingItem;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -35,8 +36,6 @@ import java.util.Objects;
 
 
 public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPostingAdapter.class);
 
     private Context context;
     private final FirebaseFirestore firestore;
@@ -141,6 +140,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
                 holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked(
                         snapshot, holder.getBindingAdapterPosition()));
+
                 break;
 
             case AD_VIEW_TYPE:
@@ -152,7 +152,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         }
     }
 
-    int postNumber = 0;
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
@@ -168,11 +167,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
                } else if(payloads.get(0) instanceof Integer) {
                    postHolder.getCommentCountView().setText(String.valueOf(payloads.get(0)));
-
-               } else if(((String)payloads.get(0)).matches("postNumber")) {
-                   log.i("index number: %s", position);
-                   //int num = postHolder.getBindingAdapterPosition() + 1;
-                   postHolder.getPostNumView().setText(String.valueOf(position + 1));
                }
         }
     }
@@ -236,4 +230,5 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     return super.getChangePayload(oldItem, newItem);
                 }
             };
+
 }

@@ -311,9 +311,7 @@ public class BoardReadFragment extends DialogFragment implements
             getChildFragmentManager().setFragmentResultListener("removePost", fragment, (req, res) -> {
                 if(res.getBoolean("confirmed")) {
                     postRef.delete().addOnSuccessListener(Void -> {
-                        //sharedModel.getNotifyPostChanged().setValue(true);
-
-                        sharedModel.getNotifyPostRemoved().setValue(postRef);
+                        sharedModel.getNotifyPostChanged().setValue(true);
                         dismiss();
                     }).addOnFailureListener(e -> {
                         sharedModel.getNotifyPostChanged().setValue(false);
@@ -581,7 +579,7 @@ public class BoardReadFragment extends DialogFragment implements
         isCommentVisible = !isCommentVisible;
     }
 
-    private void setCompathyCount(boolean lsLike) {
+    private void setCompathyCount(boolean isLike) {
         final String msg = getString(R.string.board_msg_compathy);
         if(hasCompathy) {
             Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
@@ -596,14 +594,14 @@ public class BoardReadFragment extends DialogFragment implements
                     hasCompathy = true;
                     Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
                 } else {
-                    postRef.update("cnt_compathy", FieldValue.increment(1)).addOnSuccessListener(aVoid -> {
+                    int count = isLike ? 1 : -1;
+                    postRef.update("cnt_compathy", FieldValue.increment(count)).addOnSuccessListener(aVoid -> {
                         Map<String, Object> data = new HashMap<>();
                         data.put("timestamp", FieldValue.serverTimestamp());
                         compathyRef.set(data);
 
-                        if(lsLike) cntCompathy++;
+                        if(isLike) cntCompathy++;
                         else cntCompathy--;
-
                         binding.tvCntCompathy.setText(String.valueOf(cntCompathy));
                     });
                 }
@@ -651,7 +649,7 @@ public class BoardReadFragment extends DialogFragment implements
 
     private void showAutoClubEmblem() {
         if(autofilter.get(0) != null  && !viewerId.matches(postOwnerId)) {
-            ImageView imgview = binding.toobarEmblem;
+            ImageView imgview = binding.toolbarEmblem;
             final int x = imgview.getMeasuredWidth();
             final int y = imgview.getMeasuredHeight();
 

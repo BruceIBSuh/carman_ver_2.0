@@ -1,8 +1,5 @@
 package com.silverback.carman.fragments;
 
-
-import static com.silverback.carman.SettingActivity.PREF_GEOFENCE_NOTI;
-
 import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -425,7 +422,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         String msg = getString(R.string.gas_snackbar_favorite_added);
         Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
 
-        boolean isGeofence = mSettings.getBoolean(PREF_GEOFENCE_NOTI, false);
+        boolean isGeofence = mSettings.getBoolean(Constants.GEOFENCE_SWITCH, false);
         if(isGeofence) {
             if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
             geofenceHelper.addFavoriteGeofence(entity);

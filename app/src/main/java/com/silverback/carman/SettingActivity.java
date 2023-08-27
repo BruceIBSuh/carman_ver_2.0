@@ -61,7 +61,6 @@ public class SettingActivity extends BaseActivity implements
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
         SharedPreferences.OnSharedPreferenceChangeListener {
 
-    public static final String PREF_GEOFENCE_NOTI = "carman_pref_geofence_notification";
     public static final int REQUEST_PERM_CAMERA = 1000;
 
     private Intent resultIntent;
@@ -305,7 +304,7 @@ public class SettingActivity extends BaseActivity implements
                 resultIntent.putExtra("searchRadius", radius);
                 break;
 
-            case Constants.GEOFENCE_NOTI:
+            case Constants.GEOFENCE_SWITCH:
                 switchPref = settingFragment.findPreference(key);
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
 

@@ -16,6 +16,7 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.backgrounds.GeofenceBroadcastReceiver;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.database.FavProviderEntity;
+
 import java.util.ArrayList;
 import java.util.List;
 

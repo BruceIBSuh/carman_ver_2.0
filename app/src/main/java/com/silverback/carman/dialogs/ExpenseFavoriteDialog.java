@@ -8,6 +8,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.silverback.carman.R;
 import com.silverback.carman.adapters.FavoriteListAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderEntity;
@@ -74,7 +75,8 @@ public class ExpenseFavoriteDialog extends DialogFragment {
             });
         });
 
-        builder.setView(binding.getRoot()).setPositiveButton("CANCEL", (dialog, which) -> dismiss());
+        builder.setView(binding.getRoot()).setPositiveButton(
+                getString(R.string.btn_cancel), (dialog, which) -> dismiss());
         return builder.create();
     }
 
