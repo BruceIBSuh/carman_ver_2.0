@@ -19,9 +19,6 @@ public class MultiTypePostingItem {
         this.viewType = viewType;
     }
 
-    public void setItemIndex(int index) {
-        this.itemIndex = index;
-    }
 
     public DocumentSnapshot getDocument() {
         return snapshot;

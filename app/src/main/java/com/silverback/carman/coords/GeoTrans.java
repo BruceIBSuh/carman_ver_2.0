@@ -5,7 +5,6 @@ public class GeoTrans {
     public static final int GEO=0;
     public static final int KATEC=1;
     public static final int TM=2;
-    public static final int GRS80=3;
 
     private static final double[] m_Ind = new double[3];
     private static final double[] m_Es = new double[3];
@@ -34,10 +33,8 @@ public class GeoTrans {
         m_arMajor[GEO] = 6378137.0;
         m_arMinor[GEO] = 6356752.3142;
 
-        // 각주 처리 된 부분은 네이버 지도 기준. 정확한 기준은 동경 128도 스케일팩터 0.9999라고 함. 난들 아남!!
-        m_arScaleFactor[KATEC] = 0.9999;//0.9996;
-        //m_arLonCenter[KATEC] = 2.22529479629277; // 127.5
-        m_arLonCenter[KATEC] = 2.23402144255274; // 128
+        m_arScaleFactor[KATEC] = 0.9999;
+        m_arLonCenter[KATEC] = 2.23402144255274;
         m_arLatCenter[KATEC] = 0.663225115757845;
         m_arFalseNorthing[KATEC] = 600000.0;
         m_arFalseEasting[KATEC] = 400000.0;
@@ -45,8 +42,7 @@ public class GeoTrans {
         m_arMinor[KATEC] = 6356078.9633422494;
 
         m_arScaleFactor[TM] = 1.0;
-        //this.m_arLonCenter[TM] = 2.21656815003280; // 127
-        m_arLonCenter[TM] = 2.21661859489671; // 127.+10.485 minute
+        m_arLonCenter[TM] = 2.21661859489671;
         m_arLatCenter[TM] = 0.663225115757845;
         m_arFalseNorthing[TM] = 500000.0;
         m_arFalseEasting[TM] = 200000.0;
@@ -144,38 +140,16 @@ public class GeoTrans {
             out_pt.y = R2D(tmpPt.y);
         } else {
             geo2tm(dsttype, tmpPt, out_pt);
-            //out_pt.x = Math.round(out_pt.x);
-            //out_pt.y = Math.round(out_pt.y);
         }
 
         return out_pt;
     }
 
     public static void geo2tm(int dsttype, GeoPoint in_pt, GeoPoint out_pt) {
-        double x, y;
-
         transform(GEO, dsttype, in_pt);
         double delta_lon = in_pt.x - m_arLonCenter[dsttype];
         double sin_phi = Math.sin(in_pt.y);
         double cos_phi = Math.cos(in_pt.y);
-
-        if (m_Ind[dsttype] != 0) {
-            double b = cos_phi * Math.sin(delta_lon);
-
-            if ((Math.abs(Math.abs(b) - 1.0)) < EPSLN) {
-                //Log.d("무한대 에러");
-                //System.out.println("무한대 에러");
-            }
-        } else {
-            double b = 0;
-            x = 0.5 * m_arMajor[dsttype] * m_arScaleFactor[dsttype] * Math.log((1.0 + b) / (1.0 - b));
-            double con = Math.acos(cos_phi * Math.cos(delta_lon) / Math.sqrt(1.0 - b * b));
-
-            if (in_pt.y < 0) {
-                con = con * -1;
-                y = m_arMajor[dsttype] * m_arScaleFactor[dsttype] * (con - m_arLatCenter[dsttype]);
-            }
-        }
 
         double al = cos_phi * delta_lon;
         double als = al * al;
@@ -227,8 +201,6 @@ public class GeoTrans {
             if (Math.abs(delta_Phi) <= EPSLN) break;
 
             if (i >= max_iter) {
-                //Log.d("무한대 에러");
-                //System.out.println("무한대 에러");
                 break;
             }
 
@@ -257,124 +229,50 @@ public class GeoTrans {
         transform(srctype, GEO, out_pt);
     }
 
-    public static double getDistancebyGeo(GeoPoint pt1, GeoPoint pt2) {
-        double lat1 = D2R(pt1.y);
-        double lon1 = D2R(pt1.x);
-        double lat2 = D2R(pt2.y);
-        double lon2 = D2R(pt2.x);
-
-        double longitude = lon2 - lon1;
-        double latitude = lat2 - lat1;
-
-        double a = Math.pow(Math.sin(latitude / 2.0), 2) + Math.cos(lat1) * Math.cos(lat2) * Math.pow(Math.sin(longitude / 2.0), 2);
-        return 6376.5 * 2.0 * Math.atan2(Math.sqrt(a), Math.sqrt(1.0 - a));
-    }
-
-    public static double getDistancebyKatec(GeoPoint pt1, GeoPoint pt2) {
-        pt1 = convert(KATEC, GEO, pt1);
-        pt2 = convert(KATEC, GEO, pt2);
-
-        return getDistancebyGeo(pt1, pt2);
-    }
-
-    public static double getDistancebyTm(GeoPoint pt1, GeoPoint pt2) {
-        pt1 = convert(TM, GEO, pt1);
-        pt2 = convert(TM, GEO, pt2);
-
-        return getDistancebyGeo(pt1, pt2);
-    }
-
-    private static long getTimebySec(double distance) {
-        return Math.round(3600 * distance / 4);
-    }
-
-    public static long getTimebyMin(double distance) {
-        return (long)(Math.ceil(getTimebySec(distance) / 60));
-    }
-
-	/*
-	Author:       Richard Greenwood rich@greenwoodmap.com
-	License:      LGPL as per: http://www.gnu.org/copyleft/lesser.html
-	*/
-
-    /**
-     * convert between geodetic coordinates (longitude, latitude, height)
-     * and gecentric coordinates (X, Y, Z)
-     * ported from Proj 4.9.9 geocent.c
-     */
-
-    // following constants from geocent.c
     private static final double HALF_PI = 0.5 * Math.PI;
     private static final double COS_67P5  = 0.38268343236508977;  /* cosine of 67.5 degrees */
     private static final double AD_C      = 1.0026000 ;
-    /* Toms region 1 constant */
 
     private static void transform(int srctype, int dsttype, GeoPoint point) {
         if (srctype == dsttype)
             return;
 
-        if (srctype != 0 || dsttype != 0) {
-            // Convert to geocentric coordinates.
-            geodetic_to_geocentric(srctype, point);
+        geodetic_to_geocentric(srctype, point);
 
-            // Convert between datums
-            if (srctype != 0) {
-                geocentric_to_wgs84(point);
-            }
-
-            if (dsttype != 0) {
-                geocentric_from_wgs84(point);
-            }
-
-            // Convert back to geodetic coordinates
-            geocentric_to_geodetic(dsttype, point);
+        if (srctype != 0) {
+            geocentric_to_wgs84(point);
         }
+
+        if (dsttype != 0) {
+            geocentric_from_wgs84(point);
+        }
+
+        geocentric_to_geodetic(dsttype, point);
     }
 
-    private static boolean geodetic_to_geocentric (int type, GeoPoint p) {
 
-        /*
-         * The function Convert_Geodetic_To_Geocentric converts geodetic coordinates
-         * (latitude, longitude, and height) to geocentric coordinates (X, Y, Z),
-         * according to the current ellipsoid parameters.
-         *
-         *    Latitude  : Geodetic latitude in radians                     (input)
-         *    Longitude : Geodetic longitude in radians                    (input)
-         *    Height    : Geodetic height, in meters                       (input)
-         *    X         : Calculated Geocentric X coordinate, in meters    (output)
-         *    Y         : Calculated Geocentric Y coordinate, in meters    (output)
-         *    Z         : Calculated Geocentric Z coordinate, in meters    (output)
-         *
-         */
-
+    private static void geodetic_to_geocentric (int type, GeoPoint p) {
         double Longitude = p.x;
         double Latitude = p.y;
         double Height = p.z;
-        double X;  // output
+        double X;
         double Y;
         double Z;
 
-        double Rn;            /*  Earth radius at location  */
-        double Sin_Lat;       /*  Math.sin(Latitude)  */
-        double Sin2_Lat;      /*  Square of Math.sin(Latitude)  */
-        double Cos_Lat;       /*  Math.cos(Latitude)  */
+        double Rn;
+        double Sin_Lat;
+        double Sin2_Lat;
+        double Cos_Lat;
 
-        /*
-         ** Don't blow up if Latitude is just a little out of the value
-         ** range as it may just be a rounding issue.  Also removed longitude
-         ** test, it should be wrapped by Math.cos() and Math.sin().  NFW for PROJ.4, Sep/2001.
-         */
         if (Latitude < -HALF_PI && Latitude > -1.001 * HALF_PI )
             Latitude = -HALF_PI ;
         else if (Latitude > HALF_PI && Latitude < 1.001 * HALF_PI )
             Latitude = HALF_PI;
         else if ((Latitude < -HALF_PI) || (Latitude > HALF_PI)) { /* Latitude out of range */
-            return true;
+            return;
         }
 
-        /* no errors */
-        if (Longitude > Math.PI)
-            Longitude -= (2*Math.PI);
+        if (Longitude > Math.PI) Longitude -= (2*Math.PI);
         Sin_Lat = Math.sin(Latitude);
         Cos_Lat = Math.cos(Latitude);
         Sin2_Lat = Sin_Lat * Sin_Lat;
@@ -386,14 +284,9 @@ public class GeoTrans {
         p.x = X;
         p.y = Y;
         p.z = Z;
-        return false;
-    } // cs_geodetic_to_geocentric()
 
+    }
 
-    /** Convert_Geocentric_To_Geodetic
-     * The method used here is derived from 'An Improved Algorithm for
-     * Geocentric to Geodetic Coordinate Conversion', by Ralph Toms, Feb 1996
-     */
     private static void geocentric_to_geodetic (int type, GeoPoint p) {
 
         double X = p.x;
@@ -403,49 +296,42 @@ public class GeoTrans {
         double Latitude = 0.;
         double Height;
 
-        double W;        /* distance from Z axis */
-        double W2;       /* square of distance from Z axis */
-        double T0;       /* initial estimate of vertical component */
-        double T1;       /* corrected estimate of vertical component */
-        double S0;       /* initial estimate of horizontal component */
-        double S1;       /* corrected estimate of horizontal component */
-        double Sin_B0;   /* Math.sin(B0), B0 is estimate of Bowring aux doubleiable */
-        double Sin3_B0;  /* cube of Math.sin(B0) */
-        double Cos_B0;   /* Math.cos(B0) */
-        double Sin_p1;   /* Math.sin(phi1), phi1 is estimated latitude */
-        double Cos_p1;   /* Math.cos(phi1) */
-        double Rn;       /* Earth radius at location */
-        double Sum;      /* numerator of Math.cos(phi1) */
-        boolean At_Pole;  /* indicates location is in polar region */
+        double W;
+        double W2;
+        double T0;
+        double T1;
+        double S0;
+        double S1;
+        double Sin_B0;
+        double Sin3_B0;
+        double Cos_B0;
+        double Sin_p1;
+        double Cos_p1;
+        double Rn;
+        double Sum;
+        boolean At_Pole;
 
         At_Pole = false;
         if (X != 0.0) {
-            Longitude = Math.atan2(Y,X);
-        }
-        else {
+            Longitude = Math.atan2(Y, X);
+        } else {
             if (Y > 0) {
                 Longitude = HALF_PI;
-            }
-            else if (Y < 0) {
+            } else if (Y < 0) {
                 Longitude = -HALF_PI;
-            }
-            else {
+            } else {
                 At_Pole = true;
                 Longitude = 0.0;
-                if (Z > 0.0) {  /* north pole */
+                if (Z > 0.0) {
                     Latitude = HALF_PI;
-                }
-                else if (Z < 0.0) {  /* south pole */
+                } else if (Z < 0.0) {
                     Latitude = -HALF_PI;
-                }
-                else {  /* center of earth */
-                    Latitude = HALF_PI;
-                    Height = -m_arMinor[type];
+                } else {
                     return;
                 }
             }
         }
-        W2 = X*X + Y*Y;
+        W2 = X * X + Y * Y;
         W = Math.sqrt(W2);
         T0 = Z * AD_C;
         S0 = Math.sqrt(T0 * T0 + W2);
@@ -454,62 +340,38 @@ public class GeoTrans {
         Sin3_B0 = Sin_B0 * Sin_B0 * Sin_B0;
         T1 = Z + m_arMinor[type] * m_Esp[type] * Sin3_B0;
         Sum = W - m_arMajor[type] * m_Es[type] * Cos_B0 * Cos_B0 * Cos_B0;
-        S1 = Math.sqrt(T1*T1 + Sum * Sum);
+        S1 = Math.sqrt(T1 * T1 + Sum * Sum);
         Sin_p1 = T1 / S1;
         Cos_p1 = Sum / S1;
         Rn = m_arMajor[type] / Math.sqrt(1.0 - m_Es[type] * Sin_p1 * Sin_p1);
         if (Cos_p1 >= COS_67P5) {
             Height = W / Cos_p1 - Rn;
-        }
-        else if (Cos_p1 <= -COS_67P5) {
+        } else if (Cos_p1 <= -COS_67P5) {
             Height = W / -Cos_p1 - Rn;
-        }
-        else {
+        } else {
             Height = Z / Sin_p1 + Rn * (m_Es[type] - 1.0);
         }
-        if (At_Pole == false) {
+        if (!At_Pole) {
             Latitude = Math.atan(Sin_p1 / Cos_p1);
         }
 
         p.x = Longitude;
-        p.y =Latitude;
+        p.y = Latitude;
         p.z = Height;
-        return;
-    } // geocentric_to_geodetic()
 
+    }
 
-
-    /****************************************************************/
-    // geocentic_to_wgs84(defn, p )
-    //  defn = coordinate system definition,
-    //  p = point to transform in geocentric coordinates (x,y,z)
     private static void geocentric_to_wgs84(GeoPoint p) {
+        p.x += datum_params[0];
+        p.y += datum_params[1];
+        p.z += datum_params[2];
 
-        //if( defn.datum_type == PJD_3PARAM )
-        {
-            // if( x[io] == HUGE_VAL )
-            //    continue;
-            p.x += datum_params[0];
-            p.y += datum_params[1];
-            p.z += datum_params[2];
-        }
-    } // geocentric_to_wgs84
+    }
 
-    /****************************************************************/
-    // geocentic_from_wgs84()
-    //  coordinate system definition,
-    //  point to transform in geocentric coordinates (x,y,z)
     private static void geocentric_from_wgs84(GeoPoint p) {
-
-        //if( defn.datum_type == PJD_3PARAM )
-        //{
-            //if( x[io] == HUGE_VAL )
-            //    continue;
-            p.x -= datum_params[0];
-            p.y -= datum_params[1];
-            p.z -= datum_params[2];
-
-        //}
-    } //geocentric_from_wgs84()
+        p.x -= datum_params[0];
+        p.y -= datum_params[1];
+        p.z -= datum_params[2];
+    }
 
 }

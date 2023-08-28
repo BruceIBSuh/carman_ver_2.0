@@ -27,7 +27,6 @@ import java.util.List;
 public class GeofenceResetWorker extends Worker {
 
     private final Context context;
-    private FirebaseRemoteConfig config;
     private final List<Geofence> geofenceList;
     private final CarmanDatabase mDB;
     private final GeofencingClient geofencingClient;

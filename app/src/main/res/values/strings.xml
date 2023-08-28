@@ -106,6 +106,7 @@
     <string name="main_subtitle_collapsed">평균</string>
     <string name="main_footer_terms">이용약관</string>
     <string name="main_footer_policy">개인정보 보호정책</string>
+    <string name="main_footer_usage">카르맨 이용 안내</string>
     <string name="main_footer_services">전체서비스</string>
     <string name="main_footer_company">SILVERBACK TRUST</string>
     <string name="main_footer_delete_tempFile">임시파일 삭제 실패</string>

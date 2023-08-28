@@ -18,6 +18,7 @@ public class FragmentSharedModel extends ViewModel {
     private MutableLiveData<SparseArray<Object>> editedPosting;
     private MutableLiveData<Boolean> notifyPostChanged;
     private MutableLiveData<SparseIntArray> commentCount;
+    private MutableLiveData<SparseIntArray> compathyCount;
     private MutableLiveData<FavProviderEntity> registeredService;
     private MutableLiveData<FavProviderEntity> favoriteGasEntity;
     private MutableLiveData<FavProviderEntity> favoriteSvcEntity;
@@ -89,6 +90,11 @@ public class FragmentSharedModel extends ViewModel {
     public MutableLiveData<SparseIntArray> getCommentCount() {
         if(commentCount == null) commentCount = new MutableLiveData<>();
         return commentCount;
+    }
+
+    public MutableLiveData<SparseIntArray> getCompathyCount() {
+        if(compathyCount == null) compathyCount = new MutableLiveData<>();
+        return compathyCount;
     }
 
     public MutableLiveData<List<String>> getDefaultDistrict() {

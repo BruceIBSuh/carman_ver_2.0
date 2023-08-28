@@ -10,10 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
-import com.silverback.carman.databinding.DialogFullScreenBinding;
 import com.silverback.carman.databinding.DialogPermGuideBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class PermGuideDialog extends DialogFragment {
 

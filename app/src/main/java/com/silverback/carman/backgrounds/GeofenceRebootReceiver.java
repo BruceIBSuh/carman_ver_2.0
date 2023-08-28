@@ -7,9 +7,6 @@ import android.content.Intent;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
 public class GeofenceRebootReceiver extends BroadcastReceiver {
 
     @Override

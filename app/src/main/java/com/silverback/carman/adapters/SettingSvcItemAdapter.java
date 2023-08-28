@@ -9,21 +9,21 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.SettingCardviewChecklistBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ItemTouchHelperCallback;
+
 import org.json.JSONArray;
 import org.json.JSONException;
+
 import java.util.List;
 
 public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAdapter.ViewHolder>
         implements ItemTouchHelperCallback.RecyclerItemMoveListener {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingSvcItemAdapter.class);
 
     private final JSONArray jsonSvcItemArray;
     private final OnServiceItemAdapterCallback mCallback;
@@ -76,7 +76,6 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
             holder.getMileage().setOnFocusChangeListener((v, hasFocus) -> {
                 if (hasFocus) setServiceMileage(holder.getMileage(), holder.getMonth());
                 else {
-                    log.i("sparseItemArray: %s", sparseItemArray);
                     if(sparseItemArray.size() > 0) {
                         mCallback.changeServicePeriod(position, sparseItemArray);
                     }

@@ -402,8 +402,9 @@ public class MainActivity extends BaseActivity implements
                 break;
 
             case MENUTREE:
-                String privacy = getString(R.string.main_footer_policy);
-                downloadDialogContent(privacy, "admin_docs/privacy.html", true);
+                String blogUrl = "https://blog.naver.com/carmancenter";
+                Intent adIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(blogUrl));
+                startActivity(adIntent);
                 break;
         }
 
@@ -475,14 +476,12 @@ public class MainActivity extends BaseActivity implements
 
 
     private void requestPermCallback(Boolean isGranted) {
-        //if(isGranted) locateStations(progbtnId);
         if(!isGranted) showLocationPermissionAlert();
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
         if(Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) {
-            //locateStations(progbtnId);
             return;
         }
 
@@ -837,9 +836,10 @@ public class MainActivity extends BaseActivity implements
         boolean isHtml = path.contains(".html");
 
         if(isHtml) {
-            final String strUrl = "https://firebasestorage.googleapis.com/v0/b/carman-sib.appspot.com/o/" +
-                    "admin_docs%2Fprivacy.html?alt=media&token=74298b1e-7a06-47fd-9a86-e506af679ee0";
-            if(isFullScreen) showFooterItem(title, strUrl, true);
+            if(isFullScreen) {
+                Intent adIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(path));
+                startActivity(adIntent);
+            }
 
         } else {
             try {
@@ -870,7 +870,6 @@ public class MainActivity extends BaseActivity implements
                 e.printStackTrace();
             }
         }
-
 
     }
 

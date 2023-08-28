@@ -9,17 +9,15 @@ import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.widget.LinearLayout;
 import android.widget.Toast;
+
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
+
 import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ViewProgressButtonBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class StationProgressButton extends LinearLayout {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationProgressButton.class);
 
     private enum MultiButton { GAS, SERVICE, EV, HYDRO }
 
@@ -59,7 +57,6 @@ public class StationProgressButton extends LinearLayout {
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.imgview.setBackground(imgRef);
         binding.getRoot().setOnClickListener(button -> {
-            log.i("button id: %s", btnId);
             boolean isActive = true;
             String msg = null;
             MultiButton btn = MultiButton.values()[btnId];

@@ -594,14 +594,17 @@ public class BoardReadFragment extends DialogFragment implements
                     hasCompathy = true;
                     Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
                 } else {
-                    int count = isLike ? 1 : -1;
-                    postRef.update("cnt_compathy", FieldValue.increment(count)).addOnSuccessListener(aVoid -> {
+                    int inc = isLike ? 1 : -1;
+                    postRef.update("cnt_compathy", FieldValue.increment(inc)).addOnSuccessListener(aVoid -> {
                         Map<String, Object> data = new HashMap<>();
                         data.put("timestamp", FieldValue.serverTimestamp());
                         compathyRef.set(data);
 
-                        if(isLike) cntCompathy++;
-                        else cntCompathy--;
+                        cntCompathy += inc;
+
+                        SparseIntArray sparseArray = new SparseIntArray(1);
+                        sparseArray.put(position, cntCompathy);
+                        sharedModel.getCompathyCount().setValue(sparseArray);
                         binding.tvCntCompathy.setText(String.valueOf(cntCompathy));
                     });
                 }

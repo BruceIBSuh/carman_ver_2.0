@@ -3,8 +3,6 @@ package com.silverback.carman.threads;
 import android.content.Context;
 import android.location.Location;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.StationViewModel;
 
 import java.util.List;

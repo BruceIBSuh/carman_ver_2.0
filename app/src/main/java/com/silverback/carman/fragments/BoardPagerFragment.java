@@ -9,6 +9,7 @@ import android.animation.ObjectAnimator;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -28,6 +29,7 @@ import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -89,6 +91,7 @@ public class BoardPagerFragment extends Fragment implements
     private boolean IS_AD_FIRST;
     private int PAGINATION;
     private boolean isItemChanged;
+    private SparseIntArray updateCompathy;
 
     public static BoardPagerFragment newInstance(int page, String userId, ArrayList<String> values){
         BoardPagerFragment fragment = new BoardPagerFragment();
@@ -148,7 +151,7 @@ public class BoardPagerFragment extends Fragment implements
         binding.recyclerBoardPostings.setHasFixedSize(false);
         binding.recyclerBoardPostings.setLayoutManager(layout);
         binding.recyclerBoardPostings.addItemDecoration(divider);
-        //binding.recyclerBoardPostings.setItemAnimator(new DefaultItemAnimator());
+        binding.recyclerBoardPostings.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerBoardPostings.setAdapter(postingAdapter);
         binding.recyclerBoardPostings.addOnScrollListener(scrollListener);
 
@@ -232,6 +235,10 @@ public class BoardPagerFragment extends Fragment implements
             postingAdapter.notifyItemChanged(sparseArray.keyAt(0), sparseArray.valueAt(0));
             queryPagingUtil.setPostQuery(colRef, currentPage);
         });
+
+        fragmentModel.getCompathyCount().observe(getViewLifecycleOwner(), sparseArray ->
+                updateCompathy = sparseArray
+        );
     }
 
     @Override
@@ -244,9 +251,13 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
         BoardReadFragment readPostFragment = new BoardReadFragment();
-        Bundle bundle = new Bundle();
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
-        assert toObject != null;
+
+        Bundle bundle = new Bundle();
+        if(updateCompathy != null && updateCompathy.keyAt(0) == position) {
+            assert toObject != null;
+            toObject.cntCompathy = updateCompathy.valueAt(0);
+        }
 
         bundle.putParcelable("postingObj", toObject);
         bundle.putInt("page", currentPage);
@@ -268,7 +279,7 @@ public class BoardPagerFragment extends Fragment implements
         progbar.setVisibility(View.GONE);
         isScrollable = true;
         postingNum = 0;
-        if(isItemChanged) multiTypeItemList.clear();
+        if(isItemChanged || currentPage == autoClubPage) multiTypeItemList.clear();
 
         if(querySnapshot.isEmpty() || querySnapshot.size() == 0) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
@@ -304,10 +315,11 @@ public class BoardPagerFragment extends Fragment implements
             if(currentPage == autoClubPage) {
                 if(autofilter == null || autofilter.size() == 0) break;
 
-                CustomPostingObject toObject = doc.toObject(CustomPostingObject.class);
-                if(toObject == null) return;
+                ArrayList<String> filters = new ArrayList<>();
+                ArrayList<?> autoFilters = (ArrayList<?>)doc.get("auto_filter");
+                if(autoFilters == null || autoFilters.size() == 0) return;
+                for(Object obj : autoFilters) filters.add((String)obj);
 
-                ArrayList<String> filters = new ArrayList<>(toObject.getAutofilter());
                 if(filters.containsAll(autofilter)) {
                     if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
                         multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
@@ -364,10 +376,8 @@ public class BoardPagerFragment extends Fragment implements
             try {
                 binding.tvEmptyView.setVisibility(View.GONE);
                 binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-                //binding.recyclerBoardPostings.smoothScrollToPosition(0);
             } catch (NullPointerException e) {
                 binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-                //binding.recyclerBoardPostings.smoothScrollToPosition(0);
             }
         }
 
