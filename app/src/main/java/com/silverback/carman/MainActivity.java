@@ -3,6 +3,7 @@ package com.silverback.carman;
 import android.Manifest;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
+import android.graphics.Color;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
@@ -14,6 +15,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
@@ -121,11 +123,12 @@ public class MainActivity extends BaseActivity implements
     private MainEmptyFragment mainEmptyFragment;
     private StationGasAdapter gasAdapter;
     private ApplyImageResourceUtil imgResUtil;
+    private File tempFile;
 
     private List<StationProgressButton> progbtnList;
     private String[] arrGasCode, gasStationParams;
     private String gasCode;
-    private File tempFile;
+    private String rationale;
     private boolean isGasPriceSaved;
     private boolean isFuelChanged;
     private boolean isStationUpdated;
@@ -158,16 +161,17 @@ public class MainActivity extends BaseActivity implements
 
         arrGasCode = getResources().getStringArray(R.array.spinner_fuel_code);
         gasStationParams = getGasStationParams();
-        if(isFirstInit) {
-            final String title = getString(R.string.dlg_main_permguide);
-            downloadDialogContent(title, "admin_docs/perm_guide.txt", false);
-        }
 
         setSupportActionBar(binding.toolbar);
         assert getSupportActionBar() != null;
         actionBar = getSupportActionBar();
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
+
+        if(isFirstInit) {
+            final String title = getString(R.string.dlg_main_permguide);
+            new Thread(() -> downloadDialogContent(title, "admin_docs/permission.txt", false)).start();
+        }
 
         ExecutorService executorService = Executors.newSingleThreadExecutor();
         executorService.execute(() -> new CarmanAdManager(MainActivity.this).checkAdPostingPeriod(1));
@@ -228,6 +232,7 @@ public class MainActivity extends BaseActivity implements
         });
 
         UPDATE_STATION_DISTANCE= (int) FirebaseRemoteConfig.getInstance().getLong("update_station_distance");
+
     }
 
     @Override
@@ -476,7 +481,8 @@ public class MainActivity extends BaseActivity implements
 
 
     private void requestPermCallback(Boolean isGranted) {
-        if(!isGranted) showLocationPermissionAlert();
+        if(isGranted) locateStations(progbtnId);
+        else showLocationPermissionAlert();
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
@@ -484,13 +490,14 @@ public class MainActivity extends BaseActivity implements
         if(Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) {
             return;
         }
-
         showLocationPermissionAlert();
-
     }
 
     private void showLocationPermissionAlert() {
-        Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG).setAction(R.string.confirm, view -> {
+        Snackbar sb = Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG);
+        TextView tv = sb.getView().findViewById(com.google.android.material.R.id.snackbar_text);
+        tv.setTextColor(Color.WHITE);
+        sb.setAction(R.string.confirm, view -> {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             Uri uri = Uri.fromParts("package", getPackageName(), null);
             intent.setData(uri);
@@ -521,7 +528,7 @@ public class MainActivity extends BaseActivity implements
 
         } else prevBtnId = btnId;
 
-        final String rationale = getString(R.string.perm_fine_location);
+        rationale = getString(R.string.perm_fine_location);
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permCheckUtil.setPermissionLauncher(singleLauncher, multiLauncher);
             permCheckUtil.checkRuntimeMultiPerm(this, perms, rationale, () -> locateStations(btnId));
@@ -836,11 +843,7 @@ public class MainActivity extends BaseActivity implements
         boolean isHtml = path.contains(".html");
 
         if(isHtml) {
-            if(isFullScreen) {
-                Intent adIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(path));
-                startActivity(adIntent);
-            }
-
+            showFooterItemContent(title, path, true);
         } else {
             try {
                 StringBuffer sb = new StringBuffer();
@@ -849,6 +852,7 @@ public class MainActivity extends BaseActivity implements
                 childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
                     try (InputStream is = new FileInputStream(tempFile.getPath());
                          BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+
                         String line;
                         while ((line = br.readLine()) != null) {
                             sb.append(line).append("\n");
@@ -858,24 +862,24 @@ public class MainActivity extends BaseActivity implements
                             String msg = getString(R.string.main_footer_delete_tempFile);
                             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
                         }
+
                     } catch (IOException e) {
                         e.printStackTrace();
                     }
 
-                    if (isFullScreen) showFooterItem(title, sb.toString(), false);
-                    else showPermisionGuide(title, sb.toString());
+                    if (isFullScreen) showFooterItemContent(title, sb.toString(), false);
+                    else showPermGuideContent(title, sb.toString());
                 });
 
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            } catch (IOException e) { e.printStackTrace(); }
         }
 
     }
 
-    private void showFooterItem(String title, String content, boolean isHtml) {
-        if(fullSizeDialog == null) fullSizeDialog = FullSizeDialogUtil.getInstance(title, content, isHtml);
-        else fullSizeDialog.dismiss();
+    private void showFooterItemContent(String title, String content, boolean isHTML) {
+        if(fullSizeDialog == null) {
+            fullSizeDialog = FullSizeDialogUtil.getInstance(title, content, isHTML);
+        } else fullSizeDialog.dismiss();
 
         fullSizeDialog.show(getSupportFragmentManager(), fullSizeDialog.getTag());
         getSupportFragmentManager().setFragmentResultListener("fullSizeDialog", this, (req, res) -> {
@@ -887,23 +891,23 @@ public class MainActivity extends BaseActivity implements
 
     }
 
-    private void showPermisionGuide(String title, String content) {
+    private void showPermGuideContent(String title, String content) {
         PermGuideDialog dialog = new PermGuideDialog(title, content);
+        dialog.show(getSupportFragmentManager(), dialog.getTag());
+
         getSupportFragmentManager().setFragmentResultListener("permission", this, (req, res) -> {
             if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
                 checkNotificationPerm();
             }
         });
-
-        dialog.show(getSupportFragmentManager(), dialog.getTag());
     }
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void checkNotificationPerm() {
         String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
-        String rationale = getString(R.string.rationale_post_noti);
+        rationale = getString(R.string.rationale_post_noti);
         permCheckUtil.setPermissionLauncher(singleLauncher, null);
-        permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () ->{});
+        permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () -> {});
     }
 
     private void addEmptyStationFragment() {

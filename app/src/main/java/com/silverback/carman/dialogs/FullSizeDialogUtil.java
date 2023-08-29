@@ -1,9 +1,7 @@
 package com.silverback.carman.dialogs;
 
-import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.os.Bundle;
-import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,7 +9,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
 
-import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogFullScreenBinding;
 
 public class FullSizeDialogUtil extends DialogFragment {
@@ -20,10 +17,10 @@ public class FullSizeDialogUtil extends DialogFragment {
     private DialogFullScreenBinding binding;
     private String title;
     private String content;
-
     private boolean isHTML;
 
     public static FullSizeDialogUtil getInstance(String title, String content, boolean isHtml) {
+
         if(dialogUtil == null) dialogUtil = new FullSizeDialogUtil();
 
         Bundle args = new Bundle();
@@ -60,7 +57,6 @@ public class FullSizeDialogUtil extends DialogFragment {
             binding.layoutWebview.setVisibility(View.GONE);
             binding.layoutTextview.setVisibility(View.VISIBLE);
             binding.tvContent.setText(content);
-            binding.btnTextview.setOnClickListener(v -> closeFullSizeDialog());
         }
 
         binding.imgviewClose.setOnClickListener(v -> closeFullSizeDialog());
@@ -70,7 +66,7 @@ public class FullSizeDialogUtil extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        return new Dialog(requireContext(), android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        return new Dialog(requireContext(), android.R.style.Theme_Material_NoActionBar_Fullscreen);
     }
 
     @Override

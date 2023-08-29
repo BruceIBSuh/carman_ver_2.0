@@ -35,7 +35,6 @@
     <style name="MainDisplay" parent="MainTheme">
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">normal</item>
-        <!--<item name="android:textColor">?android:textColorPrimary</item>-->
     </style>
 
     <style name="MainLabel" parent="MainTheme">
@@ -56,9 +55,7 @@
     </style>
 
 
-    <!-- ExpenseActivity Style-->
     <style name="ExpenseTheme" parent="AppTheme" />
-
     <style name="ExpenseDialog" parent="ExpenseTheme">
 
     </style>
@@ -122,7 +119,6 @@
         <item name="android:textColor">@drawable/expense_dialog_edittext</item>
     </style>
 
-    <!-- BoardActivity -->
     <style name="BoardTheme" parent="AppTheme" />
     <style name="BoardComment" parent="BoardTheme" />
 
@@ -133,60 +129,16 @@
         <item name="android:textSize">14sp</item>
     </style>
 
-
-    <!-- SettingActivity -->
     <style name="Preference.Category" parent="AppTheme" >
         <item name="android:colorAccent">@android:color/holo_blue_dark</item>
-<!--    <item name="preferenceCategoryTitleTextColor">@android:color/holo_red_dark</item>-->
     </style>
 
-    <!--
-        <item name="textAppearanceTitleMedium">@style/ExpenseTitle</item>
-        <item name="textAppearanceSubtitle1">@style/ExpenseSubTitle</item>
-        <item name="textAppearanceLabelMedium">@style/ExpenseLabel</item>
-        <item name="textAppearanceBodyMedium">@style/ExpenseMediumBody</item>
-    </style>
-    <style name="ExpenseTitle" parent="TextAppearance.AppCompat">
-        <item name="android:textSize">20sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-    <style name="ExpenseSubTitle" parent="TextAppearance.AppCompat">
-        <item name="android:textSize">18sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:color">@color/bgToolbar</item>
-    </style>
-    <style name="ExpenseLabel" parent="TextAppearance.AppCompat">
-        <item name="android:textSize">16sp</item>
-        <item name="android:textStyle">normal</item>
-    </style>
-    <style name="ExpenseMediumBody" parent="TextAppearance.AppCompat">
-        <item name="android:textSize">16sp</item>
-    </style>
-    -->
-
-    <!-- Base application theme. -->
-    <!--
-    <style name="CarmanAppTheme" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
-    </style>
-    -->
 
     <style name="CustomToolbarStyle" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
         <item name="android:textColorSecondary">@android:color/white</item>
         <item name="android:itemBackground">@android:color/white</item>
         <item name="android:textColor">@android:color/black</item>
     </style>
-    <!--
-    <style name="CarmanActionBarTheme" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="android:background">#FF9900</item>
-        <item name="android:textColor">#FFFFFF</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textSize">12sp</item>
-    </style>
-    -->
 
     <style name="CustomTabText" parent="TextAppearance.Design.Tab">
         <item name="android:textSize">@dimen/boardTab</item>
@@ -200,53 +152,13 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <!--<style name="CarmanRatingBar" parent="android:style/Widget.Material.RatingBar.Small" />-->
-
-    <!--
-    <style name="Widget.Theme.AppCompat.Light.NoActionBar.ButtonBar.Fullscreen" parent="">
-        <item name="android:background">@color/black_overlay</item>
-        <item name="android:buttonBarStyle">?android:attr/buttonBarStyle</item>
-    </style>
-    -->
-
-    <!-- Toolbar Action Button in the autoclub of BoardActivity -->
-    <!--
-    <style name="EmblemButtonStyle" parent="ThemeOverlay.AppCompat.Light">
-        <item name="colorControlNormal">@android:color/black</item>
-        <item name="android:actionButtonStyle">@style/emblemStyle</item>
-        <item name="actionButtonStyle">@style/emblemStyle</item>
-    </style>
-
-    <style name="emblemStyle" parent="Widget.AppCompat.ActionButton">
-        <item name="android:width">?android:actionBarSize</item>
-        <item name="android:background">#FF9900</item>
-        <item name="android:drawable">@drawable/emblem_hyundai</item>
-        <item name="android:padding">0dp</item>
-        <item name="android:scaleType">fitXY</item>
-    </style>
-    -->
-    <!--
-    <style name="CarmanPopupMenu" parent="Widget.AppCompat.PopupMenu">
-        <item name="android:layout_width">100dp</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@android:color/holo_blue_light</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:listPreferredItemHeightSmall">30dp</item>
-        <item name="android:listPreferredItemPaddingLeft">5dp</item>
-        <item name="android:listPreferredItemPaddingRight">5dp</item>
-    </style>
-    -->
     <style name="BoardSwitchCompat" parent="Widget.AppCompat.CompoundButton.Switch">
-        <!-- active thumb & track color (30% transparency) -->
         <item name="colorControlActivated">@android:color/holo_red_light</item>
-        <!-- inactive thumb color -->
         <item name="colorSwitchThumbNormal">#f1f1f1</item>
-        <!-- inactive track color (30% transparency) -->
         <item name="android:colorForeground">#42221f1f</item>
 
     </style>
 
-    <!-- rounded bottomsheetdialog -->
     <style name="AppBottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/AppModalStyle</item>
         <item name="android:windowIsFloating">false</item>
@@ -254,6 +166,5 @@
     <style name="AppModalStyle" parent="Widget.Design.BottomSheet.Modal">
         <item name="android:background">@drawable/rounded_dialog</item>
     </style>
-
 
 </resources>

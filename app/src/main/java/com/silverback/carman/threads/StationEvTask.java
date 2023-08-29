@@ -64,12 +64,15 @@ public class StationEvTask extends ThreadTask implements
 
     @Override
     public void setEvStationList(@NonNull List<StationEvRunnable.Item> evList) {
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             Collections.sort(evList, Comparator.comparingInt(t -> (int) t.getDistance()));
         else {
-            Collections.sort(evList, (t1, t2) ->
-                    Integer.compare((int) t1.getDistance(), (int) t2.getDistance()));
+            Collections.sort(evList, new Comparator<StationEvRunnable.Item>() {
+                @Override
+                public int compare(StationEvRunnable.Item t1, StationEvRunnable.Item t2) {
+                    return Integer.compare((int) t1.getDistance(), (int) t2.getDistance());
+                }
+            });
         }
 
         viewModel.getEvStationList().postValue(evList);
