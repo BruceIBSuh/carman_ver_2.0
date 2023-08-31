@@ -93,14 +93,15 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private PermissionCheckUtil permUtil;
     private String stnName, stnId;
     private String userName;
+    private CharSequence literPrice;
     private long geoTime;
     private int geoPrice;
     private boolean isGeofenceIntent, isFavoriteGas;
     private int category;
     private int autoId;
     private int totalMileage;
-    private CharSequence literPrice;
     private int GEOFENCE_RADIUS, MAX_FAVORITE;
+    private boolean isGasSaved;
 
     public ExpenseGasFragment() {}
 
@@ -196,10 +197,16 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             }
         });
 
-        binding.etGasComment.setOnFocusChangeListener((view, b) -> {
-            if(b && TextUtils.isEmpty(userName)) {
-                createUserName();
-                view.clearFocus();
+        binding.tvGasComment.setOnClickListener(v -> {
+            if(TextUtils.isEmpty(userName)) createUserName();
+            else {
+                String title = getString(R.string.gas_station_comment);
+                ((ExpenseActivity) requireActivity()).showMemoPad(getChildFragmentManager(), v, title);
+                getChildFragmentManager().setFragmentResultListener("memoPad", this, (req, res) -> {
+                    if(!TextUtils.isEmpty(res.getString("memo"))) {
+                        binding.tvGasComment.setText(res.getString("memo"));
+                    }
+                });
             }
         });
 
@@ -368,7 +375,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         }
     }
 
-    public void setGasFavorite() {
+    private void setGasFavorite() {
         if(isGeofenceIntent) {
             String msg = getString(R.string.msg_noti_favorite);
             Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
@@ -495,10 +502,10 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
     }
 
-    public void uploadComment(String userId) {
+    private void uploadComment(String userId) {
         WriteBatch gasBatch = firestore.batch();
         boolean isRating = binding.rbGasStation.getRating() > 0;
-        boolean isComment = TextUtils.isEmpty(binding.etGasComment.getText());
+        boolean isComment = TextUtils.isEmpty(binding.tvGasComment.getText());
         if(!isRating && !isComment) return;
 
         if(isRating) {
@@ -515,7 +522,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             commentData.put("timestamp", FieldValue.serverTimestamp());
             commentData.put("userId", userId);
             commentData.put("name", userName);
-            commentData.put("comments", binding.etGasComment.getText().toString());
+            commentData.put("comments", binding.tvGasComment.getText().toString());
             commentData.put("rating", binding.rbGasStation.getRating());
 
             DocumentReference commentRef = firestore.collection("gas_eval").document(stnId)
@@ -549,23 +556,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         return true;
     }
 
-    public void calculateGasAmount() {
-        if(TextUtils.isEmpty(binding.etLiterPrice.getText())) {
-            Toast.makeText(getActivity(), R.string.toast_unit_price, Toast.LENGTH_SHORT).show();
-        } else if(!TextUtils.isEmpty(binding.etLiterPrice.getText()) &&
-                !TextUtils.isEmpty(binding.tvGasPayment.getText())) {
-            try {
-                final String unitPrice = binding.etLiterPrice.getText().toString();
-                final String payment = binding.tvGasPayment.getText().toString();
-                int price = Objects.requireNonNull(df.parse(unitPrice)).intValue();
-                int paid = Objects.requireNonNull(df.parse(payment)).intValue();
-                String gasAmount = String.valueOf(paid / price);
-                binding.tvGasAmount.setText(gasAmount);
-            } catch(ParseException | NullPointerException e) {
-                e.printStackTrace();
-            }
-        }
-    }
+
 
 
 
@@ -627,5 +618,21 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         if(isGranted) initLocationTask();
     }
 
-
+    public void calculateGasAmount() {
+        if(TextUtils.isEmpty(binding.etLiterPrice.getText())) {
+            Toast.makeText(getActivity(), R.string.toast_unit_price, Toast.LENGTH_SHORT).show();
+        } else if(!TextUtils.isEmpty(binding.etLiterPrice.getText()) &&
+                !TextUtils.isEmpty(binding.tvGasPayment.getText())) {
+            try {
+                final String unitPrice = binding.etLiterPrice.getText().toString();
+                final String payment = binding.tvGasPayment.getText().toString();
+                int price = Objects.requireNonNull(df.parse(unitPrice)).intValue();
+                int paid = Objects.requireNonNull(df.parse(payment)).intValue();
+                String gasAmount = String.valueOf(paid / price);
+                binding.tvGasAmount.setText(gasAmount);
+            } catch(ParseException | NullPointerException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 }

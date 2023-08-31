@@ -170,6 +170,7 @@
     <string name="msg_noti_favorite">알림모드에서는 즐겨찾기를 편집할 수 없습니다</string>
     <string name="gas_hint_no_station">주유소 위치가 아닙니다</string>
     <string name="gas_hint_extra_expense">지출내역</string>
+    <string name="gas_station_comment">주유소 평가</string>
     <string name="gas_msg_empty_name">주유소 이름을 입력해 주세요</string>
     <string name="gas_snackbar_add_favorite">즐겨찾는 주유소에 추가합니다</string>
     <string name="gas_snackbar_favorite_added">즐겨찾는 주유소로 등록되었습니다</string>

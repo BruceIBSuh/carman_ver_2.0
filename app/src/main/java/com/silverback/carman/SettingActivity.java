@@ -228,7 +228,6 @@ public class SettingActivity extends BaseActivity implements
                 title = getString(R.string.pref_auto_title);
                 args.putInt("autoId", autoId);
                 args.putString("autoInfo", autoInfo);
-
                 break;
             case Constants.SERVICE_CHKLIST:
                 title = getString(R.string.pref_service_chklist);

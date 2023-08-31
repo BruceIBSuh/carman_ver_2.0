@@ -93,7 +93,7 @@ public class BoardWriteFragment extends DialogFragment implements
             page = getArguments().getInt("page");
             isLocked = getArguments().getBoolean("isLocked");
             checkedItem = getArguments().getStringArrayList("checkedList");
-            if(page == autoPage) autofilter = getArguments().getString("autofilter");
+            autofilter = getArguments().getString("autofilter");
         }
 
         firestore = FirebaseFirestore.getInstance();
@@ -123,6 +123,7 @@ public class BoardWriteFragment extends DialogFragment implements
                 android.graphics.PorterDuff.Mode.SRC_IN);
 
         createPostWriteMenu();
+        binding.toolbarBoardWrite.setNavigationOnClickListener(v -> {});
 
         LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
         linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
@@ -158,6 +159,7 @@ public class BoardWriteFragment extends DialogFragment implements
                     animAutoFilter();
                 }
             });
+
         } else binding.scrollAutofilter.setVisibility(View.GONE);
     }
 

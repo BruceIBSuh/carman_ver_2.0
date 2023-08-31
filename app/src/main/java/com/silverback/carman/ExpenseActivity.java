@@ -25,6 +25,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
 import com.silverback.carman.adapters.ExpenseRecentAdapter;
@@ -116,13 +117,14 @@ public class ExpenseActivity extends BaseActivity {
         binding.pagerTabFragment.unregisterOnPageChangeCallback(addPageChangeCallback());
         if(locationTask != null) locationTask = null;
         if(stationGasTask != null) stationGasTask = null;
+
+        if(numPad != null) numPad = null;
+        if(memoPad != null) memoPad = null;
     }
 
     @Override
     public void onStop(){
         super.onStop();
-        binding = null;
-        if(numPad != null) numPad = null;
     }
 
 

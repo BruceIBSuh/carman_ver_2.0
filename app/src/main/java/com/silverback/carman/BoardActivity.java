@@ -74,7 +74,6 @@ public class BoardActivity extends BaseActivity implements
     private BoardWriteFragment writePostFragment;
     private ActionBar actionBar;
     private TextView tvAutoFilterMessage;
-
     private JSONArray jsonAutoArray;
     private List<CheckBox> chkboxList;
     private ArrayList<String> cbAutoFilter;
@@ -100,19 +99,6 @@ public class BoardActivity extends BaseActivity implements
         binding = ActivityBoardBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        if(getIntent().getBooleanExtra("isReadMode", false)) {
-            BoardReadFragment readPostFragment = new BoardReadFragment();
-            Bundle bundle = getIntent().getExtras();
-            readPostFragment.setArguments(bundle);
-
-            getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
-                    .add(android.R.id.content, readPostFragment)
-                    .commit();
-
-            return;
-        }
-
-
         setSupportActionBar(binding.boardToolbar);
         assert getSupportActionBar() != null;
         actionBar = getSupportActionBar();
@@ -123,11 +109,21 @@ public class BoardActivity extends BaseActivity implements
         cbAutoFilter = new ArrayList<>();
 
         pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), userId, cbAutoFilter);
-        binding.boardPager.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
+        binding.boardPager.setOffscreenPageLimit(1);
         binding.boardPager.setAdapter(pagerAdapter);
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
         postingPage = getIntent().getIntExtra("category", PostingBoard.RECENT.ordinal());
         binding.boardPager.setCurrentItem(postingPage);
+
+        if(getIntent().getBooleanExtra("isLinkedMode", false)) {
+            BoardReadFragment readPostFragment = new BoardReadFragment();
+            Bundle bundle = getIntent().getExtras();
+            readPostFragment.setArguments(bundle);
+            getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
+                    .add(android.R.id.content, readPostFragment)
+                    .commit();
+            return;
+        }
 
         if(autoId >= 0) {
             mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
@@ -244,8 +240,8 @@ public class BoardActivity extends BaseActivity implements
             args.putBoolean("isLocked", isLocked);
             args.putStringArrayList("checkedList", cbAutoFilter);
         }
-        writePostFragment.setArguments(args);
 
+        writePostFragment.setArguments(args);
         getSupportFragmentManager().beginTransaction()
                 .replace(android.R.id.content, writePostFragment)
                 .commit();
@@ -457,6 +453,7 @@ public class BoardActivity extends BaseActivity implements
             case Constants.REQUEST_BOARD_SETTING_AUTOCLUB:
                 String autofilter = result.getData().getStringExtra("autofilter");
                 if(!TextUtils.isEmpty(autofilter)) {
+                    this.jsonAutoFilter = autofilter;
                     try {
                         JSONArray jsonArray = new JSONArray(autofilter);
                         cbAutoFilter.add(0, jsonArray.get(0).toString());

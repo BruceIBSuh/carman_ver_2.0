@@ -40,6 +40,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
@@ -48,6 +49,7 @@ import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.database.SettingPreferenceDao;
+import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.ImageChooserFragment;
 import com.silverback.carman.dialogs.SettingDistSpinnerDialog;
 import com.silverback.carman.dialogs.SettingEditDialog;
@@ -283,6 +285,19 @@ public class SettingPrefFragment extends SettingBaseFragment {
         assert versionPref != null;
         final String version = getPackageVersionName();
         versionPref.setSummary(version);
+
+        Preference licensePref = findPreference("carman_app_license");
+        assert licensePref != null;
+        licensePref.setOnPreferenceClickListener(v -> {
+            FullSizeDialogUtil dialog = FullSizeDialogUtil.getInstance("License", "Hello World", false);
+            dialog.show(requireActivity().getSupportFragmentManager(), dialog.getTag());
+
+            requireActivity().getSupportFragmentManager().setFragmentResultListener("fullSizeDialog", this, (req, res) -> {
+                if(res.getBoolean("confirm")) {}
+            });
+
+            return true;
+        });
     }
 
     @Override

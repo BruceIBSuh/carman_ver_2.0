@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <defaults>
   <entry>
+    <key>footer_privacy</key>
+    <value>privacy.txt</value>
+  </entry>
+  <entry>
+    <key>footer_terms</key>
+    <value>TermsAndConditions</value>
+  </entry>
+  <entry>
+    <key>permission_guide</key>
+    <value>permission.txt</value>
+  </entry>
+  <entry>
+    <key>pref_license</key>
+    <value>license.txt</value>
+  </entry>
+  <entry>
     <key>ad_insert_position</key>
     <value>10</value>
   </entry>

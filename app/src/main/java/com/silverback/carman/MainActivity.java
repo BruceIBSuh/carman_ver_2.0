@@ -25,6 +25,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -45,6 +46,7 @@ import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishAppDialogFragment;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.PermGuideDialog;
+import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
@@ -170,7 +172,8 @@ public class MainActivity extends BaseActivity implements
 
         if(isFirstInit) {
             final String title = getString(R.string.dlg_main_permguide);
-            new Thread(() -> downloadDialogContent(title, "admin_docs/permission.txt", false)).start();
+            final String path = FirebaseRemoteConfig.getInstance().getString("permission_guide");
+            new Thread(() -> downloadDialogContent(title, path, false)).start();
         }
 
         ExecutorService executorService = Executors.newSingleThreadExecutor();
@@ -364,18 +367,19 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position) {
-        Bundle bundle = new Bundle();
+        BoardReadFragment readPostFragment = new BoardReadFragment();
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
-        assert toObject != null;
-        bundle.putBoolean("isReadMode", true);
+
+        Bundle bundle = new Bundle();
+        bundle.putBoolean("isLinkedMode", true);
         bundle.putParcelable("postingObj", toObject);
         bundle.putInt("page", category);
         bundle.putInt("position", position);
         bundle.putString("viewerId", userId);
         bundle.putString("documentId", snapshot.getId());
-
-        Intent intent = new Intent(this, BoardActivity.class);
-        intent.putExtras(bundle);
+        readPostFragment.setArguments(bundle);
+        FragmentTransaction ft = getSupportFragmentManager().beginTransaction()
+                .add(android.R.id.content, readPostFragment);
 
         DocumentReference viewerRef = snapshot.getReference().collection("viewers").document(userId);
         FirebaseFirestore.getInstance().runTransaction(transaction -> {
@@ -385,12 +389,13 @@ public class MainActivity extends BaseActivity implements
                 Map<String, Object> data = new HashMap<>();
                 data.put("timestamp", FieldValue.serverTimestamp());
                 viewerRef.set(data, SetOptions.merge())
-                        .addOnSuccessListener(aVoid -> startActivity(intent))
+                        .addOnSuccessListener(aVoid -> ft.commit())
                         .addOnFailureListener(Throwable::printStackTrace);
-            } else startActivity(intent);
+            } else ft.commit();
 
             return null;
         });
+
     }
 
     @Override
@@ -398,12 +403,14 @@ public class MainActivity extends BaseActivity implements
         switch(footerItem) {
             case TERMS:
                 String termsOfUse = getString(R.string.main_footer_terms);
-                downloadDialogContent(termsOfUse, "admin_docs/TermsAndConditions", true);
+                String termsPath = FirebaseRemoteConfig.getInstance().getString("footer_terms");
+                downloadDialogContent(termsOfUse, termsPath, true);
                 break;
 
             case POLICY:
                 String privacyPolicy = getString(R.string.main_footer_policy);
-                downloadDialogContent(privacyPolicy, "admin_docs/privacy.txt", true);
+                String path = FirebaseRemoteConfig.getInstance().getString("footer_privacy");
+                downloadDialogContent(privacyPolicy, path, true);
                 break;
 
             case MENUTREE:
@@ -839,7 +846,7 @@ public class MainActivity extends BaseActivity implements
 
     private void downloadDialogContent(String title, String path, boolean isFullScreen) {
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
-        StorageReference childRef = storageRef.child(path);
+        StorageReference childRef = storageRef.child("admin_docs").child(path);
         boolean isHtml = path.contains(".html");
 
         if(isHtml) {
@@ -863,9 +870,7 @@ public class MainActivity extends BaseActivity implements
                             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
                         }
 
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
+                    } catch (IOException e) { e.printStackTrace();}
 
                     if (isFullScreen) showFooterItemContent(title, sb.toString(), false);
                     else showPermGuideContent(title, sb.toString());
@@ -888,7 +893,6 @@ public class MainActivity extends BaseActivity implements
                 fullSizeDialog = null;
             }
         });
-
     }
 
     private void showPermGuideContent(String title, String content) {

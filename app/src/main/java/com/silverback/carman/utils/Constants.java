@@ -14,6 +14,7 @@ public class Constants {
     public static final int GAS = 0;
     public static final int SVC = 1;
     public static final int BOARD = 2;
+
     public static final int NUM_FEED_EXPENSE = 2;
     public static final int NUM_RECENT_EXPENSES = 5;
     public static final int GEOFENCE_LOITERING_TIME = 60000;
@@ -35,8 +36,7 @@ public class Constants {
     public static final int MAP_COMMENT_PAGINATION = 10;
     public static final int MAIN_NOTI_POST_NUM = 3;
     public static final int MAIN_RECENT_POST_NUM = 3;
-    public static final int BOARD_RECENT = 0;
-    public static final int BOARD_NOTIFICATION = 1;
+
     public static final int MAX_IMAGE_NUMS = 5;
     public static final int MAX_COMMENT_LENGTH = 200;
     public static final int MAX_MEMO_LENGTH = 50;

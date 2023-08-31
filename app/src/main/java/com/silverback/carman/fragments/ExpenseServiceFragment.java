@@ -450,7 +450,7 @@ public class ExpenseServiceFragment extends Fragment implements
         } else return 0;
     }
 
-    private boolean doEmptyCheck() {
+    public boolean doEmptyCheck() {
         if(TextUtils.isEmpty(binding.etServiceProvider.getText())) {
             String msg = getString(R.string.svc_snackbar_stnname);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).show();

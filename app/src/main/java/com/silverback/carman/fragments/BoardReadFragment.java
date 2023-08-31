@@ -115,7 +115,7 @@ public class BoardReadFragment extends DialogFragment implements
     private boolean isCommentVisible;
     private boolean hasCompathy;
     private boolean hasUserName;
-    private boolean isReadMode;
+    private boolean isLinkedMode;
 
     public BoardReadFragment() {}
 
@@ -130,7 +130,7 @@ public class BoardReadFragment extends DialogFragment implements
             postingObject = getArguments().getParcelable("postingObj");
             assert postingObject != null;
 
-            isReadMode = getArguments().getBoolean("isReadMode", false);
+            isLinkedMode = getArguments().getBoolean("isLinkedMode", false);
             page = getArguments().getInt("page");
             position = getArguments().getInt("position");
             viewerId = getArguments().getString("viewerId");
@@ -152,7 +152,6 @@ public class BoardReadFragment extends DialogFragment implements
 
         FirebaseRemoteConfig config = FirebaseRemoteConfig.getInstance();
         firestore = FirebaseFirestore.getInstance();
-
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         imgUtil = new ApplyImageResourceUtil(requireContext());
         imm = (InputMethodManager) requireContext().getSystemService(INPUT_METHOD_SERVICE);
@@ -177,21 +176,18 @@ public class BoardReadFragment extends DialogFragment implements
         commentAdapter.setViewLifecycleOwner(getViewLifecycleOwner());
         binding = BoardFragmentReadBinding.inflate(inflater, container, false);
 
-        binding.toolbarBoardRead.setNavigationOnClickListener(view -> {
-            if(isReadMode) startActivity(new Intent(requireActivity(), MainActivity.class));
-            else dismiss();
-        });
-
+        binding.toolbarBoardRead.setNavigationOnClickListener(v -> dismiss());
         pageTitle = getResources().getStringArray(R.array.board_tab_title)[page];
-        autoTitle = ((BoardActivity)requireActivity()).getAutoClubTitle();
 
         if(postingObject.userId != null && postingObject.userId.equals(viewerId)) {
             binding.toolbarBoardRead.inflateMenu(R.menu.board_options_read);
             binding.toolbarBoardRead.setOnMenuItemClickListener(this);
-        } else if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
-            showAutoClubEmblem();
         }
 
+        if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
+            autoTitle = ((BoardActivity)requireActivity()).getAutoClubTitle();
+            showAutoClubEmblem();
+        }
 
         setUserProfile(postingObject, binding.tvUsername, binding.imgUserpic);
         binding.tvPostTitle.setText(postingObject.postTitle);
@@ -241,7 +237,7 @@ public class BoardReadFragment extends DialogFragment implements
                 View childView = binding.toolbarBoardRead.getChildAt(i);
                 if(!TextUtils.isEmpty(childView.getContentDescription())) {
                     childView.setOnClickListener(v -> {
-                        if(isReadMode) startActivity(new Intent(requireActivity(), MainActivity.class));
+                        if(isLinkedMode) startActivity(new Intent(requireActivity(), MainActivity.class));
                         else dismiss();
                     });
 
@@ -259,9 +255,7 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onPause() {
         super.onPause();
-        if(isReadMode) {
-            new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 100);
-        }
+        if(isLinkedMode) new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 100);
     }
 
     @Override

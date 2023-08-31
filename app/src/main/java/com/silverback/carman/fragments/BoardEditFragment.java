@@ -77,9 +77,7 @@ public class BoardEditFragment extends DialogFragment implements
 
     private static final String REGEX_MARKUP = "\\[image_\\d]\\n";
 
-    // Objects
     private BoardFragmentEditBinding binding;
-
     private FirebaseStorage storage;
     private DocumentReference docRef;
     private SharedPreferences mSettings;

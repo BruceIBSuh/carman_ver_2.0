@@ -44,6 +44,9 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         FOOTER
     }
 
+    private static final int BoardRecent = 0;
+    private static final int BoardNotification = 3;
+
     private Context context;
     private ContentType contentType;
     private final MainContentAdapterListener mCallback;
@@ -95,7 +98,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             case NOTIFICATION:
                 notiBinding = MainContentNotificationBinding.inflate(inflater, parent, false);
                 notiBinding.imgbtnNotification.setOnClickListener(view ->
-                    mCallback.onClickPostingIcon(Constants.BOARD_NOTIFICATION)
+                    mCallback.onClickPostingIcon(BoardNotification)
                 );
 
                 return new ViewHolder(notiBinding.getRoot());
@@ -107,7 +110,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             case CARLIFE:
                 carlifeBinding = MainContentCarlifeBinding.inflate(inflater, parent, false);
                 carlifeBinding.imgbtnCarlife.setOnClickListener(view ->
-                    mCallback.onClickPostingIcon(Constants.BOARD_RECENT)
+                    mCallback.onClickPostingIcon(BoardRecent)
                 );
                 return new ViewHolder(carlifeBinding.getRoot());
 
@@ -138,12 +141,11 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                         .limit(Constants.MAIN_NOTI_POST_NUM)
                         .addSnapshotListener((querySanpshots, e) -> {
                             if(e != null || querySanpshots == null) return;
-
-                            MainRecentPostAdapter adapter = new MainRecentPostAdapter(
-                                    querySanpshots, Constants.BOARD_NOTIFICATION, mCallback
+                            MainRecentPostAdapter notiAdapter = new MainRecentPostAdapter(
+                                    querySanpshots, BoardNotification, mCallback
                             );
 
-                            notiBinding.recyclerview.setAdapter(adapter);
+                            notiBinding.recyclerview.setAdapter(notiAdapter);
                             for(DocumentSnapshot snapshot : querySanpshots) {
                                 if(snapshot.get("post_images") != null) {
                                     attachThumbnailIcon(snapshot, notiBinding.thumbnail);
@@ -162,13 +164,11 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                         .limit(Constants.MAIN_RECENT_POST_NUM)
                         .addSnapshotListener((querySnapshots, e) -> {
                             if(e != null || querySnapshots == null) return;
-
-                            MainRecentPostAdapter adapter = new MainRecentPostAdapter(
-                                    querySnapshots, Constants.BOARD_RECENT, mCallback
+                            MainRecentPostAdapter recentAdapter = new MainRecentPostAdapter(
+                                    querySnapshots, BoardRecent, mCallback
                             );
 
-                            carlifeBinding.recyclerCarlife.setAdapter(adapter);
-
+                            carlifeBinding.recyclerCarlife.setAdapter(recentAdapter);
                             for(DocumentSnapshot snapshot : querySnapshots) {
                                 if(snapshot.get("post_images") != null) {
                                     attachThumbnailIcon(snapshot, carlifeBinding.thumbnail);

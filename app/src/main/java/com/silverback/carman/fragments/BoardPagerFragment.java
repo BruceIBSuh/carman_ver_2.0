@@ -284,6 +284,7 @@ public class BoardPagerFragment extends Fragment implements
         if(querySnapshot.isEmpty() || querySnapshot.size() == 0) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
+            return;
         }
 
         addPostByCategory(querySnapshot, false);
@@ -371,7 +372,6 @@ public class BoardPagerFragment extends Fragment implements
                 String msg = getString(R.string.board_emptyview_autoclub);
                 binding.tvEmptyView.setText(msg);
             }
-
         } else {
             try {
                 binding.tvEmptyView.setVisibility(View.GONE);
@@ -423,13 +423,6 @@ public class BoardPagerFragment extends Fragment implements
     }
 
     private final RecyclerView.OnScrollListener scrollListener = new RecyclerView.OnScrollListener(){
-        /* Callback to be invoked when the RecyclerView has been scrolled, which will be called
-         * right after the scroll has completed. This callback will also be called if visible
-         * item range changes after a layout calculation, in which dx and dy will be 0.
-         * @param recyclerView being scrolled
-         * @param dx The amount of horizontal scroll
-         * @param dy The amount of vertical scroll
-         */
         @Override
         public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
             super.onScrolled(recyclerView, dx, dy);

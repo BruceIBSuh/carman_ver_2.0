@@ -145,7 +145,6 @@
         app:title="@string/pref_category_appinfo"
         app:key="carman_pref_info"
         app:icon="@drawable/ic_setting_info" >
-
         <Preference
             app:title="@string/pref_title_version"
             app:key="carman_app_version" />
@@ -155,7 +154,6 @@
         <Preference
             app:title="@string/pref_title_credit"
             app:key="carman_app_credit" />
-
     </PreferenceCategory>
 
 

@@ -18,6 +18,7 @@ import java.util.List;
 
 public class BoardPagerAdapter extends FragmentStateAdapter {
 
+    private BoardPagerFragment boardPagerFragment;
     private final String userId;
     private final ArrayList<String> autofilter;
     private final SparseArray<BoardPagerFragment> sparseArray;
@@ -33,8 +34,8 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        BoardPagerFragment fragment = BoardPagerFragment.newInstance(position, userId, autofilter);
-        sparseArray.put(position, fragment);
+        boardPagerFragment = BoardPagerFragment.newInstance(position, userId, autofilter);
+        sparseArray.put(position, boardPagerFragment);
         return sparseArray.get(position);
     }
 
@@ -71,5 +72,7 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
     public boolean containsItem(long itemId) {
         return false;
     }
+
+    public BoardPagerFragment getBoardPagerFragment() { return boardPagerFragment; }
 
 }

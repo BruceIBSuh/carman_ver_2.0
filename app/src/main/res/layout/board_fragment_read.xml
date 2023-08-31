@@ -144,8 +144,6 @@
                     app:layout_constraintTop_toTopOf="@+id/img_compathy"
                     app:layout_constraintBottom_toBottomOf="@+id/img_compathy" />
 
-
-
             </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.appbar.CollapsingToolbarLayout>
     </com.google.android.material.appbar.AppBarLayout>
