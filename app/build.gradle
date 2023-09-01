@@ -1,8 +1,4 @@
-
-plugins {
-    id 'com.android.application'
-    id 'com.google.gms.google-services'
-}
+apply plugin: 'com.android.application'
 
 android {
     compileSdkVersion 33
@@ -14,6 +10,7 @@ android {
         targetSdkVersion 33
         versionCode 1
         versionName "alpha_1.0"
+        multiDexEnabled true
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
@@ -29,9 +26,9 @@ android {
 
         release {
             debuggable false
-            minifyEnabled true
             shrinkResources true
-            proguardFile getDefaultProguardFile('proguard-android-optimize.txt')
+            minifyEnabled true
+            proguardFile getDefaultProguardFile('proguard-android.txt')
             proguardFile 'proguard-rules.pro'
         }
     }
@@ -69,12 +66,12 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.5.2'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
-    testImplementation 'androidx.room:room-testing:2.5.2' //room test database
+    testImplementation 'androidx.room:room-testing:2.5.2'
     implementation 'com.google.android.gms:play-services-location:21.0.1'
 
-    def room_version = '2.5.2' //$room_version quoted by double quote in room implementation
-    annotationProcessor "androidx.room:room-compiler:${room_version}" // For Kotlin, use kapt.
-    implementation "androidx.room:room-runtime:${room_version}" //Room dependency
+    def room_version = '2.5.2'
+    annotationProcessor "androidx.room:room-compiler:${room_version}"
+    implementation "androidx.room:room-runtime:${room_version}"
 
     implementation 'androidx.fragment:fragment:1.6.1'
     implementation 'androidx.appcompat:appcompat:1.6.1'
@@ -85,15 +82,13 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview-selection:1.1.0'
     implementation 'androidx.cardview:cardview:1.0.0'
 
-    //def lifecycle_version = "2.5.1"
     implementation "androidx.lifecycle:lifecycle-viewmodel:2.6.1"
-    //implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version"
 
     implementation 'androidx.work:work-runtime:2.8.1'
     implementation 'androidx.viewpager:viewpager:1.0.0'
     implementation 'com.google.android.material:material:1.9.0'
 
-    implementation platform('com.google.firebase:firebase-bom:32.2.2')
+    implementation platform('com.google.firebase:firebase-bom:32.2.3')
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-firestore'
     implementation 'com.google.firebase:firebase-storage'
@@ -108,9 +103,11 @@ dependencies {
         exclude group: 'com.android.support'
     }
 
-    implementation 'com.github.bumptech.glide:glide:4.14.2'
-    implementation 'com.google.android.gms:play-services-ads:22.2.0'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    implementation 'com.google.android.gms:play-services-ads:22.3.0'
 
 }
+
+apply plugin: 'com.google.gms.google-services'
 
 
