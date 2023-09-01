@@ -409,14 +409,14 @@ public class MainActivity extends BaseActivity implements
 
             case POLICY:
                 String privacyPolicy = getString(R.string.main_footer_policy);
-                String path = FirebaseRemoteConfig.getInstance().getString("footer_privacy");
-                downloadDialogContent(privacyPolicy, path, true);
+                String privacyPath = FirebaseRemoteConfig.getInstance().getString("footer_privacy");
+                downloadDialogContent(privacyPolicy, privacyPath, true);
                 break;
 
             case MENUTREE:
-                String blogUrl = "https://blog.naver.com/carmancenter";
-                Intent adIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(blogUrl));
-                startActivity(adIntent);
+                String usage = getString(R.string.main_footer_usage);
+                String usagePath = FirebaseRemoteConfig.getInstance().getString("footer_usage");
+                downloadDialogContent(usage, usagePath, true);
                 break;
         }
 
@@ -850,7 +850,11 @@ public class MainActivity extends BaseActivity implements
         boolean isHtml = path.contains(".html");
 
         if(isHtml) {
-            showFooterItemContent(title, path, true);
+            childRef.getDownloadUrl().addOnSuccessListener(uri -> {
+                String path1 = uri.toString();
+                showFooterItemContent(title, path1, true);
+            });
+
         } else {
             try {
                 StringBuffer sb = new StringBuffer();

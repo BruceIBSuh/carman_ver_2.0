@@ -52,7 +52,7 @@ public class FullSizeDialogUtil extends DialogFragment {
             binding.layoutTextview.setVisibility(View.GONE);
             binding.layoutWebview.setVisibility(View.VISIBLE);
             binding.webviewContent.loadUrl(content);
-            binding.btnWebview.setOnClickListener(v -> closeFullSizeDialog());
+            //binding.btnWebview.setOnClickListener(v -> closeFullSizeDialog());
         } else {
             binding.layoutWebview.setVisibility(View.GONE);
             binding.layoutTextview.setVisibility(View.VISIBLE);

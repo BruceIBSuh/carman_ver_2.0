@@ -9,6 +9,10 @@
     <value>TermsAndConditions</value>
   </entry>
   <entry>
+    <key>footer_usage</key>
+    <value>usage.txt</value>
+  </entry>
+  <entry>
     <key>permission_guide</key>
     <value>permission.txt</value>
   </entry>

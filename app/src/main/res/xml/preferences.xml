@@ -151,9 +151,6 @@
         <Preference
             app:title="@string/pref_title_license"
             app:key="carman_app_license" />
-        <Preference
-            app:title="@string/pref_title_credit"
-            app:key="carman_app_credit" />
     </PreferenceCategory>
 
 

@@ -45,7 +45,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:padding="16dp"
-        android:text="@string/main_footer_services"
+        android:text="@string/main_footer_usage"
         android:textColor="#827F7F"
         android:textSize="@dimen/main_footer"
         app:layout_constraintEnd_toEndOf="parent"

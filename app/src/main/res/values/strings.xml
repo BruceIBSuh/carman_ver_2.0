@@ -106,7 +106,7 @@
     <string name="main_subtitle_collapsed">평균</string>
     <string name="main_footer_terms">이용약관</string>
     <string name="main_footer_policy">개인정보 보호정책</string>
-    <string name="main_footer_usage">카르맨 이용 안내</string>
+    <string name="main_footer_usage">이용안내</string>
     <string name="main_footer_services">전체서비스</string>
     <string name="main_footer_company">SILVERBACK TRUST</string>
     <string name="main_footer_delete_tempFile">임시파일 삭제 실패</string>
@@ -345,8 +345,7 @@
     <string name="pref_title_avgMileage">연간 평균 주행거리</string>
     <string name="pref_title_autoupdate">위치 자동 업데이트</string>
     <string name="pref_title_version">버전</string>
-    <string name="pref_title_license">라이센스</string>
-    <string name="pref_title_credit">크레딧</string>
+    <string name="pref_title_license">오픈소스API 및 공공데이터</string>
 
     <string name="pref_img_outofbounds">범위를 벗어났습니다</string>
     <string name="pref_entry_void">설정안함</string>
