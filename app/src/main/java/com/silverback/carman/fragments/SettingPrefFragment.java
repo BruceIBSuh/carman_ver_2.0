@@ -40,7 +40,6 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.SetOptions;
-import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
@@ -291,11 +290,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         licensePref.setOnPreferenceClickListener(v -> {
             FullSizeDialogUtil dialog = FullSizeDialogUtil.getInstance("License", "Hello World", false);
             dialog.show(requireActivity().getSupportFragmentManager(), dialog.getTag());
-
-            requireActivity().getSupportFragmentManager().setFragmentResultListener("fullSizeDialog", this, (req, res) -> {
-                if(res.getBoolean("confirm")) {}
-            });
-
             return true;
         });
     }
