@@ -64,7 +64,7 @@
         <activity
             android:name=".ExpenseActivity"
             android:theme="@style/ExpenseTheme"
-            android:exported="true"
+            android:exported="false"
             android:parentActivityName=".MainActivity"
             android:windowSoftInputMode="adjustPan">
             <meta-data
@@ -100,10 +100,6 @@
 
         <activity android:name=".CropImageActivity" android:exported="false" />
 
-        <meta-data
-            android:name="com.naver.maps.map.CLIENT_ID"
-            android:value="ortunjkmiq" />
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.silverback.carman.fileprovider"
@@ -113,6 +109,10 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <meta-data
+            android:name="com.naver.maps.map.CLIENT_ID"
+            android:value="ortunjkmiq" />
 
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"

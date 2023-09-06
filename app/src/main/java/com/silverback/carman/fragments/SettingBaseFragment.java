@@ -50,7 +50,9 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     }
 
     @Override
-    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {}
+    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+
+    }
 
     protected void queryAutoMaker(String automaker) {
         autoRef.document(automaker).get()

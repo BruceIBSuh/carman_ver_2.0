@@ -23,12 +23,12 @@
 -dontwarn android.support.v4.**,org.slf4j.**,com.google.android.gms.**
 
 # Kakao rules
--keep class com.kakao.** { *; }
--keepattributes Signature
--keepclassmembers class * {
-  public static <fields>;
-  public *;
-}
+#-keep class com.kakao.** { *; }
+#-keepattributes Signature
+#-keepclassmembers class * {
+#  public static <fields>;
+#  public *;
+#}
 
 # Glide
 -keep public class * implements com.bumptech.glide.module.GlideModule
@@ -57,7 +57,7 @@
 }
 
 # Ignore annotation used for build tooling.
--dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
+#-dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
 
 # Ignore JSR 305 annotations for embedding nullability information.
 -dontwarn javax.annotation.**
@@ -88,3 +88,5 @@
 #    public static **[] values();
 #    public static ** valueOf(java.lang.String);
 #}
+
+-keepnames class androidx.preference.PreferenceFragmentCompat

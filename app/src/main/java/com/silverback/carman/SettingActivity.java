@@ -207,8 +207,7 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public boolean onPreferenceStartFragment(@NonNull PreferenceFragmentCompat caller, Preference pref) {
-        final Fragment fragment = getSupportFragmentManager()
-                .getFragmentFactory()
+        final Fragment fragment = getSupportFragmentManager().getFragmentFactory()
                 .instantiate(getClassLoader(), Objects.requireNonNull(pref.getFragment()));
 
         Bundle args = pref.getExtras();
@@ -232,7 +231,7 @@ public class SettingActivity extends BaseActivity implements
             case Constants.SERVICE_CHKLIST:
                 title = getString(R.string.pref_service_chklist);
                 break;
-            default: title = null;
+            default: title = null; break;
         }
 
         Objects.requireNonNull(getSupportActionBar()).setTitle(title);
