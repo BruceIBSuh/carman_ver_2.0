@@ -64,7 +64,6 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     protected String userId;
     protected int autoId;
-    protected String rationale;
     protected boolean isNetworkConnected;
 
     @SuppressLint("SourceLockedOrientationActivity")
