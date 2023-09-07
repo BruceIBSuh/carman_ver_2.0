@@ -1,4 +1,8 @@
-apply plugin: 'com.android.application'
+
+plugins {
+    id 'com.android.application'
+    id 'com.google.gms.google-services'
+}
 
 android {
     namespace "com.silverback.carman"
@@ -20,9 +24,9 @@ android {
         debug {
             debuggable true
             minifyEnabled false
-            proguardFile getDefaultProguardFile('proguard-android-optimize.txt')
-            proguardFile 'proguard-rules.pro'
-            proguardFile 'proguard-debug.pro'
+            //proguardFile getDefaultProguardFile('proguard-android-optimize.txt')
+            //proguardFile 'proguard-rules.pro'
+            //proguardFile 'proguard-debug.pro'
         }
 
         release {
@@ -32,6 +36,8 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+
+    productFlavors {}
 
     buildscript {
         repositories {
@@ -46,7 +52,7 @@ android {
     }
 
     sourceSets { main { java.srcDirs = ['src/main/java', 'src/main/java/com.silverback.carman'] } }
-    productFlavors {}
+
     compileOptions {
         sourceCompatibility = '1.8'
         targetCompatibility = '1.8'
@@ -55,23 +61,22 @@ android {
 }
 
 dependencies {
-    implementation fileTree(include: ['*.jar'], dir: 'libs')
-    implementation files('libs/poi-3.17.jar')
-    implementation files('libs/poi-ooxml-3.17.jar')
+//    implementation fileTree(include: ['*.jar'], dir: 'libs')
+//    implementation files('libs/poi-3.17.jar')
+//    implementation files('libs/poi-ooxml-3.17.jar')
 
 
     configurations.implementation {
         exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
     }
 
-
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.5.2'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
-    testImplementation 'androidx.room:room-testing:2.5.2'
-    implementation 'com.google.android.gms:play-services-location:21.0.1'
+
 
     def room_version = '2.5.2'
+    testImplementation 'androidx.room:room-testing:2.5.2'
     annotationProcessor "androidx.room:room-compiler:${room_version}"
     implementation "androidx.room:room-runtime:${room_version}"
 
@@ -107,9 +112,9 @@ dependencies {
 
     implementation 'com.github.bumptech.glide:glide:4.16.0'
     implementation 'com.google.android.gms:play-services-ads:22.3.0'
+    implementation 'com.google.android.gms:play-services-location:21.0.1'
 
 }
 
-apply plugin: 'com.google.gms.google-services'
 
 

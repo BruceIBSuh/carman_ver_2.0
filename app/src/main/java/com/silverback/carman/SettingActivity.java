@@ -15,6 +15,7 @@ import android.widget.Spinner;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
@@ -205,6 +206,7 @@ public class SettingActivity extends BaseActivity implements
 
     }
 
+    @Keep
     @Override
     public boolean onPreferenceStartFragment(@NonNull PreferenceFragmentCompat caller, Preference pref) {
         final Fragment fragment = getSupportFragmentManager().getFragmentFactory()

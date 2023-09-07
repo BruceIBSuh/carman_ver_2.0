@@ -488,16 +488,14 @@ public class MainActivity extends BaseActivity implements
 
 
     private void requestPermCallback(Boolean isGranted) {
-        if(isGranted) locateStations(progbtnId);
-        else showLocationPermissionAlert();
+        if(!isGranted) showLocationPermissionAlert();
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {
-        if(Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) {
-            return;
+        if(Boolean.FALSE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION))) {
+            showLocationPermissionAlert();
         }
-        showLocationPermissionAlert();
     }
 
     private void showLocationPermissionAlert() {
