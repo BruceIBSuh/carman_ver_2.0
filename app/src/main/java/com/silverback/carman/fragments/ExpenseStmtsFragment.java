@@ -13,6 +13,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.MenuHost;
@@ -52,6 +53,7 @@ public class ExpenseStmtsFragment extends Fragment implements
     private String editMode;
     private int autoId;
 
+    @Keep
     public ExpenseStmtsFragment() {}
 
     @Override

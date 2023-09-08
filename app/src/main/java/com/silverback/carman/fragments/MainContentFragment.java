@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -29,6 +30,7 @@ public class MainContentFragment extends Fragment {
     private int autoId;
     private boolean isAnimActive;
 
+    @Keep
     public MainContentFragment() {}
 
     @Override

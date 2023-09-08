@@ -31,6 +31,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.DialogFragment;
@@ -117,6 +118,7 @@ public class BoardReadFragment extends DialogFragment implements
     private boolean hasUserName;
     private boolean isLinkedMode;
 
+    @Keep
     public BoardReadFragment() {}
 
     final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(

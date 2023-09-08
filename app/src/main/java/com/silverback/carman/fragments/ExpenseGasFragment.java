@@ -17,6 +17,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.fragment.app.Fragment;
@@ -101,8 +102,8 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private int autoId;
     private int totalMileage;
     private int GEOFENCE_RADIUS, MAX_FAVORITE;
-    private boolean isGasSaved;
 
+    @Keep
     public ExpenseGasFragment() {}
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(

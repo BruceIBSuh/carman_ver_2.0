@@ -10,6 +10,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
@@ -73,6 +74,7 @@ public class MainStationFragment extends Fragment implements
         public String getStatId() { return item.statId;}
     }
 
+    @Keep
     public MainStationFragment(OnStationFragmentCallback callback) {
         this.callback = callback;
     }

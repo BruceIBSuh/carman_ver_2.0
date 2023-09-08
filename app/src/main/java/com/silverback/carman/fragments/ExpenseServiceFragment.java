@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
@@ -88,6 +89,7 @@ public class ExpenseServiceFragment extends Fragment implements
     private int totalMileage;
     private int GEOFENCE_RADIUS, MAX_FAVORITE;
 
+    @Keep
     public ExpenseServiceFragment() {}
 
     @Override

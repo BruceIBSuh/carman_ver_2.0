@@ -22,6 +22,7 @@ import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
@@ -82,6 +83,7 @@ public class BoardWriteFragment extends DialogFragment implements
     private boolean isLocked;
     private int autoPage;
 
+    @Keep
     public BoardWriteFragment() {}
 
     @Override

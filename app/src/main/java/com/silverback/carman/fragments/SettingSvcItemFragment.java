@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.TextView;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
@@ -52,6 +53,7 @@ public class SettingSvcItemFragment extends Fragment implements
     private SettingServiceItemDialog dlgFragment;
     private JSONArray jsonSvcItemArray;
 
+    @Keep
     public SettingSvcItemFragment() {}
 
     @Override

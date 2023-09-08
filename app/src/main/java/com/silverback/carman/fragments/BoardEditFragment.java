@@ -26,6 +26,7 @@ import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.MenuHost;
@@ -102,6 +103,7 @@ public class BoardEditFragment extends DialogFragment implements
     private int position;
     private int numImgAdded;
 
+    @Keep
     public BoardEditFragment() {}
 
     @Override
