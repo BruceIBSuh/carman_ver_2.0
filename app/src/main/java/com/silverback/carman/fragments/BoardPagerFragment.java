@@ -22,6 +22,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.MenuHost;
@@ -92,6 +93,8 @@ public class BoardPagerFragment extends Fragment implements
     private int PAGINATION;
     private boolean isItemChanged;
     private SparseIntArray updateCompathy;
+    @Keep
+    private BoardReadFragment readPostFragment;
 
     public static BoardPagerFragment newInstance(int page, String userId, ArrayList<String> values){
         BoardPagerFragment fragment = new BoardPagerFragment();
@@ -120,6 +123,7 @@ public class BoardPagerFragment extends Fragment implements
         postingAdapter = new BoardPostingAdapter(this);
         autoClubPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
 
+
         FirebaseRemoteConfig config = FirebaseRemoteConfig.getInstance();
         AD_POSITION = (int)config.getLong("ad_insert_position");
         IS_AD_FIRST = config.getBoolean("ad_insert_first");
@@ -132,6 +136,8 @@ public class BoardPagerFragment extends Fragment implements
         queryPagingUtil.setPostQuery(colRef, currentPage);
         isScrollable = false;
         isItemChanged = false;
+
+
 
     }
 
@@ -250,7 +256,7 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
-        BoardReadFragment readPostFragment = new BoardReadFragment();
+        readPostFragment = new BoardReadFragment();
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
 
         Bundle bundle = new Bundle();

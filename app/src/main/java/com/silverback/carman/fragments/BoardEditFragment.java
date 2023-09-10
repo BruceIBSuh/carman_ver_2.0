@@ -15,9 +15,6 @@ import android.text.style.ImageSpan;
 import android.util.SparseArray;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -29,8 +26,6 @@ import android.widget.LinearLayout;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.MenuHost;
-import androidx.core.view.MenuProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -69,7 +64,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 
 public class BoardEditFragment extends DialogFragment implements
         BoardImageSpanHandler.OnImageSpanListener,
@@ -141,8 +135,9 @@ public class BoardEditFragment extends DialogFragment implements
         super.onCreateView(inflater, container, savedInstanceState);
         binding = BoardFragmentEditBinding.inflate(inflater);
         binding.toolbarBoardEdit.setTitle(getString(R.string.board_edit_toolbar_title));
-        binding.toolbarBoardEdit.setNavigationOnClickListener(view -> dismiss());
+
         binding.toolbarBoardEdit.inflateMenu(R.menu.options_board_write);
+        binding.toolbarBoardEdit.setNavigationOnClickListener(view -> dismiss());
         binding.toolbarBoardEdit.setOnMenuItemClickListener(item -> {
             updateImageToStorage();
             return true;
@@ -162,7 +157,6 @@ public class BoardEditFragment extends DialogFragment implements
         SpannableStringBuilder ssb = new SpannableStringBuilder(content);
         binding.etEditContent.setText(ssb);
         spanHandler = new BoardImageSpanHandler(binding.etEditContent, this);
-
         if(uriEditList != null && uriEditList.size() > 0) setThumbnailImages();
 
         docRef.get().addOnSuccessListener(doc -> {
@@ -190,26 +184,28 @@ public class BoardEditFragment extends DialogFragment implements
         return dialog;
     }
 
+
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        MenuHost menuHost = requireActivity();
-        menuHost.addMenuProvider(new MenuProvider() {
-            @Override
-            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
-                menuInflater.inflate(R.menu.options_board_write, menu);
-            }
-
-            @Override
-            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
-                if (menuItem.getItemId() == R.id.action_upload_post) {
-                    binding.pbContainer.setVisibility(View.VISIBLE);
-                    updateImageToStorage();
-                }
-                return true;
-            }
-        });
+//        MenuHost menuHost = requireActivity();
+//        menuHost.addMenuProvider(new MenuProvider() {
+//            @Override
+//            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+//                menuInflater.inflate(R.menu.options_board_write, menu);
+//            }
+//
+//            @Override
+//            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+//                if (menuItem.getItemId() == R.id.action_upload_post) {
+//                    binding.pbContainer.setVisibility(View.VISIBLE);
+//                    updateImageToStorage();
+//                }
+//                return true;
+//            }
+//        });
 
         sharedModel.getImageChooser().observe(getViewLifecycleOwner(), chooser -> {
             if(chooser > 0) ((BoardActivity)requireActivity()).chooseImageMedia(chooser);

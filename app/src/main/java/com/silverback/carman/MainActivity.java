@@ -1,7 +1,6 @@
 package com.silverback.carman;
 
 import android.Manifest;
-import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.graphics.Color;
 import android.location.Location;
@@ -95,8 +94,8 @@ public class MainActivity extends BaseActivity implements
     private enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
     private enum InfoBoard { GasInfo, EvInfo }
-
-
+    @Keep
+    private BoardReadFragment readPostFragment;
     private FullSizeDialogUtil fullSizeDialog;
     private StorageReference storageRef;
 
@@ -142,7 +141,6 @@ public class MainActivity extends BaseActivity implements
     private int prevBtnId = -1;
     private int UPDATE_STATION_DISTANCE;
 
-
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getMainActivityResult);
 
@@ -170,6 +168,8 @@ public class MainActivity extends BaseActivity implements
         actionBar = getSupportActionBar();
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
+
+
 
         if(isFirstInit) {
             final String title = getString(R.string.dlg_main_permguide);
@@ -224,8 +224,13 @@ public class MainActivity extends BaseActivity implements
         imgResUtil = new ApplyImageResourceUtil(this);
 
         binding.appbar.addOnOffsetChangedListener((appbar, offset) -> {
-            if(infoBoard != -1) showMultiInfoBoard(offset, infoBoard);
+            //if(infoBoard != -1) {
+                binding.viewSwitcher.setDisplayedChild(infoBoard);
+                float infobarAlpha = (float)(Math.abs(offset)) / binding.appbar.getTotalScrollRange();
+                binding.viewSwitcher.setAlpha(infobarAlpha);
+            //}
         });
+
         binding.mainTopFrame.spinnerGas.setOnItemSelectedListener(this);
         binding.mainFab.setOnClickListener(view -> onFabClick());
 
@@ -368,7 +373,7 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position) {
-        BoardReadFragment readPostFragment = new BoardReadFragment();
+        if(readPostFragment == null) readPostFragment = new BoardReadFragment();
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
 
         Bundle bundle = new Bundle();
@@ -429,7 +434,6 @@ public class MainActivity extends BaseActivity implements
         if(binding.viewSwitcher.getVisibility() == View.GONE) {
             binding.viewSwitcher.setVisibility(View.VISIBLE);
         }
-
         switch(station) {
             case GAS:
                 binding.mainFab.setVisibility(View.VISIBLE);
@@ -475,18 +479,6 @@ public class MainActivity extends BaseActivity implements
             }
         }
     }
-
-    private void showMultiInfoBoard(int offset, int childView) {
-        binding.viewSwitcher.setDisplayedChild(childView);
-        if(Math.abs(offset) == binding.appbar.getTotalScrollRange()) {
-            binding.viewSwitcher.setVisibility(View.VISIBLE);
-            ObjectAnimator anim = ObjectAnimator.ofFloat(binding.viewSwitcher, "alpha", 0, 1);
-            anim.setDuration(500);
-            anim.start();
-
-        } else binding.viewSwitcher.setVisibility(View.GONE);
-    }
-
 
     private void requestPermCallback(Boolean isGranted) {
         if(!isGranted) showLocationPermissionAlert();

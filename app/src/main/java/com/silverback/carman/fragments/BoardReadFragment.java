@@ -51,7 +51,6 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BoardActivity;
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.BoardCommentAdapter;
@@ -117,12 +116,14 @@ public class BoardReadFragment extends DialogFragment implements
     private boolean hasCompathy;
     private boolean hasUserName;
     private boolean isLinkedMode;
-
     @Keep
-    public BoardReadFragment() {}
+    private BoardEditFragment editFragment;
 
     final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResultCallback);
+
+    @Keep
+    public BoardReadFragment() {}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -238,11 +239,7 @@ public class BoardReadFragment extends DialogFragment implements
             for(int i = 0; i < binding.toolbarBoardRead.getChildCount(); i++) {
                 View childView = binding.toolbarBoardRead.getChildAt(i);
                 if(!TextUtils.isEmpty(childView.getContentDescription())) {
-                    childView.setOnClickListener(v -> {
-                        if(isLinkedMode) startActivity(new Intent(requireActivity(), MainActivity.class));
-                        else dismiss();
-                    });
-
+                    childView.setOnClickListener(v -> dismiss());
                     break;
                 }
             }
@@ -257,7 +254,9 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onPause() {
         super.onPause();
-        if(isLinkedMode) new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 100);
+        if(isLinkedMode) {
+            new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 100);
+        }
     }
 
     @Override
@@ -274,11 +273,12 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public boolean onMenuItemClick(MenuItem menuItem) {
         if(menuItem.getItemId() == R.id.action_board_edit) {
-            BoardEditFragment editFragment = new BoardEditFragment();
+            editFragment = new BoardEditFragment();
             Bundle editBundle = new Bundle();
             editBundle.putString("documentId", documentId);
             editBundle.putString("postTitle", postingObject.postTitle);
             editBundle.putString("postContent", postingObject.postContent);
+            editBundle.putInt("page", page);
             editBundle.putInt("position", position);
 
             if (uriStringList != null && uriStringList.size() > 0) {

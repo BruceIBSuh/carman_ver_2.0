@@ -18,7 +18,7 @@
 
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
-#-renamesourcefileattribute SourceFile
+-renamesourcefileattribute SourceFile
 
 -dontwarn android.support.v4.**,org.slf4j.**,com.google.android.gms.**
 
@@ -38,14 +38,13 @@
   public *;
 }
 
-#AdMob
+#------------- AdMob -----------------------
 #-keep public class com.google.android.gms.ads.** {
 #    public *;
 #}
 #-keep public class com.google.ads.** {
 #    public *;
 #}
-
 
 ##---------------Begin: proguard configuration for Gson  ----------
 # Gson uses generic type information stored in a class file when working with fields. Proguard
@@ -68,6 +67,7 @@
 -keepclassmembers,allowobfuscation class * {
   @com.google.gson.annotations.SerializedName <fields>;
 }
+
 # Retain generic signatures of TypeToken and its subclasses with R8 version 3.0 and higher.
 -keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
 -keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
@@ -75,26 +75,22 @@
 # for DexGuard only
 #-keepresourcexmlelements manifest/application/meta-data@value=GlideModule
 
-
 ################   Retrofit2    #####################
 # Retrofit does reflection on generic parameters. InnerClasses is required to use Signature and
 # EnclosingMethod is required to use InnerClasses.
-#-keepattributes Signature, InnerClasses, EnclosingMethod
-
+-keepattributes Signature, InnerClasses, EnclosingMethod
 # Retrofit does reflection on method and parameter annotations.
-#-keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
-
+-keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
 # Keep annotation default values (e.g., retrofit2.http.Field.encoded).
-#-keepattributes AnnotationDefault
-
+-keepattributes AnnotationDefault
 # Retain service method parameters when optimizing.
-#-keepclassmembers,allowshrinking,allowobfuscation interface * {
-#    @retrofit2.http.* <methods>;
-#}
+-keepclassmembers,allowshrinking,allowobfuscation interface * {
+    @retrofit2.http.* <methods>;
+}
 
 # Keep generic signature of Call, Response (R8 full mode strips signatures from non-kept items).
-#-keep,allowobfuscation,allowshrinking interface retrofit2.Call
-#-keep,allowobfuscation,allowshrinking class retrofit2.Response
+-keep,allowobfuscation,allowshrinking interface retrofit2.Call
+-keep,allowobfuscation,allowshrinking class retrofit2.Response
 
 # Ignore annotation used for build tooling.
 #-dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
@@ -126,4 +122,3 @@
 #    public static **[] values();
 #    public static ** valueOf(java.lang.String);
 #}
-

@@ -117,15 +117,15 @@ public class BoardWriteFragment extends DialogFragment implements
 
         binding = BoardFragmentWriteBinding.inflate(inflater);
         binding.toolbarBoardWrite.setTitle(getString(R.string.board_write_toolbar_title));
-        binding.toolbarBoardWrite.setNavigationOnClickListener(view -> dismiss());
+
         binding.tvWriteGuide.setText(getString(R.string.board_posting_guide));
 
         binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(
                 ContextCompat.getColor(requireContext(), android.R.color.holo_blue_light),
                 android.graphics.PorterDuff.Mode.SRC_IN);
 
+        binding.toolbarBoardWrite.setNavigationOnClickListener(v -> dismiss());
         createPostWriteMenu();
-        binding.toolbarBoardWrite.setNavigationOnClickListener(v -> {});
 
         LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
         linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
@@ -168,6 +168,22 @@ public class BoardWriteFragment extends DialogFragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+//        MenuHost menuHost = requireActivity();
+//        menuHost.addMenuProvider(new MenuProvider() {
+//            @Override
+//            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+//                menuInflater.inflate(R.menu.options_board_write, menu);
+//            }
+//
+//            @Override
+//            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+//                if (menuItem.getItemId() == R.id.action_upload_post) {
+//
+//                }
+//                return true;
+//            }
+//        });
 
         imgViewModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
             sparseUriArray.put(sparseArray.keyAt(0), sparseArray.valueAt(0));

@@ -75,7 +75,7 @@
         android:contentDescription="@null"
         android:padding="8dp"
         android:scaleType="center"
-        app:srcCompat="@drawable/ic_favorite_on" />
+        app:srcCompat="@drawable/ic_favorite_off" />
 
     <EditText
         android:id="@+id/et_service_provider"

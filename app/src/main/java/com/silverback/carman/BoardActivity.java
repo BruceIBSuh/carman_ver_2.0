@@ -27,6 +27,7 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.FileProvider;
@@ -40,7 +41,6 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.databinding.ActivityBoardBinding;
 import com.silverback.carman.fragments.BoardEditFragment;
-import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.BoardWriteFragment;
 import com.silverback.carman.utils.Constants;
 
@@ -71,7 +71,7 @@ public class BoardActivity extends BaseActivity implements
 
     private ActivityBoardBinding binding;
     private BoardPagerAdapter pagerAdapter;
-    private BoardWriteFragment writePostFragment;
+
     private ActionBar actionBar;
     private TextView tvAutoFilterMessage;
     private JSONArray jsonAutoArray;
@@ -83,6 +83,8 @@ public class BoardActivity extends BaseActivity implements
     private int postingPage;
     private Uri photoUri;
 
+    @Keep
+    private BoardWriteFragment writePostFragment;
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
@@ -115,16 +117,6 @@ public class BoardActivity extends BaseActivity implements
         postingPage = getIntent().getIntExtra("category", PostingBoard.RECENT.ordinal());
         binding.boardPager.setCurrentItem(postingPage);
 
-        if(getIntent().getBooleanExtra("isLinkedMode", false)) {
-            BoardReadFragment readPostFragment = new BoardReadFragment();
-            Bundle bundle = getIntent().getExtras();
-            readPostFragment.setArguments(bundle);
-            getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
-                    .add(android.R.id.content, readPostFragment)
-                    .commit();
-            return;
-        }
-
         if(autoId >= 0) {
             mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
                 jsonAutoFilter = autoData;
@@ -145,10 +137,12 @@ public class BoardActivity extends BaseActivity implements
     public void onResume() {
         super.onResume();
     }
+
     @Override
     public void onPause() {
         super.onPause();
     }
+
     @Override
     public void onDestroy() {
         super.onDestroy();
@@ -240,7 +234,6 @@ public class BoardActivity extends BaseActivity implements
             args.putBoolean("isLocked", isLocked);
             args.putStringArrayList("checkedList", cbAutoFilter);
         }
-
         writePostFragment.setArguments(args);
         getSupportFragmentManager().beginTransaction()
                 .replace(android.R.id.content, writePostFragment)

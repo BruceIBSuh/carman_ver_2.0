@@ -21,19 +21,19 @@ android {
     }
 
     buildTypes {
-        debug {
-            debuggable true
-            minifyEnabled false
-            //proguardFile getDefaultProguardFile('proguard-android-optimize.txt')
-            //proguardFile 'proguard-rules.pro'
-            //proguardFile 'proguard-debug.pro'
-        }
+//        debug {
+//            debuggable true
+//            minifyEnabled false
+//            proguardFile getDefaultProguardFile('proguard-android-optimize.txt')
+//            proguardFile 'proguard-rules.pro'
+//            proguardFile 'proguard-debug.pro'
+//        }
 
         release {
             debuggable false
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
 
@@ -89,7 +89,7 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview-selection:1.1.0'
     implementation 'androidx.cardview:cardview:1.0.0'
 
-    implementation "androidx.lifecycle:lifecycle-viewmodel:2.6.1"
+    implementation "androidx.lifecycle:lifecycle-viewmodel:2.6.2"
 
     implementation 'androidx.work:work-runtime:2.8.1'
     implementation 'androidx.viewpager:viewpager:1.0.0'
