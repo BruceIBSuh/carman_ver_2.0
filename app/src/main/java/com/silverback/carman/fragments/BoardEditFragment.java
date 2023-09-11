@@ -17,7 +17,6 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
@@ -26,6 +25,7 @@ import android.widget.LinearLayout;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -43,8 +43,11 @@ import com.google.firebase.storage.FirebaseStorage;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardImageAdapter;
+import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.BoardFragmentEditBinding;
 import com.silverback.carman.dialogs.ImageChooserFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -70,9 +73,11 @@ public class BoardEditFragment extends DialogFragment implements
         CompoundButton.OnCheckedChangeListener,
         BoardImageAdapter.OnBoardAttachImageListener {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardEditFragment.class);
     private static final String REGEX_MARKUP = "\\[image_\\d]\\n";
 
     private BoardFragmentEditBinding binding;
+    private CarmanDatabase mRoom;
     private FirebaseStorage storage;
     private DocumentReference docRef;
     private SharedPreferences mSettings;
@@ -96,6 +101,8 @@ public class BoardEditFragment extends DialogFragment implements
     private boolean isGeneral, isAutoclub;
     private int position;
     private int numImgAdded;
+    private int page;
+    private int autoId;
 
     @Keep
     public BoardEditFragment() {}
@@ -103,26 +110,30 @@ public class BoardEditFragment extends DialogFragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         if(getArguments() != null) {
             documentId = getArguments().getString("documentId");
             position = getArguments().getInt("position");
+            page = getArguments().getInt("page");
             title = getArguments().getString("postTitle");
             content = getArguments().getString("postContent");
             uriStringList = getArguments().getStringArrayList("uriImgList");
             autofilter = getArguments().getStringArrayList("autofilter");
         }
 
+        mRoom = CarmanDatabase.getDatabaseInstance(requireActivity());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         storage = FirebaseStorage.getInstance();
         docRef = FirebaseFirestore.getInstance().collection("user_post").document(documentId);
+
         sharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         imgModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
 
         sharedModel.getImageChooser().setValue(-1);
         sparseSpanArray = new SparseArray<>();
         uriEditList = new ArrayList<>();
-        if(autofilter != null) editedFilterList = new ArrayList<>(autofilter);
 
+        if(autofilter != null) editedFilterList = new ArrayList<>(autofilter);
         if(uriStringList != null && uriStringList.size() > 0) {
             for(String uriString : uriStringList) uriEditList.add(Uri.parse(uriString));
         }
@@ -154,6 +165,7 @@ public class BoardEditFragment extends DialogFragment implements
             binding.editRecyclerImages.setAdapter(imgAdapter);
         }
 
+
         SpannableStringBuilder ssb = new SpannableStringBuilder(content);
         binding.etEditContent.setText(ssb);
         spanHandler = new BoardImageSpanHandler(binding.etEditContent, this);
@@ -161,16 +173,19 @@ public class BoardEditFragment extends DialogFragment implements
 
         docRef.get().addOnSuccessListener(doc -> {
             if(doc != null && doc.exists()) {
-                final CustomPostingObject toObject = doc.toObject(CustomPostingObject.class);
+                CustomPostingObject toObject = doc.toObject(CustomPostingObject.class);
                 assert toObject != null;
-                isAutoclub = toObject.isAutoclub;
+                isAutoclub = toObject.isAutoClub;
+
                 if(isAutoclub) {
                     isGeneral = toObject.isGeneral;
                     binding.scrollAutofilter.setVisibility(View.VISIBLE);
-                    String json = mSettings.getString(Constants.AUTO_DATA, null);
-                    setEditCheckbox(json, toObject.getAutofilter());
+                    mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData ->
+                            setEditAutoClubChkbox(autoData, toObject.getAutofilter())
+                    );
                 }
             }
+
         }).addOnFailureListener(Throwable::printStackTrace);
 
         return binding.getRoot();
@@ -179,9 +194,15 @@ public class BoardEditFragment extends DialogFragment implements
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Dialog dialog = super.onCreateDialog(savedInstanceState);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        return dialog;
+        return new Dialog(requireContext(), android.R.style.Theme_Material_NoActionBar_Fullscreen);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
+            binding.scrollAutofilter.setVisibility(View.VISIBLE);
+        }
     }
 
 
@@ -189,23 +210,6 @@ public class BoardEditFragment extends DialogFragment implements
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-//        MenuHost menuHost = requireActivity();
-//        menuHost.addMenuProvider(new MenuProvider() {
-//            @Override
-//            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
-//                menuInflater.inflate(R.menu.options_board_write, menu);
-//            }
-//
-//            @Override
-//            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
-//                if (menuItem.getItemId() == R.id.action_upload_post) {
-//                    binding.pbContainer.setVisibility(View.VISIBLE);
-//                    updateImageToStorage();
-//                }
-//                return true;
-//            }
-//        });
 
         sharedModel.getImageChooser().observe(getViewLifecycleOwner(), chooser -> {
             if(chooser > 0) ((BoardActivity)requireActivity()).chooseImageMedia(chooser);
@@ -238,8 +242,11 @@ public class BoardEditFragment extends DialogFragment implements
 
     @Override
     public void notifyAddImageSpan(ImageSpan imgSpan, int pos) {
-        if(mImageUri != null) uriEditList.add(pos, mImageUri);
-        imgAdapter.notifyItemInserted(pos);
+        if(mImageUri != null) {
+            uriEditList.add(pos, mImageUri);
+            imgAdapter.notifyItemInserted(pos);
+        }
+
     }
 
     @Override
@@ -258,10 +265,11 @@ public class BoardEditFragment extends DialogFragment implements
         }
     }
 
-    private void setEditCheckbox(String json, List<String> filterList) {
+    private void setEditAutoClubChkbox(String json, List<String> filterList) {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         params.setMarginEnd(10);
+
         try {jsonAutoArray = new JSONArray(json);}
         catch (JSONException e) {e.printStackTrace();}
         if(TextUtils.isEmpty(json) || jsonAutoArray.isNull(0)) return;

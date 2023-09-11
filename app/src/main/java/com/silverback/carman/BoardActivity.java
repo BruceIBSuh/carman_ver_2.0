@@ -110,7 +110,7 @@ public class BoardActivity extends BaseActivity implements
         chkboxList = new ArrayList<>();
         cbAutoFilter = new ArrayList<>();
 
-        pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), userId, cbAutoFilter);
+        pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), autoId, userId, cbAutoFilter);
         binding.boardPager.setOffscreenPageLimit(1);
         binding.boardPager.setAdapter(pagerAdapter);
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);

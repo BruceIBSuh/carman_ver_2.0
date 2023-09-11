@@ -4,6 +4,7 @@ import static com.silverback.carman.BoardActivity.NUM_BOARD_PAGES;
 
 import android.util.SparseArray;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -18,15 +19,18 @@ import java.util.List;
 
 public class BoardPagerAdapter extends FragmentStateAdapter {
 
+    @Keep
     private BoardPagerFragment boardPagerFragment;
     private final String userId;
+    private final int autoId;
     private final ArrayList<String> autofilter;
     private final SparseArray<BoardPagerFragment> sparseArray;
 
     public BoardPagerAdapter(@NonNull FragmentManager fm, @NonNull Lifecycle lifecycle,
-                             String userId, ArrayList<String> autofilter) {
+                             int autoId, String userId, ArrayList<String> autofilter) {
         super(fm, lifecycle);
         this.userId = userId;
+        this.autoId = autoId;
         this.autofilter = autofilter;
         sparseArray = new SparseArray<>(getItemCount());
     }
@@ -34,7 +38,7 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        boardPagerFragment = BoardPagerFragment.newInstance(position, userId, autofilter);
+        boardPagerFragment = BoardPagerFragment.newInstance(position, userId, autoId, autofilter);
         sparseArray.put(position, boardPagerFragment);
         return sparseArray.get(position);
     }
@@ -72,7 +76,5 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
     public boolean containsItem(long itemId) {
         return false;
     }
-
-    public BoardPagerFragment getBoardPagerFragment() { return boardPagerFragment; }
 
 }

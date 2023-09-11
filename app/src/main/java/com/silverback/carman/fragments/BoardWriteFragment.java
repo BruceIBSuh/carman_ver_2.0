@@ -170,22 +170,6 @@ public class BoardWriteFragment extends DialogFragment implements
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-//        MenuHost menuHost = requireActivity();
-//        menuHost.addMenuProvider(new MenuProvider() {
-//            @Override
-//            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
-//                menuInflater.inflate(R.menu.options_board_write, menu);
-//            }
-//
-//            @Override
-//            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
-//                if (menuItem.getItemId() == R.id.action_upload_post) {
-//
-//                }
-//                return true;
-//            }
-//        });
-
         imgViewModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
             sparseUriArray.put(sparseArray.keyAt(0), sparseArray.valueAt(0));
             if(uriImageList.size() == sparseUriArray.size()) uploadPostToFirestore();
@@ -313,6 +297,9 @@ public class BoardWriteFragment extends DialogFragment implements
         }
 
         DialogFragment dialog = new ImageChooserFragment();
+        Bundle bundle = new Bundle();
+        bundle.putBoolean("isYoutube", true);
+        dialog.setArguments(bundle);
         getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
             if(req.matches("requestMedia")) {
                 final int type = res.getInt("mediaType");

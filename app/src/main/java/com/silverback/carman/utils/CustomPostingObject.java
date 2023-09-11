@@ -8,7 +8,6 @@ import java.util.Date;
 import java.util.List;
 
 public class CustomPostingObject implements Parcelable {
-
     @Keep
     public CustomPostingObject() {}
 
@@ -24,8 +23,8 @@ public class CustomPostingObject implements Parcelable {
     @PropertyName("cnt_view")
     public int cntView;
 
-    @PropertyName("isAutoclub")
-    public boolean isAutoclub;
+    @PropertyName("isAutoClub")
+    public boolean isAutoClub;
 
     @PropertyName("isGeneral")
     public boolean isGeneral;
@@ -62,7 +61,7 @@ public class CustomPostingObject implements Parcelable {
         cntComment = in.readInt();
         cntCompathy = in.readInt();
         cntView = in.readInt();
-        isAutoclub = in.readByte() != 0;
+        isAutoClub = in.readByte() != 0;
         isGeneral = in.readByte() != 0;
         postContent = in.readString();
         postImages = in.createStringArrayList();
@@ -96,7 +95,7 @@ public class CustomPostingObject implements Parcelable {
         parcel.writeInt(cntComment);
         parcel.writeInt(cntCompathy);
         parcel.writeInt(cntView);
-        parcel.writeByte((byte) (isAutoclub ? 1 : 0));
+        parcel.writeByte((byte) (isAutoClub ? 1 : 0));
         parcel.writeByte((byte) (isGeneral ? 1 : 0));
         parcel.writeString(postContent);
         parcel.writeStringList(postImages);

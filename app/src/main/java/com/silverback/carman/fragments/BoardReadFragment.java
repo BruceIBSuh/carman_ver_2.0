@@ -17,6 +17,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.style.AbsoluteSizeSpan;
+import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -57,6 +58,8 @@ import com.silverback.carman.adapters.BoardCommentAdapter;
 import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.databinding.BoardFragmentReadBinding;
 import com.silverback.carman.dialogs.CustomDialogFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -79,6 +82,8 @@ public class BoardReadFragment extends DialogFragment implements
         BoardReadFeedAdapter.ReadFeedAdapterCallback,
         BoardCommentAdapter.CommentAdapterListener,
         QueryPostPaginationUtil.OnQueryPaginationCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFragment.class);
 
     private static final int STATE_COLLAPSED = 0;
     private static final int STATE_EXPANDED = 1;
@@ -109,6 +114,7 @@ public class BoardReadFragment extends DialogFragment implements
     private String pageTitle;
     private String autoEmblem;
     private int emblemRes;
+    private int autoId;
     private int page, position;
     private int appbarOffset, totalRange;
     private int cntComment, cntCompathy;
@@ -137,6 +143,7 @@ public class BoardReadFragment extends DialogFragment implements
             page = getArguments().getInt("page");
             position = getArguments().getInt("position");
             viewerId = getArguments().getString("viewerId");
+            autoId = getArguments().getInt("autoId", autoId);
             documentId = getArguments().getString("documentId");
             autoEmblem = getArguments().getString("autoEmblem");
             emblemRes = getArguments().getInt("emblemRes");
@@ -212,9 +219,10 @@ public class BoardReadFragment extends DialogFragment implements
         binding.appbarBoardRead.addOnOffsetChangedListener(new AppBarStateChangeListener() {
             @Override
             public void onStateChanged(AppBarLayout appBarLayout, int state) {
-                totalRange = appBarLayout.getTotalScrollRange();
-                animToolbarTitleIcon(totalRange, state);
-
+                binding.appbarBoardRead.post(() -> {
+                    totalRange = appBarLayout.getTotalScrollRange();
+                    animToolbarTitleIcon(totalRange, state);
+                });
             }
         });
 
@@ -278,6 +286,7 @@ public class BoardReadFragment extends DialogFragment implements
             editBundle.putString("documentId", documentId);
             editBundle.putString("postTitle", postingObject.postTitle);
             editBundle.putString("postContent", postingObject.postContent);
+            editBundle.putInt("autoId", autoId);
             editBundle.putInt("page", page);
             editBundle.putInt("position", position);
 
@@ -290,11 +299,12 @@ public class BoardReadFragment extends DialogFragment implements
             }
 
             editFragment.setArguments(editBundle);
-            requireActivity().getSupportFragmentManager().beginTransaction()
-                    .addToBackStack(null)
-                    .replace(android.R.id.content, editFragment)
-                    .commit();
-            dismiss();
+            editFragment.show(requireActivity().getSupportFragmentManager(), editFragment.getTag());
+//            getChildFragmentManager().beginTransaction()
+//                    .addToBackStack(null)
+//                    .replace(android.R.id.content, editFragment)
+//                    .commit();
+//            dismiss();
             return true;
 
         } else if(menuItem.getItemId() == R.id.action_board_delete) {

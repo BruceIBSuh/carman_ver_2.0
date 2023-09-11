@@ -81,6 +81,7 @@ public class BoardPagerFragment extends Fragment implements
     private ArrayList<String> autofilter;
     private String automaker;
     private String userId;
+    private int autoId;
     private int currentPage;
     private boolean isViewOrder;
     private boolean isScrollable;
@@ -96,10 +97,11 @@ public class BoardPagerFragment extends Fragment implements
     @Keep
     private BoardReadFragment readPostFragment;
 
-    public static BoardPagerFragment newInstance(int page, String userId, ArrayList<String> values){
+    public static BoardPagerFragment newInstance(int page, String userId, int autoId, ArrayList<String> values){
         BoardPagerFragment fragment = new BoardPagerFragment();
         Bundle args = new Bundle();
         args.putString("userId", userId);
+        args.putInt("autoId", autoId);
         args.putInt("currentPage", page);
         args.putStringArrayList("autofilter", values);
         fragment.setArguments(args);
@@ -111,6 +113,7 @@ public class BoardPagerFragment extends Fragment implements
         super.onCreate(savedInstanceState);
         if(getArguments() != null) {
             userId = getArguments().getString("userId");
+            autoId = getArguments().getInt("autoId", -1);
             currentPage = getArguments().getInt("currentPage");
             autofilter = getArguments().getStringArrayList("autofilter");
             if(autofilter != null && autofilter.size() > 0) automaker = autofilter.get(0);
@@ -269,6 +272,7 @@ public class BoardPagerFragment extends Fragment implements
         bundle.putInt("page", currentPage);
         bundle.putInt("position", position);
         bundle.putString("viewerId", userId);
+        bundle.putInt("autoId", autoId);
         bundle.putString("autoEmblem", autoEmblem);
         bundle.putInt("emblemRes", emblemRes);
         bundle.putString("documentId", snapshot.getId());
