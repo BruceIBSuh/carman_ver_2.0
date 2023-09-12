@@ -17,7 +17,6 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.style.AbsoluteSizeSpan;
-import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -57,7 +56,7 @@ import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.BoardCommentAdapter;
 import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.databinding.BoardFragmentReadBinding;
-import com.silverback.carman.dialogs.CustomDialogFragment;
+import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -311,10 +310,10 @@ public class BoardReadFragment extends DialogFragment implements
             String title = getString(R.string.board_alert_delete);
             String msg = getString(R.string.board_alert_msg);
 
-            DialogFragment fragment = CustomDialogFragment.newInstance(title, msg, Constants.BOARD);
-            fragment.show(getChildFragmentManager(), "removePost");
+            DialogFragment fragment = GeneralAlertDialog.newInstance(title, msg, Constants.BOARD);
+            fragment.show(getChildFragmentManager(), "alert");
 
-            getChildFragmentManager().setFragmentResultListener("removePost", fragment, (req, res) -> {
+            getChildFragmentManager().setFragmentResultListener("alert", fragment, (req, res) -> {
                 if(res.getBoolean("confirmed")) {
                     postRef.delete().addOnSuccessListener(Void -> {
                         sharedModel.getNotifyPostChanged().setValue(true);

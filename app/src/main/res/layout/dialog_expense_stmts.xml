@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    tools:context=".dialogs.CustomDialogFragment">
+    tools:context=".dialogs.GeneralAlertDialog">
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/guideline11"

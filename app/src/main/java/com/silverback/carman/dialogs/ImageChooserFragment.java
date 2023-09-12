@@ -17,6 +17,7 @@ public class ImageChooserFragment extends DialogFragment {
     private final int MEDIA_GALLERY = 0;
     private final int MEDIA_CAMERA = 1;
     private final int NO_IMAGE = 2;
+    private final int YOUTUBE = 3;
 
     private DialogImageChooserBinding binding;
 
@@ -46,6 +47,12 @@ public class ImageChooserFragment extends DialogFragment {
 
         binding.tvCamera.setOnClickListener(view -> {
             result.putInt("mediaType", MEDIA_CAMERA);
+            getParentFragmentManager().setFragmentResult("requestMedia", result);
+            dismiss();
+        });
+
+        binding.tvYoutube.setOnClickListener(v -> {
+            result.putInt("mediaType", YOUTUBE);
             getParentFragmentManager().setFragmentResult("requestMedia", result);
             dismiss();
         });
