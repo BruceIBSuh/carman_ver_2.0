@@ -25,7 +25,6 @@ import android.widget.LinearLayout;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -46,8 +45,6 @@ import com.silverback.carman.adapters.BoardImageAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.BoardFragmentEditBinding;
 import com.silverback.carman.dialogs.ImageChooserFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -73,7 +70,6 @@ public class BoardEditFragment extends DialogFragment implements
         CompoundButton.OnCheckedChangeListener,
         BoardImageAdapter.OnBoardAttachImageListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardEditFragment.class);
     private static final String REGEX_MARKUP = "\\[image_\\d]\\n";
 
     private BoardFragmentEditBinding binding;

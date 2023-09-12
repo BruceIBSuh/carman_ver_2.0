@@ -40,8 +40,11 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.databinding.ActivityBoardBinding;
+import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.fragments.BoardEditFragment;
 import com.silverback.carman.fragments.BoardWriteFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import org.json.JSONArray;
@@ -61,8 +64,10 @@ public class BoardActivity extends BaseActivity implements
         CheckBox.OnCheckedChangeListener,
         AppBarLayout.OnOffsetChangedListener {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardActivity.class);
+
     public enum PostingBoard { RECENT, POPULAR, AUTOCLUB, NOTI }
-    public enum Media { GALLEARY, CAMERA, NO_IMAGE }
+    public enum Media { GALLEARY, CAMERA, NO_IMAGE, YOUTUBE }
     public enum AutoFilter { AUTOMAKER, MODELNAME, ENGINETYPE, AUTOYEAR }
 
     public static final int CONTENT_VIEW_TYPE = 0;

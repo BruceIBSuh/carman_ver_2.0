@@ -57,8 +57,6 @@ import com.silverback.carman.adapters.BoardCommentAdapter;
 import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.databinding.BoardFragmentReadBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -81,8 +79,6 @@ public class BoardReadFragment extends DialogFragment implements
         BoardReadFeedAdapter.ReadFeedAdapterCallback,
         BoardCommentAdapter.CommentAdapterListener,
         QueryPostPaginationUtil.OnQueryPaginationCallback {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFragment.class);
 
     private static final int STATE_COLLAPSED = 0;
     private static final int STATE_EXPANDED = 1;

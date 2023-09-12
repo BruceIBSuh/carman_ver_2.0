@@ -2,7 +2,6 @@ package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.content.ClipData;
-import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
@@ -12,8 +11,6 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
@@ -21,8 +18,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogAlertGeneralBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
@@ -30,7 +25,6 @@ import java.util.Objects;
 
 public class GeneralAlertDialog extends DialogFragment {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(GeneralAlertDialog.class);
     private static GeneralAlertDialog alertFragment;
     private FragmentSharedModel fragmentModel;
     private String title, message;
@@ -62,7 +56,6 @@ public class GeneralAlertDialog extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        log.i("category: %s, %s", category, Constants.YOUTUBE);
         LayoutInflater inflater = requireActivity().getLayoutInflater();
         DialogAlertGeneralBinding binding = DialogAlertGeneralBinding.inflate(inflater);
         binding.tvAlertTitle.setText(title);

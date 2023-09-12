@@ -4,12 +4,9 @@ import static android.content.Context.INPUT_METHOD_SERVICE;
 
 import android.animation.ObjectAnimator;
 import android.app.Dialog;
-import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.media.ThumbnailUtils;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
 import android.util.SparseArray;
@@ -59,15 +56,12 @@ import com.silverback.carman.viewmodels.ImageViewModel;
 import org.json.JSONArray;
 import org.json.JSONException;
 
-import java.net.MalformedURLException;
-import java.net.URISyntaxException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import retrofit2.http.Url;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Keep
 public class BoardWriteFragment extends DialogFragment implements
@@ -75,8 +69,7 @@ public class BoardWriteFragment extends DialogFragment implements
         CompoundButton.OnCheckedChangeListener,
         BoardImageAdapter.OnBoardAttachImageListener {
 
-    public static final LoggingHelper log = LoggingHelperFactory.create(BoardWriteFragment.class);
-
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardWriteFragment.class);
     private FirebaseFirestore firestore;
     private BoardFragmentWriteBinding binding;
     private BoardImageAdapter imageAdapter;
@@ -316,29 +309,37 @@ public class BoardWriteFragment extends DialogFragment implements
         getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
             if(req.matches("requestMedia")) {
                 final int type = res.getInt("mediaType");
+
                 if(type != Constants.YOUTUBE) {
                     ((BoardActivity)requireActivity()).chooseImageMedia(type);
                 } else {
                     String title = "YOUTUBE";
-                    String msg = "paste your YouTube link in the box";
-
+                    String msg = "";
                     GeneralAlertDialog generalDialog = GeneralAlertDialog.newInstance(title, msg, Constants.YOUTUBE);
                     generalDialog.show(getChildFragmentManager(), generalDialog.getTag());
 
                     getChildFragmentManager().setFragmentResultListener("alert", generalDialog, (req2, res2) -> {
                         if(req2.matches("alert")) {
                             String youtubeUrl = res2.getString("youtubeLink");
-                            assert youtubeUrl != null;
+                            String vid ="";
+                            Pattern pattern = Pattern.compile(
+                                    "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$",
+                                    Pattern.CASE_INSENSITIVE);
+                            Matcher matcher = pattern.matcher(youtubeUrl);
+                            if (matcher.matches()){
+                                vid = matcher.group(1);
+                                log.i("youtube id: %s", vid);
+                            }
 
-                            String youtubeId = youtubeUrl.substring(youtubeUrl.lastIndexOf("/") + 1);
-                            String thumbnail = "https://img.youtube.com/vi/" + youtubeId + "/" + "0.jpg";
-                            Uri uri = Uri.parse(thumbnail);
-                            addImageThumbnail(uri);
-
+                            String thumbnail = "http://img.youtube.com/vi/" + vid + "/" + "0.jpg";
+                            log.i("thumbnail: %s", thumbnail);
+                            final int size = Constants.IMAGESPAN_THUMBNAIL_SIZE;
+                            final float scale = requireContext().getResources().getDisplayMetrics().density;
+                            int px = (int)(size * scale + 0.5f);
+                            Glide.with(this).load(thumbnail).fitCenter().into(binding.thumbnail);
                         }
                     });
                 }
-
             }
         });
 
@@ -349,7 +350,6 @@ public class BoardWriteFragment extends DialogFragment implements
     }
 
     public void addImageThumbnail(Uri uri) {
-        log.i("image uri: %s", uri);
         this.imageUri = uri;
         ApplyImageResourceUtil.applyGlideToImageSpan(getContext(), imageUri, spanHandler);
     }
