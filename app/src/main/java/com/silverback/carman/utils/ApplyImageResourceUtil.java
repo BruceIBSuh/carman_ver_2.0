@@ -3,8 +3,10 @@ package com.silverback.carman.utils;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Point;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.provider.MediaStore;
@@ -17,6 +19,7 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.FileProvider;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.exifinterface.media.ExifInterface;
 
 import com.bumptech.glide.Glide;
@@ -30,6 +33,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Objects;
 
 public class ApplyImageResourceUtil {
 
@@ -181,25 +185,52 @@ public class ApplyImageResourceUtil {
                 .into(view);
     }
 
-    public static void applyGlideToImageSpan(Context context, Uri uri, BoardImageSpanHandler spanHandler) {
+    public void applyGlideToImageSpan(Context context, Uri uri, BoardImageSpanHandler spanHandler) {
         if(uri == null) return;
         final int size = Constants.IMAGESPAN_THUMBNAIL_SIZE;
         final float scale = context.getResources().getDisplayMetrics().density;
         int px = (int)(size * scale + 0.5f);
+
         Glide.with(context).asBitmap()
                 .override(px)
                 .fitCenter()
                 .load(uri)
                 .into(new CustomTarget<Bitmap>() {
                     @Override
-                    public void onResourceReady(
-                            @NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
-                        ImageSpan imgSpan = new ImageSpan(context, resource);
+                    public void onResourceReady(@NonNull Bitmap resource,
+                                                @Nullable Transition<? super Bitmap> transition) {
+
+                        Bitmap bitmap = resource;
+                        if(uri.toString().contains("http")) {
+                           bitmap = addYoutubeLogoToThumbnail(context, resource);
+                        }
+
+                        ImageSpan imgSpan = new ImageSpan(context, bitmap);
                         spanHandler.setImageSpan(imgSpan);
                     }
 
                     @Override
                     public void onLoadCleared(@Nullable Drawable placeholder) {}
                 });
+    }
+
+    @NonNull
+    private Bitmap addYoutubeLogoToThumbnail(Context context, Bitmap res) {
+        BitmapDrawable bitmapDrawable = (BitmapDrawable) ResourcesCompat.getDrawable (
+                context.getResources(), com.silverback.carman.R.drawable.logo_youtube, null
+        );
+
+        Bitmap combinedBitmap = Bitmap.createBitmap(res.getWidth(), res.getHeight(), res.getConfig());
+        Bitmap logo = Objects.requireNonNull(bitmapDrawable).getBitmap();
+        Canvas canvas = new Canvas(combinedBitmap);
+        canvas.drawBitmap(res, 0f, 0f, null);
+        canvas.drawBitmap(
+                logo,
+                (float)((res.getWidth() / 2) - (logo.getWidth() / 2)),
+                (float)((res.getHeight() / 2) - (logo.getHeight() / 2)),
+                null
+        );
+
+        return combinedBitmap;
     }
 }

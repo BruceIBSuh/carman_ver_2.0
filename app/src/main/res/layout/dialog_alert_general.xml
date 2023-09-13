@@ -56,7 +56,8 @@
         android:layout_width="0dp"
         android:layout_height="64dp"
         android:layout_margin="8dp"
-        android:padding="8dp"
+        android:paddingVertical="8dp"
+        android:paddingHorizontal="4dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/layout_header">
@@ -90,8 +91,5 @@
             android:contentDescription="@string/youtube" />
 
     </RelativeLayout>
-
-
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>

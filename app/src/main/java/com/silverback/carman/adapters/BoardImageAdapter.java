@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -34,15 +35,18 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
     public static class ViewHolder extends RecyclerView.ViewHolder {
         private final Button btnDelImage;
         private final ImageView thumbnail;
+        private final ImageView youtube;
         public ViewHolder(GridviewBoardImagesBinding binding){
             super(binding.getRoot());
             btnDelImage = binding.btnDelImage;
             thumbnail = binding.imgThumbnail;
+            youtube = binding.imgviewYoutube;
         }
 
         public ImageView getThumbnail() {
             return thumbnail;
         }
+        public ImageView getYoutubeLogo() { return youtube; }
         public Button getDelButton() {
             return btnDelImage;
         }
@@ -74,6 +78,9 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
     }
 
     private void bindImageToHolder(ViewHolder holder, Uri uri) {
+        if(uri.toString().contains("http")) holder.getYoutubeLogo().setVisibility(View.VISIBLE);
+        else holder.getYoutubeLogo().setVisibility(View.GONE);
+
         Glide.with(context).asBitmap().load(uri).override(100).into(new CustomTarget<Bitmap>(){
             @Override
             public void onResourceReady(@NonNull Bitmap resource,
@@ -85,5 +92,6 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
             public void onLoadCleared(@Nullable Drawable placeholder) {}
         });
     }
+
 
 }

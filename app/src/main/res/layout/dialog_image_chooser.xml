@@ -69,12 +69,12 @@
         android:layout_width="30dp"
         android:layout_height="30dp"
         android:layout_margin="16dp"
+        android:contentDescription="@string/youtube"
+        android:src="@drawable/logo_youtube"
         app:layout_constraintBottom_toBottomOf="@+id/tv_youtube"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/tv_youtube"
-        tools:ignore="ImageContrastCheck"
-        android:src="@drawable/logo_youtube"
-        android:contentDescription="@string/youtube" />
+        tools:ignore="ImageContrastCheck" />
 
     <ImageView
         android:id="@+id/imageView7"

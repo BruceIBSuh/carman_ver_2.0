@@ -79,6 +79,7 @@ public class BoardImageSpanHandler implements SpanWatcher {
                 spanList.add(position, (ImageSpan)what);
                 mListener.notifyAddImageSpan((ImageSpan)what, position);
             }
+
             resetImageSpanTag(text);
         }
     }

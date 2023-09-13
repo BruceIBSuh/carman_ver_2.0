@@ -79,6 +79,7 @@ public class BoardEditFragment extends DialogFragment implements
     private SharedPreferences mSettings;
     private UploadBitmapTask bitmapTask;
 
+    private ApplyImageResourceUtil imageUtil;
     private BoardImageAdapter imgAdapter;
     private BoardImageSpanHandler spanHandler;
     private SparseArray<ImageSpan> sparseSpanArray;
@@ -121,6 +122,7 @@ public class BoardEditFragment extends DialogFragment implements
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         storage = FirebaseStorage.getInstance();
         docRef = FirebaseFirestore.getInstance().collection("user_post").document(documentId);
+        imageUtil = new ApplyImageResourceUtil(getContext());
 
         sharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         imgModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
@@ -371,7 +373,8 @@ public class BoardEditFragment extends DialogFragment implements
 
     public void addImageThumbnail(Uri uri) {
         mImageUri = uri;
-        ApplyImageResourceUtil.applyGlideToImageSpan(getContext(), uri, spanHandler);
+        //ApplyImageResourceUtil.applyGlideToImageSpan(getContext(), uri, spanHandler);
+        imageUtil.applyGlideToImageSpan(getContext(), uri, spanHandler);
     }
 
     public void updateImageToStorage() {

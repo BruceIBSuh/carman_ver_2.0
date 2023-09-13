@@ -29,7 +29,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
@@ -53,6 +52,7 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
+
 import org.json.JSONArray;
 import org.json.JSONException;
 
@@ -72,6 +72,7 @@ public class BoardWriteFragment extends DialogFragment implements
     private static final LoggingHelper log = LoggingHelperFactory.create(BoardWriteFragment.class);
     private FirebaseFirestore firestore;
     private BoardFragmentWriteBinding binding;
+    private ApplyImageResourceUtil imageUtil;
     private BoardImageAdapter imageAdapter;
     private BoardImageSpanHandler spanHandler;
     private UploadBitmapTask bitmapTask;
@@ -112,6 +113,7 @@ public class BoardWriteFragment extends DialogFragment implements
         cbAutoFilter = new ArrayList<>();
         imageAdapter = new BoardImageAdapter(getContext(), uriImageList, this);
         autoPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
+        imageUtil = new ApplyImageResourceUtil(requireContext());
 
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         imgViewModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
@@ -319,39 +321,34 @@ public class BoardWriteFragment extends DialogFragment implements
                     generalDialog.show(getChildFragmentManager(), generalDialog.getTag());
 
                     getChildFragmentManager().setFragmentResultListener("alert", generalDialog, (req2, res2) -> {
-                        if(req2.matches("alert")) {
-                            String youtubeUrl = res2.getString("youtubeLink");
-                            String vid ="";
-                            Pattern pattern = Pattern.compile(
-                                    "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$",
-                                    Pattern.CASE_INSENSITIVE);
-                            Matcher matcher = pattern.matcher(youtubeUrl);
-                            if (matcher.matches()){
-                                vid = matcher.group(1);
-                                log.i("youtube id: %s", vid);
-                            }
-
-                            String thumbnail = "http://img.youtube.com/vi/" + vid + "/" + "0.jpg";
-                            log.i("thumbnail: %s", thumbnail);
-                            final int size = Constants.IMAGESPAN_THUMBNAIL_SIZE;
-                            final float scale = requireContext().getResources().getDisplayMetrics().density;
-                            int px = (int)(size * scale + 0.5f);
-                            Glide.with(this).load(thumbnail).fitCenter().into(binding.thumbnail);
-                        }
+                        if(req2.matches("alert")) downloadYoutubeThumbnail(res2.getString("youtubeLink"));
                     });
                 }
             }
         });
-
 
         int start = binding.etPostContent.getSelectionStart();
         int end = binding.etPostContent.getSelectionEnd();
         binding.etPostContent.getText().replace(start, end, "\n");
     }
 
+    private void downloadYoutubeThumbnail(String youtubeUrl) {
+        final String regex =  "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
+        String vid ="";
+        Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
+        Matcher matcher = pattern.matcher(youtubeUrl);
+        if (matcher.matches()) vid = matcher.group(1);
+
+        String thumbnail = "http://img.youtube.com/vi/" + vid + "/" + "0.jpg";
+        Uri uri = Uri.parse(thumbnail);
+        this.imageUri = uri;
+        addImageThumbnail(uri);
+    }
+
     public void addImageThumbnail(Uri uri) {
         this.imageUri = uri;
-        ApplyImageResourceUtil.applyGlideToImageSpan(getContext(), imageUri, spanHandler);
+        //ApplyImageResourceUtil.applyGlideToImageSpan(getContext(), imageUri, spanHandler);
+        imageUtil.applyGlideToImageSpan(getContext(), imageUri, spanHandler);
     }
 
     private void uploadImageToStorage() {
