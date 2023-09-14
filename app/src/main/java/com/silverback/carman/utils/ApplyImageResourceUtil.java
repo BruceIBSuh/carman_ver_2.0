@@ -26,6 +26,8 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
 import java.io.ByteArrayOutputStream;
@@ -34,12 +36,13 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
-import java.util.regex.Pattern;
+
 
 public class ApplyImageResourceUtil {
 
-    private final Context mContext;
+    private static final LoggingHelper log = LoggingHelperFactory.create(ApplyImageResourceUtil.class);
 
+    private final Context mContext;
     public ApplyImageResourceUtil(Context context) {
         mContext = context;
     }
@@ -202,16 +205,19 @@ public class ApplyImageResourceUtil {
                                                 @Nullable Transition<? super Bitmap> transition) {
 
                         Bitmap bitmap = resource;
+                        boolean isYoutube = false;
+                        log.i("Image uri: %s", uri);
 
-                        boolean b = Pattern.matches("^https?://", uri.toString());
-
-                        if(b) {
-                        //if(uri.toString().contains("http")) {
+                        //boolean b = Pattern.matches("^https?://", uri.toString());
+                        if(uri.toString().contains("http")) {
                            bitmap = addYoutubeLogoToThumbnail(context, resource);
+                           isYoutube = true;
                         }
 
+
                         ImageSpan imgSpan = new ImageSpan(context, bitmap);
-                        spanHandler.setImageSpan(imgSpan);
+                        spanHandler.setImageSpan(imgSpan, isYoutube);
+
                     }
 
                     @Override

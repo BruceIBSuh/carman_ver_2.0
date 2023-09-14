@@ -224,8 +224,10 @@ public class BoardWriteFragment extends DialogFragment implements
 
     @Override
     public void onCheckedChanged(CompoundButton chkbox, boolean isChecked) {
+        log.i("oncheckedchanged: %s, %s", chkbox.getText(), isChecked);
         if(isChecked) cbAutoFilter.add(chkbox.getText().toString());
         else cbAutoFilter.remove(chkbox.getText().toString());
+        for(String autofilter : cbAutoFilter) log.i("cbAutoFter: %s, %s", cbAutoFilter.size(), autofilter);
     }
 
     private void createPostWriteMenu() {
@@ -359,24 +361,30 @@ public class BoardWriteFragment extends DialogFragment implements
     }
 
     private void uploadImageToStorage() {
+        boolean isYoutube = false;
         ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
         if(!doEmptyCheck()) return;
-        log.i("uriImageList: %s", uriImageList.size());
-        if(uriImageList.size() == 0) {
-            log.i("no images");
-            uploadPostToFirestore();
-        }
+
+//        if(uriImageList.size() == 0) {
+//            uploadPostToFirestore();
+//        }
 
         for(int i = 0; i < uriImageList.size(); i++) {
             final Uri uri = uriImageList.get(i);
             if(uri.toString().contains("http://img.youtube.com/vi/")) {
                 log.i("youtube thumbnail");
+                isYoutube = true;
                 sparseUriArray.put(i, uri);
-            } else bitmapTask = ThreadManager.uploadBitmapTask(getContext(), uri, i, imgViewModel);
+                if(uriImageList.size() == sparseUriArray.size()) uploadPostToFirestore();
+
+            } else {
+                isYoutube = false;
+                bitmapTask = ThreadManager.uploadBitmapTask(getContext(), uri, i, imgViewModel);
+            }
         }
 
-
+        if(isYoutube || uriImageList.size() == 0) uploadPostToFirestore();
     }
 
     private void uploadPostToFirestore() {
@@ -401,6 +409,7 @@ public class BoardWriteFragment extends DialogFragment implements
 
         if(page == autoPage) {
             List<String> filterList = new ArrayList<>(cbAutoFilter);
+            log.i("Autofilter: %s", filterList.size());
             post.put("auto_filter", filterList);
             post.put("isGeneral", isGeneral);
         } else post.put("isGeneral", true);

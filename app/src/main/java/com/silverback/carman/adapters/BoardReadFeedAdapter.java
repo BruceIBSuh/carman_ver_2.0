@@ -41,6 +41,8 @@ import com.silverback.carman.databinding.BoardReadCommentBinding;
 import com.silverback.carman.databinding.BoardReadHeaderBinding;
 import com.silverback.carman.databinding.BoardReadPostBinding;
 import com.silverback.carman.databinding.MainContentAdsBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
@@ -52,6 +54,8 @@ import java.util.regex.Pattern;
 public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  implements
         CompoundButton.OnCheckedChangeListener, TextWatcher {
 
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFeedAdapter.class);
     private static final int NUM_FEED = 4;
 
     public static final int POST_CONTENT = 0;
@@ -313,8 +317,13 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
     private void readPostContent(CustomPostingObject obj) {
         final String content = obj.postContent;
-        final String REGEX_MARKUP = "\\[image_\\d]";
+        final String REGEX_MARKUP = "\\[image_[0-9]]\\]";
         final Matcher m = Pattern.compile(REGEX_MARKUP).matcher(content);
+
+//        Pattern pattern = Pattern.compile("\\[[(image_)(youtube_)]\\d]");
+//        Matcher m = pattern.matcher(content);
+
+
         final ConstraintLayout parent = postBinding.constraintPosting;
 
         int index = 0;
@@ -340,6 +349,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             tvSet.connect(tv.getId(), ConstraintSet.TOP, target, ConstraintSet.BOTTOM, 16);
             tvSet.applyTo(parent);
 
+            log.i("Matcher find: %s", m.group());
             ImageView imgView = new ImageView(context);
             imgView.setId(View.generateViewId());
             prevImageId = imgView.getId();
@@ -352,6 +362,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             imgSet.connect(imgView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
             imgSet.applyTo(parent);
 
+            log.i("getPostImages: %s", obj.getPostImages().get(index));
             Glide.with(context).asBitmap().load(obj.getPostImages().get(index))
                     .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).fitCenter().into(imgView);
 

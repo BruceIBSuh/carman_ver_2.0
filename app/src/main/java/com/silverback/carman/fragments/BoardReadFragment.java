@@ -178,6 +178,7 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+
         commentAdapter.setViewLifecycleOwner(getViewLifecycleOwner());
         binding = BoardFragmentReadBinding.inflate(inflater, container, false);
 

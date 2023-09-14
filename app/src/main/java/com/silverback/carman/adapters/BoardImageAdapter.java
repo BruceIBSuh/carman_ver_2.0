@@ -18,11 +18,14 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.silverback.carman.databinding.GridviewBoardImagesBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 
 public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.ViewHolder> {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardImageAdapter.class);
     private final List<Uri> uriImageList;
     private final OnBoardAttachImageListener mListener;
     private final Context context;
@@ -78,6 +81,7 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
     }
 
     private void bindImageToHolder(ViewHolder holder, Uri uri) {
+        log.i("uri in BoardImageAdapter: %s", uri);
         if(uri.toString().contains("http")) holder.getYoutubeLogo().setVisibility(View.VISIBLE);
         else holder.getYoutubeLogo().setVisibility(View.GONE);
 
