@@ -98,7 +98,7 @@ public class GeneralAlertDialog extends DialogFragment {
                 case Constants.YOUTUBE:
                     Bundle youtubeResult = new Bundle();
                     youtubeResult.putString("youtubeLink", binding.etYoutubeLink.getText().toString());
-                    getParentFragmentManager().setFragmentResult("alert", youtubeResult);
+                    getParentFragmentManager().setFragmentResult("youtube", youtubeResult);
                     break;
             }
 

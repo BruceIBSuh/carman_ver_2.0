@@ -82,6 +82,8 @@ public class BoardWriteFragment extends DialogFragment implements
 
     private List<String> checkedItem;
     private List<Uri> uriImageList;
+    private List<Uri> uriYoutubeThumbnail;
+
     private SparseArray<Uri> sparseUriArray;
     private List<String> cbAutoFilter;
     private JSONArray jsonAutoArray;
@@ -91,6 +93,7 @@ public class BoardWriteFragment extends DialogFragment implements
     private boolean isGeneral;
     private boolean isLocked;
     private int autoPage;
+
 
     @Keep
     public BoardWriteFragment() {}
@@ -109,6 +112,7 @@ public class BoardWriteFragment extends DialogFragment implements
 
         firestore = FirebaseFirestore.getInstance();
         uriImageList = new ArrayList<>();
+        uriYoutubeThumbnail = new ArrayList<>();
         sparseUriArray = new SparseArray<>();
         cbAutoFilter = new ArrayList<>();
         imageAdapter = new BoardImageAdapter(getContext(), uriImageList, this);
@@ -117,6 +121,8 @@ public class BoardWriteFragment extends DialogFragment implements
 
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         imgViewModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
+
+
 
     }
 
@@ -181,6 +187,7 @@ public class BoardWriteFragment extends DialogFragment implements
 
         imgViewModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
             sparseUriArray.put(sparseArray.keyAt(0), sparseArray.valueAt(0));
+            log.i("uriImageList in onViewCreated: %s", uriImageList.size());
             if(uriImageList.size() == sparseUriArray.size()) uploadPostToFirestore();
         });
     }
@@ -224,6 +231,7 @@ public class BoardWriteFragment extends DialogFragment implements
     private void createPostWriteMenu() {
         binding.toolbarBoardWrite.inflateMenu(R.menu.options_board_write);
         binding.toolbarBoardWrite.setOnMenuItemClickListener(item -> {
+            binding.progbarBoardUploading.setVisibility(View.VISIBLE);
             uploadImageToStorage();
             return true;
         });
@@ -311,17 +319,17 @@ public class BoardWriteFragment extends DialogFragment implements
         getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
             if(req.matches("requestMedia")) {
                 final int type = res.getInt("mediaType");
-
                 if(type != Constants.YOUTUBE) {
                     ((BoardActivity)requireActivity()).chooseImageMedia(type);
                 } else {
-                    String title = "YOUTUBE";
+                    String title = "YouTube";
                     String msg = "";
                     GeneralAlertDialog generalDialog = GeneralAlertDialog.newInstance(title, msg, Constants.YOUTUBE);
                     generalDialog.show(getChildFragmentManager(), generalDialog.getTag());
 
-                    getChildFragmentManager().setFragmentResultListener("alert", generalDialog, (req2, res2) -> {
-                        if(req2.matches("alert")) downloadYoutubeThumbnail(res2.getString("youtubeLink"));
+                    getChildFragmentManager().setFragmentResultListener("youtube", generalDialog, (req2, res2) -> {
+                        if(req2.matches("youtube"))
+                            downloadYoutubeThumbnail(res2.getString("youtubeLink"));
                     });
                 }
             }
@@ -339,15 +347,14 @@ public class BoardWriteFragment extends DialogFragment implements
         Matcher matcher = pattern.matcher(youtubeUrl);
         if (matcher.matches()) vid = matcher.group(1);
 
-        String thumbnail = "http://img.youtube.com/vi/" + vid + "/" + "0.jpg";
-        Uri uri = Uri.parse(thumbnail);
-        this.imageUri = uri;
-        addImageThumbnail(uri);
+        String youtubeThumbnail = "http://img.youtube.com/vi/" + vid + "/" + "0.jpg";
+        Uri youtubeUri = Uri.parse(youtubeThumbnail);
+        this.imageUri = youtubeUri;
+        addImageThumbnail(youtubeUri);
     }
 
     public void addImageThumbnail(Uri uri) {
         this.imageUri = uri;
-        //ApplyImageResourceUtil.applyGlideToImageSpan(getContext(), imageUri, spanHandler);
         imageUtil.applyGlideToImageSpan(getContext(), imageUri, spanHandler);
     }
 
@@ -355,18 +362,21 @@ public class BoardWriteFragment extends DialogFragment implements
         ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
         if(!doEmptyCheck()) return;
-
-        binding.progbarBoardUploading.setVisibility(View.VISIBLE);
-
+        log.i("uriImageList: %s", uriImageList.size());
         if(uriImageList.size() == 0) {
+            log.i("no images");
             uploadPostToFirestore();
-            return;
         }
 
         for(int i = 0; i < uriImageList.size(); i++) {
             final Uri uri = uriImageList.get(i);
-            bitmapTask = ThreadManager.uploadBitmapTask(getContext(), uri, i, imgViewModel);
+            if(uri.toString().contains("http://img.youtube.com/vi/")) {
+                log.i("youtube thumbnail");
+                sparseUriArray.put(i, uri);
+            } else bitmapTask = ThreadManager.uploadBitmapTask(getContext(), uri, i, imgViewModel);
         }
+
+
     }
 
     private void uploadPostToFirestore() {

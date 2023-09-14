@@ -34,6 +34,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 public class ApplyImageResourceUtil {
 
@@ -201,7 +202,11 @@ public class ApplyImageResourceUtil {
                                                 @Nullable Transition<? super Bitmap> transition) {
 
                         Bitmap bitmap = resource;
-                        if(uri.toString().contains("http")) {
+
+                        boolean b = Pattern.matches("^https?://", uri.toString());
+
+                        if(b) {
+                        //if(uri.toString().contains("http")) {
                            bitmap = addYoutubeLogoToThumbnail(context, resource);
                         }
 

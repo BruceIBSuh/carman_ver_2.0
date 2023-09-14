@@ -50,7 +50,6 @@ public class BoardImageSpanHandler implements SpanWatcher {
                 } else if(count == 0 && before > 1) isSurroundedText = true;
             }
 
-
             @Override
             public void afterTextChanged(Editable s){
                 if(!isSurroundedText) return;
