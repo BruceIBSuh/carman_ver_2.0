@@ -4,6 +4,7 @@ import static com.silverback.carman.utils.Constants.MAX_COMMENT_LENGTH;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.net.Uri;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.DisplayMetrics;
@@ -13,6 +14,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.EditText;
@@ -47,6 +51,7 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 
+import java.net.URI;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -317,12 +322,10 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
     private void readPostContent(CustomPostingObject obj) {
         final String content = obj.postContent;
-        final String REGEX_MARKUP = "\\[image_[0-9]]\\]";
+        final String REGEX_MARKUP = "\\[image_\\d+]";
         final Matcher m = Pattern.compile(REGEX_MARKUP).matcher(content);
-
 //        Pattern pattern = Pattern.compile("\\[[(image_)(youtube_)]\\d]");
 //        Matcher m = pattern.matcher(content);
-
 
         final ConstraintLayout parent = postBinding.constraintPosting;
 
@@ -348,23 +351,60 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             tvSet.connect(tv.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
             tvSet.connect(tv.getId(), ConstraintSet.TOP, target, ConstraintSet.BOTTOM, 16);
             tvSet.applyTo(parent);
+            log.i("post images: %s", obj.getPostImages().get(index));
+//            if(obj.getPostImages().get(index).contains("https://firebasestorage.googleapis.com")) {
+//                log.i("firebasestorage");
+//                ImageView imgView = new ImageView(context);
+//                imgView.setId(View.generateViewId());
+//                prevImageId = imgView.getId();
+//                parent.addView(imgView, params);
+//
+//                ConstraintSet imgSet = new ConstraintSet();
+//                imgSet.clone(parent);
+//                imgSet.connect(imgView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
+//                imgSet.connect(imgView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
+//                imgSet.connect(imgView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
+//                imgSet.applyTo(parent);
+//
+//                Glide.with(context).asBitmap().load(obj.getPostImages().get(index))
+//                        .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).fitCenter().into(imgView);
+//
+//            } else if(obj.getPostImages().get(index).contains("http://img.youtube/com")) {
+                log.i("youtube");
+                WebView webview = new WebView(context);
 
-            log.i("Matcher find: %s", m.group());
-            ImageView imgView = new ImageView(context);
-            imgView.setId(View.generateViewId());
-            prevImageId = imgView.getId();
-            parent.addView(imgView, params);
+                webview.setWebChromeClient(new WebChromeClient());
+                webview.getSettings().setLoadsImagesAutomatically(true);
+                webview.getSettings().setJavaScriptEnabled(true);
+                webview.getSettings().setAllowFileAccess(true);
+                webview.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
+                webview.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
+                //webview.getSettings().setPluginState(WebSettings.PluginState.ON);
+                webview.getSettings().setMediaPlaybackRequiresUserGesture(false);
+                webview.getSettings().setDomStorageEnabled(true);
+                //webview.getSettings().setAppCacheMaxSize(1024 * 8);
+                webview.getSettings().setRenderPriority(WebSettings.RenderPriority.HIGH);
+                webview.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+                webview.requestFocus(View.FOCUS_DOWN);
+                //webview.getSettings().setAppCacheEnabled(true);
 
-            ConstraintSet imgSet = new ConstraintSet();
-            imgSet.clone(parent);
-            imgSet.connect(imgView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
-            imgSet.connect(imgView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
-            imgSet.connect(imgView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
-            imgSet.applyTo(parent);
 
-            log.i("getPostImages: %s", obj.getPostImages().get(index));
-            Glide.with(context).asBitmap().load(obj.getPostImages().get(index))
-                    .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).fitCenter().into(imgView);
+
+                webview.setId(View.generateViewId());
+                prevImageId = webview.getId();
+                parent.addView(webview, params);
+
+                ConstraintSet webviewSet = new ConstraintSet();
+                webviewSet.clone(parent);
+                webviewSet.connect(webview.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
+                webviewSet.connect(webview.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
+                webviewSet.connect(webview.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
+                webviewSet.applyTo(parent);
+
+            webview.loadUrl("https://www.espn.com.ar");
+
+            //}
+
 
             start = m.end();
             index++;

@@ -166,8 +166,10 @@ public class BoardWriteFragment extends DialogFragment implements
     public void onResume() {
         super.onResume();
         if(page == autoPage) {
+            cbAutoFilter.clear();
             setWriteAutofilter(autofilter);
             binding.scrollAutofilter.setVisibility(View.VISIBLE);
+
             ViewTreeObserver vto = binding.scrollAutofilter.getViewTreeObserver();
             vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
                 @Override
@@ -366,10 +368,6 @@ public class BoardWriteFragment extends DialogFragment implements
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
         if(!doEmptyCheck()) return;
 
-//        if(uriImageList.size() == 0) {
-//            uploadPostToFirestore();
-//        }
-
         for(int i = 0; i < uriImageList.size(); i++) {
             final Uri uri = uriImageList.get(i);
             if(uri.toString().contains("http://img.youtube.com/vi/")) {
@@ -408,9 +406,10 @@ public class BoardWriteFragment extends DialogFragment implements
         }
 
         if(page == autoPage) {
-            List<String> filterList = new ArrayList<>(cbAutoFilter);
-            log.i("Autofilter: %s", filterList.size());
-            post.put("auto_filter", filterList);
+            //List<String> filterList = new ArrayList<>(cbAutoFilter);
+            //log.i("Autofilter: %s", filterList.size());
+            post.put("auto_filter", cbAutoFilter);
+            //post.put("auto_filter", filterList);
             post.put("isGeneral", isGeneral);
         } else post.put("isGeneral", true);
         

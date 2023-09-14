@@ -214,7 +214,6 @@ public class ApplyImageResourceUtil {
                            isYoutube = true;
                         }
 
-
                         ImageSpan imgSpan = new ImageSpan(context, bitmap);
                         spanHandler.setImageSpan(imgSpan, isYoutube);
 
