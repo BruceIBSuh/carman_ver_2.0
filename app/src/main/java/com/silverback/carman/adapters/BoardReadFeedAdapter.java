@@ -388,8 +388,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 webview.requestFocus(View.FOCUS_DOWN);
                 //webview.getSettings().setAppCacheEnabled(true);
 
-
-
                 webview.setId(View.generateViewId());
                 prevImageId = webview.getId();
                 parent.addView(webview, params);
@@ -401,7 +399,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 webviewSet.connect(webview.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
                 webviewSet.applyTo(parent);
 
-            webview.loadUrl("https://www.espn.com.ar");
+            webview.loadData("<html><body>TEST</body></html>", "text/html", "utf-8");
 
             //}
 
