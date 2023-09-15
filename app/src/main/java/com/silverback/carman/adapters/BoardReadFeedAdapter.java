@@ -2,7 +2,10 @@ package com.silverback.carman.adapters;
 
 import static com.silverback.carman.utils.Constants.MAX_COMMENT_LENGTH;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
 import android.text.Editable;
@@ -17,6 +20,7 @@ import android.view.WindowManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.EditText;
@@ -372,22 +376,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 //            } else if(obj.getPostImages().get(index).contains("http://img.youtube/com")) {
                 log.i("youtube");
                 WebView webview = new WebView(context);
-
-                webview.setWebChromeClient(new WebChromeClient());
-                webview.getSettings().setLoadsImagesAutomatically(true);
-                webview.getSettings().setJavaScriptEnabled(true);
-                webview.getSettings().setAllowFileAccess(true);
-                webview.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
-                webview.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
-                //webview.getSettings().setPluginState(WebSettings.PluginState.ON);
-                webview.getSettings().setMediaPlaybackRequiresUserGesture(false);
-                webview.getSettings().setDomStorageEnabled(true);
-                //webview.getSettings().setAppCacheMaxSize(1024 * 8);
-                webview.getSettings().setRenderPriority(WebSettings.RenderPriority.HIGH);
-                webview.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
-                webview.requestFocus(View.FOCUS_DOWN);
-                //webview.getSettings().setAppCacheEnabled(true);
-
                 webview.setId(View.generateViewId());
                 prevImageId = webview.getId();
                 parent.addView(webview, params);
@@ -399,7 +387,9 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 webviewSet.connect(webview.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
                 webviewSet.applyTo(parent);
 
-            webview.loadData("<html><body>TEST</body></html>", "text/html", "utf-8");
+                youtubeVideoPlayer(webview, null);
+
+                //
 
             //}
 
@@ -447,5 +437,67 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         return commentBinding.btnLoadComment;
     }
 
+    @SuppressLint("SetJavaScriptEnabled")
+    private void youtubeVideoPlayer(WebView webView, String videoId) {
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient());
 
+        WebSettings webSettings = webView.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+        webSettings.setLoadWithOverviewMode(true);
+        webSettings.setAllowFileAccess(true);
+
+
+        //webView.loadUrl("https://youtu.be/x2Chh2CXkZA?si=4pEbU_OO-Vks5a8e");
+        String htmlData = getHTMLData();
+        webView.loadData(htmlData, "text/html;charset=utf-8", "UTF-8");
+
+    }
+
+    private String getHTMLData() {
+        return "<html><body>" +
+                "<div id='player'></div>" +
+                "<script>" +
+                    "var tag = document.createElement('script');" +
+                    "tag.src = 'https://www.youtube.com/iframe_api';" +
+                    "var firstScriptTag = document.getElementsByTagName('script')[0];" +
+                    "firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);" +
+                    "var player; " +
+                    "function onYouTubeIframeAPIReady() { " +
+                        "player = new YT.Player('player', {" +
+                            "height: '390', width: '640', videoId: 'M7lc1UVf-VE', playerVars: { 'playsinline': 1}, " +
+                            "events: { 'onReady': onPlayerReady, 'onStateChange': onPlayerStateChange}" +
+                        "})" +
+                    "};" +
+
+                    "function onPlayerReady(event) { event.target.playVideo(); } " +
+
+                    "var done = false;" +
+                    "function onPlayerStateChange(event) { " +
+                        "if (event.data == YT.PlayerState.PLAYING && !done) { " +
+                            "setTimeout(stopVideo, 6000); " +
+                            "done = true;" +
+                    "}" +
+
+                    "function stopVideo() { player.stopVideo();} " +
+                "</script> " +
+                "</body></html>";
+    }
+
+    private class CustomChromeClient extends WebChromeClient {
+        View customView;
+        CustomViewCallback mCustomviewCallback;
+        int orientation = 0;
+        int originalSystemUiVisibility = 0;
+
+        @Override
+        public Bitmap getDefaultVideoPoster() {
+            if(customView == null) {
+                return null;
+            } else {
+                return BitmapFactory.decodeResource(context.getApplicationContext().getResources(), 2130837573);
+            }
+
+        }
+    }
 }
