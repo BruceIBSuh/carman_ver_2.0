@@ -3,11 +3,12 @@ package com.silverback.carman.adapters;
 import static com.silverback.carman.utils.Constants.MAX_COMMENT_LENGTH;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
+import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
-import android.net.Uri;
+import android.os.Message;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.DisplayMetrics;
@@ -24,6 +25,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -34,6 +36,7 @@ import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -44,7 +47,9 @@ import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
+import com.silverback.carman.YoutubeFullscreen;
 import com.silverback.carman.databinding.BoardReadCommentBinding;
 import com.silverback.carman.databinding.BoardReadHeaderBinding;
 import com.silverback.carman.databinding.BoardReadPostBinding;
@@ -55,7 +60,6 @@ import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 
-import java.net.URI;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -328,9 +332,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         final String content = obj.postContent;
         final String REGEX_MARKUP = "\\[image_\\d+]";
         final Matcher m = Pattern.compile(REGEX_MARKUP).matcher(content);
-//        Pattern pattern = Pattern.compile("\\[[(image_)(youtube_)]\\d]");
-//        Matcher m = pattern.matcher(content);
-
         final ConstraintLayout parent = postBinding.constraintPosting;
 
         int index = 0;
@@ -340,6 +341,9 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+
+        LinearLayout.LayoutParams webviewParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 800);
 
         while(m.find()) {
             String paragraph = content.substring(start, m.start());
@@ -355,45 +359,44 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             tvSet.connect(tv.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
             tvSet.connect(tv.getId(), ConstraintSet.TOP, target, ConstraintSet.BOTTOM, 16);
             tvSet.applyTo(parent);
-            log.i("post images: %s", obj.getPostImages().get(index));
-//            if(obj.getPostImages().get(index).contains("https://firebasestorage.googleapis.com")) {
-//                log.i("firebasestorage");
-//                ImageView imgView = new ImageView(context);
-//                imgView.setId(View.generateViewId());
-//                prevImageId = imgView.getId();
-//                parent.addView(imgView, params);
-//
-//                ConstraintSet imgSet = new ConstraintSet();
-//                imgSet.clone(parent);
-//                imgSet.connect(imgView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
-//                imgSet.connect(imgView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
-//                imgSet.connect(imgView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
-//                imgSet.applyTo(parent);
-//
-//                Glide.with(context).asBitmap().load(obj.getPostImages().get(index))
-//                        .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).fitCenter().into(imgView);
-//
-//            } else if(obj.getPostImages().get(index).contains("http://img.youtube/com")) {
-                log.i("youtube");
-                WebView webview = new WebView(context);
-                webview.setId(View.generateViewId());
-                prevImageId = webview.getId();
-                parent.addView(webview, params);
+
+            if(obj.getPostImages().get(index).contains("firebasestorage")) {
+                ImageView imgView = new ImageView(context);
+                imgView.setId(View.generateViewId());
+                prevImageId = imgView.getId();
+                parent.addView(imgView, params);
+
+                ConstraintSet imgSet = new ConstraintSet();
+                imgSet.clone(parent);
+                imgSet.connect(imgView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
+                imgSet.connect(imgView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
+                imgSet.connect(imgView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
+                imgSet.applyTo(parent);
+
+                Glide.with(context).asBitmap().load(obj.getPostImages().get(index))
+                        .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).fitCenter().into(imgView);
+
+            } else if(obj.getPostImages().get(index).contains("youtube")) {
+                WebView webView = new WebView(context);
+                webView.setId(View.generateViewId());
+                prevImageId = webView.getId();
+                parent.addView(webView, params);
+
+                String pattern1 = "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
+                String pattern2 = "https?:\\/\\/(?:[0-9A-Z-]+\\.)?(?:youtu\\.be\\/|youtube\\.com\\S*[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|<\\/a>))[?=&+%\\w]*";
+                Pattern compiledPattern = Pattern.compile(pattern2, Pattern.CASE_INSENSITIVE);
+                Matcher matcher = compiledPattern.matcher(obj.getPostImages().get(index));
+                if(matcher.find()) {
+                    youtubeVideoPlayer(webView, matcher.group(1));
+                }
 
                 ConstraintSet webviewSet = new ConstraintSet();
                 webviewSet.clone(parent);
-                webviewSet.connect(webview.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
-                webviewSet.connect(webview.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
-                webviewSet.connect(webview.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
+                webviewSet.connect(webView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 0);
+                webviewSet.connect(webView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 0);
+                webviewSet.connect(webView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
                 webviewSet.applyTo(parent);
-
-                youtubeVideoPlayer(webview, null);
-
-                //
-
-            //}
-
-
+            }
             start = m.end();
             index++;
         }
@@ -439,65 +442,110 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
     @SuppressLint("SetJavaScriptEnabled")
     private void youtubeVideoPlayer(WebView webView, String videoId) {
-        webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
-
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
-        webSettings.setLoadWithOverviewMode(true);
-        webSettings.setAllowFileAccess(true);
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new CustomWebChromeClient(postBinding.getRoot()));
+//        webView.setWebChromeClient(new WebChromeClient(){
+//            @Override
+//            public void onShowCustomView(View view, CustomViewCallback callback) {
+//                super.onShowCustomView(view, callback);
+//                log.i("onShowCustomView");
+//            }
+//        });
 
-
-        //webView.loadUrl("https://youtu.be/x2Chh2CXkZA?si=4pEbU_OO-Vks5a8e");
-        String htmlData = getHTMLData();
-        webView.loadData(htmlData, "text/html;charset=utf-8", "UTF-8");
-
+        String htmlData = getHTMLData(videoId);
+        webView.loadData(htmlData, "text/html", "utf-8");
     }
 
-    private String getHTMLData() {
-        return "<html><body>" +
-                "<div id='player'></div>" +
-                "<script>" +
-                    "var tag = document.createElement('script');" +
-                    "tag.src = 'https://www.youtube.com/iframe_api';" +
-                    "var firstScriptTag = document.getElementsByTagName('script')[0];" +
-                    "firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);" +
-                    "var player; " +
-                    "function onYouTubeIframeAPIReady() { " +
-                        "player = new YT.Player('player', {" +
-                            "height: '390', width: '640', videoId: 'M7lc1UVf-VE', playerVars: { 'playsinline': 1}, " +
-                            "events: { 'onReady': onPlayerReady, 'onStateChange': onPlayerStateChange}" +
-                        "})" +
-                    "};" +
-
-                    "function onPlayerReady(event) { event.target.playVideo(); } " +
-
-                    "var done = false;" +
-                    "function onPlayerStateChange(event) { " +
-                        "if (event.data == YT.PlayerState.PLAYING && !done) { " +
-                            "setTimeout(stopVideo, 6000); " +
-                            "done = true;" +
-                    "}" +
-
-                    "function stopVideo() { player.stopVideo();} " +
-                "</script> " +
-                "</body></html>";
+    private String getHTMLData(String id) {
+        return "<!DOCTYPE html>\n" +
+                "<html>\n" +
+                "  <body>\n" +
+                "    <div id=\"player\"></div>\n" +
+                "\n" +
+                "    <script>\n" +
+                "      var tag = document.createElement('script');\n" +
+                "\n" +
+                "      tag.src = \"https://www.youtube.com/iframe_api\";\n" +
+                "      var firstScriptTag = document.getElementsByTagName('script')[0];\n" +
+                "      firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);\n" +
+                "\n" +
+                "      var player;\n" +
+                "      function onYouTubeIframeAPIReady() {\n" +
+                "        player = new YT.Player('player', {\n" +
+                "          height: '250',\n" +
+                "          width: '380',\n" +
+                "          videoId:'" + id + "',\n" +
+                "          playerVars: {\n" +
+                "            'playsinline': 1\n" +
+                "          },\n" +
+                "          events: {\n" +
+                "            'onReady': onPlayerReady,\n" +
+                "            'onStateChange': onPlayerStateChange\n" +
+                "          }\n" +
+                "        });\n" +
+                "      }\n" +
+                "\n" +
+                "      function onPlayerReady(event) {\n" +
+                "        event.target.playVideo();\n" +
+                "      }\n" +
+                "\n" +
+                "      var done = false;\n" +
+                "      function onPlayerStateChange(event) {\n" +
+                "        if (event.data == YT.PlayerState.PLAYING && !done) {\n" +
+                "          setTimeout(stopVideo, 10000);\n" +
+                "          done = true;\n" +
+                "        }\n" +
+                "      }\n" +
+                "      function stopVideo() {\n" +
+                "        player.stopVideo();\n" +
+                "      }\n" +
+                "    </script>\n" +
+                "  </body>\n" +
+                "</html>";
     }
 
-    private class CustomChromeClient extends WebChromeClient {
-        View customView;
-        CustomViewCallback mCustomviewCallback;
-        int orientation = 0;
-        int originalSystemUiVisibility = 0;
+    public class CustomWebChromeClient extends WebChromeClient {
+//        private View customView;
+//        private WebChromeClient.CustomViewCallback customViewCallback;
+//        private int originalOrientation;
+//        private FrameLayout fullScreenContainer;
+//        private DialogFragment dialogFragment;
 
-        @Override
-        public Bitmap getDefaultVideoPoster() {
-            if(customView == null) {
-                return null;
-            } else {
-                return BitmapFactory.decodeResource(context.getApplicationContext().getResources(), 2130837573);
-            }
+        public CustomWebChromeClient(ViewGroup viewGroup) {
 
         }
+
+        @Override
+        public void onHideCustomView() {
+            log.i("onHideCustomView");
+//            if(customView == null) return;
+//            fullScreenContainer.removeView(customView);
+//            fullScreenContainer.setVisibility(View.GONE);
+//            customView = null;
+        }
+
+        @Override
+        public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
+            log.i("onShowCustomView");
+            ((Activity)context).startActivity(new Intent(context, YoutubeFullscreen.class));
+//            if(customView != null) {
+//                onHideCustomView();
+//                return;
+//            }
+
+//            customView = view;
+//            originalOrientation = activity.getRequestedOrientation();
+//            customViewCallback = callback;
+//
+//            fullScreenContainer.addView(customView, FrameLayout.LayoutParams.MATCH_PARENT);
+//            fullScreenContainer.setVisibility(View.VISIBLE);
+//            activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+//            activity.getWindow().getDecorView().setSystemUiVisibility(View.VISIBLE);
+        }
+
+
+
     }
 }
