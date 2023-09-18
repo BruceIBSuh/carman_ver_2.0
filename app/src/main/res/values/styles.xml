@@ -1,4 +1,5 @@
 <resources>
+
     <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar" />
 
     <style name="MainTheme" parent="AppTheme">
@@ -17,7 +18,7 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="ToolbarSubtitleAppearance" >
+    <style name="ToolbarSubtitleAppearance">
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@android:color/darker_gray</item>
         <item name="android:textStyle">bold</item>
@@ -56,11 +57,12 @@
 
 
     <style name="ExpenseTheme" parent="AppTheme" />
+
     <style name="ExpenseDialog" parent="ExpenseTheme">
 
     </style>
 
-    <style name="ExpenseDialog.Input" >
+    <style name="ExpenseDialog.Input">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:padding">2dp</item>
@@ -94,18 +96,22 @@
         <item name="android:padding">3dp</item>
         <item name="android:background">@null</item>
     </style>
+
     <style name="ExpenseInput.Outline">
         <item name="android:background">@drawable/state_view_focus</item>
         <item name="android:textColor">@drawable/expense_dialog_edittext</item>
     </style>
+
     <style name="ExpenseServiceItem" parent="ExpenseTheme">
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@android:color/holo_blue_dark</item>
     </style>
+
     <style name="ExpenseServicePeriod" parent="ExpenseTheme">
         <item name="android:textSize">14sp</item>
     </style>
+
     <style name="ExpenseStmtLabel" parent="ExpenseTheme">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
@@ -115,11 +121,12 @@
         <item name="android:textColor">@android:color/white</item>
     </style>
 
-    <style name="ExpenseStmtEditText" parent="ExpenseTheme" >
+    <style name="ExpenseStmtEditText" parent="ExpenseTheme">
         <item name="android:textColor">@drawable/expense_dialog_edittext</item>
     </style>
 
     <style name="BoardTheme" parent="AppTheme" />
+
     <style name="BoardComment" parent="BoardTheme" />
 
     <style name="BoardComment.Overflow" parent="BoardTheme">
@@ -129,7 +136,7 @@
         <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="Preference.Category" parent="AppTheme" >
+    <style name="Preference.Category" parent="AppTheme">
         <item name="android:colorAccent">@android:color/holo_blue_dark</item>
     </style>
 
@@ -163,8 +170,14 @@
         <item name="bottomSheetStyle">@style/AppModalStyle</item>
         <item name="android:windowIsFloating">false</item>
     </style>
+
     <style name="AppModalStyle" parent="Widget.Design.BottomSheet.Modal">
         <item name="android:background">@drawable/rounded_dialog</item>
+    </style>
+
+    <style name="Widget.AppTheme.ButtonBar.Fullscreen" parent="">
+        <item name="android:background">@color/black_overlay</item>
+        <item name="android:buttonBarStyle">?android:attr/buttonBarStyle</item>
     </style>
 
 </resources>

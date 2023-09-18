@@ -559,5 +559,7 @@
     <string name="server_error_opinet_price">서버 연결에 실패해서 실시간 가격 정보를 받지 못했습니다</string>
     <string name="intro_btn_start">시작버튼</string>
     <string name="youtube">YouTube</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 
 </resources>

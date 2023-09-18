@@ -21,7 +21,7 @@
     </declare-styleable>
 
     <declare-styleable name="StationProgressButton">
-        <attr name="pbColor" format="reference"/>
+        <attr name="pbColor" format="reference" />
         <attr name="imgRef" format="reference" />
         <attr name="btnId" format="enum">
             <enum name="gas" value="0" />
@@ -52,6 +52,10 @@
     <declare-styleable name="AutoDataPreference">
         <attr name="pbAutoData" format="reference" />
         <attr name="showIndicator" format="boolean" />
+    </declare-styleable>
+    <declare-styleable name="FullscreenAttrs">
+        <attr name="fullscreenBackgroundColor" format="color" />
+        <attr name="fullscreenTextColor" format="color" />
     </declare-styleable>
 
 </resources>

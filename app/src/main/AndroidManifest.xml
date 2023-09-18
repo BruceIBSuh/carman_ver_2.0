@@ -32,7 +32,7 @@
         android:usesCleartextTraffic="true"
         tools:ignore="GoogleAppIndexingWarning">
         <activity
-            android:name=".YoutubeFullscreen"
+            android:name=".YoutubeActivity"
             android:exported="false">
             <meta-data
                 android:name="android.app.lib_name"

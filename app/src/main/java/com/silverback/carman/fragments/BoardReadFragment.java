@@ -4,6 +4,7 @@ import static android.content.Context.INPUT_METHOD_SERVICE;
 import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_HEADER;
 import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_LIST;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -24,6 +25,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -60,6 +64,7 @@ import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
+import com.silverback.carman.utils.CustomWebChromeClient;
 import com.silverback.carman.utils.QueryPostPaginationUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
@@ -375,6 +380,21 @@ public class BoardReadFragment extends DialogFragment implements
             Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
             boardReadFeedAdapter.notifyItemChanged(COMMENT_LIST,  false);
         }
+    }
+
+    @SuppressWarnings("setJavaScriptEnabled")
+    @Override
+    public void onYoutubeFullscreen(WebView webView, String vid) {
+        CustomWebChromeClient webChromeClient = new CustomWebChromeClient(binding.frameYoutube, binding.appbarBoardRead);
+        WebSettings webSettings = webView.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+        //webSettings.setLoadWithOverviewMode(true);
+        //webSettings.setUseWideViewPort(true);
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(webChromeClient);
+
+        String htmlData = webChromeClient.getHTMLData(vid);
+        webView.loadData(htmlData, "text/html", "utf-8");
     }
 
     @Override
