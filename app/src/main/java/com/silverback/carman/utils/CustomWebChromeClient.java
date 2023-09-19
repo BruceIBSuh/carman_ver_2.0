@@ -7,6 +7,8 @@ import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
 import android.widget.FrameLayout;
 
+import androidx.fragment.app.DialogFragment;
+
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -17,18 +19,16 @@ public class CustomWebChromeClient extends WebChromeClient {
 
     private WebChromeClient.CustomViewCallback callback;
     private FrameLayout.LayoutParams params;
-    private Activity activity;
     private ViewGroup content;
     private ViewGroup parent;
     private View customView;
     private int originalOrientation;
 
-    public CustomWebChromeClient(ViewGroup parent, ViewGroup content) {
+    public CustomWebChromeClient() {
         params= new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        this.activity = ((Activity)parent.getContext());
-        this.parent = parent;
-        this.content = content;
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT);
+
     }
 
     @Override
@@ -50,7 +50,7 @@ public class CustomWebChromeClient extends WebChromeClient {
 
         view.setLayoutParams(params);
         customView = view;
-        originalOrientation = activity.getRequestedOrientation();
+        //originalOrientation = activity.getRequestedOrientation();
         this.callback = callback;
 
         parent.addView(customView, params);
@@ -59,11 +59,11 @@ public class CustomWebChromeClient extends WebChromeClient {
 
         log.i("screen orientation: %s", originalOrientation);
 
-        activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-        activity.getWindow().getDecorView().setSystemUiVisibility(View.VISIBLE);
+        //activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+        //activity.getWindow().getDecorView().setSystemUiVisibility(View.VISIBLE);
     }
 
-    public String getHTMLData(String id) {
+    public static String getHTMLData(String id) {
         return "<!DOCTYPE html>\n" +
                 "<html>\n" +
                 "  <body>\n" +

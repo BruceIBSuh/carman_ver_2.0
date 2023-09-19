@@ -25,6 +25,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -61,6 +62,9 @@ import com.silverback.carman.adapters.BoardCommentAdapter;
 import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.databinding.BoardFragmentReadBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
+import com.silverback.carman.dialogs.YoutubeFullscreenDialog;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -84,6 +88,8 @@ public class BoardReadFragment extends DialogFragment implements
         BoardReadFeedAdapter.ReadFeedAdapterCallback,
         BoardCommentAdapter.CommentAdapterListener,
         QueryPostPaginationUtil.OnQueryPaginationCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFragment.class);
 
     private static final int STATE_COLLAPSED = 0;
     private static final int STATE_EXPANDED = 1;
@@ -385,15 +391,30 @@ public class BoardReadFragment extends DialogFragment implements
     @SuppressWarnings("setJavaScriptEnabled")
     @Override
     public void onYoutubeFullscreen(WebView webView, String vid) {
-        CustomWebChromeClient webChromeClient = new CustomWebChromeClient(binding.frameYoutube, binding.appbarBoardRead);
+        //CustomWebChromeClient webChromeClient = new CustomWebChromeClient(binding.frameYoutube, binding.appbarBoardRead);
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
         //webSettings.setLoadWithOverviewMode(true);
         //webSettings.setUseWideViewPort(true);
         webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(webChromeClient);
+        //webView.setWebChromeClient(webChromeClient);
+        webView.setWebChromeClient(new WebChromeClient(){
+            @Override
+            public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
+                //super.onShowCustomView(view, callback);
+                log.i("onShowCustomView");
+                YoutubeFullscreenDialog dialog = YoutubeFullscreenDialog.newInstance(vid);
+                dialog.show(requireActivity().getSupportFragmentManager(), dialog.getTag());
+            }
 
-        String htmlData = webChromeClient.getHTMLData(vid);
+            @Override
+            public void onHideCustomView() {
+                log.i("onHideCustomView()");
+                super.onHideCustomView();
+            }
+        });
+
+        String htmlData = CustomWebChromeClient.getHTMLData(vid);
         webView.loadData(htmlData, "text/html", "utf-8");
     }
 
