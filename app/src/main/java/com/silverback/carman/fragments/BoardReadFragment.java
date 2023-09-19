@@ -4,7 +4,6 @@ import static android.content.Context.INPUT_METHOD_SERVICE;
 import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_HEADER;
 import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_LIST;
 
-import android.app.Activity;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -18,6 +17,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.style.AbsoluteSizeSpan;
+import android.util.DisplayMetrics;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -58,11 +58,11 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
+import com.silverback.carman.YoutubeActivity;
 import com.silverback.carman.adapters.BoardCommentAdapter;
 import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.databinding.BoardFragmentReadBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
-import com.silverback.carman.dialogs.YoutubeFullscreenDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -115,6 +115,7 @@ public class BoardReadFragment extends DialogFragment implements
     private InputMethodManager imm;
 
     private BoardFragmentReadBinding binding;
+    private WebView webView;
 
     private SpannableStringBuilder autoTitle;
     private String pageTitle;
@@ -236,6 +237,7 @@ public class BoardReadFragment extends DialogFragment implements
         return binding.getRoot();
     }
 
+
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
@@ -264,6 +266,7 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        if(webView != null) webView.reload();
     }
 
     @Override
@@ -391,6 +394,7 @@ public class BoardReadFragment extends DialogFragment implements
     @SuppressWarnings("setJavaScriptEnabled")
     @Override
     public void onYoutubeFullscreen(WebView webView, String vid) {
+        this.webView = webView;
         //CustomWebChromeClient webChromeClient = new CustomWebChromeClient(binding.frameYoutube, binding.appbarBoardRead);
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
@@ -402,9 +406,10 @@ public class BoardReadFragment extends DialogFragment implements
             @Override
             public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
                 //super.onShowCustomView(view, callback);
-                log.i("onShowCustomView");
-                YoutubeFullscreenDialog dialog = YoutubeFullscreenDialog.newInstance(vid);
-                dialog.show(requireActivity().getSupportFragmentManager(), dialog.getTag());
+                log.i("onShowCustomView< %s, %s", webView.getHeight(), webView.getWidth());
+                Intent intent = new Intent(getActivity(), YoutubeActivity.class);
+                intent.putExtra("vid", vid);
+                startActivity(intent);
             }
 
             @Override
@@ -413,6 +418,10 @@ public class BoardReadFragment extends DialogFragment implements
                 super.onHideCustomView();
             }
         });
+
+        DisplayMetrics metrics = new DisplayMetrics();
+        requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
+        log.i("Display Metrics: %s, %s", metrics.widthPixels / (int)metrics.density, metrics.heightPixels);
 
         String htmlData = CustomWebChromeClient.getHTMLData(vid);
         webView.loadData(htmlData, "text/html", "utf-8");

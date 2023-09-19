@@ -1,7 +1,10 @@
 package com.silverback.carman.utils;
 
+import android.app.ActionBar;
 import android.app.Activity;
+import android.content.Context;
 import android.content.pm.ActivityInfo;
+import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
@@ -10,6 +13,7 @@ import android.widget.FrameLayout;
 import androidx.fragment.app.DialogFragment;
 
 import com.silverback.carman.BoardActivity;
+import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -17,51 +21,51 @@ public class CustomWebChromeClient extends WebChromeClient {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(CustomWebChromeClient.class);
 
-    private WebChromeClient.CustomViewCallback callback;
-    private FrameLayout.LayoutParams params;
-    private ViewGroup content;
-    private ViewGroup parent;
+    private final Activity activity;
+    private final FrameLayout frameLayout;
+    private WebChromeClient.CustomViewCallback customViewCallback;
     private View customView;
     private int originalOrientation;
 
-    public CustomWebChromeClient() {
-        params= new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT);
-
+    public CustomWebChromeClient(Activity activity) {
+        this.activity = activity;
+        this.frameLayout = activity.findViewById(R.id.frameLayout);
     }
 
     @Override
     public void onHideCustomView() {
+
         if(customView == null) return;
-        parent.removeView(customView);
-        parent.setVisibility(View.GONE);
-        content.setVisibility(View.VISIBLE);
+        frameLayout.removeView(customView);
         customView = null;
+        customViewCallback.onCustomViewHidden();
+
+        activity.setRequestedOrientation(originalOrientation);
+        activity.getWindow().getDecorView().setSystemUiVisibility(View.GONE);
     }
 
     @Override
     public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
-        log.i("onShowCustomView: %s", view);
         if(customView != null) {
             onHideCustomView();
             return;
         }
 
-        view.setLayoutParams(params);
         customView = view;
-        //originalOrientation = activity.getRequestedOrientation();
-        this.callback = callback;
+        originalOrientation = activity.getRequestedOrientation();
+        customViewCallback = callback;
 
-        parent.addView(customView, params);
-        parent.setVisibility(View.VISIBLE);
-        content.setVisibility(View.GONE);
+        DisplayMetrics metrics = new DisplayMetrics();
+        activity.getWindowManager().getDefaultDisplay().getMetrics(metrics);
+        log.i("screen size: %s, %s", metrics.widthPixels, metrics.heightPixels);
 
-        log.i("screen orientation: %s", originalOrientation);
-
-        //activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-        //activity.getWindow().getDecorView().setSystemUiVisibility(View.VISIBLE);
+        frameLayout.addView(customView, new FrameLayout.LayoutParams(-1, -1));
+        frameLayout.setVisibility(View.VISIBLE);
+        activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+        activity.getWindow().getDecorView().setSystemUiVisibility(View.VISIBLE);
     }
+
+
 
     public static String getHTMLData(String id) {
         return "<!DOCTYPE html>\n" +
@@ -105,7 +109,7 @@ public class CustomWebChromeClient extends WebChromeClient {
                 "      }\n" +
                 "      function stopVideo() {\n" +
                 "        player.stopVideo();\n" +
-                "      }\n" +
+                "      }\n" + "" +
                 "    </script>\n" +
                 "  </body>\n" +
                 "</html>";
