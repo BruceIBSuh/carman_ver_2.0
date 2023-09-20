@@ -124,7 +124,6 @@ public class BoardImageSpanHandler implements SpanWatcher {
     public void setImageSpan(ImageSpan span, boolean isYoutube) {
         int curpos = editText.getSelectionStart();
         int imgTag = (spanList.size() == 0)? 0 : getSpanTag(curpos);
-        //String markup = isYoutube ?  ("[youtube_" + imgTag + "]\n") : ("[image_" + imgTag + "]\n");
         String markup = "[image_" + imgTag + "]\n";
         editable.insert(curpos, markup);
         editable.setSpan(this, curpos, curpos + markup.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

@@ -290,18 +290,12 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     @Override
     public int getItemViewType(int position) {
         switch (position) {
-            case 0:
-                return POST_CONTENT;
-            case 1:
-                return BANNER_ADMOB;
-            case 2:
-                return COMMENT_HEADER;
-            case 3:
-                return COMMENT_LIST;
-            case 4:
-                return DUMMY_VIEW;
-            default:
-                return -1;
+            case 0: return POST_CONTENT;
+            case 1: return BANNER_ADMOB;
+            case 2: return COMMENT_HEADER;
+            case 3: return COMMENT_LIST;
+            case 4: return DUMMY_VIEW;
+            default: return -1;
         }
     }
 
@@ -324,8 +318,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     }
 
     @Override
-    public void afterTextChanged(Editable s) {
-    }
+    public void afterTextChanged(Editable s) {}
 
     @Override
     public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
@@ -400,6 +393,13 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 prevImageId = webView.getId();
                 parent.addView(webView, webviewParams);
 
+                ConstraintSet webviewSet = new ConstraintSet();
+                webviewSet.clone(parent);
+                webviewSet.connect(webView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
+                webviewSet.connect(webView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
+                webviewSet.connect(webView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
+                webviewSet.applyTo(parent);
+
                 //String pattern1 = "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
                 String pattern2 = "https?:\\/\\/(?:[0-9A-Z-]+\\.)?(?:youtu\\.be\\/|youtube\\.com\\S*[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|<\\/a>))[?=&+%\\w]*";
                 Pattern compiledPattern = Pattern.compile(pattern2, Pattern.CASE_INSENSITIVE);
@@ -408,12 +408,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                     callback.onYoutubeFullscreen(webView, matcher.group(1));
                 }
 
-                ConstraintSet webviewSet = new ConstraintSet();
-                webviewSet.clone(parent);
-                webviewSet.connect(webView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 0);
-                webviewSet.connect(webView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 0);
-                webviewSet.connect(webView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
-                webviewSet.applyTo(parent);
+
             }
             start = m.end();
             index++;

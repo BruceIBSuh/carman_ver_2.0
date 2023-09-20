@@ -31,6 +31,7 @@ public class ImageChooserFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
+        setCancelable(false);
         LayoutInflater inflater = getLayoutInflater();
         binding = DialogImageChooserBinding.inflate(inflater);
 

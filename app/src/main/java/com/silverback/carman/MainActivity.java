@@ -169,8 +169,6 @@ public class MainActivity extends BaseActivity implements
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
 
-
-
         if(isFirstInit) {
             final String title = getString(R.string.dlg_main_permguide);
             final String path = FirebaseRemoteConfig.getInstance().getString("permission_guide");
@@ -224,11 +222,11 @@ public class MainActivity extends BaseActivity implements
         imgResUtil = new ApplyImageResourceUtil(this);
 
         binding.appbar.addOnOffsetChangedListener((appbar, offset) -> {
-            //if(infoBoard != -1) {
-                binding.viewSwitcher.setDisplayedChild(infoBoard);
-                float infobarAlpha = (float)(Math.abs(offset)) / binding.appbar.getTotalScrollRange();
-                binding.viewSwitcher.setAlpha(infobarAlpha);
-            //}
+            binding.viewSwitcher.setDisplayedChild(infoBoard);
+            float infobarAlpha = (float)(Math.abs(offset)) / binding.appbar.getTotalScrollRange();
+            binding.viewSwitcher.setAlpha(infobarAlpha);
+            int infobarVisibility = (Math.abs(offset) < 10)? View.GONE : View.VISIBLE;
+            binding.viewSwitcher.setVisibility(infobarVisibility);
         });
 
         binding.mainTopFrame.spinnerGas.setOnItemSelectedListener(this);
@@ -495,6 +493,7 @@ public class MainActivity extends BaseActivity implements
         Snackbar sb = Snackbar.make(binding.getRoot(), rationale, Snackbar.LENGTH_LONG);
         TextView tv = sb.getView().findViewById(com.google.android.material.R.id.snackbar_text);
         tv.setTextColor(Color.WHITE);
+
         sb.setAction(R.string.confirm, view -> {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             Uri uri = Uri.fromParts("package", getPackageName(), null);

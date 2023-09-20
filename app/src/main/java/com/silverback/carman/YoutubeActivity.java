@@ -19,7 +19,6 @@ import com.silverback.carman.utils.CustomWebChromeClient;
 
 public class YoutubeActivity extends AppCompatActivity {
 
-    private CustomWebChromeClient webChromeClient;
     private WebView webView;
 
     @SuppressLint("setJavaScriptenabled")
@@ -28,19 +27,20 @@ public class YoutubeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_youtube);
 
-        webChromeClient = new CustomWebChromeClient(YoutubeActivity.this);
-
         String vid = getIntent().getStringExtra("vid");
-        DisplayMetrics metrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(metrics);
-
+        CustomWebChromeClient webChromeClient = new CustomWebChromeClient(YoutubeActivity.this);
         webView = findViewById(R.id.webview);
-        String htmlData = CustomWebChromeClient.getHTMLData(vid);
-        webView.loadData(htmlData, "text/html", "utf-8");
-
         webView.getSettings().setJavaScriptEnabled(true);
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(webChromeClient);
+
+        DisplayMetrics metrics = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getMetrics(metrics);
+        int width = (int)(metrics.widthPixels / metrics.density);
+        int height = (int)((width * 9) / 16);
+
+        String htmlData = CustomWebChromeClient.getHTMLData(vid, width, height);
+        webView.loadData(htmlData, "text/html", "utf-8");
     }
 
     @Override

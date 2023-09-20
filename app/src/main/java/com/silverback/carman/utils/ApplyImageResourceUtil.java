@@ -206,17 +206,14 @@ public class ApplyImageResourceUtil {
 
                         Bitmap bitmap = resource;
                         boolean isYoutube = false;
-                        log.i("Image uri: %s", uri);
 
-                        //boolean b = Pattern.matches("^https?://", uri.toString());
-                        if(uri.toString().contains("http")) {
+                        if(uri.toString().contains("youtube")) {
                            bitmap = addYoutubeLogoToThumbnail(context, resource);
                            isYoutube = true;
                         }
 
                         ImageSpan imgSpan = new ImageSpan(context, bitmap);
                         spanHandler.setImageSpan(imgSpan, isYoutube);
-
                     }
 
                     @Override
@@ -225,13 +222,16 @@ public class ApplyImageResourceUtil {
     }
 
     @NonNull
-    private Bitmap addYoutubeLogoToThumbnail(Context context, Bitmap res) {
+    public Bitmap addYoutubeLogoToThumbnail(Context context, Bitmap res) {
         BitmapDrawable bitmapDrawable = (BitmapDrawable) ResourcesCompat.getDrawable (
                 context.getResources(), com.silverback.carman.R.drawable.logo_youtube, null
         );
 
         Bitmap combinedBitmap = Bitmap.createBitmap(res.getWidth(), res.getHeight(), res.getConfig());
-        Bitmap logo = Objects.requireNonNull(bitmapDrawable).getBitmap();
+        Bitmap logoDrawable = (Objects.requireNonNull(bitmapDrawable).getBitmap());
+        int width = logoDrawable.getWidth();
+        int height = logoDrawable.getHeight();
+        Bitmap logo = Bitmap.createScaledBitmap(logoDrawable, (int)(width * 0.7), (int)(height * 0.7), true);
         Canvas canvas = new Canvas(combinedBitmap);
         canvas.drawBitmap(res, 0f, 0f, null);
         canvas.drawBitmap(

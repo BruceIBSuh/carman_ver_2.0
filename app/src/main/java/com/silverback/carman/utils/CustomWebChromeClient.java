@@ -19,8 +19,6 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class CustomWebChromeClient extends WebChromeClient {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(CustomWebChromeClient.class);
-
     private final Activity activity;
     private final FrameLayout frameLayout;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -57,7 +55,6 @@ public class CustomWebChromeClient extends WebChromeClient {
 
         DisplayMetrics metrics = new DisplayMetrics();
         activity.getWindowManager().getDefaultDisplay().getMetrics(metrics);
-        log.i("screen size: %s, %s", metrics.widthPixels, metrics.heightPixels);
 
         frameLayout.addView(customView, new FrameLayout.LayoutParams(-1, -1));
         frameLayout.setVisibility(View.VISIBLE);
@@ -67,24 +64,22 @@ public class CustomWebChromeClient extends WebChromeClient {
 
 
 
-    public static String getHTMLData(String id) {
+    public static String getHTMLData(String id, int width, int height) {
         return "<!DOCTYPE html>\n" +
                 "<html>\n" +
-                "  <body>\n" +
+                "  <head><meta name=\"viewport\" content=\"target-densityDpi=device-dpi\"/></head>\n" +
+                "  <body style=\"margin:0;padding:0\">\n" +
                 "    <div id=\"player\"></div>\n" +
-                "\n" +
                 "    <script>\n" +
                 "      var tag = document.createElement('script');\n" +
-                "\n" +
                 "      tag.src = \"https://www.youtube.com/iframe_api\";\n" +
                 "      var firstScriptTag = document.getElementsByTagName('script')[0];\n" +
                 "      firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);\n" +
-                "\n" +
                 "      var player;\n" +
                 "      function onYouTubeIframeAPIReady() {\n" +
                 "        player = new YT.Player('player', {\n" +
-                "          height: '250',\n" +
-                "          width: '380',\n" +
+                "          height:'" + height + "',\n" +
+                "          width: '" + width + "',\n" +
                 "          videoId:'" + id + "',\n" +
                 "          playerVars: {\n" +
                 "            'playsinline': 1\n" +
@@ -95,11 +90,9 @@ public class CustomWebChromeClient extends WebChromeClient {
                 "          }\n" +
                 "        });\n" +
                 "      }\n" +
-                "\n" +
                 "      function onPlayerReady(event) {\n" +
                 "        event.target.playVideo();\n" +
                 "      }\n" +
-                "\n" +
                 "      var done = false;\n" +
                 "      function onPlayerStateChange(event) {\n" +
                 "        if (event.data == YT.PlayerState.PLAYING && !done) {\n" +

@@ -4,7 +4,6 @@ import static android.content.Context.INPUT_METHOD_SERVICE;
 
 import android.animation.ObjectAnimator;
 import android.app.Dialog;
-import android.content.Context;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -18,7 +17,6 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
-import android.webkit.WebView;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
@@ -44,16 +42,14 @@ import com.silverback.carman.adapters.BoardImageAdapter;
 import com.silverback.carman.databinding.BoardFragmentWriteBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.dialogs.ImageChooserFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.BoardImageSpanHandler;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.YoutubePostingtUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
-
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -71,7 +67,6 @@ public class BoardWriteFragment extends DialogFragment implements
         CompoundButton.OnCheckedChangeListener,
         BoardImageAdapter.OnBoardAttachImageListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardWriteFragment.class);
     private FirebaseFirestore firestore;
     private BoardFragmentWriteBinding binding;
     private ApplyImageResourceUtil imageUtil;
@@ -84,7 +79,6 @@ public class BoardWriteFragment extends DialogFragment implements
 
     private List<String> checkedItem;
     private List<Uri> uriImageList;
-    private List<Uri> uriYoutubeThumbnail;
 
     private SparseArray<Uri> sparseUriArray;
     private List<String> cbAutoFilter;
@@ -95,6 +89,7 @@ public class BoardWriteFragment extends DialogFragment implements
     private boolean isGeneral;
     private boolean isLocked;
     private int autoPage;
+    private int autoId;
 
 
     @Keep
@@ -110,11 +105,11 @@ public class BoardWriteFragment extends DialogFragment implements
             isLocked = getArguments().getBoolean("isLocked");
             checkedItem = getArguments().getStringArrayList("checkedList");
             autofilter = getArguments().getString("autofilter");
+            autoId = getArguments().getInt("autoId");
         }
 
         firestore = FirebaseFirestore.getInstance();
         uriImageList = new ArrayList<>();
-        uriYoutubeThumbnail = new ArrayList<>();
         sparseUriArray = new SparseArray<>();
         cbAutoFilter = new ArrayList<>();
         imageAdapter = new BoardImageAdapter(getContext(), uriImageList, this);
@@ -123,9 +118,6 @@ public class BoardWriteFragment extends DialogFragment implements
 
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         imgViewModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
-
-
-
     }
 
     @Override
@@ -135,12 +127,10 @@ public class BoardWriteFragment extends DialogFragment implements
 
         binding = BoardFragmentWriteBinding.inflate(inflater);
         binding.toolbarBoardWrite.setTitle(getString(R.string.board_write_toolbar_title));
-
         binding.tvWriteGuide.setText(getString(R.string.board_posting_guide));
-
-        binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(
-                ContextCompat.getColor(requireContext(), android.R.color.holo_blue_light),
-                android.graphics.PorterDuff.Mode.SRC_IN);
+//        binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(
+//                ContextCompat.getColor(requireContext(), android.R.color.holo_orange_dark),
+//                android.graphics.PorterDuff.Mode.SRC_IN);
 
         binding.toolbarBoardWrite.setNavigationOnClickListener(v -> dismiss());
         createPostWriteMenu();
@@ -188,10 +178,8 @@ public class BoardWriteFragment extends DialogFragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
         imgViewModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
             sparseUriArray.put(sparseArray.keyAt(0), sparseArray.valueAt(0));
-            log.i("uriImageList in onViewCreated: %s", uriImageList.size());
             if(uriImageList.size() == sparseUriArray.size()) uploadPostToFirestore();
         });
     }
@@ -228,17 +216,17 @@ public class BoardWriteFragment extends DialogFragment implements
 
     @Override
     public void onCheckedChanged(CompoundButton chkbox, boolean isChecked) {
-        log.i("oncheckedchanged: %s, %s", chkbox.getText(), isChecked);
         if(isChecked) cbAutoFilter.add(chkbox.getText().toString());
         else cbAutoFilter.remove(chkbox.getText().toString());
-        for(String autofilter : cbAutoFilter) log.i("cbAutoFter: %s, %s", cbAutoFilter.size(), autofilter);
     }
 
     private void createPostWriteMenu() {
         binding.toolbarBoardWrite.inflateMenu(R.menu.options_board_write);
         binding.toolbarBoardWrite.setOnMenuItemClickListener(item -> {
-            binding.progbarBoardUploading.setVisibility(View.VISIBLE);
-            uploadImageToStorage();
+            //binding.progbarBoardUploading.setVisibility(View.VISIBLE);
+            if(uriImageList.size() == 0) uploadPostToFirestore();
+            else uploadImageToStorage();
+
             return true;
         });
     }
@@ -264,6 +252,7 @@ public class BoardWriteFragment extends DialogFragment implements
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         params.setMarginStart(10);
+        binding.layoutAutofilter.removeAllViews();
 
         try { jsonAutoArray = new JSONArray(json);}
         catch(JSONException e) {e.printStackTrace();}
@@ -321,7 +310,6 @@ public class BoardWriteFragment extends DialogFragment implements
 
         DialogFragment dialog = new ImageChooserFragment();
         dialog.show(getChildFragmentManager(), "ImageMediaChooser");
-
         getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
             if(req.matches("requestMedia")) {
                 final int type = res.getInt("mediaType");
@@ -334,8 +322,11 @@ public class BoardWriteFragment extends DialogFragment implements
                     generalDialog.show(getChildFragmentManager(), generalDialog.getTag());
 
                     getChildFragmentManager().setFragmentResultListener("youtube", generalDialog, (req2, res2) -> {
-                        if(req2.matches("youtube"))
-                            downloadYoutubeThumbnail(res2.getString("youtubeLink"));
+                        //if(req2.matches("youtube")) {
+                            YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
+                            this.imageUri = youtubeUtil.downloadYoutubeThumbnail(res2.getString("youtubeLink"));
+                            addImageThumbnail(imageUri);
+                        //}
                     });
                 }
             }
@@ -344,19 +335,6 @@ public class BoardWriteFragment extends DialogFragment implements
         int start = binding.etPostContent.getSelectionStart();
         int end = binding.etPostContent.getSelectionEnd();
         binding.etPostContent.getText().replace(start, end, "\n");
-    }
-
-    private void downloadYoutubeThumbnail(String youtubeUrl) {
-        final String regex =  "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
-        String vid ="";
-        Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
-        Matcher matcher = pattern.matcher(youtubeUrl);
-        if (matcher.matches()) vid = matcher.group(1);
-
-        String youtubeThumbnail = "http://img.youtube.com/vi/" + vid + "/" + "0.jpg";
-        Uri youtubeUri = Uri.parse(youtubeThumbnail);
-        this.imageUri = youtubeUri;
-        addImageThumbnail(youtubeUri);
     }
 
     public void addImageThumbnail(Uri uri) {
@@ -372,11 +350,10 @@ public class BoardWriteFragment extends DialogFragment implements
 
         for(int i = 0; i < uriImageList.size(); i++) {
             final Uri uri = uriImageList.get(i);
-            if(uri.toString().contains("http://img.youtube.com/vi/")) {
-                log.i("youtube thumbnail");
+            if(uri.toString().contains("youtube")) {
                 isYoutube = true;
                 sparseUriArray.put(i, uri);
-                if(uriImageList.size() == sparseUriArray.size()) uploadPostToFirestore();
+                //if(uriImageList.size() == sparseUriArray.size()) uploadPostToFirestore();
 
             } else {
                 isYoutube = false;
@@ -384,7 +361,7 @@ public class BoardWriteFragment extends DialogFragment implements
             }
         }
 
-        if(isYoutube || uriImageList.size() == 0) uploadPostToFirestore();
+        if(isYoutube) uploadPostToFirestore();
     }
 
     private void uploadPostToFirestore() {
@@ -421,12 +398,12 @@ public class BoardWriteFragment extends DialogFragment implements
             if(doc.exists()) {
                 post.put("user_pic", doc.getString("user_pic"));
                 firestore.collection("user_post").add(post).addOnSuccessListener(postRef -> {
-                    binding.progbarBoardUploading.setVisibility(View.GONE);
                     fragmentModel.getNewPosting().setValue(postRef);
+                    //binding.progbarBoardUploading.setVisibility(View.GONE);
                     dismiss();
                 }).addOnFailureListener(e -> {
                     e.printStackTrace();
-                    binding.progbarBoardUploading.setVisibility(View.GONE);
+                    //binding.progbarBoardUploading.setVisibility(View.GONE);
                     Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
                     dismiss();
                 });
@@ -435,7 +412,7 @@ public class BoardWriteFragment extends DialogFragment implements
 
         }).addOnFailureListener(e -> {
             e.printStackTrace();
-            binding.progbarBoardUploading.setVisibility(View.GONE);
+            //binding.progbarBoardUploading.setVisibility(View.GONE);
             Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
             dismiss();
         });

@@ -234,6 +234,7 @@ public class BoardActivity extends BaseActivity implements
         args.putString("userId", userId);
         args.putString("userName", userName);
         args.putInt("page", postingPage);
+        args.putInt("autoId", autoId);
         if(postingPage == PostingBoard.AUTOCLUB.ordinal()) {
             args.putString("autofilter", jsonAutoFilter);
             args.putBoolean("isLocked", isLocked);
@@ -422,9 +423,11 @@ public class BoardActivity extends BaseActivity implements
 
     public void getAttachedImageUri(Uri uri) {
         Fragment fragment = getSupportFragmentManager().findFragmentById(android.R.id.content);
+        log.i("getAttachedImageUri: %s, %s", fragment, uri);
         if(fragment instanceof BoardWriteFragment) {
             writePostFragment.addImageThumbnail(uri);
         } else if(fragment instanceof BoardEditFragment) {
+            log.i("BoardEditFragment");
             ((BoardEditFragment)fragment).addImageThumbnail(uri);
         }
     }

@@ -309,12 +309,12 @@ public class BoardReadFragment extends DialogFragment implements
             }
 
             editFragment.setArguments(editBundle);
-            editFragment.show(requireActivity().getSupportFragmentManager(), editFragment.getTag());
-//            getChildFragmentManager().beginTransaction()
-//                    .addToBackStack(null)
-//                    .replace(android.R.id.content, editFragment)
-//                    .commit();
-//            dismiss();
+            requireActivity().getSupportFragmentManager().beginTransaction()
+                    .addToBackStack("editFragment")
+                    .replace(android.R.id.content, editFragment)
+                    .commit();
+
+            //editFragment.show(requireActivity().getSupportFragmentManager(), editFragment.getTag());
             return true;
 
         } else if(menuItem.getItemId() == R.id.action_board_delete) {
@@ -336,7 +336,6 @@ public class BoardReadFragment extends DialogFragment implements
                     });
                 }
             });
-
 
             return true;
 
@@ -395,18 +394,13 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onYoutubeFullscreen(WebView webView, String vid) {
         this.webView = webView;
-        //CustomWebChromeClient webChromeClient = new CustomWebChromeClient(binding.frameYoutube, binding.appbarBoardRead);
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
-        //webSettings.setLoadWithOverviewMode(true);
-        //webSettings.setUseWideViewPort(true);
         webView.setWebViewClient(new WebViewClient());
-        //webView.setWebChromeClient(webChromeClient);
         webView.setWebChromeClient(new WebChromeClient(){
             @Override
             public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
-                //super.onShowCustomView(view, callback);
-                log.i("onShowCustomView< %s, %s", webView.getHeight(), webView.getWidth());
+                super.onShowCustomView(view, callback);
                 Intent intent = new Intent(getActivity(), YoutubeActivity.class);
                 intent.putExtra("vid", vid);
                 startActivity(intent);
@@ -414,16 +408,17 @@ public class BoardReadFragment extends DialogFragment implements
 
             @Override
             public void onHideCustomView() {
-                log.i("onHideCustomView()");
                 super.onHideCustomView();
             }
         });
 
         DisplayMetrics metrics = new DisplayMetrics();
         requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
-        log.i("Display Metrics: %s, %s", metrics.widthPixels / (int)metrics.density, metrics.heightPixels);
+        log.i("DisplayMetrics: %s, %s, %s, %s", metrics.density, metrics.densityDpi, metrics.widthPixels, metrics.heightPixels);
+        int width = (int)(metrics.widthPixels / metrics.density);
+        int height = (int)((width * 9) / 16);
 
-        String htmlData = CustomWebChromeClient.getHTMLData(vid);
+        String htmlData = CustomWebChromeClient.getHTMLData(vid, width, height);
         webView.loadData(htmlData, "text/html", "utf-8");
     }
 

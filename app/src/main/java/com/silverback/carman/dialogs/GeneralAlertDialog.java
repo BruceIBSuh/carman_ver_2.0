@@ -76,7 +76,15 @@ public class GeneralAlertDialog extends DialogFragment {
                 }
             });
 
-        } else binding.tvMessage.setText(message);
+        } else {
+            binding.tvMessage.setVisibility(View.VISIBLE);
+            binding.tvMessage.setText(message);
+
+            binding.etYoutubeLink.setVisibility(View.GONE);
+            binding.imgviewAttachLink.setVisibility(View.GONE);
+            binding.imgviewYoutube.setVisibility(View.GONE);
+
+        }
 
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setView(binding.getRoot()).setPositiveButton(getString(R.string.btn_confirm), (dialog, which) -> {

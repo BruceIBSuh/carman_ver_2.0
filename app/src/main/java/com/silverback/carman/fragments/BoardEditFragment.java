@@ -3,7 +3,6 @@ package com.silverback.carman.fragments;
 import static android.content.Context.INPUT_METHOD_SERVICE;
 
 import android.app.Dialog;
-import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
@@ -27,7 +26,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.bumptech.glide.Glide;
@@ -44,13 +42,17 @@ import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardImageAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.BoardFragmentEditBinding;
+import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.dialogs.ImageChooserFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.BoardImageSpanHandler;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
+import com.silverback.carman.utils.YoutubePostingtUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
@@ -70,13 +72,14 @@ public class BoardEditFragment extends DialogFragment implements
         CompoundButton.OnCheckedChangeListener,
         BoardImageAdapter.OnBoardAttachImageListener {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardEditFragment.class);
+
     private static final String REGEX_MARKUP = "\\[image_\\d]\\n";
 
     private BoardFragmentEditBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseStorage storage;
     private DocumentReference docRef;
-    private SharedPreferences mSettings;
     private UploadBitmapTask bitmapTask;
 
     private ApplyImageResourceUtil imageUtil;
@@ -112,6 +115,7 @@ public class BoardEditFragment extends DialogFragment implements
             documentId = getArguments().getString("documentId");
             position = getArguments().getInt("position");
             page = getArguments().getInt("page");
+            autoId = getArguments().getInt("autoId");
             title = getArguments().getString("postTitle");
             content = getArguments().getString("postContent");
             uriStringList = getArguments().getStringArrayList("uriImgList");
@@ -119,7 +123,6 @@ public class BoardEditFragment extends DialogFragment implements
         }
 
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity());
-        mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         storage = FirebaseStorage.getInstance();
         docRef = FirebaseFirestore.getInstance().collection("user_post").document(documentId);
         imageUtil = new ApplyImageResourceUtil(getContext());
@@ -148,6 +151,7 @@ public class BoardEditFragment extends DialogFragment implements
         binding.toolbarBoardEdit.inflateMenu(R.menu.options_board_write);
         binding.toolbarBoardEdit.setNavigationOnClickListener(view -> dismiss());
         binding.toolbarBoardEdit.setOnMenuItemClickListener(item -> {
+
             updateImageToStorage();
             return true;
         });
@@ -163,7 +167,6 @@ public class BoardEditFragment extends DialogFragment implements
             binding.editRecyclerImages.setAdapter(imgAdapter);
         }
 
-
         SpannableStringBuilder ssb = new SpannableStringBuilder(content);
         binding.etEditContent.setText(ssb);
         spanHandler = new BoardImageSpanHandler(binding.etEditContent, this);
@@ -178,9 +181,10 @@ public class BoardEditFragment extends DialogFragment implements
                 if(isAutoclub) {
                     isGeneral = toObject.isGeneral;
                     binding.scrollAutofilter.setVisibility(View.VISIBLE);
-                    mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData ->
-                            setEditAutoClubChkbox(autoData, toObject.getAutofilter())
-                    );
+                    mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
+                        log.i("auto data: %s, %s", autoId, autoData);
+                        setEditAutoClubChkbox(autoData, toObject.getAutofilter());
+                    });
                 }
             }
 
@@ -319,6 +323,7 @@ public class BoardEditFragment extends DialogFragment implements
         List<ImageSpan> spanList = new ArrayList<>();
         final float scale = getResources().getDisplayMetrics().density;
         int size = (int)(Constants.IMAGESPAN_THUMBNAIL_SIZE * scale + 0.5f);
+
         int index = 0;
         while(m.find()) {
             final int pos = index;
@@ -329,9 +334,14 @@ public class BoardEditFragment extends DialogFragment implements
                     .load(uri)
                     .into(new CustomTarget<Bitmap>(){
                         @Override
-                        public void onResourceReady(
-                                @NonNull Bitmap res, @Nullable Transition<? super Bitmap> transition) {
-                            ImageSpan imgspan = new ImageSpan(requireContext(), res);
+                        public void onResourceReady(@NonNull Bitmap res,
+                                                    @Nullable Transition<? super Bitmap> transition) {
+                            Bitmap bitmap = res;
+                            if(uri.toString().contains("youtube")) {
+                                bitmap = imageUtil.addYoutubeLogoToThumbnail(requireContext(), res);
+                            }
+
+                            ImageSpan imgspan = new ImageSpan(requireContext(), bitmap);
                             sparseSpanArray.put(pos, imgspan);
                             if(sparseSpanArray.size() == uriStringList.size()) {
                                 for(int i = 0; i < sparseSpanArray.size(); i++)
@@ -357,14 +367,29 @@ public class BoardEditFragment extends DialogFragment implements
         }
 
         DialogFragment dialog = new ImageChooserFragment();
+        dialog.show(getChildFragmentManager(), "ImageMediaChooser");
         getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
             if(req.matches("requestMedia")) {
                 final int type = res.getInt("mediaType");
-                ((BoardActivity)requireActivity()).chooseImageMedia(type);
+                if(type != Constants.YOUTUBE) {
+                    ((BoardActivity)requireActivity()).chooseImageMedia(type);
+                } else {
+                    String title = "YouTube";
+                    String msg = "";
+                    GeneralAlertDialog generalDialog = GeneralAlertDialog.newInstance(title, msg, Constants.YOUTUBE);
+                    generalDialog.show(getChildFragmentManager(), generalDialog.getTag());
+
+                    getChildFragmentManager().setFragmentResultListener("youtube", generalDialog, (req2, res2) -> {
+                        if(req2.matches("youtube")) {
+                            YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
+                            mImageUri = youtubeUtil.downloadYoutubeThumbnail(res2.getString("youtubeLink"));
+                            //this.imageUri = downloadYoutubeThumbnail(res2.getString("youtubeLink"));
+                            addImageThumbnail(mImageUri);
+                        }
+                    });
+                }
             }
         });
-
-        dialog.show(getChildFragmentManager(), "ImageMediaChooser");
 
         int start = binding.etEditContent.getSelectionStart();
         int end = binding.etEditContent.getSelectionEnd();
@@ -372,6 +397,7 @@ public class BoardEditFragment extends DialogFragment implements
     }
 
     public void addImageThumbnail(Uri uri) {
+        log.i("add image thumbnail in Editfragment: %s", uri);
         mImageUri = uri;
         //ApplyImageResourceUtil.applyGlideToImageSpan(getContext(), uri, spanHandler);
         imageUtil.applyGlideToImageSpan(getContext(), uri, spanHandler);
@@ -381,7 +407,7 @@ public class BoardEditFragment extends DialogFragment implements
         ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
         if(!doEmptyCheck()) return;
-        binding.tvPbMessage.setText(getString(R.string.board_image_compress));
+        //binding.tvPbMessage.setText(getString(R.string.board_image_compress));
 
         List<String> tempList = new ArrayList<>();
         for(Uri uri : uriEditList) tempList.add(uri.toString());
@@ -407,7 +433,7 @@ public class BoardEditFragment extends DialogFragment implements
 
     private void updatePost() {
         if (documentId == null || TextUtils.isEmpty(documentId)) return;
-        binding.tvPbMessage.setText(getString(R.string.board_post_update));
+        //binding.tvPbMessage.setText(getString(R.string.board_post_update));
 
         Map<String, Object> editedPost = new HashMap<>();
         editedPost.put("post_title", binding.etBoardEditTitle.getText().toString());
@@ -426,7 +452,7 @@ public class BoardEditFragment extends DialogFragment implements
         }
 
         docRef.set(editedPost, SetOptions.merge()).addOnSuccessListener(aVoid -> {
-            binding.pbContainer.setVisibility(View.GONE);
+            //binding.pbContainer.setVisibility(View.GONE);
             SparseArray<Object> sparseArray = new SparseArray<>();
             sparseArray.put(position, docRef);
             sharedModel.getEditedPosting().setValue(sparseArray);

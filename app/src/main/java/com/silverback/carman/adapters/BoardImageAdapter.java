@@ -64,7 +64,8 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        GridviewBoardImagesBinding binding = GridviewBoardImagesBinding.inflate(LayoutInflater.from(context), parent, false);
+        GridviewBoardImagesBinding binding = GridviewBoardImagesBinding.inflate(
+                LayoutInflater.from(context), parent, false);
         return new ViewHolder(binding);
     }
 
@@ -82,7 +83,7 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
 
     private void bindImageToHolder(ViewHolder holder, Uri uri) {
         log.i("uri in BoardImageAdapter: %s", uri);
-        if(uri.toString().contains("http")) holder.getYoutubeLogo().setVisibility(View.VISIBLE);
+        if(uri.toString().contains("youtube")) holder.getYoutubeLogo().setVisibility(View.VISIBLE);
         else holder.getYoutubeLogo().setVisibility(View.GONE);
 
         Glide.with(context).asBitmap().load(uri).override(100).into(new CustomTarget<Bitmap>(){
