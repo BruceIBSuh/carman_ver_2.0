@@ -1,20 +1,13 @@
 package com.silverback.carman;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.FrameLayout;
 
-import com.silverback.carman.databinding.ActivityYoutubeBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
+import androidx.appcompat.app.AppCompatActivity;
+
 import com.silverback.carman.utils.CustomWebChromeClient;
 
 public class YoutubeActivity extends AppCompatActivity {

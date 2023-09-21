@@ -29,11 +29,16 @@ import com.silverback.carman.databinding.MainContentCarlifeBinding;
 import com.silverback.carman.databinding.MainContentExpenseBinding;
 import com.silverback.carman.databinding.MainContentFooterBinding;
 import com.silverback.carman.databinding.MainContentNotificationBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.YoutubePostingtUtil;
 
 import java.util.List;
 
 public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
 
     public enum ContentType {
         NOTIFICATION,
@@ -160,7 +165,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 break;
 
             case CARLIFE:
-                firestore.collection("user_post").orderBy("timestamp", Query.Direction.DESCENDING)
+                firestore.collection("user_post").whereEqualTo("isGeneral", true)
+                        .orderBy("timestamp", Query.Direction.DESCENDING)
                         .limit(Constants.MAIN_RECENT_POST_NUM)
                         .addSnapshotListener((querySnapshots, e) -> {
                             if(e != null || querySnapshots == null) return;
@@ -252,10 +258,19 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private void attachThumbnailIcon(DocumentSnapshot snapshot, ImageView imgview) {
         if(snapshot.get("post_images") != null) {
+            YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
             List<?> imageList = (List<?>)snapshot.get("post_images");
             assert imageList != null;
+
             Uri imgUri = Uri.parse((String)imageList.get(0));
-            Glide.with(context).load(imgUri).fitCenter().into(imgview);
+            log.i("youtube: %s", imgUri);
+            if(((String)imageList.get(0)).contains("img.youtube.com")) {
+                log.i("check youtube uri");
+                youtubeUtil.applyGlideToYoutube(context, imgUri, imgview);
+
+            } else Glide.with(context).load(imgUri).fitCenter().into(imgview);
+
+
         }
     }
 }

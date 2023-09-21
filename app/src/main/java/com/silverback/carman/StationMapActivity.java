@@ -59,8 +59,7 @@ public class StationMapActivity extends AppCompatActivity implements
         OnMapReadyCallback,
         RecyclerItemDecoUtil.RecyclerStickyHeaderListener,
         AppBarLayout.OnOffsetChangedListener,
-        LocationSource, LocationListener
-{
+        LocationSource, LocationListener {
 
     public enum StationMap { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }

@@ -60,9 +60,13 @@ public class GeneralAlertDialog extends DialogFragment {
         DialogAlertGeneralBinding binding = DialogAlertGeneralBinding.inflate(inflater);
         binding.tvAlertTitle.setText(title);
 
+        binding.tvAlertTitle.setText(title);
+
         if(category == Constants.YOUTUBE) {
             binding.tvMessage.setVisibility(View.GONE);
-            binding.etYoutubeLink.setVisibility(View.VISIBLE);
+            binding.layoutYoutube.setVisibility(View.VISIBLE);
+            binding.imgviewYoutube.setVisibility(View.VISIBLE);
+
             binding.imgviewYoutube.setOnClickListener(v -> {
                 Intent youtubeIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com"));
                 startActivity(youtubeIntent);
@@ -81,9 +85,7 @@ public class GeneralAlertDialog extends DialogFragment {
             binding.tvMessage.setText(message);
 
             binding.etYoutubeLink.setVisibility(View.GONE);
-            binding.imgviewAttachLink.setVisibility(View.GONE);
-            binding.imgviewYoutube.setVisibility(View.GONE);
-
+            binding.layoutYoutube.setVisibility(View.GONE);
         }
 
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());

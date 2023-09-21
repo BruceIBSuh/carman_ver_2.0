@@ -20,10 +20,12 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -44,8 +46,6 @@ import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.BoardFragmentEditBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.dialogs.ImageChooserFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -71,8 +71,6 @@ public class BoardEditFragment extends DialogFragment implements
         BoardImageSpanHandler.OnImageSpanListener,
         CompoundButton.OnCheckedChangeListener,
         BoardImageAdapter.OnBoardAttachImageListener {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardEditFragment.class);
 
     private static final String REGEX_MARKUP = "\\[image_\\d]\\n";
 
@@ -151,10 +149,15 @@ public class BoardEditFragment extends DialogFragment implements
         binding.toolbarBoardEdit.inflateMenu(R.menu.options_board_write);
         binding.toolbarBoardEdit.setNavigationOnClickListener(view -> dismiss());
         binding.toolbarBoardEdit.setOnMenuItemClickListener(item -> {
-
-            updateImageToStorage();
+            binding.progbarBoardUpdate.setVisibility(View.VISIBLE);
+            if(uriEditList.size() > 0) updateImageToStorage();
+            else updatePost();
             return true;
         });
+
+        binding.progbarBoardUpdate.getIndeterminateDrawable().setColorFilter(
+                ContextCompat.getColor(requireContext(), android.R.color.holo_red_light),
+                android.graphics.PorterDuff.Mode.SRC_IN);
 
         binding.etBoardEditTitle.setText(title);
         binding.btnAttachImage.setOnClickListener(button -> selectImageMedia());
@@ -181,10 +184,9 @@ public class BoardEditFragment extends DialogFragment implements
                 if(isAutoclub) {
                     isGeneral = toObject.isGeneral;
                     binding.scrollAutofilter.setVisibility(View.VISIBLE);
-                    mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
-                        log.i("auto data: %s, %s", autoId, autoData);
-                        setEditAutoClubChkbox(autoData, toObject.getAutofilter());
-                    });
+                    mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData ->
+                            setEditAutoClubChkbox(autoData, toObject.getAutofilter())
+                    );
                 }
             }
 
@@ -214,7 +216,9 @@ public class BoardEditFragment extends DialogFragment implements
         super.onViewCreated(view, savedInstanceState);
 
         sharedModel.getImageChooser().observe(getViewLifecycleOwner(), chooser -> {
-            if(chooser > 0) ((BoardActivity)requireActivity()).chooseImageMedia(chooser);
+            if(chooser > 0) {
+                ((BoardActivity)requireActivity()).chooseImageMedia(chooser);
+            }
         });
 
         imgModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
@@ -268,6 +272,7 @@ public class BoardEditFragment extends DialogFragment implements
     }
 
     private void setEditAutoClubChkbox(String json, List<String> filterList) {
+        binding.layoutAutofilter.removeAllViews();
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         params.setMarginEnd(10);
@@ -338,7 +343,8 @@ public class BoardEditFragment extends DialogFragment implements
                                                     @Nullable Transition<? super Bitmap> transition) {
                             Bitmap bitmap = res;
                             if(uri.toString().contains("youtube")) {
-                                bitmap = imageUtil.addYoutubeLogoToThumbnail(requireContext(), res);
+                                YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
+                                bitmap = youtubeUtil.addYoutubeLogoToThumbnail(requireContext(), res, 0.7f);
                             }
 
                             ImageSpan imgspan = new ImageSpan(requireContext(), bitmap);
@@ -383,7 +389,6 @@ public class BoardEditFragment extends DialogFragment implements
                         if(req2.matches("youtube")) {
                             YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
                             mImageUri = youtubeUtil.downloadYoutubeThumbnail(res2.getString("youtubeLink"));
-                            //this.imageUri = downloadYoutubeThumbnail(res2.getString("youtubeLink"));
                             addImageThumbnail(mImageUri);
                         }
                     });
@@ -397,9 +402,7 @@ public class BoardEditFragment extends DialogFragment implements
     }
 
     public void addImageThumbnail(Uri uri) {
-        log.i("add image thumbnail in Editfragment: %s", uri);
         mImageUri = uri;
-        //ApplyImageResourceUtil.applyGlideToImageSpan(getContext(), uri, spanHandler);
         imageUtil.applyGlideToImageSpan(getContext(), uri, spanHandler);
     }
 
@@ -407,15 +410,12 @@ public class BoardEditFragment extends DialogFragment implements
         ((InputMethodManager)requireActivity().getSystemService(INPUT_METHOD_SERVICE))
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
         if(!doEmptyCheck()) return;
-        //binding.tvPbMessage.setText(getString(R.string.board_image_compress));
 
         List<String> tempList = new ArrayList<>();
         for(Uri uri : uriEditList) tempList.add(uri.toString());
         if(uriStringList != null && uriStringList.size() > 0) {
             uriStringList.removeAll(tempList);
-            for(String url : uriStringList) {
-                storage.getReferenceFromUrl(url).delete();
-            }
+            for(String url : uriStringList) storage.getReferenceFromUrl(url).delete();
             uriStringList.clear();
         }
 
@@ -433,7 +433,6 @@ public class BoardEditFragment extends DialogFragment implements
 
     private void updatePost() {
         if (documentId == null || TextUtils.isEmpty(documentId)) return;
-        //binding.tvPbMessage.setText(getString(R.string.board_post_update));
 
         Map<String, Object> editedPost = new HashMap<>();
         editedPost.put("post_title", binding.etBoardEditTitle.getText().toString());
@@ -452,12 +451,16 @@ public class BoardEditFragment extends DialogFragment implements
         }
 
         docRef.set(editedPost, SetOptions.merge()).addOnSuccessListener(aVoid -> {
-            //binding.pbContainer.setVisibility(View.GONE);
+            binding.progbarBoardUpdate.setVisibility(View.GONE);
             SparseArray<Object> sparseArray = new SparseArray<>();
             sparseArray.put(position, docRef);
             sharedModel.getEditedPosting().setValue(sparseArray);
             dismiss();
-        }).addOnFailureListener(Throwable::printStackTrace);
+        }).addOnFailureListener(e -> {
+            e.printStackTrace();
+            Toast.makeText(getContext(), e.toString(), Toast.LENGTH_SHORT).show();
+            binding.progbarBoardUpdate.setVisibility(View.GONE);
+        });
     }
 
     private boolean doEmptyCheck() {

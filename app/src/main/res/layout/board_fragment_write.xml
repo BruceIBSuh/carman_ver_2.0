@@ -61,8 +61,8 @@
     <ProgressBar style="@android:style/Widget.Holo.Light.ProgressBar.Large"
         android:id="@+id/progbar_board_uploading"
         android:visibility="gone"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:layout_gravity="center"
         android:layout_centerInParent="true"
         app:layout_dodgeInsetEdges="top"/>
@@ -157,6 +157,7 @@
                 android:id="@+id/thumbnail"
                 android:layout_width="50dp"
                 android:layout_height="35dp"
+                android:contentDescription="@null"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/et_post_content" />
@@ -169,8 +170,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="100dp"
+        android:background="@android:color/darker_gray"
         app:layout_anchor="@id/nestedScrollview"
         app:layout_anchorGravity="bottom"
-        app:layout_dodgeInsetEdges="top"/>
+        app:layout_dodgeInsetEdges="top" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

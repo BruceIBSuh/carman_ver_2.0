@@ -40,11 +40,8 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.databinding.ActivityBoardBinding;
-import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.fragments.BoardEditFragment;
 import com.silverback.carman.fragments.BoardWriteFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import org.json.JSONArray;
@@ -63,8 +60,6 @@ public class BoardActivity extends BaseActivity implements
         View.OnClickListener,
         CheckBox.OnCheckedChangeListener,
         AppBarLayout.OnOffsetChangedListener {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardActivity.class);
 
     public enum PostingBoard { RECENT, POPULAR, AUTOCLUB, NOTI }
     public enum Media { GALLEARY, CAMERA, NO_IMAGE, YOUTUBE }
@@ -122,12 +117,10 @@ public class BoardActivity extends BaseActivity implements
         postingPage = getIntent().getIntExtra("category", PostingBoard.RECENT.ordinal());
         binding.boardPager.setCurrentItem(postingPage);
 
-        if(autoId >= 0) {
-            mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
-                jsonAutoFilter = autoData;
-                createAutoFilter(jsonAutoFilter);
-            });
-        }
+        mRoom.settingPreferenceModel().loadAutoInfo(autoId).observe(this, autoData -> {
+            jsonAutoFilter = autoData;
+            createAutoFilter(jsonAutoFilter);
+        });
 
         List<String> titles = Arrays.asList(getResources().getStringArray(R.array.board_tab_title));
         new TabLayoutMediator(binding.tabBoard, binding.boardPager, (tab, position) ->
@@ -234,7 +227,6 @@ public class BoardActivity extends BaseActivity implements
         args.putString("userId", userId);
         args.putString("userName", userName);
         args.putInt("page", postingPage);
-        args.putInt("autoId", autoId);
         if(postingPage == PostingBoard.AUTOCLUB.ordinal()) {
             args.putString("autofilter", jsonAutoFilter);
             args.putBoolean("isLocked", isLocked);
@@ -423,11 +415,10 @@ public class BoardActivity extends BaseActivity implements
 
     public void getAttachedImageUri(Uri uri) {
         Fragment fragment = getSupportFragmentManager().findFragmentById(android.R.id.content);
-        log.i("getAttachedImageUri: %s, %s", fragment, uri);
         if(fragment instanceof BoardWriteFragment) {
-            writePostFragment.addImageThumbnail(uri);
+            //writePostFragment.addImageThumbnail(uri);
+            ((BoardWriteFragment)fragment).addImageThumbnail(uri);
         } else if(fragment instanceof BoardEditFragment) {
-            log.i("BoardEditFragment");
             ((BoardEditFragment)fragment).addImageThumbnail(uri);
         }
     }

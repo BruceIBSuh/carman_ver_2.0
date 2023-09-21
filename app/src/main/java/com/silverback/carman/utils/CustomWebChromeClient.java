@@ -1,21 +1,13 @@
 package com.silverback.carman.utils;
 
-import android.app.ActionBar;
 import android.app.Activity;
-import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.util.DisplayMetrics;
 import android.view.View;
-import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
 import android.widget.FrameLayout;
 
-import androidx.fragment.app.DialogFragment;
-
-import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class CustomWebChromeClient extends WebChromeClient {
 
@@ -62,8 +54,6 @@ public class CustomWebChromeClient extends WebChromeClient {
         activity.getWindow().getDecorView().setSystemUiVisibility(View.VISIBLE);
     }
 
-
-
     public static String getHTMLData(String id, int width, int height) {
         return "<!DOCTYPE html>\n" +
                 "<html>\n" +
@@ -96,7 +86,7 @@ public class CustomWebChromeClient extends WebChromeClient {
                 "      var done = false;\n" +
                 "      function onPlayerStateChange(event) {\n" +
                 "        if (event.data == YT.PlayerState.PLAYING && !done) {\n" +
-                "          setTimeout(stopVideo, 20000);\n" +
+                "          setTimeout(stopVideo, 60000);\n" +
                 "          done = true;\n" +
                 "        }\n" +
                 "      }\n" +

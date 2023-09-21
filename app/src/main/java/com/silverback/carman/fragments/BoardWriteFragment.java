@@ -29,6 +29,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
@@ -89,7 +90,6 @@ public class BoardWriteFragment extends DialogFragment implements
     private boolean isGeneral;
     private boolean isLocked;
     private int autoPage;
-    private int autoId;
 
 
     @Keep
@@ -105,7 +105,6 @@ public class BoardWriteFragment extends DialogFragment implements
             isLocked = getArguments().getBoolean("isLocked");
             checkedItem = getArguments().getStringArrayList("checkedList");
             autofilter = getArguments().getString("autofilter");
-            autoId = getArguments().getInt("autoId");
         }
 
         firestore = FirebaseFirestore.getInstance();
@@ -128,9 +127,9 @@ public class BoardWriteFragment extends DialogFragment implements
         binding = BoardFragmentWriteBinding.inflate(inflater);
         binding.toolbarBoardWrite.setTitle(getString(R.string.board_write_toolbar_title));
         binding.tvWriteGuide.setText(getString(R.string.board_posting_guide));
-//        binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(
-//                ContextCompat.getColor(requireContext(), android.R.color.holo_orange_dark),
-//                android.graphics.PorterDuff.Mode.SRC_IN);
+        binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(
+                ContextCompat.getColor(requireContext(), android.R.color.holo_red_light),
+                android.graphics.PorterDuff.Mode.SRC_IN);
 
         binding.toolbarBoardWrite.setNavigationOnClickListener(v -> dismiss());
         createPostWriteMenu();
@@ -223,7 +222,7 @@ public class BoardWriteFragment extends DialogFragment implements
     private void createPostWriteMenu() {
         binding.toolbarBoardWrite.inflateMenu(R.menu.options_board_write);
         binding.toolbarBoardWrite.setOnMenuItemClickListener(item -> {
-            //binding.progbarBoardUploading.setVisibility(View.VISIBLE);
+            binding.progbarBoardUploading.setVisibility(View.VISIBLE);
             if(uriImageList.size() == 0) uploadPostToFirestore();
             else uploadImageToStorage();
 
@@ -395,20 +394,23 @@ public class BoardWriteFragment extends DialogFragment implements
         DocumentReference docRef = firestore.collection("users").document(userId);
         firestore.runTransaction((Transaction.Function<Void>) transaction -> {
             DocumentSnapshot doc = transaction.get(docRef);
-            if(doc.exists()) {
+            if (doc.exists()) {
                 post.put("user_pic", doc.getString("user_pic"));
                 firestore.collection("user_post").add(post).addOnSuccessListener(postRef -> {
                     fragmentModel.getNewPosting().setValue(postRef);
                     //binding.progbarBoardUploading.setVisibility(View.GONE);
-                    dismiss();
+                    //dismiss();
                 }).addOnFailureListener(e -> {
                     e.printStackTrace();
                     //binding.progbarBoardUploading.setVisibility(View.GONE);
                     Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
-                    dismiss();
+                    //dismiss();
                 });
             }
             return null;
+        }).addOnSuccessListener(Void -> {
+            binding.progbarBoardUploading.setVisibility(View.GONE);
+            dismiss();
 
         }).addOnFailureListener(e -> {
             e.printStackTrace();

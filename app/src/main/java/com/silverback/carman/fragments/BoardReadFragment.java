@@ -63,8 +63,6 @@ import com.silverback.carman.adapters.BoardCommentAdapter;
 import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.databinding.BoardFragmentReadBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -88,8 +86,6 @@ public class BoardReadFragment extends DialogFragment implements
         BoardReadFeedAdapter.ReadFeedAdapterCallback,
         BoardCommentAdapter.CommentAdapterListener,
         QueryPostPaginationUtil.OnQueryPaginationCallback {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFragment.class);
 
     private static final int STATE_COLLAPSED = 0;
     private static final int STATE_EXPANDED = 1;
@@ -129,6 +125,7 @@ public class BoardReadFragment extends DialogFragment implements
     private boolean hasCompathy;
     private boolean hasUserName;
     private boolean isLinkedMode;
+    private int youtubeWidth, youtubeHeight;
     @Keep
     private BoardEditFragment editFragment;
 
@@ -185,6 +182,8 @@ public class BoardReadFragment extends DialogFragment implements
         String target = (page == BoardActivity.PostingBoard.NOTI.ordinal())?"admin_post":"user_post";
         postRef = firestore.collection(target).document(documentId);
         queryPaginationUtil.setCommentQuery(postRef, "timestamp");
+
+
     }
 
     @Override
@@ -233,6 +232,11 @@ public class BoardReadFragment extends DialogFragment implements
                 });
             }
         });
+
+        DisplayMetrics metrics = new DisplayMetrics();
+        requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
+        youtubeWidth = (int)(metrics.widthPixels / metrics.density);
+        youtubeHeight = (int)((youtubeWidth * 9) / 16);
 
         return binding.getRoot();
     }
@@ -313,8 +317,6 @@ public class BoardReadFragment extends DialogFragment implements
                     .addToBackStack("editFragment")
                     .replace(android.R.id.content, editFragment)
                     .commit();
-
-            //editFragment.show(requireActivity().getSupportFragmentManager(), editFragment.getTag());
             return true;
 
         } else if(menuItem.getItemId() == R.id.action_board_delete) {
@@ -322,7 +324,7 @@ public class BoardReadFragment extends DialogFragment implements
             String msg = getString(R.string.board_alert_msg);
 
             DialogFragment fragment = GeneralAlertDialog.newInstance(title, msg, Constants.BOARD);
-            fragment.show(getChildFragmentManager(), "alert");
+            fragment.show(getChildFragmentManager(), fragment.getTag());
 
             getChildFragmentManager().setFragmentResultListener("alert", fragment, (req, res) -> {
                 if(res.getBoolean("confirmed")) {
@@ -336,7 +338,6 @@ public class BoardReadFragment extends DialogFragment implements
                     });
                 }
             });
-
             return true;
 
         } else return false;
@@ -394,6 +395,10 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onYoutubeFullscreen(WebView webView, String vid) {
         this.webView = webView;
+
+        String htmlData = CustomWebChromeClient.getHTMLData(vid, youtubeWidth, youtubeHeight);
+        webView.loadData(htmlData, "text/html", "utf-8");
+
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
         webView.setWebViewClient(new WebViewClient());
@@ -412,14 +417,7 @@ public class BoardReadFragment extends DialogFragment implements
             }
         });
 
-        DisplayMetrics metrics = new DisplayMetrics();
-        requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
-        log.i("DisplayMetrics: %s, %s, %s, %s", metrics.density, metrics.densityDpi, metrics.widthPixels, metrics.heightPixels);
-        int width = (int)(metrics.widthPixels / metrics.density);
-        int height = (int)((width * 9) / 16);
 
-        String htmlData = CustomWebChromeClient.getHTMLData(vid, width, height);
-        webView.loadData(htmlData, "text/html", "utf-8");
     }
 
     @Override

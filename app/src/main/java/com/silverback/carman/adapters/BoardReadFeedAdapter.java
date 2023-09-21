@@ -116,23 +116,18 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         TextView getCommentCountView() {
             return headerBinding.headerCommentCnt;
         }
-
         Button getCommentUpload() {
             return headerBinding.btnUploadComment;
         }
-
         EditText getCommentView() {
             return headerBinding.etComment;
         }
-
         TextView getTextNumber() {
             return headerBinding.tvNumText;
         }
-
         ImageButton getLikeButton() {
             return headerBinding.imgbtnLike;
         }
-
         ImageButton getDislikeButton() {
             return headerBinding.imgbtnDislike;
         }
@@ -351,8 +346,14 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         int target;
         int prevImageId = 0;
 
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ViewGroup.LayoutParams params = new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        ViewGroup.LayoutParams webviewParams = (ViewGroup.LayoutParams) new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        //String pattern1 = "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
+        String youtubeLink = "https?:\\/\\/(?:[0-9A-Z-]+\\.)?(?:youtu\\.be\\/|youtube\\.com\\S*[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|<\\/a>))[?=&+%\\w]*";
 
         while (m.find()) {
             String paragraph = content.substring(start, m.start());
@@ -386,8 +387,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                         .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).fitCenter().into(imgView);
 
             } else if (obj.getPostImages().get(index).contains("youtube")) {
-                ViewGroup.LayoutParams webviewParams = (ViewGroup.LayoutParams) new ViewGroup.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 WebView webView = new WebView(context);
                 webView.setId(View.generateViewId());
                 prevImageId = webView.getId();
@@ -400,15 +399,11 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 webviewSet.connect(webView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
                 webviewSet.applyTo(parent);
 
-                //String pattern1 = "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
-                String pattern2 = "https?:\\/\\/(?:[0-9A-Z-]+\\.)?(?:youtu\\.be\\/|youtube\\.com\\S*[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|<\\/a>))[?=&+%\\w]*";
-                Pattern compiledPattern = Pattern.compile(pattern2, Pattern.CASE_INSENSITIVE);
+                Pattern compiledPattern = Pattern.compile(youtubeLink, Pattern.CASE_INSENSITIVE);
                 Matcher matcher = compiledPattern.matcher(obj.getPostImages().get(index));
                 if (matcher.find()) {
                     callback.onYoutubeFullscreen(webView, matcher.group(1));
                 }
-
-
             }
             start = m.end();
             index++;
