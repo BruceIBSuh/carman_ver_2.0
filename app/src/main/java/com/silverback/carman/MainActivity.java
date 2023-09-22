@@ -50,6 +50,8 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -90,6 +92,8 @@ public class MainActivity extends BaseActivity implements
         MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     private enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
@@ -261,6 +265,7 @@ public class MainActivity extends BaseActivity implements
         String imgUri = (TextUtils.isEmpty(userImg))? imgPath + "ic_user_blank": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
+
     }
 
     @Override
@@ -340,6 +345,11 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onBackPressed() {
+        if(readPostFragment != null) {
+            readPostFragment.dismiss();
+            return;
+        }
+
         FinishAppDialogFragment finishDialog = new FinishAppDialogFragment();
         finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
         getSupportFragmentManager().setFragmentResultListener("finish", finishDialog, (req, res) -> {
@@ -382,7 +392,9 @@ public class MainActivity extends BaseActivity implements
         bundle.putString("viewerId", userId);
         bundle.putString("documentId", snapshot.getId());
         readPostFragment.setArguments(bundle);
+
         FragmentTransaction ft = getSupportFragmentManager().beginTransaction()
+                .addToBackStack("readFragment")
                 .add(android.R.id.content, readPostFragment);
 
         DocumentReference viewerRef = snapshot.getReference().collection("viewers").document(userId);
@@ -748,6 +760,14 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void getMainActivityResult(ActivityResult result) {
+        log.i("ActivityResultCallback: %s", result.getData().getBooleanExtra("youtube", false));
+        if(result.getData() != null && result.getData().getBooleanExtra("youtube", false)) {
+            if(readPostFragment != null) {
+                log.i("readPostFragment");
+                getSupportFragmentManager().beginTransaction().replace(android.R.id.content, readPostFragment).commit();
+            }
+        }
+
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
         if(binding.mainFab.getVisibility() == View.VISIBLE) {
             binding.mainFab.setVisibility(View.GONE);

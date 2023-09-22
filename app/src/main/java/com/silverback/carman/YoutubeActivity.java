@@ -1,11 +1,13 @@
 package com.silverback.carman;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.activity.result.ActivityResultCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.silverback.carman.utils.CustomWebChromeClient;
@@ -30,7 +32,7 @@ public class YoutubeActivity extends AppCompatActivity {
         DisplayMetrics metrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getMetrics(metrics);
         int width = (int)(metrics.widthPixels / metrics.density);
-        int height = (int)((width * 9) / 16);
+        int height = (width * 9) / 16;
 
         String htmlData = CustomWebChromeClient.getHTMLData(vid, width, height);
         webView.loadData(htmlData, "text/html", "utf-8");

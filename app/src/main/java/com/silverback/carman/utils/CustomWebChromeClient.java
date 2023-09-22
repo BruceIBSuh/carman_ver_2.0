@@ -50,6 +50,8 @@ public class CustomWebChromeClient extends WebChromeClient {
 
         frameLayout.addView(customView, new FrameLayout.LayoutParams(-1, -1));
         frameLayout.setVisibility(View.VISIBLE);
+
+
         activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         activity.getWindow().getDecorView().setSystemUiVisibility(View.VISIBLE);
     }

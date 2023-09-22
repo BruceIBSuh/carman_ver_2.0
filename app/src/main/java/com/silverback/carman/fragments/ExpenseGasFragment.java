@@ -558,9 +558,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     }
 
 
-
-
-
     private void updateFavroiteProvider(StationFavRunnable.Info info) {
         FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(info.stationName, info.stationId);
         if(entity == null) return;

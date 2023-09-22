@@ -104,8 +104,9 @@ public class BoardActivity extends BaseActivity implements
         setSupportActionBar(binding.boardToolbar);
         assert getSupportActionBar() != null;
         actionBar = getSupportActionBar();
-        actionBar.setTitle(getString(R.string.board_general_title));
         actionBar.setDisplayHomeAsUpEnabled(true);
+        actionBar.setTitle(getString(R.string.board_general_title));
+
 
         chkboxList = new ArrayList<>();
         cbAutoFilter = new ArrayList<>();
