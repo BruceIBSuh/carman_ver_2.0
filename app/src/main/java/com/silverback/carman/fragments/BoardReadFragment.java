@@ -20,6 +20,8 @@ import android.text.style.AbsoluteSizeSpan;
 import android.util.DisplayMetrics;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -39,7 +41,10 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.DialogFragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.DefaultItemAnimator;
@@ -182,35 +187,29 @@ public class BoardReadFragment extends DialogFragment implements
         queryPaginationUtil = new QueryPostPaginationUtil(firestore, config, this);
         commentShotList = new ArrayList<>();
 
+        commentAdapter = new BoardCommentAdapter(this, firestore, config, commentShotList, viewerId);
+        boardReadFeedAdapter = new BoardReadFeedAdapter(postingObject, config, commentAdapter, this);
 
         String target = (page == BoardActivity.PostingBoard.NOTI.ordinal())?"admin_post":"user_post";
         postRef = firestore.collection(target).document(documentId);
         queryPaginationUtil.setCommentQuery(postRef, "timestamp");
-
-
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-
-        commentAdapter = new BoardCommentAdapter(this, firestore, config, commentShotList, viewerId);
-        boardReadFeedAdapter = new BoardReadFeedAdapter(postingObject, config, commentAdapter, this);
         commentAdapter.setViewLifecycleOwner(getViewLifecycleOwner());
-
         binding = BoardFragmentReadBinding.inflate(inflater, container, false);
-
-        binding.toolbarBoardRead.setNavigationOnClickListener(v -> dismiss());
         pageTitle = getResources().getStringArray(R.array.board_tab_title)[page];
-
-        if(postingObject.userId != null && postingObject.userId.equals(viewerId)) {
-            binding.toolbarBoardRead.inflateMenu(R.menu.board_options_read);
-            binding.toolbarBoardRead.setOnMenuItemClickListener(this);
-        }
-
         if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
             autoTitle = ((BoardActivity)requireActivity()).getAutoClubTitle();
             showAutoClubEmblem();
+        }
+
+        binding.toolbarBoardRead.setNavigationOnClickListener(v -> dismiss());
+        if(postingObject.userId != null && postingObject.userId.equals(viewerId)) {
+            binding.toolbarBoardRead.inflateMenu(R.menu.board_options_read);
+            binding.toolbarBoardRead.setOnMenuItemClickListener(this);
         }
 
         setUserProfile(postingObject, binding.tvUsername, binding.imgUserpic);
@@ -240,7 +239,6 @@ public class BoardReadFragment extends DialogFragment implements
             }
         });
 
-
         return binding.getRoot();
     }
 
@@ -248,9 +246,9 @@ public class BoardReadFragment extends DialogFragment implements
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Dialog dialog = super.onCreateDialog(savedInstanceState);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        return dialog;
+        super.onCreateDialog(savedInstanceState);
+        requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
+        return requireDialog();
     }
 
     @Override
@@ -265,7 +263,6 @@ public class BoardReadFragment extends DialogFragment implements
         imgViewModel.getGlideDrawableTarget().observe(this, drawable -> {
             binding.toolbarBoardRead.setLogo(drawable);
             binding.toolbarBoardRead.setLogoDescription("usreImage");
-
             for(int i = 0; i < binding.toolbarBoardRead.getChildCount(); i++) {
                 View childView = binding.toolbarBoardRead.getChildAt(i);
                 if(!TextUtils.isEmpty(childView.getContentDescription())) {
@@ -350,7 +347,9 @@ public class BoardReadFragment extends DialogFragment implements
             });
             return true;
 
-        } else return false;
+        }
+
+        return false;
     }
 
     @Override
@@ -416,10 +415,10 @@ public class BoardReadFragment extends DialogFragment implements
             @Override
             public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
                 super.onShowCustomView(view, callback);
-
-                Intent youtubeIntent = new Intent(getContext(), YoutubeActivity.class);
+                Intent youtubeIntent = new Intent(getActivity(), YoutubeActivity.class);
                 youtubeIntent.putExtra("vid", vid);
-                startActivity(youtubeIntent);
+                activityResultLauncher.launch(youtubeIntent);
+                //startActivity(youtubeIntent);
             }
 
             @Override
@@ -670,6 +669,7 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     private void getActivityResultCallback(ActivityResult result) {
+        log.i("onActivityResult");
         if(result.getData() != null) {
             String userName = result.getData().getStringExtra("userName");
             hasUserName = TextUtils.isEmpty(userName);

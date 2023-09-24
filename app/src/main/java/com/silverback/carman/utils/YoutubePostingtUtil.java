@@ -21,11 +21,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class YoutubePostingtUtil {
-
     final String regex =  "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
     final String youtubeThumb = "^https?\\//(?img.youtube.com)";
 
-    private Pattern pattern;
+    private final Pattern pattern;
     private Matcher matcher;
     private boolean isYoutube;
 

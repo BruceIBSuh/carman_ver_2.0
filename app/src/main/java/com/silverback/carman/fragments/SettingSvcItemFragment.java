@@ -131,9 +131,8 @@ public class SettingSvcItemFragment extends Fragment implements
                                 if(!TextUtils.isEmpty(result.getString("name"))) addNewItem(result);
                             });
                     return true;
-                }
 
-                return false;
+                } else return false;
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
     }

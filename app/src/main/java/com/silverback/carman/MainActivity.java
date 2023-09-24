@@ -102,6 +102,7 @@ public class MainActivity extends BaseActivity implements
     private BoardReadFragment readPostFragment;
     private FullSizeDialogUtil fullSizeDialog;
     private StorageReference storageRef;
+    private FragmentTransaction fragmentTransaction;
 
     private ActivityMainBinding binding;
     private ActionBar actionBar;
@@ -393,9 +394,8 @@ public class MainActivity extends BaseActivity implements
         bundle.putString("documentId", snapshot.getId());
         readPostFragment.setArguments(bundle);
 
-        FragmentTransaction ft = getSupportFragmentManager().beginTransaction()
-                .addToBackStack("readFragment")
-                .add(android.R.id.content, readPostFragment);
+        fragmentTransaction = getSupportFragmentManager().beginTransaction()
+                .replace(android.R.id.content, readPostFragment);
 
         DocumentReference viewerRef = snapshot.getReference().collection("viewers").document(userId);
         FirebaseFirestore.getInstance().runTransaction(transaction -> {
@@ -405,9 +405,9 @@ public class MainActivity extends BaseActivity implements
                 Map<String, Object> data = new HashMap<>();
                 data.put("timestamp", FieldValue.serverTimestamp());
                 viewerRef.set(data, SetOptions.merge())
-                        .addOnSuccessListener(aVoid -> ft.commit())
-                        .addOnFailureListener(Throwable::printStackTrace);
-            } else ft.commit();
+                        .addOnSuccessListener(aVoid -> fragmentTransaction.commit()
+                        ).addOnFailureListener(Throwable::printStackTrace);
+            } else fragmentTransaction.commit();
 
             return null;
         });
@@ -760,7 +760,6 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void getMainActivityResult(ActivityResult result) {
-        log.i("ActivityResultCallback: %s", result.getData().getBooleanExtra("youtube", false));
         if(result.getData() != null && result.getData().getBooleanExtra("youtube", false)) {
             if(readPostFragment != null) {
                 log.i("readPostFragment");

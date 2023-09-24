@@ -30,6 +30,7 @@ public class ExpenseFavoriteDialog extends DialogFragment {
     private static class LazyHolder {
         static final ExpenseFavoriteDialog INSTANCE = new ExpenseFavoriteDialog();
     }
+
     public static ExpenseFavoriteDialog newInstance(String title, int category) {
         Bundle args = new Bundle();
         args.putString("title", title);

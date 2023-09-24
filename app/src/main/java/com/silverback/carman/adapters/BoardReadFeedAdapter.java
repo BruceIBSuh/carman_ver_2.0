@@ -73,18 +73,14 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
     private String comment;
     private final int pagingComment;
+    private int youtubeHeight;
 
     public interface ReadFeedAdapterCallback {
         void onPostEvaluation(boolean isLike);
-
         void onCommentSwitchChanged(boolean isChecked);
-
         void onCommentFocused(View view);
-
         void onCommentUpload(String comment);
-
         void onLoadComment();
-
         void onYoutubeFullscreen(WebView webView, String vid);
     }
 
@@ -171,6 +167,14 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         switch (viewType) {
             case POST_CONTENT:
                 postBinding = BoardReadPostBinding.inflate(inflater, parent, false);
+
+                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+                DisplayMetrics metrics = new DisplayMetrics();
+                wm.getDefaultDisplay().getMetrics(metrics);
+                int width = (int)(metrics.widthPixels / metrics.density);
+                youtubeHeight = (width * 9) / 16;
+
+
                 return new PostContentViewHolder(postBinding.getRoot());
 
             case COMMENT_HEADER:
@@ -350,7 +354,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
         ViewGroup.LayoutParams webviewParams = (ViewGroup.LayoutParams) new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                ViewGroup.LayoutParams.MATCH_PARENT, 720);
 
         //String pattern1 = "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
         String youtubeLink = "https?:\\/\\/(?:[0-9A-Z-]+\\.)?(?:youtu\\.be\\/|youtube\\.com\\S*[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|<\\/a>))[?=&+%\\w]*";
@@ -390,7 +394,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 WebView webView = new WebView(context);
                 webView.setId(View.generateViewId());
                 prevImageId = webView.getId();
-                parent.addView(webView, webviewParams);
+                parent.addView(webView, params);
 
                 ConstraintSet webviewSet = new ConstraintSet();
                 webviewSet.clone(parent);
@@ -399,11 +403,9 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 webviewSet.connect(webView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
                 webviewSet.applyTo(parent);
 
-                Pattern compiledPattern = Pattern.compile(youtubeLink, Pattern.CASE_INSENSITIVE);
-                Matcher matcher = compiledPattern.matcher(obj.getPostImages().get(index));
-                if (matcher.find()) {
-                    callback.onYoutubeFullscreen(webView, matcher.group(1));
-                }
+                Pattern pattern = Pattern.compile(youtubeLink, Pattern.CASE_INSENSITIVE);
+                Matcher matcher = pattern.matcher(obj.getPostImages().get(index));
+                if (matcher.find()) callback.onYoutubeFullscreen(webView, matcher.group(1));
             }
             start = m.end();
             index++;
