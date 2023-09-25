@@ -42,6 +42,8 @@ import com.silverback.carman.databinding.BoardReadCommentBinding;
 import com.silverback.carman.databinding.BoardReadHeaderBinding;
 import com.silverback.carman.databinding.BoardReadPostBinding;
 import com.silverback.carman.databinding.MainContentAdsBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
@@ -52,6 +54,8 @@ import java.util.regex.Pattern;
 
 public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  implements
         CompoundButton.OnCheckedChangeListener, TextWatcher {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFeedAdapter.class);
 
     private static final int NUM_FEED = 4;
 
@@ -168,11 +172,11 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             case POST_CONTENT:
                 postBinding = BoardReadPostBinding.inflate(inflater, parent, false);
 
-                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
-                DisplayMetrics metrics = new DisplayMetrics();
-                wm.getDefaultDisplay().getMetrics(metrics);
-                int width = (int)(metrics.widthPixels / metrics.density);
-                youtubeHeight = (width * 9) / 16;
+//                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+//                DisplayMetrics metrics = new DisplayMetrics();
+//                wm.getDefaultDisplay().getMetrics(metrics);
+//                int width = (int)(metrics.widthPixels / metrics.density);
+//                youtubeHeight = (width * 9) / 16;
 
 
                 return new PostContentViewHolder(postBinding.getRoot());
@@ -352,9 +356,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
         ViewGroup.LayoutParams params = new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-
-        ViewGroup.LayoutParams webviewParams = (ViewGroup.LayoutParams) new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 720);
 
         //String pattern1 = "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
         String youtubeLink = "https?:\\/\\/(?:[0-9A-Z-]+\\.)?(?:youtu\\.be\\/|youtube\\.com\\S*[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|<\\/a>))[?=&+%\\w]*";

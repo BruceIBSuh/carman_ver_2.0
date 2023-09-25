@@ -32,6 +32,7 @@ public class YoutubeActivity extends AppCompatActivity {
         String vid = getIntent().getStringExtra("vid");
         CustomWebChromeClient webChromeClient = new CustomWebChromeClient(YoutubeActivity.this);
         webView = findViewById(R.id.webview);
+        webView.setBackgroundColor(0);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
         webView.setWebViewClient(new WebViewClient());
