@@ -42,8 +42,6 @@ import com.silverback.carman.databinding.BoardReadCommentBinding;
 import com.silverback.carman.databinding.BoardReadHeaderBinding;
 import com.silverback.carman.databinding.BoardReadPostBinding;
 import com.silverback.carman.databinding.MainContentAdsBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
@@ -55,7 +53,7 @@ import java.util.regex.Pattern;
 public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  implements
         CompoundButton.OnCheckedChangeListener, TextWatcher {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFeedAdapter.class);
+    //private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFeedAdapter.class);
 
     private static final int NUM_FEED = 4;
 
@@ -77,7 +75,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
     private String comment;
     private final int pagingComment;
-    private int youtubeHeight;
 
     public interface ReadFeedAdapterCallback {
         void onPostEvaluation(boolean isLike);
@@ -97,6 +94,8 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         this.callback = callback;
         this.commentAdapter = commentAdapter;
         this.pagingComment = (int) config.getLong("paging_comment");
+
+
     }
 
     private static class PostContentViewHolder extends RecyclerView.ViewHolder {
@@ -171,14 +170,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         switch (viewType) {
             case POST_CONTENT:
                 postBinding = BoardReadPostBinding.inflate(inflater, parent, false);
-
-//                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
-//                DisplayMetrics metrics = new DisplayMetrics();
-//                wm.getDefaultDisplay().getMetrics(metrics);
-//                int width = (int)(metrics.widthPixels / metrics.density);
-//                youtubeHeight = (width * 9) / 16;
-
-
                 return new PostContentViewHolder(postBinding.getRoot());
 
             case COMMENT_HEADER:
@@ -354,11 +345,21 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         int target;
         int prevImageId = 0;
 
-        ViewGroup.LayoutParams params = new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+        DisplayMetrics metrics = new DisplayMetrics();
+        wm.getDefaultDisplay().getMetrics(metrics);
+        int width = metrics.widthPixels;
+        int youtubeHeight = (width * 9) / 16;
 
-        //String pattern1 = "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
-        String youtubeLink = "https?:\\/\\/(?:[0-9A-Z-]+\\.)?(?:youtu\\.be\\/|youtube\\.com\\S*[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|<\\/a>))[?=&+%\\w]*";
+        ViewGroup.LayoutParams params = new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+
+        ViewGroup.LayoutParams webviewParams = new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, youtubeHeight);
+
+        String youtubeLink = "https?://(?:[0-9A-Z-]+\\.)?(?:youtu\\.be/|youtube\\.com\\S*[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|</a>))[?=&+%\\w]*";
 
         while (m.find()) {
             String paragraph = content.substring(start, m.start());
@@ -395,7 +396,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 WebView webView = new WebView(context);
                 webView.setId(View.generateViewId());
                 prevImageId = webView.getId();
-                parent.addView(webView, params);
+                parent.addView(webView, webviewParams);
 
                 ConstraintSet webviewSet = new ConstraintSet();
                 webviewSet.clone(parent);

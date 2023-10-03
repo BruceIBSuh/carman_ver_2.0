@@ -348,7 +348,7 @@ public class MainActivity extends BaseActivity implements
     public void onBackPressed() {
         if(readPostFragment != null) {
             readPostFragment.dismiss();
-            return;
+            //return;
         }
 
         FinishAppDialogFragment finishDialog = new FinishAppDialogFragment();
@@ -760,7 +760,6 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void getMainActivityResult(ActivityResult result) {
-        log.i("ActivityResult in MainActivity");
         if(result.getData() != null && result.getData().getBooleanExtra("youtube", false)) {
             if(readPostFragment != null) {
                 log.i("readPostFragment");

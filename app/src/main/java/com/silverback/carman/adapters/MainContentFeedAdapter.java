@@ -29,16 +29,12 @@ import com.silverback.carman.databinding.MainContentCarlifeBinding;
 import com.silverback.carman.databinding.MainContentExpenseBinding;
 import com.silverback.carman.databinding.MainContentFooterBinding;
 import com.silverback.carman.databinding.MainContentNotificationBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.YoutubePostingtUtil;
 
 import java.util.List;
 
 public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
 
     public enum ContentType {
         NOTIFICATION,
@@ -263,9 +259,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             assert imageList != null;
 
             Uri imgUri = Uri.parse((String)imageList.get(0));
-            log.i("youtube: %s", imgUri);
             if(((String)imageList.get(0)).contains("img.youtube.com")) {
-                log.i("check youtube uri");
                 youtubeUtil.applyGlideToYoutube(context, imgUri, imgview);
 
             } else Glide.with(context).load(imgUri).fitCenter().into(imgview);

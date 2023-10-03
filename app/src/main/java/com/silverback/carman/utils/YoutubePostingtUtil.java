@@ -22,25 +22,24 @@ import java.util.regex.Pattern;
 
 public class YoutubePostingtUtil {
     final String regex =  "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
-    final String youtubeThumb = "^https?\\//(?img.youtube.com)";
+    //final String youtubeThumb = "^https?\\//(?img.youtube.com)";
 
     private final Pattern pattern;
-    private Matcher matcher;
-    private boolean isYoutube;
+    //private boolean isYoutube;
 
     public YoutubePostingtUtil(){
         pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
     }
 
-    public boolean checkYoutubeThumbnailUri(String imageUri) {
-        matcher = pattern.matcher(imageUri);
-        return matcher.matches();
-    }
+//    public boolean checkYoutubeThumbnailUri(String imageUri) {
+//        matcher = pattern.matcher(imageUri);
+//        return matcher.matches();
+//    }
 
     public Uri downloadYoutubeThumbnail(String youtubeUrl) {
         String vid ="";
         //Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
-        matcher = pattern.matcher(youtubeUrl);
+        Matcher matcher = pattern.matcher(youtubeUrl);
         if (matcher.matches()) vid = matcher.group(1);
         String youtubeThumbnail = "http://img.youtube.com/vi/" + vid + "/" + "0.jpg";
         return Uri.parse(youtubeThumbnail);
@@ -89,6 +88,4 @@ public class YoutubePostingtUtil {
 
         return combinedBitmap;
     }
-
-
 }

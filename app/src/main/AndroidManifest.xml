@@ -2,9 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <!-- package="com.silverback.carman"> -->
-    <uses-feature
-        android:name="android.hardware,camera"
-        android:required="false" />
+    <uses-feature android:name="android.hardware,camera" android:required="false" />
 
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android:permission.WRITE_EXTERNAL_STORAGE" />
@@ -63,6 +61,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="false"
+            android:configChanges="orientation|screenSize"
             android:theme="@style/MainTheme" />
         <activity
             android:name=".ExpenseActivity"
@@ -77,6 +76,7 @@
         <activity
             android:name=".BoardActivity"
             android:exported="false"
+            android:configChanges="orientation|screenSize"
             android:parentActivityName=".MainActivity"
             android:theme="@style/BoardTheme"
             android:windowSoftInputMode="adjustPan">
@@ -84,10 +84,12 @@
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="com.silverback.carman.MainActivity" />
         </activity>
+
         <activity
             android:name=".SettingActivity"
             android:exported="false"
             android:theme="@style/Preference.Category" />
+
         <activity
             android:name=".StationMapActivity"
             android:exported="false"
@@ -96,15 +98,8 @@
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="com.silverback.carman.MainActivity" />
         </activity>
-        <activity
-            android:name=".CropImageActivity"
-            android:exported="false" />
 
-        <activity
-            android:name=".YoutubeActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize">
-        </activity>
+        <activity android:name=".CropImageActivity" android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

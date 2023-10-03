@@ -14,15 +14,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
-import android.text.Spanned;
 import android.text.TextUtils;
-import android.text.style.AbsoluteSizeSpan;
-import android.util.Base64;
 import android.util.DisplayMetrics;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,11 +37,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.view.MenuHost;
-import androidx.core.view.MenuProvider;
 import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.FragmentResultListener;
-import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.DefaultItemAnimator;
@@ -65,18 +56,14 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
-import com.silverback.carman.YoutubeActivity;
 import com.silverback.carman.adapters.BoardCommentAdapter;
 import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.databinding.BoardFragmentReadBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.dialogs.YoutubeDialogFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
-import com.silverback.carman.utils.CustomWebChromeClient;
 import com.silverback.carman.utils.QueryPostPaginationUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
@@ -97,14 +84,11 @@ public class BoardReadFragment extends DialogFragment implements
         BoardCommentAdapter.CommentAdapterListener,
         QueryPostPaginationUtil.OnQueryPaginationCallback {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFragment.class);
-
     private static final int STATE_COLLAPSED = 0;
     private static final int STATE_EXPANDED = 1;
     private static final int STATE_IDLE = 2;
 
     private FirebaseFirestore firestore;
-    private FirebaseRemoteConfig config;
     private CustomPostingObject postingObject;
     private QueryPostPaginationUtil queryPaginationUtil;
     private SharedPreferences mSettings;
@@ -124,15 +108,12 @@ public class BoardReadFragment extends DialogFragment implements
     private InputMethodManager imm;
 
     private BoardFragmentReadBinding binding;
-    private WebView webView;
-
     private SpannableStringBuilder autoTitle;
     private String pageTitle;
     private String autoEmblem;
     private int emblemRes;
     private int autoId;
     private int page, position;
-    private int appbarOffset, totalRange;
     private int cntComment, cntCompathy;
     private boolean isCommentVisible;
     private boolean hasCompathy;
@@ -179,7 +160,7 @@ public class BoardReadFragment extends DialogFragment implements
         }
 
         firestore = FirebaseFirestore.getInstance();
-        config = FirebaseRemoteConfig.getInstance();
+        FirebaseRemoteConfig config = FirebaseRemoteConfig.getInstance();
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         imgUtil = new ApplyImageResourceUtil(requireContext());
         imm = (InputMethodManager) requireContext().getSystemService(INPUT_METHOD_SERVICE);
@@ -235,17 +216,11 @@ public class BoardReadFragment extends DialogFragment implements
         binding.appbarBoardRead.addOnOffsetChangedListener(new AppBarStateChangeListener() {
             @Override
             public void onStateChanged(AppBarLayout appBarLayout, int state) {
-                binding.appbarBoardRead.post(() -> {
-                    totalRange = appBarLayout.getTotalScrollRange();
-                    animToolbarTitleIcon(totalRange, state);
-                });
+                binding.appbarBoardRead.post(() ->
+                    animToolbarTitleIcon(state)
+                );
             }
         });
-
-        if(savedInstanceState != null) {
-            log.i("savedInstanceState");
-            webView.restoreState(savedInstanceState);
-        }
 
         return binding.getRoot();
     }
@@ -285,16 +260,12 @@ public class BoardReadFragment extends DialogFragment implements
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
-        log.i("onSaveInstanceState");
         super.onSaveInstanceState(outState);
-        webView.saveState(outState);
     }
 
     @Override
     public void onResume() {
-        log.i("onResume in BoardReadFragment");
         super.onResume();
-
     }
 
     @Override
@@ -421,22 +392,20 @@ public class BoardReadFragment extends DialogFragment implements
     @SuppressWarnings("setJavaScriptEnabled")
     @Override
     public void onYoutubeFullscreen(WebView webview, String vid) {
-        this.webView = webview;
-        String htmlData = CustomWebChromeClient.getHTMLData(vid, youtubeWidth, youtubeHeight);
-        webView.loadData(htmlData, "text/html", "utf-8");
+        String htmlData = YoutubeDialogFragment.getHTMLData(vid, youtubeWidth, youtubeHeight);
+        webview.loadData(htmlData, "text/html", "utf-8");
 
-        WebSettings webSettings = webView.getSettings();
+        WebSettings webSettings = webview.getSettings();
         webSettings.setJavaScriptEnabled(true);
-        webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient(){
+        webview.setWebViewClient(new WebViewClient());
+        webview.setWebChromeClient(new WebChromeClient(){
             @Override
             public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
                 super.onShowCustomView(view, callback);
-                Intent youtubeIntent = new Intent(getActivity(), YoutubeActivity.class);
-                youtubeIntent.putExtra("vid", vid);
-                startActivity(youtubeIntent);
-//                YoutubeDialogFragment youtubeDialog = new YoutubeDialogFragment();
-//                youtubeDialog.show(requireActivity().getSupportFragmentManager(), youtubeDialog.getTag());
+                YoutubeDialogFragment youtubeDialog = YoutubeDialogFragment.getInstance(vid);
+                youtubeDialog.show(getChildFragmentManager(), youtubeDialog.getTag());
+                getChildFragmentManager().setFragmentResultListener("youtube", getViewLifecycleOwner(),
+                        (req, res) -> webview.reload());
             }
 
             @Override
@@ -565,7 +534,7 @@ public class BoardReadFragment extends DialogFragment implements
         if(!hasUserName) view.clearFocus();
     }
 
-    private abstract class AppBarStateChangeListener implements AppBarLayout.OnOffsetChangedListener {
+    private abstract static class AppBarStateChangeListener implements AppBarLayout.OnOffsetChangedListener {
         abstract void onStateChanged(AppBarLayout appBarLayout, int state);
         int mCurrentState = STATE_IDLE;
 
@@ -581,22 +550,14 @@ public class BoardReadFragment extends DialogFragment implements
 
             } else {
                 if(mCurrentState != STATE_IDLE) onStateChanged(appBarLayout, STATE_IDLE);
-                appbarOffset = verticalOffset;
                 mCurrentState = STATE_IDLE;
             }
 
         }
     }
 
-    private void animToolbarTitleIcon(int totalRange, int state) {
+    private void animToolbarTitleIcon(int state) {
         SpannableString spannable = new SpannableString(postingObject.postTitle);
-        int size = Math.abs(appbarOffset) / 6;
-        int flag = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
-        int range = totalRange / 6;
-
-        //spannable.setSpan(new AbsoluteSizeSpan(size), 0, spannable.length(), flag);
-        //binding.toolbarBoardRead.setTitle(spannable);
-
         switch(state) {
             case STATE_COLLAPSED:
                 String userPic = TextUtils.isEmpty(postingObject.userPic)
@@ -604,7 +565,6 @@ public class BoardReadFragment extends DialogFragment implements
                         : postingObject.userPic;
                 imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
 
-                //spannable.setSpan(new AbsoluteSizeSpan(range), 0, spannable.length(), flag);
                 binding.toolbarBoardRead.setTitle(spannable);
                 binding.toolbarBoardRead.setSubtitle(postingObject.userName);
                 binding.toolbarBoardRead.setTitleMarginEnd(0);
@@ -687,7 +647,6 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     private void getActivityResultCallback(ActivityResult result) {
-        log.i("onActivityResult");
         if(result.getData() != null) {
             String userName = result.getData().getStringExtra("userName");
             hasUserName = TextUtils.isEmpty(userName);

@@ -27,6 +27,7 @@ import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.BoardItemviewPostBinding;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.MultiTypePostingItem;
+import com.silverback.carman.utils.YoutubePostingtUtil;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -135,7 +136,11 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     assert postImageList != null;
                     String thumbnail = ((String)postImageList.get(0));
                     final Uri uri = Uri.parse(thumbnail);
-                    Glide.with(context).load(uri).fitCenter().into(postHolder.getAttachedImageView());
+                    if(((String)postImageList.get(0)).contains("img.youtube.com")) {
+                        YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
+                        youtubeUtil.applyGlideToYoutube(context, uri, postHolder.getAttachedImageView());
+                    } else Glide.with(context).load(uri).fitCenter().into(postHolder.getAttachedImageView());
+
                 } else Glide.with(context).clear(postHolder.getAttachedImageView());
 
                 holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked(
