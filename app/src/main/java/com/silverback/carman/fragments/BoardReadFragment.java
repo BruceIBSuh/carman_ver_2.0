@@ -399,26 +399,17 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onYoutubeFullscreen(WebView webview, String vid) {
         String htmlData = YoutubeDialogFragment.getHTMLData(vid, youtubeWidth, youtubeHeight);
-        webview.setVisibility(View.INVISIBLE);
         webview.getSettings().setJavaScriptEnabled(true);
-        //webview.addJavascriptInterface(new JavascriptInterface() {}, "youtubeApi")
         webview.loadData(htmlData, "text/html", "utf-8");
 
         webview.setWebViewClient(new WebViewClient(){
            @Override
-           public void onPageFinished(WebView webview, String url) {
-               log.i("onPageFinished");
-               webview.setVisibility(View.VISIBLE);
-//               try {
-//                   webview.loadUrl("javascript:" + buildInjection());
-//               } catch(IOException e) { e.printStackTrace(); }
-           }
+           public void onPageFinished(WebView webview, String url) {}
         });
 
         webview.setWebChromeClient(new WebChromeClient(){
             @Override
             public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
-                log.i("onShowCustomView");
                 super.onShowCustomView(view, callback);
                 YoutubeDialogFragment youtubeDialog = YoutubeDialogFragment.getInstance(vid);
                 youtubeDialog.show(getChildFragmentManager(), youtubeDialog.getTag());
@@ -430,7 +421,6 @@ public class BoardReadFragment extends DialogFragment implements
             @Override
             public void onHideCustomView() {
                 super.onHideCustomView();
-                log.i("onHideCustomView");
             }
         });
 
