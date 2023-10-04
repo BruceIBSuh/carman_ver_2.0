@@ -1,0 +1,2230 @@
+[
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_emblem_lexus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/emblem_lexus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_popup_overflow2.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_popup_overflow2.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_emblem_bmw.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/emblem_bmw.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_content_footer.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_footer.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_reddot.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/reddot.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_emblem_toyota.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/emblem_toyota.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_main_facility_carwash.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/main_facility_carwash.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_carman.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_carman.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_dragndrop.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/dragndrop.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_expense_stmt_items.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_expense_stmt_items.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_arrow_left.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/arrow_left.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-hdpi_ic_launcher_round.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-hdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_btn_current_location.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/btn_current_location.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_error.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_error.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_imgbtn_like.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/imgbtn_like.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_itemview_reply.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_itemview_reply.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_bg_intro_title.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/bg_intro_title.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_emblem_mercedes.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/emblem_mercedes.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_recycler_ev_expanded.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_recycler_ev_expanded.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_itemview_expense_stmts.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/itemview_expense_stmts.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_popup_overflow2.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_popup_overflow2.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_notification.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_notification.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_bg_service_boxing.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/bg_service_boxing.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/anim_slide_in_right.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/anim/slide_in_right.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-mdpi_ic_launcher.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-mdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_perm_guide.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_perm_guide.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_bg_colored_border.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/bg_colored_border.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_popup_overflow2.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_popup_overflow2.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_btn_add_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/btn_add_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_btn_del_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/btn_del_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_minus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_minus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_bg_location.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/bg_location.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_emblem_toyota.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/emblem_toyota.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_content_ads.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_ads.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_plus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_plus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_plus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_plus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_bg_location.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/bg_location.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xxhdpi_ic_launcher_round.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_btn_attach_image.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/btn_attach_image.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_imgbtn_like.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/imgbtn_like.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_fragment_expense_stmts.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_expense_stmts.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_bg_intro_subtitle.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/bg_intro_subtitle.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_anonym.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_anonym.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_bg_intro_title.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/bg_intro_title.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_notification.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_notification.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_switch_selector_tracks.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/switch_selector_tracks.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_switch_selector_thumbs.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/switch_selector_thumbs.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_edit_mode.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_edit_mode.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_emblem_toyota.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/emblem_toyota.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/xml_remote_config_defaults.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/xml/remote_config_defaults.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_elec_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_elec_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_fragment_stat_graph.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_stat_graph.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_imgbtn_dislike.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/imgbtn_dislike.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_emblem_ssangyong.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/emblem_ssangyong.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi-v24_ic_notification_snooze.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi-v24/ic_notification_snooze.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_progbar_circle.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/progbar_circle.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_bg_hydrogen_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/bg_hydrogen_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_register_provider.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_register_provider.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_bg_hydrogen_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/bg_hydrogen_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_bg_hydrogen_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/bg_hydrogen_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_setting_location.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_setting_location.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_emblem_lexus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/emblem_lexus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xxxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_setting_cardview_checklist.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/setting_cardview_checklist.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_dot_indicator_default.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/dot_indicator_default.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_gas_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_gas_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_emblem_lexus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/emblem_lexus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_bg_outline_service.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/bg_outline_service.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_btn_add_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/btn_add_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_arrow_up.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_arrow_up.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_main_btn_list.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/main_btn_list.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_state_view_focus.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/state_view_focus.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_fragment_edit.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_fragment_edit.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/menu_options_expense.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/menu/options_expense.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_board_viewcount.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_board_viewcount.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_gas.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_gas.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_skg.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_skg.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_btn_autoclub.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/btn_autoclub.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_delete_trash.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_delete_trash.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_main_ev_expand_multi.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/main_ev_expand_multi.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_emblem_porsche.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/emblem_porsche.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_emblem_genesis.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/emblem_genesis.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_bg_intro_title.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/bg_intro_title.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_main_facility_svc.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/main_facility_svc.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_btn_add_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/btn_add_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_setting_app.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_setting_app.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_main_facility_cvs.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/main_facility_cvs.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_setting_arrow_indicator.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/setting_arrow_indicator.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_img_compathy.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/img_compathy.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_emblem_lexus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/emblem_lexus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_action_navigation.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_action_navigation.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_main_ev_expand_single.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/main_ev_expand_single.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_favorite_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_favorite_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/anim_slide_down.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/anim/slide_down.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_content_expense.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_expense.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_edit_mode.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_edit_mode.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_main_facility_svc.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/main_facility_svc.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_emblem_porsche.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/emblem_porsche.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_arrow_up.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_arrow_up.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_delete_trash.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_delete_trash.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_switch_shape_track_on.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/switch_shape_track_on.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_arrow_right.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/arrow_right.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_img_attached.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_img_attached.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_emblem_porsche.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/emblem_porsche.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_fragment_pager.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_fragment_pager.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_edit_mode.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_edit_mode.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_bg_svc_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/bg_svc_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/menu_options_board_write.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/menu/options_board_write.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_map_hydro_info.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/map_hydro_info.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_board_viewcount.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_board_viewcount.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_favorite_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_favorite_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_arrow_right.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/arrow_right.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_arrow_right.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/arrow_right.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_content_pager_total.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_pager_total.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_bg_progressbar.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/bg_progressbar.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_img_comment.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/img_comment.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_bg_intro_subtitle.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/bg_intro_subtitle.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_autofilter_unlock.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_autofilter_unlock.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_arrow_left.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/arrow_left.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_activity_intro.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_intro.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_setting_info.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_setting_info.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-hdpi_ic_snooze_round.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-hdpi/ic_snooze_round.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/xml_autopreference.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/xml/autopreference.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_action_edit_post.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_action_edit_post.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_itemview_ad.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_itemview_ad.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_bg_currency_won.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/bg_currency_won.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_express.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_express.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_btn_del_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/btn_del_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_expense_stmts.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_expense_stmts.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_gas_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_gas_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_action_del_post.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_action_del_post.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_emblem_ssangyong.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/emblem_ssangyong.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/menu_main_options.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/menu/main_options.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_emblem_porsche.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/emblem_porsche.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_activity_youtube.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_youtube.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_soil.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_soil.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_error.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_error.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_btn_del_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/btn_del_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_btn_ignition.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/btn_ignition.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_recycler_gas.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_recycler_gas.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_board_upload.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_board_upload.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_bg_view_nofocus.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/bg_view_nofocus.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_action_navigation.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_action_navigation.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_main_ev_expand_single.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/main_ev_expand_single.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/xml_preferences.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/xml/preferences.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_main_facility_cvs.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/main_facility_cvs.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_bg_intro_title.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/bg_intro_title.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_arrow_left.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/arrow_left.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_btn_autoclub.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/btn_autoclub.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-mdpi_ic_launcher_foreground.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-mdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_activity_expense.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_expense.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_dragndrop.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/dragndrop.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_emblem_lexus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/emblem_lexus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_arrow_right.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_arrow_right.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_main_facility_cvs.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/main_facility_cvs.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_main_ev_expand_multi.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/main_ev_expand_multi.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_main_facility_cvs.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/main_facility_cvs.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_notification.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_notification.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_minus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_minus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_btn_add_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/btn_add_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_recycler_hydro.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_recycler_hydro.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_autofilter_unlock.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_autofilter_unlock.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_bg_gas_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/bg_gas_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_imgbtn_like.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/imgbtn_like.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xxhdpi_ic_snooze_round.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xxhdpi/ic_snooze_round.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_emblem_mercedes.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/emblem_mercedes.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_emblem_chevrolet.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/emblem_chevrolet.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_edit_mode.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_edit_mode.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_view_progress_button.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_progress_button.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_bg_intro_subtitle.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/bg_intro_subtitle.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_emblem_mercedes.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/emblem_mercedes.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_emblem_bmw.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/emblem_bmw.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_btn_compathy.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/btn_compathy.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_bg_view_focused.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/bg_view_focused.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_switch_shape_track_off.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/switch_shape_track_off.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_bg_intro_title.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/bg_intro_title.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_btn_add_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/btn_add_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_fab_write.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/fab_write.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xxhdpi_ic_launcher_foreground.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xxhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/menu_board_options.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/menu/board_options.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_main_facility_carwash.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/main_facility_carwash.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_spinner_settings_dropdown.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_settings_dropdown.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_emblem_kia.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/emblem_kia.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_image_holder.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_image_holder.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_board_cmtcnt.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_board_cmtcnt.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_board_upload.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_board_upload.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_gas_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_gas_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_setting_fragment_favorite.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/setting_fragment_favorite.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_emblem_genesis.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/emblem_genesis.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_delete_trash.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_delete_trash.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_recycler_ev_collapsed.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_recycler_ev_collapsed.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_activity_board.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_board.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xhdpi_ic_launcher_round.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_emblem_bmw.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/emblem_bmw.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_fragment_write.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_fragment_write.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_elec_station.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_elec_station.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_arrow_right.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_arrow_right.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_action_navigation.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_action_navigation.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_main_facility_carwash.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/main_facility_carwash.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_fragment_service_manager.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_service_manager.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_emblem_hyundai.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/emblem_hyundai.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-anydpi-v26_ic_snooze_round.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-anydpi-v26/ic_snooze_round.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_setting_add.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_setting_add.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_emblem_bmw.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/emblem_bmw.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_view_sido_price.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_sido_price.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_btn_autoclub.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/btn_autoclub.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_imgbtn_like.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/imgbtn_like.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_imgbtn_like.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/imgbtn_like.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_memo_pad.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_memo_pad.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-mdpi_ic_snooze.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-mdpi/ic_snooze.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_stats.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_stats.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_delete_trash.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_delete_trash.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_board_viewcount.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_board_viewcount.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_spinner_main_fuel.9.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/spinner_main_fuel.9.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_bg_intro_subtitle.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/bg_intro_subtitle.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_emblem_genesis.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/emblem_genesis.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_favorite_off.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_favorite_off.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_fab_write.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/fab_write.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_emblem_porsche.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/emblem_porsche.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_garage.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_garage.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_setting_arrow_indicator.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/setting_arrow_indicator.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_gas_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_gas_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_setting_favorite.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_setting_favorite.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_action_del_post.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_action_del_post.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_board_viewcount.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_board_viewcount.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_activity_settings.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_settings.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_arrow_down.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_arrow_down.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_error.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_error.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_itemview_post.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_itemview_post.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_bg_circle_gray.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/bg_circle_gray.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_collapsed_pricebar.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_collapsed_pricebar.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_pager_district_price.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_pager_district_price.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_image_holder.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_image_holder.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_fragment_gas_manager.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_gas_manager.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_emblem_lexus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/emblem_lexus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_bg_intro_subtitle.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/bg_intro_subtitle.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_imgbtn_dislike.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/imgbtn_dislike.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/anim_slide_up.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/anim/slide_up.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_bg_currency_won.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/bg_currency_won.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_spinner_dropdown.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_spinner_dropdown.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/menu_board_options_read.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/menu/board_options_read.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_btn_ignition.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/btn_ignition.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_view_station_price.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_station_price.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_btn_comment.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/btn_comment.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_trash.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_trash.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_map_gas_comment.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/map_gas_comment.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_fragment_main_content.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_main_content.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_action_navigation.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_action_navigation.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_bg_intro_subtitle.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/bg_intro_subtitle.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_listview_favorite.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/listview_favorite.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_add_link.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_add_link.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_board_upload.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_board_upload.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_add_comment.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_add_comment.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xxxhdpi_ic_snooze_round.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xxxhdpi/ic_snooze_round.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_bg_svc_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/bg_svc_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_arrow_down.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_arrow_down.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_image_holder.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_image_holder.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_alert_general.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_alert_general.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_board_cmtcnt.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_board_cmtcnt.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_img_attached.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_img_attached.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_img_attached.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_img_attached.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_bottom_notiperm.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_bottom_notiperm.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_action_del_post.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_action_del_post.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_main_ev_expand_multi.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/main_ev_expand_multi.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_setting_add.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_setting_add.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_view_avg_price.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_avg_price.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_emblem_hyundai.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/emblem_hyundai.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_main_facility_carwash.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/main_facility_carwash.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_action_del_post.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_action_del_post.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_add_link.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_add_link.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_arrow_right.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_arrow_right.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_emblem_genesis.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/emblem_genesis.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_setting_spinner.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_setting_spinner.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-hdpi_ic_snooze.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-hdpi/ic_snooze.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_arrow_right.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/arrow_right.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_snooze_background.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_snooze_background.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_arrow_right.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/arrow_right.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_arrow_right.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_arrow_right.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_number_pad.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_number_pad.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-hdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_favorite_on.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_favorite_on.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_emblem_genesis.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/emblem_genesis.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_collapsed_ev_state.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_collapsed_ev_state.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_dragndrop.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/dragndrop.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_main_ev_expand_single.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/main_ev_expand_single.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_bg_currency_won.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/bg_currency_won.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_arrow_right.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_arrow_right.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_bg_currency_won.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/bg_currency_won.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_image_holder.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_image_holder.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_emblem_chevrolet.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/emblem_chevrolet.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_switch_shape_thumb_off.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/switch_shape_thumb_off.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_fragment_main_station.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_main_station.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_favorite_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_favorite_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_arrow_up.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_arrow_up.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_emblem_chevrolet.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/emblem_chevrolet.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_save_room.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_save_room.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_read_post.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_read_post.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_btn_current_location.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/btn_current_location.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_plus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_plus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_action_edit_post.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_action_edit_post.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_finish_app.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_finish_app.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_btn_close_image.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/btn_close_image.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_btn_del_off.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/btn_del_off.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_content_pager_config.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_pager_config.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_gridview_board_images.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/gridview_board_images.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/animator_loading_animator.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/animator/loading_animator.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_emblem_chevrolet.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/emblem_chevrolet.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xhdpi_ic_snooze.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xhdpi/ic_snooze.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-hdpi_ic_launcher_foreground.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-hdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_emblem_ssangyong.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/emblem_ssangyong.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_view_switch_pref.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_switch_pref.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_board_white.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_board_white.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_elec_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_elec_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_btn_add_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/btn_add_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xxxhdpi_ic_launcher_foreground.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xxxhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_emblem_mercedes.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/emblem_mercedes.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xhdpi_ic_snooze_round.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xhdpi/ic_snooze_round.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_bg_currency_won.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/bg_currency_won.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_itemview_expense_svcitem.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/itemview_expense_svcitem.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_board_cmtcnt.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_board_cmtcnt.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_emblem_hyundai.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/emblem_hyundai.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_fab_write.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/fab_write.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_setting_fragment_chklst.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/setting_fragment_chklst.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_logo_youtube.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/logo_youtube.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_main_facility_svc.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/main_facility_svc.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_bg_circle_gray.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/bg_circle_gray.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_activity_main.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_main.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_view_sigun_price.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_sigun_price.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_dot_indicator_selector.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/dot_indicator_selector.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_gs.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_gs.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_dragndrop.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/dragndrop.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_arrow_down.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_arrow_down.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_main_ic_setting.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/main_ic_setting.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_fab_write.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/fab_write.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_setting_username.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_setting_username.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_btn_autoclub.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/btn_autoclub.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_emblem_mercedes.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/emblem_mercedes.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_post_block.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_post_block.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_arrow_down.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_arrow_down.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_emblem_ssangyong.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/emblem_ssangyong.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_action_edit_post.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_action_edit_post.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_img_attached.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_img_attached.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_hyundai.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_hyundai.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_favorite_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_favorite_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_full_screen.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_full_screen.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_activity_youtube_fullscreen.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_youtube_fullscreen.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_main_ev_expand_single.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/main_ev_expand_single.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_save_room.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_save_room.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_autofilter_lock.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_autofilter_lock.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_read_header.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_read_header.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_main_facility_cvs.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/main_facility_cvs.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_action_navigation.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_action_navigation.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_bg_stat_subtitle.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/bg_stat_subtitle.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_setting_add.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_setting_add.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_emblem_hyundai.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/emblem_hyundai.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/anim_flipper_slidedown_out.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/anim/flipper_slidedown_out.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_board_cmtcnt.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_board_cmtcnt.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_setting_add.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_setting_add.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_board_upload.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_board_upload.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_btn_add_off.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/btn_add_off.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_action_del_post.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_action_del_post.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_autofilter_lock.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_autofilter_lock.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_emblem_kia.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/emblem_kia.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_arrow_left.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_arrow_left.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_itemview_comment.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_itemview_comment.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_btn_del_on.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/btn_del_on.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_main_ev_expand_multi.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/main_ev_expand_multi.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_btn_del_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/btn_del_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_bg_hydrogen_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/bg_hydrogen_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_map_gas_info.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/map_gas_info.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_error.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_error.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_spinner_expense_stmts.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_expense_stmts.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_snooze_foreground.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_snooze_foreground.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_logo_youtube.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/logo_youtube.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_elec_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_elec_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_setting_arrow_indicator.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/setting_arrow_indicator.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_emblem_kia.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/emblem_kia.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_progbar_circle_bg.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/progbar_circle_bg.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/anim_flipper_slidedown_in.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/anim/flipper_slidedown_in.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xxxhdpi_ic_snooze.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xxxhdpi/ic_snooze.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_view_action_emblem.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_action_emblem.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_pager_station_price.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_pager_station_price.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_emblem_bmw.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/emblem_bmw.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_cardview_setting_favorite.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/cardview_setting_favorite.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_logo_youtube.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/logo_youtube.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_bg_circle_gray.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/bg_circle_gray.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_bg_circle_gray.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/bg_circle_gray.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_favorite_list.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_favorite_list.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_arrow_exit_24.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_arrow_exit_24.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_action_edit_post.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_action_edit_post.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_add_link.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_add_link.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_switch_shape_thumb_on.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/switch_shape_thumb_on.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/xml_file_paths.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/xml/file_paths.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_setting_preference.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_setting_preference.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_emblem_ssangyong.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/emblem_ssangyong.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_elec_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_elec_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_arrow_left.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/arrow_left.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_expense_dialog_edittext.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/expense_dialog_edittext.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_btn_del_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/btn_del_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_delete_trash.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_delete_trash.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_setting_service.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_setting_service.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ad_ioniq5.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ad_ioniq5.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_emblem_hyundai.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/emblem_hyundai.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_plus.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_plus.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_popup_overflow.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_popup_overflow.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/anim_sidle_out_left.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/anim/sidle_out_left.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_main_ev_expand_single.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/main_ev_expand_single.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_imgbtn_dislike.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/imgbtn_dislike.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_autofilter_unlock.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_autofilter_unlock.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_imgbtn_dislike.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/imgbtn_dislike.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_activity_station_map.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_station_map.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_btn_current_location.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/btn_current_location.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_popup_overflow.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_popup_overflow.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_spinner_gas.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_spinner_gas.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_favorite_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_favorite_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_user_blank.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_user_blank.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_btn_ignition.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/btn_ignition.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_btn_del_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/btn_del_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_dragndrop.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/dragndrop.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_image_chooser.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_image_chooser.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_btn_ignition.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/btn_ignition.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_logo_youtube.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/logo_youtube.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_board_cmtcnt.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_board_cmtcnt.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_rounded_dialog.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/rounded_dialog.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_main_facility_svc.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/main_facility_svc.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_edit_mode.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_edit_mode.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_emblem_chevrolet.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/emblem_chevrolet.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_spinner_autoname_dropdown.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_autoname_dropdown.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_notification_snooze.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_notification_snooze.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_logo_youtube.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/logo_youtube.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_btn_add_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/btn_add_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_btn_autoclub.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/btn_autoclub.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_read_comment.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_read_comment.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_arrow_up.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_arrow_up.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_e1g.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_e1g.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_favorite_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_favorite_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_board_viewcount.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_board_viewcount.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xhdpi_ic_launcher_foreground.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_main_facility_carwash.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/main_facility_carwash.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_dot_indicator_selected.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/dot_indicator_selected.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_fragment_read.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_fragment_read.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-anydpi-v26_ic_snooze.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-anydpi-v26/ic_snooze.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_notification.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_notification.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_add_link.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_add_link.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_plus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_plus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi-v24_ic_gas_station.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi-v24/ic_gas_station.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_img_attached.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_img_attached.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_btn_del_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/btn_del_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_spinner_settings_entry.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_settings_entry.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_error.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_error.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_bg_location.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/bg_location.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_popup_overflow.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_popup_overflow.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_nonghyup.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_nonghyup.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_service.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_service.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_emblem_kia.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/emblem_kia.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_sk.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_sk.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_bg_location.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/bg_location.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_spinner_setting_user_dropdown.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_setting_user_dropdown.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_bg_location.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/bg_location.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_emblem_ssangyong.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/emblem_ssangyong.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_emblem_chevrolet.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/emblem_chevrolet.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_notification.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_notification.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_bg_svc_station.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/bg_svc_station.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_bg_gas_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/bg_gas_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_logo_pb.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/logo_pb.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xxhdpi_ic_snooze.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xxhdpi/ic_snooze.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_emblem_bmw.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/emblem_bmw.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_main_facility_svc.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/main_facility_svc.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_save_room.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_save_room.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/anim_rotate_emblem.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/anim/rotate_emblem.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_btn_add_on.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/btn_add_on.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_content_carlife.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_carlife.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_btn_autoclub.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/btn_autoclub.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_bg_gas_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/bg_gas_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_itemview_main_recent_post.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/itemview_main_recent_post.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_popup_menu.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_popup_menu.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_spinner_autoname.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_autoname.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_autofilter_lock.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_autofilter_lock.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_notification_snooze.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_notification_snooze.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_board_upload.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_board_upload.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_bg_gas_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/bg_gas_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_minus.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_minus.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_bg_circle_gray.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/bg_circle_gray.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_popup_overflow2.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_popup_overflow2.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_action_edit_post.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_action_edit_post.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_btn_add_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/btn_add_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_bg_svc_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/bg_svc_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_btn_current_location.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/btn_current_location.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_ic_image_holder.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/ic_image_holder.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_add_link.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_add_link.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/menu_options_setting_svcitem.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/menu/options_setting_svcitem.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_bg_hydrogen_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/bg_hydrogen_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_minus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_minus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_autofilter_unlock.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_autofilter_unlock.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_fragment_pager_expense.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_pager_expense.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_save_room.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_save_room.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_bg_intro_title.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/bg_intro_title.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_imgbtn_dislike.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/imgbtn_dislike.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_btn_current_location.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/btn_current_location.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_bg_svc_station.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/bg_svc_station.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_autofilter_lock.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_autofilter_lock.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_itemview_report.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_itemview_report.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_emblem_toyota.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/emblem_toyota.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_spinner_stat_dropdown.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_stat_dropdown.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_view_setting_autodata.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_setting_autodata.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_logo_youtube.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/logo_youtube.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_autofilter_unlock.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_autofilter_unlock.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_emblem_toyota.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/emblem_toyota.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_favorite_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_favorite_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-mdpi_ic_snooze_round.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-mdpi/ic_snooze_round.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_fab_write.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/fab_write.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_map_ev_info.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/map_ev_info.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_post_report.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_post_report.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxxhdpi_emblem_kia.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxxhdpi/emblem_kia.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_arrow_down.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_arrow_down.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_ic_popup_overflow.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/ic_popup_overflow.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_popup_overflow.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_popup_overflow.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_autofilter_lock.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_autofilter_lock.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_notification_snooze.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_notification_snooze.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_notification_snooze.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_notification_snooze.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_ic_favorite_on.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/ic_favorite_on.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_fragment_main_empty.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_main_empty.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_service.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_service.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_emblem_hyundai.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/emblem_hyundai.png"
+    },
+    {
+        "merged": "com.silverback.carman.app-merged_res-61:/layout_dialog_youtube_fullscreen.xml.flat",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_youtube_fullscreen.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_save_room.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_save_room.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_spinner_stat_stmts.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_stat_stmts.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_btn_del_off.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/btn_del_off.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_board_comment_popup.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_comment_popup.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_popup_overflow2.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_popup_overflow2.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_car_blank_white.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_car_blank_white.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_minus.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_minus.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_ic_setting_add.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/ic_setting_add.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_activity_crop_image.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_crop_image.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_btn_ignition.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/btn_ignition.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_dialog_setting_svcitem.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_setting_svcitem.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_main_ev_expand_multi.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/main_ev_expand_multi.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_setting_arrow_indicator.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/setting_arrow_indicator.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_emblem_porsche.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/emblem_porsche.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-anydpi_bg_gas_station.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-anydpi/bg_gas_station.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xhdpi_dragndrop.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xhdpi/dragndrop.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-mdpi_emblem_kia.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-mdpi/emblem_kia.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_btn_ignition.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/btn_ignition.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_incl_priceinfo.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_incl_priceinfo.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable_ic_setting_auto.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable/ic_setting_auto.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-xxhdpi_setting_arrow_indicator.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-xxhdpi/setting_arrow_indicator.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-mdpi_ic_launcher_round.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-mdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/layout_main_content_notification.xml.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_notification.xml"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/mipmap-xxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_emblem_genesis.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/emblem_genesis.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_ic_arrow_up.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/ic_arrow_up.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-ldpi_emblem_toyota.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-ldpi/emblem_toyota.png"
+    },
+    {
+        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-merged_res-61:/drawable-hdpi_arrow_left.png.flat",
+        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/drawable-hdpi/arrow_left.png"
+    }
+]
