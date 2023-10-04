@@ -3839,7 +3839,6 @@ id fragment_station
 id fragment_svc
 id fragmnet_gas
 id frameLayout
-id frameLayout_youtube
 id frame_ad
 id frame_expand
 id frame_indicator
@@ -4776,8 +4775,6 @@ layout activity_intro
 layout activity_main
 layout activity_settings
 layout activity_station_map
-layout activity_youtube
-layout activity_youtube_fullscreen
 layout admob_empty_layout
 layout board_comment_popup
 layout board_fragment_edit

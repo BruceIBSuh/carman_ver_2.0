@@ -144,7 +144,7 @@ public class YoutubeDialogFragment extends DialogFragment {
                 "          width: '" + width + "',\n" +
                 "          videoId:'" + id + "',\n" +
                 "          playerVars: {\n" +
-                "            'playsinline': 1\n" +
+                "            'playsinline': 1, \n" +
                 "          },\n" +
                 "          events: {\n" +
                 "            'onReady': onPlayerReady,\n" +
@@ -158,13 +158,13 @@ public class YoutubeDialogFragment extends DialogFragment {
                 "      var done = false;\n" +
                 "      function onPlayerStateChange(event) {\n" +
                 "        if (event.data == YT.PlayerState.PLAYING && !done) {\n" +
-                "          setTimeout(stopVideo, 60000);\n" +
+                "          setTimeout(stopVideo, 1200000);\n" +
                 "          done = true;\n" +
                 "        }\n" +
                 "      }\n" +
                 "      function stopVideo() {\n" +
-                "        player.stopVideo();\n" +
-                "      }\n" + "" +
+                "        player.stopVideo();" +
+                "      }\n" +
                 "    </script>\n" +
                 "  </body>\n" +
                 "</html>";

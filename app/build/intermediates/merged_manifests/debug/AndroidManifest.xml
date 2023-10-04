@@ -104,6 +104,7 @@
         </activity>
         <activity
             android:name="com.silverback.carman.MainActivity"
+            android:configChanges="orientation|screenSize"
             android:exported="false"
             android:theme="@style/MainTheme" />
         <activity
@@ -118,6 +119,7 @@
         </activity>
         <activity
             android:name="com.silverback.carman.BoardActivity"
+            android:configChanges="orientation|screenSize"
             android:exported="false"
             android:parentActivityName="com.silverback.carman.MainActivity"
             android:theme="@style/BoardTheme"
@@ -141,11 +143,6 @@
         <activity
             android:name="com.silverback.carman.CropImageActivity"
             android:exported="false" />
-        <activity
-            android:name="com.silverback.carman.YoutubeActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="false" >
-        </activity>
 
         <provider
             android:name="androidx.core.content.FileProvider"

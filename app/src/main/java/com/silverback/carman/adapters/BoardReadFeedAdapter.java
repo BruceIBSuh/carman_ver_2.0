@@ -333,8 +333,8 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         callback.onCommentSwitchChanged(isChecked);
     }
 
-
     private void readPostContent(CustomPostingObject obj) {
+        final String youtubeLink = "https?://(?:[0-9A-Z-]+\\.)?(?:youtu\\.be/|youtube\\.com\\S*[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|</a>))[?=&+%\\w]*";
         final String content = obj.postContent;
         final String REGEX_MARKUP = "\\[image_\\d+]";
         final Matcher m = Pattern.compile(REGEX_MARKUP).matcher(content);
@@ -359,7 +359,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         ViewGroup.LayoutParams webviewParams = new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, youtubeHeight);
 
-        String youtubeLink = "https?://(?:[0-9A-Z-]+\\.)?(?:youtu\\.be/|youtube\\.com\\S*[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|</a>))[?=&+%\\w]*";
+
 
         while (m.find()) {
             String paragraph = content.substring(start, m.start());

@@ -23,6 +23,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -61,6 +62,8 @@ import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.databinding.BoardFragmentReadBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.dialogs.YoutubeDialogFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -71,6 +74,7 @@ import com.silverback.carman.viewmodels.ImageViewModel;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -83,6 +87,8 @@ public class BoardReadFragment extends DialogFragment implements
         BoardReadFeedAdapter.ReadFeedAdapterCallback,
         BoardCommentAdapter.CommentAdapterListener,
         QueryPostPaginationUtil.OnQueryPaginationCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFragment.class);
 
     private static final int STATE_COLLAPSED = 0;
     private static final int STATE_EXPANDED = 1;
@@ -126,14 +132,16 @@ public class BoardReadFragment extends DialogFragment implements
     final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResultCallback);
 
-
     @Keep
     public BoardReadFragment() {}
+
+    public static BoardReadFragment getInstance() {
+        return new BoardReadFragment();
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         if(getArguments() != null) {
             postingObject = getArguments().getParcelable("postingObj");
             assert postingObject != null;
@@ -254,8 +262,6 @@ public class BoardReadFragment extends DialogFragment implements
                 }
             }
         });
-
-
     }
 
     @Override
@@ -393,17 +399,30 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onYoutubeFullscreen(WebView webview, String vid) {
         String htmlData = YoutubeDialogFragment.getHTMLData(vid, youtubeWidth, youtubeHeight);
+        webview.setVisibility(View.INVISIBLE);
+        webview.getSettings().setJavaScriptEnabled(true);
+        //webview.addJavascriptInterface(new JavascriptInterface() {}, "youtubeApi")
         webview.loadData(htmlData, "text/html", "utf-8");
 
-        WebSettings webSettings = webview.getSettings();
-        webSettings.setJavaScriptEnabled(true);
-        webview.setWebViewClient(new WebViewClient());
+        webview.setWebViewClient(new WebViewClient(){
+           @Override
+           public void onPageFinished(WebView webview, String url) {
+               log.i("onPageFinished");
+               webview.setVisibility(View.VISIBLE);
+//               try {
+//                   webview.loadUrl("javascript:" + buildInjection());
+//               } catch(IOException e) { e.printStackTrace(); }
+           }
+        });
+
         webview.setWebChromeClient(new WebChromeClient(){
             @Override
             public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
+                log.i("onShowCustomView");
                 super.onShowCustomView(view, callback);
                 YoutubeDialogFragment youtubeDialog = YoutubeDialogFragment.getInstance(vid);
                 youtubeDialog.show(getChildFragmentManager(), youtubeDialog.getTag());
+
                 getChildFragmentManager().setFragmentResultListener("youtube", getViewLifecycleOwner(),
                         (req, res) -> webview.reload());
             }
@@ -411,6 +430,7 @@ public class BoardReadFragment extends DialogFragment implements
             @Override
             public void onHideCustomView() {
                 super.onHideCustomView();
+                log.i("onHideCustomView");
             }
         });
 

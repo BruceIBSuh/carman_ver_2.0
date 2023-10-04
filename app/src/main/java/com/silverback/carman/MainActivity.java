@@ -50,8 +50,6 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -93,11 +91,10 @@ public class MainActivity extends BaseActivity implements
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
-
     private enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
     private enum InfoBoard { GasInfo, EvInfo }
+
     @Keep
     private BoardReadFragment readPostFragment;
     private FullSizeDialogUtil fullSizeDialog;
@@ -265,8 +262,8 @@ public class MainActivity extends BaseActivity implements
         String imgPath = "android.resource://com.silverback.carman/drawable/";
         String imgUri = (TextUtils.isEmpty(userImg))? imgPath + "ic_user_blank": userImg;
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
-        imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
 
+        imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
     }
 
     @Override
@@ -348,7 +345,8 @@ public class MainActivity extends BaseActivity implements
     public void onBackPressed() {
         if(readPostFragment != null) {
             readPostFragment.dismiss();
-            //return;
+            readPostFragment = null;
+            return;
         }
 
         FinishAppDialogFragment finishDialog = new FinishAppDialogFragment();
@@ -382,7 +380,7 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position) {
-        if(readPostFragment == null) readPostFragment = new BoardReadFragment();
+        if(readPostFragment == null) readPostFragment = BoardReadFragment.getInstance();
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
 
         Bundle bundle = new Bundle();
@@ -441,9 +439,12 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onStationsSet(int progbtnId) {
         FuelStation station = FuelStation.values()[progbtnId];
+        binding.mainFab.setVisibility(View.GONE);
+
         if(binding.viewSwitcher.getVisibility() == View.GONE) {
             binding.viewSwitcher.setVisibility(View.VISIBLE);
         }
+
         switch(station) {
             case GAS:
                 binding.mainFab.setVisibility(View.VISIBLE);
@@ -627,8 +628,6 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void locateEvStations(Location location) {
-        binding.mainFab.setVisibility(View.GONE);
-
         if (stnEvTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             locationModel.getLocation().removeObserver(locationObserver);
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
@@ -762,7 +761,6 @@ public class MainActivity extends BaseActivity implements
     private void getMainActivityResult(ActivityResult result) {
         if(result.getData() != null && result.getData().getBooleanExtra("youtube", false)) {
             if(readPostFragment != null) {
-                log.i("readPostFragment");
                 getSupportFragmentManager().beginTransaction().replace(android.R.id.content, readPostFragment).commit();
             }
         }

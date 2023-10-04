@@ -259,9 +259,8 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
-        readPostFragment = new BoardReadFragment();
+        if(readPostFragment == null) readPostFragment = BoardReadFragment.getInstance();
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
-
         Bundle bundle = new Bundle();
         if(updateCompathy != null && updateCompathy.keyAt(0) == position) {
             assert toObject != null;

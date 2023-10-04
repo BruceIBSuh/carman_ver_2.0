@@ -1,390 +1,382 @@
 [
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_collapsed_ev_state.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_collapsed_ev_state.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_collapsed_ev_state.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_collapsed_ev_state.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_carlife.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_carlife.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_notification.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_content_notification.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_setting_username.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_setting_username.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_setting_username.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_setting_username.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/activity_settings.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_settings.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_gas_manager.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/fragment_gas_manager.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/map_gas_info.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/map_gas_info.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_expense_stmts.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/spinner_expense_stmts.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_spinner_dropdown.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_spinner_dropdown.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/map_ev_info.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/map_ev_info.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_post_report.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_post_report.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_image_chooser.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_image_chooser.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_finish_app.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_finish_app.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_read_header.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_read_header.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_read_header.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_read_header.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_setting_preference.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_setting_preference.xml"
+    },
+    {
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/view_action_emblem.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/view_action_emblem.xml"
+    },
+    {
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_main_station.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/fragment_main_station.xml"
+    },
+    {
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_service_manager.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/fragment_service_manager.xml"
+    },
+    {
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/map_hydro_info.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/map_hydro_info.xml"
+    },
+    {
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_setting_svcitem.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_setting_svcitem.xml"
     },
     {
         "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_youtube_fullscreen.xml",
         "source": "com.silverback.carman.app-main-63:/layout/dialog_youtube_fullscreen.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_notification.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_notification.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/activity_crop_image.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/activity_crop_image.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_fragment_pager.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_fragment_pager.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_perm_guide.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_perm_guide.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_setting_user_dropdown.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_setting_user_dropdown.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_read_post.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_read_post.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/itemview_main_recent_post.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/itemview_main_recent_post.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/view_avg_price.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/view_avg_price.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/view_avg_price.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_avg_price.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/gridview_board_images.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/gridview_board_images.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_setting_preference.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_setting_preference.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/setting_cardview_checklist.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/setting_cardview_checklist.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/view_sigun_price.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_sigun_price.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/view_sido_price.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/view_sido_price.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/activity_main.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_main.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/listview_favorite.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/listview_favorite.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_expense_stmts.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_expense_stmts.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_pager_expense.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/fragment_pager_expense.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/setting_fragment_chklst.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/setting_fragment_chklst.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/activity_station_map.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/activity_station_map.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_memo_pad.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_memo_pad.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_number_pad.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_number_pad.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_itemview_ad.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_itemview_ad.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_settings_dropdown.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/spinner_settings_dropdown.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_post_block.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_post_block.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_itemview_ad.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_itemview_ad.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_recycler_ev_collapsed.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_recycler_ev_collapsed.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_setting_user_dropdown.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/spinner_setting_user_dropdown.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_pager_total.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_pager_total.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_pager_config.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_content_pager_config.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/itemview_expense_svcitem.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/itemview_expense_svcitem.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_main_content.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/fragment_main_content.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_pager_station_price.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_pager_station_price.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_itemview_report.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_itemview_report.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/view_station_price.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_station_price.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_collapsed_pricebar.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_collapsed_pricebar.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/view_progress_button.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_progress_button.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_stat_dropdown.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/spinner_stat_dropdown.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_bottom_notiperm.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_bottom_notiperm.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_expense_stmt_items.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_expense_stmt_items.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_pager_config.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_pager_config.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_fragment_read.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_fragment_read.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_ads.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_ads.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/itemview_main_recent_post.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/itemview_main_recent_post.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_fragment_write.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_fragment_write.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_itemview_reply.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_itemview_reply.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_read_comment.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_read_comment.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_fragment_write.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_fragment_write.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_autoname.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_autoname.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_favorite_list.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_favorite_list.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/view_action_emblem.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_action_emblem.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_recycler_ev_collapsed.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_recycler_ev_collapsed.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/gridview_board_images.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/gridview_board_images.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/setting_fragment_chklst.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/setting_fragment_chklst.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_recycler_ev_expanded.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_recycler_ev_expanded.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_fragment_pager.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_fragment_pager.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_comment_popup.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_comment_popup.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_expense.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_content_expense.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_stat_stmts.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_stat_stmts.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/activity_expense.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/activity_expense.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_footer.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_footer.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/view_setting_autodata.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/view_setting_autodata.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_fragment_edit.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_fragment_edit.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_register_provider.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_register_provider.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/listview_favorite.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/listview_favorite.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_autoname.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/spinner_autoname.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_autoname_dropdown.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_autoname_dropdown.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_full_screen.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_full_screen.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_incl_priceinfo.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_incl_priceinfo.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_settings_entry.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/spinner_settings_entry.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/setting_cardview_checklist.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/setting_cardview_checklist.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_post_report.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_post_report.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_perm_guide.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_perm_guide.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_ads.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_content_ads.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/map_hydro_info.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/map_hydro_info.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/view_sigun_price.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/view_sigun_price.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_number_pad.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_number_pad.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_bottom_notiperm.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_bottom_notiperm.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/activity_board.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_board.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/setting_fragment_favorite.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/setting_fragment_favorite.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/activity_youtube_fullscreen.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_youtube_fullscreen.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_spinner_dropdown.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_spinner_dropdown.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_itemview_reply.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_itemview_reply.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_spinner_gas.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_spinner_gas.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_collapsed_pricebar.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_collapsed_pricebar.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_stat_stmts.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/spinner_stat_stmts.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/view_setting_autodata.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_setting_autodata.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/itemview_expense_svcitem.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/itemview_expense_svcitem.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_settings_dropdown.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_settings_dropdown.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/activity_board.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/activity_board.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_pager_district_price.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_pager_district_price.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_setting_spinner.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_setting_spinner.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_stat_dropdown.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_stat_dropdown.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/cardview_setting_favorite.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/cardview_setting_favorite.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_read_post.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_read_post.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/activity_settings.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/activity_settings.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_main_empty.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_main_empty.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_expense_stmts.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_expense_stmts.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_favorite_list.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_favorite_list.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_pager_station_price.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_pager_station_price.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/activity_intro.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_intro.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/itemview_expense_stmts.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/itemview_expense_stmts.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_full_screen.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_full_screen.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_stat_graph.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/fragment_stat_graph.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_gas_manager.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_gas_manager.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_pager_total.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_content_pager_total.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/activity_crop_image.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_crop_image.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_footer.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_content_footer.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/activity_youtube.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_youtube.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_memo_pad.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_memo_pad.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/setting_fragment_favorite.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/setting_fragment_favorite.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_autoname_dropdown.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/spinner_autoname_dropdown.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_itemview_comment.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_itemview_comment.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_itemview_post.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_itemview_post.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/view_switch_pref.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_switch_pref.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_recycler_hydro.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_recycler_hydro.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_fragment_read.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_fragment_read.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/activity_main.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/activity_main.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_expense_stmts.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_expense_stmts.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_carlife.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_content_carlife.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/map_ev_info.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/map_ev_info.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_main_empty.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/fragment_main_empty.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_recycler_gas.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_recycler_gas.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/activity_intro.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/activity_intro.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_spinner_gas.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_spinner_gas.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_read_comment.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_read_comment.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/map_gas_comment.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/map_gas_comment.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/map_gas_comment.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/map_gas_comment.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/activity_station_map.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_station_map.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_comment_popup.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_comment_popup.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/activity_expense.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/activity_expense.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_pager_district_price.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_pager_district_price.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_image_chooser.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_image_chooser.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_post_block.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_post_block.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_stat_graph.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_stat_graph.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/view_progress_button.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/view_progress_button.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_settings_entry.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_settings_entry.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_recycler_ev_expanded.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_recycler_ev_expanded.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_setting_spinner.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_setting_spinner.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_fragment_edit.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_fragment_edit.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/spinner_expense_stmts.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/spinner_expense_stmts.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_incl_priceinfo.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_incl_priceinfo.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_itemview_post.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_itemview_post.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/board_itemview_comment.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/board_itemview_comment.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_popup_menu.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_popup_menu.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_alert_general.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_alert_general.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_expense_stmt_items.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_expense_stmt_items.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_recycler_gas.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_recycler_gas.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_main_station.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_main_station.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/view_station_price.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/view_station_price.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_alert_general.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_alert_general.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/view_switch_pref.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/view_switch_pref.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/itemview_expense_stmts.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/itemview_expense_stmts.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/main_popup_menu.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/main_popup_menu.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_register_provider.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_register_provider.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_finish_app.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/dialog_finish_app.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_content_expense.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_content_expense.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_expense_stmts.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/fragment_expense_stmts.xml"
     },
     {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/dialog_setting_svcitem.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/dialog_setting_svcitem.xml"
-    },
-    {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_service_manager.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_service_manager.xml"
-    },
-    {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/cardview_setting_favorite.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/cardview_setting_favorite.xml"
-    },
-    {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/main_recycler_hydro.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/main_recycler_hydro.xml"
-    },
-    {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_pager_expense.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_pager_expense.xml"
-    },
-    {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/board_itemview_report.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/board_itemview_report.xml"
-    },
-    {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/fragment_main_content.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/fragment_main_content.xml"
-    },
-    {
-        "merged": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-mergeDebugResources-60:/layout/view_sido_price.xml",
-        "source": "/home/sib/.gradle/daemon/8.3/com.silverback.carman.app-main-63:/layout/view_sido_price.xml"
+        "merged": "com.silverback.carman.app-mergeDebugResources-60:/layout/map_gas_info.xml",
+        "source": "com.silverback.carman.app-main-63:/layout/map_gas_info.xml"
     }
 ]

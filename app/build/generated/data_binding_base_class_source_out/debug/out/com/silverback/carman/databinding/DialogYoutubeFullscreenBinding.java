@@ -4,10 +4,11 @@ package com.silverback.carman.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.WebView;
 import android.widget.FrameLayout;
-import android.widget.RelativeLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.viewbinding.ViewBinding;
 import androidx.viewbinding.ViewBindings;
 import com.silverback.carman.R;
@@ -17,20 +18,24 @@ import java.lang.String;
 
 public final class DialogYoutubeFullscreenBinding implements ViewBinding {
   @NonNull
-  private final RelativeLayout rootView;
+  private final ConstraintLayout rootView;
 
   @NonNull
-  public final FrameLayout frameLayoutYoutube;
+  public final FrameLayout frameLayout;
 
-  private DialogYoutubeFullscreenBinding(@NonNull RelativeLayout rootView,
-      @NonNull FrameLayout frameLayoutYoutube) {
+  @NonNull
+  public final WebView webview;
+
+  private DialogYoutubeFullscreenBinding(@NonNull ConstraintLayout rootView,
+      @NonNull FrameLayout frameLayout, @NonNull WebView webview) {
     this.rootView = rootView;
-    this.frameLayoutYoutube = frameLayoutYoutube;
+    this.frameLayout = frameLayout;
+    this.webview = webview;
   }
 
   @Override
   @NonNull
-  public RelativeLayout getRoot() {
+  public ConstraintLayout getRoot() {
     return rootView;
   }
 
@@ -55,13 +60,19 @@ public final class DialogYoutubeFullscreenBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
-      id = R.id.frameLayout_youtube;
-      FrameLayout frameLayoutYoutube = ViewBindings.findChildViewById(rootView, id);
-      if (frameLayoutYoutube == null) {
+      id = R.id.frameLayout;
+      FrameLayout frameLayout = ViewBindings.findChildViewById(rootView, id);
+      if (frameLayout == null) {
         break missingId;
       }
 
-      return new DialogYoutubeFullscreenBinding((RelativeLayout) rootView, frameLayoutYoutube);
+      id = R.id.webview;
+      WebView webview = ViewBindings.findChildViewById(rootView, id);
+      if (webview == null) {
+        break missingId;
+      }
+
+      return new DialogYoutubeFullscreenBinding((ConstraintLayout) rootView, frameLayout, webview);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

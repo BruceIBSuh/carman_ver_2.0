@@ -34,6 +34,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 
 public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -42,7 +43,9 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private final FirebaseFirestore firestore;
     private final OnPostingAdapterCallback postingAdapterCallback;
     private final AsyncListDiffer<MultiTypePostingItem> mDiffer;
+    private final YoutubePostingtUtil youtubeUtil;
     private final SimpleDateFormat sdf;
+    private final Pattern pattern;
 
     public interface OnPostingAdapterCallback {
         void onPostItemClicked(DocumentSnapshot snapshot, int position);
@@ -54,6 +57,10 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
         sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());
+
+        youtubeUtil = new YoutubePostingtUtil();
+        String regexp = "http://img\\.youtube\\.com/vi/[^#&?]*/0\\.jpg";
+        pattern = Pattern.compile(regexp, Pattern.CASE_INSENSITIVE);
     }
 
     public void submitPostList(List<MultiTypePostingItem> multiTypeList) {
@@ -113,6 +120,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             case CONTENT_VIEW_TYPE:
                 final PostViewHolder postHolder = (PostViewHolder)holder;
                 MultiTypePostingItem multiTypeItem = mDiffer.getCurrentList().get(position);
+
                 DocumentSnapshot snapshot = multiTypeItem.getDocument();
                 postHolder.getPostTitleView().setText(snapshot.getString("post_title"));
                 postHolder.getPostNumView().setText(String.valueOf(multiTypeItem.getItemIndex()));
@@ -135,16 +143,19 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     List<?> postImageList = (List<?>)snapshot.get("post_images");
                     assert postImageList != null;
                     String thumbnail = ((String)postImageList.get(0));
-                    final Uri uri = Uri.parse(thumbnail);
-                    if(((String)postImageList.get(0)).contains("img.youtube.com")) {
-                        YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
+                    Uri uri = Uri.parse(thumbnail);
+                    if(pattern.matcher(thumbnail).matches()) {
                         youtubeUtil.applyGlideToYoutube(context, uri, postHolder.getAttachedImageView());
                     } else Glide.with(context).load(uri).fitCenter().into(postHolder.getAttachedImageView());
 
-                } else Glide.with(context).clear(postHolder.getAttachedImageView());
+                } else {
+                    Glide.with(context).clear(postHolder.getAttachedImageView());
+                    postHolder.getAttachedImageView().setImageResource(0);
+                }
 
-                holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked(
-                        snapshot, holder.getBindingAdapterPosition()));
+                holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked (
+                        snapshot, holder.getBindingAdapterPosition())
+                );
 
                 break;
 
