@@ -84,12 +84,12 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     private final int pagingReply;
 
     public interface CommentAdapterListener {
+        void onReplyClicked(View view, int position);
         void deleteComment(DocumentSnapshot snapshot);
         void notifyPostReport(JSONObject jsonObject);
         void notifyPostBlock(String commentOwnerId, boolean isBlocked);
         void notifyNoReply();
         void onReplySwitchChecked(int checkedPos, int bindingPos);
-        void onReplyContentFocused(View view);
     }
 
     public BoardCommentAdapter(BoardReadFragment fragment,
@@ -144,6 +144,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         TextView getTimestampView() { return commentBinding.tvCommentTimestamp; }
         TextView getReplyCountView() { return commentBinding.headerReplyCnt; }
         TextView getCommentContentView() { return commentBinding.tvCommentContent; }
+        TextView getReplyView() { return commentBinding.tvCommentReply; }
         ImageView getOverflowView() { return commentBinding.imgOverflow; }
         Button getSendReplyView() { return commentBinding.btnRegisterReply; }
         RecyclerView getRecyclerReplyView() { return commentBinding.recyclerviewReply; }
@@ -151,7 +152,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         Button getLoadReplyButton() { return commentBinding.btnLoadReply; }
 
         String getReplyContent() {
-            String content = commentBinding.etCommentReply.getText().toString();
+            String content = commentBinding.tvCommentReply.getText().toString();
             if(TextUtils.isEmpty(content)) {
                 Snackbar.make(commentBinding.getRoot(), "no content", Snackbar.LENGTH_SHORT).show();
                 return null;
@@ -165,10 +166,6 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         BoardItemviewCommentBinding commentBinding = BoardItemviewCommentBinding.inflate(
                 LayoutInflater.from(context), parent, false);
-
-        commentBinding.etCommentReply.setOnFocusChangeListener((v, isFocused) -> {
-            if(isFocused) commentListener.onReplyContentFocused(v);
-        });
 
         commentBinding.switchReply.setOnCheckedChangeListener((v, isChecked) -> {
             int visible = (isChecked) ? View.VISIBLE : View.GONE;
@@ -202,6 +199,8 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         holder.getReplySwitchView().setOnCheckedChangeListener((v, isChecked) ->
                 showCommentReply(holder, doc, isChecked, lifecycleOwner)
         );
+
+        holder.getReplyView().setOnClickListener(v -> commentListener.onReplyClicked(v, position));
 
 
     }
@@ -332,8 +331,8 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                 holder.getReplyCountView().setText(String.valueOf(cntReply));
             });
 
-            holder.commentBinding.etCommentReply.clearFocus();
-            holder.commentBinding.etCommentReply.getText().clear();
+            holder.commentBinding.tvCommentReply.clearFocus();
+            holder.commentBinding.tvCommentReply.setText(null);
             imm.hideSoftInputFromWindow(holder.commentBinding.getRoot().getWindowToken(), 0);
         });
     }

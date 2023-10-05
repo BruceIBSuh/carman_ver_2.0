@@ -26,6 +26,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
@@ -149,7 +150,8 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
                 binding.tvMiscMemo.setOnClickListener(v -> {
                     String title = binding.labelMemo.getText().toString();
-                    ((ExpenseActivity) requireActivity()).showMemoPad(fm, v, title);
+                    int maxLength = (int)FirebaseRemoteConfig.getInstance().getLong("memo_length_misc");
+                    ((ExpenseActivity) requireActivity()).showMemoPad(fm, v, title, maxLength);
                     fm.setFragmentResultListener("memoPad", ExpenseStmtsDialog.this, (req, res) ->
                             binding.tvMiscMemo.setText(res.getString("memo"))
                     );
@@ -479,7 +481,8 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             );
 
             holder.itemMemo.setOnClickListener(v -> {
-                ((ExpenseActivity) requireActivity()).showMemoPad(fm, v, name);
+                int maxLength = (int)FirebaseRemoteConfig.getInstance().getLong("memo_length_misc");
+                ((ExpenseActivity) requireActivity()).showMemoPad(fm, v, name, maxLength);
                 fm.setFragmentResultListener("memoPad", ExpenseStmtsDialog.this, (req, res) -> {
                     holder.itemMemo.setText(res.getString("memo"));
                     itemList.get(pos).itemMemo = res.getString("memo");

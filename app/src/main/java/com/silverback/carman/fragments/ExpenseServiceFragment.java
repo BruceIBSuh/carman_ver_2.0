@@ -254,8 +254,9 @@ public class ExpenseServiceFragment extends Fragment implements
     }
 
     @Override
-    public void setItemMemoTitle(String itemName, View view) {
-        ((ExpenseActivity)requireActivity()).showMemoPad(getChildFragmentManager(), view, itemName);
+    public void setServiceItemMemo(String itemName, View view) {
+        int maxLength = (int)FirebaseRemoteConfig.getInstance().getLong("memo_length_misc");
+        ((ExpenseActivity)requireActivity()).showMemoPad(getChildFragmentManager(), view, itemName, maxLength);
         getChildFragmentManager().setFragmentResultListener("memoPad", this, (req, res) ->
                 mAdapter.notifyItemChanged(itemPos, res.getString("memo"))
         );

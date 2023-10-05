@@ -127,30 +127,25 @@
             android:textSize="@dimen/extraSmallText"
             android:textStyle="bold"/>
 
-        <EditText
-            android:id="@+id/et_comment_reply"
+        <TextView
+            android:id="@+id/tv_comment_reply"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="wrap_content"
             android:layout_alignParentStart="true"
             android:layout_alignParentEnd="true"
             android:layout_below="@id/tv_label_reply"
+            android:layout_marginTop="8dp"
             android:gravity="start|top"
             android:padding="8dp"
             android:background="@drawable/state_view_focus"
-            android:labelFor="@id/tv_label_reply"
-            android:hint="@null"
-            android:maxLength="@integer/default_text_length"
-            android:inputType="textMultiLine"
-            android:textSize="@dimen/smallText"
-            android:importantForAutofill="no"
-            android:scrollbars="vertical" />
+            android:importantForAutofill="no" />
 
         <Button
             android:id="@+id/btn_register_reply"
             android:layout_width="55dp"
             android:layout_height="30dp"
             android:layout_alignParentEnd="true"
-            android:layout_below="@id/et_comment_reply"
+            android:layout_below="@id/tv_comment_reply"
             android:background="@android:color/transparent"
             android:text="@string/btn_regit_reply"
             android:textColor="@android:color/holo_blue_light"

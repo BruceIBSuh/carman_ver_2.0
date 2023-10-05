@@ -80,7 +80,7 @@ public class StationMapActivity extends AppCompatActivity implements
     private Query queryComment;
     private QuerySnapshot queryCommentShot;
     private State mCurrentState;
-    private int mapScale;
+    private int mapScale, commentLimit;
     private double lng, lat;
 
     public static class MultiTypeCommentItem {
@@ -124,11 +124,11 @@ public class StationMapActivity extends AppCompatActivity implements
         locationManager = (LocationManager)getSystemService(LOCATION_SERVICE);
         multiTypeCommentList = new ArrayList<>();
         clipboardManager = (ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
+        commentLimit = (int) FirebaseRemoteConfig.getInstance().getLong("stn_comment_limit");
 
         if(getIntent() != null) {
             int category = getIntent().getIntExtra("station", 0);
             StationMap stn = StationMap.values()[category];
-            //mapScale = stn.scale;
 
             switch(stn) {
                 case GAS:
@@ -328,9 +328,9 @@ public class StationMapActivity extends AppCompatActivity implements
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
 
-        final DocumentReference docref = firestore.collection("gas_eval").document(stnId);
+        DocumentReference docref = firestore.collection("gas_eval").document(stnId);
         queryComment = docref.collection("comments").orderBy("timestamp", Query.Direction.DESCENDING);
-        queryComment.limit(Constants.MAP_COMMENT_PAGINATION).get().addOnSuccessListener(querySnapshot -> {
+        queryComment.limit(commentLimit).get().addOnSuccessListener(querySnapshot -> {
             this.queryCommentShot = querySnapshot;
             final int commentItemType = ItemType.COMMENT.ordinal();
             for(DocumentSnapshot document : querySnapshot) {
@@ -341,17 +341,20 @@ public class StationMapActivity extends AppCompatActivity implements
             commentAdapter.setTotalCommentNum(queryCommentShot.size());
             commentAdapter.setStationLogo(logo);
 
+            docref.get().addOnCompleteListener(task -> {
+                if(task.isSuccessful()) {
+                    DocumentSnapshot snapshot = task.getResult();
+                    if(snapshot.exists()) {
+                        EvaluateFavStation eval = snapshot.toObject(EvaluateFavStation.class);
+                        commentAdapter.notifyItemChanged(ItemType.STATION_INFO.ordinal(), eval);
+
+                    }
+                }
+            });
+
         }).addOnFailureListener(Throwable::printStackTrace);
 
-        docref.get().addOnCompleteListener(task -> {
-            if(task.isSuccessful()) {
-                DocumentSnapshot snapshot = task.getResult();
-                if(snapshot.exists()) {
-                    EvaluateFavStation eval = snapshot.toObject(EvaluateFavStation.class);
-                    commentAdapter.notifyItemChanged(ItemType.STATION_INFO.ordinal(), eval);
-                }
-            }
-        });
+
 
     }
 
@@ -480,7 +483,7 @@ public class StationMapActivity extends AppCompatActivity implements
 
     private void setNextQuery() {
         DocumentSnapshot lastVisible = queryCommentShot.getDocuments().get(queryCommentShot.size() - 1);
-        queryComment.startAfter(lastVisible).limit(Constants.MAP_COMMENT_PAGINATION).get()
+        queryComment.startAfter(lastVisible).limit(commentLimit).get()
                 .addOnSuccessListener(nextShot -> {
                     if(nextShot.size() > 0) {
                         final int itemType = ItemType.COMMENT.ordinal();

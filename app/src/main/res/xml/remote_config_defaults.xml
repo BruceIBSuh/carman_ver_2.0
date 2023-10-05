@@ -81,4 +81,21 @@
     <key>map_svc_scale</key>
     <value>14</value>
   </entry>
+  <entry>
+    <key>stn_comment_limit</key>
+    <value>20</value>
+  </entry>
+  <entry>
+    <key>memo_length_misc</key>
+    <value>50</value>
+  </entry>
+  <entry>
+    <key>memo_length_comment</key>
+    <value>200</value>
+  </entry>
+  <entry>
+    <key>post_comment_length</key>
+    <value>200</value>
+  </entry>
+
 </defaults>

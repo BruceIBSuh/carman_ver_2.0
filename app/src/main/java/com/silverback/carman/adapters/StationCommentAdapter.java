@@ -158,6 +158,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 header.getServiceView().setText(context.getString(svc));
                 header.getCommentNumView().setText(df.format(totalCommentNum));
 
+
                 header.getCopyButton().setOnClickListener(v -> {
                    ClipData clip = ClipData.newPlainText("address", item.getStationInfo().addrsNew);
                    clipboardManager.setPrimaryClip(clip);
@@ -166,7 +167,6 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                        String copy = item.getStationInfo().stnName + " " + context.getString(R.string.map_copy_addrs);
                        Snackbar.make(rootView, copy, Snackbar.LENGTH_SHORT).show();
                    }
-
                 });
 
                 break;
@@ -208,7 +208,9 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         else {
             StationMapActivity.EvaluateFavStation obj = (StationMapActivity.EvaluateFavStation) payloads.get(0);
             HeaderViewHolder header = (HeaderViewHolder)holder;
+
             header.getFavoriteNumView().setText(df.format(obj.favoriteNum));
+
             if(obj.evalNum > 0) {
                 float rating = (float)(obj.evalSum / obj.evalNum);
                 header.getRatingBarView().setStepSize(0.5f);

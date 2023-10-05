@@ -127,7 +127,7 @@
             android:layout_alignParentStart="true"
             android:layout_alignParentTop="true"
             android:gravity="center"
-            android:labelFor="@id/et_comment"
+            android:labelFor="@id/tv_comment"
             android:text="@string/board_title_comment"
             android:textSize="@dimen/smallText"
             android:textStyle="bold"
@@ -143,34 +143,32 @@
             android:text="@string/board_comment_length"
             tools:ignore="RelativeOverlap"/>
 
-        <EditText
-            android:id="@+id/et_comment"
+        <TextView
+            android:id="@+id/tv_comment"
             android:layout_width="0dp"
-            android:layout_height="60dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_alignParentStart="true"
             android:layout_alignParentEnd="true"
             android:layout_below="@id/tv_label_comment"
             android:padding="8dp"
-            android:autofillHints=""
+            android:textSize="@dimen/small"
+            android:textColor="@android:color/holo_blue_light"
             android:background="@drawable/state_view_focus"
             android:gravity="top|start"
-            android:maxLength="@integer/default_text_length"
-            android:inputType="textMultiLine"
-            android:scrollbars="vertical"
-            android:textSize="@dimen/smallText" />
+            android:scrollbars="vertical" />
 
         <Button
             android:id="@+id/btn_upload_comment"
             android:layout_width="55dp"
             android:layout_height="30dp"
-            android:layout_below="@id/et_comment"
+            android:layout_below="@id/tv_comment"
             android:layout_alignParentEnd="true"
             android:layout_marginTop="3dp"
             android:background="@android:color/transparent"
             android:text="@string/btn_regit_comment"
             android:textColor="@android:color/holo_blue_light"
-            android:textSize="13sp" />
+            android:textSize="@dimen/small" />
 
     </RelativeLayout>
 

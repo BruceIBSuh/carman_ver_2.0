@@ -16,6 +16,7 @@ import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -23,9 +24,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
-import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ImageView;
@@ -43,6 +42,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.AppBarLayout;
@@ -61,9 +61,8 @@ import com.silverback.carman.adapters.BoardCommentAdapter;
 import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.databinding.BoardFragmentReadBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
+import com.silverback.carman.dialogs.MemoPadDialog;
 import com.silverback.carman.dialogs.YoutubeDialogFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -74,7 +73,6 @@ import com.silverback.carman.viewmodels.ImageViewModel;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -87,8 +85,6 @@ public class BoardReadFragment extends DialogFragment implements
         BoardReadFeedAdapter.ReadFeedAdapterCallback,
         BoardCommentAdapter.CommentAdapterListener,
         QueryPostPaginationUtil.OnQueryPaginationCallback {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardReadFragment.class);
 
     private static final int STATE_COLLAPSED = 0;
     private static final int STATE_EXPANDED = 1;
@@ -126,6 +122,8 @@ public class BoardReadFragment extends DialogFragment implements
     private boolean hasUserName;
     private boolean isLinkedMode;
     private int youtubeWidth, youtubeHeight;
+    private int maxCommentLength;
+    private int replyAdapterPos;
     @Keep
     private BoardEditFragment editFragment;
 
@@ -172,6 +170,7 @@ public class BoardReadFragment extends DialogFragment implements
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         imgUtil = new ApplyImageResourceUtil(requireContext());
         imm = (InputMethodManager) requireContext().getSystemService(INPUT_METHOD_SERVICE);
+        this.maxCommentLength = (int)FirebaseRemoteConfig.getInstance().getLong("post_comment_length");
 
         sharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         imgViewModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
@@ -370,10 +369,52 @@ public class BoardReadFragment extends DialogFragment implements
         }
     }
 
+
     @Override
-    public void onCommentFocused(View view) {
+    public void onCommentClicked(View view) {
         checkUserName();
         if(!hasUserName) view.clearFocus();
+        else {
+            String title = getString(R.string.board_title_comment);
+            String comment = ((TextView)view).getText().toString();
+            showMemoPad(view, title, comment, 0);
+        }
+    }
+
+    @Override
+    public void onReplyClicked(View view, int position) {
+        checkUserName();
+        if(!hasUserName) view.clearFocus();
+        else {
+            this.replyAdapterPos = position;
+            String title = getString(R.string.board_comment_reply_writing);
+            String reply = ((TextView)view).getText().toString();
+            showMemoPad(view, title, reply, 1);
+        }
+    }
+
+    private void showMemoPad(View view, String title, String content, int sort) {
+        MemoPadDialog memoPad = MemoPadDialog.getInstance();
+        if(memoPad.isAdded()) return;
+
+        Bundle args = new Bundle();
+        args.putString("title", title);
+        args.putString("memo", content);
+        args.putInt("maxLength", maxCommentLength);
+        memoPad.setArguments(args);
+        memoPad.show(getChildFragmentManager(), memoPad.getTag());
+
+        getChildFragmentManager().setFragmentResultListener("memoPad", this, (req, res) -> {
+            if(req.equalsIgnoreCase("memoPad") && !TextUtils.isEmpty(res.getString("memo"))) {
+                String result = res.getString("memo");
+                assert result != null;
+                ((TextView)view).setText(result);
+
+                String cntMemo = String.format("%s/%s", result.length(), maxCommentLength);
+                if(sort == 0) boardReadFeedAdapter.notifyItemChanged(COMMENT_HEADER, cntMemo);
+                else if(sort == 1) commentAdapter.notifyItemChanged(replyAdapterPos, cntMemo);
+            }
+        });
     }
 
     @Override
@@ -456,6 +497,8 @@ public class BoardReadFragment extends DialogFragment implements
         Toast.makeText(getActivity(), e.getMessage(), Toast.LENGTH_SHORT).show();
     }
 
+
+
     @Override
     public void deleteComment(DocumentSnapshot doc) {
         postRef.update("cnt_comment", FieldValue.increment(-1)).addOnSuccessListener(bVoid -> {
@@ -536,12 +579,6 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onReplySwitchChecked(int checkedPos, int bindingPos) {
         if(imm.isActive()) imm.hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
-    }
-
-    @Override
-    public void onReplyContentFocused(View view) {
-        checkUserName();
-        if(!hasUserName) view.clearFocus();
     }
 
     private abstract static class AppBarStateChangeListener implements AppBarLayout.OnOffsetChangedListener {

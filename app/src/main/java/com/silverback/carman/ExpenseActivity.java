@@ -400,13 +400,14 @@ public class ExpenseActivity extends BaseActivity {
         });
     }
     
-    public void showMemoPad(FragmentManager fm, View view, String itemName) {
-        if(memoPad == null) memoPad = new MemoPadDialog();
+    public void showMemoPad(FragmentManager fm, View view, String itemName, int maxLength) {
+        if(memoPad == null) memoPad = MemoPadDialog.getInstance();
         if(memoPad.isAdded()) return;
 
         Bundle args = new Bundle();
         args.putString("title", itemName);
         args.putString("memo", ((TextView)view).getText().toString());
+        args.putInt("maxLength", maxLength);
         memoPad.setArguments(args);
         memoPad.show(fm, memoPad.getTag());
     }

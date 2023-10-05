@@ -70,7 +70,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         void subtractCost(int value);
         int getCurrentMileage();
         long getInitTime();
-        void setItemMemoTitle(String itemName, View view);
+        void setServiceItemMemo(String itemName, View view);
 
     }
 
@@ -136,7 +136,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
                 callback.setItemPosition(pos);
                 holder.binding.tvItemCost.setOnClickListener(v -> callback.addItemCost(itemName, v));
-                holder.binding.tvItemMemo.setOnClickListener(v -> callback.setItemMemoTitle(itemName, v));
+                holder.binding.tvItemMemo.setOnClickListener(v -> callback.setServiceItemMemo(itemName, v));
 
             } else {
                 callback.subtractCost(arrItemCost[pos]);

@@ -8,22 +8,30 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
+
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
+
 import com.google.android.material.snackbar.Snackbar;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogMemoPadBinding;
-import com.silverback.carman.utils.Constants;
 
 public class MemoPadDialog extends DialogFragment implements TextWatcher {
 
     private DialogMemoPadBinding binding;
     private String title;
     private String memo;
+    private int maxLength;
 
-    public MemoPadDialog() {}
+    @Keep
+    private MemoPadDialog() {}
+
+    public static MemoPadDialog getInstance() {
+        return new MemoPadDialog();
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -31,6 +39,7 @@ public class MemoPadDialog extends DialogFragment implements TextWatcher {
         if(getArguments() != null) {
             this.memo = getArguments().getString("memo");
             this.title = getArguments().getString("title");
+            this.maxLength = getArguments().getInt("maxLength");
         }
     }
 
@@ -41,7 +50,7 @@ public class MemoPadDialog extends DialogFragment implements TextWatcher {
         setCancelable(false);
 
         binding.tvMemoTitle.setText(title);
-        binding.tvCntMemo.setText(String.format("%s/%s", memo.length(), Constants.MAX_MEMO_LENGTH));
+        binding.tvCntMemo.setText(String.format("%s/%s", memo.length(), maxLength));
 
         binding.etItemMemo.setText(memo);
         binding.etItemMemo.setSelection(memo.length());
@@ -66,14 +75,18 @@ public class MemoPadDialog extends DialogFragment implements TextWatcher {
 
     @Override
     public void onTextChanged(CharSequence s, int start, int before, int count) {
-        String cntMemo = String.format("%s/%s", s.length(), Constants.MAX_MEMO_LENGTH);
+        String cntMemo = String.format("%s/%s", s.length(), maxLength);
         SpannableString spannable = new SpannableString(cntMemo);
 
-        if(s.length() <= Constants.MAX_MEMO_LENGTH - 10) {
+        if(s.length() <= maxLength - 10) {
             binding.tvCntMemo.setText(cntMemo);
 
-        } else if(s.length() > Constants.MAX_MEMO_LENGTH - 10 && s.length() <= Constants.MAX_MEMO_LENGTH) {
-            spannable.setSpan(new ForegroundColorSpan(Color.RED), 0, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        } else if(s.length() > maxLength - 10 && s.length() <= maxLength) {
+            spannable.setSpan(new ForegroundColorSpan(Color.RED),
+                    0, (int)Math.log10(maxLength) + 1,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+            );
+
             binding.tvCntMemo.setText(spannable);
 
         } else {
