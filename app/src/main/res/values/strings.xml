@@ -272,7 +272,7 @@
     <string name="board_msg_no_title">글의 제목을 넣어주세요</string>
     <string name="board_msg_no_content">글의 본문이 없습니다</string>
     <string name="board_msg_optimize_image">첨부이미지 최적화</string>
-    <string name="board_msg_uploading">업로드 진행중입니다</string>드
+    <string name="board_msg_uploading">업로드 진행중입니다</string>
     <string name="board_msg_downsize_image">이미지 최적화중입니다</string>
     <string name="board_post_upload">업로드</string>
     <string name="board_header_club">오토클럽:</string>
@@ -553,8 +553,10 @@
     <string name="err_geofence_null">Geofence API 불러내기를 실패하였습니다.</string>
     <string name="naver_geo_joonggu">중구</string>
 
-    <string name="err_intro_distcode">지역코드 내려받기를 실패하였습니다</string>
+    <string name="err_intro_distcode">지역코드 내려받기를 실패다하였습니다</string>
     <string name="err_expense_mileage">입력 주행거리가 현재 주행거리보다 클 수 없습니다</string>
+
+    <string name="err_upload">업로드를 하지 못했습니</string>
 
     <string name="server_error_opinet_price">서버 연결에 실패해서 실시간 가격 정보를 받지 못했습니다</string>
     <string name="intro_btn_start">시작버튼</string>

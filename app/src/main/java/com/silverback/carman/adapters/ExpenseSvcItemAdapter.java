@@ -70,7 +70,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         void subtractCost(int value);
         int getCurrentMileage();
         long getInitTime();
-        void setServiceItemMemo(String itemName, View view);
+        void setServiceItemMemo(String itemName, View view, int pos);
 
     }
 
@@ -136,7 +136,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
                 callback.setItemPosition(pos);
                 holder.binding.tvItemCost.setOnClickListener(v -> callback.addItemCost(itemName, v));
-                holder.binding.tvItemMemo.setOnClickListener(v -> callback.setServiceItemMemo(itemName, v));
+                holder.binding.tvItemMemo.setOnClickListener(v -> callback.setServiceItemMemo(itemName, v, position));
 
             } else {
                 callback.subtractCost(arrItemCost[pos]);
@@ -159,7 +159,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         } else {
             lastMileage = 0;
             lastTime = callback.getInitTime();
-            holder.binding.tvLastService.setText("");
+            holder.binding.tvLastService.setText(null);
         }
 
         setPeriodByOption(holder, lastTime, lastMileage);
@@ -172,7 +172,9 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
             for(Object payload: payloads) {
                 if(payload instanceof Integer) {
                     arrItemCost[position] = (Integer)payload;
+
                 } else if(payload instanceof String) {
+
                     String serviceMemo = (String) payload;
                     holder.binding.tvItemMemo.setText(serviceMemo);
                     arrItemMemo[position] = serviceMemo;
@@ -196,9 +198,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     }
 
     @Override
-    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
-       //if(progressTask != null) progressTask = null;
-    }
+    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {}
 
     private void animSlideUpAndDown(View target, int startValue, int endValue) {
         int convEndValue = (int) TypedValue.applyDimension(

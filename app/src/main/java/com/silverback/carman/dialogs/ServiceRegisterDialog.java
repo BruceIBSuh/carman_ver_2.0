@@ -4,16 +4,21 @@ import android.Manifest;
 import android.app.Dialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.Spannable;
+import android.text.SpannableString;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.text.style.ForegroundColorSpan;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -21,10 +26,13 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
@@ -40,6 +48,8 @@ import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.DialogRegisterProviderBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistSpinnerTask;
 import com.silverback.carman.threads.GeocoderReverseTask;
 import com.silverback.carman.threads.GeocoderTask;
@@ -58,6 +68,7 @@ import java.util.Map;
 public class ServiceRegisterDialog extends DialogFragment implements
         AdapterView.OnItemSelectedListener, TextWatcher {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(ServiceRegisterDialog.class);
     private DialogRegisterProviderBinding binding;
     private SharedPreferences mSettings;
     private FirebaseFirestore firestore;
@@ -80,7 +91,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
     private int mSidoItemPos, mSigunItemPos, tmpSigunPos;
     private boolean isLocationFetched;
     private boolean isRegistered;
-    private int GEOFENCE_RADIUS, COMMENT_LENGTH;
+    private int GEOFENCE_RADIUS, MAX_COMMENT_LENGTH;
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
@@ -117,7 +128,9 @@ public class ServiceRegisterDialog extends DialogFragment implements
         locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
 
         GEOFENCE_RADIUS = (int)FirebaseRemoteConfig.getInstance().getLong("geofence_radius");
-        COMMENT_LENGTH = (int)FirebaseRemoteConfig.getInstance().getLong("post_comment_length");
+        MAX_COMMENT_LENGTH = (int)FirebaseRemoteConfig.getInstance().getLong("post_comment_length");
+
+
     }
 
     @NonNull
@@ -128,12 +141,13 @@ public class ServiceRegisterDialog extends DialogFragment implements
 
         userName = mSettings.getString(Constants.USER_NAME, null);
         binding.tvRegisterTitle.setText(svcName);
-        binding.tvCommentLength.setText(String.format("%s/%s", 0, COMMENT_LENGTH));
+        binding.tvCommentLength.setText(String.format("%s/%s", 0, MAX_COMMENT_LENGTH));
         createDistrictSpinners();
 
         binding.spinnerSido.setOnItemSelectedListener(this);
         binding.spinnerSigun.setOnItemSelectedListener(this);
         binding.btnCurrentLocation.setOnClickListener(view -> checkPermission());
+        binding.etServiceComment.addTextChangedListener(this);
 
         binding.expenseBtnResetRatingbar.setOnClickListener(view -> binding.rbService.setRating(0f));
         binding.rbService.setOnRatingBarChangeListener((rb, rating, user) -> {
@@ -191,6 +205,41 @@ public class ServiceRegisterDialog extends DialogFragment implements
     @Override
     public void onNothingSelected(AdapterView<?> parent) {}
 
+    @Override
+    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+    @Override
+    public void onTextChanged(CharSequence s, int start, int before, int coussssnt) {
+        SpannableString ss = new SpannableString(String.format("%s/%s", s.length(), MAX_COMMENT_LENGTH));
+        if(s.length() <= MAX_COMMENT_LENGTH - 10) {
+            binding.tvCommentLength.setText(String.format("%s/%s", s.length(), MAX_COMMENT_LENGTH));
+        } else if(s.length() > MAX_COMMENT_LENGTH - 10 && s.length() <= MAX_COMMENT_LENGTH) {
+            ss.setSpan(new ForegroundColorSpan(Color.RED),
+                    0, (int)Math.log10(MAX_COMMENT_LENGTH) + 1,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+            );
+
+            binding.tvCommentLength.setText(ss);
+
+        } else {
+            binding.etServiceComment.setText(s.toString().substring(0, s.length() - 1));
+            binding.etServiceComment.setSelection(s.length() - 1);
+            binding.etServiceComment.setEnabled(false);
+
+            final String msg = getString(R.string.dialog_memo_limit);
+            Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_INDEFINITE);
+            snackbar.setActionTextColor(ContextCompat.getColor(requireContext(), R.color.white));
+            snackbar.setAction(getString(R.string.confirm), v -> {
+                binding.etServiceComment.setEnabled(true);
+                snackbar.dismiss();
+            });
+            snackbar.show();
+        }
+    }
+
+    @Override
+    public void afterTextChanged(Editable s) {}
+
     private void createDistrictSpinners() {
         String sidoCode = distCode.substring(0, 2);
         String sigunCode = distCode.substring(2, 4);
@@ -213,7 +262,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
         ArrayAdapter<CharSequence> companyAdapter = ArrayAdapter.createFromResource(
                 requireContext(), R.array.svc_company, R.layout.spinner_settings_entry);
         companyAdapter.setDropDownViewResource(R.layout.spinner_settings_dropdown);
-        //binding.spinnerCompany.setAdapter(companyAdapter);
     }
 
 
@@ -287,6 +335,10 @@ public class ServiceRegisterDialog extends DialogFragment implements
     private void registerService() {
         isRegistered = false;
         binding.progbarRegister.setVisibility(View.VISIBLE);
+        binding.progbarRegister.getIndeterminateDrawable().setColorFilter (
+                requireContext().getColor(android.R.color.holo_blue_light),
+                android.graphics.PorterDuff.Mode.SRC_IN
+        );
 
         if(TextUtils.isEmpty(binding.etAddrsDetail.getText())) {
             final String msg = getString(R.string.svc_no_addrs_detail);
@@ -297,7 +349,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
 
         Map<String, Object> svcData = new HashMap<>();
         svcData.put("svc_name", svcName);
-        //svcData.put("svc_company", binding.spinnerCompany.getSelectedItem().toString());
         svcData.put("phone", binding.etPhone.getText().toString());
         svcData.put("address", mAddress);
         svcData.put("geopoint", new GeoPoint(mLocation.getLatitude(), mLocation.getLongitude()));
@@ -314,11 +365,22 @@ public class ServiceRegisterDialog extends DialogFragment implements
             }
 
             if(!isRegistered) {
-                firestore.collection("svc_station").add(svcData).addOnCompleteListener(docRef -> {
-                    String docId = docRef.getResult().getId();
+                firestore.collection("svc_station").add(svcData).addOnSuccessListener(docRef -> {
+                    String docId = docRef.getId();
                     uploadServiceComment(docId);
+                }).addOnFailureListener(e -> {
+                    Toast.makeText(requireContext(), getString(R.string.err_upload), Toast.LENGTH_SHORT).show();
                 });
+
+
+//                firestore.collection("svc_station").add(svcData).addOnCompleteListener(docRef -> {
+//
+//                    String docId = docRef.getResult().getId();
+//                    uploadServiceComment(docId);
+//                });
             }
+            binding.progbarRegister.setVisibility(View.GONE);
+
         }).addOnFailureListener(Throwable::printStackTrace);
 
     }
@@ -406,18 +468,5 @@ public class ServiceRegisterDialog extends DialogFragment implements
         }
     }
 
-    @Override
-    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
 
-    }
-
-    @Override
-    public void onTextChanged(CharSequence s, int start, int before, int count) {
-
-    }
-
-    @Override
-    public void afterTextChanged(Editable s) {
-
-    }
 }

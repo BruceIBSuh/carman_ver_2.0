@@ -1,7 +1,6 @@
 package com.silverback.carman.fragments;
 
 
-import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
@@ -10,13 +9,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RadioGroup;
-import android.widget.RelativeLayout;
-import android.widget.Toast;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -160,8 +155,10 @@ public class ExpenseServiceFragment extends Fragment implements
         int divColor = ContextCompat.getColor(requireContext(), R.color.recyclerDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_EXPENSE, 0, divColor);
         binding.recyclerServiceItems.addItemDecoration(divider);
-
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);
+        binding.recyclerServiceItems.setAdapter(mAdapter);
+        getLatestServiceData();
+
         binding.btnRegisterService.setOnClickListener(v -> registerFavService());
         binding.radioGroupPeriod.setOnCheckedChangeListener(this::switchServiceSpanType);
         binding.btnSvcFavorite.setOnClickListener(v -> setServiceFavorite());
@@ -175,9 +172,9 @@ public class ExpenseServiceFragment extends Fragment implements
     @Override
     public void onResume() {
         super.onResume();
-        binding.recyclerServiceItems.setAdapter(mAdapter);
-        getLatestServiceData();
-        binding.tvServiceDate.setText(sdf.format(System.currentTimeMillis()));
+
+
+        //binding.tvServiceDate.setText(sdf.format(System.currentTimeMillis()));
         fragmentModel.getCurrentFragment().setValue(ExpenseActivity.Category.SVC.ordinal());
     }
 
@@ -225,10 +222,7 @@ public class ExpenseServiceFragment extends Fragment implements
         binding = null;
     }
 
-    @Override
-    public void setItemPosition(int position) {
-        itemPos = position;
-    }
+
 
     @Override
     public void addItemCost(String itemName, View v) {
@@ -257,11 +251,17 @@ public class ExpenseServiceFragment extends Fragment implements
     }
 
     @Override
-    public void setServiceItemMemo(String itemName, View view) {
+    public void setItemPosition(int position) {
+        itemPos = position;
+    }
+
+    @Override
+    public void setServiceItemMemo(String itemName, View view, int position) {
         int maxLength = (int)FirebaseRemoteConfig.getInstance().getLong("memo_length_misc");
         ((ExpenseActivity)requireActivity()).showMemoPad(getChildFragmentManager(), view, itemName, maxLength);
+
         getChildFragmentManager().setFragmentResultListener("memoPad", this, (req, res) ->
-                mAdapter.notifyItemChanged(itemPos, res.getString("memo"))
+                mAdapter.notifyItemChanged(position, res.getString("memo"))
         );
     }
 
@@ -324,13 +324,13 @@ public class ExpenseServiceFragment extends Fragment implements
         svcName = binding.etServiceProvider.getText().toString();
         if(TextUtils.isEmpty(svcName)) {
             String msg = getString(R.string.svc_msg_empty_name);
-            Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
             return;
         }
 
         if(isSvcFavorite) {
             String msg = getString(R.string.svc_msg_already_registered);
-            Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
         } else {
             String district = mSettings.getString(Constants.DISTRICT, null);
             try {
@@ -344,7 +344,8 @@ public class ExpenseServiceFragment extends Fragment implements
 
     public void setServiceFavorite() {
         if(isGeofenceIntent) {
-            Toast.makeText(getContext(), getString(R.string.msg_noti_favorite), Toast.LENGTH_SHORT).show();
+            String msg =  getString(R.string.msg_noti_favorite);
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
             return;
         }
 
@@ -354,22 +355,22 @@ public class ExpenseServiceFragment extends Fragment implements
 
         } else if(isSvcFavorite) {
             String msg = getString(R.string.svc_snackbar_alert_remove_favorite);
-            new AlertDialog.Builder(requireContext())
-                    .setMessage(msg)
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.dialog_btn_confirm, (dialog, which) -> removeFavSvcStation())
-                    .setNegativeButton(R.string.dialog_btn_cancel, (dialog, which) -> dialog.dismiss())
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
+                    .setGestureInsetBottomIgnored(true)
+                    .setActionTextColor(requireContext().getColor(android.R.color.white))
+                    .setAction(R.string.confirm, v -> removeFavSvcStation())
                     .show();
+
         } else {
             if (TextUtils.isEmpty(svcId)) {
                 binding.etServiceProvider.clearFocus();
                 String msg = getString(R.string.svc_msg_registration);
-                Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
             } else {
                 int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.SVC);
                 if (placeholder > MAX_FAVORITE) {
                     final String msg = getString(R.string.exp_snackbar_favorite_limit);
-                    Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+                    Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
                 } else addFavSvcStation(placeholder);
 
             }
@@ -404,7 +405,7 @@ public class ExpenseServiceFragment extends Fragment implements
         binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
 
         String msg = getString(R.string.svc_msg_add_favorite);
-        Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+        Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
 
         boolean isGeofence = mSettings.getBoolean(Constants.GEOFENCE_SWITCH, false);
         if(isGeofence) {
@@ -462,20 +463,21 @@ public class ExpenseServiceFragment extends Fragment implements
     public boolean doEmptyCheck() {
         if(TextUtils.isEmpty(binding.etServiceProvider.getText())) {
             String msg = getString(R.string.svc_snackbar_stnname);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).setGestureInsetBottomIgnored(false).show();
             binding.etServiceProvider.requestFocus();
             return false;
         }
 
         if(TextUtils.isEmpty(binding.tvSvcMileage.getText())) {
-            Snackbar.make(binding.getRoot(), R.string.svc_snackbar_mileage, Snackbar.LENGTH_SHORT).show();
+            String msg = getString(R.string.svc_snackbar_mileage);
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
             binding.tvSvcMileage.requestFocus();
             return false;
         }
 
         if(binding.tvSvcPayment.getText().toString().equals("0")) {
-            Snackbar.make(binding.getRoot(), R.string.svc_snackbar_cost, Snackbar.LENGTH_SHORT).show();
-
+            String msg = getString(R.string.svc_snackbar_cost);
+            Snackbar.make(binding.getRoot(),msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
         }
 
         return true;

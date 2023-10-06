@@ -27,8 +27,7 @@ public class MemoPadDialog extends DialogFragment implements TextWatcher {
     private int maxLength;
 
     @Keep
-    private MemoPadDialog() {}
-
+    public MemoPadDialog() {}
     public static MemoPadDialog getInstance() {
         return new MemoPadDialog();
     }
@@ -75,11 +74,11 @@ public class MemoPadDialog extends DialogFragment implements TextWatcher {
 
     @Override
     public void onTextChanged(CharSequence s, int start, int before, int count) {
-        String cntMemo = String.format("%s/%s", s.length(), maxLength);
-        SpannableString spannable = new SpannableString(cntMemo);
+        String memoLength = String.format("%s/%s", s.length(), maxLength);
+        SpannableString spannable = new SpannableString(memoLength);
 
         if(s.length() <= maxLength - 10) {
-            binding.tvCntMemo.setText(cntMemo);
+            binding.tvCntMemo.setText(memoLength);
 
         } else if(s.length() > maxLength - 10 && s.length() <= maxLength) {
             spannable.setSpan(new ForegroundColorSpan(Color.RED),

@@ -44,7 +44,6 @@
                     app:tabGravity="center"
                     app:tabIndicatorHeight="0dp" />
             </LinearLayout>
-
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tab_expense"
                 android:layout_width="match_parent"
@@ -68,14 +67,13 @@
                 app:layout_collapseMode="pin"
                 app:titleTextColor="#FFFFFF" />
         </com.google.android.material.appbar.CollapsingToolbarLayout>
-
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/pager_tab_fragment"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_insetEdge="top"
+        app:layout_insetEdge="bottom"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

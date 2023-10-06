@@ -3,6 +3,7 @@ package com.silverback.carman.fragments;
 import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -19,7 +20,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -236,9 +236,11 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                 binding.imgbtnGasSearch.setVisibility(View.VISIBLE);
 
                 String err = getString(R.string.err_no_server);
-                Snackbar snackbar = Snackbar.make(binding.getRoot(), err, Snackbar.LENGTH_INDEFINITE);
-                snackbar.setAction(R.string.btn_confirm, v -> {});
-                snackbar.show();
+                Snackbar.make(binding.getRoot(), err, Snackbar.LENGTH_INDEFINITE)
+                        .setGestureInsetBottomIgnored(true)
+                        .setActionTextColor(Color.WHITE)
+                        .setAction(R.string.btn_confirm, v -> {})
+                        .show();
             });
 
             stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), info -> {
@@ -390,18 +392,16 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
         } else if(isFavoriteGas) {
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
-            new AlertDialog.Builder(requireContext())
-                    .setMessage(msg)
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.dialog_btn_confirm, (dialog, which) -> removeFavGasStation())
-                    .setNegativeButton(R.string.dialog_btn_cancel, (dialog, which) -> dialog.dismiss())
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
+                    .setGestureInsetBottomIgnored(true).setActionTextColor(Color.WHITE)
+                    .setAction(R.string.confirm, v -> removeFavGasStation())
                     .show();
 
         } else {
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
             if (placeholder > MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
-                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
             } else addFavGasStation(placeholder);
         }
 
@@ -428,7 +428,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         isFavoriteGas = true;
         binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
         String msg = getString(R.string.gas_snackbar_favorite_added);
-        Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+        Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
 
         boolean isGeofence = mSettings.getBoolean(Constants.GEOFENCE_SWITCH, false);
         if(isGeofence) {
@@ -537,20 +537,20 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private boolean doEmptyCheck() {
         if(TextUtils.isEmpty(binding.etStationName.getText())) {
             String msg = getResources().getString(R.string.toast_station_name);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
             return false;
         }
 
         if(TextUtils.isEmpty(binding.etLiterPrice.getText())) {
             String msg = getResources().getString(R.string.toast_unit_price);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
             binding.etLiterPrice.requestFocus();
             return false;
         }
 
         if(binding.tvGasPayment.getText().toString().equals("0")) {
             String msg = getResources().getString(R.string.toast_payment);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
             return false;
         }
 
@@ -571,13 +571,15 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     }
 
     private void createUserName() {
-        Snackbar snackbar = Snackbar.make(
-                binding.getRoot(), getString(R.string.board_msg_username), Snackbar.LENGTH_LONG);
-        snackbar.setAction(R.string.board_msg_action_setting, v -> {
-            Intent intent = new Intent(requireActivity(), SettingActivity.class);
-            intent.putExtra("caller", Constants.REQUEST_EXPENSE_SETTING_USERNAME);
-            activityResultLauncher.launch(intent);
-        }).show();
+        String msg = getString(R.string.board_msg_username);
+        Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG)
+                .setActionTextColor(Color.WHITE)
+                .setGestureInsetBottomIgnored(true)
+                .setAction(R.string.board_msg_action_setting, v -> {
+                    Intent intent = new Intent(requireActivity(), SettingActivity.class);
+                    intent.putExtra("caller", Constants.REQUEST_EXPENSE_SETTING_USERNAME);
+                    activityResultLauncher.launch(intent);
+                }).show();
     }
 
     private void getSettingResultBack(ActivityResult result) {

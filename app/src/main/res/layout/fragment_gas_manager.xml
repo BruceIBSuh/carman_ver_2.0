@@ -9,8 +9,7 @@
     android:padding="3dp"
     android:fillViewport="true"
     android:background="@android:color/white"
-    android:paddingHorizontal="8dp"
-    app:layout_behavior="@string/appbar_scrolling_view_behavior">
+    android:paddingHorizontal="8dp" >
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/fragment_gas"
