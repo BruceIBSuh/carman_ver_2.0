@@ -7,7 +7,9 @@ import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -54,7 +56,7 @@ import java.util.Map;
 
 
 public class ServiceRegisterDialog extends DialogFragment implements
-        AdapterView.OnItemSelectedListener {
+        AdapterView.OnItemSelectedListener, TextWatcher {
 
     private DialogRegisterProviderBinding binding;
     private SharedPreferences mSettings;
@@ -78,7 +80,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
     private int mSidoItemPos, mSigunItemPos, tmpSigunPos;
     private boolean isLocationFetched;
     private boolean isRegistered;
-    private int GEOFENCE_RADIUS;
+    private int GEOFENCE_RADIUS, COMMENT_LENGTH;
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
@@ -115,6 +117,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
         locationModel = new ViewModelProvider(this).get(LocationViewModel.class);
 
         GEOFENCE_RADIUS = (int)FirebaseRemoteConfig.getInstance().getLong("geofence_radius");
+        COMMENT_LENGTH = (int)FirebaseRemoteConfig.getInstance().getLong("post_comment_length");
     }
 
     @NonNull
@@ -125,6 +128,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
 
         userName = mSettings.getString(Constants.USER_NAME, null);
         binding.tvRegisterTitle.setText(svcName);
+        binding.tvCommentLength.setText(String.format("%s/%s", 0, COMMENT_LENGTH));
         createDistrictSpinners();
 
         binding.spinnerSido.setOnItemSelectedListener(this);
@@ -139,6 +143,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
             }
         });
 
+        binding.etServiceComment.addTextChangedListener(this);
         binding.etServiceComment.setOnFocusChangeListener((view, b) -> {
             if(b && TextUtils.isEmpty(userName)) {
                 createUserName();
@@ -208,7 +213,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
         ArrayAdapter<CharSequence> companyAdapter = ArrayAdapter.createFromResource(
                 requireContext(), R.array.svc_company, R.layout.spinner_settings_entry);
         companyAdapter.setDropDownViewResource(R.layout.spinner_settings_dropdown);
-        binding.spinnerCompany.setAdapter(companyAdapter);
+        //binding.spinnerCompany.setAdapter(companyAdapter);
     }
 
 
@@ -292,7 +297,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
 
         Map<String, Object> svcData = new HashMap<>();
         svcData.put("svc_name", svcName);
-        svcData.put("svc_company", binding.spinnerCompany.getSelectedItem().toString());
+        //svcData.put("svc_company", binding.spinnerCompany.getSelectedItem().toString());
         svcData.put("phone", binding.etPhone.getText().toString());
         svcData.put("address", mAddress);
         svcData.put("geopoint", new GeoPoint(mLocation.getLatitude(), mLocation.getLongitude()));
@@ -399,5 +404,20 @@ public class ServiceRegisterDialog extends DialogFragment implements
         if (result.getResultCode() == Constants.REQUEST_EXPENSE_SETTING_USERNAME) {
             userName = result.getData().getStringExtra("userName");
         }
+    }
+
+    @Override
+    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+    }
+
+    @Override
+    public void onTextChanged(CharSequence s, int start, int before, int count) {
+
+    }
+
+    @Override
+    public void afterTextChanged(Editable s) {
+
     }
 }

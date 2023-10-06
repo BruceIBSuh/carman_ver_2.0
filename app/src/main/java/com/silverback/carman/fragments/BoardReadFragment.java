@@ -16,7 +16,6 @@ import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -42,7 +41,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.AppBarLayout;
@@ -123,7 +121,7 @@ public class BoardReadFragment extends DialogFragment implements
     private boolean isLinkedMode;
     private int youtubeWidth, youtubeHeight;
     private int maxCommentLength;
-    private int replyAdapterPos;
+
     @Keep
     private BoardEditFragment editFragment;
 
@@ -377,23 +375,22 @@ public class BoardReadFragment extends DialogFragment implements
         else {
             String title = getString(R.string.board_title_comment);
             String comment = ((TextView)view).getText().toString();
-            showMemoPad(view, title, comment, 0);
+            showMemoPad(view, title, comment);
         }
     }
 
     @Override
-    public void onReplyClicked(View view, int position) {
+    public void onReplyClicked(View view) {
         checkUserName();
         if(!hasUserName) view.clearFocus();
         else {
-            this.replyAdapterPos = position;
             String title = getString(R.string.board_comment_reply_writing);
             String reply = ((TextView)view).getText().toString();
-            showMemoPad(view, title, reply, 1);
+            showMemoPad(view, title, reply);
         }
     }
 
-    private void showMemoPad(View view, String title, String content, int sort) {
+    private void showMemoPad(View view, String title, String content) {
         MemoPadDialog memoPad = MemoPadDialog.getInstance();
         if(memoPad.isAdded()) return;
 
@@ -409,10 +406,6 @@ public class BoardReadFragment extends DialogFragment implements
                 String result = res.getString("memo");
                 assert result != null;
                 ((TextView)view).setText(result);
-
-                String cntMemo = String.format("%s/%s", result.length(), maxCommentLength);
-                if(sort == 0) boardReadFeedAdapter.notifyItemChanged(COMMENT_HEADER, cntMemo);
-                else if(sort == 1) commentAdapter.notifyItemChanged(replyAdapterPos, cntMemo);
             }
         });
     }

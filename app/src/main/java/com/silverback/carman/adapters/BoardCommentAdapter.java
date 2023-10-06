@@ -84,7 +84,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     private final int pagingReply;
 
     public interface CommentAdapterListener {
-        void onReplyClicked(View view, int position);
+        void onReplyClicked(View view);
         void deleteComment(DocumentSnapshot snapshot);
         void notifyPostReport(JSONObject jsonObject);
         void notifyPostBlock(String commentOwnerId, boolean isBlocked);
@@ -144,7 +144,6 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         TextView getTimestampView() { return commentBinding.tvCommentTimestamp; }
         TextView getReplyCountView() { return commentBinding.headerReplyCnt; }
         TextView getCommentContentView() { return commentBinding.tvCommentContent; }
-        TextView getReplyView() { return commentBinding.tvCommentReply; }
         ImageView getOverflowView() { return commentBinding.imgOverflow; }
         Button getSendReplyView() { return commentBinding.btnRegisterReply; }
         RecyclerView getRecyclerReplyView() { return commentBinding.recyclerviewReply; }
@@ -171,6 +170,8 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             int visible = (isChecked) ? View.VISIBLE : View.GONE;
             commentBinding.btnLoadReply.setVisibility(visible);
         });
+
+        commentBinding.tvCommentReply.setOnClickListener(commentListener::onReplyClicked);
 
         return new ViewHolder(commentBinding);
     }
@@ -199,10 +200,6 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         holder.getReplySwitchView().setOnCheckedChangeListener((v, isChecked) ->
                 showCommentReply(holder, doc, isChecked, lifecycleOwner)
         );
-
-        holder.getReplyView().setOnClickListener(v -> commentListener.onReplyClicked(v, position));
-
-
     }
 
     @Override
@@ -213,10 +210,8 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
             for(Object obj : payloads) {
                 if(obj instanceof Boolean) {
                     holder.commentBinding.switchReply.setChecked(false);
-
                 } else if(obj instanceof Integer) {
                     holder.getReplyCountView().setText(String.valueOf(payloads.get(0)));
-
                 } else if(obj instanceof String) {
                     DocumentSnapshot doc = mDiffer.getCurrentList().get(pos);
                     String commentId = (String)obj;
@@ -436,12 +431,6 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                     obj.put("reason", checkedReason);
 
                     commentListener.notifyPostReport(new JSONObject(obj));
-                    /*
-                    firestore.collection("admin_report").add(obj).addOnSuccessListener(docref -> {
-                        Toast.makeText(context, "comment reported", Toast.LENGTH_SHORT).show();
-                    });
-
-                     */
                 });
 
             });

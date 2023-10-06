@@ -3,7 +3,6 @@ package com.silverback.carman.fragments;
 import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -20,6 +19,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
@@ -390,9 +390,11 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
         } else if(isFavoriteGas) {
             String msg = getString(R.string.gas_snackbar_alert_remove_favorite);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
-                    .setActionTextColor(Color.WHITE)
-                    .setAction(R.string.confirm, view -> removeFavStation())
+            new AlertDialog.Builder(requireContext())
+                    .setMessage(msg)
+                    .setCancelable(false)
+                    .setPositiveButton(R.string.dialog_btn_confirm, (dialog, which) -> removeFavGasStation())
+                    .setNegativeButton(R.string.dialog_btn_cancel, (dialog, which) -> dialog.dismiss())
                     .show();
 
         } else {
@@ -400,12 +402,12 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             if (placeholder > MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-            } else addFavStation(placeholder);
+            } else addFavGasStation(placeholder);
         }
 
     }
 
-    private void removeFavStation() {
+    private void removeFavGasStation() {
         FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(stnName, stnId);
         mRoom.favoriteModel().deleteProvider(entity);
         binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_off);
@@ -419,7 +421,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         isFavoriteGas = false;
     }
 
-    private void addFavStation(int placeholder) {
+    private void addFavGasStation(int placeholder) {
         FavProviderEntity entity = createGasFavoriteModel(placeholder);
         mRoom.favoriteModel().insertProvider(entity);
 

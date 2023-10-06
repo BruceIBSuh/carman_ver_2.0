@@ -181,7 +181,7 @@
         app:layout_constraintStart_toStartOf="@+id/guideline7"
         app:layout_constraintTop_toTopOf="@+id/tv_label_phone"
         tools:ignore="autofill" />
-
+    <!--
     <TextView
         android:id="@+id/tv_label_company"
         android:layout_width="0dp"
@@ -202,6 +202,7 @@
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_company"
         app:layout_constraintStart_toStartOf="@+id/guideline7"
         app:layout_constraintTop_toTopOf="@+id/tv_label_company" />
+    -->
 
     <TextView
         android:id="@+id/expense_tv_label_rating"
@@ -214,7 +215,7 @@
         android:textStyle="bold"
         app:layout_constraintEnd_toStartOf="@+id/guideline7"
         app:layout_constraintStart_toStartOf="@+id/tv_label_region"
-        app:layout_constraintTop_toBottomOf="@+id/tv_label_company" />
+        app:layout_constraintTop_toBottomOf="@+id/tv_label_phone" />
 
     <RatingBar
         android:id="@+id/rb_service"
@@ -245,8 +246,7 @@
         android:textSize="@dimen/extraSmallText"
         app:layout_constraintBottom_toBottomOf="@+id/rb_service"
         app:layout_constraintStart_toStartOf="@+id/guideline7"
-        app:layout_constraintTop_toTopOf="@+id/rb_service"
-        app:layout_constraintVertical_bias="0.48" />
+        app:layout_constraintTop_toTopOf="@+id/rb_service" />
 
     <TextView
         android:id="@+id/expense_tv_comment"
@@ -261,6 +261,16 @@
         app:layout_constraintEnd_toStartOf="@+id/guideline7"
         app:layout_constraintStart_toStartOf="@+id/tv_label_region"
         app:layout_constraintTop_toBottomOf="@+id/expense_tv_label_rating" />
+
+    <TextView
+        android:id="@+id/tv_comment_length"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:textSize="@dimen/small"
+        app:layout_constraintBottom_toBottomOf="@+id/expense_tv_comment"
+        app:layout_constraintEnd_toEndOf="@+id/et_service_comment"
+        app:layout_constraintTop_toTopOf="@+id/expense_tv_comment" />
 
     <EditText
         android:id="@+id/et_service_comment"

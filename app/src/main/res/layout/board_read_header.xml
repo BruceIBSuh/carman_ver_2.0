@@ -112,7 +112,7 @@
     </RelativeLayout>
 
     <RelativeLayout
-        android:id="@+id/et_comment_input"
+        android:id="@+id/layout_comment_input"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="16dp"
@@ -134,16 +134,6 @@
             tools:ignore="RelativeOverlap" />
 
         <TextView
-            android:id="@+id/tv_num_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentTop="true"
-            android:layout_alignParentEnd="true"
-            android:layout_marginEnd="8dp"
-            android:text="@string/board_comment_length"
-            tools:ignore="RelativeOverlap"/>
-
-        <TextView
             android:id="@+id/tv_comment"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -152,11 +142,11 @@
             android:layout_alignParentEnd="true"
             android:layout_below="@id/tv_label_comment"
             android:padding="8dp"
-            android:textSize="@dimen/small"
-            android:textColor="@android:color/holo_blue_light"
             android:background="@drawable/state_view_focus"
             android:gravity="top|start"
-            android:scrollbars="vertical" />
+            android:importantForAutofill="no"
+            android:textSize="@dimen/normal"
+            android:textColor="@android:color/holo_blue_light" />
 
         <Button
             android:id="@+id/btn_upload_comment"

@@ -1,6 +1,7 @@
 package com.silverback.carman.fragments;
 
 
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
@@ -9,10 +10,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RadioGroup;
+import android.widget.RelativeLayout;
 import android.widget.Toast;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -135,7 +139,6 @@ public class ExpenseServiceFragment extends Fragment implements
         }
 
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
-
         String period = mSettings.getString(Constants.SERVICE_PERIOD, getString(R.string.pref_svc_period_mileage));
         int option = (Objects.equals(period, getString(R.string.pref_svc_period_mileage)))? 0 : 1;
 
@@ -320,13 +323,14 @@ public class ExpenseServiceFragment extends Fragment implements
     private void registerFavService() {
         svcName = binding.etServiceProvider.getText().toString();
         if(TextUtils.isEmpty(svcName)) {
-            Snackbar.make(binding.getRoot(), R.string.svc_msg_empty_name, Snackbar.LENGTH_SHORT).show();
+            String msg = getString(R.string.svc_msg_empty_name);
+            Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
             return;
         }
 
         if(isSvcFavorite) {
             String msg = getString(R.string.svc_msg_already_registered);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
         } else {
             String district = mSettings.getString(Constants.DISTRICT, null);
             try {
@@ -350,72 +354,74 @@ public class ExpenseServiceFragment extends Fragment implements
 
         } else if(isSvcFavorite) {
             String msg = getString(R.string.svc_snackbar_alert_remove_favorite);
-            Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT);
-            snackbar.setAction(R.string.confirm, view -> {
-                final String name = svcEntity.stationName;
-                final String id = svcEntity.stationId;
-
-                FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(name, id);
-                mRoom.favoriteModel().deleteProvider(entity);
-
-                firestore.collection("svc_eval").document(id).get().addOnSuccessListener(doc -> {
-                    if(doc.exists()) {
-                        doc.getReference().update("favorite_num", FieldValue.increment(-1));
-                    }
-                }).addOnFailureListener(Throwable::printStackTrace);
-
-                if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
-                geofenceHelper.removeFavoriteGeofence(svcId);
-
-                binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_off);
-                isSvcFavorite = false;
-
-            }).show();
-
+            new AlertDialog.Builder(requireContext())
+                    .setMessage(msg)
+                    .setCancelable(false)
+                    .setPositiveButton(R.string.dialog_btn_confirm, (dialog, which) -> removeFavSvcStation())
+                    .setNegativeButton(R.string.dialog_btn_cancel, (dialog, which) -> dialog.dismiss())
+                    .show();
         } else {
             if (TextUtils.isEmpty(svcId)) {
                 binding.etServiceProvider.clearFocus();
                 String msg = getString(R.string.svc_msg_registration);
-                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-
+                Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
             } else {
                 int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.SVC);
                 if (placeholder > MAX_FAVORITE) {
                     final String msg = getString(R.string.exp_snackbar_favorite_limit);
-                    Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-                } else {
-                    svcEntity.placeHolder = placeholder;
-                    mRoom.favoriteModel().insertProvider(svcEntity);
+                    Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+                } else addFavSvcStation(placeholder);
 
-                    isSvcFavorite = true;
-                    binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
-
-                    String msg = getString(R.string.svc_msg_add_favorite);
-                    Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-
-                    boolean isGeofence = mSettings.getBoolean(Constants.GEOFENCE_SWITCH, false);
-                    if(isGeofence) {
-                        if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
-                        geofenceHelper.addFavoriteGeofence(svcEntity);
-                    }
-
-                    final String svcId = svcEntity.stationId;
-
-
-
-                    firestore.collection("svc_eval").document(svcId).get().addOnSuccessListener(doc -> {
-                        if(doc.exists()) {
-                            doc.getReference().update("favorite_num", FieldValue.increment(1));
-                        } else {
-                            Map<String, Integer> favorite = new HashMap<>();
-                            favorite.put("favorite_num", 1);
-                            firestore.collection("svc_eval").document(svcId).set(favorite);
-                        }
-                    }).addOnFailureListener(Throwable::printStackTrace);
-                }
             }
         }
+    }
 
+    private void removeFavSvcStation() {
+        final String name = svcEntity.stationName;
+        final String id = svcEntity.stationId;
+
+        FavProviderEntity entity = mRoom.favoriteModel().findFavoriteProvider(name, id);
+        mRoom.favoriteModel().deleteProvider(entity);
+
+        firestore.collection("svc_eval").document(id).get().addOnSuccessListener(doc -> {
+            if(doc.exists()) {
+                doc.getReference().update("favorite_num", FieldValue.increment(-1));
+            }
+        }).addOnFailureListener(Throwable::printStackTrace);
+
+        if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+        geofenceHelper.removeFavoriteGeofence(svcId);
+
+        binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_off);
+        isSvcFavorite = false;
+    }
+
+    private void addFavSvcStation(int placeholder) {
+        svcEntity.placeHolder = placeholder;
+        mRoom.favoriteModel().insertProvider(svcEntity);
+
+        isSvcFavorite = true;
+        binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
+
+        String msg = getString(R.string.svc_msg_add_favorite);
+        Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+
+        boolean isGeofence = mSettings.getBoolean(Constants.GEOFENCE_SWITCH, false);
+        if(isGeofence) {
+            if(geofenceHelper == null) geofenceHelper = new FavoriteGeofenceHelper(requireContext());
+            geofenceHelper.addFavoriteGeofence(svcEntity);
+        }
+
+        final String svcId = svcEntity.stationId;
+        firestore.collection("svc_eval").document(svcId).get().addOnSuccessListener(doc -> {
+            if(doc.exists()) {
+                doc.getReference().update("favorite_num", FieldValue.increment(1));
+            } else {
+                Map<String, Integer> favorite = new HashMap<>();
+                favorite.put("favorite_num", 1);
+                firestore.collection("svc_eval").document(svcId).set(favorite);
+            }
+        }).addOnFailureListener(Throwable::printStackTrace);
     }
 
     public int saveServiceData(int autoId) {

@@ -3,9 +3,6 @@ package com.silverback.carman.adapters;
 
 import android.content.Context;
 import android.graphics.Color;
-import android.text.Spannable;
-import android.text.SpannableString;
-import android.text.style.ForegroundColorSpan;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Display;
@@ -34,7 +31,6 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardReadCommentBinding;
@@ -50,7 +46,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  implements
-        CompoundButton.OnCheckedChangeListener { //, TextWatcher {
+        CompoundButton.OnCheckedChangeListener {
 
     private static final int NUM_FEED = 4;
 
@@ -69,9 +65,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     private BoardReadPostBinding postBinding;
     private BoardReadCommentBinding commentBinding;
     private MainContentAdsBinding adBinding;
-
-    private String comment;
-    private final int maxCommentLength;
     private final int pagingComment;
 
     public interface ReadFeedAdapterCallback {
@@ -92,9 +85,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         this.callback = callback;
         this.commentAdapter = commentAdapter;
         this.pagingComment = (int) config.getLong("paging_comment");
-        this.maxCommentLength = (int)FirebaseRemoteConfig.getInstance().getLong("post_comment_length");
-
-
     }
 
     private static class PostContentViewHolder extends RecyclerView.ViewHolder {
@@ -118,9 +108,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             return headerBinding.btnUploadComment;
         }
         TextView getCommentView() { return headerBinding.tvComment; }
-        TextView getTextNumber() {
-            return headerBinding.tvNumText;
-        }
         ImageButton getLikeButton() {
             return headerBinding.imgbtnLike;
         }
@@ -218,7 +205,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                     String comment = headerHolder.getCommentView().getText().toString();
                     callback.onCommentUpload(comment);
                     headerHolder.getCommentView().setText(null);
-                    headerHolder.getTextNumber().setText(context.getString(R.string.board_comment_length));
                 });
                 headerHolder.getLikeButton().setOnClickListener(v -> callback.onPostEvaluation(true));
                 headerHolder.getDislikeButton().setOnClickListener(v -> callback.onPostEvaluation(false));
@@ -261,8 +247,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                     if (obj instanceof Integer) {
                         final String cntComment = String.valueOf(obj);
                         headerHolder.getCommentCountView().setText(cntComment);
-                    } else if (obj instanceof CharSequence) {
-                        headerHolder.getTextNumber().setText((String)obj);
                     }
                 }
             } else if (holder instanceof CommentListViewHolder) {
@@ -291,24 +275,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     public int getItemCount() {
         return NUM_FEED;
     }
-
-
-//    @Override
-//    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-//    }
-
-
-//    @Override
-//    public void onTextChanged(CharSequence s, int start, int before, int count) {
-//        if (s.length() <= maxCommentLength) notifyItemChanged(COMMENT_HEADER, s);
-//        else Toast.makeText(context, "Text Limit", Toast.LENGTH_SHORT).show();
-//        this.comment = s.toString();
-//    }
-
-
-
-//    @Override
-//    public void afterTextChanged(Editable s) {}
 
     @Override
     public void onCheckedChanged(CompoundButton compoundButton, boolean isChecked) {
