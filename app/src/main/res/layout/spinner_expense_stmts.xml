@@ -3,5 +3,5 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:gravity="start|center"
-    android:paddingVertical="8dp"
-    android:textSize="@dimen/mediumText" />
+    android:padding="3dp"
+    android:textSize="@dimen/small" />

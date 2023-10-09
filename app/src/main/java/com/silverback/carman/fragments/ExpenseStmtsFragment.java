@@ -62,7 +62,7 @@ public class ExpenseStmtsFragment extends Fragment implements
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         expenseStatementList = new ArrayList<>();
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
-        expenseDialog = new ExpenseStmtsDialog();
+        //if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
         this.autoId = requireArguments().getInt("autoId", 0);
     }
 
@@ -143,7 +143,7 @@ public class ExpenseStmtsFragment extends Fragment implements
 
     @Override
     public void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts) {
-        if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
+        if(expenseDialog == null) expenseDialog = ExpenseStmtsDialog.newInstance();
         else if(expenseDialog.isAdded()) return;
 
         Bundle args = new Bundle();
@@ -152,7 +152,7 @@ public class ExpenseStmtsFragment extends Fragment implements
         expenseDialog.setArguments(args);
         expenseDialog.show(getChildFragmentManager(), expenseDialog.getTag());
 
-        getChildFragmentManager().setFragmentResultListener("requestExpense", this, (req, res) ->{
+        getChildFragmentManager().setFragmentResultListener("stmts", this, (req, res) -> {
             editMode = res.getString("mode");
             assert editMode != null;
 

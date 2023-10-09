@@ -12,12 +12,9 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
-
 import com.silverback.carman.R;
-
 
 public class YoutubeDialogFragment extends DialogFragment {
 
@@ -45,13 +42,20 @@ public class YoutubeDialogFragment extends DialogFragment {
         View view = inflater.inflate(R.layout.dialog_youtube_fullscreen, parent, false);
         WebView webview = view.findViewById(R.id.webview);
         FrameLayout frameLayout = view.findViewById(R.id.frameLayout);
-        YoutubeWebChromeClient webChromeClient = new YoutubeWebChromeClient(frameLayout);
+        YoutubeWebChromeClient webChromeClient = new YoutubeWebChromeClient(webview, frameLayout);
         
         webview.setBackgroundColor(0);
         webview.getSettings().setJavaScriptEnabled(true);
-        webview.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
-        webview.setWebViewClient(new WebViewClient());
-        webview.setWebChromeClient(webChromeClient);
+        //webview.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
+        webview.getSettings().setMediaPlaybackRequiresUserGesture(false);
+        webview.setWebViewClient(new WebViewClient(){
+            @Override
+            public void onPageFinished(WebView webview, String url) {
+                webview.setWebChromeClient(webChromeClient);
+            }
+        });
+
+        //webview.setWebChromeClient(webChromeClient);
 
         DisplayMetrics metrics = new DisplayMetrics();
         requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
@@ -78,17 +82,24 @@ public class YoutubeDialogFragment extends DialogFragment {
     }
 
     @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
     }
 
     private class YoutubeWebChromeClient extends WebChromeClient {
         private final FrameLayout frameLayout;
+        private final WebView webview;
         private WebChromeClient.CustomViewCallback customViewCallback;
         private View customView;
         private int originalOrientation;
 
-        public YoutubeWebChromeClient(FrameLayout frameLayout) {
+        public YoutubeWebChromeClient(WebView webview, FrameLayout frameLayout) {
+            this.webview = webview;
             this.frameLayout = frameLayout;
         }
 
@@ -98,9 +109,9 @@ public class YoutubeDialogFragment extends DialogFragment {
             frameLayout.removeView(customView);
             customView = null;
             customViewCallback.onCustomViewHidden();
-
+            webview.setVisibility(View.VISIBLE);
+            frameLayout.setVisibility(View.GONE);
             requireActivity().setRequestedOrientation(originalOrientation);
-            requireActivity().getWindow().getDecorView().setSystemUiVisibility(View.GONE);
         }
 
         @Override
@@ -117,12 +128,10 @@ public class YoutubeDialogFragment extends DialogFragment {
             DisplayMetrics metrics = new DisplayMetrics();
             requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
 
-            frameLayout.addView(customView, new FrameLayout.LayoutParams(-1, -1));
+            webview.setVisibility(View.GONE);
             frameLayout.setVisibility(View.VISIBLE);
-
-
+            frameLayout.addView(customView, new FrameLayout.LayoutParams(-1, -1));
             requireActivity().setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-            requireActivity().getWindow().getDecorView().setSystemUiVisibility(View.VISIBLE);
         }
     }
 

@@ -206,6 +206,11 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                 int maxLength = (int)FirebaseRemoteConfig.getInstance().getLong("memo_length_comment");
                 ((ExpenseActivity) requireActivity()).showMemoPad(getChildFragmentManager(), v, title, maxLength);
 
+                getChildFragmentManager().setFragmentResultListener("memoPad", this, (req, res) -> {
+                    if(!TextUtils.isEmpty(res.getString("memo"))) {
+                        binding.tvGasComment.setText(res.getString("memo"));
+                    } else binding.tvGasComment.setHint(title);
+                });
             }
         });
 

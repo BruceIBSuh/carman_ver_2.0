@@ -57,15 +57,11 @@
 
 
     <style name="ExpenseTheme" parent="AppTheme" />
-
-    <style name="ExpenseDialog" parent="ExpenseTheme">
-
-    </style>
-
+    <style name="ExpenseDialog" parent="ExpenseTheme" />
     <style name="ExpenseDialog.Input">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:padding">2dp</item>
+        <item name="android:padding">3dp</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@android:color/black</item>
         <item name="android:textStyle">normal</item>

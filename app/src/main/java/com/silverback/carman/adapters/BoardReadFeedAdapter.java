@@ -356,6 +356,8 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 WebView webView = new WebView(context);
                 webView.setId(View.generateViewId());
                 prevImageId = webView.getId();
+                webView.setVerticalScrollBarEnabled(false);
+                webView.setHorizontalScrollBarEnabled(false);
                 parent.addView(webView, webviewParams);
 
                 ConstraintSet webviewSet = new ConstraintSet();

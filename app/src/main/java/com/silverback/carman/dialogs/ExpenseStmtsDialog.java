@@ -4,10 +4,10 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
@@ -17,6 +17,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
@@ -75,12 +76,11 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     private boolean isEditMode;
     private String tempString;
 
-    public ExpenseStmtsDialog() {}
+    @Keep
+    private ExpenseStmtsDialog() {}
 
-    @Override
-    public void onStart() {
-        super.onStart();
-        if(dialog != null) dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+    public static ExpenseStmtsDialog newInstance() {
+        return new ExpenseStmtsDialog();
     }
 
     @Override
@@ -91,6 +91,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         mRoom = CarmanDatabase.getDatabaseInstance(context);
         mSettings = PreferenceManager.getDefaultSharedPreferences(context);
         fragmentViewModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+
         fm = getChildFragmentManager();
         df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
         df.applyPattern("#,###");
@@ -101,13 +102,14 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         this.isEditMode = false;
     }
 
+
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle bundle) {
         super.onCreateDialog(bundle);
         setCancelable(false);
-
         binding = DialogExpenseStmtsBinding.inflate(getLayoutInflater());
+
         for(View view : binding.getRoot().getTouchables()) {
             if(view instanceof EditText) {
                 etList.add(view.getId());
@@ -150,22 +152,22 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
                 binding.tvMiscMemo.setOnClickListener(v -> {
                     String title = binding.labelMemo.getText().toString();
-                    int maxLength = (int)FirebaseRemoteConfig.getInstance().getLong("memo_length_misc");
-                    ((ExpenseActivity) requireActivity()).showMemoPad(fm, v, title, maxLength);
+                    int maxLength = (int) FirebaseRemoteConfig.getInstance().getLong("memo_length_misc");
+                    ((ExpenseActivity) context).showMemoPad(fm, v, title, maxLength);
                     fm.setFragmentResultListener("memoPad", ExpenseStmtsDialog.this, (req, res) ->
                             binding.tvMiscMemo.setText(res.getString("memo"))
                     );
                 });
 
-                mRoom.gasManagerModel().loadGasExpense(stmts.rowId).observe(this ,data -> {
+                mRoom.gasManagerModel().loadGasExpense(stmts.rowId).observe(this, data -> {
                     binding.etGasPayment.setText(df.format(data.gasPayment));
                     binding.etCarwashPayment.setText(df.format(data.washPayment));
                     binding.etMiscPayment.setText(df.format(data.extraPayment));
                     binding.tvMiscMemo.setText(data.extraDetail);
                 });
 
-                for(View view : binding.layoutGas.getTouchables()) {
-                    if(view instanceof EditText) etList.add(view.getId());
+                for (View view : binding.layoutGas.getTouchables()) {
+                    if (view instanceof EditText) etList.add(view.getId());
                 }
 
                 break;
@@ -194,25 +196,18 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 try {
                     spinnerAdapter = createServiceItemSpinner();
                     mAdapter.setSpinnerAdapter(spinnerAdapter);
-                } catch(JSONException e) { e.printStackTrace(); }
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
 
                 break;
         }
 
-        dialog = new AlertDialog(requireActivity(), getTheme()) {
-            @Override
-            public boolean dispatchTouchEvent(@NonNull MotionEvent motionEvent) {
-                if(getCurrentFocus() != null) {
-                    View view = getCurrentFocus();
-                    if(view instanceof EditText) {
-                        view.clearFocus();
-                        InputMethodManager imm = (InputMethodManager)
-                                context.getSystemService(Context.INPUT_METHOD_SERVICE);
-                        imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-                    }
-                    return true;
 
-                } else return super.dispatchTouchEvent(motionEvent);
+        dialog = new AlertDialog(context) {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+                super.onCreate(savedInstanceState);
             }
         };
 
@@ -261,13 +256,24 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             Bundle result = new Bundle();
             result.putString("mode", "update");
             result.putParcelable("parcelable", stmts);
-            getParentFragmentManager().setFragmentResult("requestExpense", result);
+            getParentFragmentManager().setFragmentResult("stmts", result);
             dialog.dismiss();
         });
 
         return dialog;
     }
 
+    @Override
+    public void onStart() {
+        super.onStart();
+        InputMethodManager imm = (InputMethodManager)
+                context.getSystemService(Context.INPUT_METHOD_SERVICE);
+        imm.hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
+        if(dialog != null) {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+
+        }
+    }
 
 
     @Override
@@ -316,12 +322,13 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                         getString(R.string.stat_dlg_exp_gas) : getString(R.string.stat_spinner_service);
                 String msgWarning = String.format(getString(R.string.stat_dlg_delete_data), expense);
                 Snackbar snackbar = Snackbar.make(v, msgWarning, Snackbar.LENGTH_LONG);
+                snackbar.setActionTextColor(Color.WHITE);
                 snackbar.setAction(R.string.confirm, view -> {
                     Bundle result = new Bundle();
                     result.putString("mode", "delete");
                     result.putInt("position", position);
                     result.putLong("baseId", stmts.rowId);
-                    getParentFragmentManager().setFragmentResult("requestExpense", result);
+                    getParentFragmentManager().setFragmentResult("stmts", result);
                     dismiss();
                 });
                 snackbar.show();

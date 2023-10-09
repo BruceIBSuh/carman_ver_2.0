@@ -438,27 +438,26 @@ public class BoardReadFragment extends DialogFragment implements
 
         webview.setWebViewClient(new WebViewClient(){
            @Override
-           public void onPageFinished(WebView webview, String url) {}
+           public void onPageFinished(WebView webview, String url) {
+               webview.setWebChromeClient(new WebChromeClient(){
+                   @Override
+                   public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
+                       super.onShowCustomView(view, callback);
+                       YoutubeDialogFragment youtubeDialog = YoutubeDialogFragment.getInstance(vid);
+                       youtubeDialog.show(getChildFragmentManager(), youtubeDialog.getTag());
+
+                       getChildFragmentManager().setFragmentResultListener("youtube", getViewLifecycleOwner(),
+                               (req, res) -> webview.reload());
+                   }
+
+                   @Override
+                   public void onHideCustomView() {
+                       super.onHideCustomView();
+                   }
+               });
+
+           }
         });
-
-        webview.setWebChromeClient(new WebChromeClient(){
-            @Override
-            public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
-                super.onShowCustomView(view, callback);
-                YoutubeDialogFragment youtubeDialog = YoutubeDialogFragment.getInstance(vid);
-                youtubeDialog.show(getChildFragmentManager(), youtubeDialog.getTag());
-
-                getChildFragmentManager().setFragmentResultListener("youtube", getViewLifecycleOwner(),
-                        (req, res) -> webview.reload());
-            }
-
-            @Override
-            public void onHideCustomView() {
-                super.onHideCustomView();
-            }
-        });
-
-
     }
 
     @Override

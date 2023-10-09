@@ -76,7 +76,6 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         ExpenseBaseDao.ExpenseStatement stmt = mDiffer.getCurrentList().get(position);
-        //ExpenseBaseDao.ExpenseStatement stmt = stmtList.get(position);
         String date = BaseActivity.formatMilliseconds(dateFormat, stmt.dateTime);
         String mileage = BaseActivity.getDecimalFormatInstance().format(stmt.mileage);
         String total = BaseActivity.getDecimalFormatInstance().format(stmt.totalExpense);
@@ -87,7 +86,7 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
         holder.getStmtsExpenseView().setText(total);
         holder.getProviderView().setText(name);
 
-        holder.binding.getRoot().setOnClickListener(view -> callback.onExpenseStmtClcked(position, stmt));
+        holder.itemView.setOnClickListener(v -> callback.onExpenseStmtClcked(position, stmt));
     }
 
     @Override
@@ -97,7 +96,6 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
 
     @Override
     public int getItemCount() {
-        //return stmtList.size();
         return mDiffer.getCurrentList().size();
     }
 
@@ -113,7 +111,6 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
                 @Override
                 public boolean areContentsTheSame(@NonNull ExpenseBaseDao.ExpenseStatement oldItem,
                                                   @NonNull ExpenseBaseDao.ExpenseStatement newItem) {
-                    //return false; //oldItem.dateTime ==  newItem.dateTime;
                     return Objects.equals(oldItem, newItem);
                 }
             };
