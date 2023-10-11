@@ -31,8 +31,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
@@ -48,8 +46,6 @@ import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.DialogRegisterProviderBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistSpinnerTask;
 import com.silverback.carman.threads.GeocoderReverseTask;
 import com.silverback.carman.threads.GeocoderTask;
@@ -68,7 +64,6 @@ import java.util.Map;
 public class ServiceRegisterDialog extends DialogFragment implements
         AdapterView.OnItemSelectedListener, TextWatcher {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(ServiceRegisterDialog.class);
     private DialogRegisterProviderBinding binding;
     private SharedPreferences mSettings;
     private FirebaseFirestore firestore;
@@ -368,17 +363,11 @@ public class ServiceRegisterDialog extends DialogFragment implements
                 firestore.collection("svc_station").add(svcData).addOnSuccessListener(docRef -> {
                     String docId = docRef.getId();
                     uploadServiceComment(docId);
-                }).addOnFailureListener(e -> {
-                    Toast.makeText(requireContext(), getString(R.string.err_upload), Toast.LENGTH_SHORT).show();
-                });
-
-
-//                firestore.collection("svc_station").add(svcData).addOnCompleteListener(docRef -> {
-//
-//                    String docId = docRef.getResult().getId();
-//                    uploadServiceComment(docId);
-//                });
+                }).addOnFailureListener(e ->
+                        Toast.makeText(requireContext(), getString(R.string.err_upload), Toast.LENGTH_SHORT).show()
+                );
             }
+
             binding.progbarRegister.setVisibility(View.GONE);
 
         }).addOnFailureListener(Throwable::printStackTrace);
