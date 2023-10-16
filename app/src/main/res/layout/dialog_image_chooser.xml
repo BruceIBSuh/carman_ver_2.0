@@ -61,11 +61,11 @@
         android:padding="10dp"
         android:text="@string/youtube"
         app:layout_constraintBottom_toTopOf="@+id/tv_no_img"
-        app:layout_constraintStart_toEndOf="@+id/imageView4"
+        app:layout_constraintStart_toEndOf="@+id/img_youtube"
         app:layout_constraintTop_toBottomOf="@+id/tv_camera" />
 
     <ImageView
-        android:id="@+id/imageView4"
+        android:id="@+id/img_youtube"
         android:layout_width="30dp"
         android:layout_height="30dp"
         android:layout_margin="16dp"

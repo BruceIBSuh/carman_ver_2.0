@@ -75,6 +75,7 @@ public class BoardEditFragment extends DialogFragment implements
     private static final String REGEX_MARKUP = "\\[image_\\d]\\n";
 
     private BoardFragmentEditBinding binding;
+    private ImageChooserFragment imgChooserDialog;
     private CarmanDatabase mRoom;
     private FirebaseStorage storage;
     private DocumentReference docRef;
@@ -372,9 +373,16 @@ public class BoardEditFragment extends DialogFragment implements
             return;
         }
 
-        DialogFragment dialog = new ImageChooserFragment();
-        dialog.show(getChildFragmentManager(), "ImageMediaChooser");
-        getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
+        if(imgChooserDialog == null || !imgChooserDialog.isAdded()) {
+            imgChooserDialog = ImageChooserFragment.getInstance();
+        }
+
+        Bundle args = new Bundle();
+        args.putBoolean("isYoutubeVisible", true);
+        imgChooserDialog.setArguments(args);
+        imgChooserDialog.show(getChildFragmentManager(), imgChooserDialog.getTag());
+
+        getChildFragmentManager().setFragmentResultListener("requestMedia", imgChooserDialog, (req, res) -> {
             if(req.matches("requestMedia")) {
                 final int type = res.getInt("mediaType");
                 if(type != Constants.YOUTUBE) {

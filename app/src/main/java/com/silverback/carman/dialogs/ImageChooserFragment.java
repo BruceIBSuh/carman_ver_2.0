@@ -3,7 +3,9 @@ package com.silverback.carman.dialogs;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.View;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
@@ -21,7 +23,12 @@ public class ImageChooserFragment extends DialogFragment {
 
     private DialogImageChooserBinding binding;
 
-    public ImageChooserFragment() {}
+    @Keep
+    private ImageChooserFragment() {}
+
+    public static ImageChooserFragment getInstance() {
+        return new ImageChooserFragment();
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -34,6 +41,11 @@ public class ImageChooserFragment extends DialogFragment {
         setCancelable(false);
         LayoutInflater inflater = getLayoutInflater();
         binding = DialogImageChooserBinding.inflate(inflater);
+        boolean isYoutubeVisible = requireArguments().getBoolean("isYoutubeVisible", true);
+        if(!isYoutubeVisible) {
+            binding.tvYoutube.setVisibility(View.GONE);
+            binding.imgYoutube.setVisibility(View.GONE);
+        }
 
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setView(binding.getRoot())

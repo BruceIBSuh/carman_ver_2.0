@@ -81,6 +81,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private FirebaseStorage storage;
     private DocumentReference userRef;
     private SharedPreferences mSettings;
+    private DialogFragment imgChooserDialog;
     private PreferenceCategory userInfo;
     private Preference userNamePref, autoNamePref;
     private Preference fuelPreference, totalMileagePref, avgMileagePref;
@@ -167,9 +168,15 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         Preference userImgPref = findPreference("userImage");
         Objects.requireNonNull(userImgPref).setOnPreferenceClickListener(pref -> {
-            DialogFragment fragment = new ImageChooserFragment();
-            fragment.show(getChildFragmentManager(), fragment.getTag());
-            getChildFragmentManager().setFragmentResultListener("requestMedia", fragment, (req, res) -> {
+            if(imgChooserDialog == null || !imgChooserDialog.isAdded()) {
+                imgChooserDialog = ImageChooserFragment.getInstance();
+            }
+
+            Bundle args = new Bundle();
+            args.putBoolean("isYoutubeVisible", false);
+            imgChooserDialog.setArguments(args);
+            imgChooserDialog.show(getChildFragmentManager(), imgChooserDialog.getTag());
+            getChildFragmentManager().setFragmentResultListener("requestMedia", imgChooserDialog, (req, res) -> {
                 if(req.matches("requestMedia")) selectImageMedia(res.getInt("mediaType"));
             });
             return true;

@@ -78,6 +78,7 @@ public class BoardWriteFragment extends DialogFragment implements
     private FragmentSharedModel fragmentModel;
     private ImageViewModel imgViewModel;
 
+    private DialogFragment imgChooserDialog;
     private List<String> checkedItem;
     private List<Uri> uriImageList;
 
@@ -307,9 +308,16 @@ public class BoardWriteFragment extends DialogFragment implements
             return;
         }
 
-        DialogFragment dialog = new ImageChooserFragment();
-        dialog.show(getChildFragmentManager(), "ImageMediaChooser");
-        getChildFragmentManager().setFragmentResultListener("requestMedia", dialog, (req, res) -> {
+        if(imgChooserDialog == null || !imgChooserDialog.isAdded()) {
+            imgChooserDialog = ImageChooserFragment.getInstance();
+        }
+
+        Bundle args = new Bundle();
+        args.putBoolean("isYoutubeVisible", true);
+        imgChooserDialog.setArguments(args);
+        imgChooserDialog.show(getChildFragmentManager(), imgChooserDialog.getTag());
+
+        getChildFragmentManager().setFragmentResultListener("requestMedia", imgChooserDialog, (req, res) -> {
             if(req.matches("requestMedia")) {
                 final int type = res.getInt("mediaType");
                 if(type != Constants.YOUTUBE) {
