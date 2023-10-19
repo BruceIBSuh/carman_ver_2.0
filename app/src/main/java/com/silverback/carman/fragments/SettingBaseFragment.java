@@ -30,6 +30,7 @@ import java.util.regex.Pattern;
 public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     public enum AutoInfo { Maker, Model, Type, Engine, Year }
+
     public interface UpdateFieldListener {
         void updateRegNumDone();
     }
