@@ -4,6 +4,8 @@ import static com.silverback.carman.threads.StationEvTask.EV_ADDRS_TASK_SUCCESS;
 
 import android.location.Location;
 import android.os.Process;
+import android.util.Log;
+
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import com.google.firebase.firestore.CollectionReference;
@@ -64,6 +66,8 @@ public class StationAddrsRunnable implements Runnable {
                 Area area = addressList.get(0).area;
                 final String sido = area.area_1.name;
                 final String sigun = area.area_2.name;
+
+                Log.d("reverse address:", sido + "," + sigun);
 
                 querySigunCode(sido, sigun);
             }
@@ -156,7 +160,6 @@ public class StationAddrsRunnable implements Runnable {
 
     public static class EvStationRequest {
         public EvStationRequest() {}
-
         @PropertyName("sigun_name")
         public String sigunName;
         @Keep

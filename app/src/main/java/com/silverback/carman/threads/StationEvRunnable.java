@@ -6,12 +6,16 @@ import static com.silverback.carman.threads.StationEvTask.EV_TASK_SUCCESS;
 import android.content.Context;
 import android.location.Location;
 import android.os.Process;
+import android.util.Log;
+
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.R;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
@@ -65,7 +69,8 @@ public class StationEvRunnable implements Runnable {
 
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
-                    .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON");
+                    .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON", "B0");
+
 
             call.enqueue(new Callback<EvStationModel>() {
                 @Override
@@ -80,6 +85,7 @@ public class StationEvRunnable implements Runnable {
 
                     itemList.clear();
                     itemList = model.items.itemList;
+                    Log.d("ev item list", String.valueOf(itemList.size()));
 
                     float[] results = new float[3];
                     if(itemList.size() > 0) {
@@ -117,14 +123,15 @@ public class StationEvRunnable implements Runnable {
     private interface RetrofitApi {
         @GET("getChargerInfo")
         Call<EvStationModel> reqeustEvStation(
-                @Query(value="serviceKey", encoded=true) String serviceKey,
-                @Query(value="pageNo", encoded=true) int page,
-                @Query(value="zscode", encoded=true) String sigunCode,
-                @Query(value="numOfRows", encoded=true) int rows,
-                @Query(value="period", encoded=true) int period,
-                @Query(value="dataType") String dataType
+                @Query(value = "serviceKey", encoded = true) String serviceKey,
+                @Query(value = "pageNo", encoded = true) int page,
+                @Query(value = "zscode", encoded = true) String sigunCode,
+                @Query(value = "numOfRows", encoded = true) int rows,
+                @Query(value = "period", encoded = true) int period,
+                @Query(value = "dataType") String dataType,
+                //@Query(value = "kindDetail") List<String> kindDetail;
+                @Query(value = "kind") String kind);
 
-        );
     }
 
     private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
@@ -146,6 +153,7 @@ public class StationEvRunnable implements Runnable {
 
         private static class LazyHolder { static final RetrofitClient sInstance = new RetrofitClient();}
         public static RetrofitClient getIntance() {return RetrofitClient.LazyHolder.sInstance;}
+
         public RetrofitApi getRetrofitApi() { return retrofitApi;}
     }
 
