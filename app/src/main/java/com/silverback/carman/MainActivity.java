@@ -7,7 +7,6 @@ import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Parcelable;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.Menu;
@@ -115,6 +114,7 @@ public class MainActivity extends BaseActivity implements
     private OpinetViewModel opinetModel;
     private StationViewModel stationViewModel;
     private Observer<Location> locationObserver;
+    private Observer<List<StationEvRunnable.Item>> evObserver;
 
     private Location mLastLocation;
     private GasPriceTask gasPriceTask;
@@ -141,7 +141,7 @@ public class MainActivity extends BaseActivity implements
     private String rationale;
     private boolean isGasPriceSaved;
     private boolean isFuelChanged;
-    private boolean isEvStationKindChanged;
+    private boolean isEvChanged;
     private boolean isStationUpdated;
     private boolean bStnOrder = false;
 
@@ -635,14 +635,15 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void locateEvStations(Location location) {
-        log.i("ev stations: %s", mSettings.getStringSet("pref_ev_station", null));
-
-        if (stnEvTask == null || isEvStationKindChanged || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
+        log.i("ev stations: %s, %s", isEvChanged, mSettings.getStringSet("pref_ev_station", null));
+        if (stnEvTask == null || isEvChanged || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             locationModel.getLocation().removeObserver(locationObserver);
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
 
-            stationViewModel.getEvStationList().observe(this, this::updateEvStations);
+            //stationViewModel.getEvStationList().observe(this, this::updateEvStations);
+            evObserver = this::updateEvStations;
+            stationViewModel.getEvStationList().observe(this, evObserver);
             stationViewModel.getEvExceptionMessage().observe(this, err -> {
                 stnEvTask = null;
                 progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
@@ -650,6 +651,7 @@ public class MainActivity extends BaseActivity implements
 
         } else {
             if(this.progbtnId == FuelStation.EV.ordinal() && !isStationUpdated) {
+                log.i("no query");
                 updateEvStations(evStationList);
                 isStationUpdated = true;
             }
@@ -657,7 +659,9 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void updateEvStations(List<StationEvRunnable.Item> evStationList) {
-        if (evStationList != null && evStationList.size() > 0) {
+        log.i("Update ev stations: %s", evStationList.size());
+        if (evStationList.size() > 0) {
+            stationViewModel.getEvStationList().removeObserver(evObserver);
             this.evStationList = evStationList;
             mainStationFragment.setEvStationList(evStationList, progbtnId);
             getSupportFragmentManager().beginTransaction()
@@ -666,7 +670,6 @@ public class MainActivity extends BaseActivity implements
                     .setReorderingAllowed(true)
                     .commit();
         } else {
-            log.i("ev station within the radius void: %s", evStationList.size());
             stnEvTask = null;
             progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
             addEmptyStationFragment(FuelStation.EV);
@@ -862,7 +865,7 @@ public class MainActivity extends BaseActivity implements
             });
         }
 
-        if(resultIntent.getBooleanExtra("evStationKind", false)) isEvStationKindChanged = true;
+        if(resultIntent.getBooleanExtra("evStationKind", false)) isEvChanged = true;
 
     }
 

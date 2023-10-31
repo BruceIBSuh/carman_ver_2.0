@@ -36,6 +36,7 @@ public class StationEvTask extends ThreadTask implements
         this.viewModel = viewModel;
         this.context = context;
         mStationAddrsRunnable = new StationAddrsRunnable(this);
+
     }
 
     public Runnable getEvStnListRunnable() {return new StationEvRunnable(context, this);}
@@ -83,7 +84,6 @@ public class StationEvTask extends ThreadTask implements
             });
         }
 
-        log.i("ev stationList : %s", evList.size());
         viewModel.getEvStationList().postValue(evList);
     }
 

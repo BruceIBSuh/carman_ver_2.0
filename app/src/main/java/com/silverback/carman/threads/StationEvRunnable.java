@@ -61,15 +61,14 @@ public class StationEvRunnable implements Runnable {
         this.context = context;
         this.callback = callback;
 
+        itemList = new ArrayList<>();
+        kindList = new ArrayList<>();
     }
 
     @Override
     public void run() {
         callback.setEvStationTaskThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
-
-        itemList = new ArrayList<>();
-        kindList = new ArrayList<>();
 
         SharedPreferences mSettings = PreferenceManager.getDefaultSharedPreferences(context);
         log.i("ev stations: %s", mSettings.getStringSet("pref_ev_station", null));
@@ -86,10 +85,12 @@ public class StationEvRunnable implements Runnable {
             int radius = (evRequest.getSearchRadius() > 0)?evRequest.getSearchRadius() : 1000;
 
             log.i("ev kind list: %s", kindList);
+            if(kindList.size() == 0) kindList = null;
+            else log.i("kindList: %s", kindList.size());
 
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
-                    .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON", kindList.get(0));
+                    .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON", kindList);
 
 
             call.enqueue(new Callback<EvStationModel>() {
@@ -150,8 +151,8 @@ public class StationEvRunnable implements Runnable {
                 @Query(value = "period", encoded = true) int period,
                 @Query(value = "dataType") String dataType,
                 //@Query(value = "kindDetail") List<String> kindDetail;
-                @Query(value = "kind") String kind);
-                //@Query(value = "kind") List<String> kind);
+                //@Query(value = "kind") String kind);
+                @Query(value = "kind") List<String> kind);
 
     }
 
