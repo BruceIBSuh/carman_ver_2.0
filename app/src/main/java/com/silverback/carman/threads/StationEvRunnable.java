@@ -4,18 +4,25 @@ import static com.silverback.carman.threads.StationEvTask.EV_TASK_FAIL;
 import static com.silverback.carman.threads.StationEvTask.EV_TASK_SUCCESS;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Process;
 import android.util.Log;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+import androidx.preference.PreferenceManager;
+
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.R;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
@@ -28,19 +35,22 @@ import retrofit2.http.Query;
 
 public class StationEvRunnable implements Runnable {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationEvRunnable.class);
+
     private static final String endPoint = "http://apis.data.go.kr/B552584/EvCharger/";
-    private static final String serviceKey = "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25" +
+    private static final String serviceKey =
+            "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25" +
             "VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
 
     private final Context context;
     private final ElecStationCallback callback;
     private List<Item> itemList;
+    private List<String> kindList;
 
     public interface ElecStationCallback {
         void setEvStationTaskThread(Thread thread);
         void setEvStationList(List<Item> evList);
         Location getEvStationLocation();
-
         StationAddrsRunnable.EvStationRequest getEvStationRequest();
 
         void handleTaskState(int state);
@@ -50,13 +60,21 @@ public class StationEvRunnable implements Runnable {
     public StationEvRunnable(Context context, ElecStationCallback callback) {
         this.context = context;
         this.callback = callback;
-        itemList = new ArrayList<>();
+
     }
 
     @Override
     public void run() {
         callback.setEvStationTaskThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+
+        itemList = new ArrayList<>();
+        kindList = new ArrayList<>();
+
+        SharedPreferences mSettings = PreferenceManager.getDefaultSharedPreferences(context);
+        log.i("ev stations: %s", mSettings.getStringSet("pref_ev_station", null));
+        Set<String> kindSet = mSettings.getStringSet("pref_ev_station", null);
+        if(kindSet != null) kindList.addAll(kindSet);
 
         Location location = callback.getEvStationLocation();
         try {
@@ -67,9 +85,11 @@ public class StationEvRunnable implements Runnable {
             int maxNum = (evRequest.getMaxNumber() > 0)? evRequest.getMaxNumber() : 3000;
             int radius = (evRequest.getSearchRadius() > 0)?evRequest.getSearchRadius() : 1000;
 
+            log.i("ev kind list: %s", kindList);
+
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
-                    .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON", "B0");
+                    .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON", kindList.get(0));
 
 
             call.enqueue(new Callback<EvStationModel>() {
@@ -85,7 +105,7 @@ public class StationEvRunnable implements Runnable {
 
                     itemList.clear();
                     itemList = model.items.itemList;
-                    Log.d("ev item list", String.valueOf(itemList.size()));
+                    log.i("ev item list: %s", itemList.size());
 
                     float[] results = new float[3];
                     if(itemList.size() > 0) {
@@ -131,6 +151,7 @@ public class StationEvRunnable implements Runnable {
                 @Query(value = "dataType") String dataType,
                 //@Query(value = "kindDetail") List<String> kindDetail;
                 @Query(value = "kind") String kind);
+                //@Query(value = "kind") List<String> kind);
 
     }
 

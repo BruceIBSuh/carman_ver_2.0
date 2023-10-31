@@ -129,6 +129,31 @@
         <item>@string/pref_edit_image_delete</item>
     </string-array>
 
+    <string-array name="pref_ev_station_name">
+        <item>@string/pref_ev_apartment</item>
+        <item>@string/pref_ev_public</item>
+        <item>@string/pref_ev_parking</item>
+        <item>@string/pref_ev_commercial</item>
+        <item>@string/pref_ev_accommodation</item>
+        <item>@string/pref_ev_edu</item>
+        <item>@string/pref_ev_tourist</item>
+        <item>@string/pref_ev_repair</item>
+        <item>@string/pref_ev_rest</item>
+        <item>@string/pref_ev_etc</item>
+    </string-array>
+    <string-array name="pref_ev_station_value">
+        <item>H0</item>
+        <item>A0</item>
+        <item>B0</item>
+        <item>E0</item>
+        <item>I0</item>
+        <item>J0</item>
+        <item>D0</item>
+        <item>F0</item>
+        <item>C0</item>
+        <item>G0</item>
+    </string-array>
+
     <string-array name="service_item_list">
         <item>@string/service_item_engine_oll</item>
         <item>@string/service_item_aircleaner</item>

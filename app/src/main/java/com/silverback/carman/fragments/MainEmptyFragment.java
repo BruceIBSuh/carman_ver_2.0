@@ -1,5 +1,6 @@
 package com.silverback.carman.fragments;
 
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Spannable;
@@ -15,17 +16,23 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
+import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.FragmentMainEmptyBinding;
 
 import java.util.Objects;
+import java.util.Set;
 
 public class MainEmptyFragment extends Fragment {
 
     private final MainEmptyCallback callback;
     private FragmentMainEmptyBinding binding;
+
+    private MainActivity.FuelStation fuelStation;
     private boolean isNetworkConnected;
+    private int stationId;
     private String[] gasDefaults;
+    private String evStnArea;
 
     public interface MainEmptyCallback {
         void onSpanClick();
@@ -39,8 +46,11 @@ public class MainEmptyFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if(getArguments() != null) {
+            this.fuelStation = (MainActivity.FuelStation)getArguments().getSerializable("fuelStation");
             this.isNetworkConnected = getArguments().getBoolean("network", true);
+            this.stationId = getArguments().getInt("stationId");
             this.gasDefaults = getArguments().getStringArray("gasDefaults");
+            this.evStnArea = getArguments().getString("evStnArea");
         }
     }
 
@@ -50,10 +60,20 @@ public class MainEmptyFragment extends Fragment {
 
         binding = FragmentMainEmptyBinding.inflate(inflater, container, false);
 
-        SpannableString message = getNoStationMessage();
-        binding.tvEmptyView.setText(message);
-        binding.tvEmptyView.setMovementMethod(LinkMovementMethod.getInstance());
-        binding.tvEmptyView.setHighlightColor(Color.TRANSPARENT);
+        switch(fuelStation) {
+            case GAS:
+                SpannableString message = getNoGasStationMessage();
+                binding.tvEmptyView.setText(message);
+                binding.tvEmptyView.setMovementMethod(LinkMovementMethod.getInstance());
+                binding.tvEmptyView.setHighlightColor(Color.TRANSPARENT);
+                break;
+            case EV:
+                String msg = String.format(getString(R.string.main_no_ev_station), evStnArea);
+                binding.tvEmptyView.setText(msg);
+                break;
+            case HYDRO:
+                break;
+        }
 
         return binding.getRoot();
     }
@@ -64,7 +84,7 @@ public class MainEmptyFragment extends Fragment {
         binding = null;
     }
 
-    private SpannableString getNoStationMessage() {
+    private SpannableString getNoGasStationMessage() {
         SpannableString spannableString;
         if(isNetworkConnected) {
             String msg;
@@ -92,13 +112,6 @@ public class MainEmptyFragment extends Fragment {
                 @Override
                 public void onClick(@NonNull View view) {
                     callback.onSpanClick();
-                    /*
-                    int requestCode = Constants.REQUEST_MAIN_SETTING_RADIUS;
-                    Intent settingIntent = new Intent(MainActivity.this, SettingActivity.class);
-                    settingIntent.putExtra("caller", requestCode);
-                    activityResultLauncher.launch(settingIntent);
-
-                     */
                 }
             }, start, end, Spanned.SPAN_INCLUSIVE_INCLUSIVE);
 

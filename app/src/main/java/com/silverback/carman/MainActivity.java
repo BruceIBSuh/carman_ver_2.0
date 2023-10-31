@@ -7,6 +7,7 @@ import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.Menu;
@@ -50,6 +51,8 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -82,6 +85,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -91,9 +95,11 @@ public class MainActivity extends BaseActivity implements
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
 
-    private enum FuelStation { GAS, SERVICE, EV, HYDRO }
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
+
+    public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
-    private enum InfoBoard { GasInfo, EvInfo }
+    public enum InfoBoard { GasInfo, EvInfo }
 
     @Keep
     private BoardReadFragment readPostFragment;
@@ -135,6 +141,7 @@ public class MainActivity extends BaseActivity implements
     private String rationale;
     private boolean isGasPriceSaved;
     private boolean isFuelChanged;
+    private boolean isEvStationKindChanged;
     private boolean isStationUpdated;
     private boolean bStnOrder = false;
 
@@ -623,12 +630,14 @@ public class MainActivity extends BaseActivity implements
         } else {
             stnGasTask = null;
             progbtnList.get(FuelStation.GAS.ordinal()).stopProgress();
-            addEmptyStationFragment();
+            addEmptyStationFragment(FuelStation.GAS);
         }
     }
 
     private void locateEvStations(Location location) {
-        if (stnEvTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
+        log.i("ev stations: %s", mSettings.getStringSet("pref_ev_station", null));
+
+        if (stnEvTask == null || isEvStationKindChanged || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             locationModel.getLocation().removeObserver(locationObserver);
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
@@ -657,8 +666,10 @@ public class MainActivity extends BaseActivity implements
                     .setReorderingAllowed(true)
                     .commit();
         } else {
+            log.i("ev station within the radius void: %s", evStationList.size());
             stnEvTask = null;
             progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
+            addEmptyStationFragment(FuelStation.EV);
         }
     }
 
@@ -695,6 +706,7 @@ public class MainActivity extends BaseActivity implements
         } else {
             stnHydroTask = null;
             progbtnList.get(FuelStation.HYDRO.ordinal()).stopProgress();
+            addEmptyStationFragment(FuelStation.HYDRO);
         }
     }
 
@@ -849,6 +861,9 @@ public class MainActivity extends BaseActivity implements
                 }
             });
         }
+
+        if(resultIntent.getBooleanExtra("evStationKind", false)) isEvStationKindChanged = true;
+
     }
 
     private void downloadDialogContent(String title, String path, boolean isFullScreen) {
@@ -925,14 +940,31 @@ public class MainActivity extends BaseActivity implements
         permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () -> {});
     }
 
-    private void addEmptyStationFragment() {
+    private void addEmptyStationFragment(FuelStation fuelStation) {
         if(mainEmptyFragment == null) mainEmptyFragment = new MainEmptyFragment(this);
-        Bundle bundle = new Bundle();
-        bundle.putInt("stationId", progbtnId);
-        bundle.putBoolean("network", isNetworkConnected);
-        bundle.putStringArray("gasDefaults", gasStationParams);
-        mainEmptyFragment.setArguments(bundle);
 
+        Bundle bundle = new Bundle();
+        bundle.putSerializable("fuelStation", fuelStation);
+        bundle.putInt("stationId", fuelStation.ordinal());
+        bundle.putBoolean("network", isNetworkConnected);
+
+        switch(fuelStation) {
+            case GAS:
+                bundle.putStringArray("gasDefaults", gasStationParams);
+                break;
+            case EV:
+                Set<String> evAreaSet = mSettings.getStringSet("pref_ev_station", null);
+                String[] arrEvAreaName = getResources().getStringArray(R.array.pref_ev_station_name);
+                String[] arrEvAreaValue = getResources().getStringArray(R.array.pref_ev_station_value);
+                assert evAreaSet != null;
+                StringBuilder sb = new StringBuilder();
+
+                bundle.putString("evStnArea", sb.toString());
+                break;
+        }
+
+        //if(fuelStation == FuelStation.GAS) bundle.putStringArray("gasDefaults", gasStationParams);
+        mainEmptyFragment.setArguments(bundle);
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.nav_host_fragment, mainEmptyFragment, mainEmptyFragment.getTag())
                 .commit();

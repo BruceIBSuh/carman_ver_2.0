@@ -324,6 +324,10 @@ public class SettingActivity extends BaseActivity implements
                 String userImage = sharedPreferences.getString(key, null);
                 resultIntent.putExtra("userImage", userImage);
                 break;
+
+            case "pref_ev_station":
+                resultIntent.putExtra("evStationKind", true);
+                break;
         }
 
 

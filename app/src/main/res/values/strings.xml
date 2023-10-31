@@ -82,6 +82,9 @@
     <string name="main_gas_no_premium">%sm 반경내에 고급휘발유 주유소가 없습니다\n 탐색 반경을 변경해 주세요</string>
     <string name="main_gas_no_lpg">%sm 반경내에 LPG 충전소가 없습니다\n 탐색 반경을 변경해 주세요</string>
 
+    <string name="main_no_ev_station">반경내 %s 시설에서 전기충전소를 찾을 수 없습니다. 다른 시설을 선택하거나 추가해 주세요</string>
+    <string name="main_no_hydro_station">반경내에서 수소충전소를 찾을 수 없습니다</string>
+
     <string name="main_subtitle_news">알립니다</string>
     <string name="main_subtitle_expense">월 지출</string>상
     <string name="main_subtitle_exp_config">지출 구성</string>
@@ -405,6 +408,22 @@
     <string name="pref_dialog_item_delete">이미지 삭제</string>
     <string name="pref_snackbar_image_deleted">사용자 이미지를 삭제하였습니다</string>
     <string name="pref_snackbar_edit_image">먼저 내차 이름을 정해주세요</string>
+
+    <string name="pref_ev">전기충전소</string>
+    <string name="pref_ev_location">전기충전소 위치</string>
+    <string name="pref_ev_public">공공시설</string>
+    <string name="pref_ev_parking">주차시설</string>
+    <string name="pref_ev_rest">휴게시설(고속도로, 지방도로)</string>
+    <string name="pref_ev_tourist">관광시설</string>
+    <string name="pref_ev_commercial">상업시설</string>
+    <string name="pref_ev_repair">차량정비시설</string>
+    <string name="pref_ev_etc">기타시설</string>
+    <string name="pref_ev_apartment">아파트/연립주택</string>
+    <string name="pref_ev_accommodation">근린생활시설</string>
+    <string name="pref_ev_edu">교육문화시설</string>
+
+
+
 
     <string name="pref_spinner_sido_seoul">서울시</string>
     <string name="pref_spinner_sido_gyunggi">경기도</string>

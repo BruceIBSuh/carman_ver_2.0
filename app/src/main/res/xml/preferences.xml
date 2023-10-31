@@ -91,6 +91,18 @@
             app:summaryOn="@string/pref_app_geofnece_on"
             app:summaryOff= "@string/pref_app_geofence_off"
             app:layout="@layout/view_switch_pref" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/pref_ev"
+        app:key="pref_ev"
+        app:icon="@drawable/ic_ev_station">
+        <MultiSelectListPreference
+            app:title="@string/pref_ev_location"
+            app:key="pref_ev_station"
+            app:entries="@array/pref_ev_station_name"
+            app:entryValues="@array/pref_ev_station_value"
+            app:defaultValue="@array/pref_ev_station_value"/>
 
     </PreferenceCategory>
 

@@ -26,6 +26,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.MultiSelectListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceManager;
@@ -54,6 +55,8 @@ import com.silverback.carman.dialogs.SettingDistSpinnerDialog;
 import com.silverback.carman.dialogs.SettingEditDialog;
 import com.silverback.carman.dialogs.SettingListDialog;
 import com.silverback.carman.dialogs.SettingUserNameDialog;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PermissionCheckUtil;
@@ -69,11 +72,15 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 public class SettingPrefFragment extends SettingBaseFragment {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
 
     private final PreferenceChangeListener preferenceCallback;
     private PermissionCheckUtil permUtil;
@@ -286,6 +293,33 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     getString(R.string.pref_label_service), favoriteSvc);
             favorite.setSummaryProvider(preference -> summary);
         });
+
+
+        MultiSelectListPreference multiSelectPref = findPreference("pref_ev_station");
+        assert multiSelectPref != null;
+        Set<String> selected = multiSelectPref.getValues();
+        log.i("get multiSelect summary: %s", multiSelectPref.getSummary());
+
+        multiSelectPref.setOnPreferenceChangeListener((preference, newValue) -> {
+            if(newValue instanceof Set) {
+                Set<?> result = (Set<?>) newValue;
+                StringBuilder sb = new StringBuilder();
+                CharSequence[] values = multiSelectPref.getEntries();
+                Set<String> resultSet = new HashSet<>();
+                for(Object obj : result) {
+                    resultSet.add((String)obj);
+                    int index = multiSelectPref.findIndexOfValue((String)obj);
+                    sb.append(values[index]).append(" ");
+                }
+
+                multiSelectPref.setValues(resultSet);
+                multiSelectPref.setSummary(sb.toString());
+            }
+
+            return false;
+        });
+
+
 
         Preference versionPref = findPreference("carman_app_version");
         assert versionPref != null;
