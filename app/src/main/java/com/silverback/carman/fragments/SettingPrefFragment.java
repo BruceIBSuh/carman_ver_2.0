@@ -297,19 +297,24 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         MultiSelectListPreference multiSelectPref = findPreference("pref_ev_station");
         assert multiSelectPref != null;
-        Set<String> selected = multiSelectPref.getValues();
-        log.i("get multiSelect summary: %s", multiSelectPref.getSummary());
+        StringBuilder sbSummary = new StringBuilder();
+
+
+        if(TextUtils.isEmpty(sbSummary.toString())) {
+            String msg = getString(R.string.pref_ev_summary);
+            multiSelectPref.setSummary(msg);
+        }
 
         multiSelectPref.setOnPreferenceChangeListener((preference, newValue) -> {
             if(newValue instanceof Set) {
                 Set<?> result = (Set<?>) newValue;
-                StringBuilder sb = new StringBuilder();
                 CharSequence[] values = multiSelectPref.getEntries();
+                StringBuilder sb = new StringBuilder();
                 Set<String> resultSet = new HashSet<>();
                 for(Object obj : result) {
                     resultSet.add((String)obj);
                     int index = multiSelectPref.findIndexOfValue((String)obj);
-                    sb.append(values[index]).append(" ");
+                    if(index >= 0) sb.append(values[index]).append("&#160");
                 }
 
                 multiSelectPref.setValues(resultSet);

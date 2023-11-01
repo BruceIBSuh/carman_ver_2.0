@@ -66,6 +66,27 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        app:title="@string/pref_ev"
+        app:key="pref_ev"
+        app:icon="@drawable/ic_ev_station">
+
+        <MultiSelectListPreference
+            app:title="@string/pref_ev_location"
+            app:key="pref_ev_station"
+            app:entries="@array/pref_ev_station_name"
+            app:entryValues="@array/pref_ev_station_value" />
+
+        <ListPreference
+            app:title="@string/pref_ev_radius"
+            app:key="pref_ev_srch_radius"
+            app:entries="@array/list_ev_radius_name"
+            app:entryValues="@array/list_ev_radius_value"
+            app:defaultValue="1000"
+            app:useSimpleSummaryProvider="true"/>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         app:title="@string/pref_category_favorites"
         app:key="pref_favorites"
         app:icon="@drawable/ic_setting_favorite" >
@@ -93,18 +114,7 @@
             app:layout="@layout/view_switch_pref" />
     </PreferenceCategory>
 
-    <PreferenceCategory
-        app:title="@string/pref_ev"
-        app:key="pref_ev"
-        app:icon="@drawable/ic_ev_station">
-        <MultiSelectListPreference
-            app:title="@string/pref_ev_location"
-            app:key="pref_ev_station"
-            app:entries="@array/pref_ev_station_name"
-            app:entryValues="@array/pref_ev_station_value"
-            app:defaultValue="@array/pref_ev_station_value"/>
 
-    </PreferenceCategory>
 
     <PreferenceCategory
         app:title="@string/pref_category_service"

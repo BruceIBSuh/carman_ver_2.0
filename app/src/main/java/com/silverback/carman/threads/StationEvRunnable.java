@@ -43,6 +43,7 @@ public class StationEvRunnable implements Runnable {
             "VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
 
     private final Context context;
+    private final SharedPreferences mSettings;
     private final ElecStationCallback callback;
     private List<Item> itemList;
     private List<String> kindList;
@@ -60,6 +61,7 @@ public class StationEvRunnable implements Runnable {
     public StationEvRunnable(Context context, ElecStationCallback callback) {
         this.context = context;
         this.callback = callback;
+        this.mSettings = PreferenceManager.getDefaultSharedPreferences(context);
 
         itemList = new ArrayList<>();
         kindList = new ArrayList<>();
@@ -70,10 +72,10 @@ public class StationEvRunnable implements Runnable {
         callback.setEvStationTaskThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
-        SharedPreferences mSettings = PreferenceManager.getDefaultSharedPreferences(context);
         log.i("ev stations: %s", mSettings.getStringSet("pref_ev_station", null));
         Set<String> kindSet = mSettings.getStringSet("pref_ev_station", null);
         if(kindSet != null) kindList.addAll(kindSet);
+        else kindList = null;
 
         Location location = callback.getEvStationLocation();
         try {
@@ -82,9 +84,10 @@ public class StationEvRunnable implements Runnable {
             StationAddrsRunnable.EvStationRequest evRequest = callback.getEvStationRequest();
             String sigunCode = evRequest.getSigunCode();
             int maxNum = (evRequest.getMaxNumber() > 0)? evRequest.getMaxNumber() : 3000;
-            int radius = (evRequest.getSearchRadius() > 0)?evRequest.getSearchRadius() : 1000;
+            //int radius = (evRequest.getSearchRadius() > 0)?evRequest.getSearchRadius() : 1000;
+            int radius = Integer.parseInt(mSettings.getString("pref_ev_srch_radius", "1000"));
 
-            log.i("ev kind list: %s", kindList);
+            log.i("ev kind list: %s, %s", kindList, radius);
             if(kindList.size() == 0) kindList = null;
             else log.i("kindList: %s", kindList.size());
 

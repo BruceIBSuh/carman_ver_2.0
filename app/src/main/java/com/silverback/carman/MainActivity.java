@@ -647,6 +647,7 @@ public class MainActivity extends BaseActivity implements
             stationViewModel.getEvExceptionMessage().observe(this, err -> {
                 stnEvTask = null;
                 progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
+                addEmptyStationFragment(FuelStation.EV);
             });
 
         } else {
@@ -966,7 +967,6 @@ public class MainActivity extends BaseActivity implements
                 break;
         }
 
-        //if(fuelStation == FuelStation.GAS) bundle.putStringArray("gasDefaults", gasStationParams);
         mainEmptyFragment.setArguments(bundle);
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.nav_host_fragment, mainEmptyFragment, mainEmptyFragment.getTag())

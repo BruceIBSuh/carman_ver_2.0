@@ -81,6 +81,20 @@
         <item>5,000</item>
     </string-array>
 
+    <string-array name="list_ev_radius_name">
+        <item>@string/pref_radius_500</item>
+        <item>@string/pref_radius_1000</item>
+        <item>@string/pref_radius_2500</item>
+        <item>@string/pref_radius_5000</item>
+    </string-array>
+
+    <string-array name="list_ev_radius_value">
+        <item>500</item>
+        <item>1000</item>
+        <item>2500</item>
+        <item>5000</item>
+    </string-array>
+
     <string-array name="spinner_expense_period" >
         <item>@string/svc_spinner_mileage</item>
         <item>@string/svc_spinner_date</item>
@@ -142,16 +156,8 @@
         <item>@string/pref_ev_etc</item>
     </string-array>
     <string-array name="pref_ev_station_value">
-        <item>H0</item>
-        <item>A0</item>
-        <item>B0</item>
-        <item>E0</item>
-        <item>I0</item>
-        <item>J0</item>
-        <item>D0</item>
-        <item>F0</item>
-        <item>C0</item>
-        <item>G0</item>
+        <item>H0</item><item>A0</item><item>B0</item><item>E0</item><item>I0</item><item>J0</item>
+        <item>D0</item><item>F0</item><item>C0</item><item>G0</item>
     </string-array>
 
     <string-array name="service_item_list">
