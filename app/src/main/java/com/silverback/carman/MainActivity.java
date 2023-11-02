@@ -635,14 +635,14 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void locateEvStations(Location location) {
-        log.i("ev stations: %s, %s", isEvChanged, mSettings.getStringSet("pref_ev_station", null));
-        if (stnEvTask == null || isEvChanged || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
+        if (stnEvTask == null || /*isEvChanged ||*/mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
+            log.i("query ev");
             locationModel.getLocation().removeObserver(locationObserver);
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
 
-            //stationViewModel.getEvStationList().observe(this, this::updateEvStations);
             evObserver = this::updateEvStations;
+            stationViewModel.getEvStationList().observe(this, this::updateEvStations);
             stationViewModel.getEvStationList().observe(this, evObserver);
             stationViewModel.getEvExceptionMessage().observe(this, err -> {
                 stnEvTask = null;
@@ -661,10 +661,14 @@ public class MainActivity extends BaseActivity implements
 
     private void updateEvStations(List<StationEvRunnable.Item> evStationList) {
         log.i("Update ev stations: %s", evStationList.size());
+
         if (evStationList.size() > 0) {
             stationViewModel.getEvStationList().removeObserver(evObserver);
             this.evStationList = evStationList;
+
+            mainStationFragment = new MainStationFragment(this);
             mainStationFragment.setEvStationList(evStationList, progbtnId);
+
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.nav_host_fragment, mainStationFragment)
                     .addToBackStack(null)
@@ -866,7 +870,10 @@ public class MainActivity extends BaseActivity implements
             });
         }
 
-        if(resultIntent.getBooleanExtra("evStationKind", false)) isEvChanged = true;
+        if(resultIntent.getBooleanExtra("evStationKind", false)) {
+            //isEvChanged = true;
+            stnEvTask = null;
+        }
 
     }
 
@@ -957,13 +964,10 @@ public class MainActivity extends BaseActivity implements
                 bundle.putStringArray("gasDefaults", gasStationParams);
                 break;
             case EV:
-                Set<String> evAreaSet = mSettings.getStringSet("pref_ev_station", null);
-                String[] arrEvAreaName = getResources().getStringArray(R.array.pref_ev_station_name);
-                String[] arrEvAreaValue = getResources().getStringArray(R.array.pref_ev_station_value);
-                assert evAreaSet != null;
-                StringBuilder sb = new StringBuilder();
-
-                bundle.putString("evStnArea", sb.toString());
+                String evArea = mSettings.getString("pref_ev_station", null);
+                String evRadius = mSettings.getString("pref_ev_srch_radius", "5000");
+                String[] arrEvDefaults = {evRadius, evArea};
+                bundle.putStringArray("evDefaults", arrEvDefaults);
                 break;
         }
 

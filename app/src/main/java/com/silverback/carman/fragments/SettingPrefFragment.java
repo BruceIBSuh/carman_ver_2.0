@@ -26,6 +26,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.ListPreference;
 import androidx.preference.MultiSelectListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
@@ -295,34 +296,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         });
 
 
-        MultiSelectListPreference multiSelectPref = findPreference("pref_ev_station");
-        assert multiSelectPref != null;
-        StringBuilder sbSummary = new StringBuilder();
-
-
-        if(TextUtils.isEmpty(sbSummary.toString())) {
-            String msg = getString(R.string.pref_ev_summary);
-            multiSelectPref.setSummary(msg);
-        }
-
-        multiSelectPref.setOnPreferenceChangeListener((preference, newValue) -> {
-            if(newValue instanceof Set) {
-                Set<?> result = (Set<?>) newValue;
-                CharSequence[] values = multiSelectPref.getEntries();
-                StringBuilder sb = new StringBuilder();
-                Set<String> resultSet = new HashSet<>();
-                for(Object obj : result) {
-                    resultSet.add((String)obj);
-                    int index = multiSelectPref.findIndexOfValue((String)obj);
-                    if(index >= 0) sb.append(values[index]).append("&#160");
-                }
-
-                multiSelectPref.setValues(resultSet);
-                multiSelectPref.setSummary(sb.toString());
-            }
-
-            return false;
-        });
 
 
 
