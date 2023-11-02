@@ -83,7 +83,7 @@ public class StationEvTask extends ThreadTask implements
                 }
             });
         }
-
+        log.i("ev list in Task: %s", evList.size());
         viewModel.getEvStationList().postValue(evList);
     }
 
