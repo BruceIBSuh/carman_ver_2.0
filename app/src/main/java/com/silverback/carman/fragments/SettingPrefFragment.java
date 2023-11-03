@@ -295,10 +295,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
             favorite.setSummaryProvider(preference -> summary);
         });
 
-
-
-
-
         Preference versionPref = findPreference("carman_app_version");
         assert versionPref != null;
         final String version = getPackageVersionName();

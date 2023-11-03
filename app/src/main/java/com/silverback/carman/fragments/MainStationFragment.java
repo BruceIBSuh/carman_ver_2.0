@@ -16,7 +16,9 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.StationMapActivity;
 import com.silverback.carman.adapters.StationEvAdapter;
@@ -37,11 +39,10 @@ public class MainStationFragment extends Fragment implements
         StationEvAdapter.OnEvItemClickListener,
         StationHydroAdapter.OnHydroItemClickListener {
 
-    public static final String regexEvName = "\\d*\\([\\w\\s]*\\)";
-
-    public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     private final OnStationFragmentCallback callback;
 
+
+    private MainActivity.FuelStation fuelStation;
     private FragmentMainStationBinding binding;
     private StationGasAdapter gasListAdapter;
     private StationEvAdapter evListAdapter;
@@ -51,6 +52,13 @@ public class MainStationFragment extends Fragment implements
     private List<StationEvRunnable.Item> evFullList;
     private List<MultiTypeEvItem> evSimpleList;
     private List<StationHydroRunnable.HydroStationObj> hydroList;
+
+    private List<List<MultiTypeEvItem>> evStationPagerList;
+
+    private boolean isScrollable;
+    private int page = 0;
+    private int lastPage;
+
     private int progbtnId;
     private int prevEvPos = -1;
     private int prevEvCount = -1;
@@ -91,6 +99,7 @@ public class MainStationFragment extends Fragment implements
     public void setEvStationList(List<StationEvRunnable.Item> evStationList, int btnId) {
         this.evStationList = evStationList;
         this.progbtnId = btnId;
+        this.evStationPagerList = new ArrayList<>();
         evListAdapter = new StationEvAdapter(this);
     }
 
@@ -122,8 +131,11 @@ public class MainStationFragment extends Fragment implements
         binding.recyclerStation.addItemDecoration(divider2);
         binding.recyclerStation.setItemAnimator(new DefaultItemAnimator());
 
-        final FuelStation station = FuelStation.values()[progbtnId];
-        switch(station) {
+
+        binding.recyclerStation.addOnScrollListener(scrollListener);
+
+        fuelStation = MainActivity.FuelStation.values()[progbtnId];
+        switch(fuelStation) {
             case GAS: setGasStations(); break;
             case EV: setEvStations(); break;
             case HYDRO: setHydroStations(); break;
@@ -136,13 +148,14 @@ public class MainStationFragment extends Fragment implements
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        binding.recyclerStation.removeOnScrollListener(scrollListener);
         binding = null;
     }
 
     @Override
     public void onEvItemClicked(int position) {
         Intent evIntent = new Intent(getActivity(), StationMapActivity.class);
-        evIntent.putExtra("station", FuelStation.EV.ordinal());
+        evIntent.putExtra("station", fuelStation.ordinal());
 
         Bundle evExtra = new Bundle();
         StationEvRunnable.Item evItem = evSimpleList.get(position).getItem();
@@ -163,7 +176,7 @@ public class MainStationFragment extends Fragment implements
     }
 
     @Override
-    public void onEvExpandIconClicked(String name, int position, int count) {
+    public void onEvExpandIconClicked(String stationId, int position, int count) {
         if(prevEvPos != -1) {
             try {
                 evSimpleList.subList(prevEvPos + 1, prevEvPos + 1 + prevEvCount).clear();
@@ -178,8 +191,8 @@ public class MainStationFragment extends Fragment implements
 
         int index = 1;
         for(int i = 0; i < evFullList.size(); i++) {
-            String name2 = evFullList.get(i).statNm.replaceAll(regexEvName, "");
-            if(name.matches(name2)) {
+            String stationId2 = evFullList.get(i).statId;
+            if(stationId.equals(stationId2)) {
                 evSimpleList.add(position + index, new MultiTypeEvItem(evFullList.get(i), VIEW_EXPANDED));
                 if(index <= count) index++;
                 else break;
@@ -195,7 +208,7 @@ public class MainStationFragment extends Fragment implements
     @Override
     public void onHydroItemClicked(int position) {
         Intent hydroIntent = new Intent(getActivity(), StationMapActivity.class);
-        hydroIntent.putExtra("station", FuelStation.HYDRO.ordinal());
+        hydroIntent.putExtra("station", fuelStation);
 
         Bundle hydroBundle = new Bundle();
         StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
@@ -213,7 +226,7 @@ public class MainStationFragment extends Fragment implements
     private void setGasStations() {
         binding.recyclerStation.setAdapter(gasListAdapter);
         gasListAdapter.submitGasStationList(gasStationList);
-        callback.onStationsSet(FuelStation.GAS.ordinal());
+        callback.onStationsSet(fuelStation.ordinal());
     }
 
     public void setGasStationFacility(SparseArray<StationInfoRunnable.Info> sparseInfoArray) {
@@ -221,13 +234,17 @@ public class MainStationFragment extends Fragment implements
     }
 
     private void setEvStations() {
+
         evFullList.clear();
         evSimpleList.clear();
         evFullList.addAll(evStationList);
 
         List<StationEvRunnable.Item> tempList = new ArrayList<>(evStationList);
+        binding.recyclerStation.setHasFixedSize(true);
+        binding.recyclerStation.setAdapter(evListAdapter);
+
         for(int m = 0; m < tempList.size(); m++) {
-            String name = tempList.get(m).statNm.replaceAll(regexEvName, "");
+            String stationId = tempList.get(m).statId;
             int cntSame = 1;
             int cntEmpty = 0;
             int cntCharging = 0;
@@ -236,8 +253,8 @@ public class MainStationFragment extends Fragment implements
             else if(tempList.get(m).stat == 3) cntCharging++;
 
             for(int n = tempList.size() - 1; n > m; n-- ) {
-                String name2 = tempList.get(n).statNm.replaceAll(regexEvName, "");
-                if(name.matches(name2)) {
+                String stationId2 = tempList.get(n).statId;
+                if(stationId.equalsIgnoreCase(stationId2)) {
                     cntSame++;
 
                     if(tempList.get(n).stat == 2) cntEmpty++;
@@ -250,20 +267,38 @@ public class MainStationFragment extends Fragment implements
             tempList.get(m).setCntCharger(cntSame);
             tempList.get(m).setCntOpen(cntEmpty);
             tempList.get(m).setCntCharging(cntCharging);
+
             evSimpleList.add(new MultiTypeEvItem(tempList.get(m), VIEW_COLLAPSED));
+
         }
 
-        binding.recyclerStation.setHasFixedSize(true);
-        binding.recyclerStation.setAdapter(evListAdapter);
-        evListAdapter.submitEvList(evSimpleList);
+        setStationPagination(evSimpleList);
+        //evListAdapter.submitEvList(evSimpleList);
         tempList.clear();
-        callback.onStationsSet(FuelStation.EV.ordinal());
+
+        callback.onStationsSet(fuelStation.ordinal());
+    }
+
+    private void setStationPagination(List<MultiTypeEvItem> evStationList) {
+        final int stationSize = evStationList.size();
+        int index = 0;
+        int PAGINATION = 20;
+        for(int i = 0; i < stationSize; i += PAGINATION) {
+            evStationPagerList.add(index, evStationList.subList(i, Math.min(stationSize, i + PAGINATION)));
+            index++;
+        }
+
+        evSimpleList = new ArrayList<>();
+        lastPage = index - 1;
+        evSimpleList.addAll(evStationPagerList.get(page));
+        evListAdapter.submitEvList(evSimpleList);
+        isScrollable = true;
     }
 
     private void setHydroStations() {
         hydroAdapter.setHydroStationList(hydroList);
         binding.recyclerStation.setAdapter(hydroAdapter);
-        callback.onStationsSet(FuelStation.HYDRO.ordinal());
+        callback.onStationsSet(fuelStation.ordinal());
     }
 
     public void onStationFabClick(boolean bStnOrder) {
@@ -274,5 +309,30 @@ public class MainStationFragment extends Fragment implements
     public void setRecyclerStationViewScroll() {
          binding.recyclerStation.smoothScrollToPosition(0);
     }
+
+
+    private final RecyclerView.OnScrollListener scrollListener = new RecyclerView.OnScrollListener(){
+        @Override
+        public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+            super.onScrolled(recyclerView, dx, dy);
+            LinearLayoutManager layout = (LinearLayoutManager)recyclerView.getLayoutManager();
+            if (layout != null) {
+                int firstVisibleProductPosition = layout.findFirstVisibleItemPosition();
+                int visiblePostCount = layout.getChildCount();
+                int totalPostCount = layout.getItemCount();
+
+                if (isScrollable && (firstVisibleProductPosition + visiblePostCount >= (totalPostCount))) {
+                    isScrollable = false;
+                    if(page < lastPage) {
+                        page++;
+                        evSimpleList.addAll(evStationPagerList.get(page));
+                        evListAdapter.submitEvList(evSimpleList);
+                        isScrollable = true;
+                    }
+                }
+            }
+        }
+
+    };
 
 }

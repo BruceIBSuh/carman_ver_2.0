@@ -17,6 +17,7 @@ import android.widget.ArrayAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -50,8 +51,6 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -84,7 +83,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -94,7 +92,7 @@ public class MainActivity extends BaseActivity implements
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
+
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, MENUTREE }
@@ -141,7 +139,6 @@ public class MainActivity extends BaseActivity implements
     private String rationale;
     private boolean isGasPriceSaved;
     private boolean isFuelChanged;
-    private boolean isEvChanged;
     private boolean isStationUpdated;
     private boolean bStnOrder = false;
 
@@ -177,6 +174,8 @@ public class MainActivity extends BaseActivity implements
         actionBar = getSupportActionBar();
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
+
+        UPDATE_STATION_DISTANCE= (int) FirebaseRemoteConfig.getInstance().getLong("update_station_distance");
 
         if(isFirstInit) {
             final String title = getString(R.string.dlg_main_permguide);
@@ -247,7 +246,14 @@ public class MainActivity extends BaseActivity implements
             startActivity(boardIntent);
         });
 
-        UPDATE_STATION_DISTANCE= (int) FirebaseRemoteConfig.getInstance().getLong("update_station_distance");
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                showFinishAppDialogAd();
+            }
+        });
+
+
 
     }
 
@@ -347,36 +353,6 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onNothingSelected(AdapterView<?> adapterView) {}
-
-    @Override
-    public void onBackPressed() {
-        if(readPostFragment != null) {
-            readPostFragment.dismiss();
-            readPostFragment = null;
-            return;
-        }
-
-        FinishAppDialogFragment finishDialog = new FinishAppDialogFragment();
-        finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
-        getSupportFragmentManager().setFragmentResultListener("finish", finishDialog, (req, res) -> {
-            if(req.matches("finish") && res.getInt("resultKey") == 0) {
-                File cacheDir = getCacheDir();
-                if(cacheDir.exists()) {
-                    for(File file : Objects.requireNonNull(cacheDir.listFiles())) {
-                        if(!file.isDirectory() && !file.getName().contains("_PRICE")) {
-                            getApplicationContext().deleteFile(file.getName());
-                        }
-                    }
-                }
-
-                FirebaseFirestore.getInstance().collection("users").document(userId)
-                        .update("last_logout", FieldValue.serverTimestamp());
-                if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
-                finishAffinity();
-            }
-        });
-
-    }
 
     @Override
     public void onClickPostingIcon(int category) {
@@ -635,8 +611,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void locateEvStations(Location location) {
-        if (stnEvTask == null || /*isEvChanged ||*/mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
-            log.i("query ev");
+        if (stnEvTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             locationModel.getLocation().removeObserver(locationObserver);
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
             mLastLocation = location;
@@ -652,7 +627,6 @@ public class MainActivity extends BaseActivity implements
 
         } else {
             if(this.progbtnId == FuelStation.EV.ordinal() && !isStationUpdated) {
-                log.i("no query");
                 updateEvStations(evStationList);
                 isStationUpdated = true;
             }
@@ -660,7 +634,6 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void updateEvStations(List<StationEvRunnable.Item> evStationList) {
-        log.i("Update ev stations: %s", evStationList.size());
 
         if (evStationList.size() > 0) {
             stationViewModel.getEvStationList().removeObserver(evObserver);
@@ -674,6 +647,7 @@ public class MainActivity extends BaseActivity implements
                     .addToBackStack(null)
                     .setReorderingAllowed(true)
                     .commit();
+
         } else {
             stnEvTask = null;
             progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
@@ -870,10 +844,9 @@ public class MainActivity extends BaseActivity implements
             });
         }
 
-        if(resultIntent.getBooleanExtra("evStationKind", false)) {
-            //isEvChanged = true;
-            stnEvTask = null;
-        }
+
+        boolean evConfigUpdated = resultIntent.getBooleanExtra("evStationConfig", false);
+        if(evConfigUpdated) stnEvTask = null;
 
     }
 
@@ -985,6 +958,29 @@ public class MainActivity extends BaseActivity implements
                 mSettings.getString(Constants.SEARCH_RADIUS, "2500"),
                 mSettings.getString(Constants.ORDER, "2")
         };
+    }
+
+    private void showFinishAppDialogAd() {
+        FinishAppDialogFragment finishDialog = new FinishAppDialogFragment();
+        finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
+        getSupportFragmentManager().setFragmentResultListener("finish", finishDialog, (req, res) -> {
+            if (req.matches("finish") && res.getInt("resultKey") == 0) {
+                File cacheDir = getCacheDir();
+                if (cacheDir.exists()) {
+                    for (File file : Objects.requireNonNull(cacheDir.listFiles())) {
+                        if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
+                            getApplicationContext().deleteFile(file.getName());
+                        }
+                    }
+                }
+
+                FirebaseFirestore.getInstance().collection("users").document(userId)
+                        .update("last_logout", FieldValue.serverTimestamp());
+                if (CarmanDatabase.getDatabaseInstance(this) != null)
+                    CarmanDatabase.destroyInstance();
+                finishAffinity();
+            }
+        });
     }
 }
 
