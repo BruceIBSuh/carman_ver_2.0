@@ -93,8 +93,6 @@
             app:layout="@layout/view_switch_pref" />
     </PreferenceCategory>
 
-
-
     <PreferenceCategory
         app:title="@string/pref_category_service"
         app:key="pref_service"
