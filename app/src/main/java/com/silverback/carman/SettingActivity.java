@@ -178,8 +178,6 @@ public class SettingActivity extends BaseActivity implements
         if(gasPriceTask != null) gasPriceTask = null;
     }
 
-    @Override
-    public void onBackPressed() {}
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -284,7 +282,8 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         resultIntent.putExtra("autoId", autoId);
-        switch(key) {
+
+        switch(Objects.requireNonNull(key)) {
             case Constants.USER_NAME:
                 String userName = sharedPreferences.getString(key, null);
                 if(!TextUtils.isEmpty(userName)) resultIntent.putExtra("userName", userName);
@@ -325,8 +324,8 @@ public class SettingActivity extends BaseActivity implements
                 resultIntent.putExtra("userImage", userImage);
                 break;
 
-            case "pref_ev_station":
-                resultIntent.putExtra("evStationKind", true);
+            case "pref_ev_station": case "pref_ev_srch_radius":
+                resultIntent.putExtra("evStationConfig", true);
                 break;
         }
 

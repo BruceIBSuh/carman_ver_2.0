@@ -7,7 +7,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Process;
-import android.util.Log;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -20,11 +19,9 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
+
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -43,7 +40,6 @@ public class StationEvRunnable implements Runnable {
             "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25" +
             "VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
 
-    private enum EV  { Residence, Public, Commercial, Parking, Rest }
 
     private final Context context;
     private final SharedPreferences mSettings;
@@ -79,13 +75,8 @@ public class StationEvRunnable implements Runnable {
         String kind = mSettings.getString("pref_ev_station", "00");
         switch(kind) {
             case "01": kindList.add("H0");break;
-            case "02": String[] publicArea = {"A0", "J0", "D0"};
-                kindList.addAll(Arrays.asList(publicArea));
-                break;
-            case "03":
-                String[] commercial = {"E0", "F0", "I0"};
-                kindList.addAll(Arrays.asList(commercial));
-                break;
+            case "02": String[] publicArea = {"A0", "J0", "D0"};kindList.addAll(Arrays.asList(publicArea));break;
+            case "03": String[] commercial = {"E0", "F0", "I0"};kindList.addAll(Arrays.asList(commercial));break;
             case "04": kindList.add("B0");break;
             case "05": kindList.add("C0");break;
         }
@@ -122,7 +113,6 @@ public class StationEvRunnable implements Runnable {
 
                     itemList.clear();
                     itemList = model.items.itemList;
-                    log.i("All Ev Stations in the region: %s", itemList.size());
 
 
                     float[] results = new float[3];
@@ -137,11 +127,12 @@ public class StationEvRunnable implements Runnable {
                             if (distance > radius) itemList.remove(i);
                             else itemList.get(i).setDistance(distance);
 
-                            log.i("item list kind and id: %s, %s, %s, %s", itemList.get(i).statNm,  itemList.get(i).kindDetail, itemList.get(i).statId, itemList.get(i).chgerId);
                         }
 
+                        log.i("Filtered Items: %s, %s", radius, itemList.size());
                         callback.setEvStationList(itemList);
                         callback.handleTaskState(EV_TASK_SUCCESS);
+
                     } else {
                         String msg = context.getString(R.string.main_no_ev);
                         callback.notifyEvStationError(new Exception(msg));
@@ -158,22 +149,6 @@ public class StationEvRunnable implements Runnable {
             });
 
         } catch (InterruptedException e) { e.printStackTrace(); }
-    }
-
-    private List<Item> getItemsInRadius(List<Item> itemsList, Location location, int radius) {
-        float[] results = new float[3];
-        for (int i = itemList.size() - 1; i >= 0; i--) {
-            Location.distanceBetween (
-                    location.getLatitude(), location.getLongitude(),
-                    itemList.get(i).lat, itemList.get(i).lng, results
-            );
-
-            int distance = (int) results[0];
-            if (distance > radius) itemList.remove(i);
-            else itemList.get(i).setDistance(distance);
-        }
-
-        return itemList;
     }
 
     private interface RetrofitApi {

@@ -8,11 +8,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.google.common.collect.Lists;
 import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
@@ -20,6 +22,7 @@ import com.silverback.carman.databinding.MainRecyclerEvCollapsedBinding;
 import com.silverback.carman.databinding.MainRecyclerEvExpandedBinding;
 import com.silverback.carman.fragments.MainStationFragment;
 import com.silverback.carman.threads.StationEvRunnable;
+
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.List;
@@ -117,9 +120,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                     holder.getOpenChgrCountView().setText(cntChargerOpen);
                 } else holder.getOpenChgrCountView().setText("");
 
-                String stnName = info.statNm.replaceAll(MainStationFragment.regexEvName, "");
-                holder.getEvStationName().setText(stnName);
-
+                holder.getEvStationName().setText(info.statNm);
                 holder.getDistanceView().setText(df.format(info.getDistance()));
                 holder.getChgrTypeView().setText(info.getChgrType());
 
@@ -130,7 +131,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 holder.getImageView().setImageResource(res);
 
                 holder.getExpandIconView().setOnClickListener(v -> callback.onEvExpandIconClicked(
-                        stnName, holder.getBindingAdapterPosition(), info.getCntCharger()
+                        info.statId, holder.getBindingAdapterPosition(), info.getCntCharger()
                 ));
 
                 viewHolder.itemView.setOnClickListener(view -> {
