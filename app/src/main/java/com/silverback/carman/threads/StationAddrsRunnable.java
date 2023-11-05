@@ -8,11 +8,18 @@ import android.util.Log;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.gson.annotations.SerializedName;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
+
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
@@ -26,6 +33,8 @@ import retrofit2.http.Headers;
 import retrofit2.http.Query;
 
 public class StationAddrsRunnable implements Runnable {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationAddrsRunnable.class);
 
     private static final String endPoint = "https://naveropenapi.apigw.ntruss.com";
     private final StationAddrsCallback callback;
@@ -50,6 +59,7 @@ public class StationAddrsRunnable implements Runnable {
 
         Location location = callback.getEvStationLocation();
         String coord = location.getLongitude() + "," + location.getLatitude();
+
         Call<NaverGeoModel> call = RetrofitClient.getInstance()
                 .getRetrofitApi()
                 .getReverseAddrsData(coord, "json");
@@ -67,8 +77,9 @@ public class StationAddrsRunnable implements Runnable {
                 final String sido = area.area_1.name;
                 final String sigun = area.area_2.name;
 
-                Log.d("reverse address:", sido + "," + sigun);
+                log.i("reverse address:%s, %s", sido, sigun);
 
+                //queryDistrictCode(sido, sigun);
                 querySigunCode(sido, sigun);
             }
 
@@ -93,8 +104,8 @@ public class StationAddrsRunnable implements Runnable {
     }
 
     private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
-            .connectTimeout(5000, TimeUnit.MILLISECONDS)
-            .readTimeout(5000, TimeUnit.MILLISECONDS)
+            .connectTimeout(10000, TimeUnit.MILLISECONDS)
+            .readTimeout(10000, TimeUnit.MILLISECONDS)
             .build();
 
     private static class RetrofitClient {
@@ -142,6 +153,22 @@ public class StationAddrsRunnable implements Runnable {
         public String name;
     }
 
+    private void queryDistrictCode(String sidoName, String sigunName) {
+        CollectionReference ref = FirebaseFirestore.getInstance().collection("admin_district");
+        ref.document(sidoName).collection("sigun").document(sigunName).get()
+                .addOnCompleteListener(task -> {
+                    if(task.isSuccessful()) {
+                        DocumentSnapshot snapshot = task.getResult();
+                        log.i("sigun code: %s", snapshot.getString("sigun_code"));
+                        EvStationRequest evRequest = snapshot.toObject(EvStationRequest.class);
+                        callback.setEvRequest(evRequest);
+                        callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
+                    }
+
+                });
+    }
+
+
     private void querySigunCode(String sido, String sigun) {
         colRef.whereEqualTo("sido_name", sido).get().addOnSuccessListener(docs -> {
             for(QueryDocumentSnapshot doc : docs) {
@@ -171,10 +198,12 @@ public class StationAddrsRunnable implements Runnable {
         @Keep
         @PropertyName("srch_radius")
         public int searchRadius;
-        @Keep
-        public String getSigunName() { return sigunName; }
-        public String getSigunCode() { return sigunCode; }
-        public int getMaxNumber() { return maxNumber; }
-        public int getSearchRadius() { return searchRadius; }
+
+
+        //@Keep
+        //public String getSigunName() { return sigunName; }
+        //public String getSigunCode() { return sigunCode; }
+        //public int getMaxNumber() { return maxNumber; }
+        //public int getSearchRadius() { return searchRadius; }
     }
 }

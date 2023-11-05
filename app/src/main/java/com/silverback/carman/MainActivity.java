@@ -634,7 +634,6 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void updateEvStations(List<StationEvRunnable.Item> evStationList) {
-
         if (evStationList.size() > 0) {
             stationViewModel.getEvStationList().removeObserver(evObserver);
             this.evStationList = evStationList;

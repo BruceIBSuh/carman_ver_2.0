@@ -26,8 +26,6 @@ import androidx.annotation.RequiresApi;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.preference.ListPreference;
-import androidx.preference.MultiSelectListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceManager;
@@ -56,8 +54,6 @@ import com.silverback.carman.dialogs.SettingDistSpinnerDialog;
 import com.silverback.carman.dialogs.SettingEditDialog;
 import com.silverback.carman.dialogs.SettingListDialog;
 import com.silverback.carman.dialogs.SettingUserNameDialog;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PermissionCheckUtil;
@@ -73,15 +69,11 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 public class SettingPrefFragment extends SettingBaseFragment {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
 
     private final PreferenceChangeListener preferenceCallback;
     private PermissionCheckUtil permUtil;

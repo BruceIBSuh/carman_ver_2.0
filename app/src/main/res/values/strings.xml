@@ -414,7 +414,7 @@
     <string name="pref_dialog_item_delete">이미지 삭제</string>
     <string name="pref_snackbar_image_deleted">사용자 이미지를 삭제하였습니다</string>
     <string name="pref_snackbar_edit_image">먼저 내차 이름을 정해주세요</string>
-
+    <string name="pref_msg_block_backpress">설정 적용을 위해서 상단 버튼을 사용해 주세요</string>
 
     <string name="pref_ev_residence">주거시설(아파트)</string>
     <string name="pref_ev_public">공공시설</string>

@@ -86,19 +86,18 @@ public class StationEvRunnable implements Runnable {
             if(Thread.interrupted()) throw new InterruptedException();
 
             StationAddrsRunnable.EvStationRequest evRequest = callback.getEvStationRequest();
-            String sigunCode = evRequest.getSigunCode();
-            int maxNum = (evRequest.getMaxNumber() > 0)? evRequest.getMaxNumber() : 3000;
+            //String sigunCode = evRequest.getSigunCode();
+            String sigunCode = evRequest.sigunCode;
+            //int maxNum = (evRequest.getMaxNumber() > 0)? evRequest.getMaxNumber() : 5000;
             //int radius = (evRequest.getSearchRadius() > 0)?evRequest.getSearchRadius() : 1000;
             int radius = Integer.parseInt(mSettings.getString("pref_ev_srch_radius", "1000"));
 
-            log.i("ev kind list: %s, %s", kindList, radius);
             if(kindList.size() == 0) kindList = null;
-            else log.i("kindList: %s", kindList.size());
+            log.i("sigunCode: %s", sigunCode);
 
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
-                    .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON", kindList);
-
+                    .reqeustEvStation(serviceKey, 1, sigunCode, 9999, 5,  "JSON", kindList);
 
             call.enqueue(new Callback<EvStationModel>() {
                 @Override
@@ -113,7 +112,7 @@ public class StationEvRunnable implements Runnable {
 
                     itemList.clear();
                     itemList = model.items.itemList;
-
+                    log.i("raw item list: %s", itemList.size());
 
                     float[] results = new float[3];
                     if(itemList.size() > 0) {
@@ -155,10 +154,10 @@ public class StationEvRunnable implements Runnable {
         @GET("getChargerInfo")
         Call<EvStationModel> reqeustEvStation(
                 @Query(value = "serviceKey", encoded = true) String serviceKey,
-                @Query(value = "pageNo", encoded = true) int page,
-                @Query(value = "zscode", encoded = true) String sigunCode,
-                @Query(value = "numOfRows", encoded = true) int rows,
-                @Query(value = "period", encoded = true) int period,
+                @Query(value = "pageNo") int page,
+                @Query(value = "zscode") String sigunCode,
+                @Query(value = "numOfRows") int rows,
+                @Query(value = "period") int period,
                 @Query(value = "dataType") String dataType,
                 //@Query(value = "kindDetail") List<String> kindDetail;
                 //@Query(value = "kind") String kind);
