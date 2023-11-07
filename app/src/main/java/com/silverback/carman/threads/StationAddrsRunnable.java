@@ -4,24 +4,21 @@ import static com.silverback.carman.threads.StationEvTask.EV_ADDRS_TASK_SUCCESS;
 
 import android.location.Location;
 import android.os.Process;
-import android.util.Log;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -49,7 +46,8 @@ public class StationAddrsRunnable implements Runnable {
 
     public StationAddrsRunnable(StationAddrsCallback callback) {
         this.callback = callback;
-        colRef = FirebaseFirestore.getInstance().collection("admin_addrs");
+        //colRef = FirebaseFirestore.getInstance().collection("admin_addrs");
+        colRef = FirebaseFirestore.getInstance().collection("admin_district");
     }
 
     @Override
@@ -75,12 +73,12 @@ public class StationAddrsRunnable implements Runnable {
                 List<Addrs> addressList = model.addrsList;
                 Area area = addressList.get(0).area;
                 final String sido = area.area_1.name;
-                final String sigun = area.area_2.name;
+                final String sigun = area.area_2.name.split("\\W+")[0];
 
                 log.i("reverse address:%s, %s", sido, sigun);
 
-                //queryDistrictCode(sido, sigun);
-                querySigunCode(sido, sigun);
+                queryDistrictCode(sido, sigun);
+                //querySigunCode(sido, sigun);
             }
 
             @Override
@@ -154,56 +152,30 @@ public class StationAddrsRunnable implements Runnable {
     }
 
     private void queryDistrictCode(String sidoName, String sigunName) {
-        CollectionReference ref = FirebaseFirestore.getInstance().collection("admin_district");
-        ref.document(sidoName).collection("sigun").document(sigunName).get()
-                .addOnCompleteListener(task -> {
-                    if(task.isSuccessful()) {
-                        DocumentSnapshot snapshot = task.getResult();
-                        log.i("sigun code: %s", snapshot.getString("sigun_code"));
-                        EvStationRequest evRequest = snapshot.toObject(EvStationRequest.class);
-                        callback.setEvRequest(evRequest);
-                        callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
-                    }
-
-                });
-    }
-
-
-    private void querySigunCode(String sido, String sigun) {
-        colRef.whereEqualTo("sido_name", sido).get().addOnSuccessListener(docs -> {
-            for(QueryDocumentSnapshot doc : docs) {
-                doc.getReference().collection("sigun").whereEqualTo("sigun_name", sigun).get()
-                        .addOnSuccessListener(evShots -> {
-                            for(QueryDocumentSnapshot snapshot : evShots) {
-                                EvStationRequest evRequest = snapshot.toObject(EvStationRequest.class);
-                                callback.setEvRequest(evRequest);
-                                callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
-                                break;
-                            }
-                        }).addOnFailureListener(Throwable::printStackTrace);
+        colRef.document(sidoName).collection("sigun").document(sigunName).get().addOnCompleteListener(task -> {
+            if(task.isSuccessful()) {
+                DocumentSnapshot snapshot = task.getResult();
+                if(snapshot.exists()) {
+                    EvStationRequest evRequest = snapshot.toObject(EvStationRequest.class);
+                    callback.setEvRequest(evRequest);
+                    callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
+                }
             }
-        }).addOnFailureListener(Throwable::printStackTrace);
+        });
     }
 
     public static class EvStationRequest {
+        @Keep
         public EvStationRequest() {}
-        @PropertyName("sigun_name")
-        public String sigunName;
-        @Keep
-        @PropertyName("sigun_ev_code")
+
+        @PropertyName("sigun_code")
         public String sigunCode;
-        @Keep
-        @PropertyName("max_number")
+
+        @PropertyName("max_num")
         public int maxNumber;
+
         @Keep
         @PropertyName("srch_radius")
         public int searchRadius;
-
-
-        //@Keep
-        //public String getSigunName() { return sigunName; }
-        //public String getSigunCode() { return sigunCode; }
-        //public int getMaxNumber() { return maxNumber; }
-        //public int getSearchRadius() { return searchRadius; }
     }
 }

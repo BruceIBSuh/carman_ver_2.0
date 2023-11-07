@@ -28,13 +28,13 @@ import java.util.Locale;
 public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.ViewHolder> {
 
     private Context context;
-    private List<StationGasRunnable.Item> stationList;
-    private final AsyncListDiffer<StationGasRunnable.Item> mDiffer;
+    private List<StationGasRunnable.GasStationItem> stationList;
+    private final AsyncListDiffer<StationGasRunnable.GasStationItem> mDiffer;
     private final OnGasAdapterListener mListener;
     private final DecimalFormat df;
 
     public interface OnGasAdapterListener {
-        void onGasItemClicked(int logo, StationGasRunnable.Item gasStationInfo);
+        void onGasItemClicked(int logo, StationGasRunnable.GasStationItem gasStationInfo);
     }
 
     public StationGasAdapter(OnGasAdapterListener listener) {
@@ -46,7 +46,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
         df.setDecimalSeparatorAlwaysShown(false);
     }
 
-    public void submitGasStationList(List<StationGasRunnable.Item> gasStationList) {
+    public void submitGasStationList(List<StationGasRunnable.GasStationItem> gasStationList) {
         this.stationList = gasStationList;
         mDiffer.submitList(Lists.newArrayList(gasStationList));
     }
@@ -78,7 +78,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
 
     @Override
     public void onBindViewHolder(@NonNull StationGasAdapter.ViewHolder holder, int position) {
-        final StationGasRunnable.Item data = mDiffer.getCurrentList().get(position);
+        final StationGasRunnable.GasStationItem data = mDiffer.getCurrentList().get(position);
 
         int resLogo = getGasStationImage(data.stnCompany);
 
@@ -122,24 +122,24 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
         return mDiffer.getCurrentList().size();
     }
 
-    private static final DiffUtil.ItemCallback<StationGasRunnable.Item> DIFF_CALLBACK_GAS =
-            new DiffUtil.ItemCallback<StationGasRunnable.Item>() {
+    private static final DiffUtil.ItemCallback<StationGasRunnable.GasStationItem> DIFF_CALLBACK_GAS =
+            new DiffUtil.ItemCallback<StationGasRunnable.GasStationItem>() {
                 @Override
-                public boolean areItemsTheSame(@NonNull StationGasRunnable.Item oldItem,
-                                               @NonNull StationGasRunnable.Item newItem)
+                public boolean areItemsTheSame(@NonNull StationGasRunnable.GasStationItem oldItem,
+                                               @NonNull StationGasRunnable.GasStationItem newItem)
                 {
                     return oldItem.hashCode() == newItem.hashCode();
                 }
 
                 @Override
-                public boolean areContentsTheSame(@NonNull StationGasRunnable.Item oldItem,
-                                                  @NonNull StationGasRunnable.Item newItem)
+                public boolean areContentsTheSame(@NonNull StationGasRunnable.GasStationItem oldItem,
+                                                  @NonNull StationGasRunnable.GasStationItem newItem)
                 {
                     return oldItem.gasPrice == newItem.gasPrice;
                 }
             };
 
-    public List<StationGasRunnable.Item> sortStationList(boolean isPriceOrder) {
+    public List<StationGasRunnable.GasStationItem> sortStationList(boolean isPriceOrder) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (isPriceOrder) {
                 Collections.sort(stationList, Comparator.comparingInt(t -> (int) t.gasPrice));

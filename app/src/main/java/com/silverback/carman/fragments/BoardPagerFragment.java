@@ -1,9 +1,5 @@
 package com.silverback.carman.fragments;
 
-
-import static com.silverback.carman.BoardActivity.AD_VIEW_TYPE;
-import static com.silverback.carman.BoardActivity.CONTENT_VIEW_TYPE;
-
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
 import android.net.Uri;
@@ -24,6 +20,7 @@ import android.widget.Toast;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
@@ -46,6 +43,8 @@ import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardPostingAdapter;
 import com.silverback.carman.databinding.BoardFragmentPagerBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -66,7 +65,10 @@ import java.util.Objects;
 
 public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
-        BoardPostingAdapter.OnPostingAdapterCallback {
+        BoardPostingAdapter.OnPostingAdapterCallback,
+        RecyclerItemDecoUtil.RecyclerStickyHeaderListener {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
 
     private FirebaseFirestore firestore;
     private CollectionReference colRef;
@@ -94,8 +96,13 @@ public class BoardPagerFragment extends Fragment implements
     private int PAGINATION;
     private boolean isItemChanged;
     private SparseIntArray updateCompathy;
+
     @Keep
     private BoardReadFragment readPostFragment;
+
+    private final int POST_TYPE = 0;
+    private final int AD_TYPE = 1;
+    private final int HEADER_TYPE = 2;
 
     public static BoardPagerFragment newInstance(int page, String userId, int autoId, ArrayList<String> values){
         BoardPagerFragment fragment = new BoardPagerFragment();
@@ -139,9 +146,6 @@ public class BoardPagerFragment extends Fragment implements
         queryPagingUtil.setPostQuery(colRef, currentPage);
         isScrollable = false;
         isItemChanged = false;
-
-
-
     }
 
     @Override
@@ -155,12 +159,17 @@ public class BoardPagerFragment extends Fragment implements
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         final int dividerColor = ContextCompat.getColor(requireContext(), R.color.recyclerDivider);
-        RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
+        RecyclerItemDecoUtil itemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, dividerColor, this);
+        //RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
 
-        binding.recyclerBoardPostings.setHasFixedSize(false);
         binding.recyclerBoardPostings.setLayoutManager(layout);
-        binding.recyclerBoardPostings.addItemDecoration(divider);
+        binding.recyclerBoardPostings.addItemDecoration(itemDeco);
+        binding.recyclerBoardPostings.setHasFixedSize(false);
         binding.recyclerBoardPostings.setItemAnimator(new DefaultItemAnimator());
+        binding.recyclerBoardPostings.setItemViewCacheSize(15);
+        binding.recyclerBoardPostings.setDrawingCacheEnabled(true);
+
+
         binding.recyclerBoardPostings.setAdapter(postingAdapter);
         binding.recyclerBoardPostings.addOnScrollListener(scrollListener);
 
@@ -319,9 +328,50 @@ public class BoardPagerFragment extends Fragment implements
         Toast.makeText(getActivity(), e.getMessage(), Toast.LENGTH_SHORT).show();
     }
 
-
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
         for(DocumentSnapshot doc : querySnapshot) {
+            BoardActivity.PostingBoard board = BoardActivity.PostingBoard.values()[currentPage];
+
+            switch(board) {
+                case AUTOCLUB:
+                    if(autofilter == null || autofilter.size() == 0) break;
+
+                    ArrayList<String> filters = new ArrayList<>();
+                    ArrayList<?> autoFilters = (ArrayList<?>)doc.get("auto_filter");
+                    if(autoFilters == null || autoFilters.size() == 0) return;
+                    for(Object obj : autoFilters) filters.add((String)obj);
+
+                    if(filters.containsAll(autofilter)) {
+                        if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
+                            multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
+                        }
+                        postingNum++;
+                        multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
+                    }
+
+                    break;
+
+                case NOTI:
+                    Object isHeader = doc.get("isHeader");
+                    if(isHeader == null) return;
+                    log.i("Header: %s", (boolean)isHeader);
+                    if((boolean)isHeader) {
+                        multiTypeItemList.add(new MultiTypePostingItem(HEADER_TYPE));
+                        break;
+                    }
+
+
+                default:
+                    if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
+                        multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
+                    }
+
+                    postingNum++;
+                    multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
+                    break;
+            }
+
+            /*
             if(currentPage == autoClubPage) {
                 if(autofilter == null || autofilter.size() == 0) break;
 
@@ -335,7 +385,7 @@ public class BoardPagerFragment extends Fragment implements
                         multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
                     }
                     postingNum++;
-                    multiTypeItemList.add(new MultiTypePostingItem(doc, CONTENT_VIEW_TYPE, postingNum));
+                    multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                 }
 
             } else {
@@ -344,8 +394,10 @@ public class BoardPagerFragment extends Fragment implements
                 }
 
                 postingNum++;
-                multiTypeItemList.add(new MultiTypePostingItem(doc, CONTENT_VIEW_TYPE, postingNum));
+                multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
             }
+
+             */
         }
 
         if(currentPage == autoClubPage) {
@@ -506,6 +558,23 @@ public class BoardPagerFragment extends Fragment implements
             case "포르쉐": return R.drawable.emblem_porsche;
             default: return -1;
         }
+    }
+
+    @Override
+    public boolean isHeader(int position) {
+        return postingAdapter.isHeaderView(position);
+    }
+
+    @Override
+    public View getHeaderLayoutView(RecyclerView recyclerView, int position) {
+        return postingAdapter.getHeaderView(recyclerView, position);
+    }
+
+    @Override
+    public void setHeaderHeight(int height) {
+        log.i("setHeaderHeight: %s", height);
+        CoordinatorLayout.LayoutParams params = (CoordinatorLayout.LayoutParams) binding.recyclerBoardPostings.getLayoutParams();
+        params.setMargins(0, height, 0, 0);
     }
 }
 

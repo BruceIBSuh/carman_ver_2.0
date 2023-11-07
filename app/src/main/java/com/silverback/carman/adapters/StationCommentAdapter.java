@@ -106,8 +106,6 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     }
 
 
-
-
     private static class AdViewHolder extends RecyclerView.ViewHolder {
         BoardItemviewAdBinding adBinding;
         public AdViewHolder(View adView){
@@ -278,7 +276,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 }
             };
 
-    public boolean isHeader(int position) {
+    public boolean isHeaderView(int position) {
         int viewType = mDiffer.getCurrentList().get(position).getViewType();
         return viewType == ItemType.HEADER_STN_INFO.ordinal();
     }

@@ -19,7 +19,7 @@ public class StationGasTask extends ThreadTask implements
 
     private StationViewModel viewModel;
     private final Runnable mStnListRunnable;
-    private List<StationGasRunnable.Item> mStationList;
+    private List<StationGasRunnable.GasStationItem> mStationList;
     private final SparseArray<StationInfoRunnable.Info> mStationInfoArray;
     private Location mLocation;
     private String[] defaultParams;
@@ -41,7 +41,7 @@ public class StationGasTask extends ThreadTask implements
     Runnable getStnListRunnable() { return mStnListRunnable; }
 
     Runnable getStnInfoRunnable(int index) {
-        StationGasRunnable.Item item = mStationList.get(index);
+        StationGasRunnable.GasStationItem item = mStationList.get(index);
         return new StationInfoRunnable(index, item, this);
     }
 
@@ -70,7 +70,7 @@ public class StationGasTask extends ThreadTask implements
     }
 
     @Override
-    public void setNearStationList(List<StationGasRunnable.Item> stationList) {
+    public void setNearStationList(List<StationGasRunnable.GasStationItem> stationList) {
         if(stationList != null) {
             mStationList = stationList;
             count = mStationList.size();
@@ -88,7 +88,7 @@ public class StationGasTask extends ThreadTask implements
     }
 
     @Override
-    public void setCurrentStation(StationGasRunnable.Item station) {
+    public void setCurrentStation(StationGasRunnable.GasStationItem station) {
         if(station != null) this.stationId = station.stnId;
         viewModel.getCurrentStation().postValue(station);
     }
@@ -109,7 +109,7 @@ public class StationGasTask extends ThreadTask implements
         return stationId;
     }
 
-    public List<StationGasRunnable.Item> getStationList() {
+    public List<StationGasRunnable.GasStationItem> getStationList() {
         return mStationList;
     }
 

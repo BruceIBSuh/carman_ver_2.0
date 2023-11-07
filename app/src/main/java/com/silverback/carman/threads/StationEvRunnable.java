@@ -6,6 +6,8 @@ import static com.silverback.carman.threads.StationEvTask.EV_TASK_SUCCESS;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.location.Location;
+import android.os.Parcel;
+import android.os.Parcelable;
 import android.os.Process;
 
 import androidx.annotation.Keep;
@@ -45,12 +47,12 @@ public class StationEvRunnable implements Runnable {
     private final SharedPreferences mSettings;
     private final ElecStationCallback callback;
 
-    private List<Item> itemList;
+    private List<EvChargerItem> itemList;
     private List<String> kindList;
 
     public interface ElecStationCallback {
         void setEvStationTaskThread(Thread thread);
-        void setEvStationList(List<Item> evList);
+        void setEvStationList(List<EvChargerItem> evList);
         Location getEvStationLocation();
         StationAddrsRunnable.EvStationRequest getEvStationRequest();
 
@@ -79,6 +81,7 @@ public class StationEvRunnable implements Runnable {
             case "03": String[] commercial = {"E0", "F0", "I0"};kindList.addAll(Arrays.asList(commercial));break;
             case "04": kindList.add("B0");break;
             case "05": kindList.add("C0");break;
+            case "00": kindList = null; break;
         }
 
         Location location = callback.getEvStationLocation();
@@ -86,18 +89,13 @@ public class StationEvRunnable implements Runnable {
             if(Thread.interrupted()) throw new InterruptedException();
 
             StationAddrsRunnable.EvStationRequest evRequest = callback.getEvStationRequest();
-            //String sigunCode = evRequest.getSigunCode();
             String sigunCode = evRequest.sigunCode;
-            //int maxNum = (evRequest.getMaxNumber() > 0)? evRequest.getMaxNumber() : 5000;
-            //int radius = (evRequest.getSearchRadius() > 0)?evRequest.getSearchRadius() : 1000;
+            int maxNum = (evRequest.maxNumber > 0)? evRequest.maxNumber + 100 : 5000;
             int radius = Integer.parseInt(mSettings.getString("pref_ev_srch_radius", "1000"));
-
-            if(kindList.size() == 0) kindList = null;
-            log.i("sigunCode: %s", sigunCode);
 
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
-                    .reqeustEvStation(serviceKey, 1, sigunCode, 9999, 5,  "JSON", kindList);
+                    .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON", kindList);
 
             call.enqueue(new Callback<EvStationModel>() {
                 @Override
@@ -125,7 +123,6 @@ public class StationEvRunnable implements Runnable {
                             int distance = (int) results[0];
                             if (distance > radius) itemList.remove(i);
                             else itemList.get(i).setDistance(distance);
-
                         }
 
                         log.i("Filtered Items: %s, %s", radius, itemList.size());
@@ -195,10 +192,10 @@ public class StationEvRunnable implements Runnable {
 
     public static class Items {
         @SerializedName("item")
-        public List<Item> itemList;
+        public List<EvChargerItem> itemList;
     }
 
-    public static class Item {
+    public static class EvChargerItem implements Parcelable {
         @SerializedName("statNm") public String statNm;
         @SerializedName("statId") public String statId;
         @SerializedName("chgerId") public String chgerId;
@@ -208,6 +205,8 @@ public class StationEvRunnable implements Runnable {
         @SerializedName("lat") public double lat;
         @SerializedName("lng") public double lng;
         @SerializedName("useTime") public String useTime;
+        @Keep @SerializedName("busiId") public String busiId;
+        @Keep @SerializedName("bnm") public String bnm;
         @SerializedName("busiNm") public String busiNm;
         @SerializedName("busiCall") public String busiCall;
         @SerializedName("stat") public int stat;
@@ -219,25 +218,21 @@ public class StationEvRunnable implements Runnable {
         @SerializedName("note") public String note;
         @SerializedName("limitYn") public boolean limitYn;
         @SerializedName("limitDetail") public String limitDetail;
-
         @Keep @SerializedName("zcode") public String zcode;
         @Keep @SerializedName("powerType") public String powerType;
         @Keep @SerializedName("lastTsdt") public String lastTsdt;
         @Keep @SerializedName("lastTedt") public String lastTedt;
-        @Keep @SerializedName("busiId") public String busiId;
-        @Keep @SerializedName("bnm") public String bnm;
+
         @Keep @SerializedName("delYn") public boolean delYn;
         @Keep @SerializedName("delDetail") public String delDetail;
         @Keep @SerializedName("kind") public String kind;
         @Keep @SerializedName("kindDetail") public String kindDetail;
 
+
+        @Keep public String getStnType() { return convStationType(kind); }
+        @Keep public String getStnTypeDetail() { return convStationTypeDetail(kindDetail); }
+
         public String getChgrType() {return convChargerType(chgerType);}
-
-        @Keep
-        public String getStnType() { return convStationType(kind); }
-        @Keep
-        public String getStnTypeDetail() { return convStationTypeDetail(kindDetail); }
-
 
         private int distance;
         public int getDistance() { return distance; }
@@ -254,6 +249,58 @@ public class StationEvRunnable implements Runnable {
         private int cntOpen;
         public int getCntOpen() {return cntOpen;}
         public void setCntOpen(int cntOpen) {this.cntOpen = cntOpen;}
+
+        public EvChargerItem(Parcel in) {
+            statNm = in.readString(); statId = in.readString();
+            chgerId = in.readString(); chgerType = in.readString();
+            addr = in.readString(); location = in.readString();
+            lat = in.readDouble(); lng = in.readDouble();
+            busiId = in.readString(); bnm = in.readString(); busiNm = in.readString();
+            useTime = in.readString(); busiCall = in.readString();
+            stat = in.readInt(); statUpdDt = in.readString(); nowTsdt = in.readString();
+            output = in.readString(); method = in.readString(); parkingFree = in.readByte() != 0;
+            note = in.readString(); limitYn = in.readByte() != 0; limitDetail = in.readString();
+            zcode = in.readString(); powerType = in.readString();
+            lastTsdt = in.readString(); lastTedt = in.readString();
+            delYn = in.readByte() != 0; delDetail = in.readString();
+            kind = in.readString(); kindDetail = in.readString();
+        }
+
+
+        @Override
+        public int describeContents() {
+            return 0;
+        }
+
+        @Override
+        public void writeToParcel(@NonNull Parcel out, int flags) {
+            out.writeString(statNm); out.writeString(statId);
+            out.writeString(chgerId); out.writeString(chgerType);
+            out.writeString(addr); out.writeString(location);
+            out.writeDouble(lat); out.writeDouble(lng);
+            out.writeString(busiId); out.writeString(bnm); out.writeString(busiNm);
+            out.writeString(useTime); out.writeString(busiCall);
+            out.writeInt(stat); out.writeString(statUpdDt); out.writeString(nowTsdt);
+            out.writeString(output); out.writeString(method); out.writeByte((byte)(parkingFree?1:0));
+            out.writeString(note); out.writeByte((byte)(limitYn?1:0)); out.writeString(limitDetail);
+            out.writeString(zcode); out.writeString(powerType);
+            out.writeString(lastTsdt); out.writeString(lastTedt);
+            out.writeByte((byte)(delYn?1:0)); out.writeString(delDetail);
+            out.writeString(kind); out.writeString(kindDetail);
+
+        }
+
+        public static final Parcelable.Creator<EvChargerItem> CREATOR = new Parcelable.Creator<EvChargerItem>() {
+            @Override
+            public EvChargerItem createFromParcel(Parcel in) {
+                return new EvChargerItem(in);
+            }
+
+            @Override
+            public EvChargerItem[] newArray(int size) {
+                return new EvChargerItem[size];
+            }
+        };
     }
 
     private static String convChargerType(String code) {
@@ -265,6 +312,7 @@ public class StationEvRunnable implements Runnable {
             case "05" : return "DC차데모+DC콤보";
             case "06" : return "DC차데모+AC3상+DC콤보";
             case "07" : return "AC3상";
+            case "89" : return "H2";
             default : return "N/A";
         }
     }

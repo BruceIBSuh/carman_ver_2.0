@@ -65,6 +65,8 @@ public class BoardActivity extends BaseActivity implements
     public enum Media { GALLEARY, CAMERA, NO_IMAGE, YOUTUBE }
     public enum AutoFilter { AUTOMAKER, MODELNAME, ENGINETYPE, AUTOYEAR }
 
+
+
     public static final int CONTENT_VIEW_TYPE = 0;
     public static final int AD_VIEW_TYPE = 1;
     public static final int NUM_BOARD_PAGES = 4;

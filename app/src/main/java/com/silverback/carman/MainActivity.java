@@ -112,7 +112,8 @@ public class MainActivity extends BaseActivity implements
     private OpinetViewModel opinetModel;
     private StationViewModel stationViewModel;
     private Observer<Location> locationObserver;
-    private Observer<List<StationEvRunnable.Item>> evObserver;
+    private Observer<List<StationGasRunnable.GasStationItem>> gasObserver;
+    private Observer<List<StationEvRunnable.EvChargerItem>> evObserver;
 
     private Location mLastLocation;
     private GasPriceTask gasPriceTask;
@@ -121,8 +122,8 @@ public class MainActivity extends BaseActivity implements
     private StationEvTask stnEvTask;
     private StationHydroTask stnHydroTask;
 
-    private List<StationGasRunnable.Item> gasStationList;
-    private List<StationEvRunnable.Item> evStationList;
+    private List<StationGasRunnable.GasStationItem> gasStationList;
+    private List<StationEvRunnable.EvChargerItem> evStationList;
     private List<StationHydroRunnable.HydroStationObj> hydroStationList;
 
     private MainPricePagerAdapter mainPricePagerAdapter;
@@ -447,7 +448,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     @Override
-    public void onGasItemClicked(int imgLogo, StationGasRunnable.Item gasStationInfo) {
+    public void onGasItemClicked(int imgLogo, StationGasRunnable.GasStationItem gasStationInfo) {
         Intent gasIntent = new Intent(this, StationMapActivity.class);
         gasIntent.putExtra("logo", imgLogo);
         gasIntent.putExtra("station", FuelStation.GAS.ordinal());
@@ -510,6 +511,9 @@ public class MainActivity extends BaseActivity implements
             infoBoard = InfoBoard.GasInfo.ordinal();
             prevBtnId = -1;
 
+            if(mainStationFragment != null) mainStationFragment = null;
+            else if(mainEmptyFragment != null) mainEmptyFragment = null;
+
             Bundle bundle = new Bundle();
             bundle.putInt("autoId", autoId);
             bundle.putBoolean("isAnimActive", false);
@@ -567,12 +571,15 @@ public class MainActivity extends BaseActivity implements
 
     private void locateGasStations(Location location) {
         gasStationParams[0] = gasCode;
+
         if (stnGasTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             locationModel.getLocation().removeObserver(locationObserver);
             if(!isStationUpdated) {
                 stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
                 mLastLocation = location;
-                stationViewModel.getNearStationList().observe(this, this::updateGasStations);
+
+                gasObserver = this::updateGasStations;
+                stationViewModel.getNearStationList().observe(this, gasObserver);
                 isStationUpdated = true;
             }
 
@@ -584,9 +591,13 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
-    private void updateGasStations(List<StationGasRunnable.Item> gasStationList) {
+    private void updateGasStations(List<StationGasRunnable.GasStationItem> gasStationList) {
         if (gasStationList != null && gasStationList.size() > 0) {
+            stationViewModel.getNearStationList().removeObserver(gasObserver);
+
             this.gasStationList = gasStationList;
+
+            mainStationFragment = new MainStationFragment(this);
             mainStationFragment.setGasStationList(gasStationList, FuelStation.GAS.ordinal());
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.nav_host_fragment, mainStationFragment)
@@ -605,7 +616,7 @@ public class MainActivity extends BaseActivity implements
 
         } else {
             stnGasTask = null;
-            progbtnList.get(FuelStation.GAS.ordinal()).stopProgress();
+            //progbtnList.get(FuelStation.GAS.ordinal()).stopProgress();
             addEmptyStationFragment(FuelStation.GAS);
         }
     }
@@ -617,11 +628,11 @@ public class MainActivity extends BaseActivity implements
             mLastLocation = location;
 
             evObserver = this::updateEvStations;
-            stationViewModel.getEvStationList().observe(this, this::updateEvStations);
+            //stationViewModel.getEvStationList().observe(this, this::updateEvStations);
             stationViewModel.getEvStationList().observe(this, evObserver);
             stationViewModel.getEvExceptionMessage().observe(this, err -> {
                 stnEvTask = null;
-                progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
+                //progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
                 addEmptyStationFragment(FuelStation.EV);
             });
 
@@ -633,7 +644,7 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
-    private void updateEvStations(List<StationEvRunnable.Item> evStationList) {
+    private void updateEvStations(List<StationEvRunnable.EvChargerItem> evStationList) {
         if (evStationList.size() > 0) {
             stationViewModel.getEvStationList().removeObserver(evObserver);
             this.evStationList = evStationList;
@@ -649,7 +660,7 @@ public class MainActivity extends BaseActivity implements
 
         } else {
             stnEvTask = null;
-            progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
+            //progbtnList.get(FuelStation.EV.ordinal()).stopProgress();
             addEmptyStationFragment(FuelStation.EV);
         }
     }
@@ -665,6 +676,7 @@ public class MainActivity extends BaseActivity implements
             stationViewModel.getHydroExceptionMessage().observe(this, err -> {
                 stnHydroTask = null;
                 progbtnList.get(progbtnId).stopProgress();
+                addEmptyStationFragment(FuelStation.HYDRO);
             });
 
         } else {
@@ -686,7 +698,7 @@ public class MainActivity extends BaseActivity implements
                     .commit();
         } else {
             stnHydroTask = null;
-            progbtnList.get(FuelStation.HYDRO.ordinal()).stopProgress();
+            //progbtnList.get(FuelStation.HYDRO.ordinal()).stopProgress();
             addEmptyStationFragment(FuelStation.HYDRO);
         }
     }
@@ -947,6 +959,8 @@ public class MainActivity extends BaseActivity implements
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.nav_host_fragment, mainEmptyFragment, mainEmptyFragment.getTag())
                 .commit();
+
+        progbtnList.get(fuelStation.ordinal()).stopProgress();
     }
 
     private String[] getGasStationParams() {

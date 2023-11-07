@@ -19,6 +19,8 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -32,7 +34,9 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
 
-public class StationGasRunnable implements Runnable{
+public class StationGasRunnable implements Runnable {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationGasRunnable.class);
 
     private final StationListMethod mTask;
     private final int GEOFENCE_RADIUS;
@@ -41,8 +45,8 @@ public class StationGasRunnable implements Runnable{
         String[] getDefaultParam();
         Location getStationLocation();
         void setStationTaskThread(Thread thread);
-        void setNearStationList(List<Item> stationList);
-        void setCurrentStation(Item station);
+        void setNearStationList(List<GasStationItem> stationList);
+        void setCurrentStation(GasStationItem station);
         void notifyException(String msg);
         void handleTaskState(int state);
     }
@@ -97,7 +101,8 @@ public class StationGasRunnable implements Runnable{
 
                 StationAroundModel model = response.body();
                 assert model != null;
-                List<Item> itemList = model.result.oilList;
+                List<GasStationItem> itemList = model.result.oilList;
+                log.i("gas stations: %s", itemList.size());
 
                 if(itemList.size() > 0) {
                     if (radius.equals(String.valueOf(GEOFENCE_RADIUS))) {
@@ -123,6 +128,7 @@ public class StationGasRunnable implements Runnable{
 
             @Override
             public void onFailure(@NonNull Call<StationAroundModel> call, @NonNull Throwable t) {
+                log.i("gas stations failed");
                 mTask.notifyException(t.getMessage());
                 mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS_FAIL);
                 Thread.currentThread().interrupt();
@@ -132,8 +138,8 @@ public class StationGasRunnable implements Runnable{
 
 
     private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
             .build();
 
     private static class RetrofitClient {
@@ -168,10 +174,10 @@ public class StationGasRunnable implements Runnable{
     public static class Result {
         @SerializedName("OIL")
         @Expose
-        public List<Item> oilList;
+        public List<GasStationItem> oilList;
     }
 
-    public static class Item implements Parcelable {
+    public static class GasStationItem implements Parcelable {
         @SerializedName("UNI_ID")
         public String stnId;
         @SerializedName("OS_NM")
@@ -204,7 +210,7 @@ public class StationGasRunnable implements Runnable{
         public String addrsOld;
         public void setAddrsOld(String addrsOld) { this.addrsOld = addrsOld;}
 
-        protected Item(Parcel in) {
+        protected GasStationItem(Parcel in) {
             stnId = in.readString();
             stnName = in.readString();
             stnCompany = in.readString();
@@ -219,15 +225,15 @@ public class StationGasRunnable implements Runnable{
             addrsOld = in.readString();
         }
 
-        public static final Creator<Item> CREATOR = new Creator<Item>() {
+        public static final Creator<GasStationItem> CREATOR = new Creator<GasStationItem>() {
             @Override
-            public Item createFromParcel(Parcel in) {
-                return new Item(in);
+            public GasStationItem createFromParcel(Parcel in) {
+                return new GasStationItem(in);
             }
 
             @Override
-            public Item[] newArray(int size) {
-                return new Item[size];
+            public GasStationItem[] newArray(int size) {
+                return new GasStationItem[size];
             }
         };
 

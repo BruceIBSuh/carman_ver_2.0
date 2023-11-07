@@ -15,22 +15,22 @@ import java.util.List;
 
 public class StationViewModel extends ViewModel {
 
-    private MutableLiveData<List<StationGasRunnable.Item>> stnList;
+    private MutableLiveData<List<StationGasRunnable.GasStationItem>> stnList;
     private MutableLiveData<SparseArray<StationInfoRunnable.Info>> stationInfoList;
     private MutableLiveData<StationFavRunnable.Info> favStationInfo;
-    private MutableLiveData<StationGasRunnable.Item> currentStation;
-    private MutableLiveData<List<StationEvRunnable.Item>> evStationList;
+    private MutableLiveData<StationGasRunnable.GasStationItem> currentStation;
+    private MutableLiveData<List<StationEvRunnable.EvChargerItem>> evStationList;
     private MutableLiveData<List<StationHydroRunnable.HydroStationObj>> hydroStationList;
     private MutableLiveData<String> gasExceptionMsg;
     private MutableLiveData<String> evExceptionMsg;
     private MutableLiveData<String> hydroExceptionMsg;
 
-    public MutableLiveData<List<StationGasRunnable.Item>> getNearStationList() {
+    public MutableLiveData<List<StationGasRunnable.GasStationItem>> getNearStationList() {
         if(stnList == null) stnList = new MutableLiveData<>();
         return stnList;
     }
 
-    public MutableLiveData<StationGasRunnable.Item> getCurrentStation() {
+    public MutableLiveData<StationGasRunnable.GasStationItem> getCurrentStation() {
         if(currentStation == null) {
             currentStation = new MutableLiveData<>();
         }
@@ -47,7 +47,7 @@ public class StationViewModel extends ViewModel {
         return favStationInfo;
     }
 
-    public MutableLiveData<List<StationEvRunnable.Item>> getEvStationList() {
+    public MutableLiveData<List<StationEvRunnable.EvChargerItem>> getEvStationList() {
         if(evStationList == null) evStationList = new MutableLiveData<>();
         return evStationList;
     }

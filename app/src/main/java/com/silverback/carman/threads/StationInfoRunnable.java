@@ -23,7 +23,7 @@ import retrofit2.http.Query;
 public class StationInfoRunnable implements Runnable {
 
    private final StationInfoMethods callback;
-   private final StationGasRunnable.Item gasStation;
+   private final StationGasRunnable.GasStationItem gasStation;
    private final int index;
 
    public interface StationInfoMethods {
@@ -33,7 +33,7 @@ public class StationInfoRunnable implements Runnable {
 
    }
 
-   public StationInfoRunnable(int index, StationGasRunnable.Item station, StationInfoMethods callback) {
+   public StationInfoRunnable(int index, StationGasRunnable.GasStationItem station, StationInfoMethods callback) {
       this.callback = callback;
       this.index = index;
       this.gasStation = station;

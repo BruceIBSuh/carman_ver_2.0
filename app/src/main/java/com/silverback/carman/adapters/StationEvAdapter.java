@@ -108,7 +108,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int position) {
         int viewType = mDiffer.getCurrentList().get(position).getViewType();
         MainStationFragment.MultiTypeEvItem multiItem = mDiffer.getCurrentList().get(position);
-        StationEvRunnable.Item info = multiItem.getItem();
+        StationEvRunnable.EvChargerItem info = multiItem.getItem();
 
         switch(viewType) {
             case VIEW_COLLAPSED:
@@ -182,7 +182,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         return mDiffer.getCurrentList().get(position).getViewType();
     }
 
-    private Drawable getCollapsedDrawable(StationEvRunnable.Item info) {
+    private Drawable getCollapsedDrawable(StationEvRunnable.EvChargerItem info) {
         int resource;
         if(info.getCntOpen() > 0) resource = android.R.drawable.presence_online;
         else if(info.getCntCharging() > 0) resource = android.R.drawable.presence_away;
@@ -204,7 +204,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         return ContextCompat.getDrawable(context, resource);
     }
 
-    private String setChargingState(StationEvRunnable.Item info, ChargerState state) {
+    private String setChargingState(StationEvRunnable.EvChargerItem info, ChargerState state) {
         switch(state) {
             case MAL_COMMUNICATION: return context.getString(R.string.main_chgr_state_disconntected);
             case CHARGER_CHECK: return context.getString(R.string.main_chgr_state_inspect);

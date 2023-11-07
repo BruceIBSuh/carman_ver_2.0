@@ -47,9 +47,9 @@ public class MainStationFragment extends Fragment implements
     private StationGasAdapter gasListAdapter;
     private StationEvAdapter evListAdapter;
     private StationHydroAdapter hydroAdapter;
-    private List<StationGasRunnable.Item> gasStationList;
-    private List<StationEvRunnable.Item> evStationList;
-    private List<StationEvRunnable.Item> evFullList;
+    private List<StationGasRunnable.GasStationItem> gasStationList;
+    private List<StationEvRunnable.EvChargerItem> evStationList;
+    private List<StationEvRunnable.EvChargerItem> evFullList;
     private List<MultiTypeEvItem> evSimpleList;
     private List<StationHydroRunnable.HydroStationObj> hydroList;
 
@@ -68,16 +68,16 @@ public class MainStationFragment extends Fragment implements
     }
 
     public static class MultiTypeEvItem {
-        StationEvRunnable.Item item;
+        StationEvRunnable.EvChargerItem item;
         int viewType;
 
-        public MultiTypeEvItem(StationEvRunnable.Item item, int viewType) {
+        public MultiTypeEvItem(StationEvRunnable.EvChargerItem item, int viewType) {
             this.item = item;
             this.viewType = viewType;
         }
 
         public int getViewType() { return viewType;}
-        public StationEvRunnable.Item getItem() { return item;}
+        public StationEvRunnable.EvChargerItem getItem() { return item;}
         public String getItemId() { return item.chgerId;}
         public String getStatId() { return item.statId;}
     }
@@ -91,12 +91,12 @@ public class MainStationFragment extends Fragment implements
         this.gasListAdapter = gasAdapter;
     }
 
-    public void setGasStationList(List<StationGasRunnable.Item> gasStationList, int btnId) {
+    public void setGasStationList(List<StationGasRunnable.GasStationItem> gasStationList, int btnId) {
         this.gasStationList = gasStationList;
         this.progbtnId = btnId;
     }
 
-    public void setEvStationList(List<StationEvRunnable.Item> evStationList, int btnId) {
+    public void setEvStationList(List<StationEvRunnable.EvChargerItem> evStationList, int btnId) {
         this.evStationList = evStationList;
         this.progbtnId = btnId;
         this.evStationPagerList = new ArrayList<>();
@@ -112,13 +112,14 @@ public class MainStationFragment extends Fragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        evFullList = new ArrayList<>();
-        evSimpleList = new ArrayList<>();
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+
+        evFullList = new ArrayList<>();
+        evSimpleList = new ArrayList<>();
 
         binding = FragmentMainStationBinding.inflate(inflater, container, false);
         binding.recyclerStation.setVisibility(View.VISIBLE);
@@ -154,24 +155,10 @@ public class MainStationFragment extends Fragment implements
 
     @Override
     public void onEvItemClicked(int position) {
+        StationEvRunnable.EvChargerItem evChargerItem = evSimpleList.get(position).getItem();
         Intent evIntent = new Intent(getActivity(), StationMapActivity.class);
         evIntent.putExtra("station", fuelStation.ordinal());
-
-        Bundle evExtra = new Bundle();
-        StationEvRunnable.Item evItem = evSimpleList.get(position).getItem();
-        evExtra.putDouble("lat", evItem.lat);
-        evExtra.putDouble("lng", evItem.lng);
-        evExtra.putString("name", evItem.statNm);
-        evExtra.putString("addrs", evItem.addr);
-        evExtra.putString("company", evItem.busiNm);
-        evExtra.putString("phone", evItem.busiCall);
-        evExtra.putBoolean("limitYn", evItem.limitYn);
-        evExtra.putString("limitDetail", evItem.limitDetail);
-        evExtra.putBoolean("parkingFree", evItem.parkingFree);
-        evExtra.putString("useTime", evItem.useTime);
-        evExtra.putString("location", evItem.location);
-
-        evIntent.putExtras(evExtra);
+        evIntent.putExtra("evChargerItem", evChargerItem);
         startActivity(evIntent);
     }
 
@@ -208,7 +195,7 @@ public class MainStationFragment extends Fragment implements
     @Override
     public void onHydroItemClicked(int position) {
         Intent hydroIntent = new Intent(getActivity(), StationMapActivity.class);
-        hydroIntent.putExtra("station", fuelStation);
+        hydroIntent.putExtra("station", fuelStation.ordinal());
 
         Bundle hydroBundle = new Bundle();
         StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
@@ -239,7 +226,7 @@ public class MainStationFragment extends Fragment implements
         evSimpleList.clear();
         evFullList.addAll(evStationList);
 
-        List<StationEvRunnable.Item> tempList = new ArrayList<>(evStationList);
+        List<StationEvRunnable.EvChargerItem> tempList = new ArrayList<>(evStationList);
         binding.recyclerStation.setHasFixedSize(true);
         binding.recyclerStation.setAdapter(evListAdapter);
 
@@ -272,14 +259,14 @@ public class MainStationFragment extends Fragment implements
 
         }
 
-        setStationPagination(evSimpleList);
+        setEvStationPagination(evSimpleList);
         //evListAdapter.submitEvList(evSimpleList);
         tempList.clear();
 
         callback.onStationsSet(fuelStation.ordinal());
     }
 
-    private void setStationPagination(List<MultiTypeEvItem> evStationList) {
+    private void setEvStationPagination(List<MultiTypeEvItem> evStationList) {
         final int stationSize = evStationList.size();
         int index = 0;
         int PAGINATION = 20;

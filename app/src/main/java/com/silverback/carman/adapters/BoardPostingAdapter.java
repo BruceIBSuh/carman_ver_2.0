@@ -23,8 +23,12 @@ import com.google.common.collect.Lists;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
+import com.silverback.carman.StationMapActivity;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.BoardItemviewPostBinding;
+import com.silverback.carman.databinding.MapGasInfoBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.MultiTypePostingItem;
 import com.silverback.carman.utils.YoutubePostingtUtil;
@@ -39,6 +43,10 @@ import java.util.regex.Pattern;
 
 public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPostingAdapter.class);
+
+    private enum PostViewType { POST, AD, HEADER }
+
     private Context context;
     private final FirebaseFirestore firestore;
     private final OnPostingAdapterCallback postingAdapterCallback;
@@ -46,6 +54,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private final YoutubePostingtUtil youtubeUtil;
     private final SimpleDateFormat sdf;
     private final Pattern pattern;
+    private PostViewType postViewType;
+    private BoardItemviewPostBinding headerBinding;
 
     public interface OnPostingAdapterCallback {
         void onPostItemClicked(DocumentSnapshot snapshot, int position);
@@ -92,12 +102,21 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         }
     }
 
+    private static class HeaderViewHolder extends RecyclerView.ViewHolder {
+        public HeaderViewHolder(View view) {
+            super(view);
+            BoardItemviewPostBinding headerBinding = BoardItemviewPostBinding.bind(view);
+        }
+
+    }
+
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         this.context = parent.getContext();
-        switch(viewType) {
-            case CONTENT_VIEW_TYPE:
+        postViewType = PostViewType.values()[viewType];
+        switch(postViewType) {
+            case POST:
                 View postview = LayoutInflater.from(context).inflate(R.layout.board_itemview_post, parent, false);
                 ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(postview.getLayoutParams());
                 params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
@@ -105,7 +124,15 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
                 return new PostViewHolder(postview);
 
-            case AD_VIEW_TYPE:
+            case HEADER:
+                View headerView = LayoutInflater.from(context).inflate(R.layout.board_itemview_post, parent, false);
+                ViewGroup.MarginLayoutParams params2 = new ViewGroup.MarginLayoutParams(headerView.getLayoutParams());
+                params2.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
+                headerView.setLayoutParams(params2);
+
+                return new HeaderViewHolder(headerView);
+
+            case AD:
             default:
                 View adView = LayoutInflater.from(context).inflate(R.layout.board_itemview_ad, parent, false);
                 return new AdViewHolder(adView);
@@ -116,8 +143,13 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         int viewType = mDiffer.getCurrentList().get(position).getViewType();
-        switch(viewType) {
-            case CONTENT_VIEW_TYPE:
+        postViewType = PostViewType.values()[viewType];
+        switch(postViewType) {
+            case HEADER:
+                log.i("Header binding");
+                break;
+
+            case POST:
                 final PostViewHolder postHolder = (PostViewHolder)holder;
                 MultiTypePostingItem multiTypeItem = mDiffer.getCurrentList().get(position);
 
@@ -159,7 +191,9 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
                 break;
 
-            case AD_VIEW_TYPE:
+
+
+            case AD:
                 AdViewHolder adViewHolder = (AdViewHolder)holder;
                 AdRequest adRequest = new AdRequest.Builder().build();
                 adViewHolder.adBinding.adView.loadAd(adRequest);
@@ -204,6 +238,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         return mDiffer.getCurrentList().size();
     }
 
+
     private void setPostUserProfile(String userId, TextView textView, ImageView imageView) {
         firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
             if(user.exists()) {
@@ -246,5 +281,17 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     return super.getChangePayload(oldItem, newItem);
                 }
             };
+
+
+    public boolean isHeaderView(int position) {
+        int viewType = mDiffer.getCurrentList().get(position).getViewType();
+        return viewType == PostViewType.HEADER.ordinal();
+    }
+
+    public View getHeaderView(RecyclerView recyclerView, int position) {
+        if(position != 0) position = 0;
+        BoardItemviewPostBinding binding = BoardItemviewPostBinding.inflate(LayoutInflater.from(context), recyclerView, false);
+        return binding.getRoot();
+    }
 
 }

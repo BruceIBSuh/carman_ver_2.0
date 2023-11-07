@@ -78,7 +78,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private FragmentGasManagerBinding binding;
     private CarmanDatabase mRoom;
     private FirebaseFirestore firestore;
-    private StationGasRunnable.Item stnInfo;
+    private StationGasRunnable.GasStationItem stnInfo;
     private StationFavRunnable.Info favInfo;
     private StationViewModel stnListModel;
     private LocationViewModel locationModel;
@@ -350,7 +350,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
     }
 
-    private void setCurrentStation(StationGasRunnable.Item info) {
+    private void setCurrentStation(StationGasRunnable.GasStationItem info) {
         if(info != null) {
             this.stnInfo = info;
             stnName = info.stnName;

@@ -60,7 +60,7 @@ public class SettingServiceItemDialog extends DialogFragment {
 
         binding.btnAdd.setOnClickListener(v -> {
             if(TextUtils.isEmpty(binding.etItemName.getText())) {
-                Snackbar.make(binding.getRoot(), "Item name required", Snackbar.LENGTH_SHORT).show();
+                Snackbar.make(binding.getRoot(), "GasStationItem name required", Snackbar.LENGTH_SHORT).show();
                 return;
             } else if(TextUtils.isEmpty(binding.etMileage.getText())) {
                 binding.etMileage.setText(getString(R.string.value_zero));
@@ -87,7 +87,7 @@ public class SettingServiceItemDialog extends DialogFragment {
         String cancel = getString(R.string.dialog_btn_cancel);
         builder.setView(binding.getRoot()).setPositiveButton(confirm, (dialog, which) -> {
             if(TextUtils.isEmpty(binding.etItemName.getText())) {
-                Snackbar.make(binding.getRoot(), "Item Name Required", Snackbar.LENGTH_SHORT).show();
+                Snackbar.make(binding.getRoot(), "GasStationItem Name Required", Snackbar.LENGTH_SHORT).show();
                 binding.etItemName.requestFocus();
             } else {
                 Bundle result = new Bundle();
