@@ -76,7 +76,6 @@ public class StationAddrsRunnable implements Runnable {
                 final String sigun = area.area_2.name.split("\\W+")[0];
 
                 log.i("reverse address:%s, %s", sido, sigun);
-
                 queryDistrictCode(sido, sigun);
                 //querySigunCode(sido, sigun);
             }

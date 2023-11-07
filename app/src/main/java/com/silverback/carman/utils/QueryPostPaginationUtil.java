@@ -61,14 +61,15 @@ public class QueryPostPaginationUtil {
                 break;
             case NOTI:
                 this.field = "timestamp";
-                query = firestore.collection("admin_post").orderBy(field, Query.Direction.DESCENDING);
+                query = firestore.collection("admin_post")
+                        .orderBy("isHeader", Query.Direction.DESCENDING)
+                        .orderBy("timestamp", Query.Direction.DESCENDING);
                 break;
         }
 
         query.limit(PAGINATION).get().addOnSuccessListener(querySnapshot -> {
             this.querySnapshot = querySnapshot;
             mCallback.getFirstQueryResult(querySnapshot);
-
         }).addOnFailureListener(mCallback::getQueryErrorResult);
     }
 

@@ -571,7 +571,6 @@ public class MainActivity extends BaseActivity implements
 
     private void locateGasStations(Location location) {
         gasStationParams[0] = gasCode;
-
         if (stnGasTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             locationModel.getLocation().removeObserver(locationObserver);
             if(!isStationUpdated) {
@@ -594,11 +593,9 @@ public class MainActivity extends BaseActivity implements
     private void updateGasStations(List<StationGasRunnable.GasStationItem> gasStationList) {
         if (gasStationList != null && gasStationList.size() > 0) {
             stationViewModel.getNearStationList().removeObserver(gasObserver);
-
             this.gasStationList = gasStationList;
-
-            mainStationFragment = new MainStationFragment(this);
             mainStationFragment.setGasStationList(gasStationList, FuelStation.GAS.ordinal());
+
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.nav_host_fragment, mainStationFragment)
                     .setReorderingAllowed(true)

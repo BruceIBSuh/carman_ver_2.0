@@ -159,9 +159,13 @@ public class BoardPagerFragment extends Fragment implements
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         final int dividerColor = ContextCompat.getColor(requireContext(), R.color.recyclerDivider);
-        RecyclerItemDecoUtil itemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, dividerColor, this);
-        //RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
 
+        /*
+        RecyclerItemDecoUtil itemDeco = (currentPage == 3) ?
+                new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, dividerColor, this) :
+                new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
+        */
+        RecyclerItemDecoUtil itemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
         binding.recyclerBoardPostings.setLayoutManager(layout);
         binding.recyclerBoardPostings.addItemDecoration(itemDeco);
         binding.recyclerBoardPostings.setHasFixedSize(false);
@@ -352,14 +356,20 @@ public class BoardPagerFragment extends Fragment implements
                     break;
 
                 case NOTI:
+//                    if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
+//                        multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
+//                    }
+
                     Object isHeader = doc.get("isHeader");
-                    if(isHeader == null) return;
-                    log.i("Header: %s", (boolean)isHeader);
+                    assert isHeader != null;
                     if((boolean)isHeader) {
                         multiTypeItemList.add(new MultiTypePostingItem(HEADER_TYPE));
-                        break;
+                    } else {
+                        postingNum++;
+                        multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     }
 
+                    break;
 
                 default:
                     if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
@@ -370,34 +380,6 @@ public class BoardPagerFragment extends Fragment implements
                     multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     break;
             }
-
-            /*
-            if(currentPage == autoClubPage) {
-                if(autofilter == null || autofilter.size() == 0) break;
-
-                ArrayList<String> filters = new ArrayList<>();
-                ArrayList<?> autoFilters = (ArrayList<?>)doc.get("auto_filter");
-                if(autoFilters == null || autoFilters.size() == 0) return;
-                for(Object obj : autoFilters) filters.add((String)obj);
-
-                if(filters.containsAll(autofilter)) {
-                    if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
-                        multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
-                    }
-                    postingNum++;
-                    multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
-                }
-
-            } else {
-                if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
-                    multiTypeItemList.add(new MultiTypePostingItem(AD_VIEW_TYPE));
-                }
-
-                postingNum++;
-                multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
-            }
-
-             */
         }
 
         if(currentPage == autoClubPage) {
@@ -408,17 +390,14 @@ public class BoardPagerFragment extends Fragment implements
             } else {
                 progbar.setVisibility(View.GONE);
                 postingAdapter.submitPostList(multiTypeItemList);
-
                 if(isItemChanged) {
                     binding.recyclerBoardPostings.smoothScrollToPosition(0);
                     isItemChanged = false;
                 }
             }
-
         } else {
             progbar.setVisibility(View.GONE);
             postingAdapter.submitPostList(multiTypeItemList);
-
             if(isItemChanged) {
                 binding.recyclerBoardPostings.smoothScrollToPosition(0);
                 isItemChanged = false;
@@ -428,7 +407,6 @@ public class BoardPagerFragment extends Fragment implements
         if(isLast && multiTypeItemList.size() == 0) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
-
             if(currentPage == autoClubPage) {
                 String msg = getString(R.string.board_emptyview_autoclub);
                 binding.tvEmptyView.setText(msg);
@@ -441,7 +419,6 @@ public class BoardPagerFragment extends Fragment implements
                 binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
             }
         }
-
     }
 
     public void resetAutoFilter(ArrayList<String> autofilter) {
@@ -560,6 +537,7 @@ public class BoardPagerFragment extends Fragment implements
         }
     }
 
+
     @Override
     public boolean isHeader(int position) {
         return postingAdapter.isHeaderView(position);
@@ -572,10 +550,9 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void setHeaderHeight(int height) {
-        log.i("setHeaderHeight: %s", height);
-        CoordinatorLayout.LayoutParams params = (CoordinatorLayout.LayoutParams) binding.recyclerBoardPostings.getLayoutParams();
-        params.setMargins(0, height, 0, 0);
+        //log.i("setHeaderHeight: %s", height);
     }
+
 }
 
 
