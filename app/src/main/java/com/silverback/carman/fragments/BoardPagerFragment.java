@@ -20,7 +20,6 @@ import android.widget.Toast;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
@@ -43,8 +42,6 @@ import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardPostingAdapter;
 import com.silverback.carman.databinding.BoardFragmentPagerBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -65,10 +62,7 @@ import java.util.Objects;
 
 public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
-        BoardPostingAdapter.OnPostingAdapterCallback,
-        RecyclerItemDecoUtil.RecyclerStickyHeaderListener {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
+        BoardPostingAdapter.OnPostingAdapterCallback {
 
     private FirebaseFirestore firestore;
     private CollectionReference colRef;
@@ -96,13 +90,9 @@ public class BoardPagerFragment extends Fragment implements
     private int PAGINATION;
     private boolean isItemChanged;
     private SparseIntArray updateCompathy;
-
     @Keep
     private BoardReadFragment readPostFragment;
 
-    private final int POST_TYPE = 0;
-    private final int AD_TYPE = 1;
-    private final int HEADER_TYPE = 2;
 
     public static BoardPagerFragment newInstance(int page, String userId, int autoId, ArrayList<String> values){
         BoardPagerFragment fragment = new BoardPagerFragment();
@@ -146,6 +136,7 @@ public class BoardPagerFragment extends Fragment implements
         queryPagingUtil.setPostQuery(colRef, currentPage);
         isScrollable = false;
         isItemChanged = false;
+
     }
 
     @Override
@@ -333,6 +324,10 @@ public class BoardPagerFragment extends Fragment implements
     }
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
+        final int POST_TYPE = 0;
+        final int AD_TYPE = 1;
+        final int HEADER_TYPE = 2;
+
         for(DocumentSnapshot doc : querySnapshot) {
             BoardActivity.PostingBoard board = BoardActivity.PostingBoard.values()[currentPage];
 
@@ -356,22 +351,28 @@ public class BoardPagerFragment extends Fragment implements
                     break;
 
                 case NOTI:
-//                    if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
-//                        multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
-//                    }
+                    if(multiTypeItemList.size() == 0 && IS_AD_FIRST) {
+                        multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
+                    }
 
                     Object isHeader = doc.get("isHeader");
                     assert isHeader != null;
+
                     if((boolean)isHeader) {
-                        multiTypeItemList.add(new MultiTypePostingItem(HEADER_TYPE));
+
+                        multiTypeItemList.add(new MultiTypePostingItem(doc, HEADER_TYPE, postingNum));
+                        break;
                     } else {
+                        if(postingNum > 0 && postingNum % AD_POSITION == 0) {
+                            multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
+                        }
+
                         postingNum++;
                         multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     }
-
                     break;
 
-                default:
+                case RECENT: case POPULAR:
                     if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
                         multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                     }
@@ -395,6 +396,7 @@ public class BoardPagerFragment extends Fragment implements
                     isItemChanged = false;
                 }
             }
+
         } else {
             progbar.setVisibility(View.GONE);
             postingAdapter.submitPostList(multiTypeItemList);
@@ -535,22 +537,6 @@ public class BoardPagerFragment extends Fragment implements
             case "포르쉐": return R.drawable.emblem_porsche;
             default: return -1;
         }
-    }
-
-
-    @Override
-    public boolean isHeader(int position) {
-        return postingAdapter.isHeaderView(position);
-    }
-
-    @Override
-    public View getHeaderLayoutView(RecyclerView recyclerView, int position) {
-        return postingAdapter.getHeaderView(recyclerView, position);
-    }
-
-    @Override
-    public void setHeaderHeight(int height) {
-        //log.i("setHeaderHeight: %s", height);
     }
 
 }

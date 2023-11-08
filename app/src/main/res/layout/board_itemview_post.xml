@@ -119,6 +119,16 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <TextView
+        android:id="@+id/tv_post_imgnum"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@android:color/white"
+        android:textSize="@dimen/extraSmall"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@id/img_attached"
+        app:layout_constraintEnd_toEndOf="@id/img_attached" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
 
 

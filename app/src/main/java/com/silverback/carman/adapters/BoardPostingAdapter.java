@@ -1,8 +1,5 @@
 package com.silverback.carman.adapters;
 
-import static com.silverback.carman.BoardActivity.AD_VIEW_TYPE;
-import static com.silverback.carman.BoardActivity.CONTENT_VIEW_TYPE;
-
 import android.content.Context;
 import android.net.Uri;
 import android.text.TextUtils;
@@ -23,13 +20,9 @@ import com.google.common.collect.Lists;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
-import com.silverback.carman.StationMapActivity;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.BoardItemviewHeaderBinding;
 import com.silverback.carman.databinding.BoardItemviewPostBinding;
-import com.silverback.carman.databinding.MapGasInfoBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.MultiTypePostingItem;
 import com.silverback.carman.utils.YoutubePostingtUtil;
@@ -43,8 +36,6 @@ import java.util.regex.Pattern;
 
 
 public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPostingAdapter.class);
 
     private enum PostViewType { POST, AD, HEADER }
 
@@ -93,6 +84,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         TextView getPostOwner() { return postBinding.tvPostOwner; }
         ImageView getAttachedImageView() { return postBinding.imgAttached; }
         ImageView getUserImageView() { return postBinding.imgUser; }
+        TextView getImageNumView() { return postBinding.tvPostImgnum; }
     }
 
     private static class AdViewHolder extends RecyclerView.ViewHolder {
@@ -110,6 +102,11 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             headerBinding = BoardItemviewHeaderBinding.bind(view);
         }
 
+        TextView getHeaderTitleView() { return headerBinding.tvHeaderTitle; }
+        TextView getHeaderDateView() { return headerBinding.tvHeaderDate; }
+        TextView getHeaderViewCountView() { return headerBinding.tvHeaderViewcount; }
+        TextView getHeaderCommentCountView() { return headerBinding.tvHeaderCommentCount; }
+        ImageView getAttachedImageView() { return headerBinding.imgHeaderAttached; }
     }
 
     @NonNull
@@ -124,11 +121,13 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(postview.getLayoutParams());
                 params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
                 postview.setLayoutParams(params);
-
                 return new PostViewHolder(postview);
 
             case HEADER:
                 View headerView = LayoutInflater.from(context).inflate(R.layout.board_itemview_header, parent, false);
+                ViewGroup.MarginLayoutParams params2 = new ViewGroup.MarginLayoutParams(headerView.getLayoutParams());
+                params2.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
+                headerView.setLayoutParams(params2);
                 return new HeaderViewHolder(headerView);
 
             case AD:
@@ -146,7 +145,34 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
         switch(postViewType) {
             case HEADER:
-                log.i("Header binding");
+                HeaderViewHolder headerHolder = (HeaderViewHolder)holder;
+                DocumentSnapshot headerShot = mDiffer.getCurrentList().get(position).getDocument();
+
+                headerHolder.getHeaderTitleView().setText(headerShot.getString("post_title"));
+                Date date1 = headerShot.getDate("timestamp");
+                headerHolder.getHeaderDateView().setText(sdf.format(Objects.requireNonNull(date1)));
+                headerHolder.getHeaderViewCountView().setText(String.valueOf(headerShot.getLong("cnt_view")));
+                headerHolder.getHeaderCommentCountView().setText(String.valueOf(headerShot.getLong("cnt_comment")));
+
+                holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked (
+                        headerShot, holder.getBindingAdapterPosition())
+                );
+
+                if(headerShot.get("post_images") != null) {
+                    List<?> postImageList = (List<?>)headerShot.get("post_images");
+                    assert postImageList != null;
+                    String thumbnail = ((String)postImageList.get(0));
+                    Uri uri = Uri.parse(thumbnail);
+
+                    if(pattern.matcher(thumbnail).matches()) {
+                        youtubeUtil.applyGlideToYoutube(context, uri, headerHolder.getAttachedImageView());
+                    } else Glide.with(context).load(uri).fitCenter().into(headerHolder.getAttachedImageView());
+
+                } else {
+                    Glide.with(context).clear(headerHolder.getAttachedImageView());
+                    headerHolder.getAttachedImageView().setImageResource(0);
+                }
+
                 break;
 
             case POST:
@@ -157,10 +183,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 postHolder.getPostTitleView().setText(snapshot.getString("post_title"));
                 postHolder.getPostNumView().setText(String.valueOf(multiTypeItem.getItemIndex()));
 
-                if(snapshot.getDate("timestamp") != null) {
-                    Date date = snapshot.getDate("timestamp");
-                    postHolder.getPostDateView().setText(sdf.format(Objects.requireNonNull(date)));
-                }
+                Date date2 = snapshot.getDate("timestamp");
+                postHolder.getPostDateView().setText(sdf.format(Objects.requireNonNull(date2)));
 
                 postHolder.getViewerCountView().setText(String.valueOf(snapshot.getLong("cnt_view")));
                 postHolder.getCommentCountView().setText(String.valueOf(snapshot.getLong("cnt_comment")));
@@ -179,6 +203,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     if(pattern.matcher(thumbnail).matches()) {
                         youtubeUtil.applyGlideToYoutube(context, uri, postHolder.getAttachedImageView());
                     } else Glide.with(context).load(uri).fitCenter().into(postHolder.getAttachedImageView());
+
+                    postHolder.getImageNumView().setText(String.valueOf(postImageList.size()));
 
                 } else {
                     Glide.with(context).clear(postHolder.getAttachedImageView());
@@ -205,13 +231,26 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                                  @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
-            if(mDiffer.getCurrentList().get(position).getViewType() == AD_VIEW_TYPE) return;
-            PostViewHolder postHolder = (PostViewHolder)holder;
-               if(payloads.get(0) instanceof Long) {
-                    postHolder.getViewerCountView().setText(String.valueOf(payloads.get(0)));
-               } else if(payloads.get(0) instanceof Integer) {
-                   postHolder.getCommentCountView().setText(String.valueOf(payloads.get(0)));
-               }
+            postViewType = PostViewType.values()[mDiffer.getCurrentList().get(position).getViewType()];
+            switch(postViewType) {
+                case AD: break;
+                case HEADER:
+                    HeaderViewHolder header = ((HeaderViewHolder)holder);
+                    if(payloads.get(0) instanceof Long) {
+                        header.getHeaderViewCountView().setText(String.valueOf(payloads.get(0)));
+                    } else if(payloads.get(0) instanceof Integer) {
+                        header.getHeaderCommentCountView().setText(String.valueOf(payloads.get(0)));
+                    }
+                    break;
+                case POST:
+                    PostViewHolder post = ((PostViewHolder)holder);
+                    if(payloads.get(0) instanceof Long) {
+                        post.getViewerCountView().setText(String.valueOf(payloads.get(0)));
+                    } else if(payloads.get(0) instanceof Integer) {
+                        post.getCommentCountView().setText(String.valueOf(payloads.get(0)));
+                    }
+                    break;
+            }
         }
     }
 
@@ -248,6 +287,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         });
     }
 
+
+
     private static final DiffUtil.ItemCallback<MultiTypePostingItem> DIFF_CALLBACK_POST =
             new DiffUtil.ItemCallback<MultiTypePostingItem>() {
                 @Override
@@ -260,11 +301,19 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 public boolean areContentsTheSame(@NonNull MultiTypePostingItem oldItem,
                                                   @NonNull MultiTypePostingItem newItem) {
                     if(oldItem.getViewType() == newItem.getViewType()) {
-                        if(oldItem.getViewType() == CONTENT_VIEW_TYPE) {
-                            return oldItem.getDocument().equals(newItem.getDocument());
-                        } else if(oldItem.getViewType() == AD_VIEW_TYPE) {
-                            return oldItem.getViewId() == newItem.getViewId();
+                        final PostViewType type = PostViewType.values()[oldItem.getViewType()];
+                        switch(type) {
+                            case POST: case HEADER:
+                                return oldItem.getDocument().equals(newItem.getDocument());
+                            case AD:
+                                return oldItem.getViewId() == newItem.getViewId();
                         }
+
+//                        if(oldItem.getViewType() == PostViewType.POST.ordinal()) {
+//                            return oldItem.getDocument().equals(newItem.getDocument());
+//                        } else if(oldItem.getViewType() == PostViewType.AD.ordinal()) {
+//                            return oldItem.getViewId() == newItem.getViewId();
+//                        }
                     }
 
                     return false;
@@ -275,17 +324,5 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     return super.getChangePayload(oldItem, newItem);
                 }
             };
-
-
-    public boolean isHeaderView(int position) {
-        int viewType = mDiffer.getCurrentList().get(position).getViewType();
-        return viewType == PostViewType.HEADER.ordinal();
-    }
-
-    public View getHeaderView(RecyclerView rv, int position) {
-
-        View headerView = LayoutInflater.from(context).inflate(R.layout.board_itemview_header, rv, false);
-        return headerView.getRootView();
-    }
 
 }
