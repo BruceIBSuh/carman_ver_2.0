@@ -67,7 +67,7 @@
 
     <PreferenceCategory
         app:title="@string/pref_ev"
-        app:key="pref_ev"
+        app:key="category_ev"
         app:icon="@drawable/ic_ev_station">
         <ListPreference
             app:title="@string/pref_ev_location"
@@ -76,7 +76,6 @@
             app:entryValues="@array/pref_ev_station_value"
             app:defaultValue="@string/default_no_set"
             app:useSimpleSummaryProvider="true"/>
-
         <ListPreference
             app:title="@string/pref_ev_radius"
             app:key="pref_ev_srch_radius"

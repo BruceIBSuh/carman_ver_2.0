@@ -2,6 +2,9 @@ package com.silverback.carman.threads;
 
 import android.location.Location;
 import android.util.SparseArray;
+
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.StationViewModel;
 import java.util.List;
 
@@ -9,6 +12,8 @@ public class StationGasTask extends ThreadTask implements
         StationGasRunnable.StationListMethod,
         StationInfoRunnable.StationInfoMethods,
         StationFavRunnable.StationFavoriteMethods {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationGasTask.class);
 
     static final int DOWNLOAD_NEAR_STATIONS = 1;
     static final int DOWNLOAD_CURRENT_STATION = 2;
@@ -76,7 +81,13 @@ public class StationGasTask extends ThreadTask implements
             count = mStationList.size();
         }
 
+        log.i("statioin list in the task: %s", mStationList.size());
         viewModel.getNearStationList().postValue(mStationList);
+
+    }
+
+    public List<StationGasRunnable.GasStationItem> getNearStationList() {
+        return mStationList;
     }
 
     @Override

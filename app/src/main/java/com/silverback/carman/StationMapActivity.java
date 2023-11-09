@@ -47,8 +47,6 @@ import com.silverback.carman.adapters.StationCommentAdapter;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.utils.Constants;
@@ -63,8 +61,6 @@ public class StationMapActivity extends AppCompatActivity implements
         RecyclerItemDecoUtil.RecyclerStickyHeaderListener,
         AppBarLayout.OnOffsetChangedListener,
         LocationSource, LocationListener {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
     public enum StationMap { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }
@@ -213,7 +209,6 @@ public class StationMapActivity extends AppCompatActivity implements
         super.onPause();
         getSupportFragmentManager().beginTransaction().remove(mapFragment);
         binding.recyclerComments.removeOnScrollListener(scrollListener);
-        naverMap = null;
     }
 
 
@@ -236,7 +231,6 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
         if (verticalOffset == 0) {
-            log.i("appbar expanded");
             mCurrentState = State.EXPANDED;
             binding.fabCollapse.setImageResource(R.drawable.ic_arrow_up);
 
@@ -271,6 +265,7 @@ public class StationMapActivity extends AppCompatActivity implements
         naverMap.setLayerGroupEnabled(NaverMap.LAYER_GROUP_TRAFFIC, false);
         naverMap.setLocationSource(this);
         naverMap.setLocationTrackingMode(LocationTrackingMode.Face);
+
         displayMap(lng, lat);
     }
 
@@ -340,8 +335,6 @@ public class StationMapActivity extends AppCompatActivity implements
         this.lng = item.x;
         this.lat = item.y;
 
-        log.i("gas station location: %s, %s", item.x, item.y);
-
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
 
@@ -383,9 +376,9 @@ public class StationMapActivity extends AppCompatActivity implements
     }
 
     private void showEvStationInfo(StationEvRunnable.EvChargerItem item) {
-        //toolbarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
-        //binding.collapsingToolbar.setLayoutParams(toolbarParams);
-        log.i("Location: %s, %s", item.lng, item.lat);
+        toolbarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
+        binding.collapsingToolbar.setLayoutParams(toolbarParams);
+
         convMapCoord(item.lng, item.lat);
 
         binding.inclEv.tvEvName.setText(item.statNm);
@@ -439,8 +432,8 @@ public class StationMapActivity extends AppCompatActivity implements
     }
 
     private void showHydroStationInfo(Bundle extras) {
-        //toolbarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
-        //binding.collapsingToolbar.setLayoutParams(toolbarParams);
+        toolbarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
+        binding.collapsingToolbar.setLayoutParams(toolbarParams);
 
         convMapCoord(extras.getDouble("lng"), extras.getDouble("lat"));
         binding.inclHydro.tvHydroName.setText(extras.getString("name"));
@@ -477,14 +470,11 @@ public class StationMapActivity extends AppCompatActivity implements
         GeoPoint katec_pt = GeoTrans.convert(GeoTrans.TM, GeoTrans.KATEC, tm_pt);
         this.lng = katec_pt.getX();
         this.lat = katec_pt.getY();
-
-        log.i("converted location: %s, %s", lng, lat);
     }
 
     private final RecyclerView.OnScrollListener scrollListener = new RecyclerView.OnScrollListener(){
         @Override
         public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
-            log.i("new state: %s", newState);
             if(newState == 1) {
                 locationManager.removeUpdates(StationMapActivity.this);
             }
