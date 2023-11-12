@@ -207,7 +207,7 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public void onPause() {
         super.onPause();
-        getSupportFragmentManager().beginTransaction().remove(mapFragment);
+        //getSupportFragmentManager().beginTransaction().remove(mapFragment);
         binding.recyclerComments.removeOnScrollListener(scrollListener);
     }
 

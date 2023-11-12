@@ -58,8 +58,8 @@
         android:id="@+id/viewSwitcher"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_collapseMode="pin"
-        android:alpha="0">
+        android:alpha="0"
+        app:layout_collapseMode="pin" >
         <include
             android:id="@+id/gasStatus"
             layout="@layout/main_collapsed_pricebar" />

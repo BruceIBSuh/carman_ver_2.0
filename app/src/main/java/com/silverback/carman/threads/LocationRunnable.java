@@ -87,13 +87,10 @@ public class LocationRunnable implements Runnable,
                     @Override
                     public void onLocationResult(@NonNull LocationResult locationResult) {
                         super.onLocationResult(locationResult);
-                        for(Location location : locationResult.getLocations()) {
-                            mCurrentLocation = location;
-                        }
+                        for(Location location : locationResult.getLocations()) mCurrentLocation = location;
                         mFusedLocationClient.removeLocationUpdates(this);
                     }
                 }, Looper.getMainLooper());
-
 
                 final int priority = Priority.PRIORITY_HIGH_ACCURACY ;
                 final CancellationToken token = new CancellationTokenSource().getToken();
@@ -102,8 +99,9 @@ public class LocationRunnable implements Runnable,
                         if(mCurrentLocation == null) {
                             mCurrentLocation = location;
                         }
-                        task.setCurrentLocation(mCurrentLocation);
+                        task.setCurrentLocation(location);
                         task.handleLocationTask(LOCATION_TASK_COMPLETE);
+
                     } else {
                         task.notifyLocationException(context.getString(R.string.location_null));
                         task.handleLocationTask(LOCATION_TASK_FAIL);

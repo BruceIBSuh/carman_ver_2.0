@@ -1,7 +1,9 @@
 package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.text.method.ScrollingMovementMethod;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -49,17 +51,31 @@ public class FullSizeDialogUtil extends DialogFragment {
         binding = DialogFullScreenBinding.inflate(inflater, container, false);
         binding.tvTitle.setText(title);
         if(isHTML) {
-            binding.layoutTextview.setVisibility(View.GONE);
-            binding.layoutWebview.setVisibility(View.VISIBLE);
+
+            //binding.webviewContent.setBackgroundColor(Color.WHITE);
             binding.webviewContent.loadUrl(content);
-            //binding.btnWebview.setOnClickListener(v -> closeFullSizeDialog());
+            binding.viewswitcher.setDisplayedChild(1);
+//            binding.tvContent.setVisibility(View.GONE);
+//            binding.layoutWebview.setVisibility(View.VISIBLE);
+//            binding.webviewContent.setVisibility(View.VISIBLE);
+//            binding.webviewContent.loadUrl(content);
         } else {
-            binding.layoutWebview.setVisibility(View.GONE);
-            binding.layoutTextview.setVisibility(View.VISIBLE);
+            //binding.layoutWebview.setVisibility(View.GONE);
             binding.tvContent.setText(content);
+            binding.tvContent.setMovementMethod(ScrollingMovementMethod.getInstance());
+            binding.viewswitcher.setDisplayedChild(0);
+//            binding.webviewContent.setVisibility(View.GONE);
+//            binding.tvContent.setVisibility(View.VISIBLE);
+//            binding.tvContent.setText(content);
         }
 
-        binding.imgviewClose.setOnClickListener(v -> closeFullSizeDialog());
+        binding.imgviewClose.setOnClickListener(v -> {
+            Bundle result = new Bundle();
+            result.putBoolean("confirm", true);
+            getParentFragmentManager().setFragmentResult("fullSizeDialog", result);
+            this.dismiss();
+        });
+
         return binding.getRoot();
     }
 
@@ -73,12 +89,5 @@ public class FullSizeDialogUtil extends DialogFragment {
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
-    }
-
-    private void closeFullSizeDialog() {
-        Bundle result = new Bundle();
-        result.putBoolean("confirm", true);
-        getParentFragmentManager().setFragmentResult("fullSizeDialog", result);
-        this.dismiss();
     }
 }
