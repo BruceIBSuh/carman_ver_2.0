@@ -207,7 +207,7 @@ public class StationMapActivity extends AppCompatActivity implements
     @Override
     public void onPause() {
         super.onPause();
-        //getSupportFragmentManager().beginTransaction().remove(mapFragment);
+        getSupportFragmentManager().beginTransaction().remove(mapFragment);
         binding.recyclerComments.removeOnScrollListener(scrollListener);
     }
 
@@ -280,7 +280,6 @@ public class StationMapActivity extends AppCompatActivity implements
 
     @Override
     public void deactivate() {
-        //if(locationManager == null) return;
         this.locationListener = null;
         locationManager.removeUpdates(this);
     }
@@ -306,7 +305,8 @@ public class StationMapActivity extends AppCompatActivity implements
                     .mapType(NaverMap.MapType.Navi)
                     .locationButtonEnabled(true)
                     .scrollGesturesEnabled(true)
-                    .zoomGesturesEnabled(true);
+                    .zoomGesturesEnabled(true)
+                    .tiltGesturesEnabled(false);
 
             mapFragment = MapFragment.newInstance(options);
             getSupportFragmentManager().beginTransaction().replace(R.id.frame_map, mapFragment).commit();
@@ -389,6 +389,8 @@ public class StationMapActivity extends AppCompatActivity implements
                 getString(R.string.map_ev_no_contact) : item.busiCall;
         binding.inclEv.tvEvBiz.setText(String.format("%s (%s)", item.busiNm, bizCall));
 
+        binding.inclEv.tvStatId.setText(item.statId);
+
         String access = (item.limitYn) ? item.limitDetail : getString(R.string.map_value_no);
         binding.inclEv.tvAccessLimit.setText(access);
 
@@ -427,8 +429,6 @@ public class StationMapActivity extends AppCompatActivity implements
                 }
             }
         });
-
-
     }
 
     private void showHydroStationInfo(Bundle extras) {

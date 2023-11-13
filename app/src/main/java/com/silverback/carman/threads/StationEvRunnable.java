@@ -251,19 +251,16 @@ public class StationEvRunnable implements Runnable {
         public void setCntOpen(int cntOpen) {this.cntOpen = cntOpen;}
 
         public EvChargerItem(Parcel in) {
-            statNm = in.readString(); statId = in.readString();
-            chgerId = in.readString(); chgerType = in.readString();
-            addr = in.readString(); location = in.readString();
-            lat = in.readDouble(); lng = in.readDouble();
-            busiId = in.readString(); bnm = in.readString(); busiNm = in.readString();
-            useTime = in.readString(); busiCall = in.readString();
-            stat = in.readInt(); statUpdDt = in.readString(); nowTsdt = in.readString();
+            statNm = in.readString();statId = in.readString();chgerId = in.readString();
+            chgerType = in.readString();powerType = in.readString();
+            zcode = in.readString(); addr = in.readString();kind = in.readString();kindDetail = in.readString();
+            location = in.readString(); lat = in.readDouble(); lng = in.readDouble();
+            busiId = in.readString(); bnm = in.readString(); busiNm = in.readString();busiCall = in.readString();
+            useTime = in.readString();stat = in.readInt(); statUpdDt = in.readString(); nowTsdt = in.readString();
             output = in.readString(); method = in.readString(); parkingFree = in.readByte() != 0;
             note = in.readString(); limitYn = in.readByte() != 0; limitDetail = in.readString();
-            zcode = in.readString(); powerType = in.readString();
             lastTsdt = in.readString(); lastTedt = in.readString();
             delYn = in.readByte() != 0; delDetail = in.readString();
-            kind = in.readString(); kindDetail = in.readString();
         }
 
 
@@ -274,19 +271,17 @@ public class StationEvRunnable implements Runnable {
 
         @Override
         public void writeToParcel(@NonNull Parcel out, int flags) {
-            out.writeString(statNm); out.writeString(statId);
-            out.writeString(chgerId); out.writeString(chgerType);
-            out.writeString(addr); out.writeString(location);
-            out.writeDouble(lat); out.writeDouble(lng);
-            out.writeString(busiId); out.writeString(bnm); out.writeString(busiNm);
-            out.writeString(useTime); out.writeString(busiCall);
-            out.writeInt(stat); out.writeString(statUpdDt); out.writeString(nowTsdt);
+            out.writeString(statNm); out.writeString(statId);out.writeString(chgerId);
+            out.writeString(chgerType);out.writeString(powerType);
+            out.writeString(zcode);out.writeString(addr);out.writeString(kind); out.writeString(kindDetail);
+            out.writeString(location);out.writeDouble(lat); out.writeDouble(lng);
+            out.writeString(busiId); out.writeString(bnm); out.writeString(busiNm);out.writeString(busiCall);
+            out.writeString(useTime);out.writeInt(stat); out.writeString(statUpdDt); out.writeString(nowTsdt);
             out.writeString(output); out.writeString(method); out.writeByte((byte)(parkingFree?1:0));
             out.writeString(note); out.writeByte((byte)(limitYn?1:0)); out.writeString(limitDetail);
-            out.writeString(zcode); out.writeString(powerType);
             out.writeString(lastTsdt); out.writeString(lastTedt);
             out.writeByte((byte)(delYn?1:0)); out.writeString(delDetail);
-            out.writeString(kind); out.writeString(kindDetail);
+
 
         }
 

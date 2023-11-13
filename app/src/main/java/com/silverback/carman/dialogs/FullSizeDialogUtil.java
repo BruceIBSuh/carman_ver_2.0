@@ -51,22 +51,12 @@ public class FullSizeDialogUtil extends DialogFragment {
         binding = DialogFullScreenBinding.inflate(inflater, container, false);
         binding.tvTitle.setText(title);
         if(isHTML) {
-
-            //binding.webviewContent.setBackgroundColor(Color.WHITE);
             binding.webviewContent.loadUrl(content);
             binding.viewswitcher.setDisplayedChild(1);
-//            binding.tvContent.setVisibility(View.GONE);
-//            binding.layoutWebview.setVisibility(View.VISIBLE);
-//            binding.webviewContent.setVisibility(View.VISIBLE);
-//            binding.webviewContent.loadUrl(content);
         } else {
-            //binding.layoutWebview.setVisibility(View.GONE);
             binding.tvContent.setText(content);
             binding.tvContent.setMovementMethod(ScrollingMovementMethod.getInstance());
             binding.viewswitcher.setDisplayedChild(0);
-//            binding.webviewContent.setVisibility(View.GONE);
-//            binding.tvContent.setVisibility(View.VISIBLE);
-//            binding.tvContent.setText(content);
         }
 
         binding.imgviewClose.setOnClickListener(v -> {

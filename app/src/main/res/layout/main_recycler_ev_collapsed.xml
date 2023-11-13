@@ -12,13 +12,11 @@
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
-
         <ImageView
             android:id="@+id/iv_chgr_status"
             android:layout_width="32dp"
             android:layout_height="32dp"
             android:contentDescription="@null" />
-
         <TextView
             android:id="@+id/tv_cnt_open"
             android:layout_width="32dp"
@@ -36,7 +34,6 @@
         app:layout_constraintBottom_toBottomOf="@id/frame_indicator"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/frame_indicator">
-
         <ImageView
             android:id="@+id/imgview_expand"
             android:layout_width="40dp"
@@ -44,7 +41,6 @@
             android:layout_gravity="center"
             android:contentDescription="@null"
             tools:ignore="ImageContrastCheck" />
-
         <TextView
             android:id="@+id/tv_cnt_chgr"
             android:layout_width="24dp"
@@ -68,13 +64,15 @@
         app:layout_constraintTop_toTopOf="@+id/frame_indicator" />
 
     <TextView
-        android:id="@+id/tv_label_distance"
-        android:layout_width="wrap_content"
+        android:id="@+id/tv_ev_statId"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/main_stn_distance"
-        app:layout_constraintStart_toStartOf="@+id/tv_evName"
-        app:layout_constraintTop_toBottomOf="@+id/tv_evName" />
+        android:layout_marginStart="3dp"
+        android:textSize="@dimen/extraSmall"
+        android:maxLines="2"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_evName"
+        app:layout_constraintEnd_toStartOf="@+id/frame_expand"
+        app:layout_constraintStart_toEndOf="@+id/tv_evName" />
 
     <TextView
         android:id="@+id/tv_distance"
@@ -113,5 +111,7 @@
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_charger"
         app:layout_constraintStart_toEndOf="@+id/tv_label_charger"
         app:layout_constraintTop_toTopOf="@+id/tv_label_charger" />
+
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

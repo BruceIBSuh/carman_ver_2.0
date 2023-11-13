@@ -128,6 +128,7 @@
     <string name="map_value_ok">가능</string>
     <string name="map_value_not_ok">불가</string>
     <string name="map_ev_company">운영관리:</string>
+    <string name="map_ev_statId">충전소ID:</string>
     <string name="map_ev_access_limt">이용제한:</string>
     <string name="map_ev_parking">주차비:</string>
     <string name="map_ev_usetime">이용시간:</string>

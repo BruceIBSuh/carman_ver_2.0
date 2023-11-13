@@ -109,6 +109,7 @@ public class MainActivity extends BaseActivity implements
     private ActivityMainBinding binding;
     private ActionBar actionBar;
 
+    private FirebaseFirestore firestore;
     private LocationViewModel locationModel;
     private ImageViewModel imgModel;
     private OpinetViewModel opinetModel;
@@ -176,6 +177,7 @@ public class MainActivity extends BaseActivity implements
         actionBar.setHomeButtonEnabled(false);
 
         UPDATE_STATION_DISTANCE= (int) FirebaseRemoteConfig.getInstance().getLong("update_station_distance");
+        firestore = FirebaseFirestore.getInstance();
 
         if(isFirstInit) {
             final String title = getString(R.string.dlg_main_permguide);
@@ -379,7 +381,7 @@ public class MainActivity extends BaseActivity implements
                 .replace(android.R.id.content, readPostFragment);
 
         DocumentReference viewerRef = snapshot.getReference().collection("viewers").document(userId);
-        FirebaseFirestore.getInstance().runTransaction(transaction -> {
+        firestore.runTransaction(transaction -> {
             DocumentSnapshot viewershot = transaction.get(viewerRef);
             if(!viewershot.exists()) {
                 snapshot.getReference().update("cnt_view", FieldValue.increment(1));
@@ -982,7 +984,7 @@ public class MainActivity extends BaseActivity implements
                     }
                 }
 
-                FirebaseFirestore.getInstance().collection("users").document(userId)
+                firestore.collection("users").document(userId)
                         .update("last_logout", FieldValue.serverTimestamp());
                 if (CarmanDatabase.getDatabaseInstance(this) != null)
                     CarmanDatabase.destroyInstance();
