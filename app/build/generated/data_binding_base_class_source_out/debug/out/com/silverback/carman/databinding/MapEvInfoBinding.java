@@ -40,6 +40,9 @@ public final class MapEvInfoBinding implements ViewBinding {
   public final TextView labelParking;
 
   @NonNull
+  public final TextView labelStatId;
+
+  @NonNull
   public final TextView labelUsetime;
 
   @NonNull
@@ -64,15 +67,19 @@ public final class MapEvInfoBinding implements ViewBinding {
   public final TextView tvParking;
 
   @NonNull
+  public final TextView tvStatId;
+
+  @NonNull
   public final TextView tvUsetime;
 
   private MapEvInfoBinding(@NonNull ConstraintLayout rootView, @NonNull Button btnEvCopy,
       @NonNull ImageView imgviewElec, @NonNull TextView labelAccessLimit,
       @NonNull TextView labelCompany, @NonNull TextView labelLocation,
-      @NonNull TextView labelParking, @NonNull TextView labelUsetime,
+      @NonNull TextView labelParking, @NonNull TextView labelStatId, @NonNull TextView labelUsetime,
       @NonNull ConstraintLayout mapEvInfo, @NonNull TextView tvAccessLimit,
       @NonNull TextView tvChgrLocation, @NonNull TextView tvEvAddrs, @NonNull TextView tvEvBiz,
-      @NonNull TextView tvEvName, @NonNull TextView tvParking, @NonNull TextView tvUsetime) {
+      @NonNull TextView tvEvName, @NonNull TextView tvParking, @NonNull TextView tvStatId,
+      @NonNull TextView tvUsetime) {
     this.rootView = rootView;
     this.btnEvCopy = btnEvCopy;
     this.imgviewElec = imgviewElec;
@@ -80,6 +87,7 @@ public final class MapEvInfoBinding implements ViewBinding {
     this.labelCompany = labelCompany;
     this.labelLocation = labelLocation;
     this.labelParking = labelParking;
+    this.labelStatId = labelStatId;
     this.labelUsetime = labelUsetime;
     this.mapEvInfo = mapEvInfo;
     this.tvAccessLimit = tvAccessLimit;
@@ -88,6 +96,7 @@ public final class MapEvInfoBinding implements ViewBinding {
     this.tvEvBiz = tvEvBiz;
     this.tvEvName = tvEvName;
     this.tvParking = tvParking;
+    this.tvStatId = tvStatId;
     this.tvUsetime = tvUsetime;
   }
 
@@ -154,6 +163,12 @@ public final class MapEvInfoBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.label_statId;
+      TextView labelStatId = ViewBindings.findChildViewById(rootView, id);
+      if (labelStatId == null) {
+        break missingId;
+      }
+
       id = R.id.label_usetime;
       TextView labelUsetime = ViewBindings.findChildViewById(rootView, id);
       if (labelUsetime == null) {
@@ -198,6 +213,12 @@ public final class MapEvInfoBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.tv_statId;
+      TextView tvStatId = ViewBindings.findChildViewById(rootView, id);
+      if (tvStatId == null) {
+        break missingId;
+      }
+
       id = R.id.tv_usetime;
       TextView tvUsetime = ViewBindings.findChildViewById(rootView, id);
       if (tvUsetime == null) {
@@ -205,8 +226,9 @@ public final class MapEvInfoBinding implements ViewBinding {
       }
 
       return new MapEvInfoBinding((ConstraintLayout) rootView, btnEvCopy, imgviewElec,
-          labelAccessLimit, labelCompany, labelLocation, labelParking, labelUsetime, mapEvInfo,
-          tvAccessLimit, tvChgrLocation, tvEvAddrs, tvEvBiz, tvEvName, tvParking, tvUsetime);
+          labelAccessLimit, labelCompany, labelLocation, labelParking, labelStatId, labelUsetime,
+          mapEvInfo, tvAccessLimit, tvChgrLocation, tvEvAddrs, tvEvBiz, tvEvName, tvParking,
+          tvStatId, tvUsetime);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

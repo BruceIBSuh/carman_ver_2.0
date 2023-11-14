@@ -8,9 +8,9 @@ import android.webkit.WebView;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+import android.widget.ViewSwitcher;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.viewbinding.ViewBinding;
 import androidx.viewbinding.ViewBindings;
 import com.silverback.carman.R;
@@ -26,29 +26,25 @@ public final class DialogFullScreenBinding implements ViewBinding {
   public final ImageView imgviewClose;
 
   @NonNull
-  public final LinearLayoutCompat layoutTextview;
-
-  @NonNull
-  public final LinearLayoutCompat layoutWebview;
-
-  @NonNull
   public final TextView tvContent;
 
   @NonNull
   public final TextView tvTitle;
 
   @NonNull
+  public final ViewSwitcher viewswitcher;
+
+  @NonNull
   public final WebView webviewContent;
 
   private DialogFullScreenBinding(@NonNull RelativeLayout rootView, @NonNull ImageView imgviewClose,
-      @NonNull LinearLayoutCompat layoutTextview, @NonNull LinearLayoutCompat layoutWebview,
-      @NonNull TextView tvContent, @NonNull TextView tvTitle, @NonNull WebView webviewContent) {
+      @NonNull TextView tvContent, @NonNull TextView tvTitle, @NonNull ViewSwitcher viewswitcher,
+      @NonNull WebView webviewContent) {
     this.rootView = rootView;
     this.imgviewClose = imgviewClose;
-    this.layoutTextview = layoutTextview;
-    this.layoutWebview = layoutWebview;
     this.tvContent = tvContent;
     this.tvTitle = tvTitle;
+    this.viewswitcher = viewswitcher;
     this.webviewContent = webviewContent;
   }
 
@@ -85,18 +81,6 @@ public final class DialogFullScreenBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.layout_textview;
-      LinearLayoutCompat layoutTextview = ViewBindings.findChildViewById(rootView, id);
-      if (layoutTextview == null) {
-        break missingId;
-      }
-
-      id = R.id.layout_webview;
-      LinearLayoutCompat layoutWebview = ViewBindings.findChildViewById(rootView, id);
-      if (layoutWebview == null) {
-        break missingId;
-      }
-
       id = R.id.tv_content;
       TextView tvContent = ViewBindings.findChildViewById(rootView, id);
       if (tvContent == null) {
@@ -109,14 +93,20 @@ public final class DialogFullScreenBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.viewswitcher;
+      ViewSwitcher viewswitcher = ViewBindings.findChildViewById(rootView, id);
+      if (viewswitcher == null) {
+        break missingId;
+      }
+
       id = R.id.webview_content;
       WebView webviewContent = ViewBindings.findChildViewById(rootView, id);
       if (webviewContent == null) {
         break missingId;
       }
 
-      return new DialogFullScreenBinding((RelativeLayout) rootView, imgviewClose, layoutTextview,
-          layoutWebview, tvContent, tvTitle, webviewContent);
+      return new DialogFullScreenBinding((RelativeLayout) rootView, imgviewClose, tvContent,
+          tvTitle, viewswitcher, webviewContent);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

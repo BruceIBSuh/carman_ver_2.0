@@ -27,10 +27,10 @@ public final class DialogImageChooserBinding implements ViewBinding {
   public final ImageView imageView2;
 
   @NonNull
-  public final ImageView imageView4;
+  public final ImageView imageView7;
 
   @NonNull
-  public final ImageView imageView7;
+  public final ImageView imgYoutube;
 
   @NonNull
   public final TextView tvCamera;
@@ -45,14 +45,14 @@ public final class DialogImageChooserBinding implements ViewBinding {
   public final TextView tvYoutube;
 
   private DialogImageChooserBinding(@NonNull ConstraintLayout rootView,
-      @NonNull ImageView imageView, @NonNull ImageView imageView2, @NonNull ImageView imageView4,
-      @NonNull ImageView imageView7, @NonNull TextView tvCamera, @NonNull TextView tvGallery,
+      @NonNull ImageView imageView, @NonNull ImageView imageView2, @NonNull ImageView imageView7,
+      @NonNull ImageView imgYoutube, @NonNull TextView tvCamera, @NonNull TextView tvGallery,
       @NonNull TextView tvNoImg, @NonNull TextView tvYoutube) {
     this.rootView = rootView;
     this.imageView = imageView;
     this.imageView2 = imageView2;
-    this.imageView4 = imageView4;
     this.imageView7 = imageView7;
+    this.imgYoutube = imgYoutube;
     this.tvCamera = tvCamera;
     this.tvGallery = tvGallery;
     this.tvNoImg = tvNoImg;
@@ -98,15 +98,15 @@ public final class DialogImageChooserBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.imageView4;
-      ImageView imageView4 = ViewBindings.findChildViewById(rootView, id);
-      if (imageView4 == null) {
-        break missingId;
-      }
-
       id = R.id.imageView7;
       ImageView imageView7 = ViewBindings.findChildViewById(rootView, id);
       if (imageView7 == null) {
+        break missingId;
+      }
+
+      id = R.id.img_youtube;
+      ImageView imgYoutube = ViewBindings.findChildViewById(rootView, id);
+      if (imgYoutube == null) {
         break missingId;
       }
 
@@ -135,7 +135,7 @@ public final class DialogImageChooserBinding implements ViewBinding {
       }
 
       return new DialogImageChooserBinding((ConstraintLayout) rootView, imageView, imageView2,
-          imageView4, imageView7, tvCamera, tvGallery, tvNoImg, tvYoutube);
+          imageView7, imgYoutube, tvCamera, tvGallery, tvNoImg, tvYoutube);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

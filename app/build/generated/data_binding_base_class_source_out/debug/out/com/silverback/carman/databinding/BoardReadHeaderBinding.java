@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -28,12 +27,6 @@ public final class BoardReadHeaderBinding implements ViewBinding {
   public final Button btnUploadComment;
 
   @NonNull
-  public final EditText etComment;
-
-  @NonNull
-  public final RelativeLayout etCommentInput;
-
-  @NonNull
   public final RelativeLayout headerComment;
 
   @NonNull
@@ -46,10 +39,16 @@ public final class BoardReadHeaderBinding implements ViewBinding {
   public final ImageButton imgbtnLike;
 
   @NonNull
+  public final RelativeLayout layoutCommentInput;
+
+  @NonNull
   public final RelativeLayout layoutPostEval;
 
   @NonNull
   public final SwitchCompat switchComment;
+
+  @NonNull
+  public final TextView tvComment;
 
   @NonNull
   public final TextView tvCommentLabel;
@@ -63,32 +62,27 @@ public final class BoardReadHeaderBinding implements ViewBinding {
   @NonNull
   public final TextView tvLike;
 
-  @NonNull
-  public final TextView tvNumText;
-
   private BoardReadHeaderBinding(@NonNull ConstraintLayout rootView,
-      @NonNull Button btnUploadComment, @NonNull EditText etComment,
-      @NonNull RelativeLayout etCommentInput, @NonNull RelativeLayout headerComment,
+      @NonNull Button btnUploadComment, @NonNull RelativeLayout headerComment,
       @NonNull TextView headerCommentCnt, @NonNull ImageButton imgbtnDislike,
-      @NonNull ImageButton imgbtnLike, @NonNull RelativeLayout layoutPostEval,
-      @NonNull SwitchCompat switchComment, @NonNull TextView tvCommentLabel,
-      @NonNull TextView tvDislike, @NonNull TextView tvLabelComment, @NonNull TextView tvLike,
-      @NonNull TextView tvNumText) {
+      @NonNull ImageButton imgbtnLike, @NonNull RelativeLayout layoutCommentInput,
+      @NonNull RelativeLayout layoutPostEval, @NonNull SwitchCompat switchComment,
+      @NonNull TextView tvComment, @NonNull TextView tvCommentLabel, @NonNull TextView tvDislike,
+      @NonNull TextView tvLabelComment, @NonNull TextView tvLike) {
     this.rootView = rootView;
     this.btnUploadComment = btnUploadComment;
-    this.etComment = etComment;
-    this.etCommentInput = etCommentInput;
     this.headerComment = headerComment;
     this.headerCommentCnt = headerCommentCnt;
     this.imgbtnDislike = imgbtnDislike;
     this.imgbtnLike = imgbtnLike;
+    this.layoutCommentInput = layoutCommentInput;
     this.layoutPostEval = layoutPostEval;
     this.switchComment = switchComment;
+    this.tvComment = tvComment;
     this.tvCommentLabel = tvCommentLabel;
     this.tvDislike = tvDislike;
     this.tvLabelComment = tvLabelComment;
     this.tvLike = tvLike;
-    this.tvNumText = tvNumText;
   }
 
   @Override
@@ -124,18 +118,6 @@ public final class BoardReadHeaderBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.et_comment;
-      EditText etComment = ViewBindings.findChildViewById(rootView, id);
-      if (etComment == null) {
-        break missingId;
-      }
-
-      id = R.id.et_comment_input;
-      RelativeLayout etCommentInput = ViewBindings.findChildViewById(rootView, id);
-      if (etCommentInput == null) {
-        break missingId;
-      }
-
       id = R.id.header_comment;
       RelativeLayout headerComment = ViewBindings.findChildViewById(rootView, id);
       if (headerComment == null) {
@@ -160,6 +142,12 @@ public final class BoardReadHeaderBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.layout_comment_input;
+      RelativeLayout layoutCommentInput = ViewBindings.findChildViewById(rootView, id);
+      if (layoutCommentInput == null) {
+        break missingId;
+      }
+
       id = R.id.layout_post_eval;
       RelativeLayout layoutPostEval = ViewBindings.findChildViewById(rootView, id);
       if (layoutPostEval == null) {
@@ -169,6 +157,12 @@ public final class BoardReadHeaderBinding implements ViewBinding {
       id = R.id.switch_comment;
       SwitchCompat switchComment = ViewBindings.findChildViewById(rootView, id);
       if (switchComment == null) {
+        break missingId;
+      }
+
+      id = R.id.tv_comment;
+      TextView tvComment = ViewBindings.findChildViewById(rootView, id);
+      if (tvComment == null) {
         break missingId;
       }
 
@@ -196,16 +190,10 @@ public final class BoardReadHeaderBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.tv_num_text;
-      TextView tvNumText = ViewBindings.findChildViewById(rootView, id);
-      if (tvNumText == null) {
-        break missingId;
-      }
-
-      return new BoardReadHeaderBinding((ConstraintLayout) rootView, btnUploadComment, etComment,
-          etCommentInput, headerComment, headerCommentCnt, imgbtnDislike, imgbtnLike,
-          layoutPostEval, switchComment, tvCommentLabel, tvDislike, tvLabelComment, tvLike,
-          tvNumText);
+      return new BoardReadHeaderBinding((ConstraintLayout) rootView, btnUploadComment,
+          headerComment, headerCommentCnt, imgbtnDislike, imgbtnLike, layoutCommentInput,
+          layoutPostEval, switchComment, tvComment, tvCommentLabel, tvDislike, tvLabelComment,
+          tvLike);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

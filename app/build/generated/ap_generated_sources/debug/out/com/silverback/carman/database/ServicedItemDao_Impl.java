@@ -1,6 +1,7 @@
 package com.silverback.carman.database;
 
 import android.database.Cursor;
+import androidx.annotation.NonNull;
 import androidx.room.EntityInsertionAdapter;
 import androidx.room.RoomDatabase;
 import androidx.room.RoomSQLiteQuery;
@@ -25,33 +26,36 @@ public final class ServicedItemDao_Impl extends ServicedItemDao {
 
   private final SharedSQLiteStatement __preparedStmtOfDeleteServicedItem;
 
-  public ServicedItemDao_Impl(RoomDatabase __db) {
+  public ServicedItemDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
     this.__insertionAdapterOfServicedItemEntity = new EntityInsertionAdapter<ServicedItemEntity>(__db) {
       @Override
-      public String createQuery() {
+      @NonNull
+      protected String createQuery() {
         return "INSERT OR REPLACE INTO `ServicedItemEntity` (`item_id`,`svc_id`,`item_name`,`item_price`,`item_memo`) VALUES (nullif(?, 0),?,?,?,?)";
       }
 
       @Override
-      public void bind(SupportSQLiteStatement stmt, ServicedItemEntity value) {
-        stmt.bindLong(1, value.itemId);
-        stmt.bindLong(2, value.svcId);
-        if (value.itemName == null) {
-          stmt.bindNull(3);
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          final ServicedItemEntity entity) {
+        statement.bindLong(1, entity.itemId);
+        statement.bindLong(2, entity.svcId);
+        if (entity.itemName == null) {
+          statement.bindNull(3);
         } else {
-          stmt.bindString(3, value.itemName);
+          statement.bindString(3, entity.itemName);
         }
-        stmt.bindLong(4, value.itemPrice);
-        if (value.itemMemo == null) {
-          stmt.bindNull(5);
+        statement.bindLong(4, entity.itemPrice);
+        if (entity.itemMemo == null) {
+          statement.bindNull(5);
         } else {
-          stmt.bindString(5, value.itemMemo);
+          statement.bindString(5, entity.itemMemo);
         }
       }
     };
     this.__preparedStmtOfUppdateServicedItem = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "UPDATE ServicedItemEntity SET item_price = ?, item_memo = ? WHERE svc_id = ? AND item_name = ?";
         return _query;
@@ -59,6 +63,7 @@ public final class ServicedItemDao_Impl extends ServicedItemDao {
     };
     this.__preparedStmtOfDeleteServicedItem = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "DELETE FROM ServicedItemEntity WHERE svc_id = ? AND item_name = ?";
         return _query;
@@ -99,12 +104,15 @@ public final class ServicedItemDao_Impl extends ServicedItemDao {
     } else {
       _stmt.bindString(_argIndex, itemName);
     }
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfUppdateServicedItem.release(_stmt);
     }
   }
@@ -121,12 +129,15 @@ public final class ServicedItemDao_Impl extends ServicedItemDao {
     } else {
       _stmt.bindString(_argIndex, name);
     }
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfDeleteServicedItem.release(_stmt);
     }
   }
@@ -145,7 +156,7 @@ public final class ServicedItemDao_Impl extends ServicedItemDao {
     final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
     try {
       final int _result;
-      if(_cursor.moveToFirst()) {
+      if (_cursor.moveToFirst()) {
         _result = _cursor.getInt(0);
       } else {
         _result = 0;
@@ -170,7 +181,7 @@ public final class ServicedItemDao_Impl extends ServicedItemDao {
       final int _cursorIndexOfItemPrice = 1;
       final int _cursorIndexOfItemMemo = 2;
       final List<ServicedItemDao.ServicedItem> _result = new ArrayList<ServicedItemDao.ServicedItem>(_cursor.getCount());
-      while(_cursor.moveToNext()) {
+      while (_cursor.moveToNext()) {
         final ServicedItemDao.ServicedItem _item;
         _item = new ServicedItemDao.ServicedItem();
         if (_cursor.isNull(_cursorIndexOfItemName)) {
@@ -193,6 +204,7 @@ public final class ServicedItemDao_Impl extends ServicedItemDao {
     }
   }
 
+  @NonNull
   public static List<Class<?>> getRequiredConverters() {
     return Collections.emptyList();
   }

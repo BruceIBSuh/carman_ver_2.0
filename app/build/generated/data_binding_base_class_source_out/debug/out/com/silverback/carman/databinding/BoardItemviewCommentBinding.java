@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -35,9 +34,6 @@ public final class BoardItemviewCommentBinding implements ViewBinding {
   public final ConstraintLayout constraintComment;
 
   @NonNull
-  public final EditText etCommentReply;
-
-  @NonNull
   public final RelativeLayout headerReply;
 
   @NonNull
@@ -62,6 +58,9 @@ public final class BoardItemviewCommentBinding implements ViewBinding {
   public final TextView tvCommentContent;
 
   @NonNull
+  public final TextView tvCommentReply;
+
+  @NonNull
   public final TextView tvCommentTimestamp;
 
   @NonNull
@@ -75,18 +74,17 @@ public final class BoardItemviewCommentBinding implements ViewBinding {
 
   private BoardItemviewCommentBinding(@NonNull ConstraintLayout rootView,
       @NonNull Button btnLoadReply, @NonNull Button btnRegisterReply,
-      @NonNull ConstraintLayout constraintComment, @NonNull EditText etCommentReply,
-      @NonNull RelativeLayout headerReply, @NonNull TextView headerReplyCnt,
-      @NonNull ImageView imgCommentUser, @NonNull ImageView imgOverflow,
-      @NonNull RelativeLayout layoutReplyHeader, @NonNull RecyclerView recyclerviewReply,
-      @NonNull SwitchCompat switchReply, @NonNull TextView tvCommentContent,
+      @NonNull ConstraintLayout constraintComment, @NonNull RelativeLayout headerReply,
+      @NonNull TextView headerReplyCnt, @NonNull ImageView imgCommentUser,
+      @NonNull ImageView imgOverflow, @NonNull RelativeLayout layoutReplyHeader,
+      @NonNull RecyclerView recyclerviewReply, @NonNull SwitchCompat switchReply,
+      @NonNull TextView tvCommentContent, @NonNull TextView tvCommentReply,
       @NonNull TextView tvCommentTimestamp, @NonNull TextView tvCommentUser,
       @NonNull TextView tvHeaderReply, @NonNull TextView tvLabelReply) {
     this.rootView = rootView;
     this.btnLoadReply = btnLoadReply;
     this.btnRegisterReply = btnRegisterReply;
     this.constraintComment = constraintComment;
-    this.etCommentReply = etCommentReply;
     this.headerReply = headerReply;
     this.headerReplyCnt = headerReplyCnt;
     this.imgCommentUser = imgCommentUser;
@@ -95,6 +93,7 @@ public final class BoardItemviewCommentBinding implements ViewBinding {
     this.recyclerviewReply = recyclerviewReply;
     this.switchReply = switchReply;
     this.tvCommentContent = tvCommentContent;
+    this.tvCommentReply = tvCommentReply;
     this.tvCommentTimestamp = tvCommentTimestamp;
     this.tvCommentUser = tvCommentUser;
     this.tvHeaderReply = tvHeaderReply;
@@ -141,12 +140,6 @@ public final class BoardItemviewCommentBinding implements ViewBinding {
       }
 
       ConstraintLayout constraintComment = (ConstraintLayout) rootView;
-
-      id = R.id.et_comment_reply;
-      EditText etCommentReply = ViewBindings.findChildViewById(rootView, id);
-      if (etCommentReply == null) {
-        break missingId;
-      }
 
       id = R.id.header_reply;
       RelativeLayout headerReply = ViewBindings.findChildViewById(rootView, id);
@@ -196,6 +189,12 @@ public final class BoardItemviewCommentBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.tv_comment_reply;
+      TextView tvCommentReply = ViewBindings.findChildViewById(rootView, id);
+      if (tvCommentReply == null) {
+        break missingId;
+      }
+
       id = R.id.tv_comment_timestamp;
       TextView tvCommentTimestamp = ViewBindings.findChildViewById(rootView, id);
       if (tvCommentTimestamp == null) {
@@ -221,9 +220,9 @@ public final class BoardItemviewCommentBinding implements ViewBinding {
       }
 
       return new BoardItemviewCommentBinding((ConstraintLayout) rootView, btnLoadReply,
-          btnRegisterReply, constraintComment, etCommentReply, headerReply, headerReplyCnt,
-          imgCommentUser, imgOverflow, layoutReplyHeader, recyclerviewReply, switchReply,
-          tvCommentContent, tvCommentTimestamp, tvCommentUser, tvHeaderReply, tvLabelReply);
+          btnRegisterReply, constraintComment, headerReply, headerReplyCnt, imgCommentUser,
+          imgOverflow, layoutReplyHeader, recyclerviewReply, switchReply, tvCommentContent,
+          tvCommentReply, tvCommentTimestamp, tvCommentUser, tvHeaderReply, tvLabelReply);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

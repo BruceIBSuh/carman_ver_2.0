@@ -25,6 +25,9 @@ public final class BoardItemviewPostBinding implements ViewBinding {
   public final Guideline guideline;
 
   @NonNull
+  public final Guideline guideline6;
+
+  @NonNull
   public final ImageView imgAttached;
 
   @NonNull
@@ -46,6 +49,9 @@ public final class BoardItemviewPostBinding implements ViewBinding {
   public final TextView tvNumber;
 
   @NonNull
+  public final TextView tvPostImgnum;
+
+  @NonNull
   public final TextView tvPostOwner;
 
   @NonNull
@@ -55,13 +61,14 @@ public final class BoardItemviewPostBinding implements ViewBinding {
   public final TextView tvPostingDate;
 
   private BoardItemviewPostBinding(@NonNull ConstraintLayout rootView, @NonNull Guideline guideline,
-      @NonNull ImageView imgAttached, @NonNull ImageView imgIconCountComment,
-      @NonNull ImageView imgIconViewcount, @NonNull ImageView imgUser,
-      @NonNull TextView tvCountComment, @NonNull TextView tvCountViews, @NonNull TextView tvNumber,
-      @NonNull TextView tvPostOwner, @NonNull TextView tvPostTitle,
-      @NonNull TextView tvPostingDate) {
+      @NonNull Guideline guideline6, @NonNull ImageView imgAttached,
+      @NonNull ImageView imgIconCountComment, @NonNull ImageView imgIconViewcount,
+      @NonNull ImageView imgUser, @NonNull TextView tvCountComment, @NonNull TextView tvCountViews,
+      @NonNull TextView tvNumber, @NonNull TextView tvPostImgnum, @NonNull TextView tvPostOwner,
+      @NonNull TextView tvPostTitle, @NonNull TextView tvPostingDate) {
     this.rootView = rootView;
     this.guideline = guideline;
+    this.guideline6 = guideline6;
     this.imgAttached = imgAttached;
     this.imgIconCountComment = imgIconCountComment;
     this.imgIconViewcount = imgIconViewcount;
@@ -69,6 +76,7 @@ public final class BoardItemviewPostBinding implements ViewBinding {
     this.tvCountComment = tvCountComment;
     this.tvCountViews = tvCountViews;
     this.tvNumber = tvNumber;
+    this.tvPostImgnum = tvPostImgnum;
     this.tvPostOwner = tvPostOwner;
     this.tvPostTitle = tvPostTitle;
     this.tvPostingDate = tvPostingDate;
@@ -104,6 +112,12 @@ public final class BoardItemviewPostBinding implements ViewBinding {
       id = R.id.guideline;
       Guideline guideline = ViewBindings.findChildViewById(rootView, id);
       if (guideline == null) {
+        break missingId;
+      }
+
+      id = R.id.guideline6;
+      Guideline guideline6 = ViewBindings.findChildViewById(rootView, id);
+      if (guideline6 == null) {
         break missingId;
       }
 
@@ -149,6 +163,12 @@ public final class BoardItemviewPostBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.tv_post_imgnum;
+      TextView tvPostImgnum = ViewBindings.findChildViewById(rootView, id);
+      if (tvPostImgnum == null) {
+        break missingId;
+      }
+
       id = R.id.tv_post_owner;
       TextView tvPostOwner = ViewBindings.findChildViewById(rootView, id);
       if (tvPostOwner == null) {
@@ -167,9 +187,9 @@ public final class BoardItemviewPostBinding implements ViewBinding {
         break missingId;
       }
 
-      return new BoardItemviewPostBinding((ConstraintLayout) rootView, guideline, imgAttached,
-          imgIconCountComment, imgIconViewcount, imgUser, tvCountComment, tvCountViews, tvNumber,
-          tvPostOwner, tvPostTitle, tvPostingDate);
+      return new BoardItemviewPostBinding((ConstraintLayout) rootView, guideline, guideline6,
+          imgAttached, imgIconCountComment, imgIconViewcount, imgUser, tvCountComment, tvCountViews,
+          tvNumber, tvPostImgnum, tvPostOwner, tvPostTitle, tvPostingDate);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

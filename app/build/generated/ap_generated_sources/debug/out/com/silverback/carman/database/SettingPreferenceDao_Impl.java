@@ -1,6 +1,8 @@
 package com.silverback.carman.database;
 
 import android.database.Cursor;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.room.EntityInsertionAdapter;
 import androidx.room.RoomDatabase;
@@ -36,38 +38,41 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
 
   private final SharedSQLiteStatement __preparedStmtOfDeleteAutoPreference;
 
-  public SettingPreferenceDao_Impl(RoomDatabase __db) {
+  public SettingPreferenceDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
     this.__insertionAdapterOfSettingPreferenceEntity = new EntityInsertionAdapter<SettingPreferenceEntity>(__db) {
       @Override
-      public String createQuery() {
+      @NonNull
+      protected String createQuery() {
         return "INSERT OR ABORT INTO `SettingPreferenceEntity` (`rowid`,`auto_name`,`auto_info`,`fuel_type`,`total_mileage`,`avg_mileage`) VALUES (?,?,?,?,?,?)";
       }
 
       @Override
-      public void bind(SupportSQLiteStatement stmt, SettingPreferenceEntity value) {
-        stmt.bindLong(1, value.autoId);
-        if (value.autoName == null) {
-          stmt.bindNull(2);
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          final SettingPreferenceEntity entity) {
+        statement.bindLong(1, entity.autoId);
+        if (entity.autoName == null) {
+          statement.bindNull(2);
         } else {
-          stmt.bindString(2, value.autoName);
+          statement.bindString(2, entity.autoName);
         }
-        if (value.autoInfo == null) {
-          stmt.bindNull(3);
+        if (entity.autoInfo == null) {
+          statement.bindNull(3);
         } else {
-          stmt.bindString(3, value.autoInfo);
+          statement.bindString(3, entity.autoInfo);
         }
-        if (value.fuelType == null) {
-          stmt.bindNull(4);
+        if (entity.fuelType == null) {
+          statement.bindNull(4);
         } else {
-          stmt.bindString(4, value.fuelType);
+          statement.bindString(4, entity.fuelType);
         }
-        stmt.bindLong(5, value.totalMileage);
-        stmt.bindLong(6, value.avgMileage);
+        statement.bindLong(5, entity.totalMileage);
+        statement.bindLong(6, entity.avgMileage);
       }
     };
     this.__preparedStmtOfUpdateAutoName = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "UPDATE SettingPreferenceEntity SET auto_name=? WHERE rowid=?";
         return _query;
@@ -75,6 +80,7 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     };
     this.__preparedStmtOfUpdateAutoInfo = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "UPDATE SettingPreferenceEntity SET auto_info=? WHERE rowid=?";
         return _query;
@@ -82,6 +88,7 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     };
     this.__preparedStmtOfUpdateFuelType = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "UPDATE SettingPreferenceEntity SET fuel_type=? WHERE rowid=?";
         return _query;
@@ -89,6 +96,7 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     };
     this.__preparedStmtOfUpdateTotalMileage = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "UPDATE SettingPreferenceEntity SET total_mileage=? WHERE rowid=?";
         return _query;
@@ -96,6 +104,7 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     };
     this.__preparedStmtOfUpdateAvgMileage = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "UPDATE SettingPreferenceEntity SET avg_mileage=? WHERE rowid=?";
         return _query;
@@ -103,6 +112,7 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     };
     this.__preparedStmtOfDeleteAutoPreference = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "DELETE FROM SettingPreferenceEntity WHERE rowid=?";
         return _query;
@@ -134,12 +144,15 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     }
     _argIndex = 2;
     _stmt.bindLong(_argIndex, autoId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfUpdateAutoName.release(_stmt);
     }
   }
@@ -156,12 +169,15 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     }
     _argIndex = 2;
     _stmt.bindLong(_argIndex, autoId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfUpdateAutoInfo.release(_stmt);
     }
   }
@@ -178,12 +194,15 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     }
     _argIndex = 2;
     _stmt.bindLong(_argIndex, autoId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfUpdateFuelType.release(_stmt);
     }
   }
@@ -196,12 +215,15 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     _stmt.bindLong(_argIndex, totalMileage);
     _argIndex = 2;
     _stmt.bindLong(_argIndex, autoId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfUpdateTotalMileage.release(_stmt);
     }
   }
@@ -214,12 +236,15 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     _stmt.bindLong(_argIndex, avgMileage);
     _argIndex = 2;
     _stmt.bindLong(_argIndex, autoId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfUpdateAvgMileage.release(_stmt);
     }
   }
@@ -230,12 +255,15 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     final SupportSQLiteStatement _stmt = __preparedStmtOfDeleteAutoPreference.acquire();
     int _argIndex = 1;
     _stmt.bindLong(_argIndex, autoId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfDeleteAutoPreference.release(_stmt);
     }
   }
@@ -248,7 +276,7 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
     try {
       final int _result;
-      if(_cursor.moveToFirst()) {
+      if (_cursor.moveToFirst()) {
         _result = _cursor.getInt(0);
       } else {
         _result = 0;
@@ -264,15 +292,16 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
   public LiveData<List<SettingPreferenceDao.AutoNameId>> loadAutoNameId() {
     final String _sql = "SELECT rowid, auto_name FROM SettingPreferenceEntity ORDER BY rowid ASC";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"SettingPreferenceEntity"}, false, new Callable<List<SettingPreferenceDao.AutoNameId>>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"SettingPreferenceEntity"}, false, new Callable<List<SettingPreferenceDao.AutoNameId>>() {
       @Override
+      @Nullable
       public List<SettingPreferenceDao.AutoNameId> call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
           final int _cursorIndexOfRowid = 0;
           final int _cursorIndexOfAutoName = 1;
           final List<SettingPreferenceDao.AutoNameId> _result = new ArrayList<SettingPreferenceDao.AutoNameId>(_cursor.getCount());
-          while(_cursor.moveToNext()) {
+          while (_cursor.moveToNext()) {
             final SettingPreferenceDao.AutoNameId _item;
             _item = new SettingPreferenceDao.AutoNameId();
             _item.rowid = _cursor.getInt(_cursorIndexOfRowid);
@@ -302,8 +331,9 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
     int _argIndex = 1;
     _statement.bindLong(_argIndex, autoId);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"SettingPreferenceEntity"}, false, new Callable<SettingPreferenceDao.SettingPreference>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"SettingPreferenceEntity"}, false, new Callable<SettingPreferenceDao.SettingPreference>() {
       @Override
+      @Nullable
       public SettingPreferenceDao.SettingPreference call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
@@ -313,7 +343,7 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
           final int _cursorIndexOfTotalMileage = 3;
           final int _cursorIndexOfAvgMileage = 4;
           final SettingPreferenceDao.SettingPreference _result;
-          if(_cursor.moveToFirst()) {
+          if (_cursor.moveToFirst()) {
             _result = new SettingPreferenceDao.SettingPreference();
             if (_cursor.isNull(_cursorIndexOfAutoName)) {
               _result.autoName = null;
@@ -358,7 +388,7 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
     try {
       final String _result;
-      if(_cursor.moveToFirst()) {
+      if (_cursor.moveToFirst()) {
         if (_cursor.isNull(0)) {
           _result = null;
         } else {
@@ -384,7 +414,7 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
     try {
       final String _result;
-      if(_cursor.moveToFirst()) {
+      if (_cursor.moveToFirst()) {
         if (_cursor.isNull(0)) {
           _result = null;
         } else {
@@ -410,7 +440,7 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
     try {
       final int _result;
-      if(_cursor.moveToFirst()) {
+      if (_cursor.moveToFirst()) {
         _result = _cursor.getInt(0);
       } else {
         _result = 0;
@@ -428,13 +458,14 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
     int _argIndex = 1;
     _statement.bindLong(_argIndex, autoId);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"SettingPreferenceEntity"}, false, new Callable<String>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"SettingPreferenceEntity"}, false, new Callable<String>() {
       @Override
+      @Nullable
       public String call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
           final String _result;
-          if(_cursor.moveToFirst()) {
+          if (_cursor.moveToFirst()) {
             if (_cursor.isNull(0)) {
               _result = null;
             } else {
@@ -456,6 +487,7 @@ public final class SettingPreferenceDao_Impl extends SettingPreferenceDao {
     });
   }
 
+  @NonNull
   public static List<Class<?>> getRequiredConverters() {
     return Collections.emptyList();
   }

@@ -3,24 +3,19 @@ package com.silverback.carman.database;
 import androidx.annotation.NonNull;
 import androidx.room.DatabaseConfiguration;
 import androidx.room.InvalidationTracker;
+import androidx.room.RoomDatabase;
 import androidx.room.RoomOpenHelper;
-import androidx.room.RoomOpenHelper.Delegate;
-import androidx.room.RoomOpenHelper.ValidationResult;
 import androidx.room.migration.AutoMigrationSpec;
 import androidx.room.migration.Migration;
 import androidx.room.util.DBUtil;
 import androidx.room.util.TableInfo;
-import androidx.room.util.TableInfo.Column;
-import androidx.room.util.TableInfo.ForeignKey;
-import androidx.room.util.TableInfo.Index;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.sqlite.db.SupportSQLiteOpenHelper;
-import androidx.sqlite.db.SupportSQLiteOpenHelper.Callback;
-import androidx.sqlite.db.SupportSQLiteOpenHelper.Configuration;
 import java.lang.Class;
 import java.lang.Override;
 import java.lang.String;
 import java.lang.SuppressWarnings;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -43,70 +38,76 @@ public final class CarmanDatabase_Impl extends CarmanDatabase {
   private volatile SettingPreferenceDao _settingPreferenceDao;
 
   @Override
-  protected SupportSQLiteOpenHelper createOpenHelper(DatabaseConfiguration configuration) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(configuration, new RoomOpenHelper.Delegate(1) {
+  @NonNull
+  protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(1) {
       @Override
-      public void createAllTables(SupportSQLiteDatabase _db) {
-        _db.execSQL("CREATE TABLE IF NOT EXISTS `ExpenseBaseEntity` (`rowid` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `autoId` INTEGER NOT NULL, `date_time` INTEGER NOT NULL, `mileage` INTEGER NOT NULL, `category` INTEGER NOT NULL, `total_expense` INTEGER NOT NULL)");
-        _db.execSQL("CREATE TABLE IF NOT EXISTS `GasManagerEntity` (`gas_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `base_id` INTEGER NOT NULL, `stn_name` TEXT, `stn_addrs` TEXT, `stn_id` TEXT, `unit_price` INTEGER NOT NULL, `gas_payment` INTEGER NOT NULL, `gas_amount` INTEGER NOT NULL, `wash_payment` INTEGER NOT NULL, `extra_payment` INTEGER NOT NULL, `extra_detail` TEXT, FOREIGN KEY(`base_id`) REFERENCES `ExpenseBaseEntity`(`rowid`) ON UPDATE NO ACTION ON DELETE NO ACTION )");
-        _db.execSQL("CREATE INDEX IF NOT EXISTS `index_GasManagerEntity_base_id` ON `GasManagerEntity` (`base_id`)");
-        _db.execSQL("CREATE TABLE IF NOT EXISTS `ServiceManagerEntity` (`service_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `base_id` INTEGER NOT NULL, `service_center` TEXT, `service_addrs` TEXT, FOREIGN KEY(`base_id`) REFERENCES `ExpenseBaseEntity`(`rowid`) ON UPDATE NO ACTION ON DELETE NO ACTION )");
-        _db.execSQL("CREATE INDEX IF NOT EXISTS `index_ServiceManagerEntity_base_id` ON `ServiceManagerEntity` (`base_id`)");
-        _db.execSQL("CREATE TABLE IF NOT EXISTS `ServicedItemEntity` (`item_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `svc_id` INTEGER NOT NULL, `item_name` TEXT, `item_price` INTEGER NOT NULL, `item_memo` TEXT, FOREIGN KEY(`svc_id`) REFERENCES `ServiceManagerEntity`(`service_id`) ON UPDATE NO ACTION ON DELETE NO ACTION )");
-        _db.execSQL("CREATE INDEX IF NOT EXISTS `index_ServicedItemEntity_svc_id` ON `ServicedItemEntity` (`svc_id`)");
-        _db.execSQL("CREATE TABLE IF NOT EXISTS `FavProviderEntity` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `UNI_ID` TEXT, `category` INTEGER NOT NULL, `placeholder` INTEGER NOT NULL, `OS_NM` TEXT, `POLL_DIV_CD` TEXT, `VAN_ADR` TEXT, `NEW_ADR` TEXT, `geo_latitude` REAL NOT NULL, `geo_longitude` REAL NOT NULL, `CAR_WASH_YN` TEXT, `CVS_YN` TEXT, `MAINT_YN` TEXT, `OIL_PRICES` TEXT, `PREV_PRICES` TEXT)");
-        _db.execSQL("CREATE TABLE IF NOT EXISTS `SettingPreferenceEntity` (`rowid` INTEGER NOT NULL, `auto_name` TEXT, `auto_info` TEXT, `fuel_type` TEXT, `total_mileage` INTEGER NOT NULL, `avg_mileage` INTEGER NOT NULL, PRIMARY KEY(`rowid`))");
-        _db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        _db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a485bcd352122a13c681ddbd3aee4bb0')");
+      public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `ExpenseBaseEntity` (`rowid` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `autoId` INTEGER NOT NULL, `date_time` INTEGER NOT NULL, `mileage` INTEGER NOT NULL, `category` INTEGER NOT NULL, `total_expense` INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `GasManagerEntity` (`gas_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `base_id` INTEGER NOT NULL, `stn_name` TEXT, `stn_addrs` TEXT, `stn_id` TEXT, `unit_price` INTEGER NOT NULL, `gas_payment` INTEGER NOT NULL, `gas_amount` INTEGER NOT NULL, `wash_payment` INTEGER NOT NULL, `extra_payment` INTEGER NOT NULL, `extra_detail` TEXT, FOREIGN KEY(`base_id`) REFERENCES `ExpenseBaseEntity`(`rowid`) ON UPDATE NO ACTION ON DELETE NO ACTION )");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_GasManagerEntity_base_id` ON `GasManagerEntity` (`base_id`)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `ServiceManagerEntity` (`service_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `base_id` INTEGER NOT NULL, `service_center` TEXT, `service_addrs` TEXT, FOREIGN KEY(`base_id`) REFERENCES `ExpenseBaseEntity`(`rowid`) ON UPDATE NO ACTION ON DELETE NO ACTION )");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_ServiceManagerEntity_base_id` ON `ServiceManagerEntity` (`base_id`)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `ServicedItemEntity` (`item_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `svc_id` INTEGER NOT NULL, `item_name` TEXT, `item_price` INTEGER NOT NULL, `item_memo` TEXT, FOREIGN KEY(`svc_id`) REFERENCES `ServiceManagerEntity`(`service_id`) ON UPDATE NO ACTION ON DELETE NO ACTION )");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_ServicedItemEntity_svc_id` ON `ServicedItemEntity` (`svc_id`)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `FavProviderEntity` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `UNI_ID` TEXT, `category` INTEGER NOT NULL, `placeholder` INTEGER NOT NULL, `OS_NM` TEXT, `POLL_DIV_CD` TEXT, `VAN_ADR` TEXT, `NEW_ADR` TEXT, `geo_latitude` REAL NOT NULL, `geo_longitude` REAL NOT NULL, `CAR_WASH_YN` TEXT, `CVS_YN` TEXT, `MAINT_YN` TEXT, `OIL_PRICES` TEXT, `PREV_PRICES` TEXT)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `SettingPreferenceEntity` (`rowid` INTEGER NOT NULL, `auto_name` TEXT, `auto_info` TEXT, `fuel_type` TEXT, `total_mileage` INTEGER NOT NULL, `avg_mileage` INTEGER NOT NULL, PRIMARY KEY(`rowid`))");
+        db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a485bcd352122a13c681ddbd3aee4bb0')");
       }
 
       @Override
-      public void dropAllTables(SupportSQLiteDatabase _db) {
-        _db.execSQL("DROP TABLE IF EXISTS `ExpenseBaseEntity`");
-        _db.execSQL("DROP TABLE IF EXISTS `GasManagerEntity`");
-        _db.execSQL("DROP TABLE IF EXISTS `ServiceManagerEntity`");
-        _db.execSQL("DROP TABLE IF EXISTS `ServicedItemEntity`");
-        _db.execSQL("DROP TABLE IF EXISTS `FavProviderEntity`");
-        _db.execSQL("DROP TABLE IF EXISTS `SettingPreferenceEntity`");
-        if (mCallbacks != null) {
-          for (int _i = 0, _size = mCallbacks.size(); _i < _size; _i++) {
-            mCallbacks.get(_i).onDestructiveMigration(_db);
+      public void dropAllTables(@NonNull final SupportSQLiteDatabase db) {
+        db.execSQL("DROP TABLE IF EXISTS `ExpenseBaseEntity`");
+        db.execSQL("DROP TABLE IF EXISTS `GasManagerEntity`");
+        db.execSQL("DROP TABLE IF EXISTS `ServiceManagerEntity`");
+        db.execSQL("DROP TABLE IF EXISTS `ServicedItemEntity`");
+        db.execSQL("DROP TABLE IF EXISTS `FavProviderEntity`");
+        db.execSQL("DROP TABLE IF EXISTS `SettingPreferenceEntity`");
+        final List<? extends RoomDatabase.Callback> _callbacks = mCallbacks;
+        if (_callbacks != null) {
+          for (RoomDatabase.Callback _callback : _callbacks) {
+            _callback.onDestructiveMigration(db);
           }
         }
       }
 
       @Override
-      public void onCreate(SupportSQLiteDatabase _db) {
-        if (mCallbacks != null) {
-          for (int _i = 0, _size = mCallbacks.size(); _i < _size; _i++) {
-            mCallbacks.get(_i).onCreate(_db);
+      public void onCreate(@NonNull final SupportSQLiteDatabase db) {
+        final List<? extends RoomDatabase.Callback> _callbacks = mCallbacks;
+        if (_callbacks != null) {
+          for (RoomDatabase.Callback _callback : _callbacks) {
+            _callback.onCreate(db);
           }
         }
       }
 
       @Override
-      public void onOpen(SupportSQLiteDatabase _db) {
-        mDatabase = _db;
-        _db.execSQL("PRAGMA foreign_keys = ON");
-        internalInitInvalidationTracker(_db);
-        if (mCallbacks != null) {
-          for (int _i = 0, _size = mCallbacks.size(); _i < _size; _i++) {
-            mCallbacks.get(_i).onOpen(_db);
+      public void onOpen(@NonNull final SupportSQLiteDatabase db) {
+        mDatabase = db;
+        db.execSQL("PRAGMA foreign_keys = ON");
+        internalInitInvalidationTracker(db);
+        final List<? extends RoomDatabase.Callback> _callbacks = mCallbacks;
+        if (_callbacks != null) {
+          for (RoomDatabase.Callback _callback : _callbacks) {
+            _callback.onOpen(db);
           }
         }
       }
 
       @Override
-      public void onPreMigrate(SupportSQLiteDatabase _db) {
-        DBUtil.dropFtsSyncTriggers(_db);
+      public void onPreMigrate(@NonNull final SupportSQLiteDatabase db) {
+        DBUtil.dropFtsSyncTriggers(db);
       }
 
       @Override
-      public void onPostMigrate(SupportSQLiteDatabase _db) {
+      public void onPostMigrate(@NonNull final SupportSQLiteDatabase db) {
       }
 
       @Override
-      public RoomOpenHelper.ValidationResult onValidateSchema(SupportSQLiteDatabase _db) {
+      @NonNull
+      public RoomOpenHelper.ValidationResult onValidateSchema(
+          @NonNull final SupportSQLiteDatabase db) {
         final HashMap<String, TableInfo.Column> _columnsExpenseBaseEntity = new HashMap<String, TableInfo.Column>(6);
         _columnsExpenseBaseEntity.put("rowid", new TableInfo.Column("rowid", "INTEGER", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsExpenseBaseEntity.put("autoId", new TableInfo.Column("autoId", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
@@ -117,8 +118,8 @@ public final class CarmanDatabase_Impl extends CarmanDatabase {
         final HashSet<TableInfo.ForeignKey> _foreignKeysExpenseBaseEntity = new HashSet<TableInfo.ForeignKey>(0);
         final HashSet<TableInfo.Index> _indicesExpenseBaseEntity = new HashSet<TableInfo.Index>(0);
         final TableInfo _infoExpenseBaseEntity = new TableInfo("ExpenseBaseEntity", _columnsExpenseBaseEntity, _foreignKeysExpenseBaseEntity, _indicesExpenseBaseEntity);
-        final TableInfo _existingExpenseBaseEntity = TableInfo.read(_db, "ExpenseBaseEntity");
-        if (! _infoExpenseBaseEntity.equals(_existingExpenseBaseEntity)) {
+        final TableInfo _existingExpenseBaseEntity = TableInfo.read(db, "ExpenseBaseEntity");
+        if (!_infoExpenseBaseEntity.equals(_existingExpenseBaseEntity)) {
           return new RoomOpenHelper.ValidationResult(false, "ExpenseBaseEntity(com.silverback.carman.database.ExpenseBaseEntity).\n"
                   + " Expected:\n" + _infoExpenseBaseEntity + "\n"
                   + " Found:\n" + _existingExpenseBaseEntity);
@@ -136,12 +137,12 @@ public final class CarmanDatabase_Impl extends CarmanDatabase {
         _columnsGasManagerEntity.put("extra_payment", new TableInfo.Column("extra_payment", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsGasManagerEntity.put("extra_detail", new TableInfo.Column("extra_detail", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
         final HashSet<TableInfo.ForeignKey> _foreignKeysGasManagerEntity = new HashSet<TableInfo.ForeignKey>(1);
-        _foreignKeysGasManagerEntity.add(new TableInfo.ForeignKey("ExpenseBaseEntity", "NO ACTION", "NO ACTION",Arrays.asList("base_id"), Arrays.asList("rowid")));
+        _foreignKeysGasManagerEntity.add(new TableInfo.ForeignKey("ExpenseBaseEntity", "NO ACTION", "NO ACTION", Arrays.asList("base_id"), Arrays.asList("rowid")));
         final HashSet<TableInfo.Index> _indicesGasManagerEntity = new HashSet<TableInfo.Index>(1);
         _indicesGasManagerEntity.add(new TableInfo.Index("index_GasManagerEntity_base_id", false, Arrays.asList("base_id"), Arrays.asList("ASC")));
         final TableInfo _infoGasManagerEntity = new TableInfo("GasManagerEntity", _columnsGasManagerEntity, _foreignKeysGasManagerEntity, _indicesGasManagerEntity);
-        final TableInfo _existingGasManagerEntity = TableInfo.read(_db, "GasManagerEntity");
-        if (! _infoGasManagerEntity.equals(_existingGasManagerEntity)) {
+        final TableInfo _existingGasManagerEntity = TableInfo.read(db, "GasManagerEntity");
+        if (!_infoGasManagerEntity.equals(_existingGasManagerEntity)) {
           return new RoomOpenHelper.ValidationResult(false, "GasManagerEntity(com.silverback.carman.database.GasManagerEntity).\n"
                   + " Expected:\n" + _infoGasManagerEntity + "\n"
                   + " Found:\n" + _existingGasManagerEntity);
@@ -152,12 +153,12 @@ public final class CarmanDatabase_Impl extends CarmanDatabase {
         _columnsServiceManagerEntity.put("service_center", new TableInfo.Column("service_center", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsServiceManagerEntity.put("service_addrs", new TableInfo.Column("service_addrs", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
         final HashSet<TableInfo.ForeignKey> _foreignKeysServiceManagerEntity = new HashSet<TableInfo.ForeignKey>(1);
-        _foreignKeysServiceManagerEntity.add(new TableInfo.ForeignKey("ExpenseBaseEntity", "NO ACTION", "NO ACTION",Arrays.asList("base_id"), Arrays.asList("rowid")));
+        _foreignKeysServiceManagerEntity.add(new TableInfo.ForeignKey("ExpenseBaseEntity", "NO ACTION", "NO ACTION", Arrays.asList("base_id"), Arrays.asList("rowid")));
         final HashSet<TableInfo.Index> _indicesServiceManagerEntity = new HashSet<TableInfo.Index>(1);
         _indicesServiceManagerEntity.add(new TableInfo.Index("index_ServiceManagerEntity_base_id", false, Arrays.asList("base_id"), Arrays.asList("ASC")));
         final TableInfo _infoServiceManagerEntity = new TableInfo("ServiceManagerEntity", _columnsServiceManagerEntity, _foreignKeysServiceManagerEntity, _indicesServiceManagerEntity);
-        final TableInfo _existingServiceManagerEntity = TableInfo.read(_db, "ServiceManagerEntity");
-        if (! _infoServiceManagerEntity.equals(_existingServiceManagerEntity)) {
+        final TableInfo _existingServiceManagerEntity = TableInfo.read(db, "ServiceManagerEntity");
+        if (!_infoServiceManagerEntity.equals(_existingServiceManagerEntity)) {
           return new RoomOpenHelper.ValidationResult(false, "ServiceManagerEntity(com.silverback.carman.database.ServiceManagerEntity).\n"
                   + " Expected:\n" + _infoServiceManagerEntity + "\n"
                   + " Found:\n" + _existingServiceManagerEntity);
@@ -169,12 +170,12 @@ public final class CarmanDatabase_Impl extends CarmanDatabase {
         _columnsServicedItemEntity.put("item_price", new TableInfo.Column("item_price", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsServicedItemEntity.put("item_memo", new TableInfo.Column("item_memo", "TEXT", false, 0, null, TableInfo.CREATED_FROM_ENTITY));
         final HashSet<TableInfo.ForeignKey> _foreignKeysServicedItemEntity = new HashSet<TableInfo.ForeignKey>(1);
-        _foreignKeysServicedItemEntity.add(new TableInfo.ForeignKey("ServiceManagerEntity", "NO ACTION", "NO ACTION",Arrays.asList("svc_id"), Arrays.asList("service_id")));
+        _foreignKeysServicedItemEntity.add(new TableInfo.ForeignKey("ServiceManagerEntity", "NO ACTION", "NO ACTION", Arrays.asList("svc_id"), Arrays.asList("service_id")));
         final HashSet<TableInfo.Index> _indicesServicedItemEntity = new HashSet<TableInfo.Index>(1);
         _indicesServicedItemEntity.add(new TableInfo.Index("index_ServicedItemEntity_svc_id", false, Arrays.asList("svc_id"), Arrays.asList("ASC")));
         final TableInfo _infoServicedItemEntity = new TableInfo("ServicedItemEntity", _columnsServicedItemEntity, _foreignKeysServicedItemEntity, _indicesServicedItemEntity);
-        final TableInfo _existingServicedItemEntity = TableInfo.read(_db, "ServicedItemEntity");
-        if (! _infoServicedItemEntity.equals(_existingServicedItemEntity)) {
+        final TableInfo _existingServicedItemEntity = TableInfo.read(db, "ServicedItemEntity");
+        if (!_infoServicedItemEntity.equals(_existingServicedItemEntity)) {
           return new RoomOpenHelper.ValidationResult(false, "ServicedItemEntity(com.silverback.carman.database.ServicedItemEntity).\n"
                   + " Expected:\n" + _infoServicedItemEntity + "\n"
                   + " Found:\n" + _existingServicedItemEntity);
@@ -198,8 +199,8 @@ public final class CarmanDatabase_Impl extends CarmanDatabase {
         final HashSet<TableInfo.ForeignKey> _foreignKeysFavProviderEntity = new HashSet<TableInfo.ForeignKey>(0);
         final HashSet<TableInfo.Index> _indicesFavProviderEntity = new HashSet<TableInfo.Index>(0);
         final TableInfo _infoFavProviderEntity = new TableInfo("FavProviderEntity", _columnsFavProviderEntity, _foreignKeysFavProviderEntity, _indicesFavProviderEntity);
-        final TableInfo _existingFavProviderEntity = TableInfo.read(_db, "FavProviderEntity");
-        if (! _infoFavProviderEntity.equals(_existingFavProviderEntity)) {
+        final TableInfo _existingFavProviderEntity = TableInfo.read(db, "FavProviderEntity");
+        if (!_infoFavProviderEntity.equals(_existingFavProviderEntity)) {
           return new RoomOpenHelper.ValidationResult(false, "FavProviderEntity(com.silverback.carman.database.FavProviderEntity).\n"
                   + " Expected:\n" + _infoFavProviderEntity + "\n"
                   + " Found:\n" + _existingFavProviderEntity);
@@ -214,8 +215,8 @@ public final class CarmanDatabase_Impl extends CarmanDatabase {
         final HashSet<TableInfo.ForeignKey> _foreignKeysSettingPreferenceEntity = new HashSet<TableInfo.ForeignKey>(0);
         final HashSet<TableInfo.Index> _indicesSettingPreferenceEntity = new HashSet<TableInfo.Index>(0);
         final TableInfo _infoSettingPreferenceEntity = new TableInfo("SettingPreferenceEntity", _columnsSettingPreferenceEntity, _foreignKeysSettingPreferenceEntity, _indicesSettingPreferenceEntity);
-        final TableInfo _existingSettingPreferenceEntity = TableInfo.read(_db, "SettingPreferenceEntity");
-        if (! _infoSettingPreferenceEntity.equals(_existingSettingPreferenceEntity)) {
+        final TableInfo _existingSettingPreferenceEntity = TableInfo.read(db, "SettingPreferenceEntity");
+        if (!_infoSettingPreferenceEntity.equals(_existingSettingPreferenceEntity)) {
           return new RoomOpenHelper.ValidationResult(false, "SettingPreferenceEntity(com.silverback.carman.database.SettingPreferenceEntity).\n"
                   + " Expected:\n" + _infoSettingPreferenceEntity + "\n"
                   + " Found:\n" + _existingSettingPreferenceEntity);
@@ -223,18 +224,16 @@ public final class CarmanDatabase_Impl extends CarmanDatabase {
         return new RoomOpenHelper.ValidationResult(true, null);
       }
     }, "a485bcd352122a13c681ddbd3aee4bb0", "a3ed981ab2567133684d5eccbfc128ff");
-    final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(configuration.context)
-        .name(configuration.name)
-        .callback(_openCallback)
-        .build();
-    final SupportSQLiteOpenHelper _helper = configuration.sqliteOpenHelperFactory.create(_sqliteConfig);
+    final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
+    final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;
   }
 
   @Override
+  @NonNull
   protected InvalidationTracker createInvalidationTracker() {
     final HashMap<String, String> _shadowTablesMap = new HashMap<String, String>(0);
-    HashMap<String, Set<String>> _viewTables = new HashMap<String, Set<String>>(0);
+    final HashMap<String, Set<String>> _viewTables = new HashMap<String, Set<String>>(0);
     return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "ExpenseBaseEntity","GasManagerEntity","ServiceManagerEntity","ServicedItemEntity","FavProviderEntity","SettingPreferenceEntity");
   }
 
@@ -242,7 +241,7 @@ public final class CarmanDatabase_Impl extends CarmanDatabase {
   public void clearAllTables() {
     super.assertNotMainThread();
     final SupportSQLiteDatabase _db = super.getOpenHelper().getWritableDatabase();
-    boolean _supportsDeferForeignKeys = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP;
+    final boolean _supportsDeferForeignKeys = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP;
     try {
       if (!_supportsDeferForeignKeys) {
         _db.execSQL("PRAGMA foreign_keys = FALSE");
@@ -271,6 +270,7 @@ public final class CarmanDatabase_Impl extends CarmanDatabase {
   }
 
   @Override
+  @NonNull
   protected Map<Class<?>, List<Class<?>>> getRequiredTypeConverters() {
     final HashMap<Class<?>, List<Class<?>>> _typeConvertersMap = new HashMap<Class<?>, List<Class<?>>>();
     _typeConvertersMap.put(ExpenseBaseDao.class, ExpenseBaseDao_Impl.getRequiredConverters());
@@ -283,15 +283,18 @@ public final class CarmanDatabase_Impl extends CarmanDatabase {
   }
 
   @Override
+  @NonNull
   public Set<Class<? extends AutoMigrationSpec>> getRequiredAutoMigrationSpecs() {
     final HashSet<Class<? extends AutoMigrationSpec>> _autoMigrationSpecsSet = new HashSet<Class<? extends AutoMigrationSpec>>();
     return _autoMigrationSpecsSet;
   }
 
   @Override
+  @NonNull
   public List<Migration> getAutoMigrations(
-      @NonNull Map<Class<? extends AutoMigrationSpec>, AutoMigrationSpec> autoMigrationSpecsMap) {
-    return Arrays.asList();
+      @NonNull final Map<Class<? extends AutoMigrationSpec>, AutoMigrationSpec> autoMigrationSpecs) {
+    final List<Migration> _autoMigrations = new ArrayList<Migration>();
+    return _autoMigrations;
   }
 
   @Override

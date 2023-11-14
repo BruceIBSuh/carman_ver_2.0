@@ -63,19 +63,16 @@ public final class DialogRegisterProviderBinding implements ViewBinding {
   public final ConstraintLayout rootviewRegister;
 
   @NonNull
-  public final Spinner spinnerCompany;
-
-  @NonNull
   public final Spinner spinnerSido;
 
   @NonNull
   public final Spinner spinnerSigun;
 
   @NonNull
-  public final TextView tvLabelAddress;
+  public final TextView tvCommentLength;
 
   @NonNull
-  public final TextView tvLabelCompany;
+  public final TextView tvLabelAddress;
 
   @NonNull
   public final TextView tvLabelLocation;
@@ -105,8 +102,8 @@ public final class DialogRegisterProviderBinding implements ViewBinding {
       @NonNull TextView expenseTvLabelRating, @NonNull Guideline guideline7,
       @NonNull ProgressBar progbarLocation, @NonNull ProgressBar progbarRegister,
       @NonNull RatingBar rbService, @NonNull ConstraintLayout rootviewRegister,
-      @NonNull Spinner spinnerCompany, @NonNull Spinner spinnerSido, @NonNull Spinner spinnerSigun,
-      @NonNull TextView tvLabelAddress, @NonNull TextView tvLabelCompany,
+      @NonNull Spinner spinnerSido, @NonNull Spinner spinnerSigun,
+      @NonNull TextView tvCommentLength, @NonNull TextView tvLabelAddress,
       @NonNull TextView tvLabelLocation, @NonNull TextView tvLabelPhone,
       @NonNull TextView tvLabelRegion, @NonNull TextView tvRegisterTitle, @NonNull TextView tvSido,
       @NonNull TextView tvSigun, @NonNull View viewRegisterTitle) {
@@ -123,11 +120,10 @@ public final class DialogRegisterProviderBinding implements ViewBinding {
     this.progbarRegister = progbarRegister;
     this.rbService = rbService;
     this.rootviewRegister = rootviewRegister;
-    this.spinnerCompany = spinnerCompany;
     this.spinnerSido = spinnerSido;
     this.spinnerSigun = spinnerSigun;
+    this.tvCommentLength = tvCommentLength;
     this.tvLabelAddress = tvLabelAddress;
-    this.tvLabelCompany = tvLabelCompany;
     this.tvLabelLocation = tvLabelLocation;
     this.tvLabelPhone = tvLabelPhone;
     this.tvLabelRegion = tvLabelRegion;
@@ -232,12 +228,6 @@ public final class DialogRegisterProviderBinding implements ViewBinding {
 
       ConstraintLayout rootviewRegister = (ConstraintLayout) rootView;
 
-      id = R.id.spinner_company;
-      Spinner spinnerCompany = ViewBindings.findChildViewById(rootView, id);
-      if (spinnerCompany == null) {
-        break missingId;
-      }
-
       id = R.id.spinner_sido;
       Spinner spinnerSido = ViewBindings.findChildViewById(rootView, id);
       if (spinnerSido == null) {
@@ -250,15 +240,15 @@ public final class DialogRegisterProviderBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.tv_label_address;
-      TextView tvLabelAddress = ViewBindings.findChildViewById(rootView, id);
-      if (tvLabelAddress == null) {
+      id = R.id.tv_comment_length;
+      TextView tvCommentLength = ViewBindings.findChildViewById(rootView, id);
+      if (tvCommentLength == null) {
         break missingId;
       }
 
-      id = R.id.tv_label_company;
-      TextView tvLabelCompany = ViewBindings.findChildViewById(rootView, id);
-      if (tvLabelCompany == null) {
+      id = R.id.tv_label_address;
+      TextView tvLabelAddress = ViewBindings.findChildViewById(rootView, id);
+      if (tvLabelAddress == null) {
         break missingId;
       }
 
@@ -307,9 +297,9 @@ public final class DialogRegisterProviderBinding implements ViewBinding {
       return new DialogRegisterProviderBinding((ConstraintLayout) rootView, btnCurrentLocation,
           etAddrsDetail, etPhone, etServiceComment, expenseBtnResetRatingbar, expenseTvComment,
           expenseTvLabelRating, guideline7, progbarLocation, progbarRegister, rbService,
-          rootviewRegister, spinnerCompany, spinnerSido, spinnerSigun, tvLabelAddress,
-          tvLabelCompany, tvLabelLocation, tvLabelPhone, tvLabelRegion, tvRegisterTitle, tvSido,
-          tvSigun, viewRegisterTitle);
+          rootviewRegister, spinnerSido, spinnerSigun, tvCommentLength, tvLabelAddress,
+          tvLabelLocation, tvLabelPhone, tvLabelRegion, tvRegisterTitle, tvSido, tvSigun,
+          viewRegisterTitle);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

@@ -1,6 +1,8 @@
 package com.silverback.carman.database;
 
 import android.database.Cursor;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.room.EntityInsertionAdapter;
 import androidx.room.RoomDatabase;
@@ -27,66 +29,72 @@ public final class ServiceManagerDao_Impl extends ServiceManagerDao {
 
   private final EntityInsertionAdapter<ServicedItemEntity> __insertionAdapterOfServicedItemEntity;
 
-  public ServiceManagerDao_Impl(RoomDatabase __db) {
+  public ServiceManagerDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
     this.__insertionAdapterOfExpenseBaseEntity = new EntityInsertionAdapter<ExpenseBaseEntity>(__db) {
       @Override
-      public String createQuery() {
+      @NonNull
+      protected String createQuery() {
         return "INSERT OR REPLACE INTO `ExpenseBaseEntity` (`rowid`,`autoId`,`date_time`,`mileage`,`category`,`total_expense`) VALUES (nullif(?, 0),?,?,?,?,?)";
       }
 
       @Override
-      public void bind(SupportSQLiteStatement stmt, ExpenseBaseEntity value) {
-        stmt.bindLong(1, value.rowId);
-        stmt.bindLong(2, value.autoId);
-        stmt.bindLong(3, value.dateTime);
-        stmt.bindLong(4, value.mileage);
-        stmt.bindLong(5, value.category);
-        stmt.bindLong(6, value.totalExpense);
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          final ExpenseBaseEntity entity) {
+        statement.bindLong(1, entity.rowId);
+        statement.bindLong(2, entity.autoId);
+        statement.bindLong(3, entity.dateTime);
+        statement.bindLong(4, entity.mileage);
+        statement.bindLong(5, entity.category);
+        statement.bindLong(6, entity.totalExpense);
       }
     };
     this.__insertionAdapterOfServiceManagerEntity = new EntityInsertionAdapter<ServiceManagerEntity>(__db) {
       @Override
-      public String createQuery() {
+      @NonNull
+      protected String createQuery() {
         return "INSERT OR REPLACE INTO `ServiceManagerEntity` (`service_id`,`base_id`,`service_center`,`service_addrs`) VALUES (nullif(?, 0),?,?,?)";
       }
 
       @Override
-      public void bind(SupportSQLiteStatement stmt, ServiceManagerEntity value) {
-        stmt.bindLong(1, value.serviceId);
-        stmt.bindLong(2, value.baseId);
-        if (value.serviceCenter == null) {
-          stmt.bindNull(3);
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          final ServiceManagerEntity entity) {
+        statement.bindLong(1, entity.serviceId);
+        statement.bindLong(2, entity.baseId);
+        if (entity.serviceCenter == null) {
+          statement.bindNull(3);
         } else {
-          stmt.bindString(3, value.serviceCenter);
+          statement.bindString(3, entity.serviceCenter);
         }
-        if (value.serviceAddrs == null) {
-          stmt.bindNull(4);
+        if (entity.serviceAddrs == null) {
+          statement.bindNull(4);
         } else {
-          stmt.bindString(4, value.serviceAddrs);
+          statement.bindString(4, entity.serviceAddrs);
         }
       }
     };
     this.__insertionAdapterOfServicedItemEntity = new EntityInsertionAdapter<ServicedItemEntity>(__db) {
       @Override
-      public String createQuery() {
+      @NonNull
+      protected String createQuery() {
         return "INSERT OR REPLACE INTO `ServicedItemEntity` (`item_id`,`svc_id`,`item_name`,`item_price`,`item_memo`) VALUES (nullif(?, 0),?,?,?,?)";
       }
 
       @Override
-      public void bind(SupportSQLiteStatement stmt, ServicedItemEntity value) {
-        stmt.bindLong(1, value.itemId);
-        stmt.bindLong(2, value.svcId);
-        if (value.itemName == null) {
-          stmt.bindNull(3);
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          final ServicedItemEntity entity) {
+        statement.bindLong(1, entity.itemId);
+        statement.bindLong(2, entity.svcId);
+        if (entity.itemName == null) {
+          statement.bindNull(3);
         } else {
-          stmt.bindString(3, value.itemName);
+          statement.bindString(3, entity.itemName);
         }
-        stmt.bindLong(4, value.itemPrice);
-        if (value.itemMemo == null) {
-          stmt.bindNull(5);
+        statement.bindLong(4, entity.itemPrice);
+        if (entity.itemMemo == null) {
+          statement.bindNull(5);
         } else {
-          stmt.bindString(5, value.itemMemo);
+          statement.bindString(5, entity.itemMemo);
         }
       }
     };
@@ -97,7 +105,7 @@ public final class ServiceManagerDao_Impl extends ServiceManagerDao {
     __db.assertNotSuspendingTransaction();
     __db.beginTransaction();
     try {
-      long _result = __insertionAdapterOfExpenseBaseEntity.insertAndReturnId(basicEntity);
+      final long _result = __insertionAdapterOfExpenseBaseEntity.insertAndReturnId(basicEntity);
       __db.setTransactionSuccessful();
       return _result;
     } finally {
@@ -110,7 +118,7 @@ public final class ServiceManagerDao_Impl extends ServiceManagerDao {
     __db.assertNotSuspendingTransaction();
     __db.beginTransaction();
     try {
-      long _result = __insertionAdapterOfServiceManagerEntity.insertAndReturnId(svcEntity);
+      final long _result = __insertionAdapterOfServiceManagerEntity.insertAndReturnId(svcEntity);
       __db.setTransactionSuccessful();
       return _result;
     } finally {
@@ -135,7 +143,8 @@ public final class ServiceManagerDao_Impl extends ServiceManagerDao {
       final List<ServicedItemEntity> itemEntityList) {
     __db.beginTransaction();
     try {
-      long _result = ServiceManagerDao_Impl.super.insertAll(baseEntity, svcEntity, itemEntityList);
+      final long _result;
+      _result = ServiceManagerDao_Impl.super.insertAll(baseEntity, svcEntity, itemEntityList);
       __db.setTransactionSuccessful();
       return _result;
     } finally {
@@ -150,8 +159,10 @@ public final class ServiceManagerDao_Impl extends ServiceManagerDao {
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
     int _argIndex = 1;
     _statement.bindLong(_argIndex, autoId);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"ServiceManagerEntity","ExpenseBaseEntity"}, false, new Callable<List<ServiceManagerDao.RecentServiceData>>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"ServiceManagerEntity",
+        "ExpenseBaseEntity"}, false, new Callable<List<ServiceManagerDao.RecentServiceData>>() {
       @Override
+      @Nullable
       public List<ServiceManagerDao.RecentServiceData> call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
@@ -161,7 +172,7 @@ public final class ServiceManagerDao_Impl extends ServiceManagerDao {
           final int _cursorIndexOfSvcName = 3;
           final int _cursorIndexOfSvcAddrs = 4;
           final List<ServiceManagerDao.RecentServiceData> _result = new ArrayList<ServiceManagerDao.RecentServiceData>(_cursor.getCount());
-          while(_cursor.moveToNext()) {
+          while (_cursor.moveToNext()) {
             final ServiceManagerDao.RecentServiceData _item;
             _item = new ServiceManagerDao.RecentServiceData();
             _item.dateTime = _cursor.getLong(_cursorIndexOfDateTime);
@@ -205,15 +216,18 @@ public final class ServiceManagerDao_Impl extends ServiceManagerDao {
     } else {
       _statement.bindString(_argIndex, itemName);
     }
-    return __db.getInvalidationTracker().createLiveData(new String[]{"ServicedItemEntity","ServiceManagerEntity","ExpenseBaseEntity"}, false, new Callable<ServiceManagerDao.LatestServiceData>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"ServicedItemEntity",
+        "ServiceManagerEntity",
+        "ExpenseBaseEntity"}, false, new Callable<ServiceManagerDao.LatestServiceData>() {
       @Override
+      @Nullable
       public ServiceManagerDao.LatestServiceData call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
           final int _cursorIndexOfDateTime = 0;
           final int _cursorIndexOfMileage = 1;
           final ServiceManagerDao.LatestServiceData _result;
-          if(_cursor.moveToFirst()) {
+          if (_cursor.moveToFirst()) {
             _result = new ServiceManagerDao.LatestServiceData();
             _result.dateTime = _cursor.getLong(_cursorIndexOfDateTime);
             _result.mileage = _cursor.getInt(_cursorIndexOfMileage);
@@ -243,7 +257,7 @@ public final class ServiceManagerDao_Impl extends ServiceManagerDao {
     final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
     try {
       final long _result;
-      if(_cursor.moveToFirst()) {
+      if (_cursor.moveToFirst()) {
         _result = _cursor.getLong(0);
       } else {
         _result = 0L;
@@ -255,6 +269,7 @@ public final class ServiceManagerDao_Impl extends ServiceManagerDao {
     }
   }
 
+  @NonNull
   public static List<Class<?>> getRequiredConverters() {
     return Collections.emptyList();
   }

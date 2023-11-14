@@ -1,6 +1,8 @@
 package com.silverback.carman.database;
 
 import android.database.Cursor;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.room.RoomDatabase;
 import androidx.room.RoomSQLiteQuery;
@@ -35,10 +37,11 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
 
   private final SharedSQLiteStatement __preparedStmtOfUpdateService;
 
-  public ExpenseBaseDao_Impl(RoomDatabase __db) {
+  public ExpenseBaseDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
     this.__preparedStmtOfDeleteExpenseBase = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "DELETE FROM ExpenseBaseEntity WHERE rowid = ?";
         return _query;
@@ -46,6 +49,7 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     };
     this.__preparedStmtOfDeleteGasExpense = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "DELETE FROM GasManagerEntity WHERE base_id = ?";
         return _query;
@@ -53,6 +57,7 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     };
     this.__preparedStmtOfDeleteSvcExpense = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "DELETE FROM ServiceManagerEntity WHERE base_id = ?";
         return _query;
@@ -60,6 +65,7 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     };
     this.__preparedStmtOfDeleteSvcItems = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "DELETE FROM ServicedItemEntity WHERE svc_id = ?";
         return _query;
@@ -67,6 +73,7 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     };
     this.__preparedStmtOfUpdateExpenseBase = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "UPDATE ExpenseBaseEntity SET total_expense = ?, date_time = ?, mileage = ? WHERE rowid = ?";
         return _query;
@@ -74,6 +81,7 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     };
     this.__preparedStmtOfUpdateGas = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "UPDATE GasManagerEntity SET stn_name = ?, gas_payment = ?, wash_payment = ?, extra_payment = ?, extra_detail = ? WHERE base_id = ?";
         return _query;
@@ -81,6 +89,7 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     };
     this.__preparedStmtOfUpdateService = new SharedSQLiteStatement(__db) {
       @Override
+      @NonNull
       public String createQuery() {
         final String _query = "UPDATE ServiceManagerEntity SET service_center = ? WHERE base_id = ?";
         return _query;
@@ -105,12 +114,15 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     final SupportSQLiteStatement _stmt = __preparedStmtOfDeleteExpenseBase.acquire();
     int _argIndex = 1;
     _stmt.bindLong(_argIndex, baseId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfDeleteExpenseBase.release(_stmt);
     }
   }
@@ -121,12 +133,15 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     final SupportSQLiteStatement _stmt = __preparedStmtOfDeleteGasExpense.acquire();
     int _argIndex = 1;
     _stmt.bindLong(_argIndex, baseId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfDeleteGasExpense.release(_stmt);
     }
   }
@@ -137,12 +152,15 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     final SupportSQLiteStatement _stmt = __preparedStmtOfDeleteSvcExpense.acquire();
     int _argIndex = 1;
     _stmt.bindLong(_argIndex, baseId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfDeleteSvcExpense.release(_stmt);
     }
   }
@@ -153,12 +171,15 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     final SupportSQLiteStatement _stmt = __preparedStmtOfDeleteSvcItems.acquire();
     int _argIndex = 1;
     _stmt.bindLong(_argIndex, serviceId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfDeleteSvcItems.release(_stmt);
     }
   }
@@ -176,12 +197,15 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     _stmt.bindLong(_argIndex, mileage);
     _argIndex = 4;
     _stmt.bindLong(_argIndex, baseId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfUpdateExpenseBase.release(_stmt);
     }
   }
@@ -211,12 +235,15 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     }
     _argIndex = 6;
     _stmt.bindLong(_argIndex, baseId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfUpdateGas.release(_stmt);
     }
   }
@@ -233,12 +260,15 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     }
     _argIndex = 2;
     _stmt.bindLong(_argIndex, baseId);
-    __db.beginTransaction();
     try {
-      _stmt.executeUpdateDelete();
-      __db.setTransactionSuccessful();
+      __db.beginTransaction();
+      try {
+        _stmt.executeUpdateDelete();
+        __db.setTransactionSuccessful();
+      } finally {
+        __db.endTransaction();
+      }
     } finally {
-      __db.endTransaction();
       __preparedStmtOfUpdateService.release(_stmt);
     }
   }
@@ -258,15 +288,16 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     _statement.bindLong(_argIndex, start);
     _argIndex = 5;
     _statement.bindLong(_argIndex, end);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"ExpenseBaseEntity"}, false, new Callable<List<ExpenseBaseDao.ExpenseByMonth>>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"ExpenseBaseEntity"}, false, new Callable<List<ExpenseBaseDao.ExpenseByMonth>>() {
       @Override
+      @Nullable
       public List<ExpenseBaseDao.ExpenseByMonth> call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
           final int _cursorIndexOfDateTime = 0;
           final int _cursorIndexOfTotalExpense = 1;
           final List<ExpenseBaseDao.ExpenseByMonth> _result = new ArrayList<ExpenseBaseDao.ExpenseByMonth>(_cursor.getCount());
-          while(_cursor.moveToNext()) {
+          while (_cursor.moveToNext()) {
             final ExpenseBaseDao.ExpenseByMonth _item;
             _item = new ExpenseBaseDao.ExpenseByMonth();
             _item.dateTime = _cursor.getLong(_cursorIndexOfDateTime);
@@ -297,8 +328,11 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     _statement.bindLong(_argIndex, category1);
     _argIndex = 3;
     _statement.bindLong(_argIndex, category2);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"ExpenseBaseEntity","GasManagerEntity","ServiceManagerEntity"}, false, new Callable<List<ExpenseBaseDao.ExpenseStatement>>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"ExpenseBaseEntity",
+        "GasManagerEntity",
+        "ServiceManagerEntity"}, false, new Callable<List<ExpenseBaseDao.ExpenseStatement>>() {
       @Override
+      @Nullable
       public List<ExpenseBaseDao.ExpenseStatement> call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
@@ -310,7 +344,7 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
           final int _cursorIndexOfStnName = 5;
           final int _cursorIndexOfServiceCenter = 6;
           final List<ExpenseBaseDao.ExpenseStatement> _result = new ArrayList<ExpenseBaseDao.ExpenseStatement>(_cursor.getCount());
-          while(_cursor.moveToNext()) {
+          while (_cursor.moveToNext()) {
             final ExpenseBaseDao.ExpenseStatement _item;
             _item = new ExpenseBaseDao.ExpenseStatement();
             _item.rowId = _cursor.getLong(_cursorIndexOfRowId);
@@ -354,15 +388,16 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     _statement.bindLong(_argIndex, start);
     _argIndex = 3;
     _statement.bindLong(_argIndex, end);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"ExpenseBaseEntity"}, false, new Callable<List<ExpenseBaseDao.ExpenseByMonth>>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"ExpenseBaseEntity"}, false, new Callable<List<ExpenseBaseDao.ExpenseByMonth>>() {
       @Override
+      @Nullable
       public List<ExpenseBaseDao.ExpenseByMonth> call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
           final int _cursorIndexOfDateTime = 0;
           final int _cursorIndexOfTotalExpense = 1;
           final List<ExpenseBaseDao.ExpenseByMonth> _result = new ArrayList<ExpenseBaseDao.ExpenseByMonth>(_cursor.getCount());
-          while(_cursor.moveToNext()) {
+          while (_cursor.moveToNext()) {
             final ExpenseBaseDao.ExpenseByMonth _item;
             _item = new ExpenseBaseDao.ExpenseByMonth();
             _item.dateTime = _cursor.getLong(_cursorIndexOfDateTime);
@@ -393,15 +428,16 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     _statement.bindLong(_argIndex, start);
     _argIndex = 3;
     _statement.bindLong(_argIndex, end);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"ExpenseBaseEntity"}, false, new Callable<List<ExpenseBaseDao.ExpenseConfig>>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"ExpenseBaseEntity"}, false, new Callable<List<ExpenseBaseDao.ExpenseConfig>>() {
       @Override
+      @Nullable
       public List<ExpenseBaseDao.ExpenseConfig> call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
           final int _cursorIndexOfCategory = 0;
           final int _cursorIndexOfTotalExpense = 1;
           final List<ExpenseBaseDao.ExpenseConfig> _result = new ArrayList<ExpenseBaseDao.ExpenseConfig>(_cursor.getCount());
-          while(_cursor.moveToNext()) {
+          while (_cursor.moveToNext()) {
             final ExpenseBaseDao.ExpenseConfig _item;
             _item = new ExpenseBaseDao.ExpenseConfig();
             _item.category = _cursor.getInt(_cursorIndexOfCategory);
@@ -431,7 +467,7 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
     try {
       final long _result;
-      if(_cursor.moveToFirst()) {
+      if (_cursor.moveToFirst()) {
         _result = _cursor.getLong(0);
       } else {
         _result = 0L;
@@ -443,6 +479,7 @@ public final class ExpenseBaseDao_Impl extends ExpenseBaseDao {
     }
   }
 
+  @NonNull
   public static List<Class<?>> getRequiredConverters() {
     return Collections.emptyList();
   }

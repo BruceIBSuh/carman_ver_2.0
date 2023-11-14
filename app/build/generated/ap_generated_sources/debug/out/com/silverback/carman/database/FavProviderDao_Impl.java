@@ -1,6 +1,8 @@
 package com.silverback.carman.database;
 
 import android.database.Cursor;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.room.EntityDeletionOrUpdateAdapter;
 import androidx.room.EntityInsertionAdapter;
@@ -29,148 +31,154 @@ public final class FavProviderDao_Impl implements FavProviderDao {
 
   private final EntityDeletionOrUpdateAdapter<FavProviderEntity> __updateAdapterOfFavProviderEntity;
 
-  public FavProviderDao_Impl(RoomDatabase __db) {
+  public FavProviderDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
     this.__insertionAdapterOfFavProviderEntity = new EntityInsertionAdapter<FavProviderEntity>(__db) {
       @Override
-      public String createQuery() {
+      @NonNull
+      protected String createQuery() {
         return "INSERT OR REPLACE INTO `FavProviderEntity` (`_id`,`UNI_ID`,`category`,`placeholder`,`OS_NM`,`POLL_DIV_CD`,`VAN_ADR`,`NEW_ADR`,`geo_latitude`,`geo_longitude`,`CAR_WASH_YN`,`CVS_YN`,`MAINT_YN`,`OIL_PRICES`,`PREV_PRICES`) VALUES (nullif(?, 0),?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
       }
 
       @Override
-      public void bind(SupportSQLiteStatement stmt, FavProviderEntity value) {
-        stmt.bindLong(1, value._id);
-        if (value.stationId == null) {
-          stmt.bindNull(2);
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          final FavProviderEntity entity) {
+        statement.bindLong(1, entity._id);
+        if (entity.stationId == null) {
+          statement.bindNull(2);
         } else {
-          stmt.bindString(2, value.stationId);
+          statement.bindString(2, entity.stationId);
         }
-        stmt.bindLong(3, value.category);
-        stmt.bindLong(4, value.placeHolder);
-        if (value.stationName == null) {
-          stmt.bindNull(5);
+        statement.bindLong(3, entity.category);
+        statement.bindLong(4, entity.placeHolder);
+        if (entity.stationName == null) {
+          statement.bindNull(5);
         } else {
-          stmt.bindString(5, value.stationName);
+          statement.bindString(5, entity.stationName);
         }
-        if (value.company == null) {
-          stmt.bindNull(6);
+        if (entity.company == null) {
+          statement.bindNull(6);
         } else {
-          stmt.bindString(6, value.company);
+          statement.bindString(6, entity.company);
         }
-        if (value.addrsOld == null) {
-          stmt.bindNull(7);
+        if (entity.addrsOld == null) {
+          statement.bindNull(7);
         } else {
-          stmt.bindString(7, value.addrsOld);
+          statement.bindString(7, entity.addrsOld);
         }
-        if (value.addrsNew == null) {
-          stmt.bindNull(8);
+        if (entity.addrsNew == null) {
+          statement.bindNull(8);
         } else {
-          stmt.bindString(8, value.addrsNew);
+          statement.bindString(8, entity.addrsNew);
         }
-        stmt.bindDouble(9, value.latitude);
-        stmt.bindDouble(10, value.longitude);
-        if (value.carWashYN == null) {
-          stmt.bindNull(11);
+        statement.bindDouble(9, entity.latitude);
+        statement.bindDouble(10, entity.longitude);
+        if (entity.carWashYN == null) {
+          statement.bindNull(11);
         } else {
-          stmt.bindString(11, value.carWashYN);
+          statement.bindString(11, entity.carWashYN);
         }
-        if (value.cvsYN == null) {
-          stmt.bindNull(12);
+        if (entity.cvsYN == null) {
+          statement.bindNull(12);
         } else {
-          stmt.bindString(12, value.cvsYN);
+          statement.bindString(12, entity.cvsYN);
         }
-        if (value.maintYN == null) {
-          stmt.bindNull(13);
+        if (entity.maintYN == null) {
+          statement.bindNull(13);
         } else {
-          stmt.bindString(13, value.maintYN);
+          statement.bindString(13, entity.maintYN);
         }
-        if (value.oilPrices == null) {
-          stmt.bindNull(14);
+        if (entity.oilPrices == null) {
+          statement.bindNull(14);
         } else {
-          stmt.bindString(14, value.oilPrices);
+          statement.bindString(14, entity.oilPrices);
         }
-        if (value.prevPrices == null) {
-          stmt.bindNull(15);
+        if (entity.prevPrices == null) {
+          statement.bindNull(15);
         } else {
-          stmt.bindString(15, value.prevPrices);
+          statement.bindString(15, entity.prevPrices);
         }
       }
     };
     this.__deletionAdapterOfFavProviderEntity = new EntityDeletionOrUpdateAdapter<FavProviderEntity>(__db) {
       @Override
-      public String createQuery() {
+      @NonNull
+      protected String createQuery() {
         return "DELETE FROM `FavProviderEntity` WHERE `_id` = ?";
       }
 
       @Override
-      public void bind(SupportSQLiteStatement stmt, FavProviderEntity value) {
-        stmt.bindLong(1, value._id);
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          final FavProviderEntity entity) {
+        statement.bindLong(1, entity._id);
       }
     };
     this.__updateAdapterOfFavProviderEntity = new EntityDeletionOrUpdateAdapter<FavProviderEntity>(__db) {
       @Override
-      public String createQuery() {
+      @NonNull
+      protected String createQuery() {
         return "UPDATE OR ABORT `FavProviderEntity` SET `_id` = ?,`UNI_ID` = ?,`category` = ?,`placeholder` = ?,`OS_NM` = ?,`POLL_DIV_CD` = ?,`VAN_ADR` = ?,`NEW_ADR` = ?,`geo_latitude` = ?,`geo_longitude` = ?,`CAR_WASH_YN` = ?,`CVS_YN` = ?,`MAINT_YN` = ?,`OIL_PRICES` = ?,`PREV_PRICES` = ? WHERE `_id` = ?";
       }
 
       @Override
-      public void bind(SupportSQLiteStatement stmt, FavProviderEntity value) {
-        stmt.bindLong(1, value._id);
-        if (value.stationId == null) {
-          stmt.bindNull(2);
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          final FavProviderEntity entity) {
+        statement.bindLong(1, entity._id);
+        if (entity.stationId == null) {
+          statement.bindNull(2);
         } else {
-          stmt.bindString(2, value.stationId);
+          statement.bindString(2, entity.stationId);
         }
-        stmt.bindLong(3, value.category);
-        stmt.bindLong(4, value.placeHolder);
-        if (value.stationName == null) {
-          stmt.bindNull(5);
+        statement.bindLong(3, entity.category);
+        statement.bindLong(4, entity.placeHolder);
+        if (entity.stationName == null) {
+          statement.bindNull(5);
         } else {
-          stmt.bindString(5, value.stationName);
+          statement.bindString(5, entity.stationName);
         }
-        if (value.company == null) {
-          stmt.bindNull(6);
+        if (entity.company == null) {
+          statement.bindNull(6);
         } else {
-          stmt.bindString(6, value.company);
+          statement.bindString(6, entity.company);
         }
-        if (value.addrsOld == null) {
-          stmt.bindNull(7);
+        if (entity.addrsOld == null) {
+          statement.bindNull(7);
         } else {
-          stmt.bindString(7, value.addrsOld);
+          statement.bindString(7, entity.addrsOld);
         }
-        if (value.addrsNew == null) {
-          stmt.bindNull(8);
+        if (entity.addrsNew == null) {
+          statement.bindNull(8);
         } else {
-          stmt.bindString(8, value.addrsNew);
+          statement.bindString(8, entity.addrsNew);
         }
-        stmt.bindDouble(9, value.latitude);
-        stmt.bindDouble(10, value.longitude);
-        if (value.carWashYN == null) {
-          stmt.bindNull(11);
+        statement.bindDouble(9, entity.latitude);
+        statement.bindDouble(10, entity.longitude);
+        if (entity.carWashYN == null) {
+          statement.bindNull(11);
         } else {
-          stmt.bindString(11, value.carWashYN);
+          statement.bindString(11, entity.carWashYN);
         }
-        if (value.cvsYN == null) {
-          stmt.bindNull(12);
+        if (entity.cvsYN == null) {
+          statement.bindNull(12);
         } else {
-          stmt.bindString(12, value.cvsYN);
+          statement.bindString(12, entity.cvsYN);
         }
-        if (value.maintYN == null) {
-          stmt.bindNull(13);
+        if (entity.maintYN == null) {
+          statement.bindNull(13);
         } else {
-          stmt.bindString(13, value.maintYN);
+          statement.bindString(13, entity.maintYN);
         }
-        if (value.oilPrices == null) {
-          stmt.bindNull(14);
+        if (entity.oilPrices == null) {
+          statement.bindNull(14);
         } else {
-          stmt.bindString(14, value.oilPrices);
+          statement.bindString(14, entity.oilPrices);
         }
-        if (value.prevPrices == null) {
-          stmt.bindNull(15);
+        if (entity.prevPrices == null) {
+          statement.bindNull(15);
         } else {
-          stmt.bindString(15, value.prevPrices);
+          statement.bindString(15, entity.prevPrices);
         }
-        stmt.bindLong(16, value._id);
+        statement.bindLong(16, entity._id);
       }
     };
   }
@@ -258,7 +266,7 @@ public final class FavProviderDao_Impl implements FavProviderDao {
       final int _cursorIndexOfOilPrices = CursorUtil.getColumnIndexOrThrow(_cursor, "OIL_PRICES");
       final int _cursorIndexOfPrevPrices = CursorUtil.getColumnIndexOrThrow(_cursor, "PREV_PRICES");
       final List<FavProviderEntity> _result = new ArrayList<FavProviderEntity>(_cursor.getCount());
-      while(_cursor.moveToNext()) {
+      while (_cursor.moveToNext()) {
         final FavProviderEntity _item;
         _item = new FavProviderEntity();
         _item._id = _cursor.getInt(_cursorIndexOfId);
@@ -335,7 +343,7 @@ public final class FavProviderDao_Impl implements FavProviderDao {
     final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
     try {
       final int _result;
-      if(_cursor.moveToFirst()) {
+      if (_cursor.moveToFirst()) {
         _result = _cursor.getInt(0);
       } else {
         _result = 0;
@@ -353,8 +361,9 @@ public final class FavProviderDao_Impl implements FavProviderDao {
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
     int _argIndex = 1;
     _statement.bindLong(_argIndex, category);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"FavProviderEntity"}, false, new Callable<FavProviderDao.FirstSetFavorite>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"FavProviderEntity"}, false, new Callable<FavProviderDao.FirstSetFavorite>() {
       @Override
+      @Nullable
       public FavProviderDao.FirstSetFavorite call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
@@ -364,7 +373,7 @@ public final class FavProviderDao_Impl implements FavProviderDao {
           final int _cursorIndexOfOilPrices = 3;
           final int _cursorIndexOfPrevPrices = 4;
           final FavProviderDao.FirstSetFavorite _result;
-          if(_cursor.moveToFirst()) {
+          if (_cursor.moveToFirst()) {
             _result = new FavProviderDao.FirstSetFavorite();
             if (_cursor.isNull(_cursorIndexOfFavoriteName)) {
               _result.favoriteName = null;
@@ -409,8 +418,9 @@ public final class FavProviderDao_Impl implements FavProviderDao {
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
     int _argIndex = 1;
     _statement.bindLong(_argIndex, category);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"FavProviderEntity"}, false, new Callable<List<FavProviderEntity>>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"FavProviderEntity"}, false, new Callable<List<FavProviderEntity>>() {
       @Override
+      @Nullable
       public List<FavProviderEntity> call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
@@ -430,7 +440,7 @@ public final class FavProviderDao_Impl implements FavProviderDao {
           final int _cursorIndexOfOilPrices = CursorUtil.getColumnIndexOrThrow(_cursor, "OIL_PRICES");
           final int _cursorIndexOfPrevPrices = CursorUtil.getColumnIndexOrThrow(_cursor, "PREV_PRICES");
           final List<FavProviderEntity> _result = new ArrayList<FavProviderEntity>(_cursor.getCount());
-          while(_cursor.moveToNext()) {
+          while (_cursor.moveToNext()) {
             final FavProviderEntity _item;
             _item = new FavProviderEntity();
             _item._id = _cursor.getInt(_cursorIndexOfId);
@@ -507,8 +517,9 @@ public final class FavProviderDao_Impl implements FavProviderDao {
   public LiveData<List<FavProviderDao.FirstSetFavorite>> queryFirstFav() {
     final String _sql = "SELECT OS_NM, category, UNI_ID, OIL_PRICES, PREV_PRICES FROM FavProviderEntity WHERE placeholder = 0";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"FavProviderEntity"}, false, new Callable<List<FavProviderDao.FirstSetFavorite>>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"FavProviderEntity"}, false, new Callable<List<FavProviderDao.FirstSetFavorite>>() {
       @Override
+      @Nullable
       public List<FavProviderDao.FirstSetFavorite> call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
@@ -518,7 +529,7 @@ public final class FavProviderDao_Impl implements FavProviderDao {
           final int _cursorIndexOfOilPrices = 3;
           final int _cursorIndexOfPrevPrices = 4;
           final List<FavProviderDao.FirstSetFavorite> _result = new ArrayList<FavProviderDao.FirstSetFavorite>(_cursor.getCount());
-          while(_cursor.moveToNext()) {
+          while (_cursor.moveToNext()) {
             final FavProviderDao.FirstSetFavorite _item;
             _item = new FavProviderDao.FirstSetFavorite();
             if (_cursor.isNull(_cursorIndexOfFavoriteName)) {
@@ -592,7 +603,7 @@ public final class FavProviderDao_Impl implements FavProviderDao {
       final int _cursorIndexOfOilPrices = CursorUtil.getColumnIndexOrThrow(_cursor, "OIL_PRICES");
       final int _cursorIndexOfPrevPrices = CursorUtil.getColumnIndexOrThrow(_cursor, "PREV_PRICES");
       final FavProviderEntity _result;
-      if(_cursor.moveToFirst()) {
+      if (_cursor.moveToFirst()) {
         _result = new FavProviderEntity();
         _result._id = _cursor.getInt(_cursorIndexOfId);
         if (_cursor.isNull(_cursorIndexOfStationId)) {
@@ -678,13 +689,14 @@ public final class FavProviderDao_Impl implements FavProviderDao {
     }
     _argIndex = 3;
     _statement.bindLong(_argIndex, category);
-    return __db.getInvalidationTracker().createLiveData(new String[]{"FavProviderEntity"}, false, new Callable<String>() {
+    return __db.getInvalidationTracker().createLiveData(new String[] {"FavProviderEntity"}, false, new Callable<String>() {
       @Override
+      @Nullable
       public String call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
           final String _result;
-          if(_cursor.moveToFirst()) {
+          if (_cursor.moveToFirst()) {
             if (_cursor.isNull(0)) {
               _result = null;
             } else {
@@ -735,7 +747,7 @@ public final class FavProviderDao_Impl implements FavProviderDao {
       final int _cursorIndexOfOilPrices = CursorUtil.getColumnIndexOrThrow(_cursor, "OIL_PRICES");
       final int _cursorIndexOfPrevPrices = CursorUtil.getColumnIndexOrThrow(_cursor, "PREV_PRICES");
       final FavProviderEntity _result;
-      if(_cursor.moveToFirst()) {
+      if (_cursor.moveToFirst()) {
         _result = new FavProviderEntity();
         _result._id = _cursor.getInt(_cursorIndexOfId);
         if (_cursor.isNull(_cursorIndexOfStationId)) {
@@ -802,6 +814,7 @@ public final class FavProviderDao_Impl implements FavProviderDao {
     }
   }
 
+  @NonNull
   public static List<Class<?>> getRequiredConverters() {
     return Collections.emptyList();
   }

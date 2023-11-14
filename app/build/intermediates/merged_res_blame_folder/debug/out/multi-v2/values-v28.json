@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.silverback.carman.app-mergeDebugResources-59:/values-v28/values-v28.xml",
+            "outputFile": "com.silverback.carman.app-mergeDebugResources-63:/values-v28/values-v28.xml",
             "map": [
                 {
-                    "source": "/home/sib/.gradle/caches/transforms-3/b13d7d18d9891fc62480b08a6e1d3717/transformed/material-1.9.0/res/values-v28/values-v28.xml",
+                    "source": "/home/sib/.gradle/caches/transforms-3/be6cc7e0388de04625de7f08b2babf71/transformed/material-1.10.0/res/values-v28/values-v28.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -23,7 +23,7 @@
                     }
                 },
                 {
-                    "source": "/home/sib/.gradle/caches/transforms-3/0d02fa077cc778bb0f50a8459729b356/transformed/appcompat-1.6.1/res/values-v28/values-v28.xml",
+                    "source": "/home/sib/.gradle/caches/transforms-3/375b03d29dc7e127df8fab6b57d18cab/transformed/appcompat-1.6.1/res/values-v28/values-v28.xml",
                     "from": {
                         "startLines": "2,3,4,8",
                         "startColumns": "4,4,4,4",
