@@ -156,6 +156,7 @@ public class BoardPagerFragment extends Fragment implements
                 new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, dividerColor, this) :
                 new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
         */
+
         RecyclerItemDecoUtil itemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
         binding.recyclerBoardPostings.setLayoutManager(layout);
         binding.recyclerBoardPostings.addItemDecoration(itemDeco);
@@ -328,9 +329,12 @@ public class BoardPagerFragment extends Fragment implements
         final int AD_TYPE = 1;
         final int HEADER_TYPE = 2;
 
-        for(DocumentSnapshot doc : querySnapshot) {
-            BoardActivity.PostingBoard board = BoardActivity.PostingBoard.values()[currentPage];
+        BoardActivity.PostingBoard board = BoardActivity.PostingBoard.values()[currentPage];
+        if(board != BoardActivity.PostingBoard.NOTI && postingNum == 0 && IS_AD_FIRST) {
+            multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
+        }
 
+        for(DocumentSnapshot doc : querySnapshot) {
             switch(board) {
                 case AUTOCLUB:
                     if(autofilter == null || autofilter.size() == 0) break;
@@ -341,7 +345,7 @@ public class BoardPagerFragment extends Fragment implements
                     for(Object obj : autoFilters) filters.add((String)obj);
 
                     if(filters.containsAll(autofilter)) {
-                        if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
+                        if(postingNum > 0 && postingNum % AD_POSITION == 0) {
                             multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                         }
                         postingNum++;
@@ -351,15 +355,10 @@ public class BoardPagerFragment extends Fragment implements
                     break;
 
                 case NOTI:
-                    if(multiTypeItemList.size() == 0 && IS_AD_FIRST) {
-                        multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
-                    }
-
                     Object isHeader = doc.get("isHeader");
                     assert isHeader != null;
 
                     if((boolean)isHeader) {
-
                         multiTypeItemList.add(new MultiTypePostingItem(doc, HEADER_TYPE, postingNum));
                         break;
                     } else {
@@ -373,7 +372,7 @@ public class BoardPagerFragment extends Fragment implements
                     break;
 
                 case RECENT: case POPULAR:
-                    if((postingNum == 0 && IS_AD_FIRST) || postingNum % AD_POSITION == 0) {
+                    if(postingNum > 0 && postingNum % AD_POSITION == 0) {
                         multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                     }
 
