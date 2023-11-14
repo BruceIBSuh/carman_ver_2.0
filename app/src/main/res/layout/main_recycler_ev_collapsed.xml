@@ -69,8 +69,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/main_stn_distance"
-        app:layout_constraintStart_toStartOf="@id/tv_evName"
-        app:layout_constraintTop_toBottomOf="@id/tv_evName" />
+        app:layout_constraintStart_toStartOf="@+id/tv_evName"
+        app:layout_constraintTop_toBottomOf="@+id/tv_evName" />
 
     <TextView
         android:id="@+id/tv_distance"
@@ -109,7 +109,5 @@
         app:layout_constraintBottom_toBottomOf="@+id/tv_label_charger"
         app:layout_constraintStart_toEndOf="@+id/tv_label_charger"
         app:layout_constraintTop_toTopOf="@+id/tv_label_charger" />
-
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -629,7 +629,7 @@ public class MainActivity extends BaseActivity implements
             });
 
         } else {
-            log.i("show the ev sttions");
+            log.i("show the ev stations");
             if(this.progbtnId == FuelStation.EV.ordinal()) {
                 updateEvStations(evStationList);
             }
