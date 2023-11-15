@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto" >
+
+    <PreferenceCategory
+        app:key="category_userinfo"
+        app:title="@string/pref_category_userinfo"
+        app:icon="@drawable/ic_user_blank" >
+        <Preference
+            app:key="carman_pref_username"
+            app:title="@string/pref_title_username"
+            app:defaultValue="@string/default_no_set" />
+        <Preference
+            app:key="userImage"
+            app:title="@string/pref_app_userImage" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/pref_category_auto_info"
+        app:key="carman_pref_basic_info"
+        app:icon="@drawable/ic_setting_auto" >
+
+        <Preference
+            app:key="carman_pref_autoname"
+            app:title="@string/pref_title_autoname"
+            app:defaultValue="Carman" />
+
+        <com.silverback.carman.views.AutoDataPreference
+            app:fragment="com.silverback.carman.fragments.SettingAutoFragment"
+            app:key="carman_pref_autodata"
+            app:title="@string/pref_title_autodata" />
+
+        <Preference
+            app:key="fuelType"
+            app:title="@string/pref_title_engine"
+            app:defaultValue="@string/default_fuel_code" />
+
+        <Preference
+            app:key="totalMileage"
+            app:title="@string/pref_title_totalMileage"
+            app:defaultValue="1000" />
+
+        <Preference
+            app:key="avgMileage"
+            app:title="@string/pref_title_avgMileage"
+            app:defaultValue="5000" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/pref_category_location"
+        app:key="pref_location"
+        app:icon="@drawable/ic_setting_location">
+        <Preference
+            app:title="@string/pref_dialog_district"
+            app:key="carman_pref_district"
+            app:dialogTitle="@string/pref_dialog_district_title"
+            app:positiveButtonText="@string/dialog_btn_confirm"
+            app:negativeButtonText="@string/dialog_btn_cancel" />
+        <ListPreference
+            app:title="@string/pref_location_radius"
+            app:key="carman_pref_search_radius"
+            app:entries="@array/list_station_radius_name"
+            app:entryValues="@array/list_station_radius_value"
+            app:defaultValue="1,000"
+            app:useSimpleSummaryProvider="true"/>
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/pref_ev"
+        app:key="category_ev"
+        app:icon="@drawable/ic_ev_station">
+        <ListPreference
+            app:title="@string/pref_ev_location"
+            app:key="pref_ev_station"
+            app:entries="@array/pref_ev_station_name"
+            app:entryValues="@array/pref_ev_station_value"
+            app:defaultValue="@string/default_no_set"
+            app:useSimpleSummaryProvider="true"/>
+        <ListPreference
+            app:title="@string/pref_ev_radius"
+            app:key="pref_ev_srch_radius"
+            app:entries="@array/list_ev_radius_name"
+            app:entryValues="@array/list_ev_radius_value"
+            app:defaultValue="1000"
+            app:useSimpleSummaryProvider="true"/>
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/pref_category_favorites"
+        app:key="pref_favorites"
+        app:icon="@drawable/ic_setting_favorite" >
+
+        <Preference
+            app:title="@string/pref_designated_provider"
+            app:key="carman_pref_favorite_provider" />
+        <Preference
+            app:fragment="com.silverback.carman.fragments.SettingFavListFragment"
+            app:title="@string/pref_favorite_gas"
+            app:key="carman_pref_favorite_gas"
+            app:summary="@string/pref_summary_gas"/>
+        <Preference
+            app:fragment="com.silverback.carman.fragments.SettingFavListFragment"
+            app:title="@string/pref_favorite_svc"
+            app:key="carman_pref_favorite_svc"
+            app:summary="@string/pref_summary_svc" />
+
+        <com.silverback.carman.views.CarmanSwitchPreference
+            app:title="@string/pref_app_geofence_title"
+            app:key="carman_pref_geofence_notification"
+            app:defaultValue="false"
+            app:summaryOn="@string/pref_app_geofnece_on"
+            app:summaryOff= "@string/pref_app_geofence_off"
+            app:layout="@layout/view_switch_pref" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/pref_category_service"
+        app:key="pref_service"
+        app:icon="@drawable/ic_setting_service">
+        <ListPreference
+            app:title="@string/pref_service_period"
+            app:key="carman_pref_svc_period"
+            app:entries="@array/pref_svc_period"
+            app:entryValues="@array/pref_svc_period"
+            app:defaultValue="@string/pref_svc_period_mileage"
+            app:useSimpleSummaryProvider="true"/>
+        <Preference
+            app:fragment="com.silverback.carman.fragments.SettingSvcItemFragment"
+            app:title="@string/pref_service_chklist"
+            app:key="carman_pref_svc_chklist" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/pref_category_app_setting"
+        app:key="pref_app_setting"
+        app:icon="@drawable/ic_setting_app" >
+
+        <com.silverback.carman.views.CarmanSwitchPreference
+            app:title="@string/pref_svc_title"
+            app:key="carman_btn_svc"
+            app:defaultValue="true"
+            app:summaryOn="@string/pref_btn_on"
+            app:summaryOff="@string/pref_btn_off"
+            app:layout="@layout/view_switch_pref" />
+
+        <com.silverback.carman.views.CarmanSwitchPreference
+            app:title="@string/pref_ev_title"
+            app:key="carman_btn_ev"
+            app:defaultValue="true"
+            app:summaryOn="@string/pref_btn_on"
+            app:summaryOff="@string/pref_btn_off"
+            app:layout="@layout/view_switch_pref" />
+
+        <com.silverback.carman.views.CarmanSwitchPreference
+            app:title="@string/pref_hydro_title"
+            app:key="carman_btn_hydro"
+            app:defaultValue="true"
+            app:summaryOn="@string/pref_btn_on"
+            app:summaryOff="@string/pref_btn_off"
+            app:layout="@layout/view_switch_pref" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/pref_category_appinfo"
+        app:key="carman_pref_info"
+        app:icon="@drawable/ic_setting_info" >
+        <Preference
+            app:title="@string/pref_title_version"
+            app:key="carman_app_version" />
+        <Preference
+            app:title="@string/pref_title_license"
+            app:key="carman_app_license" />
+    </PreferenceCategory>
+
+
+</androidx.preference.PreferenceScreen>

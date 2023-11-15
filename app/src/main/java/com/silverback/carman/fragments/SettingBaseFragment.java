@@ -1,0 +1,116 @@
+package com.silverback.carman.fragments;
+
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+
+import androidx.annotation.Keep;
+import androidx.core.content.ContextCompat;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
+import androidx.room.Ignore;
+
+import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.PropertyName;
+import com.silverback.carman.R;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
+
+    public enum AutoInfo { Maker, Model, Type, Engine, Year }
+
+    public interface UpdateFieldListener {
+        void updateRegNumDone();
+    }
+
+    public SharedPreferences mSettings;
+    protected final FirebaseFirestore firestore;
+    protected final CollectionReference autoRef;
+    public List<String> autoInfoList;
+
+    protected abstract void setAutoMakerSnapshot(DocumentSnapshot makershot);
+    protected abstract void setAutoModelSnapshot(DocumentSnapshot modelshot);
+
+    public SettingBaseFragment() {
+        super();
+        firestore = FirebaseFirestore.getInstance();
+        autoRef = firestore.collection("autodata");
+        autoInfoList = new ArrayList<>();
+    }
+
+    @Override
+    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+
+    }
+
+    protected void queryAutoMaker(String automaker) {
+        autoRef.document(automaker).get()
+                .addOnSuccessListener(snapshot -> {
+                    if(snapshot.exists()) setAutoMakerSnapshot(snapshot);
+                }).addOnFailureListener(Throwable::printStackTrace);
+    }
+
+    protected void queryAutoModel(String automaker, String modelName) {
+        autoRef.document(automaker).collection("automodels").document(modelName).get()
+                .addOnSuccessListener(snapshot -> {
+                    if(snapshot.exists()) setAutoModelSnapshot(snapshot);
+                }).addOnFailureListener(Throwable::printStackTrace);
+    }
+
+    void setSpannedAutoSummary(Preference pref, String summary) {
+        SpannableString sb = new SpannableString(summary);
+        String reg = "\\[ \\d+ ]";
+        Matcher m = Pattern.compile(reg).matcher(summary);
+        while(m.find()) {
+            int color = ContextCompat.getColor(requireContext(), R.color.regit_num);
+            sb.setSpan(new ForegroundColorSpan(color), m.start(), m.end(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+
+        pref.setSummaryProvider(preference -> sb);
+    }
+
+    protected void parseAutoData(String jsonString) {
+        try {
+            JSONArray jsonArray = new JSONArray(jsonString);
+            for(int i = 0; i < jsonArray.length(); i++) {
+                String value = jsonArray.isNull(i)? getString(R.string.pref_entry_void):jsonArray.optString(i);
+                autoInfoList.add(i, value);
+            }
+        } catch(JSONException e) {e.printStackTrace();}
+    }
+
+    @Keep
+    protected static class ObjectAutoData {
+        @PropertyName("auto_type")
+        public Map<String, Integer> autoTypeMap;
+
+        @PropertyName("engine_type")
+        public Map<String, Integer> engineTypeMap;
+
+        @Ignore
+        @PropertyName("reg_maker")
+        public long regMaker;
+
+        public ObjectAutoData() {}
+    }
+
+    @Keep
+    protected static class ArrayEngineTypes {
+        @PropertyName("model_engine")
+        public List<String> enginetypeList;
+        public ArrayEngineTypes(){}
+    }
+}

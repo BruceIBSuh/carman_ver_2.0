@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="8dp"
+    tools:context=".dialogs.ImageChooserFragment">
+
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_margin="16dp"
+        android:contentDescription="@null"
+        android:src="@drawable/logo_carman"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_gallery"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/tv_gallery" />
+
+    <TextView
+        android:id="@+id/tv_gallery"
+        android:layout_width="225dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:padding="10dp"
+        android:text="@string/pref_userpic_gallery"
+        android:textSize="@dimen/subtitle"
+        app:layout_constraintBottom_toTopOf="@+id/tv_camera"
+        app:layout_constraintStart_toEndOf="@+id/imageView"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/imageView2"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_margin="16dp"
+        android:contentDescription="@null"
+        android:src="@drawable/logo_carman"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_camera"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/tv_camera" />
+
+    <TextView
+        android:id="@+id/tv_camera"
+        android:layout_width="225dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:padding="10dp"
+        android:text="@string/pref_userpic_camera"
+        android:textSize="@dimen/subtitle"
+        app:layout_constraintBottom_toTopOf="@+id/tv_youtube"
+        app:layout_constraintStart_toEndOf="@+id/imageView2"
+        app:layout_constraintTop_toBottomOf="@+id/tv_gallery" />
+
+    <TextView
+        android:id="@+id/tv_youtube"
+        android:layout_width="225dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:padding="10dp"
+        android:text="@string/youtube"
+        app:layout_constraintBottom_toTopOf="@+id/tv_no_img"
+        app:layout_constraintStart_toEndOf="@+id/img_youtube"
+        app:layout_constraintTop_toBottomOf="@+id/tv_camera" />
+
+    <ImageView
+        android:id="@+id/img_youtube"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/youtube"
+        android:src="@drawable/logo_youtube"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_youtube"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/tv_youtube"
+        tools:ignore="ImageContrastCheck" />
+
+    <ImageView
+        android:id="@+id/imageView7"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_margin="16dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_user_blank"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_no_img"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/tv_no_img"
+        tools:ignore="ImageContrastCheck" />
+
+    <TextView
+        android:id="@+id/tv_no_img"
+        android:layout_width="225dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:padding="10dp"
+        android:text="@string/pref_no_userpic"
+        android:textSize="@dimen/subtitle"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/imageView7"
+        app:layout_constraintTop_toBottomOf="@+id/tv_youtube" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootview_register"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    tools:context=".dialogs.ServiceRegisterDialog">
+
+    <View
+        android:id="@+id/view_register_title"
+        android:layout_width="0dp"
+        android:layout_height="50dp"
+        android:background="@android:color/holo_blue_light"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tv_register_title"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:layout_marginStart="8dp"
+        android:gravity="start|center"
+        android:textColor="@android:color/white"
+        android:textSize="@dimen/largeText"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@id/view_register_title"
+        app:layout_constraintBottom_toBottomOf="@id/view_register_title"
+        app:layout_constraintTop_toTopOf="@id/view_register_title" />
+
+    <TextView
+        android:id="@+id/tv_label_location"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="3dp"
+        android:text="@string/dialog_label_location"
+        android:textColor="@android:color/white"
+        android:textSize="@dimen/extraSmallText"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_register_title"
+        app:layout_constraintEnd_toStartOf="@+id/btn_current_location"
+        app:layout_constraintTop_toTopOf="@+id/tv_register_title" />
+
+    <ImageButton
+        android:id="@+id/btn_current_location"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_marginEnd="4dp"
+        android:background="@drawable/btn_current_location"
+        android:contentDescription="@null"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_label_location"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/tv_label_location"
+        app:layout_constraintVertical_bias="0.428" />
+
+    <ProgressBar
+        android:id="@+id/progbar_location"
+        style="?android:attr/progressBarStyle"
+        android:visibility="gone"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:indeterminate="true"
+        android:indeterminateTintMode="src_atop"
+        android:indeterminateTint="@android:color/white"
+        app:layout_constraintBottom_toBottomOf="@+id/btn_current_location"
+        app:layout_constraintEnd_toEndOf="@+id/btn_current_location"
+        app:layout_constraintStart_toStartOf="@+id/btn_current_location"
+        app:layout_constraintTop_toTopOf="@+id/btn_current_location" />
+
+    <TextView
+        android:id="@+id/tv_label_region"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/dialog_label_district"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@+id/guideline7"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/view_register_title" />
+
+    <TextView
+        android:id="@+id/tv_sido"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="start|center"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_label_region"
+        app:layout_constraintStart_toStartOf="@+id/guideline7"
+        app:layout_constraintTop_toTopOf="@+id/tv_label_region" />
+
+    <TextView
+        android:id="@+id/tv_sigun"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:gravity="start|center"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_sido"
+        app:layout_constraintStart_toEndOf="@+id/tv_sido"
+        app:layout_constraintTop_toTopOf="@+id/tv_sido" />
+
+    <Spinner
+        android:id="@+id/spinner_sido"
+        android:layout_width="100dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_label_region"
+        app:layout_constraintStart_toStartOf="@+id/guideline7"
+        app:layout_constraintTop_toTopOf="@+id/tv_label_region"
+        tools:ignore="TouchTargetSizeCheck" />
+
+    <Spinner
+        android:id="@+id/spinner_sigun"
+        android:layout_width="100dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:dropDownHeight="100dp"
+        app:layout_constraintBottom_toBottomOf="@+id/spinner_sido"
+        app:layout_constraintStart_toEndOf="@+id/spinner_sido"
+        app:layout_constraintTop_toTopOf="@+id/spinner_sido"
+        tools:ignore="SpeakableTextPresentCheck" />
+
+    <TextView
+        android:id="@+id/tv_label_address"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:labelFor="@id/et_addrs_detail"
+        android:text="@string/dialog_label_addrs"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@+id/guideline7"
+        app:layout_constraintStart_toStartOf="@+id/tv_label_region"
+        app:layout_constraintTop_toBottomOf="@+id/tv_label_region" />
+
+    <EditText
+        android:id="@+id/et_addrs_detail"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/bg_view_nofocus"
+        android:inputType="textPersonName"
+        android:padding="3dp"
+        android:textSize="@dimen/smallText"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_label_address"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/guideline7"
+        app:layout_constraintTop_toTopOf="@+id/tv_label_address"
+        tools:ignore="autofill" />
+
+    <TextView
+        android:id="@+id/tv_label_phone"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:labelFor="@id/et_phone"
+        android:text="@string/dialog_label_phone"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@+id/guideline7"
+        app:layout_constraintStart_toStartOf="@+id/tv_label_region"
+        app:layout_constraintTop_toBottomOf="@+id/tv_label_address" />
+
+
+    <EditText
+        android:id="@+id/et_phone"
+        android:layout_width="150dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_view_nofocus"
+        android:inputType="phone"
+        android:padding="3dp"
+        android:textSize="@dimen/smallText"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_label_phone"
+        app:layout_constraintStart_toStartOf="@+id/guideline7"
+        app:layout_constraintTop_toTopOf="@+id/tv_label_phone"
+        tools:ignore="autofill" />
+    <!--
+    <TextView
+        android:id="@+id/tv_label_company"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/dialog_label_company"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@+id/guideline7"
+        app:layout_constraintStart_toStartOf="@+id/tv_label_region"
+        app:layout_constraintTop_toBottomOf="@+id/tv_label_phone" />
+
+    <Spinner
+        android:id="@+id/spinner_company"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/extraSmallText"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_label_company"
+        app:layout_constraintStart_toStartOf="@+id/guideline7"
+        app:layout_constraintTop_toTopOf="@+id/tv_label_company" />
+    -->
+
+    <TextView
+        android:id="@+id/expense_tv_label_rating"
+        android:layout_width="0dp"
+        android:layout_height="20dp"
+        android:layout_marginTop="16dp"
+        android:minWidth="80dp"
+        android:text="@string/dialog_label_evaluation"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@+id/guideline7"
+        app:layout_constraintStart_toStartOf="@+id/tv_label_region"
+        app:layout_constraintTop_toBottomOf="@+id/tv_label_phone" />
+
+    <RatingBar
+        android:id="@+id/rb_service"
+        android:layout_width="wrap_content"
+        android:layout_height="45dp"
+        android:layout_marginStart="-12dp"
+        android:isIndicator="false"
+        android:numStars="5"
+        android:padding="0dp"
+        android:rating="0"
+        android:scaleX=".5"
+        android:scaleY=".5"
+        android:stepSize="1"
+        android:translationX="-50dp"
+        app:layout_constraintBottom_toBottomOf="@+id/expense_tv_label_rating"
+        app:layout_constraintStart_toStartOf="@+id/guideline7"
+        app:layout_constraintTop_toTopOf="@+id/expense_tv_label_rating" />
+
+    <Button
+        android:id="@+id/expense_btn_reset_ratingbar"
+        android:layout_width="35dp"
+        android:layout_height="20dp"
+        android:layout_marginStart="140dp"
+        android:background="@color/bgToolbar"
+        android:padding="0dp"
+        android:text="@string/exp_ratingbar_reset"
+        android:textColor="@android:color/white"
+        android:textSize="@dimen/extraSmallText"
+        app:layout_constraintBottom_toBottomOf="@+id/rb_service"
+        app:layout_constraintStart_toStartOf="@+id/guideline7"
+        app:layout_constraintTop_toTopOf="@+id/rb_service" />
+
+    <TextView
+        android:id="@+id/expense_tv_comment"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:labelFor="@id/et_service_comment"
+        android:text="@string/tv_label_comment"
+        android:textAlignment="viewStart"
+        android:textSize="@dimen/smallText"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@+id/guideline7"
+        app:layout_constraintStart_toStartOf="@+id/tv_label_region"
+        app:layout_constraintTop_toBottomOf="@+id/expense_tv_label_rating" />
+
+    <TextView
+        android:id="@+id/tv_comment_length"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:textSize="@dimen/small"
+        app:layout_constraintBottom_toBottomOf="@+id/expense_tv_comment"
+        app:layout_constraintEnd_toEndOf="@+id/et_service_comment"
+        app:layout_constraintTop_toTopOf="@+id/expense_tv_comment" />
+
+    <EditText
+        android:id="@+id/et_service_comment"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        android:background="@drawable/state_view_focus"
+        android:gravity="start|top"
+        android:inputType="textMultiLine"
+        android:maxLines="5"
+        android:minHeight="50dp"
+        android:padding="5dp"
+        android:textSize="@dimen/smallText"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/expense_tv_comment"
+        tools:ignore="AutoFill" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline7"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.3" />
+
+    <ProgressBar
+        android:id="@+id/progbar_register"
+        android:visibility="gone"
+        style="?android:attr/progressBarStyle"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:indeterminate="true"
+        android:alpha="0.5"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/view_register_title" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

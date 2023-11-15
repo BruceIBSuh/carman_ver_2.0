@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="default_no_set">설정안함</string>
+    <string name="default_fuel_code">B027</string>
+    <string name="default_mileage">5,000</string>
+    <string name="default_odometer">5,000</string>
+    <string name="def_search_radius">1,000</string>
+    <bool name="default_switch_geofence">false</bool>
+    <bool name="default_btn_svc">true</bool>
+    <bool name="default_btn_ev">true</bool>
+    <bool name="default_btn_hydro">true</bool>
+    <integer name="default_text_length">200</integer>
+</resources>

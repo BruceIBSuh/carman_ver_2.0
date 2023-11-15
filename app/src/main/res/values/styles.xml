@@ -1,0 +1,179 @@
+<resources>
+
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar" />
+
+    <style name="MainTheme" parent="AppTheme">
+        <item name="colorPrimary">@color/mainPrimary</item>
+        <item name="buttonStyle">@style/Widget.AppCompat.Button.Borderless</item>
+        <item name="textAppearanceTitleMedium">@style/MainTitle</item>
+        <item name="textAppearanceSubtitle1">@style/MainSubTitle</item>
+        <item name="textAppearanceLabelMedium">@style/MainLabel</item>
+        <item name="textAppearanceBodyMedium">@style/MainMediumBody</item>
+        <item name="textAppearanceDisplayMedium">@style/MainDisplay</item>
+        <item name="android:listPopupWindowStyle">@style/MainListPopupWindow</item>
+    </style>
+
+    <style name="MainTitle" parent="MainTheme">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="ToolbarSubtitleAppearance">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@android:color/darker_gray</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="MainListPopupWindow">
+        <item name="background">@android:color/holo_blue_dark</item>
+    </style>
+
+    <style name="MainSubTitle" parent="MainTheme">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="MainDisplay" parent="MainTheme">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="MainLabel" parent="MainTheme">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="MainMediumBody" parent="MainTheme">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:padding">5dp</item>
+    </style>
+
+    <style name="MainPriceBar" parent="MainTheme">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+
+    <style name="ExpenseTheme" parent="AppTheme" />
+    <style name="ExpenseDialog" parent="ExpenseTheme" />
+    <style name="ExpenseDialog.Input">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:padding">3dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@android:color/black</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <style name="ExpenseDialog.Input.Decimal">
+        <item name="android:inputType">numberDecimal</item>
+    </style>
+
+    <style name="ExpenseLabel" parent="ExpenseTheme">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="ExpenseLabel.Colored">
+        <item name="android:textColor">@android:color/holo_blue_dark</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="ExpenseInput" parent="ExpenseTheme">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:padding">3dp</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <style name="ExpenseInput.Outline">
+        <item name="android:background">@drawable/state_view_focus</item>
+        <item name="android:textColor">@drawable/expense_dialog_edittext</item>
+    </style>
+
+    <style name="ExpenseServiceItem" parent="ExpenseTheme">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@android:color/holo_blue_dark</item>
+    </style>
+
+    <style name="ExpenseServicePeriod" parent="ExpenseTheme">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="ExpenseStmtLabel" parent="ExpenseTheme">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+
+    <style name="ExpenseStmtEditText" parent="ExpenseTheme">
+        <item name="android:textColor">@drawable/expense_dialog_edittext</item>
+    </style>
+
+    <style name="BoardTheme" parent="AppTheme" />
+
+    <style name="BoardComment" parent="BoardTheme" />
+
+    <style name="BoardComment.Overflow" parent="BoardTheme">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Preference.Category" parent="AppTheme">
+        <item name="android:colorAccent">@android:color/holo_blue_dark</item>
+    </style>
+
+
+    <style name="CustomToolbarStyle" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
+        <item name="android:textColorSecondary">@android:color/white</item>
+        <item name="android:itemBackground">@android:color/white</item>
+        <item name="android:textColor">@android:color/black</item>
+    </style>
+
+    <style name="CustomTabText" parent="TextAppearance.Design.Tab">
+        <item name="android:textSize">@dimen/boardTab</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TableHeader" parent="TextAppearance.AppCompat">
+        <item name="android:textSize">@dimen/tableHeader</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="BoardSwitchCompat" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="colorControlActivated">@android:color/holo_red_light</item>
+        <item name="colorSwitchThumbNormal">#f1f1f1</item>
+        <item name="android:colorForeground">#42221f1f</item>
+
+    </style>
+
+    <style name="AppBottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/AppModalStyle</item>
+        <item name="android:windowIsFloating">false</item>
+    </style>
+
+    <style name="AppModalStyle" parent="Widget.Design.BottomSheet.Modal">
+        <item name="android:background">@drawable/rounded_dialog</item>
+    </style>
+
+    <style name="Widget.AppTheme.ButtonBar.Fullscreen" parent="">
+        <item name="android:background">@color/black_overlay</item>
+        <item name="android:buttonBarStyle">?android:attr/buttonBarStyle</item>
+    </style>
+
+</resources>

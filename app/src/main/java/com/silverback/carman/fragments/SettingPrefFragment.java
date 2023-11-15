@@ -1,0 +1,558 @@
+package com.silverback.carman.fragments;
+
+
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.text.InputType;
+import android.text.TextUtils;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
+import androidx.core.content.FileProvider;
+import androidx.fragment.app.DialogFragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceManager;
+
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.bumptech.glide.request.target.CustomTarget;
+import com.bumptech.glide.request.transition.Transition;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
+import com.google.firebase.storage.UploadTask;
+import com.silverback.carman.CropImageActivity;
+import com.silverback.carman.R;
+import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.database.FavProviderDao;
+import com.silverback.carman.database.SettingPreferenceDao;
+import com.silverback.carman.dialogs.FullSizeDialogUtil;
+import com.silverback.carman.dialogs.ImageChooserFragment;
+import com.silverback.carman.dialogs.SettingDistSpinnerDialog;
+import com.silverback.carman.dialogs.SettingEditDialog;
+import com.silverback.carman.dialogs.SettingListDialog;
+import com.silverback.carman.dialogs.SettingUserNameDialog;
+import com.silverback.carman.utils.ApplyImageResourceUtil;
+import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.PermissionCheckUtil;
+import com.silverback.carman.viewmodels.FragmentSharedModel;
+import com.silverback.carman.views.AutoDataPreference;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+
+import java.io.File;
+import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+
+public class SettingPrefFragment extends SettingBaseFragment {
+
+    private final PreferenceChangeListener preferenceCallback;
+    private PermissionCheckUtil permUtil;
+    private FirebaseFirestore firestore;
+    private FirebaseStorage storage;
+    private DocumentReference userRef;
+    private SharedPreferences mSettings;
+    private DialogFragment imgChooserDialog;
+    private PreferenceCategory userInfo;
+    private Preference userNamePref, autoNamePref;
+    private Preference fuelPreference, totalMileagePref, avgMileagePref;
+    private AutoDataPreference autoInfoPref;
+    private SettingEditDialog settingEditDialog;
+    private SettingListDialog settingListDialog;
+    private Preference spinnerPref;
+    private Preference favorite;
+    private FragmentSharedModel fragmentModel;
+    private SettingPreferenceDao.SettingPreference autoPref;
+    private View parentView;
+    private JSONArray jsonDistrict;
+    private String sigunCode;
+    private String regMakerNum;
+    private String userId;
+    private String empty, unitKM;
+    private String[] arrFuelCode, arrFuelName;
+    private Uri photoUri;
+    private DecimalFormat df;
+
+    private final ActivityResultLauncher<String> mGetContent = registerForActivityResult(
+            new ActivityResultContracts.GetContent(), this::getAttachedImageUriCallback);
+    private final ActivityResultLauncher<Uri> mTakePicture = registerForActivityResult(
+            new ActivityResultContracts.TakePicture(), this::getCameraImage);
+    private final ActivityResultLauncher<Intent> cropImageResultLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), this::getCroppedImageResult);
+    private final ActivityResultLauncher<String> singleLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), this::requestPermCallback);
+    @RequiresApi(api= Build.VERSION_CODES.S)
+    private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
+
+    private enum ImageMedia { GALLERY, CAMERA, NO_IMAGE }
+
+    public interface PreferenceChangeListener {
+        void onAutoPreferenceChanged(Preference preference, Object obj);
+    }
+
+    public SettingPrefFragment(PreferenceChangeListener callback) {
+        this.preferenceCallback = callback;
+    }
+
+    @NonNull
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             ViewGroup parent, Bundle savedInstanceState){
+        this.parentView = parent;
+        return super.onCreateView(inflater, parent, savedInstanceState);
+    }
+
+    @Override
+    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+        setPreferencesFromResource(R.xml.preferences, rootKey);
+
+        userId = requireArguments().getString("userId");
+        autoPref = requireArguments().getParcelable("autoData");
+
+        try {jsonDistrict = new JSONArray(requireArguments().getString("district"));}
+        catch(JSONException e) {e.printStackTrace();}
+
+        this.empty = getString(R.string.pref_entry_void);
+        this.unitKM = getString(R.string.unit_km);
+        this.arrFuelCode = getResources().getStringArray(R.array.spinner_fuel_code);
+        this.arrFuelName = getResources().getStringArray(R.array.spinner_fuel_name);
+
+        firestore = FirebaseFirestore.getInstance();
+        CarmanDatabase room = CarmanDatabase.getDatabaseInstance(getContext());
+        mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        storage = FirebaseStorage.getInstance();
+        userRef = firestore.collection("users").document(userId);
+
+        fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
+        df = new DecimalFormat("#,###");
+        df.setDecimalSeparatorAlwaysShown(false);
+
+        permUtil = PermissionCheckUtil.getInstance();
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permUtil.setPermissionLauncher(singleLauncher, multiLauncher);
+        } else permUtil.setPermissionLauncher(singleLauncher, null);
+
+        userInfo = findPreference("category_userinfo");
+        String uri = mSettings.getString(Constants.USER_IMAGE, null);
+        if(!TextUtils.isEmpty(uri)) glideUserImageToIcon(Uri.parse(uri));
+
+        Preference userImgPref = findPreference("userImage");
+        Objects.requireNonNull(userImgPref).setOnPreferenceClickListener(pref -> {
+            if(imgChooserDialog == null || !imgChooserDialog.isAdded()) {
+                imgChooserDialog = ImageChooserFragment.getInstance();
+            }
+
+            Bundle args = new Bundle();
+            args.putBoolean("isYoutubeVisible", false);
+            imgChooserDialog.setArguments(args);
+            imgChooserDialog.show(getChildFragmentManager(), imgChooserDialog.getTag());
+            getChildFragmentManager().setFragmentResultListener("requestMedia", imgChooserDialog, (req, res) -> {
+                if(req.matches("requestMedia")) selectImageMedia(res.getInt("mediaType"));
+            });
+            return true;
+        });
+
+        userNamePref = findPreference(Constants.USER_NAME);
+        String userName = mSettings.getString(Constants.USER_NAME, getString(R.string.pref_entry_void));
+        userNamePref.setSummary(userName);
+        userNamePref.setOnPreferenceClickListener(view -> {
+            SettingUserNameDialog userNameDialog = new SettingUserNameDialog(userName, userId);
+            userNameDialog.show(getChildFragmentManager(), userNameDialog.getTag());
+            getChildFragmentManager().setFragmentResultListener("reqUserName", this, (req, res) -> {
+                String result = res.getString("userName", getString(R.string.pref_entry_void));
+                userNamePref.setSummary(result);
+                mSettings.edit().putString(Constants.USER_NAME, result).apply();
+            });
+            return true;
+        });
+
+        autoNamePref = findPreference(Constants.AUTO_NAME);
+        assert autoNamePref != null;
+        autoNamePref.setSummary(autoPref.autoName);
+        autoNamePref.setOnPreferenceClickListener(preference -> {
+            updatePreferenceSummary(autoNamePref, InputType.TYPE_CLASS_TEXT);
+            return true;
+        });
+
+        autoInfoPref = findPreference(Constants.AUTO_DATA);
+        assert autoInfoPref != null;
+        if(!TextUtils.isEmpty(autoPref.autoInfo)) {
+            parseAutoData(autoPref.autoInfo);
+            if(autoInfoList.size() > 0) {
+                queryAutoMaker(autoInfoList.get(0));
+                autoInfoPref.showProgressBar(true);
+            }
+
+        } else autoInfoPref.setSummaryProvider(pref -> empty);
+
+        fuelPreference = findPreference("fuelType");
+        assert fuelPreference != null;
+        for(int i = 0; i < arrFuelCode.length; i++) {
+            if(arrFuelCode[i].equals(autoPref.fuelType)) {
+                fuelPreference.setSummary(arrFuelName[i]);
+                break;
+            }
+        }
+
+        fuelPreference.setOnPreferenceClickListener(preference -> {
+            settingListDialog = new SettingListDialog(fuelPreference);
+            settingListDialog.show(getChildFragmentManager(), settingListDialog.getTag());
+
+            getChildFragmentManager().setFragmentResultListener("preference", this, (req, res) -> {
+                final String fuelName = res.getString("fuelName");
+                final String fuelCode = res.getString("fuelCode");
+
+                fuelPreference.setSummary(fuelName);
+                preferenceCallback.onAutoPreferenceChanged(fuelPreference, fuelCode);
+                getChildFragmentManager().beginTransaction().remove(settingListDialog);
+            });
+
+            return true;
+        });
+
+        totalMileagePref = findPreference("totalMileage");
+        assert totalMileagePref != null;
+        totalMileagePref.setSummary(String.format("%s%4s", df.format(autoPref.totalMileage), unitKM));
+        totalMileagePref.setOnPreferenceClickListener(preference -> {
+            updatePreferenceSummary(totalMileagePref, InputType.TYPE_CLASS_NUMBER);
+            return true;
+        });
+
+        avgMileagePref = findPreference("avgMileage");
+        assert avgMileagePref != null;
+        avgMileagePref.setSummary(String.format("%s%4s", df.format(autoPref.avgMileage), unitKM));
+        avgMileagePref.setOnPreferenceClickListener(preference -> {
+            updatePreferenceSummary(avgMileagePref, InputType.TYPE_CLASS_NUMBER);
+            return true;
+        });
+
+        spinnerPref = findPreference(Constants.DISTRICT);
+        sigunCode = jsonDistrict.optString(2);
+        if(spinnerPref != null && jsonDistrict != null) {
+            spinnerPref.setSummaryProvider((Preference.SummaryProvider<Preference>) preference -> {
+                if(TextUtils.isEmpty(jsonDistrict.optString(0))) return getString(R.string.pref_entry_void);
+                else return String.format("%s %s", jsonDistrict.optString(0), jsonDistrict.optString(1));
+            });
+
+            spinnerPref.setOnPreferenceClickListener(v -> {
+                DialogFragment spinnerFragment = new SettingDistSpinnerDialog(sigunCode);
+                spinnerFragment.show(getChildFragmentManager(), spinnerFragment.getTag());
+                return true;
+            });
+        }
+
+        favorite = findPreference(Constants.FAVORITE);
+        assert room != null;
+        room.favoriteModel().queryFirstFav().observe(this, data -> {
+            String favoriteStn = getString(R.string.pref_no_favorite);
+            String favoriteSvc = getString(R.string.pref_no_favorite);
+            for(FavProviderDao.FirstSetFavorite provider : data) {
+                if(provider.category == Constants.GAS) favoriteStn = provider.favoriteName;
+                else if(provider.category == Constants.SVC) favoriteSvc = provider.favoriteName;
+            }
+
+            String summary = String.format("%-8s%s\n%-8s%s",
+                    getString(R.string.pref_label_station), favoriteStn,
+                    getString(R.string.pref_label_service), favoriteSvc);
+            favorite.setSummaryProvider(preference -> summary);
+        });
+
+        Preference versionPref = findPreference("carman_app_version");
+        assert versionPref != null;
+        final String version = getPackageVersionName();
+        versionPref.setSummary(version);
+
+        Preference licensePref = findPreference("carman_app_license");
+        assert licensePref != null;
+        licensePref.setOnPreferenceClickListener(v -> {
+            FullSizeDialogUtil dialog = FullSizeDialogUtil.getInstance("License", "Hello World", false);
+            dialog.show(requireActivity().getSupportFragmentManager(), dialog.getTag());
+            return true;
+        });
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        fragmentModel.getAutoData().observe(this.getViewLifecycleOwner(), jsonArray -> {
+            if(jsonArray == null || jsonArray.isNull(0)) {
+                autoInfoPref.setSummaryProvider(pref -> empty);
+                preferenceCallback.onAutoPreferenceChanged(autoInfoPref, null);
+            } else {
+                autoInfoList = new ArrayList<>();
+                for(int i = 0; i < jsonArray.length(); i++) {
+                    autoInfoList.add(jsonArray.optString(i));
+                }
+
+                autoInfoPref.showProgressBar(true);
+                queryAutoMaker(jsonArray.optString(0));
+                preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray.toString());
+            }
+        });
+
+        fragmentModel.getDefaultDistrict().observe(getViewLifecycleOwner(), dist -> {
+            sigunCode = dist.get(2);
+            spinnerPref.setSummaryProvider(pref -> String.format("%s %s", dist.get(0), dist.get(1)));
+            JSONArray jsonArray = new JSONArray(dist);
+            mSettings.edit().putString(Constants.DISTRICT, jsonArray.toString()).apply();
+        });
+    }
+
+    @Override
+    public void setAutoMakerSnapshot(DocumentSnapshot makershot) {
+        regMakerNum = String.valueOf(makershot.getLong("reg_maker"));
+
+        String modelValue = autoInfoList.get(AutoInfo.Model.ordinal());
+        if(!TextUtils.isEmpty(modelValue) && !modelValue.equals(empty)) {
+            queryAutoModel(makershot.getId(), modelValue);
+        } else {
+            String summary = String.format("%s [ %s ]", makershot.getId(), regMakerNum);
+            setSpannedAutoSummary(autoInfoPref, summary);
+            autoInfoPref.showProgressBar(false);
+        }
+    }
+
+    @Override
+    public void setAutoModelSnapshot(DocumentSnapshot modelshot) {
+        if(modelshot != null && modelshot.exists()) {
+            String num = String.valueOf(modelshot.getLong("reg_model"));
+            String summary = String.format("%s [ %s ] %7s [ %s ]",
+                    autoInfoList.get(AutoInfo.Maker.ordinal()), regMakerNum, modelshot.getId(), num);
+            setSpannedAutoSummary(autoInfoPref, summary);
+            autoInfoPref.showProgressBar(false);
+        }
+    }
+
+    private void updatePreferenceSummary(Preference preference, int inputType) {
+        String title = Objects.requireNonNull(preference.getTitle()).toString();
+        String summary = Objects.requireNonNull(preference.getSummary()).toString();
+
+        settingEditDialog = new SettingEditDialog(title, summary, inputType);
+        settingEditDialog.show(getChildFragmentManager(), settingEditDialog.getTag());
+        getChildFragmentManager().setFragmentResultListener("preference", this, (req, res) -> {
+            final String result = res.getString("summary");
+            switch(preference.getKey()){
+                case "carman_pref_autoname":
+                    preference.setSummary(result);
+                    preferenceCallback.onAutoPreferenceChanged(preference, result);
+                    break;
+                case "totalMileage": case "avgMileage":
+                    preference.setSummary(String.format("%s%4s", result, "km"));
+                    assert result != null;
+                    int mileage = Integer.parseInt(result.replace(",",""));
+                    preferenceCallback.onAutoPreferenceChanged(preference, mileage);
+                    break;
+                default:break;
+            }
+
+            getChildFragmentManager().beginTransaction().remove(settingEditDialog);
+        });
+
+    }
+
+    public void updateAutoInfo(SettingPreferenceDao.SettingPreference preference) {
+        this.autoPref = preference;
+        autoInfoPref.setSummaryProvider(summary -> "");
+        autoNamePref.setSummary(autoPref.autoName);
+
+        if(!TextUtils.isEmpty(autoPref.autoInfo)) {
+            parseAutoData(autoPref.autoInfo);
+            autoInfoPref.showProgressBar(true);
+            queryAutoMaker(autoInfoList.get(AutoInfo.Maker.ordinal()));
+        } else autoInfoPref.setSummaryProvider(summary -> empty);
+
+        for(int i = 0; i < arrFuelCode.length; i++) {
+            if(arrFuelCode[i].equals(autoPref.fuelType)) {
+                fuelPreference.setSummary(arrFuelName[i]);
+                break;
+            }
+        }
+
+        avgMileagePref.setSummary(String.format("%s%4s", df.format(autoPref.avgMileage), unitKM));
+        totalMileagePref.setSummary(String.format("%s%4s", df.format(autoPref.totalMileage), unitKM));
+    }
+
+
+    public void requestPermCallback(boolean result) {}
+
+    @RequiresApi(api = Build.VERSION_CODES.S)
+    public void requestPermCallback(Map<String, Boolean> result) {}
+
+    public void selectImageMedia(int opt) {
+        ImageMedia media = ImageMedia.values()[opt];
+        switch(media) {
+            case GALLERY:
+                mGetContent.launch("image/*");
+                break;
+
+            case CAMERA:
+                final String perm = Manifest.permission.CAMERA;
+                final String rationale = "permission required to use Camera";
+                final Context context = parentView.getContext();
+
+                permUtil.checkRuntimeSinglePerm(requireActivity(), perm, rationale, () -> {
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US);
+                    File tmpFile = new File(requireContext().getCacheDir(), sdf.format(new Date( )) + ".jpg" );
+                    photoUri = FileProvider.getUriForFile(context, Constants.FILE_IMAGES, tmpFile);
+                    mTakePicture.launch(photoUri);
+                });
+                break;
+
+            case NO_IMAGE:
+                uploadUserImage(null);
+                break;
+        }
+    }
+
+    private void getAttachedImageUriCallback(Uri uri) {
+        if(uri == null) return;
+
+        ApplyImageResourceUtil imgUtil = new ApplyImageResourceUtil(parentView.getContext());
+        int orientation = imgUtil.getImageOrientation(uri);
+        if(orientation != 0) uri = imgUtil.rotateBitmapUri(uri, orientation);
+
+        Intent intent = new Intent(parentView.getContext(), CropImageActivity.class);
+        intent.setData(uri);
+        cropImageResultLauncher.launch(intent);
+    }
+
+    private void getCameraImage(boolean isTaken) {
+        if(isTaken) {
+            Intent intent = new Intent(parentView.getContext(), CropImageActivity.class);
+            intent.setData(photoUri);
+            cropImageResultLauncher.launch(intent);
+        }
+    }
+
+    private void getCroppedImageResult(ActivityResult result) {
+        if(result.getData() == null) return;
+        Uri croppedImageUri = result.getData().getData();
+        uploadUserImage(croppedImageUri);
+
+        assert croppedImageUri != null;
+        glideUserImageToIcon(croppedImageUri);
+    }
+
+    private void glideUserImageToIcon(Uri uri) {
+        final float scale = requireContext().getResources().getDisplayMetrics().density;
+        final int size = (int)(Constants.ICON_SIZE_PREFERENCE * scale + 0.5f);
+
+        Glide.with(this).load(uri).override(size)
+                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                .fitCenter()
+                .circleCrop()
+                .into(new CustomTarget<Drawable>() {
+                    @Override
+                    public void onResourceReady(@NonNull Drawable res,
+                                                @Nullable Transition<? super Drawable> transition) {
+                        userInfo.setIcon(res);
+                    }
+                    @Override
+                    public void onLoadCleared(@Nullable Drawable placeholder) {}
+                });
+    }
+
+    public void uploadUserImage(Uri uri) {
+        final StorageReference userImgRef = storage.getReference().child("user_pic/" + userId + ".png");
+        if(uri == null) {
+            userImgRef.delete().addOnSuccessListener(aVoid -> {
+                final String msg = getString(R.string.pref_snackbar_image_deleted);
+                Snackbar.make(parentView, msg, Snackbar.LENGTH_SHORT).show();
+
+                userRef.update("user_pic", null).addOnSuccessListener(bVoid -> {
+                    mSettings.edit().putString(Constants.USER_IMAGE, null).apply();
+                    updatePostUserImage(null);
+                }).addOnFailureListener(Throwable::printStackTrace);
+
+            }).addOnFailureListener(Throwable::printStackTrace);
+
+            return;
+        }
+
+        UploadTask uploadTask = userImgRef.putFile(uri);
+        uploadTask.addOnProgressListener(listener -> {})
+                .addOnSuccessListener(taskSnapshot -> {})
+                .addOnFailureListener(Throwable::printStackTrace);
+
+        uploadTask.continueWithTask(task -> userImgRef.getDownloadUrl()).addOnCompleteListener(task -> {
+            if(task.isSuccessful()) {
+                Uri downloadUserImageUri = task.getResult();
+                Map<String, String> uriUserImage = new HashMap<>();
+                uriUserImage.put("user_pic", downloadUserImageUri.toString());
+
+                userRef.set(uriUserImage, SetOptions.merge()).addOnCompleteListener(userimgTask -> {
+                    if(userimgTask.isSuccessful()) {
+                        mSettings.edit().putString(Constants.USER_IMAGE, uri.toString()).apply();
+                    }
+                });
+
+                updatePostUserImage(downloadUserImageUri);
+            }
+        });
+    }
+
+    private void updatePostUserImage(Uri uri) {
+        firestore.collection("user_post").whereEqualTo("user_id", userId).get()
+                .addOnCompleteListener(postTask -> {
+                    if(postTask.isSuccessful() && postTask.getResult() != null) {
+                        for(QueryDocumentSnapshot document : postTask.getResult()) {
+                            DocumentReference docRef = document.getReference();
+                            if(uri == null) docRef.update("user_pic", null);
+                            else docRef.update("user_pic", uri.toString());
+                        }
+                    }
+                });
+    }
+
+    private String getPackageVersionName() {
+        PackageInfo packageInfo;
+        try {
+            if(Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
+                packageInfo = requireActivity().getPackageManager().getPackageInfo(
+                        requireActivity().getPackageName(), PackageManager.PackageInfoFlags.of(0));
+            } else {
+                packageInfo = requireActivity().getPackageManager().getPackageInfo(
+                        requireActivity().getPackageName(), 0);
+            }
+
+            return packageInfo.versionName;
+
+        } catch(PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+            return null;
+        }
+
+    }
+
+}

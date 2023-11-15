@@ -1,0 +1,14 @@
+# pack-refs with: peeled fully-peeled sorted 
+16a6857d04f52b4b19d19018f0e3f176fb04ec3b refs/heads/alpha_0.1
+17cfd4ca901ea3e86124d2355e7f09bcab6b777b refs/heads/alpha_0.2
+251f29d3bd94a54ac85f220b281e53805bfabc8c refs/heads/alpha_0.3
+a865a14b013905e20cf0718d383894896c60e387 refs/heads/alpha_0.4
+d488d2305e4b7e995032f3d7e1adeca5a64c54a5 refs/heads/alpha_0.5
+a31d380ea0d28d0f309987d6c18fb6a1d6b44504 refs/heads/alpha_0.6
+a31d380ea0d28d0f309987d6c18fb6a1d6b44504 refs/heads/alpha_0.7
+a31d380ea0d28d0f309987d6c18fb6a1d6b44504 refs/heads/alpha_0.8
+7aed76bbae70d961d84cab058ecc29a03f3e2770 refs/heads/alpha_0.9
+c11a1f7c06d674f5cf1767aa301e3b38638feeac refs/heads/alpha_1.0
+5e39d64506d12e3a770190a3c92317a79bae656d refs/heads/main
+95b494ae0fb74670b352c33c6560091c24a7a5aa refs/heads/main_refactor
+8410e0483433c8124fe756df539c02c857cff7f9 refs/heads/multi_user
