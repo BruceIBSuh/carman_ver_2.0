@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.silverback.carman.app-mergeDebugResources-63:/values-ldltr-v21/values-ldltr-v21.xml",
+            "outputFile": "com.silverback.carman.app-mergeDebugResources-62:/values-ldltr-v21/values-ldltr-v21.xml",
             "map": [
                 {
-                    "source": "/home/sib/.gradle/caches/transforms-3/375b03d29dc7e127df8fab6b57d18cab/transformed/appcompat-1.6.1/res/values-ldltr-v21/values-ldltr-v21.xml",
+                    "source": "/home/sib/.gradle/caches/transforms-3/044ffff9564f85660234b198794f2454/transformed/appcompat-1.6.1/res/values-ldltr-v21/values-ldltr-v21.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

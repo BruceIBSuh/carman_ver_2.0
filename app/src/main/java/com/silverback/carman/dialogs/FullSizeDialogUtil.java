@@ -7,6 +7,8 @@ import android.text.method.ScrollingMovementMethod;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
@@ -52,7 +54,12 @@ public class FullSizeDialogUtil extends DialogFragment {
         binding.tvTitle.setText(title);
         if(isHTML) {
             binding.webviewContent.loadUrl(content);
-            binding.viewswitcher.setDisplayedChild(1);
+            binding.webviewContent.setWebViewClient(new WebViewClient(){
+                public void onPageFinished(WebView webView, String url){
+                    binding.viewswitcher.setDisplayedChild(1);
+                }
+            });
+
         } else {
             binding.tvContent.setText(content);
             binding.tvContent.setMovementMethod(ScrollingMovementMethod.getInstance());

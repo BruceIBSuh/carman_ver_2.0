@@ -984,8 +984,7 @@ public class MainActivity extends BaseActivity implements
                     }
                 }
 
-                firestore.collection("users").document(userId)
-                        .update("last_logout", FieldValue.serverTimestamp());
+                firestore.collection("users").document(userId).update("last_logout", FieldValue.serverTimestamp());
                 if (CarmanDatabase.getDatabaseInstance(this) != null)
                     CarmanDatabase.destroyInstance();
                 finishAffinity();

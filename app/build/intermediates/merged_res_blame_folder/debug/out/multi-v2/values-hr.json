@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.silverback.carman.app-mergeDebugResources-63:/values-hr/values-hr.xml",
+            "outputFile": "com.silverback.carman.app-mergeDebugResources-62:/values-hr/values-hr.xml",
             "map": [
                 {
-                    "source": "/home/sib/.gradle/caches/transforms-3/375b03d29dc7e127df8fab6b57d18cab/transformed/appcompat-1.6.1/res/values-hr/values-hr.xml",
+                    "source": "/home/sib/.gradle/caches/transforms-3/044ffff9564f85660234b198794f2454/transformed/appcompat-1.6.1/res/values-hr/values-hr.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -21,24 +21,75 @@
                     }
                 },
                 {
-                    "source": "/home/sib/.gradle/caches/transforms-3/0b4f3217d7dc39d2c097a4efb3fd4b9e/transformed/core-1.9.0/res/values-hr/values-hr.xml",
+                    "source": "/home/sib/.gradle/caches/transforms-3/d19cce41bc8f83b873797a9f269ae919/transformed/browser-1.4.0/res/values-hr/values-hr.xml",
                     "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "55",
-                        "endColumns": "100",
-                        "endOffsets": "151"
+                        "startLines": "2,3,4,5",
+                        "startColumns": "4,4,4,4",
+                        "startOffsets": "55,160,260,374",
+                        "endColumns": "104,99,113,101",
+                        "endOffsets": "155,255,369,471"
                     },
                     "to": {
-                        "startLines": "149",
-                        "startColumns": "4",
-                        "startOffsets": "13209",
-                        "endColumns": "100",
-                        "endOffsets": "13305"
+                        "startLines": "61,65,66,67",
+                        "startColumns": "4,4,4,4",
+                        "startOffsets": "6080,6436,6536,6650",
+                        "endColumns": "104,99,113,101",
+                        "endOffsets": "6180,6531,6645,6747"
                     }
                 },
                 {
-                    "source": "/home/sib/.gradle/caches/transforms-3/be6cc7e0388de04625de7f08b2babf71/transformed/material-1.10.0/res/values-hr/values-hr.xml",
+                    "source": "/home/sib/.gradle/caches/transforms-3/77edc0a2f67ed8a69a8224dda9d74c6d/transformed/preference-1.2.1/res/values-hr/values-hr.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8",
+                        "startColumns": "4,4,4,4,4,4,4",
+                        "startOffsets": "105,176,263,346,494,663,750",
+                        "endColumns": "70,86,82,147,168,86,82",
+                        "endOffsets": "171,258,341,489,658,745,828"
+                    },
+                    "to": {
+                        "startLines": "60,63,128,140,150,151,152",
+                        "startColumns": "4,4,4,4,4,4,4",
+                        "startOffsets": "6009,6253,11502,12572,13310,13479,13566",
+                        "endColumns": "70,86,82,147,168,86,82",
+                        "endOffsets": "6075,6335,11580,12715,13474,13561,13644"
+                    }
+                },
+                {
+                    "source": "/home/sib/.gradle/caches/transforms-3/07536061eff8428c8a1203f499a7173d/transformed/play-services-ads-22.5.0/res/values-hr/values.xml",
+                    "from": {
+                        "startLines": "4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24",
+                        "startColumns": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+                        "startOffsets": "199,248,295,353,418,487,598,678,785,839,957,1014,1123,1220,1260,1348,1384,1417,1471,1556,1596",
+                        "endColumns": "48,46,57,64,68,110,79,106,53,117,56,108,96,39,87,35,32,53,84,39,55",
+                        "endOffsets": "247,294,352,417,486,597,677,784,838,956,1013,1122,1219,1259,1347,1383,1416,1470,1555,1595,1651"
+                    },
+                    "to": {
+                        "startLines": "125,126,127,129,130,131,132,133,134,135,136,137,138,141,142,143,144,145,146,147,153",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "11336,11389,11440,11585,11654,11727,11842,11926,12037,12095,12217,12278,12391,12720,12764,12856,12896,12933,12991,13080,13649",
+                        "endColumns": "52,50,61,68,72,114,83,110,57,121,60,112,100,43,91,39,36,57,88,43,59",
+                        "endOffsets": "11384,11435,11497,11649,11722,11837,11921,12032,12090,12212,12273,12386,12487,12759,12851,12891,12928,12986,13075,13119,13704"
+                    }
+                },
+                {
+                    "source": "/home/sib/.gradle/caches/transforms-3/b09b0cc8da7e9251e223d6e255debcb3/transformed/play-services-base-18.1.0/res/values-hr/values.xml",
+                    "from": {
+                        "startLines": "4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20",
+                        "startColumns": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+                        "startOffsets": "193,295,448,574,680,833,959,1070,1173,1319,1422,1575,1699,1842,1981,2045,2103",
+                        "endColumns": "101,152,125,105,152,125,110,102,145,102,152,123,142,138,63,57,76",
+                        "endOffsets": "294,447,573,679,832,958,1069,1172,1318,1421,1574,1698,1841,1980,2044,2102,2179"
+                    },
+                    "to": {
+                        "startLines": "42,43,44,45,46,47,48,49,51,52,53,54,55,56,57,58,59",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "3822,3928,4085,4215,4325,4482,4612,4727,4966,5116,5223,5380,5508,5655,5798,5866,5928",
+                        "endColumns": "105,156,129,109,156,129,114,106,149,106,156,127,146,142,67,61,80",
+                        "endOffsets": "3923,4080,4210,4320,4477,4607,4722,4829,5111,5218,5375,5503,5650,5793,5861,5923,6004"
+                    }
+                },
+                {
+                    "source": "/home/sib/.gradle/caches/transforms-3/9e01833b2c5fe399c4ebbb1b68381541/transformed/material-1.10.0/res/values-hr/values-hr.xml",
                     "from": {
                         "startLines": "2,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -57,7 +108,7 @@
                     }
                 },
                 {
-                    "source": "/home/sib/.gradle/caches/transforms-3/668e5cd8de31690f315fcbe704f8cede/transformed/jetified-play-services-basement-18.2.0/res/values-hr/values.xml",
+                    "source": "/home/sib/.gradle/caches/transforms-3/0fe6e025efc3b9cae405f90026e36623/transformed/play-services-basement-18.2.0/res/values-hr/values.xml",
                     "from": {
                         "startLines": "4",
                         "startColumns": "0",
@@ -74,71 +125,20 @@
                     }
                 },
                 {
-                    "source": "/home/sib/.gradle/caches/transforms-3/26fe841a85df50d017bb4d62f6b5d6f8/transformed/jetified-play-services-ads-22.5.0/res/values-hr/values.xml",
+                    "source": "/home/sib/.gradle/caches/transforms-3/389b747117027545a4cc5abcd1a3f394/transformed/core-1.9.0/res/values-hr/values-hr.xml",
                     "from": {
-                        "startLines": "4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24",
-                        "startColumns": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
-                        "startOffsets": "199,248,295,353,418,487,598,678,785,839,957,1014,1123,1220,1260,1348,1384,1417,1471,1556,1596",
-                        "endColumns": "48,46,57,64,68,110,79,106,53,117,56,108,96,39,87,35,32,53,84,39,55",
-                        "endOffsets": "247,294,352,417,486,597,677,784,838,956,1013,1122,1219,1259,1347,1383,1416,1470,1555,1595,1651"
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "100",
+                        "endOffsets": "151"
                     },
                     "to": {
-                        "startLines": "125,126,127,129,130,131,132,133,134,135,136,137,138,141,142,143,144,145,146,147,153",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "11336,11389,11440,11585,11654,11727,11842,11926,12037,12095,12217,12278,12391,12720,12764,12856,12896,12933,12991,13080,13649",
-                        "endColumns": "52,50,61,68,72,114,83,110,57,121,60,112,100,43,91,39,36,57,88,43,59",
-                        "endOffsets": "11384,11435,11497,11649,11722,11837,11921,12032,12090,12212,12273,12386,12487,12759,12851,12891,12928,12986,13075,13119,13704"
-                    }
-                },
-                {
-                    "source": "/home/sib/.gradle/caches/transforms-3/1c16cef4f10399330bf1a81cd9ea7a4f/transformed/jetified-play-services-base-18.1.0/res/values-hr/values.xml",
-                    "from": {
-                        "startLines": "4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20",
-                        "startColumns": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
-                        "startOffsets": "193,295,448,574,680,833,959,1070,1173,1319,1422,1575,1699,1842,1981,2045,2103",
-                        "endColumns": "101,152,125,105,152,125,110,102,145,102,152,123,142,138,63,57,76",
-                        "endOffsets": "294,447,573,679,832,958,1069,1172,1318,1421,1574,1698,1841,1980,2044,2102,2179"
-                    },
-                    "to": {
-                        "startLines": "42,43,44,45,46,47,48,49,51,52,53,54,55,56,57,58,59",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "3822,3928,4085,4215,4325,4482,4612,4727,4966,5116,5223,5380,5508,5655,5798,5866,5928",
-                        "endColumns": "105,156,129,109,156,129,114,106,149,106,156,127,146,142,67,61,80",
-                        "endOffsets": "3923,4080,4210,4320,4477,4607,4722,4829,5111,5218,5375,5503,5650,5793,5861,5923,6004"
-                    }
-                },
-                {
-                    "source": "/home/sib/.gradle/caches/transforms-3/6b25a49064df583f0450908db8c01437/transformed/preference-1.2.1/res/values-hr/values-hr.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8",
-                        "startColumns": "4,4,4,4,4,4,4",
-                        "startOffsets": "105,176,263,346,494,663,750",
-                        "endColumns": "70,86,82,147,168,86,82",
-                        "endOffsets": "171,258,341,489,658,745,828"
-                    },
-                    "to": {
-                        "startLines": "60,63,128,140,150,151,152",
-                        "startColumns": "4,4,4,4,4,4,4",
-                        "startOffsets": "6009,6253,11502,12572,13310,13479,13566",
-                        "endColumns": "70,86,82,147,168,86,82",
-                        "endOffsets": "6075,6335,11580,12715,13474,13561,13644"
-                    }
-                },
-                {
-                    "source": "/home/sib/.gradle/caches/transforms-3/08b7abb8b6c51438130dedbed5fdec76/transformed/browser-1.4.0/res/values-hr/values-hr.xml",
-                    "from": {
-                        "startLines": "2,3,4,5",
-                        "startColumns": "4,4,4,4",
-                        "startOffsets": "55,160,260,374",
-                        "endColumns": "104,99,113,101",
-                        "endOffsets": "155,255,369,471"
-                    },
-                    "to": {
-                        "startLines": "61,65,66,67",
-                        "startColumns": "4,4,4,4",
-                        "startOffsets": "6080,6436,6536,6650",
-                        "endColumns": "104,99,113,101",
-                        "endOffsets": "6180,6531,6645,6747"
+                        "startLines": "149",
+                        "startColumns": "4",
+                        "startOffsets": "13209",
+                        "endColumns": "100",
+                        "endOffsets": "13305"
                     }
                 }
             ]

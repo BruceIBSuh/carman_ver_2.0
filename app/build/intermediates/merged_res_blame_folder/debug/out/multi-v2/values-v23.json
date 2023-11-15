@@ -1,29 +1,20 @@
 {
     "logs": [
         {
-            "outputFile": "com.silverback.carman.app-mergeDebugResources-63:/values-v23/values-v23.xml",
+            "outputFile": "com.silverback.carman.app-mergeDebugResources-62:/values-v23/values-v23.xml",
             "map": [
                 {
-                    "source": "/home/sib/.gradle/caches/transforms-3/d6a584e4c08f84e2320cc0ad0662a585/transformed/cardview-1.0.0/res/values-v23/values-v23.xml",
+                    "source": "/home/sib/.gradle/caches/transforms-3/1502d59bd94ffe1fb78b0dbcad09a027/transformed/work-runtime-2.8.1/res/values-v23/values-v23.xml",
                     "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "55",
-                        "endLines": "4",
-                        "endColumns": "12",
-                        "endOffsets": "200"
-                    },
-                    "to": {
-                        "startLines": "52",
-                        "startColumns": "4",
-                        "startOffsets": "3361",
-                        "endLines": "54",
-                        "endColumns": "12",
-                        "endOffsets": "3506"
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,121",
+                        "endColumns": "65,62",
+                        "endOffsets": "116,179"
                     }
                 },
                 {
-                    "source": "/home/sib/.gradle/caches/transforms-3/375b03d29dc7e127df8fab6b57d18cab/transformed/appcompat-1.6.1/res/values-v23/values-v23.xml",
+                    "source": "/home/sib/.gradle/caches/transforms-3/044ffff9564f85660234b198794f2454/transformed/appcompat-1.6.1/res/values-v23/values-v23.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,20,34,35,36,39,43,44,45,46",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -42,17 +33,7 @@
                     }
                 },
                 {
-                    "source": "/home/sib/.gradle/caches/transforms-3/33bc6b1b7f7ff021573fc97cbf152da9/transformed/work-runtime-2.8.1/res/values-v23/values-v23.xml",
-                    "from": {
-                        "startLines": "2,3",
-                        "startColumns": "4,4",
-                        "startOffsets": "55,121",
-                        "endColumns": "65,62",
-                        "endOffsets": "116,179"
-                    }
-                },
-                {
-                    "source": "/home/sib/.gradle/caches/transforms-3/be6cc7e0388de04625de7f08b2babf71/transformed/material-1.10.0/res/values-v23/values-v23.xml",
+                    "source": "/home/sib/.gradle/caches/transforms-3/9e01833b2c5fe399c4ebbb1b68381541/transformed/material-1.10.0/res/values-v23/values-v23.xml",
                     "from": {
                         "startLines": "2,5,9,13,16,21,25,28,31,34,39,42,46",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -68,6 +49,25 @@
                         "endLines": "57,61,65,68,73,77,80,83,86,91,94,98,102",
                         "endColumns": "10,10,10,10,10,10,10,10,10,10,10,10,10",
                         "endOffsets": "3722,3864,4025,4235,4555,4792,4999,5206,5409,5741,5943,6208,6481"
+                    }
+                },
+                {
+                    "source": "/home/sib/.gradle/caches/transforms-3/12f5e1e8fac93c05e9d44d467311f848/transformed/cardview-1.0.0/res/values-v23/values-v23.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "4",
+                        "endColumns": "12",
+                        "endOffsets": "200"
+                    },
+                    "to": {
+                        "startLines": "52",
+                        "startColumns": "4",
+                        "startOffsets": "3361",
+                        "endLines": "54",
+                        "endColumns": "12",
+                        "endOffsets": "3506"
                     }
                 }
             ]

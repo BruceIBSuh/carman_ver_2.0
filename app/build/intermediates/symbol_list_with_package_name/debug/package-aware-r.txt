@@ -2885,7 +2885,6 @@ dimen m3_timepicker_display_stroke_width
 dimen m3_timepicker_window_elevation
 dimen m3_toolbar_text_size_title
 dimen mainPost
-dimen main_footer
 dimen material_bottom_sheet_max_width
 dimen material_clock_display_height
 dimen material_clock_display_padding
@@ -3871,6 +3870,7 @@ id fitToContents
 id fitXY
 id fixed
 id flip
+id flipper_ads
 id floating
 id forever
 id fragment_container_view_tag
@@ -4906,6 +4906,7 @@ layout main_collapsed_pricebar
 layout main_content_ads
 layout main_content_carlife
 layout main_content_expense
+layout main_content_flipper
 layout main_content_footer
 layout main_content_notification
 layout main_content_pager_config

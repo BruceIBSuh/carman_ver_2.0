@@ -6,8 +6,11 @@ plugins {
 
 android {
     namespace "com.silverback.carman"
-    compileSdkVersion 34
-    buildToolsVersion '33.0.1'
+    compileSdk 34
+
+    //compileSdkVersion 34
+    //buildTools 33.0.1
+    //buildToolsVersion '33.0.1'
 
     defaultConfig {
         applicationId "com.silverback.carman"
@@ -45,7 +48,6 @@ android {
         }
     }
 
-
     buildFeatures {
         viewBinding true
         dataBinding true
@@ -53,9 +55,17 @@ android {
 
     sourceSets { main { java.srcDirs = ['src/main/java', 'src/main/java/com.silverback.carman'] } }
 
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17);
+        }
+    }
+
     compileOptions {
-        sourceCompatibility = '1.8'
-        targetCompatibility = '1.8'
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        //sourceCompatibility = '1.8'
+        //targetCompatibility = '1.8'
     }
 
 }
@@ -76,9 +86,9 @@ dependencies {
 
 
     def room_version = '2.6.0'
-    testImplementation "androidx.room:room-testing:$room_version"
+    testImplementation "androidx.room:room-testing:2.6.0"
     annotationProcessor "androidx.room:room-compiler:$room_version"
-    implementation "androidx.room:room-runtime:$room_version"
+    implementation "androidx.room:room-runtime:2.6.0"
 
     implementation 'androidx.fragment:fragment:1.6.2'
     implementation 'androidx.appcompat:appcompat:1.6.1'
