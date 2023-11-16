@@ -33,16 +33,12 @@ import com.silverback.carman.databinding.MainContentCarlifeBinding;
 import com.silverback.carman.databinding.MainContentExpenseBinding;
 import com.silverback.carman.databinding.MainContentFooterBinding;
 import com.silverback.carman.databinding.MainContentNotificationBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.YoutubePostingtUtil;
 
 import java.util.List;
 
 public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
 
     public enum ContentType {
         NOTIFICATION,
@@ -130,7 +126,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             case FLIPPER_AD -> {
                 viewFlipper = new ViewFlipper(context);
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, 250
+                        ViewGroup.LayoutParams.MATCH_PARENT, 280
                 );
                 params.gravity = Gravity.CENTER;
                 viewFlipper.setLayoutParams(params);
@@ -206,18 +202,18 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case FLIPPER_AD ->
                 firestore.collection("admin_ads").whereEqualTo("ad_category", "banner")
-                        //.orderBy("ad_datetime", Query.Direction.DESCENDING).limit(3).get()
+                        //.orderBy("timestamp", Query.Direction.DESCENDING).limit(2)
                         .get()
                         .addOnSuccessListener(queryDocumentSnapshots -> {
-                            log.i("flipper image: %s", queryDocumentSnapshots.size());
                             for(QueryDocumentSnapshot doc : queryDocumentSnapshots) {
                                 ImageView imgview = new ImageView(context);
-                                FrameLayout.LayoutParams params2 = new FrameLayout.LayoutParams(
-                                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                                FrameLayout.LayoutParams imgParam = new FrameLayout.LayoutParams(
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                        ViewGroup.LayoutParams.MATCH_PARENT
                                 );
 
-                                params2.gravity = Gravity.CENTER;
-                                imgview.setLayoutParams(params2);
+                                imgParam.gravity = Gravity.CENTER;
+                                imgview.setLayoutParams(imgParam);
                                 final Uri uri = Uri.parse(doc.getString("ad_image"));
                                 Glide.with(context).load(uri).into(imgview);
                                 viewFlipper.addView(imgview);
@@ -249,7 +245,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                         mCallback.onClickFooterItem(MainActivity.FooterItem.POLICY)
                 );
                 footerBinding.tvGuide.setOnClickListener(view ->
-                        mCallback.onClickFooterItem(MainActivity.FooterItem.MENUTREE)
+                        mCallback.onClickFooterItem(MainActivity.FooterItem.USAGE)
                 );
             }
         }

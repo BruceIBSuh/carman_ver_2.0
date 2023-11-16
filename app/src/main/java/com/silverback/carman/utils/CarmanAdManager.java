@@ -35,10 +35,10 @@ public class CarmanAdManager {
 
     public void checkAdPostingPeriod(int num) {
         firestore.collection("admin_ads")
-                .orderBy("ad_datetime", Query.Direction.DESCENDING).limit(num)
+                .orderBy("timestamp", Query.Direction.DESCENDING).limit(num)
                 .get().addOnSuccessListener(snapshots -> {
                     DocumentSnapshot document = snapshots.getDocuments().get(0);
-                    Date postingDate = document.getDate("ad_datetime");
+                    Date postingDate = document.getDate("timestamp");
                     Long postingPeriod = document.getLong("ad_days");
                     if(postingDate != null && postingPeriod != null) {
                         long days = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - postingDate.getTime());

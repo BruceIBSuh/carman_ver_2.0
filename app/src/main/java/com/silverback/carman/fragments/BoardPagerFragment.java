@@ -330,55 +330,51 @@ public class BoardPagerFragment extends Fragment implements
         final int HEADER_TYPE = 2;
 
         BoardActivity.PostingBoard board = BoardActivity.PostingBoard.values()[currentPage];
-        if(board != BoardActivity.PostingBoard.NOTI && postingNum == 0 && IS_AD_FIRST) {
-            multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
-        }
 
         for(DocumentSnapshot doc : querySnapshot) {
-            switch(board) {
-                case AUTOCLUB:
-                    if(autofilter == null || autofilter.size() == 0) break;
+            boolean isAdFirst = postingNum == 0 && IS_AD_FIRST;
+            switch (board) {
+                case AUTOCLUB -> {
+                    if (autofilter == null || autofilter.size() == 0) break;
 
                     ArrayList<String> filters = new ArrayList<>();
-                    ArrayList<?> autoFilters = (ArrayList<?>)doc.get("auto_filter");
-                    if(autoFilters == null || autoFilters.size() == 0) return;
-                    for(Object obj : autoFilters) filters.add((String)obj);
+                    ArrayList<?> autoFilters = (ArrayList<?>) doc.get("auto_filter");
+                    if (autoFilters == null || autoFilters.size() == 0) return;
 
-                    if(filters.containsAll(autofilter)) {
-                        if(postingNum > 0 && postingNum % AD_POSITION == 0) {
+                    for (Object obj : autoFilters) filters.add((String) obj);
+                    if (filters.containsAll(autofilter)) {
+                        if (isAdFirst || (postingNum > 0 && postingNum % AD_POSITION == 0)) {
                             multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                         }
                         postingNum++;
                         multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     }
+                }
 
-                    break;
-
-                case NOTI:
+                case NOTI -> {
                     Object isHeader = doc.get("isHeader");
                     assert isHeader != null;
 
-                    if((boolean)isHeader) {
+                    if ((boolean) isHeader) {
                         multiTypeItemList.add(new MultiTypePostingItem(doc, HEADER_TYPE, postingNum));
-                        break;
+
                     } else {
-                        if(postingNum > 0 && postingNum % AD_POSITION == 0) {
+                        if (postingNum > 0 && postingNum % AD_POSITION == 0) {
                             multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                         }
 
                         postingNum++;
                         multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     }
-                    break;
+                }
 
-                case RECENT: case POPULAR:
-                    if(postingNum > 0 && postingNum % AD_POSITION == 0) {
+                case RECENT, POPULAR -> {
+                    if (isAdFirst || (postingNum > 0 && postingNum % AD_POSITION == 0)) {
                         multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                     }
-
                     postingNum++;
                     multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
-                    break;
+                }
             }
         }
 
@@ -523,19 +519,19 @@ public class BoardPagerFragment extends Fragment implements
     }
 
     private int getAutoMakerEmblem(String automaker) {
-        switch(automaker) {
-            case "현대차": return R.drawable.emblem_hyundai;
-            case "기아차": return R.drawable.emblem_kia;
-            case "제네시스": return R.drawable.emblem_genesis;
-            case "쌍용차": return R.drawable.emblem_ssangyong;
-            case "토요타": return R.drawable.emblem_toyota;
-            case "쉐보레": return R.drawable.emblem_chevrolet;
-            case "벤츠": return R.drawable.emblem_mercedes;
-            case "BMW": return R.drawable.emblem_bmw;
-            case "렉서스": return R.drawable.emblem_lexus;
-            case "포르쉐": return R.drawable.emblem_porsche;
-            default: return -1;
-        }
+        return switch (automaker) {
+            case "현대차" -> R.drawable.emblem_hyundai;
+            case "기아차" -> R.drawable.emblem_kia;
+            case "제네시스" -> R.drawable.emblem_genesis;
+            case "쌍용차" -> R.drawable.emblem_ssangyong;
+            case "토요타" -> R.drawable.emblem_toyota;
+            case "쉐보레" -> R.drawable.emblem_chevrolet;
+            case "벤츠" -> R.drawable.emblem_mercedes;
+            case "BMW" -> R.drawable.emblem_bmw;
+            case "렉서스" -> R.drawable.emblem_lexus;
+            case "포르쉐" -> R.drawable.emblem_porsche;
+            default -> -1;
+        };
     }
 
 }

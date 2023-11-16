@@ -44,7 +44,7 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
         binding.btnExit.setOnClickListener(this);
         binding.btnCancel.setOnClickListener(this);
         binding.imgviewFinishAds.setOnClickListener(v -> colRef
-                .orderBy("ad_datetime", Query.Direction.DESCENDING).limit(1).get()
+                .orderBy("timestamp", Query.Direction.DESCENDING).limit(1).get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     DocumentSnapshot snapshot = queryDocumentSnapshots.getDocuments().get(0);
                     String adLink = snapshot.getString("ad_link");

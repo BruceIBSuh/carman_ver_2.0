@@ -97,7 +97,7 @@ public class MainActivity extends BaseActivity implements
     private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
-    public enum FooterItem { TERMS, POLICY, MENUTREE }
+    public enum FooterItem { TERMS, POLICY, USAGE }
     public enum InfoBoard { GasInfo, EvInfo }
 
     @Keep
@@ -399,24 +399,22 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onClickFooterItem(FooterItem footerItem) {
-        switch(footerItem) {
-            case TERMS:
+        switch (footerItem) {
+            case TERMS -> {
                 String termsOfUse = getString(R.string.main_footer_terms);
                 String termsPath = FirebaseRemoteConfig.getInstance().getString("footer_terms");
                 downloadDialogContent(termsOfUse, termsPath, true);
-                break;
-
-            case POLICY:
+            }
+            case POLICY -> {
                 String privacyPolicy = getString(R.string.main_footer_policy);
                 String privacyPath = FirebaseRemoteConfig.getInstance().getString("footer_privacy");
                 downloadDialogContent(privacyPolicy, privacyPath, true);
-                break;
-
-            case MENUTREE:
+            }
+            case USAGE -> {
                 String usage = getString(R.string.main_footer_usage);
                 String usagePath = FirebaseRemoteConfig.getInstance().getString("footer_usage");
                 downloadDialogContent(usage, usagePath, true);
-                break;
+            }
         }
 
     }
@@ -430,18 +428,17 @@ public class MainActivity extends BaseActivity implements
             binding.viewSwitcher.setVisibility(View.VISIBLE);
         }
 
-        switch(station) {
-            case GAS:
+        switch (station) {
+            case GAS -> {
                 binding.mainFab.setVisibility(View.VISIBLE);
                 infoBoard = InfoBoard.GasInfo.ordinal();
-                break;
-            case EV:
-                infoBoard = InfoBoard.EvInfo.ordinal();
-                break;
-            case HYDRO:
+            }
+
+            case EV -> infoBoard = InfoBoard.EvInfo.ordinal();
+            case HYDRO -> {
                 infoBoard = -1;
                 binding.viewSwitcher.setVisibility(View.GONE);
-                break;
+            }
         }
 
         binding.appbar.setExpanded(true, true);
@@ -459,7 +456,7 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onSpanClick() {
-        getSupportFragmentManager().beginTransaction().remove(mainEmptyFragment);
+        getSupportFragmentManager().beginTransaction().remove(mainEmptyFragment).commit();
         int requestCode = Constants.REQUEST_MAIN_SETTING_RADIUS;
         Intent settingIntent = new Intent(MainActivity.this, SettingActivity.class);
         settingIntent.putExtra("caller", requestCode);
@@ -551,10 +548,10 @@ public class MainActivity extends BaseActivity implements
         locationTask = ThreadManager.fetchLocationTask(this, locationModel);
         locationObserver = location -> {
             switch (station) {
-                case GAS: locateGasStations(location); break;
-                case SERVICE: locateSvcStations(location); break;
-                case EV: locateEvStations(location); break;
-                case HYDRO: locateHydroStations(location); break;
+                case GAS -> locateGasStations(location);
+                case SERVICE -> locateSvcStations(location);
+                case EV -> locateEvStations(location);
+                case HYDRO -> locateHydroStations(location);
             }
         };
 
@@ -733,16 +730,15 @@ public class MainActivity extends BaseActivity implements
                 Iterable<?> itr = (Iterable<?>) obj;
                 for (Object x : itr) {
                     switch (fName) {
-                        case Constants.SIDO_PRICE:
+                        case Constants.SIDO_PRICE -> {
                             GasPriceRunnable.SidoPrice sido = (GasPriceRunnable.SidoPrice) x;
                             if (sido.prodCd.matches(gasCode)) {
                                 binding.gasStatus.tvCollapsedSido.setText(sido.sidoName);
                                 String priceDiff = String.format("%s (%s)", sido.price, sido.diff);
                                 binding.gasStatus.tvCollapsedSidoPrice.setText(priceDiff);
                             }
-                            break;
-
-                        case Constants.SIGUN_PRICE:
+                        }
+                        case Constants.SIGUN_PRICE -> {
                             GasPriceRunnable.SigunPrice sigun = (GasPriceRunnable.SigunPrice) x;
                             if (sigun.prodCd.matches(gasCode)) {
                                 String name = sigun.sigunName.split("\\s+")[1];
@@ -750,7 +746,7 @@ public class MainActivity extends BaseActivity implements
                                 binding.gasStatus.tvCollapsedSigun.setText(name);
                                 binding.gasStatus.tvCollapsedSigunPrice.setText(priceDiff);
                             }
-                            break;
+                        }
                     }
                 }
 
@@ -791,21 +787,15 @@ public class MainActivity extends BaseActivity implements
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
 
-        switch(result.getResultCode()) {
-            case Constants.REQUEST_MAIN_EXPENSE_TOTAL:
+        switch (result.getResultCode()) {
+            case Constants.REQUEST_MAIN_EXPENSE_TOTAL -> {
                 int total = resultIntent.getIntExtra("expense", 0);
                 mainContentFragment.updateExpensePagerFeed(autoId, total > 0);
-                break;
-
-            case Constants.REQUEST_MAIN_SETTING_GENERAL:
-                updateSettingResult(resultIntent);
-                break;
-
-
-            case Constants.REQUEST_MAIN_SETTING_RADIUS:
+            }
+            case Constants.REQUEST_MAIN_SETTING_GENERAL -> updateSettingResult(resultIntent);
+            case Constants.REQUEST_MAIN_SETTING_RADIUS -> {
                 gasStationParams[1] = resultIntent.getStringExtra("searchRadius");
                 isFuelChanged = true;
-
                 Bundle bundle = new Bundle();
                 bundle.putInt("autoId", autoId);
                 bundle.putBoolean("isAnimActive", false);
@@ -813,10 +803,9 @@ public class MainActivity extends BaseActivity implements
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.nav_host_fragment, mainContentFragment)
                         .commit();
-
-                break;
-
-            default: break;
+            }
+            default -> {
+            }
         }
     }
 
@@ -940,16 +929,14 @@ public class MainActivity extends BaseActivity implements
         bundle.putInt("stationId", fuelStation.ordinal());
         bundle.putBoolean("network", isNetworkConnected);
 
-        switch(fuelStation) {
-            case GAS:
-                bundle.putStringArray("gasDefaults", gasStationParams);
-                break;
-            case EV:
+        switch (fuelStation) {
+            case GAS -> bundle.putStringArray("gasDefaults", gasStationParams);
+            case EV -> {
                 String evArea = mSettings.getString("pref_ev_station", null);
                 String evRadius = mSettings.getString("pref_ev_srch_radius", "5000");
                 String[] arrEvDefaults = {evRadius, evArea};
                 bundle.putStringArray("evDefaults", arrEvDefaults);
-                break;
+            }
         }
 
         mainEmptyFragment.setArguments(bundle);

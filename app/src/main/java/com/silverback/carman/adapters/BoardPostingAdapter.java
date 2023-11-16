@@ -114,28 +114,33 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         this.context = parent.getContext();
         postViewType = PostViewType.values()[viewType];
+        RecyclerView.ViewHolder viewHolder = null;
 
-        switch(postViewType) {
-            case POST:
+        switch (postViewType) {
+            case POST -> {
                 View postview = LayoutInflater.from(context).inflate(R.layout.board_itemview_post, parent, false);
                 ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(postview.getLayoutParams());
                 params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
                 postview.setLayoutParams(params);
-                return new PostViewHolder(postview);
+                viewHolder = new PostViewHolder(postview);
+            }
 
-            case HEADER:
+            case HEADER -> {
                 View headerView = LayoutInflater.from(context).inflate(R.layout.board_itemview_header, parent, false);
                 ViewGroup.MarginLayoutParams params2 = new ViewGroup.MarginLayoutParams(headerView.getLayoutParams());
                 params2.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
                 headerView.setLayoutParams(params2);
-                return new HeaderViewHolder(headerView);
+                viewHolder = new HeaderViewHolder(headerView);
+            }
 
-            case AD:
-            default:
+            case AD -> {
                 View adView = LayoutInflater.from(context).inflate(R.layout.board_itemview_ad, parent, false);
-                return new AdViewHolder(adView);
+                viewHolder = new AdViewHolder(adView);
+            }
         }
 
+        if(viewHolder == null) throw new NullPointerException();
+        else return viewHolder;
     }
 
     @Override
@@ -143,66 +148,60 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         int viewType = mDiffer.getCurrentList().get(position).getViewType();
         postViewType = PostViewType.values()[viewType];
 
-        switch(postViewType) {
-            case HEADER:
-                HeaderViewHolder headerHolder = (HeaderViewHolder)holder;
+        switch (postViewType) {
+            case HEADER -> {
+                HeaderViewHolder headerHolder = (HeaderViewHolder) holder;
                 DocumentSnapshot headerShot = mDiffer.getCurrentList().get(position).getDocument();
-
                 headerHolder.getHeaderTitleView().setText(headerShot.getString("post_title"));
                 Date date1 = headerShot.getDate("timestamp");
                 headerHolder.getHeaderDateView().setText(sdf.format(Objects.requireNonNull(date1)));
                 headerHolder.getHeaderViewCountView().setText(String.valueOf(headerShot.getLong("cnt_view")));
                 headerHolder.getHeaderCommentCountView().setText(String.valueOf(headerShot.getLong("cnt_comment")));
-
-                holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked (
+                holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked(
                         headerShot, holder.getBindingAdapterPosition())
                 );
-
-                if(headerShot.get("post_images") != null) {
-                    List<?> postImageList = (List<?>)headerShot.get("post_images");
+                if (headerShot.get("post_images") != null) {
+                    List<?> postImageList = (List<?>) headerShot.get("post_images");
                     assert postImageList != null;
-                    String thumbnail = ((String)postImageList.get(0));
+                    String thumbnail = ((String) postImageList.get(0));
                     Uri uri = Uri.parse(thumbnail);
 
-                    if(pattern.matcher(thumbnail).matches()) {
+                    if (pattern.matcher(thumbnail).matches()) {
                         youtubeUtil.applyGlideToYoutube(context, uri, headerHolder.getAttachedImageView());
-                    } else Glide.with(context).load(uri).fitCenter().into(headerHolder.getAttachedImageView());
+                    } else
+                        Glide.with(context).load(uri).fitCenter().into(headerHolder.getAttachedImageView());
 
                 } else {
                     Glide.with(context).clear(headerHolder.getAttachedImageView());
                     headerHolder.getAttachedImageView().setImageResource(0);
                 }
+            }
 
-                break;
-
-            case POST:
-                final PostViewHolder postHolder = (PostViewHolder)holder;
+            case POST -> {
+                final PostViewHolder postHolder = (PostViewHolder) holder;
                 MultiTypePostingItem multiTypeItem = mDiffer.getCurrentList().get(position);
-
                 DocumentSnapshot snapshot = multiTypeItem.getDocument();
                 postHolder.getPostTitleView().setText(snapshot.getString("post_title"));
                 postHolder.getPostNumView().setText(String.valueOf(multiTypeItem.getItemIndex()));
-
                 Date date2 = snapshot.getDate("timestamp");
                 postHolder.getPostDateView().setText(sdf.format(Objects.requireNonNull(date2)));
-
                 postHolder.getViewerCountView().setText(String.valueOf(snapshot.getLong("cnt_view")));
                 postHolder.getCommentCountView().setText(String.valueOf(snapshot.getLong("cnt_comment")));
-
                 final String userId = snapshot.getString("user_id");
-                if(TextUtils.isEmpty(userId)) {
+                if (TextUtils.isEmpty(userId)) {
                     postHolder.getPostOwner().setText(snapshot.getString("user_name"));
                     Glide.with(context).load(R.drawable.ic_user_blank).into(postHolder.getUserImageView());
-                } else setPostUserProfile(userId, postHolder.getPostOwner(), postHolder.getUserImageView());
-
-                if(snapshot.get("post_images") != null) {
-                    List<?> postImageList = (List<?>)snapshot.get("post_images");
+                } else
+                    setPostUserProfile(userId, postHolder.getPostOwner(), postHolder.getUserImageView());
+                if (snapshot.get("post_images") != null) {
+                    List<?> postImageList = (List<?>) snapshot.get("post_images");
                     assert postImageList != null;
-                    String thumbnail = ((String)postImageList.get(0));
+                    String thumbnail = ((String) postImageList.get(0));
                     Uri uri = Uri.parse(thumbnail);
-                    if(pattern.matcher(thumbnail).matches()) {
+                    if (pattern.matcher(thumbnail).matches()) {
                         youtubeUtil.applyGlideToYoutube(context, uri, postHolder.getAttachedImageView());
-                    } else Glide.with(context).load(uri).fitCenter().into(postHolder.getAttachedImageView());
+                    } else
+                        Glide.with(context).load(uri).fitCenter().into(postHolder.getAttachedImageView());
 
                     postHolder.getImageNumView().setText(String.valueOf(postImageList.size()));
 
@@ -210,19 +209,16 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     Glide.with(context).clear(postHolder.getAttachedImageView());
                     postHolder.getAttachedImageView().setImageResource(0);
                 }
-
-                holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked (
+                holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked(
                         snapshot, holder.getBindingAdapterPosition())
                 );
+            }
 
-                break;
-
-            case AD:
-                AdViewHolder adViewHolder = (AdViewHolder)holder;
+            case AD -> {
+                AdViewHolder adViewHolder = (AdViewHolder) holder;
                 AdRequest adRequest = new AdRequest.Builder().build();
                 adViewHolder.adBinding.adView.loadAd(adRequest);
-
-                break;
+            }
         }
     }
 
@@ -290,7 +286,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
 
     private static final DiffUtil.ItemCallback<MultiTypePostingItem> DIFF_CALLBACK_POST =
-            new DiffUtil.ItemCallback<MultiTypePostingItem>() {
+            new DiffUtil.ItemCallback<>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull MultiTypePostingItem oldItem,
                                                @NonNull MultiTypePostingItem newItem) {
@@ -302,18 +298,10 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                                                   @NonNull MultiTypePostingItem newItem) {
                     if(oldItem.getViewType() == newItem.getViewType()) {
                         final PostViewType type = PostViewType.values()[oldItem.getViewType()];
-                        switch(type) {
-                            case POST: case HEADER:
-                                return oldItem.getDocument().equals(newItem.getDocument());
-                            case AD:
-                                return oldItem.getViewId() == newItem.getViewId();
-                        }
-
-//                        if(oldItem.getViewType() == PostViewType.POST.ordinal()) {
-//                            return oldItem.getDocument().equals(newItem.getDocument());
-//                        } else if(oldItem.getViewType() == PostViewType.AD.ordinal()) {
-//                            return oldItem.getViewId() == newItem.getViewId();
-//                        }
+                        return switch (type) {
+                            case POST, HEADER -> oldItem.getDocument().equals(newItem.getDocument());
+                            case AD -> oldItem.getViewId() == newItem.getViewId();
+                        };
                     }
 
                     return false;
