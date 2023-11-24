@@ -47,20 +47,19 @@
             android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:layout_insetEdge="bottom"
             app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
 
         <include
             layout="@layout/map_ev_info"
             android:id="@+id/incl_ev"
-            android:visibility="gone"
-            android:background="@android:color/transparent"/>
+            android:visibility="gone" />
 
+        <!--
         <include
             layout="@layout/map_hydro_info"
             android:id="@+id/incl_hydro"
-            android:visibility="gone"
-            android:background="@android:color/transparent"/>
+            android:visibility="gone" />
+        -->
 
     </FrameLayout>
 

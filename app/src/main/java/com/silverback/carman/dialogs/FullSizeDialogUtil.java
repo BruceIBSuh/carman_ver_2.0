@@ -52,13 +52,16 @@ public class FullSizeDialogUtil extends DialogFragment {
 
         binding = DialogFullScreenBinding.inflate(inflater, container, false);
         binding.tvTitle.setText(title);
+
         if(isHTML) {
             binding.webviewContent.loadUrl(content);
-            binding.webviewContent.setWebViewClient(new WebViewClient(){
-                public void onPageFinished(WebView webView, String url){
-                    binding.viewswitcher.setDisplayedChild(1);
-                }
-            });
+            binding.viewswitcher.setDisplayedChild(1);
+
+//            binding.webviewContent.setWebViewClient(new WebViewClient(){
+//                public void onPageFinished(WebView webView, String url){
+//                    binding.viewswitcher.setDisplayedChild(1);
+//                }
+//            });
 
         } else {
             binding.tvContent.setText(content);

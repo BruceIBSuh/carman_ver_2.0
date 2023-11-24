@@ -30,6 +30,7 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -886,7 +887,6 @@ public class MainActivity extends BaseActivity implements
 
             } catch (IOException e) { e.printStackTrace(); }
         }
-
     }
 
     private void showFooterItemContent(String title, String content, boolean isHTML) {

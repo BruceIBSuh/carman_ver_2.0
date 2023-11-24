@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/map_hydro_info"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="8dp" >
+    android:padding="8dp">
 
     <ImageView
         android:id="@+id/imgview_hytdro"
@@ -96,31 +97,41 @@
         android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="@+id/label_bizhour"
         app:layout_constraintStart_toEndOf="@+id/label_bizhour" />
-
-
-
-
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-<!--
+-->
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/map_hydro_info"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="8dp"
-    app:layout_behavior="@string/appbar_scrolling_view_behavior">
+    android:padding="8dp" >
+
+    <ImageView
+        android:id="@+id/imgview_hydro"
+        android:layout_width="25dp"
+        android:layout_height="25dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:contentDescription="@null"
+        android:src="@drawable/bg_hydrogen_station"
+        android:scaleType="fitXY"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/tv_hydro_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentStart="true"
+        android:layout_alignTop="@id/imgview_hydro"
+        android:layout_alignBottom="@id/imgview_hydro"
+        android:layout_toEndOf="@id/imgview_hydro"
+        android:layout_marginStart="8dp"
         android:textColor="#0080FF"
         android:textSize="@dimen/subtitle"
         android:textStyle="bold" />
+
     <TextView
         android:id="@+id/tv_hydro_addrs"
         android:layout_width="wrap_content"
@@ -129,16 +140,54 @@
         android:layout_below="@id/tv_hydro_name"
         android:layout_marginTop="3dp"
         android:textSize="@dimen/smallText" />
+
+    <Button
+        android:id="@+id/btn_hydro_copy"
+        android:layout_width="48dp"
+        android:layout_height="wrap_content"
+        android:layout_alignTop="@id/tv_hydro_addrs"
+        android:layout_alignBottom="@id/tv_hydro_addrs"
+        android:layout_toEndOf="@id/tv_hydro_addrs"
+        android:layout_marginStart="8dp"
+        android:background="@color/bgToolbar"
+        android:text="@string/btn_copy"
+        android:textColor="@android:color/white"
+        android:textSize="@dimen/small"
+        android:textStyle="bold"
+        tools:ignore="TextContrastCheck" />
+
+    <TextView
+        android:id="@+id/tv_label_phone"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_alignParentStart="true"
+        android:layout_below="@id/tv_hydro_addrs"
+        android:text="@string/main_hydro_phone"
+        android:textSize="@dimen/normal"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_hydro_phone"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/tv_label_phone"
+        android:layout_alignBaseline="@id/tv_label_phone"
+        android:layout_marginStart="8dp"
+        android:textSize="14sp" />
+
+
     <TextView
         android:id="@+id/label_bizhour"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentStart="true"
-        android:layout_below="@id/tv_hydro_addrs"
+        android:layout_below="@id/tv_label_phone"
         android:layout_marginTop="3dp"
         android:text="@string/map_hydro_bizhour"
-        android:textSize="@dimen/smallText"
+        android:textSize="@dimen/normal"
         android:textStyle="bold" />
+
     <TextView
         android:id="@+id/tv_hydro_bizhour"
         android:layout_width="wrap_content"
@@ -150,4 +199,3 @@
 
 
 </RelativeLayout>
--->
