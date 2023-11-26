@@ -52,7 +52,6 @@ public class MainStationFragment extends Fragment implements
     private List<StationEvRunnable.EvChargerItem> evFullList;
     private List<MultiTypeEvItem> evSimpleList;
     private List<StationHydroRunnable.HydroStationObj> hydroList;
-
     private List<List<MultiTypeEvItem>> evStationPagerList;
 
     private boolean isScrollable;
@@ -136,11 +135,11 @@ public class MainStationFragment extends Fragment implements
         binding.recyclerStation.addOnScrollListener(scrollListener);
 
         fuelStation = MainActivity.FuelStation.values()[progbtnId];
-        switch(fuelStation) {
-            case GAS: setGasStations(); break;
-            case EV: setEvStations(); break;
-            case HYDRO: setHydroStations(); break;
-            default:break;
+        switch (fuelStation) {
+            case GAS -> setGasStations();
+            case EV -> setEvStations();
+            case HYDRO -> setHydroStations();
+            default -> {}
         }
 
         return binding.getRoot();
@@ -194,11 +193,15 @@ public class MainStationFragment extends Fragment implements
 
     @Override
     public void onHydroItemClicked(int position) {
+        StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
         Intent hydroIntent = new Intent(getActivity(), StationMapActivity.class);
         hydroIntent.putExtra("station", fuelStation.ordinal());
+        hydroIntent.putExtra("hydroItem", hydro);
+        startActivity(hydroIntent);
 
-        Bundle hydroBundle = new Bundle();
+        /*
         StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
+        Bundle hydroBundle = new Bundle();
         hydroBundle.putString("name", hydro.name);
         hydroBundle.putString("phone", hydro.phone);
         hydroBundle.putString("addrs", hydro.addrs);
@@ -208,6 +211,7 @@ public class MainStationFragment extends Fragment implements
 
         hydroIntent.putExtras(hydroBundle);
         startActivity(hydroIntent);
+         */
     }
 
     private void setGasStations() {

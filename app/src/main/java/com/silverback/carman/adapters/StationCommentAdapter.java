@@ -1,8 +1,5 @@
 package com.silverback.carman.adapters;
 
-import static com.silverback.carman.StationMapActivity.StationMap.GAS;
-import static com.silverback.carman.StationMapActivity.StationMap.HYDRO;
-
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -30,8 +27,10 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
 import com.silverback.carman.StationMapActivity;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
+import com.silverback.carman.databinding.MapEvInfoBinding;
 import com.silverback.carman.databinding.MapGasCommentBinding;
 import com.silverback.carman.databinding.MapGasInfoBinding;
+import com.silverback.carman.databinding.MapHydroInfoBinding;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -42,7 +41,7 @@ import java.util.Objects;
 
 public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
-    public enum ItemType {HEADER_STN_INFO, COMMENT, AD }
+    public enum ItemViewType { HEADER_STN_INFO, COMMENT, AD }
 
     private final Context context;
     private final FirebaseFirestore firestore;
@@ -51,13 +50,18 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     private final DecimalFormat df;
     private final ClipboardManager clipboardManager;
 
-    private StationMapActivity.StationMap stationMap;
+    private final StationMapActivity.Station station;
+
+    private MapGasInfoBinding gasBinding;
+    private MapEvInfoBinding evBinding;
+    private MapHydroInfoBinding hydroBinding;
+
     private int totalCommentNum;
     private int logo;
 
-    public StationCommentAdapter(Context context, StationMapActivity.StationMap map) {
+    public StationCommentAdapter(Context context, StationMapActivity.Station station) {
         this.context = context;
-        this.stationMap = map;
+        this.station = station;
 
         firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_COMMENT);
@@ -79,23 +83,95 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         this.logo = logo;
     }
 
-    private static class HeaderViewHolder extends RecyclerView.ViewHolder {
-        private final MapGasInfoBinding binding;
+    public class HeaderViewHolder extends RecyclerView.ViewHolder {
         public HeaderViewHolder(View headerView){
             super(headerView);
-            binding = MapGasInfoBinding.bind(headerView);
+            switch(station) {
+                case GAS -> gasBinding = MapGasInfoBinding.bind(headerView);
+                case EV -> evBinding = MapEvInfoBinding.bind(headerView);
+                case HYDRO ->  hydroBinding = MapHydroInfoBinding.bind(headerView);
+                default -> throw new IllegalArgumentException(station + "is an unknown device!");
+            }
         }
 
-        TextView getStationNameView() { return binding.tvStnName; }
-        TextView getStationAddrsView() { return binding.tvStnAddrs; }
-        TextView getCarWashView() { return binding.tvWash; }
-        TextView getCvsView() { return binding.tvCvs; }
-        TextView getServiceView() { return binding.tvService; }
-        TextView getCommentNumView() { return binding.tvValueNumComment; }
-        TextView getFavoriteNumView() { return binding.tvValueNumFavorite; }
-        RatingBar getRatingBarView() { return binding.rbGasEval; }
-        ImageView getStationImgView() { return binding.imgStation; }
-        Button getCopyButton() { return binding.btnCopy; }
+        TextView getFavoriteNumView() { return gasBinding.tvValueNumFavorite; }
+        RatingBar getRatingBarView() { return gasBinding.rbGasEval; }
+
+        void bindGasItem(StationMapActivity.MultiTypeCommentItem item) {
+            gasBinding.tvStnName.setText(item.getStationInfo().stnName);
+            gasBinding.tvStnAddrs.setText(item.getStationInfo().addrsNew);
+            gasBinding.imgStation.setImageResource(logo);
+
+            int wash = (item.getStationInfo().isCarWash) ? R.string.map_value_ok : R.string.map_value_not_ok;
+            int svc = (item.getStationInfo().isService) ? R.string.map_value_ok : R.string.map_value_not_ok;
+            int cvs = (item.getStationInfo().isCVS) ? R.string.map_value_yes : R.string.map_value_no;
+            gasBinding.tvWash.setText(context.getString(wash));
+            gasBinding.tvCvs.setText(context.getString(cvs));
+            gasBinding.tvService.setText(context.getString(svc));
+            gasBinding.tvValueNumComment.setText(df.format(totalCommentNum));
+            gasBinding.btnCopy.setOnClickListener(v -> {
+                ClipData clip = ClipData.newPlainText("address", item.getStationInfo().addrsNew);
+                clipboardManager.setPrimaryClip(clip);
+                if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+                    View rootView = ((StationMapActivity) context).findViewById(R.id.root_stationMap);
+                    String copy = item.getStationInfo().stnName + " " + context.getString(R.string.map_copy_addrs);
+                    Snackbar.make(rootView, copy, Snackbar.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        void bindEvItem(StationMapActivity.MultiTypeCommentItem item) {
+            evBinding.tvEvName.setText(item.getEvStationInfo().statNm);
+            evBinding.tvEvAddrs.setText(item.getEvStationInfo().addr);
+            evBinding.tvStatId.setText(item.getEvStationInfo().statId);
+
+            String phone = item.getEvStationInfo().busiCall;
+            String bizCall = (TextUtils.isEmpty(phone)|| Objects.requireNonNull(phone).matches("null"))
+                    ? context.getString(R.string.map_ev_no_contact)
+                    : item.getEvStationInfo().busiCall;
+            evBinding.tvEvBiz.setText(String.format("%s (%s)", item.getEvStationInfo().busiNm, bizCall));
+
+
+            String access = (item.getEvStationInfo().limitYn)
+                    ? item.getEvStationInfo().limitDetail
+                    : context.getString(R.string.map_value_no);
+            evBinding.tvAccessLimit.setText(access);
+
+            String parking = item.getEvStationInfo().parkingFree
+                    ? context.getString(R.string.map_value_yes)
+                    : context.getString(R.string.map_value_no);
+            evBinding.tvParking.setText(parking);
+
+            String useTime = item.getEvStationInfo().useTime;
+            if(TextUtils.isEmpty(useTime) || Objects.requireNonNull(useTime).matches("null")) {
+                evBinding.tvUsetime.setText(context.getString(R.string.map_ev_void));
+            } else evBinding.tvUsetime.setText(useTime);
+
+            String chgrSite = item.getEvStationInfo().location;
+            if(TextUtils.isEmpty(chgrSite) || Objects.requireNonNull(chgrSite).matches("null")) {
+                evBinding.tvChgrLocation.setText(context.getString(R.string.map_ev_void));
+            } else evBinding.tvChgrLocation.setText(chgrSite);
+
+            evBinding.btnEvCopy.setOnClickListener(v -> {
+                ClipData clip = ClipData.newPlainText("address", item.getEvStationInfo().addr);
+                clipboardManager.setPrimaryClip(clip);
+
+                if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+                    String sb = item.getEvStationInfo().statNm + " " + item.getEvStationInfo().addr;
+                    Snackbar.make(evBinding.getRoot(), sb, Snackbar.LENGTH_SHORT).show();
+                }
+            });
+
+        }
+
+        void bindHydroItem(StationMapActivity.MultiTypeCommentItem item) {
+            hydroBinding.tvHydroName.setText(item.getHydroInfo().name);
+            hydroBinding.tvHydroPhone.setText(item.getHydroInfo().phone);
+            hydroBinding.tvHydroAddrs.setText(item.getHydroInfo().addrs);
+            hydroBinding.tvHydroBizhour.setText(item.getHydroInfo().bizhour);
+        }
+
+
     }
 
     private static class CommentViewHolder extends RecyclerView.ViewHolder {
@@ -125,30 +201,27 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(context);
-        ItemType itemType = ItemType.values()[viewType];
+        ItemViewType itemViewType = ItemViewType.values()[viewType];
 
-        return switch (itemType) {
+        return switch (itemViewType) {
             case HEADER_STN_INFO -> {
-                switch (stationMap) {
+                switch (station) {
                     case GAS -> {
                         View gasView = inflater.inflate(R.layout.map_gas_info, parent, false);
                         yield new HeaderViewHolder(gasView);
                     }
 
                     case EV -> {
-                        View evView = inflater.inflate(R.layout.map_hydro_info, parent, false);
+                        View evView = inflater.inflate(R.layout.map_ev_info, parent, false);
                         yield new HeaderViewHolder(evView);
                     }
 
                     case HYDRO -> {
-                        View hydroView = inflater.inflate(R.layout.map_ev_info, parent, false);
+                        View hydroView = inflater.inflate(R.layout.map_hydro_info, parent, false);
                         yield new HeaderViewHolder(hydroView);
                     }
 
-
-                    default -> {
-                        throw new IllegalArgumentException(stationMap + "is an unknown device!");
-                    }
+                    default -> throw new IllegalArgumentException(station + "is an unknown device!");
                 }
             }
 
@@ -169,30 +242,16 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         int viewType = mDiffer.getCurrentList().get(position).getViewType();
         StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(position);
-        ItemType itemType = ItemType.values()[viewType];
+        ItemViewType itemViewType = ItemViewType.values()[viewType];
 
-        switch (itemType) {
+        switch (itemViewType) {
             case HEADER_STN_INFO -> {
                 HeaderViewHolder header = (HeaderViewHolder) holder;
-                header.getStationNameView().setText(item.getStationInfo().stnName);
-                header.getStationAddrsView().setText(item.getStationInfo().addrsNew);
-                header.getStationImgView().setImageResource(logo);
-                int wash = (item.getStationInfo().isCarWash) ? R.string.map_value_ok : R.string.map_value_not_ok;
-                int svc = (item.getStationInfo().isService) ? R.string.map_value_ok : R.string.map_value_not_ok;
-                int cvs = (item.getStationInfo().isCVS) ? R.string.map_value_yes : R.string.map_value_no;
-                header.getCarWashView().setText(context.getString(wash));
-                header.getCvsView().setText(context.getString(cvs));
-                header.getServiceView().setText(context.getString(svc));
-                header.getCommentNumView().setText(df.format(totalCommentNum));
-                header.getCopyButton().setOnClickListener(v -> {
-                    ClipData clip = ClipData.newPlainText("address", item.getStationInfo().addrsNew);
-                    clipboardManager.setPrimaryClip(clip);
-                    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
-                        View rootView = ((StationMapActivity) context).findViewById(R.id.root_stationMap);
-                        String copy = item.getStationInfo().stnName + " " + context.getString(R.string.map_copy_addrs);
-                        Snackbar.make(rootView, copy, Snackbar.LENGTH_SHORT).show();
-                    }
-                });
+                switch(station) {
+                    case GAS -> header.bindGasItem(item);
+                    case EV -> header.bindEvItem(item);
+                    case HYDRO -> header.bindHydroItem(item);
+                }
             }
 
             case AD -> {
@@ -279,12 +338,12 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 @Override
                 public boolean areContentsTheSame(@NonNull StationMapActivity.MultiTypeCommentItem oldItem,
                                                   @NonNull StationMapActivity.MultiTypeCommentItem newItem) {
-                    if (oldItem.getViewType() == ItemType.HEADER_STN_INFO.ordinal()) return true;
+                    if (oldItem.getViewType() == ItemViewType.HEADER_STN_INFO.ordinal()) return true;
 
                     else if (oldItem.getViewType() == newItem.getViewType()) {
-                        if (oldItem.getViewType() == ItemType.COMMENT.ordinal()) {
+                        if (oldItem.getViewType() == ItemViewType.COMMENT.ordinal()) {
                             return oldItem.getDocument().equals(newItem.getDocument());
-                        } else if (oldItem.getViewType() == ItemType.AD.ordinal()) {
+                        } else if (oldItem.getViewType() == ItemViewType.AD.ordinal()) {
                             return oldItem.getViewId() == newItem.getViewId();
                         }
                     }
@@ -300,25 +359,23 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
     public boolean isHeaderView(int position) {
         int viewType = mDiffer.getCurrentList().get(position).getViewType();
-        return viewType == ItemType.HEADER_STN_INFO.ordinal();
+        return viewType == ItemViewType.HEADER_STN_INFO.ordinal();
     }
 
-    public View getHeaderView(RecyclerView recyclerView, int position) {
+    public View getHeaderView() {
+        return switch(station) {
+            case GAS -> gasBinding.getRoot();
+            case EV -> evBinding.getRoot();
+            case HYDRO -> hydroBinding.getRoot();
+            default -> throw new IllegalArgumentException(station.toString());
+        };
+
+        /*
         if(position != 0) position = 0;
         MapGasInfoBinding binding = MapGasInfoBinding.inflate(LayoutInflater.from(context), recyclerView, false);
-        StationMapActivity.MultiTypeCommentItem item = mDiffer.getCurrentList().get(position);
-
-        binding.tvStnName.setText(item.getStationInfo().stnName);
-        binding.tvStnAddrs.setText(item.getStationInfo().addrsNew);
-
-        int wash = (item.getStationInfo().isCarWash)?R.string.map_value_ok:R.string.map_value_not_ok;
-        int svc = (item.getStationInfo().isService)?R.string.map_value_ok:R.string.map_value_not_ok;
-        int cvs = (item.getStationInfo().isCVS)?R.string.map_value_yes:R.string.map_value_no;
-
-        binding.tvWash.setText(context.getString(wash));
-        binding.tvCvs.setText(context.getString(cvs));
-        binding.tvService.setText(context.getString(svc));
 
         return binding.getRoot();
+
+         */
     }
 }

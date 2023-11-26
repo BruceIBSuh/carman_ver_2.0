@@ -143,18 +143,18 @@
 
     <Button
         android:id="@+id/btn_hydro_copy"
-        android:layout_width="48dp"
-        android:layout_height="wrap_content"
+        android:layout_width="32dp"
+        android:layout_height="24dp"
         android:layout_alignTop="@id/tv_hydro_addrs"
         android:layout_alignBottom="@id/tv_hydro_addrs"
-        android:layout_toEndOf="@id/tv_hydro_addrs"
         android:layout_marginStart="8dp"
+        android:layout_toEndOf="@id/tv_hydro_addrs"
         android:background="@color/bgToolbar"
         android:text="@string/btn_copy"
         android:textColor="@android:color/white"
         android:textSize="@dimen/small"
         android:textStyle="bold"
-        tools:ignore="TextContrastCheck" />
+        tools:ignore="TextContrastCheck,TouchTargetSizeCheck,TextSizeCheck" />
 
     <TextView
         android:id="@+id/tv_label_phone"
@@ -176,7 +176,6 @@
         android:layout_marginStart="8dp"
         android:textSize="14sp" />
 
-
     <TextView
         android:id="@+id/label_bizhour"
         android:layout_width="wrap_content"
@@ -195,7 +194,7 @@
         android:layout_marginStart="8dp"
         android:layout_toEndOf="@id/label_bizhour"
         android:layout_alignBaseline="@id/label_bizhour"
-        android:textSize="@dimen/smallText" />
+        android:textSize="@dimen/normal" />
 
 
 </RelativeLayout>

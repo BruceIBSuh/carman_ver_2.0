@@ -285,7 +285,7 @@ public class StationEvRunnable implements Runnable {
 
         }
 
-        public static final Parcelable.Creator<EvChargerItem> CREATOR = new Parcelable.Creator<EvChargerItem>() {
+        public static final Parcelable.Creator<EvChargerItem> CREATOR = new Parcelable.Creator<>() {
             @Override
             public EvChargerItem createFromParcel(Parcel in) {
                 return new EvChargerItem(in);

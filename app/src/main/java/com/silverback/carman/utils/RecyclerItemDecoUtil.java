@@ -29,7 +29,8 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         paint.setColor(color);
     }
 
-    public RecyclerItemDecoUtil(int height, int padding, int color, @NonNull RecyclerStickyHeaderListener listener) {
+    public RecyclerItemDecoUtil(int height, int padding, int color,
+                                @NonNull RecyclerStickyHeaderListener listener) {
         this.mListener = listener;
         this.dividerHeight = height;
         this.padding= padding;
@@ -53,7 +54,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
     public void onDrawOver(@NonNull Canvas c, @NonNull RecyclerView parent,
                            @NonNull RecyclerView.State state) {
         super.onDrawOver(c, parent, state);
-
         float left = parent.getPaddingStart() + padding;
         float right = parent.getWidth() - parent.getPaddingEnd() - padding;
         RecyclerView.LayoutParams params;
@@ -86,8 +86,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
 
             drawHeader(c, currentHeader);
         }
-
-
     }
 
     private void fixLayoutSize(View parent, View headerView) {

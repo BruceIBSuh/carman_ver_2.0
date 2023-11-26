@@ -4,17 +4,18 @@ import static com.silverback.carman.threads.StationHydroTask.HYDRO_STATE_FAIL;
 import static com.silverback.carman.threads.StationHydroTask.HYDRO_STATE_SUCCEED;
 
 import android.location.Location;
-import android.os.Build;
+import android.os.Parcel;
+import android.os.Parcelable;
 import android.os.Process;
 
 import androidx.annotation.Keep;
+import androidx.annotation.NonNull;
 
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -30,7 +31,6 @@ public class StationHydroRunnable implements Runnable {
         void setFirebaseHydroList(List<HydroStationObj> hydroList);
         void notifyException(String msg);
         void handleTaskState(int state);
-
     }
 
     public StationHydroRunnable(HydroStationCallback callback) {
@@ -67,15 +67,12 @@ public class StationHydroRunnable implements Runnable {
                     }
                 }
 
-                if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
-                    Collections.sort(hydroList, Comparator.comparingInt(t -> (int)t.getDistance()));
-                else Collections.sort(hydroList, (t1, t2) ->
-                        Integer.compare((int)t1.getDistance(), (int)t2.getDistance()));
+                hydroList.sort(Comparator.comparingInt(HydroStationObj::getDistance));
 
                 callback.setFirebaseHydroList(hydroList);
                 callback.handleTaskState(HYDRO_STATE_SUCCEED);
-
             }
+
         }).addOnFailureListener(e -> {
             callback.notifyException(e.getMessage());
             callback.handleTaskState(HYDRO_STATE_FAIL);
@@ -83,10 +80,9 @@ public class StationHydroRunnable implements Runnable {
         });
     }
 
-    public static class HydroStationObj {
+    public static class HydroStationObj implements Parcelable {
         @Keep
-        public HydroStationObj(){}
-
+        public HydroStationObj() {}
         @PropertyName("name")
         public String name;
         @PropertyName("addrs")
@@ -105,13 +101,52 @@ public class StationHydroRunnable implements Runnable {
         public double lng;
 
         private int distance;
-
         public void setDistance(int distance) {
             this.distance = distance;
         }
         public int getDistance() {
             return distance;
         }
+
+        public HydroStationObj(Parcel in){
+            name = in.readString();
+            addrs = in.readString();
+            phone = in.readString();
+            price = in.readString();
+            bizhour = in.readString();
+            charger = in.readInt();
+            lat = in.readDouble();
+            lng = in.readDouble();
+        }
+
+        @Override
+        public int describeContents() {
+            return 0;
+        }
+
+        @Override
+        public void writeToParcel(@NonNull Parcel out, int flags) {
+            out.writeString(name);
+            out.writeString(addrs);
+            out.writeString(phone);
+            out.writeString(price);
+            out.writeString(bizhour);
+            out.writeInt(charger);
+            out.writeDouble(lat);
+            out.writeDouble(lng);
+        }
+
+        public static final Parcelable.Creator<HydroStationObj> CREATOR = new Parcelable.Creator<>() {
+            @Override
+            public HydroStationObj createFromParcel(Parcel in) {
+                return new HydroStationObj(in);
+            }
+
+            @Override
+            public HydroStationObj[] newArray(int size) {
+                return new HydroStationObj[size];
+            }
+        };
     }
 
 }
