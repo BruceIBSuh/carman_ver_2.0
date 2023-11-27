@@ -75,13 +75,24 @@ public class StationEvRunnable implements Runnable {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
         String kind = mSettings.getString("pref_ev_station", "00");
-        switch(kind) {
-            case "01": kindList.add("H0");break;
-            case "02": String[] publicArea = {"A0", "J0", "D0"};kindList.addAll(Arrays.asList(publicArea));break;
-            case "03": String[] commercial = {"E0", "F0", "I0"};kindList.addAll(Arrays.asList(commercial));break;
-            case "04": kindList.add("B0");break;
-            case "05": kindList.add("C0");break;
-            case "00": kindList = null; break;
+        switch (kind) {
+            case "01" -> kindList.add("H0");
+
+            case "02" -> {
+                String[] publicArea = {"A0", "J0", "D0"};
+                kindList.addAll(Arrays.asList(publicArea));
+            }
+
+            case "03" -> {
+                String[] commercial = {"E0", "F0", "I0"};
+                kindList.addAll(Arrays.asList(commercial));
+            }
+
+            case "04" -> kindList.add("B0");
+
+            case "05" -> kindList.add("C0");
+
+            default -> throw(new IllegalArgumentException("no station located"));
         }
 
         Location location = callback.getEvStationLocation();

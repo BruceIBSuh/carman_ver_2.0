@@ -63,6 +63,7 @@ import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.StationHydroRunnable;
 import com.silverback.carman.threads.StationHydroTask;
+import com.silverback.carman.threads.StationHydroTask2;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.CarmanAdManager;
@@ -122,7 +123,7 @@ public class MainActivity extends BaseActivity implements
     private LocationTask locationTask;
     private StationGasTask stnGasTask;
     private StationEvTask stnEvTask;
-    private StationHydroTask stnHydroTask;
+    private StationHydroTask2 stnHydroTask;
 
     private List<StationGasRunnable.GasStationItem> gasStationList;
     private List<StationEvRunnable.EvChargerItem> evStationList;

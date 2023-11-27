@@ -62,7 +62,7 @@ public class StationAddrsRunnable implements Runnable {
                 .getRetrofitApi()
                 .getReverseAddrsData(coord, "json");
 
-        call.enqueue(new Callback<NaverGeoModel>() {
+        call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<NaverGeoModel> call,
                                    @NonNull Response<NaverGeoModel> response) {
