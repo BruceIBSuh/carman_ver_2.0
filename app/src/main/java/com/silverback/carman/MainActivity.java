@@ -679,7 +679,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void updateHydroStations(List<StationHydroRunnable.HydroStationObj> hydroStations) {
-        if(hydroStations.size() > 0) {
+        if(hydroStations != null && hydroStations.size() > 0) {
             this.hydroStationList = hydroStations;
             mainStationFragment = new MainStationFragment(this);
             mainStationFragment.setHydroStationList(hydroStations, progbtnId);

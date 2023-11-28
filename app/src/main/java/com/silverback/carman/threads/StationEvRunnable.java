@@ -87,7 +87,7 @@ public class StationEvRunnable implements Runnable {
             }
             case "04" -> kindList.add("B0");
             case "05" -> kindList.add("C0");
-            default -> throw(new IllegalArgumentException("no station located"));
+            default -> kindList = null;
         }
 
         Location location = callback.getEvStationLocation();
@@ -116,7 +116,6 @@ public class StationEvRunnable implements Runnable {
 
                     itemList.clear();
                     itemList = model.items.itemList;
-                    log.i("raw item list: %s", itemList.size());
 
                     float[] results = new float[3];
                     if(itemList.size() > 0) {
