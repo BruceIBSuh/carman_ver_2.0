@@ -77,21 +77,16 @@ public class StationEvRunnable implements Runnable {
         String kind = mSettings.getString("pref_ev_station", "00");
         switch (kind) {
             case "01" -> kindList.add("H0");
-
             case "02" -> {
                 String[] publicArea = {"A0", "J0", "D0"};
                 kindList.addAll(Arrays.asList(publicArea));
             }
-
             case "03" -> {
                 String[] commercial = {"E0", "F0", "I0"};
                 kindList.addAll(Arrays.asList(commercial));
             }
-
             case "04" -> kindList.add("B0");
-
             case "05" -> kindList.add("C0");
-
             default -> throw(new IllegalArgumentException("no station located"));
         }
 
@@ -310,70 +305,95 @@ public class StationEvRunnable implements Runnable {
     }
 
     private static String convChargerType(String code) {
-        switch(code) {
-            case "01" : return "DC차 데모";
-            case "02" : return "AC 완속";
-            case "03" : return "DC차데모+AC3상";
-            case "04" : return "DC콤보";
-            case "05" : return "DC차데모+DC콤보";
-            case "06" : return "DC차데모+AC3상+DC콤보";
-            case "07" : return "AC3상";
-            case "89" : return "H2";
-            default : return "N/A";
-        }
+        return switch (code) {
+            case "01" -> "DC차 데모";
+            case "02" -> "AC 완속";
+            case "03" -> "DC차데모+AC3상";
+            case "04" -> "DC콤보";
+            case "05" -> "DC차데모+DC콤보";
+            case "06" -> "DC차데모+AC3상+DC콤보";
+            case "07" -> "AC3상";
+            case "89" -> "H2";
+            default -> "N/A";
+        };
     }
 
     private static String convStationType(String code) {
-        switch(code) {
-            case "A0" : return "공공시설";
-            case "B0" : return "주차시설";
-            case "C0" : return "휴게시설";
-            case "D0" : return "관광시설";
-            case "E0" : return "상업시설";
-            case "F0" : return "차량정비시설";
-            case "G0" : return "기타시설";
-            case "H0" : return "공동주택시설";
-            case "I0" : return "근린생활시설";
-            case "J0" : return "교육문화시설";
-        }
-        return "정보없음";
+        return switch (code) {
+            case "A0" -> "공공시설";
+            case "B0" -> "주차시설";
+            case "C0" -> "휴게시설";
+            case "D0" -> "관광시설";
+            case "E0" -> "상업시설";
+            case "F0" -> "차량정비시설";
+            case "G0" -> "기타시설";
+            case "H0" -> "공동주택시설";
+            case "I0" -> "근린생활시설";
+            case "J0" -> "교육문화시설";
+            default -> "정보없음";
+        };
     }
 
     private static String convStationTypeDetail(String code) {
-        switch(code) {
-            case "A001":return "관공서";case "A002":return "주민센터";case "A003":return "공공기관";
-            case "A004":return "지자체시설";
+        return switch (code) {
+            case "A001" -> "관공서";
+            case "A002" -> "주민센터";
+            case "A003" -> "공공기관";
+            case "A004" -> "지자체시설";
+            case "B001" -> "공영주차장";
+            case "B002" -> "공원주차장";
+            case "B003" -> "환승주차장";
+            case "B004" -> "일반주차장";
+            case "C001" -> "고속도로 휴게소";
+            case "C002" -> "지방도로 휴게소";
+            case "C003" -> "쉼터";
+            case "D001" -> "공원";
+            case "D002" -> "전시관";
+            case "D003" -> "민속마을";
+            case "D004" -> "생태공원";
+            case "D005" -> "홍보관";
+            case "D006" -> "관광안내소";
+            case "D007" -> "관광지";
+            case "D008" -> "박물관";
+            case "D009" -> "유족지";
+            case "E001" -> "마트(쇼핑몰)";
+            case "E002" -> "백화점";
+            case "E003" -> "숙박시설";
+            case "E004" -> "골프장";
+            case "E005" -> "카페";
+            case "E006" -> "음식점";
+            case "E007" -> "주유소";
+            case "E008" -> "영화관";
+            case "F001" -> "서비스센터";
+            case "F002" -> "정비소";
+            case "G001" -> "군부대";
+            case "G002" -> "야영장";
+            case "G003" -> "공중전화부스";
+            case "G004" -> "기타";
+            case "G005" -> "오피스텔";
+            case "G006" -> "단독주택";
+            case "H001" -> "아파트";
+            case "H002" -> "빌라";
+            case "H003" -> "사업장(사옥)";
+            case "H004" -> "기숙사";
+            case "H005" -> "연립주택";
+            case "I001" -> "병원";
+            case "I002" -> "종교시설";
+            case "I003" -> "보건소";
+            case "I004" -> "경찰서";
+            case "I005" -> "도서관";
+            case "I006" -> "복지관";
+            case "I007" -> "수련원";
+            case "I008" -> "금융기관";
+            case "J001" -> "학교";
+            case "J002" -> "교육원";
+            case "J003" -> "학원";
+            case "J004" -> "공연장";
+            case "J005" -> "관람장";
+            case "J006" -> "동식물원";
+            case "J007" -> "경기장";
+            default -> "정보없음";
+        };
 
-            case "B001":return "공영주차장";case "B002":return "공원주차장";case "B003":return "환승주차장";
-            case "B004":return "일반주차장";
-
-            case "C001":return "고속도로 휴게소";case "C002":return "지방도로 휴게소";case "C003":return "쉼터";
-
-            case "D001":return "공원";case "D002":return "전시관";case "D003":return "민속마을";
-            case "D004": return "생태공원"; case "D005" : return "홍보관"; case "D006" : return "관광안내소";
-            case "D007": return "관광지"; case "D008" : return "박물관"; case "D009" : return "유족지";
-
-            case "E001": return "마트(쇼핑몰)"; case "E002": return "백화점"; case "E003" : return "숙박시설";
-            case "E004": return "골프장"; case "E005" : return "카페"; case "E006" : return "음식점";
-            case "E007": return "주유소"; case "E008" : return "영화관";
-
-            case "F001": return "서비스센터"; case "F002" : return "정비소";
-
-            case "G001": return "군부대"; case "G002" : return "야영장"; case "G003" : return "공중전화부스";
-            case "G004": return "기타"; case "G005" : return "오피스텔"; case "G006" : return "단독주택";
-
-            case "H001":return "아파트"; case "H002" : return "빌라"; case "H003" : return "사업장(사옥)";
-            case "H004":return "기숙사"; case "H005" : return "연립주택";
-
-            case "I001":return "병원"; case "I002" : return "종교시설"; case "I003" : return "보건소";
-            case "I004": return "경찰서"; case "I005" : return "도서관"; case "I006" : return "복지관";
-            case "I007": return "수련원"; case "I008" : return "금융기관";
-
-            case "J001":return "학교";case "J002":return "교육원"; case "J003" : return "학원";
-            case "J004":return "공연장";case "J005":return "관람장"; case "J006" : return "동식물원";
-            case "J007":return "경기장";
-        }
-
-        return "정보없음" ;
     }
 }

@@ -126,6 +126,8 @@ dependencies {
 
     implementation 'androidx.paging:paging-runtime:3.2.1'
 
+    implementation 'com.squareup.retrofit2:converter-scalars:2.5.0'
+
 }
 
 
