@@ -26,6 +26,8 @@ import com.silverback.carman.adapters.StationEvAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.databinding.FragmentMainStationBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationHydroRunnable;
@@ -40,9 +42,9 @@ public class MainStationFragment extends Fragment implements
         StationEvAdapter.OnEvItemClickListener,
         StationHydroAdapter.OnHydroItemClickListener {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainStationFragment.class);
+
     private final OnStationFragmentCallback callback;
-
-
     private MainActivity.FuelStation fuelStation;
     private FragmentMainStationBinding binding;
     private StationGasAdapter gasListAdapter;
@@ -195,23 +197,29 @@ public class MainStationFragment extends Fragment implements
     @Override
     public void onHydroItemClicked(int position) {
         StationHydroRunnable.HydroStationModel hydro = hydroList.get(position);
+        log.i("hydro clicked: %s, %s", hydro.longitude, hydro.latitude);
         Intent hydroIntent = new Intent(getActivity(), StationMapActivity.class);
         hydroIntent.putExtra("station", fuelStation.ordinal());
-        hydroIntent.putExtra("hydroItem", hydro);
+//        hydroIntent.putExtra("latitude", hydro.latitude);
+//        hydroIntent.putExtra("longitude", hydro.longitude);
+        hydroIntent.putExtra("hydroModel", hydro);
         startActivity(hydroIntent);
 
         /*
-        StationHydroFirestoreRunnable.HydroStationObj hydro = hydroList.get(position);
+        Intent hydroIntent = new Intent(getActivity(), StationMapActivity.class);
+        hydroIntent.putExtra("station", fuelStation.ordinal());
+        StationHydroRunnable.HydroStationModel hydro = hydroList.get(position);
         Bundle hydroBundle = new Bundle();
-        hydroBundle.putString("name", hydro.name);
-        hydroBundle.putString("phone", hydro.phone);
-        hydroBundle.putString("addrs", hydro.addrs);
-        hydroBundle.putDouble("lat", hydro.lat);
-        hydroBundle.putDouble("lng", hydro.lng);
-        hydroBundle.putString("bizhour", hydro.bizhour);
+        hydroBundle.putString("name", hydro.hydroName);
+        hydroBundle.putString("phone", hydro.hydroCall);
+        hydroBundle.putString("addrs", hydro.addrNew);
+        hydroBundle.putFloat("lat", hydro.latitude);
+        hydroBundle.putFloat("lng", hydro.longitude);
+        hydroBundle.putString("bizhour", hydro.bizHour);
 
         hydroIntent.putExtras(hydroBundle);
         startActivity(hydroIntent);
+
          */
     }
 

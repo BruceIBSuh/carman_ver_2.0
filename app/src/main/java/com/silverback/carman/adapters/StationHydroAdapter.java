@@ -11,13 +11,18 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerHydroBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationHydroRunnable;
 
 import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.util.List;
 
 
 public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapter.ViewHolder> {
+
+    private final static LoggingHelper log = LoggingHelperFactory.create(StationHydroAdapter.class);
 
     private Context context;
     private final OnHydroItemClickListener callback;
@@ -32,7 +37,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     public StationHydroAdapter(OnHydroItemClickListener callback) {
         this.callback = callback;
-        this.df = (DecimalFormat) DecimalFormat.getInstance();
+        this.df = (DecimalFormat) NumberFormat.getInstance();
 
     }
 
@@ -71,12 +76,11 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         float distance = Math.round((float)obj.getDistance()/100) / 10f;
 
         holder.getHydroNameView().setText(obj.hydroName);
-        holder.getHydroPriceView().setText(String.format("%s / %s",
-                obj.hydroPrice, context.getString(R.string.unit_kg)));
-        holder.getHydroChgrNumView().setText(String.format("%s %s",
-                obj.dispenser, context.getString(R.string.unit_chgr)));
-        holder.getHydroBizhourView().setText(obj.bizHour);
         holder.getHydroDistance().setText(df.format(distance).concat(distUnit));
+        holder.getHydroPriceView().setText(String.format("%s / %s", df.format(obj.hydroPrice), context.getString(R.string.unit_kg)));
+        holder.getHydroChgrNumView().setText(String.format("%s %s", Integer.parseInt(obj.dispenser), context.getString(R.string.unit_chgr)));
+        holder.getHydroBizhourView().setText(obj.bizHour);
+
 
         holder.itemView.setOnClickListener(item -> callback.onHydroItemClicked(position));
     }

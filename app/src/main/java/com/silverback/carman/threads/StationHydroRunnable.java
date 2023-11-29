@@ -92,7 +92,7 @@ public class StationHydroRunnable implements Runnable {
 
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(baseUrl) // Replace with your base URL
-                .client(okHttpClient)
+                //.client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build();
 
@@ -108,14 +108,16 @@ public class StationHydroRunnable implements Runnable {
                 itemList = response.body();
                 assert itemList != null;
 
+
                 float[] results = new float[3];
                 if (itemList.size() > 0) {
                     for (int i = itemList.size() - 1; i >= 0; i--) {
                         Location.distanceBetween(loc.getLatitude(), loc.getLongitude(),
-                                itemList.get(i).lat, itemList.get(i).lon, results
+                                itemList.get(i).latitude, itemList.get(i).longitude, results
                         );
 
-                        log.i("hydo item: %s", itemList.get(i).hydroName);
+                        log.i("LOCATION: %s, %s", itemList.get(i).longitude, itemList.get(i).latitude);
+
                         int distance = (int) results[0];
                         if (distance > hydroRadius) itemList.remove(i);
                         else itemList.get(i).setDistance(distance);
@@ -170,11 +172,10 @@ public class StationHydroRunnable implements Runnable {
         @SerializedName("use_posbl_dotw")
         public String bizHour;
 
-
         @SerializedName("let")
-        public float lat;
+        public double latitude;
         @SerializedName("lon")
-        public float lon;
+        public double longitude;
 
         public int distance;
         public void setDistance(int distance) { this.distance = distance; }
@@ -191,8 +192,8 @@ public class StationHydroRunnable implements Runnable {
             bizHour = in.readString();
             dispenser = in.readString();
             hydroPrice = in.readInt();
-            lat = in.readFloat();
-            lon = in.readFloat();
+            latitude = in.readDouble();
+            longitude = in.readDouble();
         }
 
         public static final Parcelable.Creator<HydroStationModel> CREATOR = new Parcelable.Creator<>() {
@@ -223,8 +224,8 @@ public class StationHydroRunnable implements Runnable {
             out.writeString(bizHour);
             out.writeString(dispenser);
             out.writeInt(hydroPrice);
-            out.writeFloat(lat);
-            out.writeFloat(lon);
+            out.writeDouble(latitude);
+            out.writeDouble(longitude);
         }
     }
 }

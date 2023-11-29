@@ -192,10 +192,9 @@ public class StationMapActivity extends AppCompatActivity implements
                     mapScale = (int) FirebaseRemoteConfig.getInstance().getLong("map_hydro_scale");
                     actionBar.setTitle(getString(R.string.map_title_hydro));
 
+                    StationHydroRunnable.HydroStationModel hydro = getIntent().getParcelableExtra("hydroModel");
                     commentAdapter = new StationCommentAdapter(this, Station.HYDRO);
                     binding.recyclerComments.setAdapter(commentAdapter);
-
-                    StationHydroRunnable.HydroStationModel hydro = getIntent().getParcelableExtra("hydroItem");
                     if (hydro != null) showHydroStationInfo(hydro);
                 }
 
@@ -398,10 +397,10 @@ public class StationMapActivity extends AppCompatActivity implements
     }
 
     private void showHydroStationInfo(StationHydroRunnable.HydroStationModel item) {
-        //convMapCoord(item.lon, item.lat);
-        log.i("hydro location: %s, %s", item.lon, item.lat);
-        this.lng = item.lon;
-        this.lat = item.lat;
+        //convMapCoord(item.longitude, item.latitude);
+        this.lng = item.longitude;
+        this.lat = item.latitude;
+        log.i("show hydro: %s, %s", item.longitude, item.latitude);
         multiTypeCommentList.clear();
 
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
