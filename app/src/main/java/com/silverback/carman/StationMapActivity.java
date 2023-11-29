@@ -1,15 +1,12 @@
 package com.silverback.carman;
 
 
-import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
-import android.os.Build;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -24,7 +21,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.AppBarLayout;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -57,7 +53,6 @@ import com.silverback.carman.utils.RecyclerItemDecoUtil;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class StationMapActivity extends AppCompatActivity implements
         OnMapReadyCallback,
@@ -92,7 +87,7 @@ public class StationMapActivity extends AppCompatActivity implements
     public static class MultiTypeCommentItem {
         private StationGasRunnable.GasStationItem gasStnInfo;
         private StationEvRunnable.EvChargerItem evStnInfo;
-        private StationHydroRunnable.HydroStationObj hydroObj;
+        private StationHydroRunnable.HydroStationModel hydroStnInfo;
         private DocumentSnapshot snapshot;
         private final int viewType;
 
@@ -111,14 +106,14 @@ public class StationMapActivity extends AppCompatActivity implements
             this.viewType = viewType;
         }
 
-        public MultiTypeCommentItem(StationHydroRunnable.HydroStationObj hydroObj, int viewType) {
-            this.hydroObj = hydroObj;
+        public MultiTypeCommentItem(StationHydroRunnable.HydroStationModel hydroModel, int viewType) {
+            this.hydroStnInfo = hydroModel;
             this.viewType = viewType;
         }
 
         public StationGasRunnable.GasStationItem getStationInfo() { return this.gasStnInfo; }
         public StationEvRunnable.EvChargerItem getEvStationInfo() { return this.evStnInfo; }
-        public StationHydroRunnable.HydroStationObj getHydroInfo() { return this.hydroObj; }
+        public StationHydroRunnable.HydroStationModel getHydroInfo() { return this.hydroStnInfo; }
         public DocumentSnapshot getDocument() { return this.snapshot; }
         public int getViewType() { return this.viewType; }
         public int getViewId() { return this.hashCode(); }
@@ -200,8 +195,8 @@ public class StationMapActivity extends AppCompatActivity implements
                     commentAdapter = new StationCommentAdapter(this, Station.HYDRO);
                     binding.recyclerComments.setAdapter(commentAdapter);
 
-                    StationHydroRunnable.HydroStationObj hydroItem = getIntent().getParcelableExtra("hydroItem");
-                    if (hydroItem != null) showHydroStationInfo(hydroItem);
+                    StationHydroRunnable.HydroStationModel hydro = getIntent().getParcelableExtra("hydroItem");
+                    if (hydro != null) showHydroStationInfo(hydro);
                 }
 
                 case SVC -> {
@@ -402,9 +397,13 @@ public class StationMapActivity extends AppCompatActivity implements
         commentAdapter.submitPostList(multiTypeCommentList);
     }
 
-    private void showHydroStationInfo(StationHydroRunnable.HydroStationObj item) {
-        convMapCoord(item.lng, item.lat);
+    private void showHydroStationInfo(StationHydroRunnable.HydroStationModel item) {
+        //convMapCoord(item.lon, item.lat);
+        log.i("hydro location: %s, %s", item.lon, item.lat);
+        this.lng = item.lon;
+        this.lat = item.lat;
         multiTypeCommentList.clear();
+
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
         commentAdapter.submitPostList(multiTypeCommentList);

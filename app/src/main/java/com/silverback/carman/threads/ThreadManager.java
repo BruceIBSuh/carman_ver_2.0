@@ -209,11 +209,11 @@ public class ThreadManager {
         return stationEvTask;
     }
 
-    public static StationHydroTask2 startHydroStationTask(
+    public static StationHydroTask startHydroStationTask(
             Context context, StationViewModel model, Location location) {
 
-        StationHydroTask2 hydroStationsTask = (StationHydroTask2)InnerClazz.sInstance.mThreadTaskQueue.poll();
-        if(hydroStationsTask == null) hydroStationsTask = new StationHydroTask2(context, model, location);
+        StationHydroTask hydroStationsTask = (StationHydroTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
+        if(hydroStationsTask == null) hydroStationsTask = new StationHydroTask(context, model, location);
         InnerClazz.sInstance.threadPoolExecutor.execute(hydroStationsTask.getHydroListRunnable());
 
         return hydroStationsTask;

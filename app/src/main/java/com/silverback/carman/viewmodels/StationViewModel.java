@@ -20,7 +20,7 @@ public class StationViewModel extends ViewModel {
     private MutableLiveData<StationFavRunnable.Info> favStationInfo;
     private MutableLiveData<StationGasRunnable.GasStationItem> currentStation;
     private MutableLiveData<List<StationEvRunnable.EvChargerItem>> evStationList;
-    private MutableLiveData<List<StationHydroRunnable.HydroStationObj>> hydroStationList;
+    private MutableLiveData<List<StationHydroRunnable.HydroStationModel>> hydroStationList;
     private MutableLiveData<String> gasExceptionMsg;
     private MutableLiveData<String> evExceptionMsg;
     private MutableLiveData<String> hydroExceptionMsg;
@@ -52,7 +52,7 @@ public class StationViewModel extends ViewModel {
         return evStationList;
     }
 
-    public MutableLiveData<List<StationHydroRunnable.HydroStationObj>> getHydroStationList() {
+    public MutableLiveData<List<StationHydroRunnable.HydroStationModel>> getHydroStationList() {
         if(hydroStationList == null) hydroStationList = new MutableLiveData<>();
         return hydroStationList;
     }

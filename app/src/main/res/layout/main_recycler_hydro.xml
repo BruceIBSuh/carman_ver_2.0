@@ -19,47 +19,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:textSize="15sp"
+        android:textSize="@dimen/medium"
         app:layout_constraintBottom_toBottomOf="@+id/iv_status"
         app:layout_constraintStart_toEndOf="@+id/iv_status"
         app:layout_constraintTop_toTopOf="@+id/iv_status" />
-
-    <TextView
-        android:id="@+id/tv_hydro_distance"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_label_distance"
-        app:layout_constraintStart_toEndOf="@+id/tv_label_distance"
-        app:layout_constraintTop_toTopOf="@+id/tv_label_distance"
-        app:layout_constraintVertical_bias="0.0" />
-
-    <TextView
-        android:id="@+id/tv_label_bizhour"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/map_hydro_bizhour"
-        app:layout_constraintStart_toStartOf="@+id/tv_label_distance"
-        app:layout_constraintTop_toBottomOf="@+id/tv_label_distance" />
-
-    <TextView
-        android:id="@+id/tv_hydro_bizhour"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_label_bizhour"
-        app:layout_constraintStart_toEndOf="@+id/tv_label_bizhour"
-        app:layout_constraintTop_toTopOf="@+id/tv_label_bizhour" />
-
-    <TextView
-        android:id="@+id/tv_hydro_price"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        app:layout_constraintBottom_toBottomOf="@+id/textView9"
-        app:layout_constraintStart_toEndOf="@+id/textView9"
-        app:layout_constraintTop_toTopOf="@+id/textView9" />
 
     <TextView
         android:id="@+id/tv_label_distance"
@@ -72,14 +35,13 @@
         app:layout_constraintTop_toBottomOf="@+id/tv_hydro_name" />
 
     <TextView
-        android:id="@+id/textView9"
+        android:id="@+id/tv_hydro_distance"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:text="@string/map_hydro_price"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_hydro_distance"
-        app:layout_constraintStart_toEndOf="@+id/tv_chgr_num"
-        app:layout_constraintTop_toTopOf="@+id/tv_hydro_distance"
+        android:layout_marginStart="8dp"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_label_distance"
+        app:layout_constraintStart_toEndOf="@+id/tv_label_distance"
+        app:layout_constraintTop_toTopOf="@+id/tv_label_distance"
         app:layout_constraintVertical_bias="0.0" />
 
     <TextView
@@ -100,5 +62,44 @@
         app:layout_constraintBottom_toBottomOf="@+id/label_chgr_num"
         app:layout_constraintStart_toEndOf="@+id/label_chgr_num"
         app:layout_constraintTop_toTopOf="@+id/label_chgr_num" />
+
+    <TextView
+        android:id="@+id/textView9"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:text="@string/map_hydro_price"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_hydro_distance"
+        app:layout_constraintStart_toEndOf="@+id/tv_chgr_num"
+        app:layout_constraintTop_toTopOf="@+id/tv_hydro_distance"
+        app:layout_constraintVertical_bias="0.0" />
+
+    <TextView
+        android:id="@+id/tv_hydro_price"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        app:layout_constraintBottom_toBottomOf="@+id/textView9"
+        app:layout_constraintStart_toEndOf="@+id/textView9"
+        app:layout_constraintTop_toTopOf="@+id/textView9" />
+
+
+    <TextView
+        android:id="@+id/tv_label_bizhour"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/map_hydro_bizhour"
+        app:layout_constraintStart_toStartOf="@+id/tv_label_distance"
+        app:layout_constraintTop_toBottomOf="@+id/tv_label_distance" />
+
+    <TextView
+        android:id="@+id/tv_hydro_bizhour"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_label_bizhour"
+        app:layout_constraintStart_toEndOf="@+id/tv_label_bizhour"
+        app:layout_constraintTop_toTopOf="@+id/tv_label_bizhour" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,125 +1,211 @@
 package com.silverback.carman.threads;
 
-import static com.silverback.carman.threads.StationHydroTask.HYDRO_STATE_FAIL;
-import static com.silverback.carman.threads.StationHydroTask.HYDRO_STATE_SUCCEED;
+import static com.silverback.carman.threads.StationHydroTask.HYDRO_TASK_FAIL;
+import static com.silverback.carman.threads.StationHydroTask.HYDRO_TASK_SUCCESS;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.os.Process;
 
-import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+import androidx.preference.PreferenceManager;
 
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.PropertyName;
+import com.google.gson.annotations.SerializedName;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
+import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+import okhttp3.Interceptor;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
+import retrofit2.http.GET;
+import retrofit2.http.Header;
 
 public class StationHydroRunnable implements Runnable {
 
-    private final FirebaseFirestore mDB;
-    private final List<HydroStationObj> hydroList;
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroRunnable.class);
+
+    private static final String baseUrl = "http://el.h2nbiz.or.kr/api/chrstnList/";
+    private static final String apiKey = "FH2urst1WL61F4tkPb70E3M77FUgwH23j1Fn3d8J6rp4I2y3Nt6x522WwQ09Go0Q";
+
+    private final SharedPreferences mSettings;
     private final HydroStationCallback callback;
+    private List<HydroStationModel> itemList;
+
 
     public interface HydroStationCallback {
         Location getHydroLocation();
         void setHydroStationThread(Thread thread);
-        void setFirebaseHydroList(List<HydroStationObj> hydroList);
-        void notifyException(String msg);
+        void setHydroStationList(List<HydroStationModel> obj);
         void handleTaskState(int state);
+        void notifyException(String msg);
     }
 
-    public StationHydroRunnable(HydroStationCallback callback) {
+    public interface HydroApiService {
+        @GET("operationInfo") // Replace with your actual endpoint
+        Call<List<HydroStationModel>> getData(@Header("Authorization") String key);
+    }
+
+    public StationHydroRunnable(Context context, HydroStationCallback callback) {
         this.callback = callback;
-        mDB = FirebaseFirestore.getInstance();
-        hydroList = new ArrayList<>();
+        this.mSettings = PreferenceManager.getDefaultSharedPreferences(context);
+        this.itemList = new ArrayList<>();
     }
-
-
 
     @Override
     public void run() {
         callback.setHydroStationThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
-        final Location location = callback.getHydroLocation();
-        mDB.collection("hydro_station").get().addOnSuccessListener(snapshots -> {
-            if(snapshots != null && snapshots.size() > 0) {
+        Location loc = callback.getHydroLocation();
+        int hydroRadius = Integer.parseInt(mSettings.getString("pref_hydro_station", "25000"));
+
+        OkHttpClient okHttpClient = new OkHttpClient.Builder()
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                /*
+                .addInterceptor(new Interceptor() {
+                    @NonNull
+                    @Override
+                    public okhttp3.Response intercept(@NonNull Chain chain) throws IOException {
+                        Request original = chain.request();
+                        Request.Builder builder = original.newBuilder().header("Authorization", apiKey);
+
+                        return chain.proceed(builder.build());
+                    }
+                })
+
+                 */
+                .build();
+
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl(baseUrl) // Replace with your base URL
+                .client(okHttpClient)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+
+        HydroApiService apiService = retrofit.create(HydroApiService.class);
+        Call<List<HydroStationModel>> call = apiService.getData(apiKey);
+        //Response<HydroStationList> response = call.execute();
+
+        call.enqueue(new Callback<>() {
+            @Override
+            public void onResponse(@NonNull Call<List<HydroStationModel>> call,
+                                   @NonNull Response<List<HydroStationModel>> response) {
+                itemList.clear();
+                itemList = response.body();
+                assert itemList != null;
+
                 float[] results = new float[3];
-                for(DocumentSnapshot document : snapshots) {
-                    Object objLat = document.get("lat");
-                    Object objLng = document.get("lng");
-
-                    if(objLat != null && objLng != null) {
-                        Location.distanceBetween(
-                                location.getLatitude(), location.getLongitude(),
-                                (double)objLat, (double)objLng, results
+                if (itemList.size() > 0) {
+                    for (int i = itemList.size() - 1; i >= 0; i--) {
+                        Location.distanceBetween(loc.getLatitude(), loc.getLongitude(),
+                                itemList.get(i).lat, itemList.get(i).lon, results
                         );
+
+                        log.i("hydo item: %s", itemList.get(i).hydroName);
+                        int distance = (int) results[0];
+                        if (distance > hydroRadius) itemList.remove(i);
+                        else itemList.get(i).setDistance(distance);
                     }
 
-                    int distance = (int) results[0];
-                    if (distance < 30000) {
-                        HydroStationObj obj = document.toObject(HydroStationObj.class);
-                        if(obj != null) obj.setDistance(distance);
-                        hydroList.add(obj);
+                    if (itemList.size() > 0) {
+                        callback.setHydroStationList(itemList);
+                        callback.handleTaskState(HYDRO_TASK_SUCCESS);
+
+                    } else {
+                        callback.handleTaskState(HYDRO_TASK_FAIL);
                     }
+
+                } else {
+                    Thread.currentThread().interrupt();
                 }
-
-                hydroList.sort(Comparator.comparingInt(HydroStationObj::getDistance));
-
-                callback.setFirebaseHydroList(hydroList);
-                callback.handleTaskState(HYDRO_STATE_SUCCEED);
             }
 
-        }).addOnFailureListener(e -> {
-            callback.notifyException(e.getMessage());
-            callback.handleTaskState(HYDRO_STATE_FAIL);
-            e.printStackTrace();
+            @Override
+            public void onFailure(@NonNull Call<List<HydroStationModel>> call, @NonNull Throwable t) {
+                // Handle failure
+                log.e("Hydro failed: %s", t);
+            }
         });
     }
 
-    public static class HydroStationObj implements Parcelable {
-        @Keep
-        public HydroStationObj() {}
-        @PropertyName("name")
-        public String name;
-        @PropertyName("addrs")
-        public String addrs;
-        @PropertyName("phone")
-        public String phone;
-        @PropertyName("price")
-        public String price;
-        @PropertyName("bizhour")
-        public String bizhour;
-        @PropertyName("charger")
-        public int charger;
-        @PropertyName("lat")
-        public double lat;
-        @PropertyName("lng")
-        public double lng;
+    public static class HydroStationModel implements Parcelable {
+        @SerializedName("chrstn_mno")
+        public String hydroId;
 
-        private int distance;
-        public void setDistance(int distance) {
-            this.distance = distance;
-        }
-        public int getDistance() {
-            return distance;
+        @SerializedName("chrstn_nm")
+        public String hydroName;
+
+        @SerializedName("chrstn_cttpc")
+        public String hydroCall;
+
+        @SerializedName("road_nm_addr")
+        public String addrNew;
+
+        @SerializedName("lotno_addr")
+        public String addrOld;
+
+        @SerializedName("vhcle_kind_nm")
+        public String vehicle;
+
+        @SerializedName("echrgeqp_ty_cd")
+        public String dispenser;
+
+        @SerializedName("ntsl_pc")
+        public int hydroPrice;
+
+        @SerializedName("use_posbl_dotw")
+        public String bizHour;
+
+
+        @SerializedName("let")
+        public float lat;
+        @SerializedName("lon")
+        public float lon;
+
+        public int distance;
+        public void setDistance(int distance) { this.distance = distance; }
+        public int getDistance() { return distance; }
+
+        public HydroStationModel(Parcel in) {
+            hydroId = in.readString();
+            hydroName = in.readString();
+            hydroCall = in.readString();
+            addrNew = in.readString();
+            addrOld = in.readString();
+            addrNew = in.readString();
+            vehicle = in.readString();
+            bizHour = in.readString();
+            dispenser = in.readString();
+            hydroPrice = in.readInt();
+            lat = in.readFloat();
+            lon = in.readFloat();
         }
 
-        public HydroStationObj(Parcel in){
-            name = in.readString();
-            addrs = in.readString();
-            phone = in.readString();
-            price = in.readString();
-            bizhour = in.readString();
-            charger = in.readInt();
-            lat = in.readDouble();
-            lng = in.readDouble();
-        }
+        public static final Parcelable.Creator<HydroStationModel> CREATOR = new Parcelable.Creator<>() {
+            @Override
+            public HydroStationModel createFromParcel(Parcel in) {
+                return new HydroStationModel(in);
+            }
+
+            @Override
+            public HydroStationModel[] newArray(int size) {
+                return new HydroStationModel[size];
+            }
+        };
 
         @Override
         public int describeContents() {
@@ -127,28 +213,18 @@ public class StationHydroRunnable implements Runnable {
         }
 
         @Override
-        public void writeToParcel(@NonNull Parcel out, int flags) {
-            out.writeString(name);
-            out.writeString(addrs);
-            out.writeString(phone);
-            out.writeString(price);
-            out.writeString(bizhour);
-            out.writeInt(charger);
-            out.writeDouble(lat);
-            out.writeDouble(lng);
+        public void writeToParcel(@NonNull Parcel out, int i) {
+            out.writeString(hydroId);
+            out.writeString(hydroName);
+            out.writeString(hydroCall);
+            out.writeString(addrNew);
+            out.writeString(addrOld);
+            out.writeString(vehicle);
+            out.writeString(bizHour);
+            out.writeString(dispenser);
+            out.writeInt(hydroPrice);
+            out.writeFloat(lat);
+            out.writeFloat(lon);
         }
-
-        public static final Parcelable.Creator<HydroStationObj> CREATOR = new Parcelable.Creator<>() {
-            @Override
-            public HydroStationObj createFromParcel(Parcel in) {
-                return new HydroStationObj(in);
-            }
-
-            @Override
-            public HydroStationObj[] newArray(int size) {
-                return new HydroStationObj[size];
-            }
-        };
     }
-
 }

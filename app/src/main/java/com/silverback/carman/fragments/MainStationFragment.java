@@ -5,6 +5,7 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -51,7 +52,7 @@ public class MainStationFragment extends Fragment implements
     private List<StationEvRunnable.EvChargerItem> evStationList;
     private List<StationEvRunnable.EvChargerItem> evFullList;
     private List<MultiTypeEvItem> evSimpleList;
-    private List<StationHydroRunnable.HydroStationObj> hydroList;
+    private List<StationHydroRunnable.HydroStationModel> hydroList;
     private List<List<MultiTypeEvItem>> evStationPagerList;
 
     private boolean isScrollable;
@@ -102,7 +103,7 @@ public class MainStationFragment extends Fragment implements
         evListAdapter = new StationEvAdapter(this);
     }
 
-    public void setHydroStationList(List<StationHydroRunnable.HydroStationObj> hydroList, int btnId){
+    public void setHydroStationList(List<StationHydroRunnable.HydroStationModel> hydroList, int btnId){
         this.hydroList = hydroList;
         this.progbtnId = btnId;
         hydroAdapter = new StationHydroAdapter(this);
@@ -193,14 +194,14 @@ public class MainStationFragment extends Fragment implements
 
     @Override
     public void onHydroItemClicked(int position) {
-        StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
+        StationHydroRunnable.HydroStationModel hydro = hydroList.get(position);
         Intent hydroIntent = new Intent(getActivity(), StationMapActivity.class);
         hydroIntent.putExtra("station", fuelStation.ordinal());
         hydroIntent.putExtra("hydroItem", hydro);
         startActivity(hydroIntent);
 
         /*
-        StationHydroRunnable.HydroStationObj hydro = hydroList.get(position);
+        StationHydroFirestoreRunnable.HydroStationObj hydro = hydroList.get(position);
         Bundle hydroBundle = new Bundle();
         hydroBundle.putString("name", hydro.name);
         hydroBundle.putString("phone", hydro.phone);

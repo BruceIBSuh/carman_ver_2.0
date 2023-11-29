@@ -103,12 +103,12 @@ public class StationEvRunnable implements Runnable {
                     .getRetrofitApi()
                     .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON", kindList);
 
-            call.enqueue(new Callback<EvStationModel>() {
+            call.enqueue(new Callback<>() {
                 @Override
                 public void onResponse(@NonNull Call<EvStationModel> call,
                                        @NonNull Response<EvStationModel> response) {
                     final EvStationModel model = response.body();
-                    if(model == null) {
+                    if (model == null) {
                         callback.notifyEvStationError(new Exception("response failed"));
                         Thread.currentThread().interrupt();
                         return;
@@ -118,9 +118,9 @@ public class StationEvRunnable implements Runnable {
                     itemList = model.items.itemList;
 
                     float[] results = new float[3];
-                    if(itemList.size() > 0) {
+                    if (itemList.size() > 0) {
                         for (int i = itemList.size() - 1; i >= 0; i--) {
-                            Location.distanceBetween (
+                            Location.distanceBetween(
                                     location.getLatitude(), location.getLongitude(),
                                     itemList.get(i).lat, itemList.get(i).lng, results
                             );

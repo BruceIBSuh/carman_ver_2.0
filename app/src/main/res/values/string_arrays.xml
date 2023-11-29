@@ -81,6 +81,7 @@
         <item>5,000</item>
     </string-array>
 
+
     <string-array name="list_ev_radius_name">
         <item>@string/pref_radius_500</item>
         <item>@string/pref_radius_1000</item>
@@ -93,6 +94,20 @@
         <item>1000</item>
         <item>2500</item>
         <item>5000</item>
+    </string-array>
+
+    <string-array name="list_hydro_radius_name">
+        <item>5 km</item>
+        <item>10 km</item>
+        <item>25 km</item>
+        <item>50 km</item>
+    </string-array>
+
+    <string-array name="list_hydro_radius_value">
+        <item>5000</item>
+        <item>10000</item>
+        <item>25000</item>
+        <item>50000</item>
     </string-array>
 
     <string-array name="spinner_expense_period" >

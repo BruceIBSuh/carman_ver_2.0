@@ -30,7 +30,6 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -63,7 +62,6 @@ import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.StationHydroRunnable;
 import com.silverback.carman.threads.StationHydroTask;
-import com.silverback.carman.threads.StationHydroTask2;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.CarmanAdManager;
@@ -123,11 +121,11 @@ public class MainActivity extends BaseActivity implements
     private LocationTask locationTask;
     private StationGasTask stnGasTask;
     private StationEvTask stnEvTask;
-    private StationHydroTask2 stnHydroTask;
+    private StationHydroTask stnHydroTask;
 
     private List<StationGasRunnable.GasStationItem> gasStationList;
     private List<StationEvRunnable.EvChargerItem> evStationList;
-    private List<StationHydroRunnable.HydroStationObj> hydroStationList;
+    private List<StationHydroRunnable.HydroStationModel> hydroStationList;
 
     private MainPricePagerAdapter mainPricePagerAdapter;
     private MainContentFragment mainContentFragment;
@@ -678,7 +676,7 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
-    private void updateHydroStations(List<StationHydroRunnable.HydroStationObj> hydroStations) {
+    private void updateHydroStations(List<StationHydroRunnable.HydroStationModel> hydroStations) {
         if(hydroStations != null && hydroStations.size() > 0) {
             this.hydroStationList = hydroStations;
             mainStationFragment = new MainStationFragment(this);

@@ -165,10 +165,23 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         }
 
         void bindHydroItem(StationMapActivity.MultiTypeCommentItem item) {
-            hydroBinding.tvHydroName.setText(item.getHydroInfo().name);
-            hydroBinding.tvHydroPhone.setText(item.getHydroInfo().phone);
-            hydroBinding.tvHydroAddrs.setText(item.getHydroInfo().addrs);
-            hydroBinding.tvHydroBizhour.setText(item.getHydroInfo().bizhour);
+            hydroBinding.tvHydroName.setText(item.getHydroInfo().hydroName);
+            hydroBinding.tvHydroPhone.setText(item.getHydroInfo().hydroCall);
+
+            String addr = (TextUtils.isEmpty(item.getHydroInfo().addrNew))?
+                    item.getHydroInfo().addrOld : item.getHydroInfo().addrNew;
+            hydroBinding.tvHydroAddrs.setText(addr);
+            hydroBinding.tvHydroBizhour.setText(item.getHydroInfo().bizHour);
+
+            hydroBinding.btnHydroCopy.setOnClickListener(v -> {
+                ClipData clip = ClipData.newPlainText("address", addr);
+                clipboardManager.setPrimaryClip(clip);
+
+                if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+                    String sb = item.getHydroInfo().hydroName + " " + addr;
+                    Snackbar.make(hydroBinding.getRoot(), sb, Snackbar.LENGTH_SHORT).show();
+                }
+            });
         }
 
 
