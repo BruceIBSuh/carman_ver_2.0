@@ -163,7 +163,7 @@ public class StationMapActivity extends AppCompatActivity implements
                     actionBar.setTitle(getString(R.string.map_title_gas));
                     int logo = getIntent().getIntExtra("logo", -1);
 
-                    StationGasRunnable.GasStationItem gasItem = getIntent().getParcelableExtra("gasInfo");
+
                     binding.fabCollapse.setVisibility(View.VISIBLE);
                     binding.fabCollapse.setOnClickListener(fab ->
                             binding.appBar.setExpanded(mCurrentState != State.EXPANDED, true)
@@ -172,7 +172,9 @@ public class StationMapActivity extends AppCompatActivity implements
                     commentAdapter = new StationCommentAdapter(this, Station.GAS);
                     binding.recyclerComments.setAdapter(commentAdapter);
 
-                    if (gasItem != null) showGasStationInfo(logo, gasItem);
+                    StationGasRunnable.GasStationItem gasItem = getIntent().getParcelableExtra("gasInfo");
+                    Bundle gasBundle = getIntent().getExtras();
+                    if (gasItem != null && gasBundle != null) showGasStationInfo(logo, gasItem, gasBundle);
                 }
 
                 case EV -> {
@@ -180,12 +182,14 @@ public class StationMapActivity extends AppCompatActivity implements
                     actionBar.setTitle(getString(R.string.map_title_ev));
 
                     StationEvRunnable.EvChargerItem evItem = getIntent().getParcelableExtra("evChargerItem");
+                    Bundle evBundle = getIntent().getExtras();
+
                     commentAdapter = new StationCommentAdapter(this, Station.EV);
                     binding.recyclerComments.setAdapter(commentAdapter);
 
                     //binding.inclEv.getRoot().setVisibility(View.VISIBLE);
 
-                    if (evItem != null) showEvStationInfo(evItem);
+                    if (evItem != null && evBundle != null) showEvStationInfo(evItem, evBundle);
                 }
 
                 case HYDRO -> {
@@ -193,9 +197,10 @@ public class StationMapActivity extends AppCompatActivity implements
                     actionBar.setTitle(getString(R.string.map_title_hydro));
 
                     StationHydroRunnable.HydroStationModel hydro = getIntent().getParcelableExtra("hydroModel");
+                    Bundle hydroBundle = getIntent().getExtras();
                     commentAdapter = new StationCommentAdapter(this, Station.HYDRO);
                     binding.recyclerComments.setAdapter(commentAdapter);
-                    if (hydro != null) showHydroStationInfo(hydro);
+                    if (hydro != null && hydroBundle != null) showHydroStationInfo(hydro, hydroBundle);
                 }
 
                 case SVC -> {
@@ -344,10 +349,10 @@ public class StationMapActivity extends AppCompatActivity implements
     }
 
 
-    private void showGasStationInfo(int logo, StationGasRunnable.GasStationItem item) {
+    private void showGasStationInfo(int logo, StationGasRunnable.GasStationItem item, Bundle bundle) {
         final String stnId = item.stnId;
-        this.lng = item.x;
-        this.lat = item.y;
+        this.lng = bundle.getDouble("x");
+        this.lat = bundle.getDouble("y");
 
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
@@ -388,19 +393,16 @@ public class StationMapActivity extends AppCompatActivity implements
         public EvaluateFavStation() {}
     }
 
-    private void showEvStationInfo(StationEvRunnable.EvChargerItem item) {
-        convMapCoord(item.lng, item.lat);
+    private void showEvStationInfo(StationEvRunnable.EvChargerItem item, Bundle bundle) {
+        convMapCoord(bundle.getDouble("longitude"), bundle.getDouble("latitude"));
         multiTypeCommentList.clear();
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
         commentAdapter.submitPostList(multiTypeCommentList);
     }
 
-    private void showHydroStationInfo(StationHydroRunnable.HydroStationModel item) {
-        //convMapCoord(item.longitude, item.latitude);
-        this.lng = item.longitude;
-        this.lat = item.latitude;
-        log.i("show hydro: %s, %s", item.longitude, item.latitude);
+    private void showHydroStationInfo(StationHydroRunnable.HydroStationModel item, Bundle bundle) {
+        convMapCoord(bundle.getDouble("longitude"), bundle.getDouble("latitude"));
         multiTypeCommentList.clear();
 
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();

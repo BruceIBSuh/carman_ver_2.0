@@ -158,8 +158,12 @@ public class MainStationFragment extends Fragment implements
     @Override
     public void onEvItemClicked(int position) {
         StationEvRunnable.EvChargerItem evChargerItem = evSimpleList.get(position).getItem();
+        log.i("EV Location: %s, %s", evChargerItem.lat, evChargerItem.lng);
+
         Intent evIntent = new Intent(getActivity(), StationMapActivity.class);
         evIntent.putExtra("station", fuelStation.ordinal());
+        evIntent.putExtra("longitude", evChargerItem.lng);
+        evIntent.putExtra("latitude", evChargerItem.lat);
         evIntent.putExtra("evChargerItem", evChargerItem);
         startActivity(evIntent);
     }
@@ -197,24 +201,26 @@ public class MainStationFragment extends Fragment implements
     @Override
     public void onHydroItemClicked(int position) {
         StationHydroRunnable.HydroStationModel hydro = hydroList.get(position);
-        log.i("hydro clicked: %s, %s", hydro.longitude, hydro.latitude);
         Intent hydroIntent = new Intent(getActivity(), StationMapActivity.class);
         hydroIntent.putExtra("station", fuelStation.ordinal());
-//        hydroIntent.putExtra("latitude", hydro.latitude);
-//        hydroIntent.putExtra("longitude", hydro.longitude);
+        hydroIntent.putExtra("latitude", hydro.latitude);
+        hydroIntent.putExtra("longitude", hydro.longitude);
         hydroIntent.putExtra("hydroModel", hydro);
         startActivity(hydroIntent);
 
+
         /*
-        Intent hydroIntent = new Intent(getActivity(), StationMapActivity.class);
-        hydroIntent.putExtra("station", fuelStation.ordinal());
         StationHydroRunnable.HydroStationModel hydro = hydroList.get(position);
+
+        Intent hydroIntent = new Intent(getActivity(), StationMapActivity.class);
         Bundle hydroBundle = new Bundle();
+        hydroIntent.putExtra("station", fuelStation.ordinal());
         hydroBundle.putString("name", hydro.hydroName);
         hydroBundle.putString("phone", hydro.hydroCall);
-        hydroBundle.putString("addrs", hydro.addrNew);
-        hydroBundle.putFloat("lat", hydro.latitude);
-        hydroBundle.putFloat("lng", hydro.longitude);
+        hydroBundle.putString("addrsNew", hydro.addrsNew);
+        hydroBundle.putString("addrsOld", hydro.addrssOld);
+        hydroBundle.putDouble("lat", hydro.lat);
+        hydroBundle.putDouble("lng", hydro.lng);
         hydroBundle.putString("bizhour", hydro.bizHour);
 
         hydroIntent.putExtras(hydroBundle);

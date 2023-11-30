@@ -9,10 +9,14 @@ import android.location.Location;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.os.Process;
+import android.text.TextUtils;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
@@ -20,6 +24,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.Interceptor;
@@ -31,7 +36,7 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
-import retrofit2.http.Header;
+import retrofit2.http.Query;
 
 public class StationHydroRunnable implements Runnable {
 
@@ -42,7 +47,7 @@ public class StationHydroRunnable implements Runnable {
 
     private final SharedPreferences mSettings;
     private final HydroStationCallback callback;
-    private List<HydroStationModel> itemList;
+
 
 
     public interface HydroStationCallback {
@@ -53,15 +58,15 @@ public class StationHydroRunnable implements Runnable {
         void notifyException(String msg);
     }
 
-    public interface HydroApiService {
+    public interface RetrofitApi {
         @GET("operationInfo") // Replace with your actual endpoint
-        Call<List<HydroStationModel>> getData(@Header("Authorization") String key);
+        //Call<List<HydroStationModel>> getData(@Header("Authorization") String key);
+        Call<List<HydroStationModel>> getData();
     }
 
     public StationHydroRunnable(Context context, HydroStationCallback callback) {
         this.callback = callback;
         this.mSettings = PreferenceManager.getDefaultSharedPreferences(context);
-        this.itemList = new ArrayList<>();
     }
 
     @Override
@@ -72,42 +77,28 @@ public class StationHydroRunnable implements Runnable {
         Location loc = callback.getHydroLocation();
         int hydroRadius = Integer.parseInt(mSettings.getString("pref_hydro_station", "25000"));
 
-        OkHttpClient okHttpClient = new OkHttpClient.Builder()
-                .connectTimeout(30, TimeUnit.SECONDS)
-                .readTimeout(30, TimeUnit.SECONDS)
-                /*
-                .addInterceptor(new Interceptor() {
-                    @NonNull
-                    @Override
-                    public okhttp3.Response intercept(@NonNull Chain chain) throws IOException {
-                        Request original = chain.request();
-                        Request.Builder builder = original.newBuilder().header("Authorization", apiKey);
 
-                        return chain.proceed(builder.build());
-                    }
-                })
-
-                 */
-                .build();
-
+        /*
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(baseUrl) // Replace with your base URL
-                //.client(okHttpClient)
+                .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build();
-
-        HydroApiService apiService = retrofit.create(HydroApiService.class);
-        Call<List<HydroStationModel>> call = apiService.getData(apiKey);
+        */
+        //RetrofitApi apiService = retrofit.create(RetrofitApi.class);
+        //Call<List<HydroStationModel>> call = apiService.getData();
         //Response<HydroStationList> response = call.execute();
+
+        Call<List<HydroStationModel>> call = RetrofitClient.getIntance()
+                        .getRetrofitApi().getData();
 
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<List<HydroStationModel>> call,
                                    @NonNull Response<List<HydroStationModel>> response) {
-                itemList.clear();
-                itemList = response.body();
-                assert itemList != null;
 
+                List<HydroStationModel> itemList = response.body();
+                assert itemList != null;
 
                 float[] results = new float[3];
                 if (itemList.size() > 0) {
@@ -126,7 +117,6 @@ public class StationHydroRunnable implements Runnable {
                     if (itemList.size() > 0) {
                         callback.setHydroStationList(itemList);
                         callback.handleTaskState(HYDRO_TASK_SUCCESS);
-
                     } else {
                         callback.handleTaskState(HYDRO_TASK_FAIL);
                     }
@@ -138,48 +128,93 @@ public class StationHydroRunnable implements Runnable {
 
             @Override
             public void onFailure(@NonNull Call<List<HydroStationModel>> call, @NonNull Throwable t) {
-                // Handle failure
                 log.e("Hydro failed: %s", t);
             }
         });
     }
 
+    private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
+            .connectTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .addInterceptor(chain -> {
+                Request original = chain.request();
+                Request.Builder builder = original.newBuilder().header("Authorization", apiKey);
+                return chain.proceed(builder.build());
+            })
+            .build();
+
+    private static class RetrofitClient {
+        private final RetrofitApi retrofitApi;
+        private RetrofitClient() {
+            Gson gson = new GsonBuilder().setLenient().create();
+            Retrofit retrofit = new Retrofit.Builder()
+                    .baseUrl(baseUrl)
+                    .client(okHttpClient)
+                    .addConverterFactory(GsonConverterFactory.create(gson))
+                    .build();
+            retrofitApi = retrofit.create(RetrofitApi.class);
+        }
+
+        private static class LazyHolder { static final RetrofitClient sInstance = new RetrofitClient();}
+        public static RetrofitClient getIntance() { return RetrofitClient.LazyHolder.sInstance;}
+        public RetrofitApi getRetrofitApi() { return retrofitApi; }
+    }
+
+
     public static class HydroStationModel implements Parcelable {
+        @Keep
+        public HydroStationModel(){}
         @SerializedName("chrstn_mno")
         public String hydroId;
-
         @SerializedName("chrstn_nm")
         public String hydroName;
-
         @SerializedName("chrstn_cttpc")
         public String hydroCall;
-
         @SerializedName("road_nm_addr")
         public String addrNew;
-
         @SerializedName("lotno_addr")
         public String addrOld;
-
         @SerializedName("vhcle_kind_nm")
         public String vehicle;
-
         @SerializedName("echrgeqp_ty_cd")
         public String dispenser;
-
         @SerializedName("ntsl_pc")
         public int hydroPrice;
-
         @SerializedName("use_posbl_dotw")
         public String bizHour;
-
         @SerializedName("let")
         public double latitude;
         @SerializedName("lon")
         public double longitude;
 
-        public int distance;
+        @SerializedName("usebhr_hr_mon")
+        public String weekdayOpen;
+        @SerializedName("useehr_hr_mon")
+        public String weekdayClose;
+        @SerializedName("usebhr_hr_sat")
+        public String satOpen;
+        @SerializedName("useehr_hr_sat")
+        public String satClose;
+        @SerializedName("usebhr_hr_sun")
+        public String sunOpen;
+        @SerializedName("useehr_hr_sun")
+        public String sunClose;
+        @SerializedName("usebhr_hr_hldy")
+        public String holidayOpen;
+        @SerializedName("useehr_hr_hldy")
+        public String holidayClose;
+
+        private int distance;
         public void setDistance(int distance) { this.distance = distance; }
         public int getDistance() { return distance; }
+
+        public String getWeekdayBizHour() {
+            return "Weekday: " + weekdayOpen + " - " + weekdayClose;
+        }
+
+        public String getWeekendBizHour() {
+            return "Weekend: " + satOpen + " - " + satClose;
+        }
 
         public HydroStationModel(Parcel in) {
             hydroId = in.readString();
@@ -187,13 +222,10 @@ public class StationHydroRunnable implements Runnable {
             hydroCall = in.readString();
             addrNew = in.readString();
             addrOld = in.readString();
-            addrNew = in.readString();
             vehicle = in.readString();
             bizHour = in.readString();
             dispenser = in.readString();
             hydroPrice = in.readInt();
-            latitude = in.readDouble();
-            longitude = in.readDouble();
         }
 
         public static final Parcelable.Creator<HydroStationModel> CREATOR = new Parcelable.Creator<>() {
@@ -224,8 +256,6 @@ public class StationHydroRunnable implements Runnable {
             out.writeString(bizHour);
             out.writeString(dispenser);
             out.writeInt(hydroPrice);
-            out.writeDouble(latitude);
-            out.writeDouble(longitude);
         }
     }
 }

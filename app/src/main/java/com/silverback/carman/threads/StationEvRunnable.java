@@ -256,12 +256,13 @@ public class StationEvRunnable implements Runnable {
         public void setCntOpen(int cntOpen) {this.cntOpen = cntOpen;}
 
         public EvChargerItem(Parcel in) {
-            statNm = in.readString();statId = in.readString();chgerId = in.readString();
-            chgerType = in.readString();powerType = in.readString();
-            zcode = in.readString(); addr = in.readString();kind = in.readString();kindDetail = in.readString();
-            location = in.readString(); lat = in.readDouble(); lng = in.readDouble();
-            busiId = in.readString(); bnm = in.readString(); busiNm = in.readString();busiCall = in.readString();
-            useTime = in.readString();stat = in.readInt(); statUpdDt = in.readString(); nowTsdt = in.readString();
+            statNm = in.readString(); statId = in.readString(); chgerId = in.readString();
+            chgerType = in.readString(); powerType = in.readString();
+            zcode = in.readString(); addr = in.readString();
+            kind = in.readString(); kindDetail = in.readString();
+            location = in.readString();
+            busiId = in.readString(); bnm = in.readString(); busiNm = in.readString(); busiCall = in.readString();
+            useTime = in.readString(); stat = in.readInt(); statUpdDt = in.readString(); nowTsdt = in.readString();
             output = in.readString(); method = in.readString(); parkingFree = in.readByte() != 0;
             note = in.readString(); limitYn = in.readByte() != 0; limitDetail = in.readString();
             lastTsdt = in.readString(); lastTedt = in.readString();
@@ -279,7 +280,7 @@ public class StationEvRunnable implements Runnable {
             out.writeString(statNm); out.writeString(statId);out.writeString(chgerId);
             out.writeString(chgerType);out.writeString(powerType);
             out.writeString(zcode);out.writeString(addr);out.writeString(kind); out.writeString(kindDetail);
-            out.writeString(location);out.writeDouble(lat); out.writeDouble(lng);
+            out.writeString(location);
             out.writeString(busiId); out.writeString(bnm); out.writeString(busiNm);out.writeString(busiCall);
             out.writeString(useTime);out.writeInt(stat); out.writeString(statUpdDt); out.writeString(nowTsdt);
             out.writeString(output); out.writeString(method); out.writeByte((byte)(parkingFree?1:0));

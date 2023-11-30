@@ -94,7 +94,7 @@ public class StationGasRunnable implements Runnable {
                 .getRetrofitApi()
                 .getGasStationAroundModel("F186170711", x, y, rad, order, fuelCode, "json");
 
-        call.enqueue(new Callback<StationAroundModel>() {
+        call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<StationAroundModel> call,
                                    @NonNull Response<StationAroundModel> response) {
@@ -102,9 +102,8 @@ public class StationGasRunnable implements Runnable {
                 StationAroundModel model = response.body();
                 assert model != null;
                 List<GasStationItem> itemList = model.result.oilList;
-                log.i("gas stations: %s", itemList.size());
 
-                if(itemList.size() > 0) {
+                if (itemList.size() > 0) {
                     if (radius.equals(String.valueOf(GEOFENCE_RADIUS))) {
                         mTask.setCurrentStation(itemList.get(0));
                         mTask.handleTaskState(DOWNLOAD_CURRENT_STATION);
@@ -216,8 +215,8 @@ public class StationGasRunnable implements Runnable {
             stnCompany = in.readString();
             gasPrice = in.readInt();
             distance = in.readFloat();
-            x = in.readDouble();
-            y = in.readDouble();
+//            x = in.readDouble();
+//            y = in.readDouble();
             isCarWash = in.readByte() != 0;
             isCVS = in.readByte() != 0;
             isService = in.readByte() != 0;
@@ -250,8 +249,8 @@ public class StationGasRunnable implements Runnable {
             parcel.writeString(stnCompany);
             parcel.writeInt(gasPrice);
             parcel.writeFloat(distance);
-            parcel.writeDouble(x);
-            parcel.writeDouble(y);
+//            parcel.writeDouble(x);
+//            parcel.writeDouble(y);
             parcel.writeByte((byte)(isCarWash?1:0));
             parcel.writeByte((byte)(isCVS?1:0));
             parcel.writeByte((byte)(isService?1:0));

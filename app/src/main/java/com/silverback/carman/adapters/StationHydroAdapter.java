@@ -27,7 +27,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     private Context context;
     private final OnHydroItemClickListener callback;
     private List<StationHydroRunnable.HydroStationModel> hydroList;
-    private StationHydroRunnable.HydroStationModel obj;
     private final DecimalFormat df;
     private String distUnit;
 
@@ -72,15 +71,16 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     @Override
     public void onBindViewHolder(@NonNull StationHydroAdapter.ViewHolder holder, int position) {
-        obj = hydroList.get(position);
+        StationHydroRunnable.HydroStationModel obj = hydroList.get(position);
         float distance = Math.round((float)obj.getDistance()/100) / 10f;
 
         holder.getHydroNameView().setText(obj.hydroName);
         holder.getHydroDistance().setText(df.format(distance).concat(distUnit));
         holder.getHydroPriceView().setText(String.format("%s / %s", df.format(obj.hydroPrice), context.getString(R.string.unit_kg)));
         holder.getHydroChgrNumView().setText(String.format("%s %s", Integer.parseInt(obj.dispenser), context.getString(R.string.unit_chgr)));
-        holder.getHydroBizhourView().setText(obj.bizHour);
 
+        String bizHour = obj.getWeekdayBizHour() + "\n" + obj.getWeekendBizHour();
+        holder.getHydroBizhourView().setText(bizHour);
 
         holder.itemView.setOnClickListener(item -> callback.onHydroItemClicked(position));
     }

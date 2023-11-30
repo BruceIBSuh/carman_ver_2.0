@@ -446,11 +446,13 @@ public class MainActivity extends BaseActivity implements
     }
 
     @Override
-    public void onGasItemClicked(int imgLogo, StationGasRunnable.GasStationItem gasStationInfo) {
+    public void onGasItemClicked(int imgLogo, StationGasRunnable.GasStationItem gasStationItem) {
         Intent gasIntent = new Intent(this, StationMapActivity.class);
         gasIntent.putExtra("logo", imgLogo);
         gasIntent.putExtra("station", FuelStation.GAS.ordinal());
-        gasIntent.putExtra("gasInfo", gasStationInfo);
+        gasIntent.putExtra("x", gasStationItem.x);
+        gasIntent.putExtra("y", gasStationItem.y);
+        gasIntent.putExtra("gasInfo", gasStationItem);
         startActivity(gasIntent);
     }
 
@@ -564,7 +566,6 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void locateGasStations(Location location) {
-        log.i("locateGasStations: %s, %s", stnGasTask, location);
         gasStationParams[0] = gasCode;
         if (stnGasTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             mLastLocation = location;
@@ -609,10 +610,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void locateEvStations(Location location) {
-        log.i("locateEvStations: %s, %s", stnEvTask, location);
-
         if (stnEvTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
-            log.i("query ev stations");
             mLastLocation = location;
             locationModel.getLocation().removeObserver(locationObserver);
 
@@ -626,7 +624,6 @@ public class MainActivity extends BaseActivity implements
             });
 
         } else {
-            log.i("show the ev stations");
             if(this.progbtnId == FuelStation.EV.ordinal()) {
                 updateEvStations(evStationList);
             }
