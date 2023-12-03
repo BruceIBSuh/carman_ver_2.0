@@ -46,7 +46,7 @@
     <string name="general_no_gas_history">최근 주유 이력이 없습니다</string>
     <string name="general_no_svc_history">최근 정비 이력이 없습니다</string>
 
-    <string name="mainl_no_station">주유소 없습니다</string>
+    <string name="main_no_station">주유소 없습니다</string>
     <string name="main_stn_price">가격:</string>
     <string name="main_stn_distance">거리:</string>
     <string name="main_station_facility">편의시설:</string>
@@ -59,9 +59,12 @@
     <string name="main_ev_chgrtype">충전기타입:</string>
 
     <string name="main_hydro_chgr_num">충전기:</string>
-    <string name="main_hydro_bizhour">운영시간</string>
-    <string name="main_hydro_close">운영중단</string>
+    <string name="main_hydro_bizhour">운영:</string>
     <string name="main_hydro_phone">연락처:</string>
+    <string name="weekday">평일:</string>
+    <string name="weekend">주말:</string>
+    <string name="dayoff">휴일:</string>
+    <string name="yearround">연중무휴</string>
 
     <string name="main_chgr_label_start">충전시작:</string>
     <string name="main_chgr_label_last">충전종료:</string>
@@ -137,6 +140,11 @@
     <string name="map_ev_no_contact">연락처없음</string>
     <string name="map_hydro_bizhour">운영시간:</string>
     <string name="map_hydro_price">가격:</string>
+    <string name="map_hydro_type_stn">충전소유형:</string>
+    <string name="map_hydro_type_supply">수급방식:</string>
+    <string name="map_hydro_type_dispenser">디스펜서:</string>
+    <string name="map_hydro_type_vehicle">서비스차량:</string>
+    <string name="map_hydro_dispenser">디스펜서</string>
     <string name="map_gas_comment">댓글</string>
     <string name="map_gas_favorite">단골등록</string>
     <string name="map_gas_rate">평가</string>
@@ -427,8 +435,6 @@
     <string name="pref_ev_parking">주차시설</string>
     <string name="pref_ev_rest">휴게시설(고속도로, 지방도로)</string>
 
-
-
     <string name="pref_spinner_sido_seoul">서울시</string>
     <string name="pref_spinner_sido_gyunggi">경기도</string>
     <string name="pref_spinner_sido_gwangwon">강원도</string>
@@ -584,7 +590,6 @@
     <string name="server_error_opinet_price">서버 연결에 실패해서 실시간 가격 정보를 받지 못했습니다</string>
     <string name="intro_btn_start">시작버튼</string>
     <string name="youtube">YouTube</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+
 
 </resources>

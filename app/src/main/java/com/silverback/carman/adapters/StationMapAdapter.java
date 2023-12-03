@@ -9,7 +9,6 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.RatingBar;
 import android.widget.TextView;
@@ -31,6 +30,8 @@ import com.silverback.carman.databinding.MapEvInfoBinding;
 import com.silverback.carman.databinding.MapGasCommentBinding;
 import com.silverback.carman.databinding.MapGasInfoBinding;
 import com.silverback.carman.databinding.MapHydroInfoBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -39,7 +40,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationMapAdapter.class);
 
     public enum ItemViewType { HEADER_STN_INFO, COMMENT, AD }
 
@@ -59,7 +62,7 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     private int totalCommentNum;
     private int logo;
 
-    public StationCommentAdapter(Context context, StationMapActivity.Station station) {
+    public StationMapAdapter(Context context, StationMapActivity.Station station) {
         this.context = context;
         this.station = station;
 
@@ -171,7 +174,11 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             String addr = (TextUtils.isEmpty(item.getHydroInfo().addrNew))?
                     item.getHydroInfo().addrOld : item.getHydroInfo().addrNew;
             hydroBinding.tvHydroAddrs.setText(addr);
-            hydroBinding.tvHydroBizhour.setText(item.getHydroInfo().bizHour);
+
+            hydroBinding.tvHydroType.setText(item.getHydroInfo().hydroStnType);
+            hydroBinding.tvHydroSupply.setText(item.getHydroInfo().supplyType);
+            hydroBinding.tvHydroVehicle.setText(item.getHydroInfo().vehicle);
+            hydroBinding.tvHydroDispenser.setText(item.getHydroInfo().dispenser);
 
             hydroBinding.btnHydroCopy.setOnClickListener(v -> {
                 ClipData clip = ClipData.newPlainText("address", addr);
@@ -382,13 +389,5 @@ public class StationCommentAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             case HYDRO -> hydroBinding.getRoot();
             default -> throw new IllegalArgumentException(station.toString());
         };
-
-        /*
-        if(position != 0) position = 0;
-        MapGasInfoBinding binding = MapGasInfoBinding.inflate(LayoutInflater.from(context), recyclerView, false);
-
-        return binding.getRoot();
-
-         */
     }
 }

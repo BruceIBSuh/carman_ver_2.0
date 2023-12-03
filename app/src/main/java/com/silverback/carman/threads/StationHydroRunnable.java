@@ -9,7 +9,6 @@ import android.location.Location;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.os.Process;
-import android.text.TextUtils;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -21,13 +20,9 @@ import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
-import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import retrofit2.Call;
@@ -36,7 +31,6 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
-import retrofit2.http.Query;
 
 public class StationHydroRunnable implements Runnable {
 
@@ -47,8 +41,6 @@ public class StationHydroRunnable implements Runnable {
 
     private final SharedPreferences mSettings;
     private final HydroStationCallback callback;
-
-
 
     public interface HydroStationCallback {
         Location getHydroLocation();
@@ -77,18 +69,6 @@ public class StationHydroRunnable implements Runnable {
         Location loc = callback.getHydroLocation();
         int hydroRadius = Integer.parseInt(mSettings.getString("pref_hydro_station", "25000"));
 
-
-        /*
-        Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl(baseUrl) // Replace with your base URL
-                .client(okHttpClient)
-                .addConverterFactory(GsonConverterFactory.create())
-                .build();
-        */
-        //RetrofitApi apiService = retrofit.create(RetrofitApi.class);
-        //Call<List<HydroStationModel>> call = apiService.getData();
-        //Response<HydroStationList> response = call.execute();
-
         Call<List<HydroStationModel>> call = RetrofitClient.getIntance()
                         .getRetrofitApi().getData();
 
@@ -107,8 +87,6 @@ public class StationHydroRunnable implements Runnable {
                                 itemList.get(i).latitude, itemList.get(i).longitude, results
                         );
 
-                        log.i("LOCATION: %s, %s", itemList.get(i).longitude, itemList.get(i).latitude);
-
                         int distance = (int) results[0];
                         if (distance > hydroRadius) itemList.remove(i);
                         else itemList.get(i).setDistance(distance);
@@ -122,13 +100,14 @@ public class StationHydroRunnable implements Runnable {
                     }
 
                 } else {
+                    log.w("No Hydro Stations exist within the radius");
                     Thread.currentThread().interrupt();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<List<HydroStationModel>> call, @NonNull Throwable t) {
-                log.e("Hydro failed: %s", t);
+                log.e("Failed to fetch the hydro station data from the server", t);
             }
         });
     }
@@ -174,57 +153,56 @@ public class StationHydroRunnable implements Runnable {
         public String addrNew;
         @SerializedName("lotno_addr")
         public String addrOld;
-        @SerializedName("vhcle_kind_nm")
-        public String vehicle;
-        @SerializedName("echrgeqp_ty_cd")
-        public String dispenser;
         @SerializedName("ntsl_pc")
         public int hydroPrice;
         @SerializedName("use_posbl_dotw")
         public String bizHour;
+
+        @SerializedName("vhcle_knd_nm")
+        public String vehicle;
+        @SerializedName("chrstn_ty_nm")
+        public String hydroStnType;
+        @SerializedName("echrgeqp_ty_cd")
+        public String dispenser;
+        @SerializedName("spldmd_mn_mthd_nm")
+        public String supplyType;
+
         @SerializedName("let")
         public double latitude;
         @SerializedName("lon")
         public double longitude;
 
-        @SerializedName("usebhr_hr_mon")
-        public String weekdayOpen;
-        @SerializedName("useehr_hr_mon")
-        public String weekdayClose;
-        @SerializedName("usebhr_hr_sat")
-        public String satOpen;
-        @SerializedName("useehr_hr_sat")
-        public String satClose;
-        @SerializedName("usebhr_hr_sun")
-        public String sunOpen;
-        @SerializedName("useehr_hr_sun")
-        public String sunClose;
-        @SerializedName("usebhr_hr_hldy")
-        public String holidayOpen;
-        @SerializedName("useehr_hr_hldy")
-        public String holidayClose;
+        @SerializedName("usebhr_hr_mon") public String mondayOpen;
+        @SerializedName("useehr_hr_mon") public String mondayClose;
+        @SerializedName("usebhr_hr_tues") public String tuesdayOpen;
+        @SerializedName("useehr_hr_tues") public String tuesdayClose;
+        @SerializedName("usebhr_hr_sat") public String satOpen;
+        @SerializedName("useehr_hr_sat") public String satClose;
+        @SerializedName("usebhr_hr_sun") public String sunOpen;
+        @SerializedName("useehr_hr_sun") public String sunClose;
+        @SerializedName("usebhr_hr_hldy") public String holidayOpen;
+        @SerializedName("useehr_hr_hldy") public String holidayClose;
 
         private int distance;
         public void setDistance(int distance) { this.distance = distance; }
         public int getDistance() { return distance; }
-
-        public String getWeekdayBizHour() {
-            return "Weekday: " + weekdayOpen + " - " + weekdayClose;
-        }
-
-        public String getWeekendBizHour() {
-            return "Weekend: " + satOpen + " - " + satClose;
-        }
-
+        
         public HydroStationModel(Parcel in) {
             hydroId = in.readString();
             hydroName = in.readString();
             hydroCall = in.readString();
             addrNew = in.readString();
             addrOld = in.readString();
-            vehicle = in.readString();
             bizHour = in.readString();
+            hydroStnType = in.readString();
+            vehicle = in.readString();
             dispenser = in.readString();
+            supplyType = in.readString();
+            mondayOpen = in.readString(); mondayClose = in.readString();
+            tuesdayOpen = in.readString(); tuesdayClose = in.readString();
+            satOpen = in.readString(); satClose = in.readString();
+            sunOpen = in.readString(); sunOpen = in.readString();
+            holidayOpen = in.readString(); holidayClose = in.readString();
             hydroPrice = in.readInt();
         }
 
@@ -252,9 +230,17 @@ public class StationHydroRunnable implements Runnable {
             out.writeString(hydroCall);
             out.writeString(addrNew);
             out.writeString(addrOld);
-            out.writeString(vehicle);
             out.writeString(bizHour);
+            out.writeString(hydroStnType);
+            out.writeString(vehicle);
             out.writeString(dispenser);
+            out.writeString(supplyType);
+
+            out.writeString(mondayOpen); out.writeString(mondayClose);
+            out.writeString(tuesdayOpen); out.writeString(tuesdayOpen);
+            out.writeString(satOpen); out.writeString(satClose);
+            out.writeString(sunOpen); out.writeString(sunClose);
+            out.writeString(holidayOpen);out.writeString(holidayClose);
             out.writeInt(hydroPrice);
         }
     }

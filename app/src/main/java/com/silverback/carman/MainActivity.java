@@ -772,7 +772,7 @@ public class MainActivity extends BaseActivity implements
         }
 
         if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
-            ((MainContentFragment) binding.navHostFragment.getFragment()).setRecyclerViewScroll();
+            //((MainContentFragment) binding.navHostFragment.getFragment()).setRecyclerViewScroll();
 
         } else if(binding.navHostFragment.getFragment() instanceof MainStationFragment){
             getSupportFragmentManager().beginTransaction()

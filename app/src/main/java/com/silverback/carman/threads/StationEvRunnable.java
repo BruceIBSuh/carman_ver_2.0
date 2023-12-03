@@ -287,8 +287,6 @@ public class StationEvRunnable implements Runnable {
             out.writeString(note); out.writeByte((byte)(limitYn?1:0)); out.writeString(limitDetail);
             out.writeString(lastTsdt); out.writeString(lastTedt);
             out.writeByte((byte)(delYn?1:0)); out.writeString(delDetail);
-
-
         }
 
         public static final Parcelable.Creator<EvChargerItem> CREATOR = new Parcelable.Creator<>() {

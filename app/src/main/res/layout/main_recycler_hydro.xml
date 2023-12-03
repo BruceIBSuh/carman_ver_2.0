@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:padding="8dp">
@@ -85,21 +86,59 @@
 
 
     <TextView
-        android:id="@+id/tv_label_bizhour"
+        android:id="@+id/tv_label_weekday"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="@string/map_hydro_bizhour"
+        android:text="@string/weekday"
         app:layout_constraintStart_toStartOf="@+id/tv_label_distance"
         app:layout_constraintTop_toBottomOf="@+id/tv_label_distance" />
 
     <TextView
-        android:id="@+id/tv_hydro_bizhour"
+        android:id="@+id/tv_value_weekday"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_label_bizhour"
-        app:layout_constraintStart_toEndOf="@+id/tv_label_bizhour"
-        app:layout_constraintTop_toTopOf="@+id/tv_label_bizhour" />
+        android:layout_marginStart="3dp"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_label_weekday"
+        app:layout_constraintStart_toEndOf="@+id/tv_label_weekday"
+        app:layout_constraintTop_toTopOf="@+id/tv_label_weekday" />
+
+    <TextView
+        android:id="@+id/tv_label_weekend"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="@string/weekend"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_value_weekday"
+        app:layout_constraintStart_toEndOf="@+id/tv_value_weekday"
+        app:layout_constraintTop_toTopOf="@+id/tv_value_weekday" />
+
+    <TextView
+        android:id="@+id/tv_value_weekend"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="3dp"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_label_weekend"
+        app:layout_constraintStart_toEndOf="@+id/tv_label_weekend"
+        app:layout_constraintTop_toTopOf="@+id/tv_label_weekend" />
+
+    <TextView
+        android:id="@+id/tv_label_dayoff"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="@string/dayoff"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_value_weekend"
+        app:layout_constraintStart_toEndOf="@+id/tv_value_weekend"
+        app:layout_constraintTop_toTopOf="@+id/tv_value_weekend" />
+
+    <TextView
+        android:id="@+id/tv_value_dayoff"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="3dp"
+        app:layout_constraintBottom_toBottomOf="@+id/tv_label_dayoff"
+        app:layout_constraintStart_toEndOf="@+id/tv_label_dayoff"
+        app:layout_constraintTop_toTopOf="@+id/tv_label_dayoff" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

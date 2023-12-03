@@ -38,6 +38,9 @@ public class StationGasRunnable implements Runnable {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationGasRunnable.class);
 
+    private static final String BASE_URL = "https://www.opinet.co.kr/api/";
+    private static final String opinetCode = "F186170711";
+
     private final StationListMethod mTask;
     private final int GEOFENCE_RADIUS;
 
@@ -52,7 +55,7 @@ public class StationGasRunnable implements Runnable {
     }
 
     public interface RetrofitApi {
-        String BASE_URL = "https://www.opinet.co.kr/api/";
+
         @GET("aroundAll.do")
         Call<StationAroundModel> getGasStationAroundModel (
                 @Query("code") String code,
@@ -92,7 +95,7 @@ public class StationGasRunnable implements Runnable {
 
         Call<StationAroundModel> call = RetrofitClient.getIntance()
                 .getRetrofitApi()
-                .getGasStationAroundModel("F186170711", x, y, rad, order, fuelCode, "json");
+                .getGasStationAroundModel(opinetCode, x, y, rad, order, fuelCode, "json");
 
         call.enqueue(new Callback<>() {
             @Override
@@ -146,7 +149,7 @@ public class StationGasRunnable implements Runnable {
         private RetrofitClient() {
             Gson gson = new GsonBuilder().setLenient().create();
             Retrofit retrofit = new Retrofit.Builder()
-                    .baseUrl(RetrofitApi.BASE_URL)
+                    .baseUrl(BASE_URL)
                     .client(okHttpClient)
                     .addConverterFactory(GsonConverterFactory.create(gson))
                     .build();

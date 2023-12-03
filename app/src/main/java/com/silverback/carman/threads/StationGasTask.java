@@ -81,13 +81,8 @@ public class StationGasTask extends ThreadTask implements
             count = mStationList.size();
         }
 
-        log.i("statioin list in the task: %s", mStationList.size());
-        viewModel.getNearStationList().postValue(mStationList);
+        viewModel.getNearStationList().postValue(stationList);
 
-    }
-
-    public List<StationGasRunnable.GasStationItem> getNearStationList() {
-        return mStationList;
     }
 
     @Override

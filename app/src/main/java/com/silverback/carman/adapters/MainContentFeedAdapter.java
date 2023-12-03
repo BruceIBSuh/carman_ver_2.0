@@ -214,6 +214,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
                                 imgParam.gravity = Gravity.CENTER;
                                 imgview.setLayoutParams(imgParam);
+                                imgview.setScaleType(ImageView.ScaleType.FIT_XY);
+
                                 final Uri uri = Uri.parse(doc.getString("ad_image"));
                                 Glide.with(context).load(uri).into(imgview);
                                 viewFlipper.addView(imgview);

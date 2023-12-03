@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -39,10 +40,11 @@ import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.OnMapReadyCallback;
 import com.naver.maps.map.overlay.LocationOverlay;
 import com.naver.maps.map.overlay.Marker;
-import com.silverback.carman.adapters.StationCommentAdapter;
+import com.silverback.carman.adapters.StationMapAdapter;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
+import com.silverback.carman.databinding.MapBottomSheetBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
@@ -67,16 +69,17 @@ public class StationMapActivity extends AppCompatActivity implements
     public enum State { EXPANDED, COLLAPSED, IDLE }
 
     private ActivityStationMapBinding binding;
+    private BottomSheetDialog bottomSheetDialog;
+    private MapBottomSheetBinding bottomsheetBinding;
     private LocationManager locationManager;
     private FirebaseFirestore firestore;
     private LocationSource.OnLocationChangedListener locationListener;
     private NaverMap naverMap;
     private MapFragment mapFragment;
-    private StationCommentAdapter commentAdapter;
+    private StationMapAdapter stationMapAdapter;
     private ClipboardManager clipboardManager;
     private ViewTreeObserver vto;
     private AppBarLayout.LayoutParams toolbarParams;
-    private CoordinatorLayout.LayoutParams appbarParams;
     private List<MultiTypeCommentItem> multiTypeCommentList;
     private Query queryComment;
     private QuerySnapshot queryCommentShot;
@@ -125,15 +128,14 @@ public class StationMapActivity extends AppCompatActivity implements
         binding = ActivityStationMapBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        setSupportActionBar(binding.tbMap);
-        ActionBar actionBar = getSupportActionBar();
-        assert actionBar != null;
-        actionBar.setDisplayHomeAsUpEnabled(true);
-        binding.appBar.addOnOffsetChangedListener(this);
-        mCurrentState = State.EXPANDED;
-
-        appbarParams = (CoordinatorLayout.LayoutParams)binding.appBar.getLayoutParams();
-        toolbarParams = (AppBarLayout.LayoutParams) binding.collapsingToolbar.getLayoutParams();
+        setSupportActionBar(binding.toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+//        setSupportActionBar(binding.tbMap);
+//        ActionBar actionBar = getSupportActionBar();
+//        assert actionBar != null;
+//        actionBar.setDisplayHomeAsUpEnabled(true);
+//        binding.appBar.addOnOffsetChangedListener(this);
+//        mCurrentState = State.EXPANDED;
 
         firestore = FirebaseFirestore.getInstance();
         locationManager = (LocationManager)getSystemService(LOCATION_SERVICE);
@@ -149,6 +151,7 @@ public class StationMapActivity extends AppCompatActivity implements
             int color = ContextCompat.getColor(this, R.color.recyclerDivider);
             RecyclerItemDecoUtil itemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, color, this);
 
+            /*
             binding.recyclerComments.setLayoutManager(layout);
             binding.recyclerComments.addItemDecoration(itemDeco);
             binding.recyclerComments.setHasFixedSize(false);
@@ -156,21 +159,22 @@ public class StationMapActivity extends AppCompatActivity implements
             binding.recyclerComments.setItemViewCacheSize(15);
             binding.recyclerComments.setDrawingCacheEnabled(true);
             binding.recyclerComments.addOnScrollListener(scrollListener);
-
+            */
             switch (stn) {
                 case GAS -> {
                     mapScale = (int) FirebaseRemoteConfig.getInstance().getLong("map_gas_scale");
-                    actionBar.setTitle(getString(R.string.map_title_gas));
+                    getSupportActionBar().setTitle(getString(R.string.map_title_gas));
                     int logo = getIntent().getIntExtra("logo", -1);
-
-
+                    /*
                     binding.fabCollapse.setVisibility(View.VISIBLE);
                     binding.fabCollapse.setOnClickListener(fab ->
                             binding.appBar.setExpanded(mCurrentState != State.EXPANDED, true)
                     );
 
-                    commentAdapter = new StationCommentAdapter(this, Station.GAS);
-                    binding.recyclerComments.setAdapter(commentAdapter);
+                     */
+
+                    stationMapAdapter = new StationMapAdapter(this, Station.GAS);
+                    //binding.recyclerComments.setAdapter(stationMapAdapter);
 
                     StationGasRunnable.GasStationItem gasItem = getIntent().getParcelableExtra("gasInfo");
                     Bundle gasBundle = getIntent().getExtras();
@@ -179,27 +183,27 @@ public class StationMapActivity extends AppCompatActivity implements
 
                 case EV -> {
                     mapScale = (int) FirebaseRemoteConfig.getInstance().getLong("map_ev_scale");
-                    actionBar.setTitle(getString(R.string.map_title_ev));
+                    getSupportActionBar().setTitle(getString(R.string.map_title_ev));
+                    //actionBar.setTitle(getString(R.string.map_title_ev));
 
                     StationEvRunnable.EvChargerItem evItem = getIntent().getParcelableExtra("evChargerItem");
                     Bundle evBundle = getIntent().getExtras();
 
-                    commentAdapter = new StationCommentAdapter(this, Station.EV);
-                    binding.recyclerComments.setAdapter(commentAdapter);
-
-                    //binding.inclEv.getRoot().setVisibility(View.VISIBLE);
+                    stationMapAdapter = new StationMapAdapter(this, Station.EV);
+                    //binding.recyclerComments.setAdapter(stationMapAdapter);
 
                     if (evItem != null && evBundle != null) showEvStationInfo(evItem, evBundle);
                 }
 
                 case HYDRO -> {
                     mapScale = (int) FirebaseRemoteConfig.getInstance().getLong("map_hydro_scale");
-                    actionBar.setTitle(getString(R.string.map_title_hydro));
+                    getSupportActionBar().setTitle(getString(R.string.map_title_hydro));
+                    //actionBar.setTitle(getString(R.string.map_title_hydro));
 
                     StationHydroRunnable.HydroStationModel hydro = getIntent().getParcelableExtra("hydroModel");
                     Bundle hydroBundle = getIntent().getExtras();
-                    commentAdapter = new StationCommentAdapter(this, Station.HYDRO);
-                    binding.recyclerComments.setAdapter(commentAdapter);
+                    stationMapAdapter = new StationMapAdapter(this, Station.HYDRO);
+                    //binding.recyclerComments.setAdapter(stationMapAdapter);
                     if (hydro != null && hydroBundle != null) showHydroStationInfo(hydro, hydroBundle);
                 }
 
@@ -230,7 +234,7 @@ public class StationMapActivity extends AppCompatActivity implements
     public void onPause() {
         super.onPause();
         //getSupportFragmentManager().beginTransaction().remove(mapFragment).commit();
-        binding.recyclerComments.removeOnScrollListener(scrollListener);
+        //binding.recyclerComments.removeOnScrollListener(scrollListener);
     }
 
 
@@ -254,11 +258,11 @@ public class StationMapActivity extends AppCompatActivity implements
     public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
         if (verticalOffset == 0) {
             mCurrentState = State.EXPANDED;
-            binding.fabCollapse.setImageResource(R.drawable.ic_arrow_up);
+            //binding.fabCollapse.setImageResource(R.drawable.ic_arrow_up);
 
         } else if (Math.abs(verticalOffset) >= appBarLayout.getTotalScrollRange()) {
             mCurrentState = State.COLLAPSED;
-            binding.fabCollapse.setImageResource(R.drawable.ic_arrow_down);
+            //binding.fabCollapse.setImageResource(R.drawable.ic_arrow_down);
         } else {
             mCurrentState = State.IDLE;
         }
@@ -267,17 +271,17 @@ public class StationMapActivity extends AppCompatActivity implements
 
     @Override
     public boolean isHeader(int position) {
-        return commentAdapter.isHeaderView(position);
+        return stationMapAdapter.isHeaderView(position);
     }
 
     @Override
     public View getHeaderLayoutView(RecyclerView recyclerView, int position) {
-        return commentAdapter.getHeaderView();
+        return stationMapAdapter.getHeaderView();
     }
 
     @Override
     public void setHeaderHeight(int height) {
-        appbarParams.setMargins(0, 0, 0, height);
+        //appbarParams.setMargins(0, 0, 0, height);
     }
 
     @Override
@@ -366,16 +370,16 @@ public class StationMapActivity extends AppCompatActivity implements
                 multiTypeCommentList.add(new MultiTypeCommentItem(document, commentItemType));
             }
 
-            commentAdapter.submitPostList(multiTypeCommentList);
-            commentAdapter.setTotalCommentNum(queryCommentShot.size());
-            commentAdapter.setStationLogo(logo);
+            stationMapAdapter.submitPostList(multiTypeCommentList);
+            stationMapAdapter.setTotalCommentNum(queryCommentShot.size());
+            stationMapAdapter.setStationLogo(logo);
 
             docref.get().addOnCompleteListener(task -> {
                 if(task.isSuccessful()) {
                     DocumentSnapshot snapshot = task.getResult();
                     if(snapshot.exists()) {
                         EvaluateFavStation eval = snapshot.toObject(EvaluateFavStation.class);
-                        commentAdapter.notifyItemChanged(ItemType.STATION_INFO.ordinal(), eval);
+                        stationMapAdapter.notifyItemChanged(ItemType.STATION_INFO.ordinal(), eval);
                     }
                 }
             });
@@ -394,20 +398,26 @@ public class StationMapActivity extends AppCompatActivity implements
     }
 
     private void showEvStationInfo(StationEvRunnable.EvChargerItem item, Bundle bundle) {
+        //toolbarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
+        //binding.collapsingToolbar.setLayoutParams(toolbarParams);
+
         convMapCoord(bundle.getDouble("longitude"), bundle.getDouble("latitude"));
         multiTypeCommentList.clear();
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
-        commentAdapter.submitPostList(multiTypeCommentList);
+        stationMapAdapter.submitPostList(multiTypeCommentList);
     }
 
     private void showHydroStationInfo(StationHydroRunnable.HydroStationModel item, Bundle bundle) {
+        //toolbarParams.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL);
+        //binding.collapsingToolbar.setLayoutParams(toolbarParams);
+
         convMapCoord(bundle.getDouble("longitude"), bundle.getDouble("latitude"));
         multiTypeCommentList.clear();
 
         final int stnInfoItemType = ItemType.STATION_INFO.ordinal();
         multiTypeCommentList.add(0, new MultiTypeCommentItem(item, stnInfoItemType));
-        commentAdapter.submitPostList(multiTypeCommentList);
+        stationMapAdapter.submitPostList(multiTypeCommentList);
     }
 
     private void convMapCoord(double x, double y) {
@@ -451,7 +461,7 @@ public class StationMapActivity extends AppCompatActivity implements
                             multiTypeCommentList.add(new MultiTypeCommentItem(document, itemType));
                         }
 
-                        commentAdapter.submitPostList(multiTypeCommentList);
+                        stationMapAdapter.submitPostList(multiTypeCommentList);
                     }
 
                 }).addOnFailureListener(Throwable::printStackTrace);
