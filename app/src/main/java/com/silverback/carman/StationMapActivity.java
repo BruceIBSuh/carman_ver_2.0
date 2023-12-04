@@ -141,16 +141,16 @@ public class StationMapActivity extends AppCompatActivity implements
 
         bottomSheetBehavior = BottomSheetBehavior.from(binding.bottomSheet);
         bottomSheetBehavior.setFitToContents(false);
-        binding.appBar.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+        binding.toolbar.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
-                final int appbarHeight = binding.appBar.getMeasuredHeight();
-                bottomSheetBehavior.setExpandedOffset(appbarHeight);
+                final int appbarHeight = binding.toolbar.getHeight();
+                bottomSheetBehavior.setExpandedOffset(appbarHeight + 50);
                 binding.appBar.getViewTreeObserver().removeOnGlobalLayoutListener(this);
             }
-
         });
 
+        /*
         bottomSheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @SuppressLint("SwitchIntDef")
             @Override
@@ -163,6 +163,7 @@ public class StationMapActivity extends AppCompatActivity implements
             @Override
             public void onSlide(@NonNull View bottomSheet, float slideOffset) {}
         });
+         */
 
 
         firestore = FirebaseFirestore.getInstance();
@@ -193,20 +194,17 @@ public class StationMapActivity extends AppCompatActivity implements
                 case GAS -> {
                     bottomSheetBehavior.setDraggable(true);
                     mapScale = (int) FirebaseRemoteConfig.getInstance().getLong("map_gas_scale");
-                    //getSupportActionBar().setTitle(getString(R.string.map_title_gas));
-                    this.mapTitle = getString(R.string.map_title_gas);
+                    actionBar.setTitle(getString(R.string.map_title_gas));
+                    //this.mapTitle = getString(R.string.map_title_gas);
                     int logo = getIntent().getIntExtra("logo", -1);
 
-                    /*
+
                     binding.fabCollapse.setVisibility(View.VISIBLE);
                     binding.fabCollapse.setOnClickListener(fab ->
                             binding.appBar.setExpanded(mCurrentState != State.EXPANDED, true)
                     );
 
-                     */
-
                     stationMapAdapter = new StationMapAdapter(this, Station.GAS);
-
                     binding.recyclerComments.setAdapter(stationMapAdapter);
 
                     StationGasRunnable.GasStationItem gasItem = getIntent().getParcelableExtra("gasInfo");
@@ -218,7 +216,8 @@ public class StationMapActivity extends AppCompatActivity implements
                 case EV -> {
                     bottomSheetBehavior.setDraggable(false);
                     mapScale = (int) FirebaseRemoteConfig.getInstance().getLong("map_ev_scale");
-                    this.mapTitle = getString(R.string.map_title_ev);
+                    //this.mapTitle = getString(R.string.map_title_ev);
+                    actionBar.setTitle(getString(R.string.map_title_ev));
 
                     StationEvRunnable.EvChargerItem evItem = getIntent().getParcelableExtra("evChargerItem");
                     Bundle evBundle = getIntent().getExtras();
@@ -233,7 +232,8 @@ public class StationMapActivity extends AppCompatActivity implements
                 case HYDRO -> {
                     bottomSheetBehavior.setDraggable(false);
                     mapScale = (int) FirebaseRemoteConfig.getInstance().getLong("map_hydro_scale");
-                    this.mapTitle = getString(R.string.map_title_hydro);
+                    //this.mapTitle = getString(R.string.map_title_hydro);
+                    actionBar.setTitle(getString(R.string.map_title_hydro));
 
                     StationHydroRunnable.HydroStationModel hydro = getIntent().getParcelableExtra("hydroModel");
                     Bundle hydroBundle = getIntent().getExtras();
