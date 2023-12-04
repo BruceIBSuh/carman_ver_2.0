@@ -73,6 +73,7 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
 
             View currentHeader = mListener.getHeaderLayoutView(parent, topChildPos);
             fixLayoutSize(parent, currentHeader);
+
             mListener.setHeaderHeight(currentHeader.getMeasuredHeight() + dividerHeight * 2);
 
             int contactPoint = currentHeader.getBottom();

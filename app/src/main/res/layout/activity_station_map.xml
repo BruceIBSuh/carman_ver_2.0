@@ -49,30 +49,29 @@
         android:id="@+id/frame_map"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginBottom="100dp"/>
+        android:layout_marginBottom="150dp"/>
 
-    <LinearLayout
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/bottom_sheet"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@android:color/holo_green_light"
         android:orientation="vertical"
-        android:padding="16dp"
         app:behavior_hideable="false"
-        app:behavior_peekHeight="120dp"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
         <com.google.android.material.bottomsheet.BottomSheetDragHandleView
             android:id="@+id/view"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:background="@android:color/holo_red_dark" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_comments"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="match_parent"
+            android:background="@android:color/white"/>
 
-    </LinearLayout>
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
     <!--
     <FrameLayout
@@ -91,7 +90,7 @@
             app:layout_insetEdge="bottom"
             app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
     </FrameLayout>
-
+    -->
 
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -106,7 +105,8 @@
         app:srcCompat="@drawable/ic_arrow_up"
         app:backgroundTint="@android:color/holo_green_light"
         app:rippleColor="@color/colorPrimary"
-        app:layout_anchor="@+id/recycler_comments"
+        app:layout_anchor="@+id/bottom_sheet"
         app:layout_anchorGravity="end|top" />
-    -->
+
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

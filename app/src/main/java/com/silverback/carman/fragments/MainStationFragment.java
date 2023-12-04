@@ -240,7 +240,6 @@ public class MainStationFragment extends Fragment implements
     }
 
     private void setEvStations() {
-
         evFullList.clear();
         evSimpleList.clear();
         evFullList.addAll(evStationList);
