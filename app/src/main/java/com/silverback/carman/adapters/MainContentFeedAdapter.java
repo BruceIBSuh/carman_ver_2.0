@@ -202,7 +202,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case FLIPPER_AD ->
                 firestore.collection("admin_ads").whereEqualTo("ad_category", "banner")
-                        //.orderBy("timestamp", Query.Direction.DESCENDING).limit(2)
+                        .orderBy("timestamp", Query.Direction.DESCENDING).limit(2)
                         .get()
                         .addOnSuccessListener(queryDocumentSnapshots -> {
                             for(QueryDocumentSnapshot doc : queryDocumentSnapshots) {
@@ -226,6 +226,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 AdView adView = new AdView(context);
                 adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
                 adsBinding.getRoot().addView(adView);
+
                 WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
                 Display display = wm.getDefaultDisplay();
                 DisplayMetrics outMetrics = new DisplayMetrics();
@@ -233,6 +234,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 float pxWidth = outMetrics.widthPixels;
                 float density = outMetrics.density;
                 int adWidth = (int) (pxWidth / density);
+
                 AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, adWidth);
                 AdRequest adRequest = new AdRequest.Builder().build();
                 adView.setAdSize(adSize);
@@ -243,9 +245,11 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 footerBinding.tvTerms.setOnClickListener(view ->
                         mCallback.onClickFooterItem(MainActivity.FooterItem.TERMS)
                 );
+
                 footerBinding.tvPrivacy.setOnClickListener(view ->
                         mCallback.onClickFooterItem(MainActivity.FooterItem.POLICY)
                 );
+
                 footerBinding.tvGuide.setOnClickListener(view ->
                         mCallback.onClickFooterItem(MainActivity.FooterItem.USAGE)
                 );
@@ -295,8 +299,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 youtubeUtil.applyGlideToYoutube(context, imgUri, imgview);
 
             } else Glide.with(context).load(imgUri).fitCenter().into(imgview);
-
-
         }
     }
 }

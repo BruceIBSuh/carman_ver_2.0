@@ -15,6 +15,7 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
     private final int dividerHeight;
     private final int padding;
     private final Paint paint;
+    private boolean isHeaderSet = false;
 
     public interface RecyclerStickyHeaderListener {
         boolean isHeader(int position);
@@ -47,8 +48,7 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
 
     @Override
     public void onDraw(@NonNull Canvas c, @NonNull RecyclerView parent,
-                       @NonNull RecyclerView.State state) {
-    }
+                       @NonNull RecyclerView.State state) {}
 
     @Override
     public void onDrawOver(@NonNull Canvas c, @NonNull RecyclerView parent,
@@ -74,8 +74,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
             View currentHeader = mListener.getHeaderLayoutView(parent, topChildPos);
             fixLayoutSize(parent, currentHeader);
 
-            mListener.setHeaderHeight(currentHeader.getMeasuredHeight() + dividerHeight * 2);
-
             int contactPoint = currentHeader.getBottom();
             View childInContact = getChildInContact(parent, contactPoint);
             int childAdapterPos = parent.getChildAdapterPosition(childInContact);
@@ -99,6 +97,11 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
 
         headerView.measure(childWidth, childHeight);
         headerView.layout(0, 0, headerView.getMeasuredWidth(), headerView.getMeasuredHeight());
+
+        if(!isHeaderSet) {
+            mListener.setHeaderHeight(headerView.getMeasuredHeight() + dividerHeight * 2);
+            isHeaderSet = true;
+        }
     }
 
     private View getChildInContact(RecyclerView parent, int contactPoint) {
@@ -112,6 +115,7 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
                 }
             }
         }
+
         return childInContact;
     }
 

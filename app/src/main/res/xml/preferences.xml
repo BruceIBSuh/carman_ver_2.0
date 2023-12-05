@@ -91,7 +91,7 @@
         app:icon="@drawable/ic_hydrogen_station">
         <ListPreference
             app:title="@string/pref_hydro_radius"
-            app:key="pref_hydro_station"
+            app:key="pref_hydro_radius"
             app:entries="@array/list_hydro_radius_name"
             app:entryValues="@array/list_hydro_radius_value"
             app:defaultValue="25000"

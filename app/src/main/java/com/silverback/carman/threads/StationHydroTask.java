@@ -14,15 +14,13 @@ public class StationHydroTask extends ThreadTask implements
     protected static final int HYDRO_TASK_SUCCESS = 1;
     protected static final int HYDRO_TASK_FAIL = -1;
 
-    private Runnable stationHydroRunnable;
-    private Context context;
+    private final Runnable stationHydroRunnable;
     private Location location;
     private StationViewModel model;
 
 
     public StationHydroTask(Context context, StationViewModel model, Location location) {
         stationHydroRunnable = new StationHydroRunnable(context, this);
-        this.context = context;
         this.location = location;
         this.model = model;
     }
@@ -48,12 +46,18 @@ public class StationHydroTask extends ThreadTask implements
     }
 
     @Override
-    public void notifyException(String msg) {
-
+    public void notifyHydroException(String msg) {
+        model.getHydroExceptionMessage().postValue(msg);
     }
 
     @Override
     public void handleTaskState(int state) {
+        int outstate = 0;
+        switch (state) {
+            case HYDRO_TASK_SUCCESS -> outstate = sThreadManager.TASK_COMPLETE;
+            case HYDRO_TASK_FAIL -> outstate = sThreadManager.TASK_FAIL;
+        }
 
+        sThreadManager.handleState(this, outstate);
     }
 }

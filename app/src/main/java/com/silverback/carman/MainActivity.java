@@ -51,8 +51,6 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -93,8 +91,6 @@ public class MainActivity extends BaseActivity implements
         MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
@@ -652,7 +648,6 @@ public class MainActivity extends BaseActivity implements
 
 
     private void locateHydroStations(Location location) {
-        log.i("locateHydroStations: %s, %s", stnHydroTask, location);
         if(stnHydroTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             mLastLocation = location;
             locationModel.getLocation().removeObserver(locationObserver);
@@ -663,6 +658,7 @@ public class MainActivity extends BaseActivity implements
             stationViewModel.getHydroStationList().observe(this, this::updateHydroStations);
             stationViewModel.getHydroExceptionMessage().observe(this, err -> {
                 stnHydroTask = null;
+                Toast.makeText(this, err, Toast.LENGTH_SHORT).show();
                 addEmptyStationFragment(FuelStation.HYDRO);
             });
 
@@ -772,7 +768,7 @@ public class MainActivity extends BaseActivity implements
         }
 
         if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
-            //((MainContentFragment) binding.navHostFragment.getFragment()).setRecyclerViewScroll();
+            ((MainContentFragment) binding.navHostFragment.getFragment()).setRecyclerViewScroll();
 
         } else if(binding.navHostFragment.getFragment() instanceof MainStationFragment){
             getSupportFragmentManager().beginTransaction()
@@ -842,6 +838,9 @@ public class MainActivity extends BaseActivity implements
 
         boolean evConfigUpdated = resultIntent.getBooleanExtra("evStationConfig", false);
         if(evConfigUpdated) stnEvTask = null;
+
+        boolean isHydroRadiusUpdated = resultIntent.getBooleanExtra("hydroRadius", false);
+        if(isHydroRadiusUpdated) stnHydroTask = null;
 
     }
 

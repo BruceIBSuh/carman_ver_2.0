@@ -30,8 +30,6 @@ import com.silverback.carman.databinding.MapEvInfoBinding;
 import com.silverback.carman.databinding.MapGasCommentBinding;
 import com.silverback.carman.databinding.MapGasInfoBinding;
 import com.silverback.carman.databinding.MapHydroInfoBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -41,8 +39,6 @@ import java.util.Locale;
 import java.util.Objects;
 
 public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationMapAdapter.class);
 
     public enum ItemViewType { HEADER_STN_INFO, COMMENT, AD }
 
@@ -178,7 +174,6 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
             hydroBinding.tvHydroType.setText(item.getHydroInfo().hydroStnType);
             hydroBinding.tvHydroSupply.setText(item.getHydroInfo().supplyType);
             hydroBinding.tvHydroVehicle.setText(item.getHydroInfo().vehicle);
-            hydroBinding.tvHydroDispenser.setText(item.getHydroInfo().dispenser);
 
             hydroBinding.btnHydroCopy.setOnClickListener(v -> {
                 ClipData clip = ClipData.newPlainText("address", addr);
@@ -390,4 +385,5 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
             default -> throw new IllegalArgumentException(station.toString());
         };
     }
+
 }

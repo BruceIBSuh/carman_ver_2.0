@@ -225,24 +225,22 @@ public class SettingActivity extends BaseActivity implements
         String title;
         binding.spinner.setVisibility(View.GONE);
 
-        switch(pref.getKey()) {
-            case Constants.FAVORITE_GAS:
+        switch (pref.getKey()) {
+            case Constants.FAVORITE_GAS -> {
                 args.putInt("category", Constants.GAS);
                 title = getString(R.string.pref_favorite_gas);
-                break;
-            case Constants.FAVORITE_SVC:
+            }
+            case Constants.FAVORITE_SVC -> {
                 args.putInt("category", Constants.SVC);
                 title = getString(R.string.pref_favorite_svc);
-                break;
-            case Constants.AUTO_DATA:
+            }
+            case Constants.AUTO_DATA -> {
                 title = getString(R.string.pref_auto_title);
                 args.putInt("autoId", autoId);
                 args.putString("autoInfo", autoInfo);
-                break;
-            case Constants.SERVICE_CHKLIST:
-                title = getString(R.string.pref_service_chklist);
-                break;
-            default: title = null; break;
+            }
+            case Constants.SERVICE_CHKLIST -> title = getString(R.string.pref_service_chklist);
+            default -> title = null;
         }
 
         Objects.requireNonNull(getSupportActionBar()).setTitle(title);
@@ -259,34 +257,29 @@ public class SettingActivity extends BaseActivity implements
     @Override
     public void onAutoPreferenceChanged(Preference preference, Object value) {
         resultIntent.putExtra("autoId", autoId);
-        switch(preference.getKey()) {
-            case Constants.AUTO_NAME:
+        switch (preference.getKey()) {
+            case Constants.AUTO_NAME -> {
                 spinnerAdapter.changeItem(autoNameArray.indexOfKey(autoId), (String) value);
                 spinnerAdapter.notifyDataSetChanged();
-                resultIntent.putExtra("autoName", (String)value);
-                mRoom.settingPreferenceModel().updateAutoName(autoId, (String)value);
-                break;
+                resultIntent.putExtra("autoName", (String) value);
+                mRoom.settingPreferenceModel().updateAutoName(autoId, (String) value);
+            }
+            case "totalMileage" -> {
+                resultIntent.putExtra("totalMileage", (int) value);
+                mRoom.settingPreferenceModel().updateTotalMileage(autoId, (int) value);
+            }
+            case "avgMileage" ->
+                    mRoom.settingPreferenceModel().updateAvgMileage(autoId, (int) value);
+            case "fuelType" -> {
+                resultIntent.putExtra("gasCode", (String) value);
+                mRoom.settingPreferenceModel().updateFuelType(autoId, (String) value);
+            }
+            case Constants.AUTO_DATA -> {
+                this.autoInfo = (String) value;
+                if (autoInfo != null) resultIntent.putExtra("autofilter", autoInfo);
+            }
 
-            case "totalMileage":
-                resultIntent.putExtra("totalMileage", (int)value);
-                mRoom.settingPreferenceModel().updateTotalMileage(autoId, (int)value);
-                break;
-
-            case "avgMileage":
-                mRoom.settingPreferenceModel().updateAvgMileage(autoId, (int)value);
-                break;
-
-            case "fuelType":
-                resultIntent.putExtra("gasCode", (String)value);
-                mRoom.settingPreferenceModel().updateFuelType(autoId, (String)value);
-                break;
-
-            case Constants.AUTO_DATA:
-                this.autoInfo = (String)value;
-                if(autoInfo != null) resultIntent.putExtra("autofilter", autoInfo);
-                break;
-
-            default:break;
+            default -> {}
         }
     }
 
@@ -294,50 +287,48 @@ public class SettingActivity extends BaseActivity implements
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         resultIntent.putExtra("autoId", autoId);
 
-        switch(Objects.requireNonNull(key)) {
-            case Constants.USER_NAME:
+        switch (Objects.requireNonNull(key)) {
+            case Constants.USER_NAME -> {
                 String userName = sharedPreferences.getString(key, null);
-                if(!TextUtils.isEmpty(userName)) resultIntent.putExtra("userName", userName);
-                break;
+                if (!TextUtils.isEmpty(userName)) resultIntent.putExtra("userName", userName);
+            }
 
-            case Constants.DISTRICT:
+            case Constants.DISTRICT -> {
                 try {
                     String jsonDist = sharedPreferences.getString(key, null);
                     JSONArray jsonDistArray = new JSONArray(jsonDist);
                     String distCode = jsonDistArray.optString(2);
                     resultIntent.putExtra("distCode", distCode);
-                } catch(JSONException e) {e.printStackTrace();}
-                break;
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+            }
 
-            case Constants.SEARCH_RADIUS:
+            case Constants.SEARCH_RADIUS -> {
                 String radius = sharedPreferences.getString(key, null);
                 resultIntent.putExtra("searchRadius", radius);
-                break;
+            }
 
-            case Constants.GEOFENCE_SWITCH:
+            case Constants.GEOFENCE_SWITCH -> {
                 switchPref = settingFragment.findPreference(key);
                 boolean switchValue = sharedPreferences.getBoolean(key, false);
-
                 geofenceHelper = new FavoriteGeofenceHelper(this);
                 favList = mRoom.favoriteModel().loadAllFavProviders();
-
-                if(switchValue) setLocationPermByVersion();
+                if (switchValue) setLocationPermByVersion();
                 else {
-                    for(FavProviderEntity entity : favList) {
+                    for (FavProviderEntity entity : favList) {
                         geofenceHelper.removeFavoriteGeofence(entity.stationId);
                     }
                 }
+            }
 
-                break;
-
-            case Constants.USER_IMAGE:
+            case Constants.USER_IMAGE -> {
                 String userImage = sharedPreferences.getString(key, null);
                 resultIntent.putExtra("userImage", userImage);
-                break;
+            }
 
-            case "pref_ev_station": case "pref_ev_srch_radius":
-                resultIntent.putExtra("evStationConfig", true);
-                break;
+            case "pref_ev_station", "pref_ev_srch_radius" -> resultIntent.putExtra("evStationConfig", true);
+            case "pref_hydro_radius" -> resultIntent.putExtra("hydroRadius", true);
         }
 
 
@@ -506,21 +497,21 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void markupPreference(PreferenceFragmentCompat fragment, int caller) {
-        switch(caller) {
-            case Constants.REQUEST_BOARD_SETTING_USERNAME: case Constants.REQUEST_EXPENSE_SETTING_USERNAME:
+        switch (caller) {
+            case Constants.REQUEST_BOARD_SETTING_USERNAME, Constants.REQUEST_EXPENSE_SETTING_USERNAME -> {
                 Preference namePref = fragment.findPreference(Constants.USER_NAME);
                 Objects.requireNonNull(namePref).setIcon(R.drawable.setting_arrow_indicator);
-                break;
+            }
 
-            case Constants.REQUEST_BOARD_SETTING_AUTOCLUB:
+            case Constants.REQUEST_BOARD_SETTING_AUTOCLUB -> {
                 Preference autoPref = fragment.findPreference(Constants.AUTO_DATA);
                 Objects.requireNonNull(autoPref).setIcon(R.drawable.setting_arrow_indicator);
-                break;
+            }
 
-            case Constants.REQUEST_MAIN_SETTING_RADIUS:
+            case Constants.REQUEST_MAIN_SETTING_RADIUS -> {
                 Preference radiusPref = fragment.findPreference(Constants.SEARCH_RADIUS);
                 Objects.requireNonNull(radiusPref).setIcon(R.drawable.setting_arrow_indicator);
-                break;
+            }
         }
     }
 

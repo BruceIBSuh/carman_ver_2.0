@@ -14,6 +14,8 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
@@ -175,10 +177,11 @@ public class StationEvRunnable implements Runnable {
     private static class RetrofitClient {
         private final RetrofitApi retrofitApi;
         private RetrofitClient() {
+            Gson gson = new GsonBuilder().setLenient().create();
             Retrofit retrofit = new Retrofit.Builder()
                     .baseUrl(endPoint)
                     .client(okHttpClient)
-                    .addConverterFactory(GsonConverterFactory.create())
+                    .addConverterFactory(GsonConverterFactory.create(gson))
                     .build();
 
             retrofitApi = retrofit.create(RetrofitApi.class);

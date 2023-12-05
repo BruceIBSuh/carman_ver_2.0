@@ -5,7 +5,6 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -81,7 +80,6 @@ public class MainStationFragment extends Fragment implements
         public int getViewType() { return viewType;}
         public StationEvRunnable.EvChargerItem getItem() { return item;}
         public String getItemId() { return item.chgerId;}
-        public String getStatId() { return item.statId;}
     }
 
     @Keep

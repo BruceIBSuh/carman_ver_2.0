@@ -47,12 +47,11 @@ public class StationHydroRunnable implements Runnable {
         void setHydroStationThread(Thread thread);
         void setHydroStationList(List<HydroStationModel> obj);
         void handleTaskState(int state);
-        void notifyException(String msg);
+        void notifyHydroException(String msg);
     }
 
     public interface RetrofitApi {
-        @GET("operationInfo") // Replace with your actual endpoint
-        //Call<List<HydroStationModel>> getData(@Header("Authorization") String key);
+        @GET("operationInfo")
         Call<List<HydroStationModel>> getData();
     }
 
@@ -67,7 +66,7 @@ public class StationHydroRunnable implements Runnable {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
         Location loc = callback.getHydroLocation();
-        int hydroRadius = Integer.parseInt(mSettings.getString("pref_hydro_station", "25000"));
+        int hydroRadius = Integer.parseInt(mSettings.getString("pref_hydro_radius", "25000"));
 
         Call<List<HydroStationModel>> call = RetrofitClient.getIntance()
                         .getRetrofitApi().getData();
@@ -91,23 +90,17 @@ public class StationHydroRunnable implements Runnable {
                         if (distance > hydroRadius) itemList.remove(i);
                         else itemList.get(i).setDistance(distance);
                     }
-
-                    if (itemList.size() > 0) {
-                        callback.setHydroStationList(itemList);
-                        callback.handleTaskState(HYDRO_TASK_SUCCESS);
-                    } else {
-                        callback.handleTaskState(HYDRO_TASK_FAIL);
-                    }
-
-                } else {
-                    log.w("No Hydro Stations exist within the radius");
-                    Thread.currentThread().interrupt();
                 }
+
+                callback.setHydroStationList(itemList);
+                callback.handleTaskState(HYDRO_TASK_SUCCESS);
             }
 
             @Override
             public void onFailure(@NonNull Call<List<HydroStationModel>> call, @NonNull Throwable t) {
                 log.e("Failed to fetch the hydro station data from the server", t);
+                callback.notifyHydroException(t.getMessage());
+                callback.handleTaskState(HYDRO_TASK_FAIL);
             }
         });
     }

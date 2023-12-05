@@ -78,17 +78,10 @@ public class StationEvTask extends ThreadTask implements
     @Override
     public void handleTaskState(int state) {
         int outstate = 0;
-        switch(state) {
-            case EV_ADDRS_TASK_SUCCESS:
-                outstate = sThreadManager.EV_ADDRS_SUCCESS;
-                break;
-            case EV_TASK_SUCCESS:
-                outstate = sThreadManager.TASK_COMPLETE;
-                break;
-            case EV_TASK_FAIL:
-                outstate = sThreadManager.TASK_FAIL;
-                break;
-            default:break;
+        switch (state) {
+            case EV_ADDRS_TASK_SUCCESS -> outstate = sThreadManager.EV_ADDRS_SUCCESS;
+            case EV_TASK_SUCCESS -> outstate = sThreadManager.TASK_COMPLETE;
+            case EV_TASK_FAIL -> outstate = sThreadManager.TASK_FAIL;
         }
 
         sThreadManager.handleState(this, outstate);

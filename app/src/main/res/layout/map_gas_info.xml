@@ -13,7 +13,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.75" />
+        app:layout_constraintGuide_percent="0.8" />
 
     <ImageView
         android:id="@+id/imgview_gas_icon"
@@ -44,7 +44,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:textSize="@dimen/contentNormal"
+        android:maxLines="2"
         app:layout_constraintStart_toStartOf="@+id/imgview_gas_icon"
         app:layout_constraintTop_toBottomOf="@+id/tv_stn_name" />
 
@@ -52,11 +52,11 @@
         android:id="@+id/btn_copy"
         android:layout_width="32dp"
         android:layout_height="24dp"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="8dp"
         android:background="@color/bgToolbar"
         android:text="@string/btn_copy"
+        android:textSize="@dimen/extraSmall"
         android:textColor="@android:color/white"
-        android:textSize="13sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@+id/tv_stn_addrs"
         app:layout_constraintStart_toEndOf="@+id/tv_stn_addrs"
@@ -69,7 +69,6 @@
         android:layout_marginTop="8dp"
         android:text="@string/map_cardview_wash"
         android:textColor="#0080FF"
-        android:textSize="@dimen/contentNormal"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="@+id/tv_stn_addrs"
         app:layout_constraintTop_toBottomOf="@+id/tv_stn_addrs" />
@@ -79,7 +78,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="3dp"
-        android:textSize="@dimen/contentNormal"
         app:layout_constraintBottom_toBottomOf="@+id/textView14"
         app:layout_constraintStart_toEndOf="@+id/textView14"
         app:layout_constraintTop_toTopOf="@+id/textView14" />
@@ -91,7 +89,6 @@
         android:layout_marginStart="8dp"
         android:text="@string/map_cardview_service"
         android:textColor="#0080FF"
-        android:textSize="@dimen/contentNormal"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@+id/tv_wash"
         app:layout_constraintStart_toEndOf="@+id/tv_wash"
@@ -102,7 +99,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="3dp"
-        android:textSize="@dimen/contentNormal"
         app:layout_constraintBottom_toBottomOf="@+id/textView16"
         app:layout_constraintStart_toEndOf="@+id/textView16"
         app:layout_constraintTop_toTopOf="@+id/textView16" />
@@ -114,7 +110,6 @@
         android:layout_marginStart="8dp"
         android:text="@string/map_cardview_cvs"
         android:textColor="#0080FF"
-        android:textSize="@dimen/contentNormal"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@+id/tv_service"
         app:layout_constraintStart_toEndOf="@+id/tv_service"
@@ -125,7 +120,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="3dp"
-        android:textSize="@dimen/contentNormal"
         app:layout_constraintBottom_toBottomOf="@+id/textView18"
         app:layout_constraintStart_toEndOf="@+id/textView18"
         app:layout_constraintTop_toTopOf="@+id/textView18" />
@@ -195,12 +189,12 @@
 
     <ImageView
         android:id="@+id/img_station"
-        android:layout_width="100dp"
-        android:layout_height="70dp"
-        android:padding="24dp"
-        android:contentDescription="@null"
-        android:scaleType="centerInside"
+        android:layout_width="0dp"
+        android:layout_height="68dp"
         android:background="#F3F3F3"
+        android:contentDescription="@null"
+        android:padding="24dp"
+        android:scaleType="centerInside"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/guideline13"
