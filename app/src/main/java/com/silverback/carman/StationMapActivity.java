@@ -1,6 +1,11 @@
 package com.silverback.carman;
 
 
+import static com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED;
+import static com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_DRAGGING;
+import static com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED;
+
+import android.annotation.SuppressLint;
 import android.graphics.Rect;
 import android.location.Location;
 import android.location.LocationListener;
@@ -42,6 +47,8 @@ import com.silverback.carman.adapters.StationMapAdapter;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
 import com.silverback.carman.databinding.ActivityStationMapBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationHydroRunnable;
@@ -56,6 +63,8 @@ public class StationMapActivity extends AppCompatActivity implements
         OnMapReadyCallback,
         RecyclerItemDecoUtil.RecyclerStickyHeaderListener,
         LocationSource, LocationListener {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
     public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { STATION_INFO, COMMENT, AD }
@@ -73,6 +82,8 @@ public class StationMapActivity extends AppCompatActivity implements
     private QuerySnapshot queryCommentShot;
     private int mapScale, commentLimit;
     private double lng, lat;
+
+    private int dragPosition;
 
     public static class MultiTypeCommentItem {
         private StationGasRunnable.GasStationItem gasStnInfo;
@@ -121,6 +132,7 @@ public class StationMapActivity extends AppCompatActivity implements
 
         bottomSheetBehavior = BottomSheetBehavior.from(binding.bottomSheet);
         bottomSheetBehavior.setFitToContents(false);
+        //bottomSheetBehavior.setSkipCollapsed(true);
 
         binding.toolbar.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
@@ -129,25 +141,32 @@ public class StationMapActivity extends AppCompatActivity implements
                 getWindow().getDecorView().getWindowVisibleDisplayFrame(rectangle);
                 final int statusBarHeight = rectangle.top;
                 final int appbarHeight = binding.toolbar.getHeight();
+
                 bottomSheetBehavior.setExpandedOffset(appbarHeight + statusBarHeight);
                 binding.appBar.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+
             }
         });
 
-        /*
+
         bottomSheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @SuppressLint("SwitchIntDef")
             @Override
             public void onStateChanged(@NonNull View bottomSheet, int newState) {
-                switch (newState) {
-                    case STATE_EXPANDED -> actionBar.setTitle(stationName);
-                    case STATE_HALF_EXPANDED -> actionBar.setTitle(mapTitle);
+                if(newState == STATE_EXPANDED) {
+
+                } else if(newState == STATE_DRAGGING) {
+
                 }
+
             }
             @Override
-            public void onSlide(@NonNull View bottomSheet, float slideOffset) {}
+            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+                log.i("BottomSheet slide offset: %s", slideOffset);
+
+            }
         });
-         */
+
 
 
         firestore = FirebaseFirestore.getInstance();
@@ -170,8 +189,8 @@ public class StationMapActivity extends AppCompatActivity implements
             binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
             binding.recyclerComments.setItemViewCacheSize(15);
             binding.recyclerComments.setDrawingCacheEnabled(true);
+            binding.recyclerComments.setNestedScrollingEnabled(false);
             binding.recyclerComments.addOnScrollListener(scrollListener);
-
 
             switch (stn) {
                 case GAS -> {
@@ -423,6 +442,7 @@ public class StationMapActivity extends AppCompatActivity implements
     private final RecyclerView.OnScrollListener scrollListener = new RecyclerView.OnScrollListener(){
         @Override
         public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+            log.i("recyclerview state: %s", newState);
             if(newState == 1) {
                 locationManager.removeUpdates(StationMapActivity.this);
             }
@@ -430,6 +450,7 @@ public class StationMapActivity extends AppCompatActivity implements
 
         @Override
         public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+            log.i("recyclerview onScrolled: %s", dy);
             super.onScrolled(recyclerView, dx, dy);
             LinearLayoutManager layout = (LinearLayoutManager)recyclerView.getLayoutManager();
             if (layout != null) {
