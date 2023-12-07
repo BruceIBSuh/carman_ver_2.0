@@ -1,4 +1,192 @@
 <?xml version="1.0" encoding="utf-8"?>
+
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#F5F5F5"
+    android:padding="8dp" >
+
+    <ImageView
+        android:id="@+id/imgview_gas_icon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:contentDescription="@null"
+        android:src="@drawable/bg_gas_station"
+        android:scaleType="fitXY" />
+
+    <TextView
+        android:id="@+id/tv_stn_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/imgview_gas_icon"
+        android:layout_alignTop="@id/imgview_gas_icon"
+        android:layout_alignBottom="@id/imgview_gas_icon"
+        android:layout_marginStart="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="#0080FF"
+        android:textSize="@dimen/subtitle"
+        android:textStyle="bold"
+        tools:ignore="RelativeOverlap" />
+
+    <TextView
+        android:id="@+id/tv_stn_addrs"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_below="@id/tv_stn_name"
+        android:layout_marginTop="8dp"
+        android:maxLines="2" />
+
+    <Button
+        android:id="@+id/btn_copy"
+        android:layout_width="32dp"
+        android:layout_height="24dp"
+        android:layout_alignTop="@id/tv_stn_addrs"
+        android:layout_alignBottom="@id/tv_stn_addrs"
+        android:layout_marginStart="8dp"
+        android:layout_toEndOf="@id/tv_stn_addrs"
+        android:background="@color/bgToolbar"
+        android:text="@string/btn_copy"
+        android:textColor="@android:color/white"
+        android:textSize="@dimen/extraSmall"
+        android:textStyle="bold"
+        tools:ignore="TouchTargetSizeCheck,TextContrastCheck,TextSizeCheck" />
+
+    <TextView
+        android:id="@+id/tv_label_wash"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_below="@id/tv_stn_addrs"
+        android:layout_marginTop="8dp"
+        android:text="@string/map_cardview_wash"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_value_wash"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/tv_label_wash"
+        android:layout_alignBaseline="@id/tv_label_wash"
+        android:layout_marginStart="3dp" />
+
+    <TextView
+        android:id="@+id/tv_label_repair"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/tv_value_wash"
+        android:layout_alignBaseline="@id/tv_value_wash"
+        android:layout_marginStart="8dp"
+        android:text="@string/map_cardview_service"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_value_repair"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/tv_label_repair"
+        android:layout_alignBaseline="@id/tv_label_repair"
+        android:layout_marginStart="3dp" />
+
+
+    <TextView
+        android:id="@+id/tv_label_cvs"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/tv_value_repair"
+        android:layout_alignBaseline="@id/tv_value_repair"
+        android:layout_marginStart="8dp"
+        android:text="@string/map_cardview_cvs"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_value_cvs"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/tv_label_cvs"
+        android:layout_alignBaseline="@id/tv_label_cvs"
+        android:layout_marginStart="3dp" />
+
+    <TextView
+        android:id="@+id/tv_label_num_comment"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_below="@id/tv_label_wash"
+        android:layout_marginTop="24dp"
+        android:text="@string/map_gas_comment" />
+
+    <TextView
+        android:id="@+id/tv_value_num_comment"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/tv_label_num_comment"
+        android:layout_alignBaseline="@id/tv_label_num_comment"
+        android:layout_marginStart="3dp"
+        android:text="@string/value_zero" />
+
+    <TextView
+        android:id="@+id/tv_label_favorite"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/tv_value_num_comment"
+        android:layout_alignBaseline="@id/tv_value_num_comment"
+        android:layout_marginStart="16dp"
+        android:text="@string/map_gas_favorite" />
+
+    <TextView
+        android:id="@+id/tv_value_num_favorite"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/tv_label_favorite"
+        android:layout_alignBaseline="@id/tv_label_favorite"
+        android:layout_marginStart="3dp"
+        android:text="@string/value_zero" />
+
+    <TextView
+        android:id="@+id/tv_label_eval"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/tv_value_num_favorite"
+        android:layout_alignBaseline="@id/tv_value_num_favorite"
+        android:layout_marginStart="16dp"
+        android:text="@string/map_gas_rate" />
+
+    <RatingBar
+        android:id="@+id/rb_gas_eval"
+        style="?android:attr/ratingBarStyleSmall"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/tv_label_eval"
+        android:layout_alignBottom="@id/tv_label_eval"
+        android:layout_marginStart="3dp"
+        android:layout_marginBottom="1dp"
+        android:isIndicator="true"
+        android:numStars="5"
+        android:rating="0" />
+
+    <ImageView
+        android:id="@+id/img_station"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:background="#F3F3F3"
+        android:contentDescription="@null"
+        android:scaleType="centerInside"
+        tools:ignore="ImageContrastCheck" />
+
+
+</RelativeLayout>
+
+
+<!--
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/map_gas_info"
@@ -202,3 +390,4 @@
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+-->

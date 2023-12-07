@@ -6,6 +6,7 @@ import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,6 +31,7 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         paint.setColor(color);
     }
 
+    @Keep
     public RecyclerItemDecoUtil(int height, int padding, int color,
                                 @NonNull RecyclerStickyHeaderListener listener) {
         this.mListener = listener;

@@ -1,6 +1,7 @@
 package com.silverback.carman.adapters;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.util.DisplayMetrics;
 import android.view.Display;
@@ -12,14 +13,20 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ViewAnimator;
 import android.widget.ViewFlipper;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -33,12 +40,16 @@ import com.silverback.carman.databinding.MainContentCarlifeBinding;
 import com.silverback.carman.databinding.MainContentExpenseBinding;
 import com.silverback.carman.databinding.MainContentFooterBinding;
 import com.silverback.carman.databinding.MainContentNotificationBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.YoutubePostingtUtil;
 
 import java.util.List;
 
 public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
 
     public enum ContentType {
         NOTIFICATION,
@@ -126,8 +137,9 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             case FLIPPER_AD -> {
                 viewFlipper = new ViewFlipper(context);
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, 280
+                        ViewGroup.LayoutParams.MATCH_PARENT, 300
                 );
+
                 params.gravity = Gravity.CENTER;
                 viewFlipper.setLayoutParams(params);
                 viewFlipper.setFlipInterval(10000);
@@ -202,23 +214,43 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case FLIPPER_AD ->
                 firestore.collection("admin_ads").whereEqualTo("ad_category", "banner")
-                        .orderBy("timestamp", Query.Direction.DESCENDING).limit(2)
+                        .orderBy("timestamp", Query.Direction.DESCENDING).limit(3)
                         .get()
                         .addOnSuccessListener(queryDocumentSnapshots -> {
+                            log.i("admin ads queried");
                             for(QueryDocumentSnapshot doc : queryDocumentSnapshots) {
                                 ImageView imgview = new ImageView(context);
-                                FrameLayout.LayoutParams imgParam = new FrameLayout.LayoutParams(
+                                LinearLayout.LayoutParams imgParam = new LinearLayout.LayoutParams(
                                         ViewGroup.LayoutParams.MATCH_PARENT,
                                         ViewGroup.LayoutParams.MATCH_PARENT
                                 );
 
                                 imgParam.gravity = Gravity.CENTER;
                                 imgview.setLayoutParams(imgParam);
-                                imgview.setScaleType(ImageView.ScaleType.FIT_XY);
+                                imgview.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
 
                                 final Uri uri = Uri.parse(doc.getString("ad_image"));
-                                Glide.with(context).load(uri).into(imgview);
-                                viewFlipper.addView(imgview);
+                                Glide.with(context).load(uri).listener(new RequestListener<>() {
+                                    @Override
+                                    public boolean onLoadFailed(
+                                            @Nullable @org.jetbrains.annotations.Nullable GlideException e,
+                                            @Nullable @org.jetbrains.annotations.Nullable Object model,
+                                            @NonNull Target<Drawable> target, boolean isFirstResource) {
+                                        log.e("image loading failed");
+                                        return false;
+                                    }
+
+                                    @Override
+                                    public boolean onResourceReady(
+                                            @NonNull Drawable resource,
+                                            @NonNull Object model, Target<Drawable> target,
+                                            @NonNull DataSource dataSource, boolean isFirstResource) {
+                                        log.e("image loading done");
+                                        viewFlipper.addView(imgview);
+                                        return true;
+                                    }
+                                }).into(imgview);
+
                             }
                         });
 

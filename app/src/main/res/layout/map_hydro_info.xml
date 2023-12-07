@@ -2,7 +2,6 @@
 
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/map_hydro_info"
     android:layout_width="match_parent"
@@ -11,15 +10,13 @@
 
     <ImageView
         android:id="@+id/imgview_hydro"
-        android:layout_width="25dp"
-        android:layout_height="25dp"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
         android:layout_alignParentStart="true"
         android:layout_alignParentTop="true"
         android:contentDescription="@null"
         android:src="@drawable/bg_hydrogen_station"
-        android:scaleType="fitXY"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:scaleType="fitXY" />
 
     <TextView
         android:id="@+id/tv_hydro_name"
@@ -29,6 +26,8 @@
         android:layout_alignBottom="@id/imgview_hydro"
         android:layout_toEndOf="@id/imgview_hydro"
         android:layout_marginStart="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textColor="#0080FF"
         android:textSize="@dimen/subtitle"
         android:textStyle="bold" />

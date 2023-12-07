@@ -531,8 +531,10 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             commentData.put("comments", binding.tvGasComment.getText().toString());
             commentData.put("rating", binding.rbGasStation.getRating());
 
-            DocumentReference commentRef = firestore.collection("gas_eval").document(stnId)
-                    .collection("comments").document(userId);
+            DocumentReference docRef = firestore.collection("gas_eval").document(stnId);
+            gasBatch.update(docRef, "comment_num", FieldValue.increment(1));
+
+            DocumentReference commentRef = docRef.collection("comments").document(userId);
             gasBatch.set(commentRef, commentData);
         }
 
