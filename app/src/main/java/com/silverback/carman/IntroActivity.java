@@ -82,6 +82,7 @@ public class IntroActivity extends BaseActivity  {
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         defaultDistrict = getResources().getStringArray(R.array.default_district);
 
+
         binding.btnStart.setOnClickListener(view -> {
             binding.pbIntro.setVisibility(View.VISIBLE);
             binding.viewStarterOn.setVisibility(View.VISIBLE);
@@ -106,8 +107,6 @@ public class IntroActivity extends BaseActivity  {
                 else regularInitProcess();
             }
         });
-
-
     }
 
     @Override

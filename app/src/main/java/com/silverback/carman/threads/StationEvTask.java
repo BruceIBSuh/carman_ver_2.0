@@ -2,11 +2,13 @@ package com.silverback.carman.threads;
 
 import android.content.Context;
 import android.location.Location;
+import android.os.Build;
 
 import androidx.annotation.NonNull;
 
 import com.silverback.carman.viewmodels.StationViewModel;
 
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -66,9 +68,18 @@ public class StationEvTask extends ThreadTask implements
 
     @Override
     public void setEvStationList(@NonNull List<StationEvRunnable.EvChargerItem> evList) {
-        evList.sort(Comparator.comparingInt(t -> (int) t.getDistance()));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            evList.sort(Comparator.comparingInt(t -> (int) t.getDistance()));
+        } else {
+            Collections.sort(evList, (t1, t2) -> {
+                return Integer.compare((int) t1.getDistance(), (int) t2.getDistance());
+            });
+
+        }
+
         viewModel.getEvStationList().postValue(evList);
     }
+
 
     @Override
     public void notifyEvStationError(Exception e) {

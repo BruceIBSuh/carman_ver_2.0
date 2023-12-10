@@ -19,6 +19,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.LinearLayoutCompat;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -90,9 +91,7 @@ public class StationMapActivity extends AppCompatActivity implements
     private int mapScale, commentLimit;
     private double lng, lat;
 
-
     public static class MultiTypeCommentItem {
-
         private final DocumentSnapshot snapshot;
         private final int viewType;
 
@@ -123,27 +122,16 @@ public class StationMapActivity extends AppCompatActivity implements
         binding.getRoot().getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
-                Rect rectangle = new Rect();
-                getWindow().getDecorView().getWindowVisibleDisplayFrame(rectangle);
-                final int statusBarHeight = rectangle.top;
-                final int appbarHeight = binding.toolbar.getHeight();
-                final int stnInfoHeight = binding.frameStnInfo.getHeight();
-
-                bottomSheetBehavior.setPeekHeight(stnInfoHeight, true);
-                bottomSheetBehavior.setExpandedOffset(appbarHeight + statusBarHeight);
+                setBottomSheetLayoutHeight();
                 binding.appBar.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-
             }
         });
-
-
 
         firestore = FirebaseFirestore.getInstance();
         locationManager = (LocationManager)getSystemService(LOCATION_SERVICE);
         multiTypeCommentList = new ArrayList<>();
         commentLimit = (int) FirebaseRemoteConfig.getInstance().getLong("stn_comment_limit");
         df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
-
 
         if(getIntent() != null) {
             int category = getIntent().getIntExtra("station", 0);
@@ -314,6 +302,25 @@ public class StationMapActivity extends AppCompatActivity implements
         locationOverlay.setBearing(location.getBearing());
 
         naverMap.moveCamera(CameraUpdate.scrollTo(coord));
+    }
+
+    private void setBottomSheetLayoutHeight() {
+        Rect rectangle = new Rect();
+        getWindow().getDecorView().getWindowVisibleDisplayFrame(rectangle);
+        final int statusBarHeight = rectangle.top;
+        final int appbarHeight = binding.toolbar.getHeight();
+        final int stnInfoHeight = binding.frameStnInfo.getHeight();
+
+        final int mapBottomMargin = stnInfoHeight + binding.viewDragHandle.getHeight();
+        CoordinatorLayout.LayoutParams params = new CoordinatorLayout.LayoutParams(
+                CoordinatorLayout.LayoutParams.MATCH_PARENT,
+                CoordinatorLayout.LayoutParams.WRAP_CONTENT
+        );
+        params.setMargins(0, 0, 0, mapBottomMargin);
+        binding.frameMap.setLayoutParams(params);
+
+        bottomSheetBehavior.setPeekHeight(stnInfoHeight, true);
+        bottomSheetBehavior.setExpandedOffset(appbarHeight + statusBarHeight);
     }
 
     private void createNaverMap() {

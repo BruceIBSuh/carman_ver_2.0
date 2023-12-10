@@ -1,6 +1,7 @@
 package com.silverback.carman.adapters;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.util.DisplayMetrics;
@@ -26,6 +27,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.RequestOptions;
 import com.bumptech.glide.request.target.Target;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
@@ -35,11 +37,14 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.silverback.carman.MainActivity;
+import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainContentAdsBinding;
 import com.silverback.carman.databinding.MainContentCarlifeBinding;
 import com.silverback.carman.databinding.MainContentExpenseBinding;
+import com.silverback.carman.databinding.MainContentFlipperBinding;
 import com.silverback.carman.databinding.MainContentFooterBinding;
 import com.silverback.carman.databinding.MainContentNotificationBinding;
+import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -71,9 +76,11 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private MainContentNotificationBinding notiBinding;
     private MainContentExpenseBinding expBinding;
+    private MainContentFlipperBinding flipperBinding;
     private MainContentAdsBinding adsBinding;
     private MainContentCarlifeBinding carlifeBinding;
     private MainContentFooterBinding footerBinding;
+    private ViewFlipper.LayoutParams params;
 
     private final MainExpensePagerAdapter mainExpPagerAdapter;
 
@@ -135,19 +142,17 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             }
 
             case FLIPPER_AD -> {
-                viewFlipper = new ViewFlipper(context);
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, 300
+                flipperBinding = MainContentFlipperBinding.inflate(inflater, parent, false);
+                flipperBinding.flipperAd.setAutoStart(true);
+                flipperBinding.flipperAd.setFlipInterval(5000);
+                flipperBinding.flipperAd.setInAnimation(context, android.R.anim.slide_in_left);
+                flipperBinding.flipperAd.setOutAnimation(context, android.R.anim.slide_out_right);
+
+                params = new FrameLayout.LayoutParams(
+                        ViewFlipper.LayoutParams.MATCH_PARENT, 240
                 );
 
-                params.gravity = Gravity.CENTER;
-                viewFlipper.setLayoutParams(params);
-                viewFlipper.setFlipInterval(10000);
-                viewFlipper.setAutoStart(true);
-                viewFlipper.setInAnimation(context, android.R.anim.slide_in_left);
-                viewFlipper.setOutAnimation(context, android.R.anim.slide_out_right);
-
-                return new ViewHolder(viewFlipper);
+                return new ViewHolder(flipperBinding.getRoot());
             }
 
             case BANNER_AD -> {
@@ -174,23 +179,23 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         contentType = ContentType.values()[position];
         switch (contentType) {
-            case NOTIFICATION ->
-                    firestore.collection("admin_post").orderBy("timestamp", Query.Direction.DESCENDING)
-                            .limit(Constants.MAIN_NOTI_POST_NUM)
-                            .addSnapshotListener((querySanpshots, e) -> {
-                                if (e != null || querySanpshots == null) return;
-                                MainRecentPostAdapter notiAdapter = new MainRecentPostAdapter(
-                                        querySanpshots, BoardNotification, mCallback
-                                );
+            case NOTIFICATION -> firestore.collection("admin_post")
+                    .orderBy("timestamp", Query.Direction.DESCENDING)
+                    .limit(Constants.MAIN_NOTI_POST_NUM)
+                    .addSnapshotListener((querySanpshots, e) -> {
+                        if (e != null || querySanpshots == null) return;
+                        MainRecentPostAdapter notiAdapter = new MainRecentPostAdapter(
+                                querySanpshots, BoardNotification, mCallback
+                        );
 
-                                notiBinding.recyclerview.setAdapter(notiAdapter);
-                                for (DocumentSnapshot snapshot : querySanpshots) {
-                                    if (snapshot.get("post_images") != null) {
-                                        attachThumbnailIcon(snapshot, notiBinding.thumbnail);
-                                        break;
-                                    }
-                                }
-                            });
+                        notiBinding.recyclerview.setAdapter(notiAdapter);
+                        for (DocumentSnapshot snapshot : querySanpshots) {
+                            if (snapshot.get("post_images") != null) {
+                                attachThumbnailIcon(snapshot, notiBinding.thumbnail);
+                                break;
+                            }
+                        }
+                    });
 
             case VIEWPAGER_EXPENSE -> expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
 
@@ -212,47 +217,36 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                         }
                     });
 
-            case FLIPPER_AD ->
-                firestore.collection("admin_ads").whereEqualTo("ad_category", "banner")
-                        .orderBy("timestamp", Query.Direction.DESCENDING).limit(3)
-                        .get()
-                        .addOnSuccessListener(queryDocumentSnapshots -> {
-                            log.i("admin ads queried");
-                            for(QueryDocumentSnapshot doc : queryDocumentSnapshots) {
-                                ImageView imgview = new ImageView(context);
-                                LinearLayout.LayoutParams imgParam = new LinearLayout.LayoutParams(
-                                        ViewGroup.LayoutParams.MATCH_PARENT,
-                                        ViewGroup.LayoutParams.MATCH_PARENT
-                                );
+            case FLIPPER_AD -> firestore.collection("admin_ads").whereEqualTo("ad_category", "banner")
+                    .orderBy("timestamp", Query.Direction.DESCENDING).limit(3).get()
+                    .addOnSuccessListener(queryDocumentSnapshots -> {
+                        for(QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                            final ImageView imgview = new ImageView(context);
+                            imgview.setLayoutParams(params);
+                            Glide.with(context).load(doc.getString("ad_image"))
+                                    //.override(Target.SIZE_ORIGINAL, Target.SIZE_ORIGINAL)
+                                    .error(R.drawable.emblem_hyundai)
+                                    /*
+                                    .listener(new RequestListener<Drawable>() {
+                                        @Override
+                                        public boolean onLoadFailed(@Nullable GlideException e, @Nullable Object model, @NonNull Target<Drawable> target, boolean isFirstResource) {
+                                            log.i("onLoadFailed: %s", e);
+                                            return false;
+                                        }
 
-                                imgParam.gravity = Gravity.CENTER;
-                                imgview.setLayoutParams(imgParam);
-                                imgview.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                                        @Override
+                                        public boolean onResourceReady(@NonNull Drawable resource, @NonNull Object model, Target<Drawable> target, @NonNull DataSource dataSource, boolean isFirstResource) {
+                                            log.i("onResourceReady");
+                                            return false;
+                                        }
+                                    })
+                                     */
+                                    .into(imgview);
 
-                                final Uri uri = Uri.parse(doc.getString("ad_image"));
-                                Glide.with(context).load(uri).listener(new RequestListener<>() {
-                                    @Override
-                                    public boolean onLoadFailed(
-                                            @Nullable @org.jetbrains.annotations.Nullable GlideException e,
-                                            @Nullable @org.jetbrains.annotations.Nullable Object model,
-                                            @NonNull Target<Drawable> target, boolean isFirstResource) {
-                                        log.e("image loading failed");
-                                        return false;
-                                    }
 
-                                    @Override
-                                    public boolean onResourceReady(
-                                            @NonNull Drawable resource,
-                                            @NonNull Object model, Target<Drawable> target,
-                                            @NonNull DataSource dataSource, boolean isFirstResource) {
-                                        log.e("image loading done");
-                                        viewFlipper.addView(imgview);
-                                        return true;
-                                    }
-                                }).into(imgview);
-
-                            }
-                        });
+                            flipperBinding.flipperAd.addView(imgview);
+                        }
+                    });
 
             case BANNER_AD -> {
                 AdView adView = new AdView(context);

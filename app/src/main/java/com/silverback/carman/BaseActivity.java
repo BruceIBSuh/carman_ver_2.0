@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.graphics.Rect;
 import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.net.NetworkRequest;
@@ -145,8 +146,16 @@ public abstract class BaseActivity extends AppCompatActivity {
     public boolean checkNetworkConnected(Context context) {
         ConnectivityManager connManager = (ConnectivityManager)context
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
-        NetworkInfo networkInfo = connManager.getActiveNetworkInfo();
-        return networkInfo != null && networkInfo.isConnected();
+        Network network = connManager.getActiveNetwork();
+        if (network == null) return false;
+        NetworkCapabilities networkCapa = connManager.getNetworkCapabilities(network);
+        return networkCapa != null && (
+                networkCapa.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                || networkCapa.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                || networkCapa.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+                || networkCapa.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH)
+        );
+
     }
 
     public JSONArray getDefaultDistrict() {

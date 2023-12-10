@@ -21,14 +21,12 @@
         <com.google.android.material.divider.MaterialDivider
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
-
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout
         android:id="@+id/frame_map"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginBottom="150dp"/>
+        android:layout_height="match_parent" />
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/bottom_sheet"
@@ -37,32 +35,27 @@
         android:orientation="vertical"
         app:behavior_hideable="false"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
-
         <com.google.android.material.bottomsheet.BottomSheetDragHandleView
-            android:id="@+id/view"
+            android:id="@+id/view_drag_handle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@android:color/holo_red_dark" />
-
+            android:background="@android:color/transparent" />
         <FrameLayout
             android:id="@+id/frame_stn_info"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
-
         <androidx.core.widget.NestedScrollView
             android:id="@+id/nestedScrollView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@android:color/white"
             android:overScrollMode="never" >
-
             <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_comments"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:nestedScrollingEnabled="false" />
         </androidx.core.widget.NestedScrollView>
-
     </androidx.appcompat.widget.LinearLayoutCompat>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

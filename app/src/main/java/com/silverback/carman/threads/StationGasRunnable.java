@@ -130,7 +130,6 @@ public class StationGasRunnable implements Runnable {
 
             @Override
             public void onFailure(@NonNull Call<StationAroundModel> call, @NonNull Throwable t) {
-                log.i("gas stations failed");
                 mTask.notifyException(t.getMessage());
                 mTask.handleTaskState(DOWNLOAD_NEAR_STATIONS_FAIL);
                 Thread.currentThread().interrupt();

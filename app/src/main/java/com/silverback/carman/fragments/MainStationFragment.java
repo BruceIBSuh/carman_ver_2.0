@@ -131,8 +131,6 @@ public class MainStationFragment extends Fragment implements
         binding.recyclerStation.setHasFixedSize(true);
         binding.recyclerStation.addItemDecoration(divider2);
         binding.recyclerStation.setItemAnimator(new DefaultItemAnimator());
-
-
         binding.recyclerStation.addOnScrollListener(scrollListener);
 
         fuelStation = MainActivity.FuelStation.values()[progbtnId];
