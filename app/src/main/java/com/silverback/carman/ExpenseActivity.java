@@ -189,14 +189,12 @@ public class ExpenseActivity extends BaseActivity {
     }
 
     private void setToolbarTitleIcon(AppbarState state) {
-        switch(state) {
-            case Expanded:
+        switch (state) {
+            case Expanded -> {
                 binding.toolbarExpense.setTitle(title);
                 binding.toolbarExpense.setSubtitle(autoName);
-                break;
-            case Collapsed:
-                binding.toolbarExpense.setTitle(pageTitle);
-                break;
+            }
+            case Collapsed -> binding.toolbarExpense.setTitle(pageTitle);
         }
 
     }
@@ -217,36 +215,34 @@ public class ExpenseActivity extends BaseActivity {
 
                 Category category = Category.values()[position];
                 switch (category) {
-                    case GAS:
+                    case GAS -> {
                         pageTitle = getString(R.string.exp_title_gas);
                         recentExpensePager.setCurrentItem(0);
                         binding.topframeExpense.addView(recentExpensePager);
                         animSlideTopFrame(prevHeight, category.getHeight());
                         prevHeight = category.getHeight();
-                        break;
+                    }
 
-                    case SVC:
+                    case SVC -> {
                         pageTitle = getString(R.string.exp_title_service);
                         recentExpensePager.setCurrentItem(0);
                         binding.topframeExpense.addView(recentExpensePager);
                         animSlideTopFrame(prevHeight, category.getHeight());
                         prevHeight = category.getHeight();
-                        break;
+                    }
 
-                    case STAT:
+                    case STAT -> {
                         pageTitle = getString(R.string.exp_title_stat);
                         menuSave.setVisible(false);
                         binding.topframePage.setVisibility(View.GONE);
-
                         Bundle args = new Bundle();
                         args.putInt("autoId", autoId);
                         getSupportFragmentManager().beginTransaction()
                                 .replace(R.id.topframe_expense, ExpenseGraphFragment.class, args)
                                 .commit();
-
                         animSlideTopFrame(prevHeight, category.getHeight());
                         prevHeight = category.getHeight();
-                        break;
+                    }
                 }
             }
         };

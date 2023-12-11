@@ -519,6 +519,7 @@
     <string name="liter_price">원/리터</string>
     <string name="value_zero">0</string>
     <string name="value_one">1</string>
+    <string name="value_slash">/</string>
     <string name="sign_plus"><b>+</b></string>
     <string name="sign_minus"><b>-</b></string>
     <string name="unit_hour">시</string>

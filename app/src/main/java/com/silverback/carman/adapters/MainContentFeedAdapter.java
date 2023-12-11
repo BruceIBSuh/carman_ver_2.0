@@ -1,20 +1,17 @@
 package com.silverback.carman.adapters;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.util.DisplayMetrics;
 import android.view.Display;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.animation.Animation;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.ViewAnimator;
 import android.widget.ViewFlipper;
 
 import androidx.annotation.NonNull;
@@ -27,7 +24,6 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
-import com.bumptech.glide.request.RequestOptions;
 import com.bumptech.glide.request.target.Target;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
@@ -36,6 +32,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainContentAdsBinding;
@@ -44,17 +41,12 @@ import com.silverback.carman.databinding.MainContentExpenseBinding;
 import com.silverback.carman.databinding.MainContentFlipperBinding;
 import com.silverback.carman.databinding.MainContentFooterBinding;
 import com.silverback.carman.databinding.MainContentNotificationBinding;
-import com.silverback.carman.fragments.MainContentFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.YoutubePostingtUtil;
 
 import java.util.List;
 
 public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
 
     public enum ContentType {
         NOTIFICATION,
@@ -72,7 +64,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     private ContentType contentType;
     private final MainContentAdapterListener mCallback;
     private final FirebaseFirestore firestore;
-    private ViewFlipper viewFlipper;
 
     private MainContentNotificationBinding notiBinding;
     private MainContentExpenseBinding expBinding;
@@ -81,6 +72,9 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     private MainContentCarlifeBinding carlifeBinding;
     private MainContentFooterBinding footerBinding;
     private ViewFlipper.LayoutParams params;
+
+    private final FirebaseRemoteConfig config;
+    private final int flipperTotalPage;
 
     private final MainExpensePagerAdapter mainExpPagerAdapter;
 
@@ -93,6 +87,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     public MainContentFeedAdapter(FragmentActivity fa, Fragment fragment) {
         this.mCallback = (MainContentAdapterListener)fa;
         firestore = FirebaseFirestore.getInstance();
+        config = FirebaseRemoteConfig.getInstance();
+        flipperTotalPage = (int)config.getLong("viewflipper_total_page");
 
         mainExpPagerAdapter = new MainExpensePagerAdapter(
                 fragment.getChildFragmentManager(), fragment.getLifecycle()
@@ -143,14 +139,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case FLIPPER_AD -> {
                 flipperBinding = MainContentFlipperBinding.inflate(inflater, parent, false);
-                flipperBinding.flipperAd.setAutoStart(true);
-                flipperBinding.flipperAd.setFlipInterval(5000);
-                flipperBinding.flipperAd.setInAnimation(context, android.R.anim.slide_in_left);
-                flipperBinding.flipperAd.setOutAnimation(context, android.R.anim.slide_out_right);
-
-                params = new FrameLayout.LayoutParams(
-                        ViewFlipper.LayoutParams.MATCH_PARENT, 240
-                );
+                createFlipperViewHolder();
 
                 return new ViewHolder(flipperBinding.getRoot());
             }
@@ -218,35 +207,14 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                     });
 
             case FLIPPER_AD -> firestore.collection("admin_ads").whereEqualTo("ad_category", "banner")
-                    .orderBy("timestamp", Query.Direction.DESCENDING).limit(3).get()
-                    .addOnSuccessListener(queryDocumentSnapshots -> {
-                        for(QueryDocumentSnapshot doc : queryDocumentSnapshots) {
-                            final ImageView imgview = new ImageView(context);
-                            imgview.setLayoutParams(params);
-                            Glide.with(context).load(doc.getString("ad_image"))
-                                    //.override(Target.SIZE_ORIGINAL, Target.SIZE_ORIGINAL)
-                                    .error(R.drawable.emblem_hyundai)
-                                    /*
-                                    .listener(new RequestListener<Drawable>() {
-                                        @Override
-                                        public boolean onLoadFailed(@Nullable GlideException e, @Nullable Object model, @NonNull Target<Drawable> target, boolean isFirstResource) {
-                                            log.i("onLoadFailed: %s", e);
-                                            return false;
-                                        }
+                        .orderBy("timestamp", Query.Direction.DESCENDING)
+                        .limit(flipperTotalPage).get()
+                        .addOnSuccessListener(queryDocumentSnapshots -> {
+                            for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                                bindFlipperImages(doc);
+                            }
+                        });
 
-                                        @Override
-                                        public boolean onResourceReady(@NonNull Drawable resource, @NonNull Object model, Target<Drawable> target, @NonNull DataSource dataSource, boolean isFirstResource) {
-                                            log.i("onResourceReady");
-                                            return false;
-                                        }
-                                    })
-                                     */
-                                    .into(imgview);
-
-
-                            flipperBinding.flipperAd.addView(imgview);
-                        }
-                    });
 
             case BANNER_AD -> {
                 AdView adView = new AdView(context);
@@ -312,6 +280,59 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     @Override
     public int getItemViewType(int position) {
         return ContentType.values()[position].ordinal();
+    }
+
+    private void createFlipperViewHolder() {
+        flipperBinding.flipperAd.setAutoStart(true);
+        flipperBinding.flipperAd.setFlipInterval(20000);
+        flipperBinding.flipperAd.setOutAnimation(context, android.R.anim.slide_out_right);
+        flipperBinding.flipperAd.setInAnimation(context, android.R.anim.slide_in_left);
+        flipperBinding.tvTotalPage.setText(String.valueOf(config.getLong("viewflipper_total_page")));
+
+        flipperBinding.flipperAd.getInAnimation().setAnimationListener(new Animation.AnimationListener() {
+            @Override
+            public void onAnimationStart(Animation animation) {
+                int page = flipperBinding.flipperAd.getDisplayedChild() + 1;
+                flipperBinding.tvFlipPage.setText(String.valueOf(page));
+            }
+            @Override
+            public void onAnimationEnd(Animation animation) {}
+            @Override
+            public void onAnimationRepeat(Animation animation) {}
+        });
+
+        params = new FrameLayout.LayoutParams(
+                ViewFlipper.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        );
+    }
+
+    private void bindFlipperImages(QueryDocumentSnapshot doc) {
+        final ImageView imgview = new ImageView(context);
+        imgview.setLayoutParams(params);
+
+        Glide.with(context).load(doc.getString("ad_image"))
+                .error(R.drawable.emblem_hyundai)
+                .listener(new RequestListener<>() {
+                    @Override
+                    public boolean onLoadFailed(
+                            @Nullable @org.jetbrains.annotations.Nullable GlideException e,
+                            @Nullable @org.jetbrains.annotations.Nullable Object model,
+                            @NonNull Target<Drawable> target, boolean isFirstResource) {
+                        return false;
+                    }
+
+                    @Override
+                    public boolean onResourceReady(
+                            @NonNull Drawable resource, @NonNull Object model,
+                            Target<Drawable> target, @NonNull DataSource dataSource,
+                            boolean isFirstResource) {
+
+                        imgview.setScaleType(ImageView.ScaleType.FIT_XY);
+                        return false;
+                    }
+                }).into(imgview);
+
+        flipperBinding.flipperAd.addView(imgview);
     }
 
     private void attachThumbnailIcon(DocumentSnapshot snapshot, ImageView imgview) {

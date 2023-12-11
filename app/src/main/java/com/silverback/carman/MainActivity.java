@@ -352,6 +352,7 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onNothingSelected(AdapterView<?> adapterView) {}
 
+
     @Override
     public void onClickPostingIcon(int category) {
         Intent boardIntent = new Intent(this, BoardActivity.class);
