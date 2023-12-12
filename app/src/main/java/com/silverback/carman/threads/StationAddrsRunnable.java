@@ -15,9 +15,8 @@ import com.google.firebase.firestore.PropertyName;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
+import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -33,8 +32,6 @@ import retrofit2.http.Query;
 
 public class StationAddrsRunnable implements Runnable {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationAddrsRunnable.class);
-
     private static final String endPoint = "https://naveropenapi.apigw.ntruss.com";
     private final StationAddrsCallback callback;
     private final CollectionReference colRef;
@@ -43,12 +40,25 @@ public class StationAddrsRunnable implements Runnable {
         Location getEvStationLocation();
         void setStationAddrsThread(Thread thread);
         void setEvRequest(EvStationRequest evRequest);
+        void notifyAddrsException(Exception e);
         void handleTaskState(int state);
+    }
+
+    public interface RetrofitApi {
+        @GET("/map-reversegeocode/v2/gc")
+        @Headers({
+                "X-NCP-APIGW-API-KEY-ID:ortunjkmiq",
+                "X-NCP-APIGW-API-KEY:R1FUEHHY2awXcKhjREaRvq9q4UrLWfmFWkOACYkL"
+        })
+
+        Call<NaverGeoModel> getReverseAddrsData(
+                @Query(value="coords") String coord,
+                @Query(value="output") String output
+        );
     }
 
     public StationAddrsRunnable(StationAddrsCallback callback) {
         this.callback = callback;
-        //colRef = FirebaseFirestore.getInstance().collection("admin_addrs");
         colRef = FirebaseFirestore.getInstance().collection("admin_district");
     }
 
@@ -70,41 +80,39 @@ public class StationAddrsRunnable implements Runnable {
                                    @NonNull Response<NaverGeoModel> response) {
 
                 NaverGeoModel model = response.body();
-                assert model != null;
+                if(model == null) {
+                    callback.notifyAddrsException(new NullPointerException());
+                    Thread.currentThread().interrupt();
+                    return;
+                }
 
                 List<Addrs> addressList = model.addrsList;
+                if(addressList == null || addressList.size() == 0) {
+                    callback.notifyAddrsException(new IndexOutOfBoundsException());
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+
                 Area area = addressList.get(0).area;
                 final String sido = area.area_1.name;
                 final String sigun = area.area_2.name.split("\\W+")[0];
 
-                log.i("reverse address:%s, %s", sido, sigun);
                 queryDistrictCode(sido, sigun);
-                //querySigunCode(sido, sigun);
             }
 
             @Override
             public void onFailure(@NonNull Call<NaverGeoModel> call, @NonNull Throwable t) {
+                callback.notifyAddrsException(new SocketTimeoutException(t.toString()));
                 t.printStackTrace();
             }
         });
     }
 
-    public interface RetrofitApi {
-        @GET("/map-reversegeocode/v2/gc")
-        @Headers({
-                "X-NCP-APIGW-API-KEY-ID:ortunjkmiq",
-                "X-NCP-APIGW-API-KEY:R1FUEHHY2awXcKhjREaRvq9q4UrLWfmFWkOACYkL"
-        })
 
-        Call<NaverGeoModel> getReverseAddrsData(
-                @Query(value="coords") String coord,
-                @Query(value="output") String output
-        );
-    }
 
     private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
-            .connectTimeout(10000, TimeUnit.MILLISECONDS)
-            .readTimeout(10000, TimeUnit.MILLISECONDS)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
             .build();
 
     private static class RetrofitClient {

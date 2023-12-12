@@ -25,7 +25,6 @@
         android:layout_width="35dp"
         android:layout_height="5dp"
         android:layout_marginTop="3dp"
-        android:elevation="1dp"
         android:indeterminateOnly="false"
         android:indeterminateTint="@android:color/holo_red_light"
         android:indeterminateTintMode="src_in"

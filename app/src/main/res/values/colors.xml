@@ -7,7 +7,9 @@
     <color name="primaryColor">#778899</color>
     <color name="secondaryColor">#B0C4DE</color>
     <color name="white">#F3F3F3</color>
+
     <color name="recyclerDivider">#F3F3F3</color>
+    <color name="bgBottom">#E0E0E0</color>
     <color name="bgToolbar">#778899</color>
     <color name="bgBoardTab">#A9A9A9</color>
     <color name="bgDarkerGray">@android:color/darker_gray</color>

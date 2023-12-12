@@ -46,36 +46,39 @@ public class StationProgressButton extends LinearLayout {
         this.context = context;
         mSettings = PreferenceManager.getDefaultSharedPreferences(context);
 
-        TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.StationProgressButton);
+        TypedArray ta = context.obtainStyledAttributes(attrs, R.styleable.StationProgressButton);
         Drawable imgRef;
         try {
-            pbColorRef = typedArray.getColor(R.styleable.StationProgressButton_pbColor, 0);
-            imgRef = typedArray.getDrawable(R.styleable.StationProgressButton_imgRef);
-            btnId = typedArray.getInt(R.styleable.StationProgressButton_btnId, -1);
-        } finally { typedArray.recycle();}
+            pbColorRef = ta.getColor(R.styleable.StationProgressButton_pbColor, 0);
+            imgRef = ta.getDrawable(R.styleable.StationProgressButton_imgRef);
+            btnId = ta.getInt(R.styleable.StationProgressButton_btnId, -1);
+        } finally { ta.recycle();}
 
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.imgview.setBackground(imgRef);
+
         binding.getRoot().setOnClickListener(button -> {
             boolean isActive = true;
             String msg = null;
             MultiButton btn = MultiButton.values()[btnId];
 
-            switch(btn) {
-                case SERVICE:
+            switch (btn) {
+                case SERVICE -> {
                     isActive = false;
                     msg = context.getString(R.string.main_msg_btn_svc);
-                    break;
-                case EV:
+                }
+
+                case EV -> {
                     isActive = mSettings.getBoolean("carman_btn_ev", true);
                     String evName = context.getString(R.string.main_btn_ev);
                     msg = String.format(context.getString(R.string.main_msg_btn_disabled), evName);
-                    break;
-                case HYDRO:
+                }
+
+                case HYDRO -> {
                     isActive = mSettings.getBoolean("carman_btn_hydro", true);
                     String hydroName = context.getString(R.string.main_btn_hydro);
                     msg = String.format(context.getString(R.string.main_msg_btn_disabled), hydroName);
-                    break;
+                }
             }
 
             if(isActive) ((MainActivity)context).onStationProgressButtonClick(btnId);
@@ -95,8 +98,8 @@ public class StationProgressButton extends LinearLayout {
     }
 
     public void setProgress() {
-        binding.progressBar.setBackgroundColor(pbColorRef);
         binding.progressBar.setIndeterminate(true);
+        binding.progressBar.setBackgroundColor(ContextCompat.getColor(context, android.R.color.transparent));
         binding.progressBar.setScaleY(4f);
     }
 

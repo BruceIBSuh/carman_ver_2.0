@@ -17,8 +17,8 @@ public class StationHydroTask extends ThreadTask implements
     protected static final int HYDRO_TASK_FAIL = -1;
 
     private final Runnable stationHydroRunnable;
-    private Location location;
-    private StationViewModel model;
+    private final Location location;
+    private final StationViewModel model;
 
 
     public StationHydroTask(Context context, StationViewModel model, Location location) {
@@ -44,12 +44,9 @@ public class StationHydroTask extends ThreadTask implements
     @Override
     public void setHydroStationList(List<StationHydroRunnable.HydroStationModel> hydroList) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            hydroList.sort(Comparator.comparingInt(
-                    StationHydroRunnable.HydroStationModel::getDistance)
-            );
+            hydroList.sort(Comparator.comparingInt(StationHydroRunnable.HydroStationModel::getDistance));
         } else {
-            Collections.sort(hydroList, (t1, t2) -> {
-                return Integer.compare((int) t1.getDistance(), (int) t2.getDistance());});
+            Collections.sort(hydroList, (t1, t2) -> {return Integer.compare((int) t1.getDistance(), (int) t2.getDistance());});
         }
 
         model.getHydroStationList().postValue(hydroList);

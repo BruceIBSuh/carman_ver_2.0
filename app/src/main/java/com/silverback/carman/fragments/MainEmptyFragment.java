@@ -68,6 +68,7 @@ public class MainEmptyFragment extends Fragment {
                 binding.tvEmptyView.setText(getNoEvStationMessage());
                 break;
             case HYDRO:
+                binding.tvEmptyView.setText("No Hydro");
                 break;
         }
 
@@ -86,12 +87,11 @@ public class MainEmptyFragment extends Fragment {
     private SpannableString getNoGasStationMessage() {
         if(!isNetworkConnected) return getNoNetworkMessage();
 
-        String msg;
-        switch(gasDefaults[0]) {
-            case "K015": msg = getString(R.string.main_gas_no_lpg);break;
-            case "B034": msg = getString(R.string.main_gas_no_premium);break;
-            default: msg = getString(R.string.main_no_station_fetched);break;
-        }
+        String msg = switch (gasDefaults[0]) {
+            case "K015" -> getString(R.string.main_gas_no_lpg);
+            case "B034" -> getString(R.string.main_gas_no_premium);
+            default -> getString(R.string.main_no_station_fetched);
+        };
 
         if(gasDefaults[1].matches("5000")) {
             msg = msg.substring(0, msg.indexOf("\n"));
@@ -150,6 +150,7 @@ public class MainEmptyFragment extends Fragment {
 
         return ss;
     }
+
 
     private SpannableString getNoNetworkMessage() {
         String message = getString(R.string.errror_no_network);

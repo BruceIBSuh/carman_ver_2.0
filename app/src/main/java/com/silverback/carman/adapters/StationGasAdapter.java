@@ -79,7 +79,6 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
     @Override
     public void onBindViewHolder(@NonNull StationGasAdapter.ViewHolder holder, int position) {
         final StationGasRunnable.GasStationItem data = mDiffer.getCurrentList().get(position);
-
         int resLogo = getGasStationImage(data.stnCompany);
 
         holder.getLogoImageView().setImageDrawable(ContextCompat.getDrawable(context, resLogo));
@@ -96,7 +95,8 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
         holder.getSvcView().setVisibility(svcVisible);
 
         holder.itemView.setOnClickListener(view -> {
-            if(mListener != null) mListener.onGasItemClicked(resLogo, stationList.get(position));
+            //if(mListener != null) mListener.onGasItemClicked(resLogo, stationList.get(position));
+            if(mListener != null) mListener.onGasItemClicked(resLogo, data);
         });
     }
 
@@ -142,15 +142,12 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
     public List<StationGasRunnable.GasStationItem> sortStationList(boolean isPriceOrder) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (isPriceOrder) {
-                Collections.sort(stationList, Comparator.comparingInt(t -> (int) t.gasPrice));
+                Collections.sort(stationList, Comparator.comparingInt(t -> t.gasPrice));
             } else {
                 Collections.sort(stationList, Comparator.comparingInt(t -> (int) t.distance));
             }
 
-        }
-
-        /*
-        else {
+        } else {
             if (isPriceOrder) {
                 Collections.sort(stationList, (t1, t2) -> Integer.compare((int) t1.gasPrice, (int) t2.gasPrice));
             } else {
@@ -158,25 +155,23 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
             }
         }
 
-         */
-
         return stationList;
     }
 
     private static int getGasStationImage(String name) {
         int resId = -1;
-        switch(name) {
-            case "SKE": resId = R.drawable.logo_sk; break;
-            case "GSC": resId = R.drawable.logo_gs; break;
-            case "HDO": resId = R.drawable.logo_hyundai; break;
-            case "SOL": resId = R.drawable.logo_soil; break;
-            case "RTO": resId = R.drawable.logo_pb; break;
-            case "RTX": resId = R.drawable.logo_express; break;
-            case "NHO": resId = R.drawable.logo_nonghyup; break;
-            case "E1G": resId = R.drawable.logo_e1g; break;
-            case "SKG": resId = R.drawable.logo_skg; break;
-            case "ETC": resId = R.drawable.logo_anonym; break;
-            default: break;
+        switch (name) {
+            case "SKE" -> resId = R.drawable.logo_sk;
+            case "GSC" -> resId = R.drawable.logo_gs;
+            case "HDO" -> resId = R.drawable.logo_hyundai;
+            case "SOL" -> resId = R.drawable.logo_soil;
+            case "RTO" -> resId = R.drawable.logo_pb;
+            case "RTX" -> resId = R.drawable.logo_express;
+            case "NHO" -> resId = R.drawable.logo_nonghyup;
+            case "E1G" -> resId = R.drawable.logo_e1g;
+            case "SKG" -> resId = R.drawable.logo_skg;
+            case "ETC" -> resId = R.drawable.logo_anonym;
+            default -> {}
         }
 
         return resId;

@@ -98,7 +98,6 @@ public class StationHydroRunnable implements Runnable {
 
             @Override
             public void onFailure(@NonNull Call<List<HydroStationModel>> call, @NonNull Throwable t) {
-                log.e("Failed to fetch the hydro station data from the server", t);
                 callback.notifyHydroException(t.getMessage());
                 callback.handleTaskState(HYDRO_TASK_FAIL);
             }

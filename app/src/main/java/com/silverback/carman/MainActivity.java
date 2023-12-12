@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -26,6 +27,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -185,6 +187,7 @@ public class MainActivity extends BaseActivity implements
         executorService.execute(() -> new CarmanAdManager(MainActivity.this).checkAdPostingPeriod(1));
 
         new Thread(() -> {
+            Log.d("spinner thread", Thread.currentThread().toString());
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
                     MainActivity.this, R.array.spinner_fuel_name, R.layout.main_spinner_gas);
             spinnerAdapter.setDropDownViewResource(R.layout.main_spinner_dropdown);
@@ -195,6 +198,7 @@ public class MainActivity extends BaseActivity implements
         }).start();
 
         new Thread(() -> {
+            Log.d("ViewPager thread", Thread.currentThread().toString());
             binding.mainTopFrame.viewpagerPrice.setOffscreenPageLimit(1);
             binding.mainTopFrame.viewpagerPrice.setPageTransformer(
                     (page, position) -> page.setTranslationX(position * -10));
@@ -204,6 +208,7 @@ public class MainActivity extends BaseActivity implements
         }).start();
 
         new Thread(() -> {
+            Log.d("MainContentFragment thread", Thread.currentThread().toString());
             mainContentFragment = new MainContentFragment();
             Bundle args = new Bundle();
             args.putInt("autoId", autoId);
@@ -500,9 +505,12 @@ public class MainActivity extends BaseActivity implements
     }
 
     public void onStationProgressButtonClick(int btnId) {
-        if(prevBtnId != -1) progbtnList.get(prevBtnId).resetProgress();
+        if(prevBtnId != -1) {
+            progbtnList.get(prevBtnId).resetProgress();
+            getSupportFragmentManager().popBackStackImmediate();
+        }
 
-        if(prevBtnId == btnId) {
+        if(prevBtnId == btnId || binding.navHostFragment.getFragment() == mainEmptyFragment) {
             binding.mainFab.setVisibility(View.GONE);
             binding.appbar.setExpanded(true, true);
             infoBoard = InfoBoard.GasInfo.ordinal();
@@ -628,7 +636,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void updateEvStations(List<StationEvRunnable.EvChargerItem> evStationList) {
-        if (evStationList.size() > 0) {
+        if (evStationList != null && evStationList.size() > 0) {
             this.evStationList = evStationList;
             mainStationFragment = new MainStationFragment(this);
             mainStationFragment.setEvStationList(evStationList, progbtnId);
@@ -643,9 +651,8 @@ public class MainActivity extends BaseActivity implements
             stnEvTask = null;
             addEmptyStationFragment(FuelStation.EV);
         }
-
-
     }
+
 
 
     private void locateHydroStations(Location location) {

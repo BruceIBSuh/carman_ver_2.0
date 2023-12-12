@@ -73,8 +73,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="@color/recyclerDivider"
+        android:background="@color/bgBottom"
         app:layout_insetEdge="bottom">
+
         <com.silverback.carman.views.StationProgressButton
             android:id="@+id/progbtn_svc"
             android:layout_width="wrap_content"
@@ -82,11 +83,10 @@
             android:layout_marginStart="16dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/progbtn_hydro"
-            app:layout_constraintHorizontal_bias="0.1"
             app:layout_constraintHorizontal_chainStyle="spread_inside"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:pbColor="@color/recyclerDivider"
+            app:pbColor="@color/bgBottom"
             app:imgRef="@drawable/bg_svc_station"
             app:btnId="svc" />
 
@@ -96,11 +96,10 @@
             android:layout_height="wrap_content"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/bottom_view2"
-            app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintHorizontal_chainStyle="spread_inside"
             app:layout_constraintStart_toEndOf="@+id/progbtn_svc"
             app:layout_constraintTop_toTopOf="parent"
-            app:pbColor="@color/recyclerDivider"
+            app:pbColor="@color/bgBottom"
             app:imgRef="@drawable/bg_hydrogen_station"
             app:btnId="hydro" />
 
@@ -121,10 +120,9 @@
             android:layout_height="wrap_content"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/progbtn_gas"
-            app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toEndOf="@+id/bottom_view2"
             app:layout_constraintTop_toTopOf="parent"
-            app:pbColor="@color/recyclerDivider"
+            app:pbColor="@color/bgBottom"
             app:imgRef="@drawable/ic_elec_station"
             app:btnId="elec" />
 
@@ -135,10 +133,9 @@
             android:layout_marginEnd="16dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toEndOf="@+id/progbtn_elec"
             app:layout_constraintTop_toTopOf="parent"
-            app:pbColor="@color/recyclerDivider"
+            app:pbColor="@color/bgBottom"
             app:imgRef="@drawable/bg_gas_station"
             app:btnId="gas" />
 
@@ -149,7 +146,7 @@
         android:layout_width="64dp"
         android:layout_height="64dp"
         android:layout_gravity="bottom|center_horizontal"
-        android:alpha="0.5"
+        android:alpha="0.7"
         android:contentDescription="@string/board_header_club"
         android:background="@drawable/btn_autoclub"
         app:layout_insetEdge="bottom" />

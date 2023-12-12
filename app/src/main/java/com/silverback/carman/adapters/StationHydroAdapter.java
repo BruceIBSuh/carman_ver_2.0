@@ -8,8 +8,11 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.AsyncListDiffer;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.common.collect.Lists;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerHydroBinding;
 import com.silverback.carman.threads.StationHydroRunnable;
@@ -23,7 +26,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     private Context context;
     private final OnHydroItemClickListener callback;
-    private List<StationHydroRunnable.HydroStationModel> hydroList;
+    private final AsyncListDiffer<StationHydroRunnable.HydroStationModel> mDiffer;
     private final DecimalFormat df;
     private String distUnit;
 
@@ -33,12 +36,13 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     public StationHydroAdapter(OnHydroItemClickListener callback) {
         this.callback = callback;
+        mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_HYDRO);
         this.df = (DecimalFormat) NumberFormat.getInstance();
 
     }
 
     public void setHydroStationList(List<StationHydroRunnable.HydroStationModel> hydroList) {
-        this.hydroList = hydroList;
+        mDiffer.submitList(Lists.newArrayList(hydroList));
     }
 
     protected class ViewHolder extends RecyclerView.ViewHolder {
@@ -86,15 +90,36 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     @Override
     public void onBindViewHolder(@NonNull StationHydroAdapter.ViewHolder holder, int position) {
-        StationHydroRunnable.HydroStationModel obj = hydroList.get(position);
+        //StationHydroRunnable.HydroStationModel obj = hydroList.get(position);
+        StationHydroRunnable.HydroStationModel obj = mDiffer.getCurrentList().get(position);
         holder.bindHydroItem(obj);
         holder.itemView.setOnClickListener(item -> callback.onHydroItemClicked(position));
     }
 
     @Override
     public int getItemCount() {
-        return hydroList.size();
+        //return hydroList.size();
+        return mDiffer.getCurrentList().size();
     }
+
+
+    private static final DiffUtil.ItemCallback<StationHydroRunnable.HydroStationModel> DIFF_CALLBACK_HYDRO =
+            new DiffUtil.ItemCallback<>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull StationHydroRunnable.HydroStationModel oldItem,
+                                               @NonNull StationHydroRunnable.HydroStationModel newItem)
+                {
+                    return oldItem.hashCode() == newItem.hashCode();
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull StationHydroRunnable.HydroStationModel oldItem,
+                                                  @NonNull StationHydroRunnable.HydroStationModel newItem)
+                {
+                    return oldItem.hydroId.equals(newItem.hydroId) && oldItem.hydroName.equals(newItem.hydroName);
+                }
+            };
+
 
     private String decodeHydroBizhour(String code) {
         enum DAY {Mon,Tues,Wed,Thurs,Fri,Sat,Sun,Holiday}

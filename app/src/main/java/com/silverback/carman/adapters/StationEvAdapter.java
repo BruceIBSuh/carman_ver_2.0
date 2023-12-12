@@ -92,16 +92,13 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         this.context = parent.getContext();
         LayoutInflater inflater = LayoutInflater.from(context);
-        switch(viewType) {
-            case VIEW_COLLAPSED:
-                View view = inflater.inflate(R.layout.main_recycler_ev_collapsed, parent, false);
-                return new CollapsedViewHolder(view);
-
-            case VIEW_EXPANDED:
-            default:
-                View view2 = inflater.inflate(R.layout.main_recycler_ev_expanded, parent, false);
-                return new ExpandedViewHolder(view2);
+        if (viewType == VIEW_COLLAPSED) {
+            View view = inflater.inflate(R.layout.main_recycler_ev_collapsed, parent, false);
+            return new CollapsedViewHolder(view);
         }
+
+        View view2 = inflater.inflate(R.layout.main_recycler_ev_expanded, parent, false);
+        return new ExpandedViewHolder(view2);
     }
 
     @Override
@@ -110,56 +107,46 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         MainStationFragment.MultiTypeEvItem multiItem = mDiffer.getCurrentList().get(position);
         StationEvRunnable.EvChargerItem info = multiItem.getItem();
 
-        switch(viewType) {
-            case VIEW_COLLAPSED:
-                CollapsedViewHolder holder = (CollapsedViewHolder)viewHolder;
+        switch (viewType) {
+            case VIEW_COLLAPSED -> {
+                CollapsedViewHolder holder = (CollapsedViewHolder) viewHolder;
                 holder.getChgrStateView().setImageDrawable(getCollapsedDrawable(info));
-
-                if(info.getCntOpen() > 0) {
+                if (info.getCntOpen() > 0) {
                     final String cntChargerOpen = String.valueOf(info.getCntOpen());
                     holder.getOpenChgrCountView().setText(cntChargerOpen);
                 } else holder.getOpenChgrCountView().setText("");
-
                 holder.getEvStationName().setText(info.statNm);
                 holder.getDistanceView().setText(df.format(info.getDistance()));
                 holder.getChgrTypeView().setText(info.getChgrType());
-
                 holder.getCntChgrView().setText(String.valueOf(info.getCntCharger()));
                 int res = (info.getCntCharger() > 1)
                         ? R.drawable.main_ev_expand_multi
                         : R.drawable.main_ev_expand_single;
                 holder.getImageView().setImageResource(res);
-
                 holder.getExpandIconView().setOnClickListener(v -> callback.onEvExpandIconClicked(
                         info.statId, holder.getBindingAdapterPosition(), info.getCntCharger()
                 ));
-
                 viewHolder.itemView.setOnClickListener(view -> {
-                    if(callback != null) callback.onEvItemClicked(viewHolder.getBindingAdapterPosition());
+                    if (callback != null)
+                        callback.onEvItemClicked(viewHolder.getBindingAdapterPosition());
                 });
+            }
 
-
-                break;
-
-            case VIEW_EXPANDED:
+            case VIEW_EXPANDED -> {
                 ExpandedViewHolder expandedHolder = (ExpandedViewHolder) viewHolder;
                 expandedHolder.getChgrStateView().setImageDrawable(getExpandedDrawable(info.stat));
                 String name = info.statNm + "_" + info.chgerId;
                 expandedHolder.getChgrIdView().setText(name);
-
                 ChargerState chgrState = ChargerState.getByState(info.stat);
                 assert chgrState != null;
-
                 String detail = setChargingState(info, chgrState);
                 expandedHolder.getChgrTime().setText(detail);
-
-                if(!TextUtils.isEmpty(info.output)) {
+                if (!TextUtils.isEmpty(info.output)) {
                     final String label = context.getString(R.string.main_chgr_label_output);
                     String output = String.format("%s%2s%2s", label, info.output, "kw");
                     expandedHolder.getChgrOutput().setText(output);
                 } else expandedHolder.getChgrOutput().setVisibility(View.GONE);
-
-                break;
+            }
         }
 
     }
@@ -195,46 +182,54 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         ChargerState chgrState = ChargerState.getByState(state);
         assert chgrState != null;
 
-        switch(chgrState) {
-            case CHARGER_READY: resource = android.R.drawable.presence_online; break;
-            case CHARGER_OCCUPIED: resource = android.R.drawable.presence_away; break;
-            default: resource = android.R.drawable.presence_busy; break;
-        }
+        resource = switch (chgrState) {
+            case CHARGER_READY -> android.R.drawable.presence_online;
+            case CHARGER_OCCUPIED -> android.R.drawable.presence_away;
+            default -> android.R.drawable.presence_busy;
+        };
 
         return ContextCompat.getDrawable(context, resource);
     }
 
     private String setChargingState(StationEvRunnable.EvChargerItem info, ChargerState state) {
-        switch(state) {
-            case MAL_COMMUNICATION: return context.getString(R.string.main_chgr_state_disconntected);
-            case CHARGER_CHECK: return context.getString(R.string.main_chgr_state_inspect);
-            case CHARGER_CLOSED: return context.getString(R.string.main_chgr_state_shutdown);
-            case CHARGER_UNKNOWN: return context.getString(R.string.main_chgr_state_nosignal);
+        switch (state) {
+            case MAL_COMMUNICATION -> {
+                return context.getString(R.string.main_chgr_state_disconntected);
+            }
 
-            case CHARGER_READY:
+            case CHARGER_CHECK -> {
+                return context.getString(R.string.main_chgr_state_inspect);
+            }
+
+            case CHARGER_CLOSED -> {
+                return context.getString(R.string.main_chgr_state_shutdown);
+            }
+
+            case CHARGER_UNKNOWN -> {
+                return context.getString(R.string.main_chgr_state_nosignal);
+            }
+
+            case CHARGER_READY -> {
                 return String.format("%s%3s%s%3s%s", context.getString(R.string.main_chgr_label_update),
                         info.statUpdDt.substring(8, 10), context.getString(R.string.unit_hour),
                         info.statUpdDt.substring(10, 12), context.getString(R.string.unit_min));
+            }
 
-            case CHARGER_OCCUPIED:
-                if(TextUtils.isEmpty(info.nowTsdt)) {
+            case CHARGER_OCCUPIED -> {
+                if (TextUtils.isEmpty(info.nowTsdt)) {
                     String label = context.getString(R.string.main_chgr_label_start);
                     String nodata = context.getString(R.string.main_chgr_no_data);
                     return String.format("%s%5s", label, nodata);
                 }
-
                 int chgrHour = Integer.parseInt(info.nowTsdt.substring(8, 10));
                 int chgrMin = Integer.parseInt(info.nowTsdt.substring(10, 12));
-
                 String currentTime = BaseActivity.formatMilliseconds("HH:mm", System.currentTimeMillis());
                 int curHour = Integer.parseInt(currentTime.substring(0, 2));
                 int curMin = Integer.parseInt(currentTime.substring(3, 5));
-
                 int hourDiff, minDiff;
                 int value = (curHour >= chgrHour) ?
                         (curHour * 60 + curMin) - (chgrHour * 60 + chgrMin) :
                         ((1440 - (chgrHour * 60 + chgrMin)) + (curHour * 60 + curMin));
-
                 hourDiff = value / 60;
                 minDiff = value % 60;
                 return String.format("%s%3s%s%s%s (%s%s%s%s)",
@@ -243,13 +238,16 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                         chgrMin, context.getString(R.string.unit_min),
                         hourDiff, context.getString(R.string.unit_hours),
                         minDiff, context.getString(R.string.unit_min));
+            }
 
-            default: return null;
+            default -> {
+                return null;
+            }
         }
     }
 
     private static final DiffUtil.ItemCallback<MainStationFragment.MultiTypeEvItem> DIFF_CALLBACK_EV =
-            new DiffUtil.ItemCallback<MainStationFragment.MultiTypeEvItem>() {
+            new DiffUtil.ItemCallback<>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull MainStationFragment.MultiTypeEvItem oldItem,
                                                @NonNull MainStationFragment.MultiTypeEvItem newItem) {
@@ -260,10 +258,10 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 public boolean areContentsTheSame(@NonNull MainStationFragment.MultiTypeEvItem oldItem,
                                                   @NonNull MainStationFragment.MultiTypeEvItem newItem) {
 
-                    if(oldItem.getViewType() == newItem.getViewType()) {
-                        if(oldItem.getViewType() == 0) {
+                    if (oldItem.getViewType() == newItem.getViewType()) {
+                        if (oldItem.getViewType() == 0) {
                             return oldItem.getItemId().equals(newItem.getItemId());
-                        } else if(oldItem.getViewType() == 1) {
+                        } else if (oldItem.getViewType() == 1) {
                             return oldItem.getItemId().equals(newItem.getItemId());
                         }
                     }
