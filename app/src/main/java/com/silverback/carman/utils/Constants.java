@@ -3,13 +3,15 @@ package com.silverback.carman.utils;
 
 public class Constants {
 
-    public static final int REQUEST_MAIN_SETTING_GENERAL = 1000;
-    public static final int REQUEST_BOARD_SETTING_AUTOCLUB = 2000;
-    public static final int REQUEST_BOARD_SETTING_USERNAME = 2001;
-    public static final int REQUEST_EXPENSE_SETTING_USERNAME = 2002;
-    public static final int REQUEST_MAIN_EXPENSE_TOTAL = 3001;
-    public static final int REQUEST_MAIN_BOARD_GENERAL = 3002;
-    public static final int REQUEST_MAIN_SETTING_RADIUS = 3003;
+    public static final int REQ_MAIN_SETTING_GENERAL = 1000;
+    public static final int REQ_BOARD_SETTING_AUTOCLUB = 2000;
+    public static final int REQ_BOARD_SETTING_USERNAME = 2001;
+    public static final int REQ_EXPENSE_SETTING_USERNAME = 2002;
+    public static final int REQ_MAIN_EXPENSE_TOTAL = 3001;
+    public static final int REQ_MAIN_BOARD_GENERAL = 3002;
+    public static final int REQ_MAIN_SETTING_GAS_RADIUS = 3003;
+    public static final int REQ_MAIN_SETTING_EV_RADIUS = 3004;
+    public static final int REQ_MAIN_SETTING_HYDRO_RADIUS = 3005;
 
     public static final int GAS = 0;
     public static final int SVC = 1;

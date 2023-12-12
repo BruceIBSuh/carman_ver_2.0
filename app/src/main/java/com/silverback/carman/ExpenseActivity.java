@@ -340,7 +340,7 @@ public class ExpenseActivity extends BaseActivity {
             } else {
                 Intent resultIntent = new Intent();
                 resultIntent.putExtra("expense", totalExpense);
-                setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
+                setResult(Constants.REQ_MAIN_EXPENSE_TOTAL, resultIntent);
             }
 
             finish();

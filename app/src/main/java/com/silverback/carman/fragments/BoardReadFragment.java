@@ -708,7 +708,7 @@ public class BoardReadFragment extends DialogFragment implements
                     getString(R.string.board_msg_username), Snackbar.LENGTH_LONG);
             snackbar.setAction(R.string.board_msg_action_setting, view -> {
                 Intent intent = new Intent(getActivity(), SettingActivity.class);
-                intent.putExtra("postingboard", Constants.REQUEST_BOARD_SETTING_USERNAME);
+                intent.putExtra("postingboard", Constants.REQ_BOARD_SETTING_USERNAME);
                 activityResultLauncher.launch(intent);
             }).show();
 

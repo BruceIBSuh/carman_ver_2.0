@@ -584,14 +584,14 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                 .setGestureInsetBottomIgnored(true)
                 .setAction(R.string.board_msg_action_setting, v -> {
                     Intent intent = new Intent(requireActivity(), SettingActivity.class);
-                    intent.putExtra("caller", Constants.REQUEST_EXPENSE_SETTING_USERNAME);
+                    intent.putExtra("caller", Constants.REQ_EXPENSE_SETTING_USERNAME);
                     activityResultLauncher.launch(intent);
                 }).show();
     }
 
     private void getSettingResultBack(ActivityResult result) {
         if (result.getData() == null) return;
-        if (result.getResultCode() == Constants.REQUEST_EXPENSE_SETTING_USERNAME) {
+        if (result.getResultCode() == Constants.REQ_EXPENSE_SETTING_USERNAME) {
             userName = result.getData().getStringExtra("userName");
         }
     }

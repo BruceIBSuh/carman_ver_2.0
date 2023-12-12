@@ -27,7 +27,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -317,19 +316,19 @@ public class MainActivity extends BaseActivity implements
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if(item.getItemId() == R.id.action_garage) {
             Intent expenseIntent = new Intent(this, ExpenseActivity.class);
-            expenseIntent.putExtra("caller", Constants.REQUEST_MAIN_EXPENSE_TOTAL);
+            expenseIntent.putExtra("caller", Constants.REQ_MAIN_EXPENSE_TOTAL);
             expenseIntent.putExtra("autoId", autoId);
             activityResultLauncher.launch(expenseIntent);
 
         } else if(item.getItemId() == R.id.action_board) {
             Intent boardIntent = new Intent(this, BoardActivity.class);
-            boardIntent.putExtra("caller", Constants.REQUEST_MAIN_BOARD_GENERAL);
+            boardIntent.putExtra("caller", Constants.REQ_MAIN_BOARD_GENERAL);
             boardIntent.putExtra("autoIid", autoId);
             activityResultLauncher.launch(boardIntent);
 
         } else if(item.getItemId() == R.id.action_setting) {
             Intent settingIntent = new Intent(this, SettingActivity.class);
-            settingIntent.putExtra("caller", Constants.REQUEST_MAIN_SETTING_GENERAL);
+            settingIntent.putExtra("caller", Constants.REQ_MAIN_SETTING_GENERAL);
             activityResultLauncher.launch(settingIntent);
         }
 
@@ -459,9 +458,15 @@ public class MainActivity extends BaseActivity implements
     }
 
     @Override
-    public void onSpanClick() {
+    public void onEmptyMessageSpanClick(FuelStation station) {
         getSupportFragmentManager().beginTransaction().remove(mainEmptyFragment).commit();
-        int requestCode = Constants.REQUEST_MAIN_SETTING_RADIUS;
+        int requestCode = -1;
+        switch(station) {
+            case GAS -> requestCode = Constants.REQ_MAIN_SETTING_GAS_RADIUS;
+            case EV -> requestCode = Constants.REQ_MAIN_SETTING_EV_RADIUS;
+            case HYDRO -> requestCode = Constants.REQ_MAIN_SETTING_HYDRO_RADIUS;
+        }
+
         Intent settingIntent = new Intent(MainActivity.this, SettingActivity.class);
         settingIntent.putExtra("caller", requestCode);
         activityResultLauncher.launch(settingIntent);
@@ -507,10 +512,9 @@ public class MainActivity extends BaseActivity implements
     public void onStationProgressButtonClick(int btnId) {
         if(prevBtnId != -1) {
             progbtnList.get(prevBtnId).resetProgress();
-            getSupportFragmentManager().popBackStackImmediate();
         }
 
-        if(prevBtnId == btnId || binding.navHostFragment.getFragment() == mainEmptyFragment) {
+        if(prevBtnId == btnId) {//|| binding.navHostFragment.getFragment() == mainEmptyFragment) {
             binding.mainFab.setVisibility(View.GONE);
             binding.appbar.setExpanded(true, true);
             infoBoard = InfoBoard.GasInfo.ordinal();
@@ -763,10 +767,7 @@ public class MainActivity extends BaseActivity implements
         }
 
         binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
-        if(binding.mainFab.getVisibility() == View.VISIBLE) {
-            binding.mainFab.setVisibility(View.GONE);
-        }
-
+        if(binding.mainFab.getVisibility() == View.VISIBLE) binding.mainFab.setVisibility(View.GONE);
         binding.appbar.setExpanded(true, true);
         infoBoard = FuelStation.GAS.ordinal();
 
@@ -775,26 +776,26 @@ public class MainActivity extends BaseActivity implements
             prevBtnId = -1;
         }
 
-        if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
-            ((MainContentFragment) binding.navHostFragment.getFragment()).setRecyclerViewScroll();
-
-        } else if(binding.navHostFragment.getFragment() instanceof MainStationFragment){
+//        if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
+//            ((MainContentFragment) binding.navHostFragment.getFragment()).setRecyclerViewScroll();
+//            //mainContentFragment.setRecyclerViewScroll();
+//        } else if(binding.navHostFragment.getFragment() instanceof MainStationFragment){
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.nav_host_fragment, MainContentFragment.class, null)
                     .commit();
-        }
+//        }
 
 
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
 
         switch (result.getResultCode()) {
-            case Constants.REQUEST_MAIN_EXPENSE_TOTAL -> {
+            case Constants.REQ_MAIN_EXPENSE_TOTAL -> {
                 int total = resultIntent.getIntExtra("expense", 0);
                 mainContentFragment.updateExpensePagerFeed(autoId, total > 0);
             }
-            case Constants.REQUEST_MAIN_SETTING_GENERAL -> updateSettingResult(resultIntent);
-            case Constants.REQUEST_MAIN_SETTING_RADIUS -> {
+            case Constants.REQ_MAIN_SETTING_GENERAL -> updateSettingResult(resultIntent);
+            case Constants.REQ_MAIN_SETTING_GAS_RADIUS -> {
                 gasStationParams[1] = resultIntent.getStringExtra("searchRadius");
                 isFuelChanged = true;
                 Bundle bundle = new Bundle();
@@ -939,6 +940,11 @@ public class MainActivity extends BaseActivity implements
                 String evRadius = mSettings.getString("pref_ev_srch_radius", "5000");
                 String[] arrEvDefaults = {evRadius, evArea};
                 bundle.putStringArray("evDefaults", arrEvDefaults);
+            }
+
+            case HYDRO -> {
+                String hydroRadius = mSettings.getString("pref_hydro_radius", "10000");
+                bundle.putString("hydroRadius", hydroRadius);
             }
         }
 

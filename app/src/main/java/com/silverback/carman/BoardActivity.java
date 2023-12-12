@@ -210,7 +210,7 @@ public class BoardActivity extends BaseActivity implements
             Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG);
             snackbar.setAction(R.string.board_msg_action_setting, v -> {
                 Intent intent = new Intent(this, SettingActivity.class);
-                intent.putExtra("caller", Constants.REQUEST_BOARD_SETTING_USERNAME);
+                intent.putExtra("caller", Constants.REQ_BOARD_SETTING_USERNAME);
                 activityResultLauncher.launch(intent);
             }).show();
             return;
@@ -280,7 +280,7 @@ public class BoardActivity extends BaseActivity implements
         ClickableSpan clickableSpan = new ClickableSpan(){
             @Override
             public void onClick(@NonNull View textView) {
-                int requestCode = Constants.REQUEST_BOARD_SETTING_AUTOCLUB;
+                int requestCode = Constants.REQ_BOARD_SETTING_AUTOCLUB;
                 Intent intent = new Intent(BoardActivity.this, SettingActivity.class);
                 intent.putExtra("caller", requestCode);
                 activityResultLauncher.launch(intent);
@@ -434,13 +434,13 @@ public class BoardActivity extends BaseActivity implements
     private void getSettingResultBack(ActivityResult result) {
         if(result.getData() == null) return;
         switch(result.getResultCode()) {
-            case Constants.REQUEST_BOARD_SETTING_USERNAME:
+            case Constants.REQ_BOARD_SETTING_USERNAME:
                 String userName = result.getData().getStringExtra("userName");
                 String msg = String.format(getString(R.string.board_username_set), userName);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 break;
 
-            case Constants.REQUEST_BOARD_SETTING_AUTOCLUB:
+            case Constants.REQ_BOARD_SETTING_AUTOCLUB:
                 String autofilter = result.getData().getStringExtra("autofilter");
                 if(!TextUtils.isEmpty(autofilter)) {
                     this.jsonAutoFilter = autofilter;

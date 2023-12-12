@@ -4,7 +4,6 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -498,19 +497,29 @@ public class SettingActivity extends BaseActivity implements
 
     private void markupPreference(PreferenceFragmentCompat fragment, int caller) {
         switch (caller) {
-            case Constants.REQUEST_BOARD_SETTING_USERNAME, Constants.REQUEST_EXPENSE_SETTING_USERNAME -> {
+            case Constants.REQ_BOARD_SETTING_USERNAME, Constants.REQ_EXPENSE_SETTING_USERNAME -> {
                 Preference namePref = fragment.findPreference(Constants.USER_NAME);
                 Objects.requireNonNull(namePref).setIcon(R.drawable.setting_arrow_indicator);
             }
 
-            case Constants.REQUEST_BOARD_SETTING_AUTOCLUB -> {
+            case Constants.REQ_BOARD_SETTING_AUTOCLUB -> {
                 Preference autoPref = fragment.findPreference(Constants.AUTO_DATA);
                 Objects.requireNonNull(autoPref).setIcon(R.drawable.setting_arrow_indicator);
             }
 
-            case Constants.REQUEST_MAIN_SETTING_RADIUS -> {
-                Preference radiusPref = fragment.findPreference(Constants.SEARCH_RADIUS);
-                Objects.requireNonNull(radiusPref).setIcon(R.drawable.setting_arrow_indicator);
+            case Constants.REQ_MAIN_SETTING_GAS_RADIUS -> {
+                Preference gasRadiusPref = fragment.findPreference(Constants.SEARCH_RADIUS);
+                Objects.requireNonNull(gasRadiusPref).setIcon(R.drawable.setting_arrow_indicator);
+            }
+
+            case Constants.REQ_MAIN_SETTING_EV_RADIUS -> {
+                Preference evRadiusPref = fragment.findPreference("pref_ev_srch_radius");
+                evRadiusPref.setIcon(R.drawable.setting_arrow_indicator);
+            }
+
+            case Constants.REQ_MAIN_SETTING_HYDRO_RADIUS -> {
+                Preference hydroRadiusPref = fragment.findPreference("pref_hydro_radius");
+                hydroRadiusPref.setIcon(R.drawable.setting_arrow_indicator);
             }
         }
     }

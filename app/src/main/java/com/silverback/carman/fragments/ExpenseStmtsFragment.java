@@ -111,7 +111,7 @@ public class ExpenseStmtsFragment extends Fragment implements
                     if (!TextUtils.isEmpty(editMode)) {
                         Intent resultIntent = new Intent();
                         resultIntent.putExtra("expense", 1);
-                        requireActivity().setResult(Constants.REQUEST_MAIN_EXPENSE_TOTAL, resultIntent);
+                        requireActivity().setResult(Constants.REQ_MAIN_EXPENSE_TOTAL, resultIntent);
                         requireActivity().finish();
                     } else requireActivity().finish();
                 }

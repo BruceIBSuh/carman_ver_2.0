@@ -78,6 +78,7 @@ public class StationHydroRunnable implements Runnable {
 
                 List<HydroStationModel> itemList = response.body();
                 assert itemList != null;
+                log.i("HydroList: %s", itemList.size());
 
                 float[] results = new float[3];
                 if (itemList.size() > 0) {
