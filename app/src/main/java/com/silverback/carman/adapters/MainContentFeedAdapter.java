@@ -1,5 +1,7 @@
 package com.silverback.carman.adapters;
 
+import static com.silverback.carman.fragments.MainContentFragment.ContentType.VIEWPAGER_EXPENSE;
+
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -41,6 +43,7 @@ import com.silverback.carman.databinding.MainContentExpenseBinding;
 import com.silverback.carman.databinding.MainContentFlipperBinding;
 import com.silverback.carman.databinding.MainContentFooterBinding;
 import com.silverback.carman.databinding.MainContentNotificationBinding;
+import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -52,20 +55,13 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
 
-    public enum ContentType {
-        NOTIFICATION,
-        FLIPPER_AD,
-        VIEWPAGER_EXPENSE,
-        CARLIFE,
-        BANNER_AD,
-        FOOTER
-    }
+
 
     private static final int BoardRecent = 0;
     private static final int BoardNotification = 3;
 
     private Context context;
-    private ContentType contentType;
+    private MainContentFragment.ContentType contentType;
     private final MainContentAdapterListener mCallback;
     private final FirebaseFirestore firestore;
 
@@ -79,6 +75,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private final FirebaseRemoteConfig config;
     private final int flipperTotalPage;
+
     private final MainExpensePagerAdapter mainExpPagerAdapter;
 
     public interface MainContentAdapterListener {
@@ -115,7 +112,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        contentType = ContentType.values()[viewType];
+        contentType = MainContentFragment.ContentType.values()[viewType];
         this.context = parent.getContext();
 
         switch (contentType) {
@@ -169,7 +166,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        contentType = ContentType.values()[position];
+        contentType = MainContentFragment.ContentType.values()[position];
         switch (contentType) {
             case NOTIFICATION -> firestore.collection("admin_post")
                     .orderBy("timestamp", Query.Direction.DESCENDING)
@@ -257,22 +254,20 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
-
-
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
-            log.i("payload empty");
         } else {
-            log.i("payloads: %s", payloads);
             for(Object obj : payloads) {
                 if(obj instanceof Integer) {
-                    contentType = ContentType.values()[position];
-                    if(contentType == ContentType.VIEWPAGER_EXPENSE) {
+                    contentType = MainContentFragment.ContentType.values()[position];
+                    if(contentType == VIEWPAGER_EXPENSE) {
                         mainExpPagerAdapter.setInitParams((int)payloads.get(0));
                         expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                         mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount());
                     }
+
                     break;
+
                 }
             }
 
@@ -281,12 +276,12 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     @Override
     public int getItemCount() {
-        return ContentType.values().length;
+        return MainContentFragment.ContentType.values().length;
     }
 
     @Override
     public int getItemViewType(int position) {
-        return ContentType.values()[position].ordinal();
+        return MainContentFragment.ContentType.values()[position].ordinal();
     }
 
     private void createFlipperViewHolder() {

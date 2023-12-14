@@ -71,10 +71,10 @@
         app:icon="@drawable/ic_ev_station">
         <ListPreference
             app:title="@string/pref_ev_location"
-            app:key="pref_ev_station"
+            app:key="pref_ev_station_area"
             app:entries="@array/pref_ev_station_name"
             app:entryValues="@array/pref_ev_station_value"
-            app:defaultValue="@string/default_no_set"
+            app:defaultValue="00"
             app:useSimpleSummaryProvider="true"/>
         <ListPreference
             app:title="@string/pref_ev_radius"
@@ -91,7 +91,7 @@
         app:icon="@drawable/ic_hydrogen_station">
         <ListPreference
             app:title="@string/pref_hydro_radius"
-            app:key="pref_hydro_radius"
+            app:key="pref_hydro_srch_radius"
             app:entries="@array/list_hydro_radius_name"
             app:entryValues="@array/list_hydro_radius_value"
             app:defaultValue="25000"

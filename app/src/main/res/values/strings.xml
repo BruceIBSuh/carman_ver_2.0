@@ -401,7 +401,7 @@
     <string name="pref_snackbar_delete_no_history">정비/점검 리스트에서 삭제하시겠습니까?</string>
     <string name="pref_msg_delete_gas">즐겨찾기에서 %s를 삭제합니다</string>
     <string name="pref_msg_delete_service">즐겨찾기에서 %s를 삭제합니다</string>
-    <string name="pref_category_app_setting">앱 설정</string>
+    <string name="pref_category_app_setting">앱 버튼 설정</string>
     <string name="pref_app_geofence_title">즐겨찾기 방문 자동 알림</string>
     <string name="pref_app_geofnece_on">즐겨찾기 자동 알림 <b>설정</b></string>
     <string name="pref_app_geofence_off">즐겨찾기 자동 알림 <b>해제</b></string>

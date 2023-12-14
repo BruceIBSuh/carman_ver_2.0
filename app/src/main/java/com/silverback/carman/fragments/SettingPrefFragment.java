@@ -212,7 +212,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 queryAutoMaker(autoInfoList.get(0));
                 autoInfoPref.showProgressBar(true);
             }
-
         } else autoInfoPref.setSummaryProvider(pref -> empty);
 
         fuelPreference = findPreference("fuelType");
@@ -234,7 +233,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
                 fuelPreference.setSummary(fuelName);
                 preferenceCallback.onAutoPreferenceChanged(fuelPreference, fuelCode);
-                getChildFragmentManager().beginTransaction().remove(settingListDialog);
+                getChildFragmentManager().beginTransaction().remove(settingListDialog).commit();
             });
 
             return true;
@@ -376,7 +375,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 default:break;
             }
 
-            getChildFragmentManager().beginTransaction().remove(settingEditDialog);
+            getChildFragmentManager().beginTransaction().remove(settingEditDialog).commit();
         });
 
     }
@@ -411,27 +410,22 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     public void selectImageMedia(int opt) {
         ImageMedia media = ImageMedia.values()[opt];
-        switch(media) {
-            case GALLERY:
-                mGetContent.launch("image/*");
-                break;
+        switch (media) {
+            case GALLERY -> mGetContent.launch("image/*");
 
-            case CAMERA:
+            case CAMERA -> {
                 final String perm = Manifest.permission.CAMERA;
                 final String rationale = "permission required to use Camera";
                 final Context context = parentView.getContext();
-
                 permUtil.checkRuntimeSinglePerm(requireActivity(), perm, rationale, () -> {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US);
-                    File tmpFile = new File(requireContext().getCacheDir(), sdf.format(new Date( )) + ".jpg" );
+                    File tmpFile = new File(requireContext().getCacheDir(), sdf.format(new Date()) + ".jpg");
                     photoUri = FileProvider.getUriForFile(context, Constants.FILE_IMAGES, tmpFile);
                     mTakePicture.launch(photoUri);
                 });
-                break;
+            }
 
-            case NO_IMAGE:
-                uploadUserImage(null);
-                break;
+            case NO_IMAGE -> uploadUserImage(null);
         }
     }
 

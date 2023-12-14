@@ -18,11 +18,9 @@ import androidx.fragment.app.Fragment;
 import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.FragmentMainEmptyBinding;
+import com.silverback.carman.utils.Constants;
 
 public class MainEmptyFragment extends Fragment {
-
-    private final int flagSpanned = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
-    private final int flagSpannable = Spannable.SPAN_EXCLUSIVE_EXCLUSIVE;
 
     private final MainEmptyCallback callback;
     private FragmentMainEmptyBinding binding;
@@ -36,7 +34,7 @@ public class MainEmptyFragment extends Fragment {
 
 
     public interface MainEmptyCallback {
-        void onEmptyMessageSpanClick(MainActivity.FuelStation station);
+        void onEmptySpanClick(int requestCode, String preference);
     }
 
     public MainEmptyFragment(MainEmptyCallback callback) {
@@ -107,7 +105,7 @@ public class MainEmptyFragment extends Fragment {
         spannableString.setSpan(new ClickableSpan() {
             @Override
             public void onClick(@NonNull View view) {
-                callback.onEmptyMessageSpanClick(MainActivity.FuelStation.GAS);
+                callback.onEmptySpanClick(Constants.REQ_MAIN_SETTING_GAS, Constants.GAS_SEARCH_RADIUS);
             }
         }, start, end, Spanned.SPAN_INCLUSIVE_INCLUSIVE);
 
@@ -131,14 +129,14 @@ public class MainEmptyFragment extends Fragment {
             ss.setSpan(new ClickableSpan() {
                 @Override
                 public void onClick(@NonNull View view) {
-                    callback.onEmptyMessageSpanClick(MainActivity.FuelStation.EV);
+                    callback.onEmptySpanClick(Constants.REQ_MAIN_SETTING_EV, Constants.EV_SEARCH_RADIUS);
                 }
             }, radiusStart, radiusEnd, Spanned.SPAN_INCLUSIVE_INCLUSIVE);
 
             ss.setSpan(new ClickableSpan() {
                 @Override
                 public void onClick(@NonNull View view) {
-                    callback.onEmptyMessageSpanClick(MainActivity.FuelStation.EV);
+                    callback.onEmptySpanClick(Constants.REQ_MAIN_SETTING_EV, Constants.EV_STN_AREA);
                 }
             }, areaStart, areaEnd, Spanned.SPAN_INCLUSIVE_INCLUSIVE);
         } catch(IndexOutOfBoundsException e) { e.printStackTrace(); }
@@ -147,7 +145,7 @@ public class MainEmptyFragment extends Fragment {
     }
 
     private SpannableString getNoHydroStationMsg() {
-        String radius = String.valueOf(Integer.valueOf(hydroRadius) / 1000);
+        String radius = String.valueOf(Integer.parseInt(hydroRadius) / 1000);
         String msg = String.format(getString(R.string.main_no_hydro_station), radius, srchRadius);
         SpannableString ss = new SpannableString(msg);
         ss.setSpan(new ForegroundColorSpan(Color.RED), 0, radius.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -158,7 +156,8 @@ public class MainEmptyFragment extends Fragment {
         ss.setSpan(new ClickableSpan() {
             @Override
             public void onClick(@NonNull View view) {
-                callback.onEmptyMessageSpanClick(MainActivity.FuelStation.HYDRO);
+                callback.onEmptySpanClick(Constants.REQ_MAIN_SETTING_HYDRO, Constants.HYDRO_SEARCH_RADIUS);
+
             }
         }, radiusStart, radiusEnd, Spanned.SPAN_INCLUSIVE_INCLUSIVE);
 
