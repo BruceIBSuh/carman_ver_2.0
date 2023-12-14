@@ -41,6 +41,8 @@ import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
 import com.silverback.carman.dialogs.RegisterAutotDialog;
 import com.silverback.carman.fragments.SettingPrefFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.FavoriteGeofenceHelper;
@@ -63,6 +65,8 @@ public class SettingActivity extends BaseActivity implements
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
         SharedPreferences.OnSharedPreferenceChangeListener {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingActivity.class);
+
     public static final int REQUEST_PERM_CAMERA = 1000;
 
     private Intent resultIntent;
@@ -84,6 +88,7 @@ public class SettingActivity extends BaseActivity implements
     private int mSpinnerPos;
     private String rationale;
     private String autoInfo;
+    private String prefKey;
 
     private int MAX_REGIT_AUTO;
 
@@ -118,9 +123,12 @@ public class SettingActivity extends BaseActivity implements
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle(getString(R.string.setting_toolbar_title));
 
-        if(getIntent() != null) requestCode = getIntent().getIntExtra("caller", -1);
-        resultIntent = new Intent();
+        if(getIntent() != null) {
+            requestCode = getIntent().getIntExtra("caller", -1);
+            prefKey = getIntent().getStringExtra("preference");
+        }
 
+        resultIntent = new Intent();
         jsonDistArray = getDefaultDistrict();
         entity = new SettingPreferenceEntity();
         docRef = FirebaseFirestore.getInstance().collection("users").document(userId);
@@ -255,7 +263,7 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void onAutoPreferenceChanged(Preference preference, Object value) {
-        resultIntent.putExtra("autoId", autoId);
+        //resultIntent.putExtra("autoId", autoId);
         switch (preference.getKey()) {
             case Constants.AUTO_NAME -> {
                 spinnerAdapter.changeItem(autoNameArray.indexOfKey(autoId), (String) value);
@@ -263,29 +271,32 @@ public class SettingActivity extends BaseActivity implements
                 resultIntent.putExtra("autoName", (String) value);
                 mRoom.settingPreferenceModel().updateAutoName(autoId, (String) value);
             }
+
             case "totalMileage" -> {
                 resultIntent.putExtra("totalMileage", (int) value);
                 mRoom.settingPreferenceModel().updateTotalMileage(autoId, (int) value);
             }
+
             case "avgMileage" ->
                     mRoom.settingPreferenceModel().updateAvgMileage(autoId, (int) value);
+
             case "fuelType" -> {
                 resultIntent.putExtra("gasCode", (String) value);
                 mRoom.settingPreferenceModel().updateFuelType(autoId, (String) value);
             }
+
             case Constants.AUTO_DATA -> {
                 this.autoInfo = (String) value;
                 if (autoInfo != null) resultIntent.putExtra("autofilter", autoInfo);
             }
 
-            default -> {}
+            //default -> resultIntent.putExtra("reset", false);
         }
     }
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        resultIntent.putExtra("autoId", autoId);
-
+        //resultIntent.putExtra("autoId", autoId);
         switch (Objects.requireNonNull(key)) {
             case Constants.USER_NAME -> {
                 String userName = sharedPreferences.getString(key, null);
@@ -303,9 +314,9 @@ public class SettingActivity extends BaseActivity implements
                 }
             }
 
-            case Constants.SEARCH_RADIUS -> {
+            case Constants.GAS_SEARCH_RADIUS -> {
                 String radius = sharedPreferences.getString(key, null);
-                resultIntent.putExtra("searchRadius", radius);
+                resultIntent.putExtra("gasSrchRadius", radius);
             }
 
             case Constants.GEOFENCE_SWITCH -> {
@@ -326,8 +337,11 @@ public class SettingActivity extends BaseActivity implements
                 resultIntent.putExtra("userImage", userImage);
             }
 
-            case "pref_ev_station", "pref_ev_srch_radius" -> resultIntent.putExtra("evStationConfig", true);
-            case "pref_hydro_radius" -> resultIntent.putExtra("hydroRadius", true);
+            case Constants.EV_STN_AREA, Constants.EV_SEARCH_RADIUS  -> resultIntent.putExtra("evStationConfig", true);
+
+            case Constants.HYDRO_SEARCH_RADIUS -> resultIntent.putExtra("hydroRadius", true);
+
+            //default -> resultIntent.putExtra("reset", false);
         }
 
 
@@ -422,10 +436,13 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void updateAutoPreference(int index, int autoId) {
+        log.i("updateAutoPreference:%s, %s", index, autoId);
         this.autoId = autoId;
         resultIntent.putExtra("autoId", autoId);
+
+
         prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
-        prefLiveData.observe(this, new Observer<SettingPreferenceDao.SettingPreference>() {
+        prefLiveData.observe(this, new Observer<>() {
             @Override
             public void onChanged(SettingPreferenceDao.SettingPreference preference) {
                 SettingActivity.this.autoInfo = preference.autoInfo;
@@ -487,7 +504,7 @@ public class SettingActivity extends BaseActivity implements
                     @Nullable Bundle savedInstanceState) {
                 super.onFragmentViewCreated(fm, fragment, v, savedInstanceState);
                 if(fragment instanceof SettingPrefFragment){
-                    if(requestCode != -1) {
+                    if(requestCode != -1 && prefKey != null) {
                         markupPreference((PreferenceFragmentCompat)fragment, requestCode);
                     }
                 }
@@ -496,32 +513,46 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void markupPreference(PreferenceFragmentCompat fragment, int caller) {
+        final int markup = R.drawable.setting_arrow_indicator;
+        Preference markupPref = fragment.findPreference(prefKey);
+        if(prefKey != null && markupPref != null) {
+            markupPref.setIcon(markup);
+        }
+
+        /*
         switch (caller) {
             case Constants.REQ_BOARD_SETTING_USERNAME, Constants.REQ_EXPENSE_SETTING_USERNAME -> {
                 Preference namePref = fragment.findPreference(Constants.USER_NAME);
-                Objects.requireNonNull(namePref).setIcon(R.drawable.setting_arrow_indicator);
+                Objects.requireNonNull(namePref).setIcon(markup);
             }
 
             case Constants.REQ_BOARD_SETTING_AUTOCLUB -> {
                 Preference autoPref = fragment.findPreference(Constants.AUTO_DATA);
-                Objects.requireNonNull(autoPref).setIcon(R.drawable.setting_arrow_indicator);
+                Objects.requireNonNull(autoPref).setIcon(markup);
             }
 
-            case Constants.REQ_MAIN_SETTING_GAS_RADIUS -> {
-                Preference gasRadiusPref = fragment.findPreference(Constants.SEARCH_RADIUS);
-                Objects.requireNonNull(gasRadiusPref).setIcon(R.drawable.setting_arrow_indicator);
+            case Constants.REQ_MAIN_SETTING_GAS -> {
+                Preference gasRadiusPref = fragment.findPreference(Constants.GAS_SEARCH_RADIUS);
+                Objects.requireNonNull(gasRadiusPref).setIcon(markup);
             }
 
-            case Constants.REQ_MAIN_SETTING_EV_RADIUS -> {
-                Preference evRadiusPref = fragment.findPreference("pref_ev_srch_radius");
-                evRadiusPref.setIcon(R.drawable.setting_arrow_indicator);
+            case Constants.REQ_MAIN_SETTING_EV -> {
+                if(prefKey.equals(Constants.EV_SEARCH_RADIUS)) {
+                    Preference evRadiusPref = fragment.findPreference(Constants.EV_SEARCH_RADIUS);
+                    Objects.requireNonNull(evRadiusPref).setIcon(markup);
+                } else if(prefKey.equals(Constants.EV_STN_AREA)) {
+                    Preference evAreaPref = fragment.findPreference(Constants.EV_STN_AREA);
+                    Objects.requireNonNull(evAreaPref).setIcon(markup);
+                }
             }
 
-            case Constants.REQ_MAIN_SETTING_HYDRO_RADIUS -> {
-                Preference hydroRadiusPref = fragment.findPreference("pref_hydro_radius");
-                hydroRadiusPref.setIcon(R.drawable.setting_arrow_indicator);
+            case Constants.REQ_MAIN_SETTING_HYDRO -> {
+                Preference hydroRadiusPref = fragment.findPreference(Constants.HYDRO_SEARCH_RADIUS);
+                Objects.requireNonNull(hydroRadiusPref).setIcon(R.drawable.setting_arrow_indicator);
             }
         }
+
+         */
     }
 
     private void setLocationPermByVersion() {

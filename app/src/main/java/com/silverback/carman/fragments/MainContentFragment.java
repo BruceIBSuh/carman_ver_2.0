@@ -1,5 +1,6 @@
 package com.silverback.carman.fragments;
 
+
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,6 +23,15 @@ import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 
 public class MainContentFragment extends Fragment {
+
+    public enum ContentType {
+        NOTIFICATION,
+        FLIPPER_AD,
+        VIEWPAGER_EXPENSE,
+        CARLIFE,
+        BANNER_AD,
+        FOOTER
+    }
 
     private FragmentMainContentBinding binding;
     private MainContentFeedAdapter mAdapter;
@@ -81,12 +91,16 @@ public class MainContentFragment extends Fragment {
     }
 
     public void updateExpensePagerFeed(int autoId, boolean isNumAnimated) {
-        int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
         fragmentSharedModel.isMainNumAnimated().setValue(isNumAnimated);
-        mAdapter.notifyItemChanged(position, autoId);
+        this.autoId = autoId;
+
     }
 
     public void setRecyclerViewScroll() {
         binding.recyclerContent.smoothScrollToPosition(0);
+    }
+
+    public MainContentFeedAdapter getContentAdapter() {
+        return mAdapter;
     }
 }

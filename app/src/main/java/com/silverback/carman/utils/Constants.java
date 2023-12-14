@@ -9,9 +9,9 @@ public class Constants {
     public static final int REQ_EXPENSE_SETTING_USERNAME = 2002;
     public static final int REQ_MAIN_EXPENSE_TOTAL = 3001;
     public static final int REQ_MAIN_BOARD_GENERAL = 3002;
-    public static final int REQ_MAIN_SETTING_GAS_RADIUS = 3003;
-    public static final int REQ_MAIN_SETTING_EV_RADIUS = 3004;
-    public static final int REQ_MAIN_SETTING_HYDRO_RADIUS = 3005;
+    public static final int REQ_MAIN_SETTING_GAS = 3003;
+    public static final int REQ_MAIN_SETTING_EV = 3004;
+    public static final int REQ_MAIN_SETTING_HYDRO = 3005;
 
     public static final int GAS = 0;
     public static final int SVC = 1;
@@ -63,7 +63,10 @@ public class Constants {
     public static final String FAVORITE_GAS = "carman_pref_favorite_gas";
     public static final String FAVORITE_SVC = "carman_pref_favorite_svc";
     public static final String FUEL = "carman_pref_ls_fuel";
-    public static final String SEARCH_RADIUS = "carman_pref_search_radius";
+    public static final String GAS_SEARCH_RADIUS = "carman_pref_search_radius";
+    public static final String EV_SEARCH_RADIUS = "pref_ev_srch_radius";
+    public static final String EV_STN_AREA = "pref_ev_station_area";
+    public static final String HYDRO_SEARCH_RADIUS = "pref_hydro_srch_radius";
     public static final String ORDER = "carman_pref_ls_station_order";
     public static final String SERVICE_PERIOD = "carman_pref_svc_period";
     public static final String SERVICE_CHKLIST = "carman_pref_svc_chklist";

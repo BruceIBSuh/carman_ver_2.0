@@ -104,7 +104,6 @@ public class BoardActivity extends BaseActivity implements
         actionBar.setDisplayHomeAsUpEnabled(true);
         actionBar.setTitle(getString(R.string.board_general_title));
 
-
         chkboxList = new ArrayList<>();
         cbAutoFilter = new ArrayList<>();
 
@@ -171,30 +170,30 @@ public class BoardActivity extends BaseActivity implements
             postingPage = position;
             binding.fabBoardWrite.setVisibility(View.VISIBLE);
 
-            switch(PostingBoard.values()[position]) {
-                case RECENT: case POPULAR:
+            switch (PostingBoard.values()[position]) {
+                case RECENT, POPULAR -> {
                     animAutoFilter(false);
                     final String general = getString(R.string.board_general_title);
                     actionBar.setTitle(general);
-                    break;
+                }
 
-                case AUTOCLUB:
+                case AUTOCLUB -> {
                     animAutoFilter(true);
-                    if(cbAutoFilter.size() > 0) {
+                    if (cbAutoFilter.size() > 0) {
                         clubTitle = createAutoClubTitle();
                         actionBar.setTitle(clubTitle);
                     } else {
                         final String autoclub = getString(R.string.board_tab_title_autoclub);
                         Objects.requireNonNull(getSupportActionBar()).setTitle(autoclub);
                     }
-                    break;
+                }
 
-                case NOTI:
+                case NOTI -> {
                     animAutoFilter(false);
                     binding.fabBoardWrite.setVisibility(View.INVISIBLE);
                     final String noti = getString(R.string.board_tab_title_notification);
                     actionBar.setTitle(noti);
-                    break;
+                }
             }
         }
     };
@@ -330,14 +329,15 @@ public class BoardActivity extends BaseActivity implements
             chkboxList.add(i, cb);
 
             if(jsonAutoArray.isNull(i)) {
-                switch(AutoFilter.values()[i]) {
-                    case AUTOMAKER:
+                switch (AutoFilter.values()[i]) {
+                    case AUTOMAKER -> {
                         setNoAutoFilterText();
                         binding.imgbtnLock.setVisibility(View.GONE);
                         return;
-                    case MODELNAME: cb.setText(R.string.pref_auto_model); break;
-                    case ENGINETYPE: cb.setText(R.string.pref_engine_type);break;
-                    case AUTOYEAR: cb.setText(R.string.board_filter_year);break;
+                    }
+                    case MODELNAME -> cb.setText(R.string.pref_auto_model);
+                    case ENGINETYPE -> cb.setText(R.string.pref_engine_type);
+                    case AUTOYEAR -> cb.setText(R.string.board_filter_year);
                 }
 
                 cb.setEnabled(false);
@@ -388,12 +388,10 @@ public class BoardActivity extends BaseActivity implements
     }
 
     public void chooseImageMedia(int media) {
-        switch(Media.values()[media]) {
-            case GALLEARY:
-                mGetContent.launch("image/*");
-                break;
+        switch (Media.values()[media]) {
+            case GALLEARY -> mGetContent.launch("image/*");
 
-            case CAMERA:
+            case CAMERA -> {
                 permCheckUtil.setPermissionLauncher(permLauncher, null);
                 String rationale = getString(R.string.rationale_camera);
                 String permission = Manifest.permission.CAMERA;
@@ -403,9 +401,7 @@ public class BoardActivity extends BaseActivity implements
                     photoUri = FileProvider.getUriForFile(this, Constants.FILE_IMAGES, tmpFile);
                     mTakePicture.launch(photoUri);
                 });
-                break;
-
-            default: break;
+            }
         }
     }
 
@@ -433,36 +429,35 @@ public class BoardActivity extends BaseActivity implements
 
     private void getSettingResultBack(ActivityResult result) {
         if(result.getData() == null) return;
-        switch(result.getResultCode()) {
-            case Constants.REQ_BOARD_SETTING_USERNAME:
+        switch (result.getResultCode()) {
+            case Constants.REQ_BOARD_SETTING_USERNAME -> {
                 String userName = result.getData().getStringExtra("userName");
                 String msg = String.format(getString(R.string.board_username_set), userName);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
-                break;
+            }
 
-            case Constants.REQ_BOARD_SETTING_AUTOCLUB:
+            case Constants.REQ_BOARD_SETTING_AUTOCLUB -> {
                 String autofilter = result.getData().getStringExtra("autofilter");
-                if(!TextUtils.isEmpty(autofilter)) {
+                if (!TextUtils.isEmpty(autofilter)) {
                     this.jsonAutoFilter = autofilter;
                     try {
                         JSONArray jsonArray = new JSONArray(autofilter);
                         cbAutoFilter.add(0, jsonArray.get(0).toString());
 
-                        for(int i = 0; i < jsonArray.length(); i++) {
+                        for (int i = 0; i < jsonArray.length(); i++) {
                             final String key = Constants.AUTOFILTER + i;
-                            if(i == 0) mSettings.edit().putBoolean(key, true).apply();
+                            if (i == 0) mSettings.edit().putBoolean(key, true).apply();
                             else mSettings.edit().putBoolean(key, false).apply();
                         }
 
                         postingPage = PostingBoard.AUTOCLUB.ordinal();
                         pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
 
-                    } catch(JSONException e) {e.printStackTrace();}
+                    } catch (JSONException e) {
+                        e.printStackTrace();
+                    }
                 }
-
-                break;
-
-            default: break;
+            }
         }
     }
 
