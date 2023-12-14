@@ -815,15 +815,15 @@ public class MainActivity extends BaseActivity implements
         int autoId = resultIntent.getIntExtra("autoId", -1);
         if(autoId == -1) return;
 
-        mSettings.edit().putInt("autoId", autoId).apply();
-        this.autoId = autoId;
-        mainContentFragment.updateExpensePagerFeed(autoId, true);
-
         mRoom.settingPreferenceModel().loadAutoPreference(autoId).observe(this, pref -> {
             if(pref == null) return;
             this.gasCode = pref.fuelType;
             setGasSpinnerSelection(gasCode);
         });
+
+        mSettings.edit().putInt("autoId", autoId).apply();
+        this.autoId = autoId;
+        mainContentFragment.updateExpensePagerFeed(autoId, true);
 
         String district = resultIntent.getStringExtra("distCode");
         String searchRadius = resultIntent.getStringExtra("searchRadius");
@@ -850,7 +850,6 @@ public class MainActivity extends BaseActivity implements
 
         boolean isHydroRadiusUpdated = resultIntent.getBooleanExtra("hydroRadius", false);
         if(isHydroRadiusUpdated) stnHydroTask = null;
-
     }
 
     private void downloadDialogContent(String title, String path, boolean isFullScreen) {

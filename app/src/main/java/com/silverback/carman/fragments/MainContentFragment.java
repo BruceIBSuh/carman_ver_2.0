@@ -11,17 +11,26 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.MainContentFeedAdapter;
 import com.silverback.carman.databinding.FragmentMainContentBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class MainContentFragment extends Fragment {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFragment.class);
 
     private FragmentMainContentBinding binding;
     private MainContentFeedAdapter mAdapter;
@@ -55,7 +64,6 @@ public class MainContentFragment extends Fragment {
 
         mAdapter = new MainContentFeedAdapter(requireActivity(), this);
         mAdapter.setExpenseFeedParams(autoId);
-
         binding.recyclerContent.addItemDecoration(divider);
         binding.recyclerContent.setLayoutManager(new LinearLayoutManager(getActivity()));
         binding.recyclerContent.setAdapter(mAdapter);
@@ -81,6 +89,7 @@ public class MainContentFragment extends Fragment {
     }
 
     public void updateExpensePagerFeed(int autoId, boolean isNumAnimated) {
+        log.i("update expense: %s", autoId);
         int position = MainContentFeedAdapter.ContentType.VIEWPAGER_EXPENSE.ordinal();
         fragmentSharedModel.isMainNumAnimated().setValue(isNumAnimated);
         mAdapter.notifyItemChanged(position, autoId);

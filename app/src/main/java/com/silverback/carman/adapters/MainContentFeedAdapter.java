@@ -41,12 +41,16 @@ import com.silverback.carman.databinding.MainContentExpenseBinding;
 import com.silverback.carman.databinding.MainContentFlipperBinding;
 import com.silverback.carman.databinding.MainContentFooterBinding;
 import com.silverback.carman.databinding.MainContentNotificationBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.YoutubePostingtUtil;
 
 import java.util.List;
 
 public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
 
     public enum ContentType {
         NOTIFICATION,
@@ -75,7 +79,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private final FirebaseRemoteConfig config;
     private final int flipperTotalPage;
-
     private final MainExpensePagerAdapter mainExpPagerAdapter;
 
     public interface MainContentAdapterListener {
@@ -254,9 +257,13 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
+
+
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
+            log.i("payload empty");
         } else {
+            log.i("payloads: %s", payloads);
             for(Object obj : payloads) {
                 if(obj instanceof Integer) {
                     contentType = ContentType.values()[position];
