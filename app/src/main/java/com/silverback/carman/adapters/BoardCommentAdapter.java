@@ -113,7 +113,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());
         imm = ((InputMethodManager)fragment.requireContext().getSystemService(INPUT_METHOD_SERVICE));
         divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST,
-                0, ContextCompat.getColor(fragment.requireContext(), R.color.recyclerDivider));
+                0, ContextCompat.getColor(fragment.requireContext(), R.color.bgDivider));
 
         viewerRef = firestore.collection("users").document(viewerId);
         viewerRef.get().addOnCompleteListener(task -> {

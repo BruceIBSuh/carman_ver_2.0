@@ -138,7 +138,7 @@ public class StationMapActivity extends AppCompatActivity implements
             Station stn = Station.values()[category];
 
             LinearLayoutManager layout = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
-            int color = ContextCompat.getColor(this, R.color.recyclerDivider);
+            int color = ContextCompat.getColor(this, R.color.bgDivider);
             RecyclerItemDecoUtil itemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, color);
 
             binding.recyclerComments.setLayoutManager(layout);

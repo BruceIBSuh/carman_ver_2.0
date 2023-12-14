@@ -152,7 +152,7 @@ public class ExpenseServiceFragment extends Fragment implements
 
         binding.recyclerServiceItems.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.recyclerServiceItems.setHasFixedSize(true);
-        int divColor = ContextCompat.getColor(requireContext(), R.color.recyclerDivider);
+        int divColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_EXPENSE, 0, divColor);
         binding.recyclerServiceItems.addItemDecoration(divider);
         mAdapter = new ExpenseSvcItemAdapter(requireContext(), jsonServiceArray, option, this);

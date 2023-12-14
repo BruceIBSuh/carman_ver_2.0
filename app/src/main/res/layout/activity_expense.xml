@@ -28,7 +28,7 @@
                 android:orientation="vertical"
                 android:layout_marginTop="?attr/actionBarSize"
                 android:layout_marginBottom="?attr/actionBarSize"
-                android:background="@color/recyclerDivider"
+                android:background="@color/bgDivider"
                 app:layout_collapseMode="parallax" >
                 <FrameLayout
                     android:id="@+id/topframe_expense"

@@ -10,7 +10,12 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
+
 public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(RecyclerItemDecoUtil.class);
 
     private RecyclerStickyHeaderListener mListener;
     private final int dividerHeight;
@@ -45,7 +50,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
     public void getItemOffsets(@NonNull Rect outrect, @NonNull View view,
                                @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
         super.getItemOffsets(outrect, view, parent, state);
-        outrect.bottom = dividerHeight;
     }
 
     @Override
@@ -59,12 +63,13 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         float left = parent.getPaddingStart() + padding;
         float right = parent.getWidth() - parent.getPaddingEnd() - padding;
         RecyclerView.LayoutParams params;
-
         for(int i = 0; i < parent.getChildCount(); i++) {
             View child = parent.getChildAt(i);
             params = (RecyclerView.LayoutParams)child.getLayoutParams();
-            float top = child.getBottom() + params.bottomMargin + padding;
-            float bottom = top + dividerHeight - padding;
+            log.i("bottom margin: %s, %s, %s", padding, params.topMargin, params.bottomMargin);
+            int top = child.getBottom();// + params.bottomMargin + padding;
+            float bottom = top + dividerHeight + params.topMargin - padding;
+            log.i("divider: %s, %s, %s", padding, top, bottom);
             c.drawRect(left, top, right, bottom, paint);
         }
 

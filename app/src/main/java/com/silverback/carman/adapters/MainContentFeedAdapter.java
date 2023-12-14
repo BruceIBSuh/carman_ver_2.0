@@ -159,7 +159,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 return new ViewHolder(notiBinding.getRoot());
             }
 
-
         }
     }
 
@@ -289,8 +288,9 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         flipperBinding.flipperAd.setFlipInterval(20000);
         flipperBinding.flipperAd.setOutAnimation(context, android.R.anim.slide_out_right);
         flipperBinding.flipperAd.setInAnimation(context, android.R.anim.slide_in_left);
-        flipperBinding.tvTotalPage.setText(String.valueOf(config.getLong("viewflipper_total_page")));
 
+        final int flipPages = (int)config.getLong("viewflipper_total_page");
+        flipperBinding.tvTotalPage.setText(String.valueOf(flipPages));
         flipperBinding.flipperAd.getInAnimation().setAnimationListener(new Animation.AnimationListener() {
             @Override
             public void onAnimationStart(Animation animation) {
@@ -306,6 +306,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         params = new FrameLayout.LayoutParams(
                 ViewFlipper.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         );
+
     }
 
     private void bindFlipperImages(QueryDocumentSnapshot doc) {
@@ -327,8 +328,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                     public boolean onResourceReady(
                             @NonNull Drawable resource, @NonNull Object model,
                             Target<Drawable> target, @NonNull DataSource dataSource,
-                            boolean isFirstResource) {
-
+                            boolean isFirstResource)
+                    {
                         imgview.setScaleType(ImageView.ScaleType.FIT_XY);
                         return false;
                     }

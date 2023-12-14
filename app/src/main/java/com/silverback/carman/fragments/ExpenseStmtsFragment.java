@@ -74,7 +74,7 @@ public class ExpenseStmtsFragment extends Fragment implements
         binding.recyclerStats.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recyclerStats.setHasFixedSize(false);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_EXPENSE, 0,
-                ContextCompat.getColor(requireContext(), R.color.recyclerDivider));
+                ContextCompat.getColor(requireContext(), R.color.bgDivider));
         binding.recyclerStats.addItemDecoration(divider);
         mAdapter = new ExpenseStmtsAdapter(this);
         binding.recyclerStats.setAdapter(mAdapter);

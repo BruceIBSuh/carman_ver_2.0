@@ -149,7 +149,7 @@ public class BoardPagerFragment extends Fragment implements
                 android.graphics.PorterDuff.Mode.SRC_IN);
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
-        final int dividerColor = ContextCompat.getColor(requireContext(), R.color.recyclerDivider);
+        final int dividerColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);
 
         /*
         RecyclerItemDecoUtil itemDeco = (currentPage == 3) ?

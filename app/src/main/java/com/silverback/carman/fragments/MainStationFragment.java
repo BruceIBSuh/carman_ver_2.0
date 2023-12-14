@@ -124,7 +124,7 @@ public class MainStationFragment extends Fragment implements
         binding = FragmentMainStationBinding.inflate(inflater, container, false);
         binding.recyclerStation.setVisibility(View.VISIBLE);
 
-        final int divColor = ContextCompat.getColor(requireContext(), R.color.recyclerDivider);
+        final int divColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);
         RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIV_MAIN_STN_HEIGT, 0, divColor);
 
         binding.recyclerStation.setLayoutManager(new LinearLayoutManager(getContext()));

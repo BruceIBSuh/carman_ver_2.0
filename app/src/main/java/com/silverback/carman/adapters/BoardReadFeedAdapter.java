@@ -171,7 +171,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 commentBinding = BoardReadCommentBinding.inflate(inflater, parent, false);
                 LinearLayoutManager layout = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
                 RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST,
-                        0, ContextCompat.getColor(context, R.color.recyclerDivider));
+                        0, ContextCompat.getColor(context, R.color.bgDivider));
                 commentBinding.recyclerComments.setHasFixedSize(false);
                 commentBinding.recyclerComments.setLayoutManager(layout);
                 commentBinding.recyclerComments.addItemDecoration(divider);

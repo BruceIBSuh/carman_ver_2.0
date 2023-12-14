@@ -60,7 +60,7 @@ public class MainContentFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
 
         binding = FragmentMainContentBinding.inflate(inflater, container, false);
-        final int divColor = ContextCompat.getColor(requireContext(), R.color.recyclerDivider);
+        final int divColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
 
         mAdapter = new MainContentFeedAdapter(requireActivity(), this);

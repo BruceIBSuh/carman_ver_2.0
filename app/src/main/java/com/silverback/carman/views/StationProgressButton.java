@@ -112,7 +112,7 @@ public class StationProgressButton extends LinearLayout {
 
     public void resetProgress(){
         binding.progressBar.setIndeterminate(false);
-        pbColorRef = ContextCompat.getColor(context, R.color.recyclerDivider);
+        pbColorRef = ContextCompat.getColor(context, R.color.bgDivider);
         binding.progressBar.setBackgroundColor(pbColorRef);
         binding.progressBar.setScaleY(1f);
     }
