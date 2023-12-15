@@ -1,6 +1,7 @@
 package com.silverback.carman.adapters;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -69,6 +70,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             String weekend = (TextUtils.isEmpty(obj.satOpen)) ?
                     String.format("%s-%s", obj.sunOpen, obj.sunClose) :
                     String.format("%s-%s", obj.satOpen, obj.satClose);
+
             if(obj.satOpen == null && obj.sunOpen == null) {
                 binding.tvLabelWeekend.setVisibility(View.GONE);
                 binding.tvValueWeekend.setVisibility(View.GONE);
@@ -119,7 +121,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
                     return oldItem.hydroId.equals(newItem.hydroId) && oldItem.hydroName.equals(newItem.hydroName);
                 }
             };
-
 
     private String decodeHydroBizhour(String code) {
         enum DAY {Mon,Tues,Wed,Thurs,Fri,Sat,Sun,Holiday}

@@ -5,7 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layout_gravity="center_vertical"
-
     android:visibility="visible"
     tools:showIn="@layout/activity_main">
 
@@ -16,11 +15,11 @@
         android:background="#A5D6A7"
         app:avgPriceDown="@color/priceDown"
         app:avgPriceUp="@color/priceUp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="@+id/viewpager_price"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" >
-
+        app:layout_constraintTop_toTopOf="parent">
     </com.silverback.carman.views.OpinetAvgPriceView>
+
     <View
         android:id="@+id/view_subtitle_spinner"
         android:layout_width="0dp"
@@ -64,9 +63,40 @@
         android:layout_marginTop="3dp"
         android:background="#B6DC8A"
         android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/view_subtitle_spinner"
         app:layout_constraintTop_toBottomOf="@+id/view_subtitle_spinner" />
+
+    <RelativeLayout
+        android:id="@+id/layout_opendata"
+        android:visibility="gone"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/bgDivider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/viewpager_price">
+
+        <ImageView
+            android:id="@+id/imageView4"
+            android:layout_width="50dp"
+            android:layout_height="20dp"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentTop="true"
+            android:contentDescription="@null"
+            android:src="@drawable/logo_public_data" />
+
+        <TextView
+            android:id="@+id/tv_content_provider"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="3dp"
+            android:layout_alignParentEnd="true"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentBottom="true"
+            tools:ignore="RelativeOverlap" />
+
+    </RelativeLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -9,20 +9,20 @@
     android:padding="8dp">
 
     <ImageView
-        android:id="@+id/img_chgr_open"
+        android:id="@+id/img_hydro_open"
         android:layout_width="18dp"
         android:layout_height="18dp"
         android:layout_marginStart="8dp"
         android:contentDescription="@null"
         android:src="@android:drawable/presence_online"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/tv_green"
+        app:layout_constraintEnd_toStartOf="@+id/tv_hydro_green"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
-        android:id="@+id/tv_green"
+        android:id="@+id/tv_hydro_green"
         android:layout_width="wrap_content"
         android:layout_height="19dp"
         android:layout_marginStart="8dp"
@@ -30,26 +30,26 @@
         android:textSize="@dimen/evbar"
         android:textColor="@android:color/white"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/img_charging"
+        app:layout_constraintEnd_toStartOf="@+id/img_hydro_close"
         app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/img_chgr_open"
+        app:layout_constraintStart_toEndOf="@+id/img_hydro_open"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView
-        android:id="@+id/img_charging"
+        android:id="@+id/img_hydro_close"
         android:layout_width="18dp"
         android:layout_height="18dp"
         android:layout_marginStart="32dp"
         android:contentDescription="@null"
         android:src="@android:drawable/presence_away"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/tv_charging"
+        app:layout_constraintEnd_toStartOf="@+id/tv_hydro_close"
         app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/tv_green"
+        app:layout_constraintStart_toEndOf="@+id/tv_hydro_green"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
-        android:id="@+id/tv_charging"
+        android:id="@+id/tv_hydro_close"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
@@ -57,26 +57,26 @@
         android:textSize="@dimen/evbar"
         android:textColor="@android:color/white"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/img_no_use"
+        app:layout_constraintEnd_toStartOf="@+id/img_hydro_dayoff"
         app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/img_charging"
+        app:layout_constraintStart_toEndOf="@+id/img_hydro_close"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView
-        android:id="@+id/img_no_use"
+        android:id="@+id/img_hydro_dayoff"
         android:layout_width="18dp"
         android:layout_height="18dp"
         android:layout_marginStart="32dp"
         android:contentDescription="@null"
         android:src="@android:drawable/presence_busy"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/tv_no_use"
+        app:layout_constraintEnd_toStartOf="@+id/tv_hydro_dayoff"
         app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/tv_charging"
+        app:layout_constraintStart_toEndOf="@+id/tv_hydro_close"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
-        android:id="@+id/tv_no_use"
+        android:id="@+id/tv_hydro_dayoff"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
@@ -84,7 +84,7 @@
         android:textSize="@dimen/evbar"
         android:textColor="@android:color/white"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/img_no_use"
+        app:layout_constraintStart_toEndOf="@+id/img_hydro_dayoff"
         app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

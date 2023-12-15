@@ -65,6 +65,9 @@
     <string name="weekend">주말:</string>
     <string name="dayoff">휴일:</string>
     <string name="yearround">연중무휴</string>
+    <string name="main_hydro_open">영업중</string>
+    <string name="main_hydro_close">영업종료</string>
+    <string name="main_hydro_dayoff">휴무일</string>
 
     <string name="main_chgr_label_start">충전시작:</string>
     <string name="main_chgr_label_last">충전종료:</string>

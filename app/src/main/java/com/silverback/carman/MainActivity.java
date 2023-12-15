@@ -97,7 +97,7 @@ public class MainActivity extends BaseActivity implements
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
-    public enum InfoBoard { GasInfo, EvInfo }
+    public enum InfoBoard { GasInfo, EvInfo, HydroInfo }
 
     @Keep
     private BoardReadFragment readPostFragment;
@@ -231,11 +231,12 @@ public class MainActivity extends BaseActivity implements
         imgResUtil = new ApplyImageResourceUtil(this);
 
         binding.appbar.addOnOffsetChangedListener((appbar, offset) -> {
-            binding.viewSwitcher.setDisplayedChild(infoBoard);
+            binding.viewflipper.setDisplayedChild(infoBoard);
             float infobarAlpha = (float)(Math.abs(offset)) / binding.appbar.getTotalScrollRange();
-            binding.viewSwitcher.setAlpha(infobarAlpha);
+            binding.viewflipper.setAlpha(infobarAlpha);
+
             int infobarVisibility = (Math.abs(offset) < 10)? View.GONE : View.VISIBLE;
-            binding.viewSwitcher.setVisibility(infobarVisibility);
+            binding.viewflipper.setVisibility(infobarVisibility);
         });
 
         binding.mainTopFrame.spinnerGas.setOnItemSelectedListener(this);
@@ -423,10 +424,8 @@ public class MainActivity extends BaseActivity implements
     public void onStationsSet(int progbtnId) {
         FuelStation station = FuelStation.values()[progbtnId];
         binding.mainFab.setVisibility(View.GONE);
-
-        if(binding.viewSwitcher.getVisibility() == View.GONE) {
-            binding.viewSwitcher.setVisibility(View.VISIBLE);
-        }
+        binding.mainTopFrame.layoutOpendata.setVisibility(View.VISIBLE);
+        binding.viewflipper.setVisibility(View.VISIBLE);
 
         switch (station) {
             case GAS -> {
@@ -435,10 +434,8 @@ public class MainActivity extends BaseActivity implements
             }
 
             case EV -> infoBoard = InfoBoard.EvInfo.ordinal();
-            case HYDRO -> {
-                infoBoard = -1;
-                binding.viewSwitcher.setVisibility(View.GONE);
-            }
+
+            case HYDRO -> infoBoard = InfoBoard.HydroInfo.ordinal();
         }
 
         binding.appbar.setExpanded(true, true);
@@ -508,6 +505,7 @@ public class MainActivity extends BaseActivity implements
 
         if(prevBtnId == btnId) {//|| binding.navHostFragment.getFragment() == mainEmptyFragment) {
             binding.mainFab.setVisibility(View.GONE);
+            binding.mainTopFrame.layoutOpendata.setVisibility(View.GONE);
             binding.appbar.setExpanded(true, true);
             infoBoard = InfoBoard.GasInfo.ordinal();
             prevBtnId = -1;
