@@ -10,7 +10,7 @@ import java.util.List;
 
 public class StationGasTask extends ThreadTask implements
         StationGasRunnable.StationListMethod,
-        StationInfoRunnable.StationInfoMethods,
+        StationGasInfoRunnable.StationInfoMethods,
         StationFavRunnable.StationFavoriteMethods {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationGasTask.class);
@@ -25,7 +25,7 @@ public class StationGasTask extends ThreadTask implements
     private StationViewModel viewModel;
     private final Runnable mStnListRunnable;
     private List<StationGasRunnable.GasStationItem> mStationList;
-    private final SparseArray<StationInfoRunnable.Info> mStationInfoArray;
+    private final SparseArray<StationGasInfoRunnable.Info> mStationInfoArray;
     private Location mLocation;
     private String[] defaultParams;
     private String stationId;
@@ -47,7 +47,7 @@ public class StationGasTask extends ThreadTask implements
 
     Runnable getStnInfoRunnable(int index) {
         StationGasRunnable.GasStationItem item = mStationList.get(index);
-        return new StationInfoRunnable(index, item, this);
+        return new StationGasInfoRunnable(index, item, this);
     }
 
     Runnable getFavoriteRunnable() { return new StationFavRunnable(this); }
@@ -86,7 +86,7 @@ public class StationGasTask extends ThreadTask implements
     }
 
     @Override
-    public void setStationInfo(int index, StationInfoRunnable.Info info) {
+    public void setStationInfo(int index, StationGasInfoRunnable.Info info) {
         mStationInfoArray.put(index, info);
         if(count == mStationInfoArray.size()) {
             viewModel.getStationInfoArray().postValue(mStationInfoArray);

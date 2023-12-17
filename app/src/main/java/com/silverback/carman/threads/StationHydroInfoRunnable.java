@@ -1,0 +1,169 @@
+package com.silverback.carman.threads;
+
+import static com.silverback.carman.threads.StationHydroTask.HYDRO_TASK_FAIL;
+import static com.silverback.carman.threads.StationHydroTask.HYDRO_TASK_SUCCESS;
+
+import android.location.Location;
+import android.os.Process;
+import android.util.SparseArray;
+
+import androidx.annotation.NonNull;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.SerializedName;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
+
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
+import retrofit2.http.GET;
+
+public class StationHydroInfoRunnable implements Runnable {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroInfoRunnable.class);
+
+    private static final String baseUrl = "https://el.h2nbiz.or.kr/api/chrstnList/";
+    private static final String apiKey = "FH2urst1WL61F4tkPb70E3M77FUgwH23j1Fn3d8J6rp4I2y3Nt6x522WwQ09Go0Q";
+
+    private List<StationHydroRunnable.HydroStationModel> hydroList;
+    private SparseArray<HydroInfoModel> sparseHydroArray;
+    private StationHydroCallback callback;
+    private String hydroId;
+
+    public interface StationHydroCallback {
+        void setHydroInfoTaskThread(Thread thread);
+        void setHydroInfo(SparseArray<HydroInfoModel> sparseArray);
+    }
+
+    public interface RetrofitApi {
+        @GET("currentInfo")
+        Call<List<HydroInfoModel>> getData();
+    }
+
+    public StationHydroInfoRunnable(List<StationHydroRunnable.HydroStationModel> hydroList,
+                                    StationHydroCallback callback) {
+        this.hydroList = hydroList;
+        this.callback = callback;
+        this.sparseHydroArray = new SparseArray<>();
+    }
+
+
+    @Override
+    public void run() {
+        callback.setHydroInfoTaskThread(Thread.currentThread());
+        android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+
+        for(StationHydroRunnable.HydroStationModel model : hydroList) {
+            log.i("hydro: %s", model.hydroName);
+        }
+
+        Call<List<HydroInfoModel>> call = RetrofitClient.getIntance().getRetrofitApi().getData();
+
+        call.enqueue(new Callback<>() {
+            @Override
+            public void onResponse(@NonNull Call<List<HydroInfoModel>> call,
+                                   @NonNull Response<List<HydroInfoModel>> response) {
+
+                List<HydroInfoModel> itemList = response.body();
+                List<HydroInfoModel> filteredList = itemList.stream()
+                        .filter(two -> hydroList.stream().anyMatch(one ->
+                                        one.hydroId.equals(two.hydroId)))
+                        .collect(Collectors.toList());
+
+                int index = 0;
+                for(StationHydroRunnable.HydroStationModel stationModel : hydroList) {
+                    for(HydroInfoModel infoModel : filteredList) {
+                        if(stationModel.hydroId.equals(infoModel.hydroId)) {
+                            log.i("same hydroId: %s, %s", index, stationModel.hydroName);
+                            //callback.setHydroInfo(index, infoModel);
+                            sparseHydroArray.append(index, infoModel);
+                            break;
+                        }
+                    }
+                    index ++;
+                }
+
+                callback.setHydroInfo(sparseHydroArray);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<HydroInfoModel>> call, @NonNull Throwable t) {
+                log.e("hydroInfo failed");
+            }
+        });
+
+    }
+
+    private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
+            .connectTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .addInterceptor(chain -> {
+                Request original = chain.request();
+                Request.Builder builder = original.newBuilder().header("Authorization", apiKey);
+                return chain.proceed(builder.build());
+            })
+            .build();
+
+    private static class RetrofitClient {
+        private final StationHydroInfoRunnable.RetrofitApi retrofitApi;
+        private RetrofitClient() {
+            Gson gson = new GsonBuilder().setLenient().create();
+            Retrofit retrofit = new Retrofit.Builder()
+                    .baseUrl(baseUrl)
+                    .client(okHttpClient)
+                    .addConverterFactory(GsonConverterFactory.create(gson))
+                    .build();
+            retrofitApi = retrofit.create(StationHydroInfoRunnable.RetrofitApi.class);
+        }
+
+        private static class LazyHolder { static final RetrofitClient sInstance = new RetrofitClient();}
+        public static RetrofitClient getIntance() { return RetrofitClient.LazyHolder.sInstance;}
+        public RetrofitApi getRetrofitApi() { return retrofitApi; }
+    }
+
+    public static class HydroInfoModel {
+        @SerializedName("chrstn_mno")
+        public String hydroId;
+
+        @SerializedName("chrstn_nm")
+        public String hydroName;
+
+        @SerializedName("prfect_elctc_posbl_alge")
+        public int chgrCapa;
+
+        @SerializedName("wait_vhcle_alge")
+        public int waitingVehicle;
+
+        @SerializedName("cnf_sttus_cd")
+        public int state;
+
+        @SerializedName("cnf_sttus_nm")
+        public String stnState;
+
+        @SerializedName("oper_sttus_cd")
+        public int operation;
+
+        @SerializedName("oper_sttus_nm")
+        public String stnOperation;
+
+        @SerializedName("pos_sttus_cd")
+        public int pos;
+
+        @SerializedName("pos_sttus_nm")
+        public String posState;
+
+        @SerializedName("last_mdfcn_dt")
+        public String lastUpdate;
+    }
+}

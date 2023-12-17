@@ -2,7 +2,7 @@ package com.silverback.carman.threads;
 
 import static com.silverback.carman.threads.StationGasTask.DOWNLOAD_STATION_INFO;
 import static com.silverback.carman.threads.StationGasTask.TASK_FAILED;
-import static com.silverback.carman.threads.StationInfoRunnable.RetrofitApi.BASE_URL;
+import static com.silverback.carman.threads.StationGasInfoRunnable.RetrofitApi.BASE_URL;
 
 import android.os.Process;
 import androidx.annotation.NonNull;
@@ -20,7 +20,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
 
-public class StationInfoRunnable implements Runnable {
+public class StationGasInfoRunnable implements Runnable {
 
    private final StationInfoMethods callback;
    private final StationGasRunnable.GasStationItem gasStation;
@@ -33,7 +33,7 @@ public class StationInfoRunnable implements Runnable {
 
    }
 
-   public StationInfoRunnable(int index, StationGasRunnable.GasStationItem station, StationInfoMethods callback) {
+   public StationGasInfoRunnable(int index, StationGasRunnable.GasStationItem station, StationInfoMethods callback) {
       this.callback = callback;
       this.index = index;
       this.gasStation = station;
@@ -50,7 +50,7 @@ public class StationInfoRunnable implements Runnable {
                   .getRetrofitApi()
                   .getStationInfoModel("F186170711", gasStation.stnId, "json");
 
-         call.enqueue(new Callback<StationInfoModel>() {
+         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<StationInfoModel> call,
                                    @NonNull Response<StationInfoModel> response) {

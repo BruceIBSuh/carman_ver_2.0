@@ -29,8 +29,9 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
+import com.silverback.carman.threads.StationHydroInfoRunnable;
 import com.silverback.carman.threads.StationHydroRunnable;
-import com.silverback.carman.threads.StationInfoRunnable;
+import com.silverback.carman.threads.StationGasInfoRunnable;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 
@@ -41,7 +42,7 @@ public class MainStationFragment extends Fragment implements
         StationEvAdapter.OnEvItemClickListener,
         StationHydroAdapter.OnHydroItemClickListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainStationFragment.class);
+    //private static final LoggingHelper log = LoggingHelperFactory.create(MainStationFragment.class);
 
     private final OnStationFragmentCallback callback;
     private MainActivity.FuelStation fuelStation;
@@ -109,6 +110,12 @@ public class MainStationFragment extends Fragment implements
         hydroAdapter = new StationHydroAdapter(this);
     }
 
+    public void setHydroInfoArray(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
+        for(int i = 0; i < sparseArray.size(); i++) {
+            hydroAdapter.notifyItemChanged(sparseArray.keyAt(i), sparseArray.valueAt(i));
+        }
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -138,7 +145,6 @@ public class MainStationFragment extends Fragment implements
             case GAS -> setGasStations();
             case EV -> setEvStations();
             case HYDRO -> setHydroStations();
-            default -> {}
         }
 
         return binding.getRoot();
@@ -154,7 +160,6 @@ public class MainStationFragment extends Fragment implements
     @Override
     public void onEvItemClicked(int position) {
         StationEvRunnable.EvChargerItem evChargerItem = evSimpleList.get(position).getItem();
-        log.i("EV Location: %s, %s", evChargerItem.lat, evChargerItem.lng);
 
         Intent evIntent = new Intent(getActivity(), StationMapActivity.class);
         evIntent.putExtra("station", fuelStation.ordinal());
@@ -204,25 +209,6 @@ public class MainStationFragment extends Fragment implements
         hydroIntent.putExtra("hydroModel", hydro);
         startActivity(hydroIntent);
 
-
-        /*
-        StationHydroRunnable.HydroStationModel hydro = hydroList.get(position);
-
-        Intent hydroIntent = new Intent(getActivity(), StationMapActivity.class);
-        Bundle hydroBundle = new Bundle();
-        hydroIntent.putExtra("station", fuelStation.ordinal());
-        hydroBundle.putString("name", hydro.hydroName);
-        hydroBundle.putString("phone", hydro.hydroCall);
-        hydroBundle.putString("addrsNew", hydro.addrsNew);
-        hydroBundle.putString("addrsOld", hydro.addrssOld);
-        hydroBundle.putDouble("lat", hydro.lat);
-        hydroBundle.putDouble("lng", hydro.lng);
-        hydroBundle.putString("bizhour", hydro.bizHour);
-
-        hydroIntent.putExtras(hydroBundle);
-        startActivity(hydroIntent);
-
-         */
     }
 
     private void setGasStations() {
@@ -231,7 +217,7 @@ public class MainStationFragment extends Fragment implements
         callback.onStationsSet(fuelStation.ordinal());
     }
 
-    public void setGasStationFacility(SparseArray<StationInfoRunnable.Info> sparseInfoArray) {
+    public void setGasStationFacility(SparseArray<StationGasInfoRunnable.Info> sparseInfoArray) {
         gasListAdapter.notifyItemRangeChanged(0, sparseInfoArray.size(), sparseInfoArray);
     }
 

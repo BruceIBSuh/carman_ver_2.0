@@ -8,19 +8,21 @@ import androidx.lifecycle.ViewModel;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
+import com.silverback.carman.threads.StationHydroInfoRunnable;
 import com.silverback.carman.threads.StationHydroRunnable;
-import com.silverback.carman.threads.StationInfoRunnable;
+import com.silverback.carman.threads.StationGasInfoRunnable;
 
 import java.util.List;
 
 public class StationViewModel extends ViewModel {
 
     private MutableLiveData<List<StationGasRunnable.GasStationItem>> stnList;
-    private MutableLiveData<SparseArray<StationInfoRunnable.Info>> stationInfoList;
+    private MutableLiveData<SparseArray<StationGasInfoRunnable.Info>> stationInfoList;
     private MutableLiveData<StationFavRunnable.Info> favStationInfo;
     private MutableLiveData<StationGasRunnable.GasStationItem> currentStation;
     private MutableLiveData<List<StationEvRunnable.EvChargerItem>> evStationList;
     private MutableLiveData<List<StationHydroRunnable.HydroStationModel>> hydroStationList;
+    private MutableLiveData<SparseArray<StationHydroInfoRunnable.HydroInfoModel>> hydroInfoArray;
     private MutableLiveData<String> gasExceptionMsg;
     private MutableLiveData<String> evExceptionMsg;
     private MutableLiveData<String> hydroExceptionMsg;
@@ -37,7 +39,7 @@ public class StationViewModel extends ViewModel {
         return currentStation;
     }
 
-    public MutableLiveData<SparseArray<StationInfoRunnable.Info>> getStationInfoArray() {
+    public MutableLiveData<SparseArray<StationGasInfoRunnable.Info>> getStationInfoArray() {
         if(stationInfoList == null) stationInfoList = new MutableLiveData<>();
         return stationInfoList;
     }
@@ -55,6 +57,11 @@ public class StationViewModel extends ViewModel {
     public MutableLiveData<List<StationHydroRunnable.HydroStationModel>> getHydroStationList() {
         if(hydroStationList == null) hydroStationList = new MutableLiveData<>();
         return hydroStationList;
+    }
+
+    public MutableLiveData<SparseArray<StationHydroInfoRunnable.HydroInfoModel>> getHydroInfo() {
+        if(hydroInfoArray == null) hydroInfoArray = new MutableLiveData<>();
+        return hydroInfoArray;
     }
 
     public MutableLiveData<String> getEvExceptionMessage() {

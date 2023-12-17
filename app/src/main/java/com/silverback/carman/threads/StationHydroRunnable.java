@@ -66,7 +66,7 @@ public class StationHydroRunnable implements Runnable {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
         Location loc = callback.getHydroLocation();
-        int hydroRadius = Integer.parseInt(mSettings.getString("pref_hydro_radius", "25000"));
+        int hydroRadius = Integer.parseInt(mSettings.getString("pref_hydro_srch_radius", "25000"));
 
         Call<List<HydroStationModel>> call = RetrofitClient.getIntance()
                         .getRetrofitApi().getData();
@@ -77,8 +77,6 @@ public class StationHydroRunnable implements Runnable {
                                    @NonNull Response<List<HydroStationModel>> response) {
 
                 List<HydroStationModel> itemList = response.body();
-                assert itemList != null;
-                log.i("HydroList: %s", itemList.size());
 
                 float[] results = new float[3];
                 if (itemList.size() > 0) {
@@ -149,8 +147,7 @@ public class StationHydroRunnable implements Runnable {
         @SerializedName("ntsl_pc")
         public int hydroPrice;
         @SerializedName("use_posbl_dotw")
-        public String bizHour;
-
+        public String bizDayCode;
         @SerializedName("vhcle_knd_nm")
         public String vehicle;
         @SerializedName("chrstn_ty_nm")
@@ -186,7 +183,7 @@ public class StationHydroRunnable implements Runnable {
             hydroCall = in.readString();
             addrNew = in.readString();
             addrOld = in.readString();
-            bizHour = in.readString();
+            bizDayCode = in.readString();
             hydroStnType = in.readString();
             vehicle = in.readString();
             dispenser = in.readString();
@@ -223,7 +220,7 @@ public class StationHydroRunnable implements Runnable {
             out.writeString(hydroCall);
             out.writeString(addrNew);
             out.writeString(addrOld);
-            out.writeString(bizHour);
+            out.writeString(bizDayCode);
             out.writeString(hydroStnType);
             out.writeString(vehicle);
             out.writeString(dispenser);

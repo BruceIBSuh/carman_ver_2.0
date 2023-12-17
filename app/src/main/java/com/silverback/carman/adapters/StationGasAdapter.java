@@ -17,7 +17,7 @@ import com.google.common.collect.Lists;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerGasBinding;
 import com.silverback.carman.threads.StationGasRunnable;
-import com.silverback.carman.threads.StationInfoRunnable;
+import com.silverback.carman.threads.StationGasInfoRunnable;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.Collections;
@@ -108,7 +108,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
             for(Object payload : payloads) {
                 if(payload instanceof SparseArray){
                     Object obj = ((SparseArray<?>)payload).valueAt(position);
-                    StationInfoRunnable.Info info = (StationInfoRunnable.Info)obj;
+                    StationGasInfoRunnable.Info info = (StationGasInfoRunnable.Info)obj;
                     if(info.carWashYN.matches("Y")) holder.getCarWashView().setVisibility(View.VISIBLE);
                     if(info.maintYN.matches("Y")) holder.getSvcView().setVisibility(View.VISIBLE);
                     if(info.cvsYN.matches("Y")) holder.getCvSView().setVisibility(View.VISIBLE);

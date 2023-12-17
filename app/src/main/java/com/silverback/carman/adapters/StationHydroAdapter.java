@@ -3,7 +3,7 @@ package com.silverback.carman.adapters;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
-import android.util.Log;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,20 +16,35 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.common.collect.Lists;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerHydroBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.threads.StationHydroInfoRunnable;
 import com.silverback.carman.threads.StationHydroRunnable;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 
 public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapter.ViewHolder> {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroAdapter.class);
 
     private Context context;
     private final OnHydroItemClickListener callback;
     private final AsyncListDiffer<StationHydroRunnable.HydroStationModel> mDiffer;
     private final DecimalFormat df;
     private String distUnit;
+
+    private SimpleDateFormat sdf;
+    private Calendar cal;
+    private String weekdayBiz, weekendBiz;
+    private int today, hour, min;
+    private String currentTime;
 
     public interface OnHydroItemClickListener {
         void onHydroItemClicked(int position);
@@ -39,7 +54,12 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         this.callback = callback;
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_HYDRO);
         this.df = (DecimalFormat) NumberFormat.getInstance();
+        this.cal = Calendar.getInstance();
 
+        sdf = new SimpleDateFormat("HH:mm");
+        today = cal.get(Calendar.DAY_OF_WEEK);
+        min = cal.get(Calendar.MINUTE);
+        currentTime = sdf.format(cal.getTime());
     }
 
     public void setHydroStationList(List<StationHydroRunnable.HydroStationModel> hydroList) {
@@ -54,6 +74,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         }
 
         void bindHydroItem(StationHydroRunnable.HydroStationModel obj) {
+            //binding.imgHydroState.setImageDrawable(getHydroIndicator(obj));
             binding.tvHydroName.setText(obj.hydroName);
             binding.tvChgrNum.setText(String.format("%s %s", Integer.parseInt(obj.dispenser), context.getString(R.string.unit_chgr)));
             binding.tvHydroPrice.setText(String.format("%s%s / %s", df.format(obj.hydroPrice),
@@ -62,21 +83,37 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             float distance = Math.round((float)obj.getDistance()/100) / 10f;
             binding.tvHydroDistance.setText(df.format(distance).concat(distUnit));
 
-            String weekday = (TextUtils.isEmpty(obj.mondayOpen))?
+            weekdayBiz = (TextUtils.isEmpty(obj.mondayOpen))?
                     String.format("%s-%s", obj.tuesdayOpen, obj.tuesdayClose):
                     String.format("%s-%s", obj.mondayOpen, obj.mondayClose);
-            binding.tvValueWeekday.setText(weekday);
+            binding.tvValueWeekday.setText(weekdayBiz);
 
-            String weekend = (TextUtils.isEmpty(obj.satOpen)) ?
+            weekendBiz = (TextUtils.isEmpty(obj.satOpen)) ?
                     String.format("%s-%s", obj.sunOpen, obj.sunClose) :
                     String.format("%s-%s", obj.satOpen, obj.satClose);
 
             if(obj.satOpen == null && obj.sunOpen == null) {
                 binding.tvLabelWeekend.setVisibility(View.GONE);
                 binding.tvValueWeekend.setVisibility(View.GONE);
-            } else binding.tvValueWeekend.setText(weekend);
+            } else binding.tvValueWeekend.setText(weekendBiz);
 
-            binding.tvValueDayoff.setText(decodeHydroBizhour(obj.bizHour));
+            StringBuilder sb = decodeHydroBizhour(obj.bizDayCode);
+            String dayoff = (sb.length() == 0)?context.getString(R.string.yearround) : sb.toString();
+            binding.tvValueDayoff.setText(dayoff);
+
+            // Should do go to partial binding
+            //binding.imgHydroState.setImageDrawable(getHydroIndicator(obj));
+        }
+
+        void bindHydroInfo(StationHydroInfoRunnable.HydroInfoModel model) {
+            int drawableRes = -1;
+            switch(model.operation) {
+                case 10 -> drawableRes = android.R.drawable.presence_offline;
+                case 20 -> drawableRes = android.R.drawable.presence_offline;
+                case 30 -> drawableRes = android.R.drawable.presence_online;
+            }
+
+            binding.imgHydroState.setImageResource(drawableRes);
         }
     }
 
@@ -99,11 +136,25 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     }
 
     @Override
-    public int getItemCount() {
-        //return hydroList.size();
-        return mDiffer.getCurrentList().size();
+    public void onBindViewHolder(StationHydroAdapter.ViewHolder holder, int position,
+                                 List<Object>payloads) {
+        if(payloads.isEmpty()) {
+            super.onBindViewHolder(holder, position, payloads);
+        } else {
+            for(Object obj : payloads) {
+                if(obj instanceof StationHydroInfoRunnable.HydroInfoModel) {
+                    StationHydroInfoRunnable.HydroInfoModel model = (StationHydroInfoRunnable.HydroInfoModel)obj;
+                    holder.bindHydroInfo(model);
+                }
+            }
+
+        }
     }
 
+    @Override
+    public int getItemCount() {
+        return mDiffer.getCurrentList().size();
+    }
 
     private static final DiffUtil.ItemCallback<StationHydroRunnable.HydroStationModel> DIFF_CALLBACK_HYDRO =
             new DiffUtil.ItemCallback<>() {
@@ -122,12 +173,12 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
                 }
             };
 
-    private String decodeHydroBizhour(String code) {
-        enum DAY {Mon,Tues,Wed,Thurs,Fri,Sat,Sun,Holiday}
+    private StringBuilder decodeHydroBizhour(String code) {
+        enum DAY { Mon, Tues, Wed, Thurs, Fri, Sat, Sun, Holiday }
         char[] arrChar = code.toCharArray();
         String[] days = new String[arrChar.length];
         for(int i = 0; i < days.length; i++) days[i] = Character.toString(arrChar[i]);
-        Log.d("days length", String.valueOf(days.length));
+
         StringBuilder sb = new StringBuilder();
         int index = 0;
         for(String day : days) {
@@ -141,6 +192,41 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             }
             index++;
         }
-        return (sb.length() == 0)? context.getString(R.string.yearround) : sb.toString();
+        return sb;
+    }
+
+    private Drawable getHydroIndicator(StationHydroRunnable.HydroStationModel obj) {
+        int daycode = 0;
+        switch(today) {
+            case 1 -> daycode = 6; case 2 -> daycode = 0; case 3 -> daycode = 1;
+            case 4 -> daycode = 2; case 5 -> daycode = 3; case 6 -> daycode = 4;
+            case 7 -> daycode = 4; case 8 -> daycode = 5;
+        }
+
+        StringBuilder sb = decodeHydroBizhour(obj.bizDayCode);
+        // No dayoff
+        if(sb.length() == 0) {
+            int curHour = Integer.parseInt(currentTime.trim().substring(0, 2));
+            int curMin = Integer.parseInt(currentTime.trim().substring(3, 5));
+
+            String day = (today == 1 || today == 7) ? weekendBiz : weekdayBiz;
+            int openHour = Integer.parseInt(day.trim().substring(0, 2));
+            int openMin = Integer.parseInt(day.trim().substring(3, 5));
+            int closeHour = Integer.parseInt(day.trim().substring(6, 8));
+            int closeMin = Integer.parseInt(day.trim().substring(9, 11));
+            boolean isOpen = curHour > openHour || (curHour == openHour && curMin > openMin);
+            boolean isClose = curHour > closeHour || (curHour == closeHour && curHour > closeMin);
+
+            return (isOpen && !isClose)
+                    ? context.getDrawable(android.R.drawable.presence_online)
+                    : context.getDrawable(android.R.drawable.presence_offline);
+        } else {
+            String[] days = obj.bizDayCode.split("(?!^)");
+            if(days[daycode].equals("0")) {
+                return context.getDrawable(android.R.drawable.presence_busy);
+            }
+        }
+
+        return context.getDrawable(android.R.drawable.presence_online);
     }
 }

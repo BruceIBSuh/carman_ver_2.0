@@ -110,6 +110,7 @@ public class StationEvRunnable implements Runnable {
                 public void onResponse(@NonNull Call<EvStationModel> call,
                                        @NonNull Response<EvStationModel> response) {
                     final EvStationModel model = response.body();
+
                     if (model == null) {
                         callback.notifyEvStationError(new NullPointerException());
                         Thread.currentThread().interrupt();

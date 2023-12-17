@@ -31,6 +31,9 @@ public class ThreadManager {
     public final int EV_ADDRS_SUCCESS = 102;
     public final int EV_ADDRS_FAIL = -102;
 
+    public final int HYDRO_STN_SUCCESS = 103;
+    public final int HYDRO_STN_FAIL = -103;
+
     private static final int CORE_POOL_SIZE = 4;
     private static final int MAXIMUM_POOL_SIZE = 8;
     private static final int KEEP_ALIVE_TIME = 1;
@@ -71,26 +74,33 @@ public class ThreadManager {
     void handleState(ThreadTask task, int state) {
         Message msg = mMainHandler.obtainMessage(state, task);
         switch(state) {
-            case DOWNLOAD_CURRENT_STATION:
+            case DOWNLOAD_CURRENT_STATION ->
                 InnerClazz.sInstance.threadPoolExecutor.execute(
                         ((StationGasTask)task).getFavoriteRunnable());
-                break;
-            case DOWNLOAD_NEAR_STATIONS:
+
+            case DOWNLOAD_NEAR_STATIONS -> {
                 List<StationGasRunnable.GasStationItem> stationList = ((StationGasTask)task).getStationList();
                 for(int i = 0; i < stationList.size(); i++) {
                     InnerClazz.sInstance.threadPoolExecutor
                             .execute(((StationGasTask)task).getStnInfoRunnable(i));
                 }
-                break;
+            }
 
-            case EV_ADDRS_SUCCESS:
+            case EV_ADDRS_SUCCESS ->
                 InnerClazz.sInstance.threadPoolExecutor.execute(((StationEvTask)task).getEvStnListRunnable());
-                break;
 
-            case EV_ADDRS_FAIL:
-                break;
+            case EV_ADDRS_FAIL -> {}
 
-            case TASK_COMPLETE:
+            case HYDRO_STN_SUCCESS -> {
+                StationHydroTask hydroTask = (StationHydroTask)task;
+                List<StationHydroRunnable.HydroStationModel> hydroList = hydroTask.getHydroList();
+                InnerClazz.sInstance.threadPoolExecutor.execute(hydroTask.getHydroInfoRunnable(hydroList));
+            }
+
+            case HYDRO_STN_FAIL -> {}
+
+
+            case TASK_COMPLETE -> {
                 if(task instanceof StationEvTask) {
                     Message evMessage = mMainHandler.obtainMessage(state, task);
                     evMessage.sendToTarget();
@@ -99,13 +109,15 @@ public class ThreadManager {
                     Message locationMessage = mMainHandler.obtainMessage(state, task);
                     locationMessage.sendToTarget();
                 }
-                break;
+            }
 
-            case TASK_FAIL:
+            case TASK_FAIL -> {
                 if(task instanceof StationEvTask) msg.sendToTarget();
                 break;
+            }
 
-            default: msg.sendToTarget();
+
+            default -> msg.sendToTarget();
         }
     }
 

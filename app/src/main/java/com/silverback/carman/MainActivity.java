@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -682,6 +683,11 @@ public class MainActivity extends BaseActivity implements
                     .addToBackStack(null)
                     .setReorderingAllowed(true)
                     .commit();
+
+            stationViewModel.getHydroInfo().observe(this, hydroInfo -> {
+                mainStationFragment.setHydroInfoArray(hydroInfo);
+            });
+
         } else {
             stnHydroTask = null;
             addEmptyStationFragment(FuelStation.HYDRO);
