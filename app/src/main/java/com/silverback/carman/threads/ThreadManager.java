@@ -93,7 +93,7 @@ public class ThreadManager {
 
             case HYDRO_STN_SUCCESS -> {
                 StationHydroTask hydroTask = (StationHydroTask)task;
-                List<StationHydroRunnable.HydroStationModel> hydroList = hydroTask.getHydroList();
+                List<StationHydroStnRunnable.HydroStationModel> hydroList = hydroTask.getHydroList();
                 InnerClazz.sInstance.threadPoolExecutor.execute(hydroTask.getHydroInfoRunnable(hydroList));
             }
 

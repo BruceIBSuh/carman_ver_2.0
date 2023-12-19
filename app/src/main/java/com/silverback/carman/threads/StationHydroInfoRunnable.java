@@ -1,9 +1,5 @@
 package com.silverback.carman.threads;
 
-import static com.silverback.carman.threads.StationHydroTask.HYDRO_TASK_FAIL;
-import static com.silverback.carman.threads.StationHydroTask.HYDRO_TASK_SUCCESS;
-
-import android.location.Location;
 import android.os.Process;
 import android.util.SparseArray;
 
@@ -15,9 +11,9 @@ import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import okhttp3.OkHttpClient;
@@ -36,14 +32,14 @@ public class StationHydroInfoRunnable implements Runnable {
     private static final String baseUrl = "https://el.h2nbiz.or.kr/api/chrstnList/";
     private static final String apiKey = "FH2urst1WL61F4tkPb70E3M77FUgwH23j1Fn3d8J6rp4I2y3Nt6x522WwQ09Go0Q";
 
-    private List<StationHydroRunnable.HydroStationModel> hydroList;
-    private SparseArray<HydroInfoModel> sparseHydroArray;
-    private StationHydroCallback callback;
+    private final List<StationHydroStnRunnable.HydroStationModel> hydroStnList;
+    private final SparseArray<HydroInfoModel> sparseHydroArray;
+    private final StationHydroCallback callback;
     private String hydroId;
 
     public interface StationHydroCallback {
         void setHydroInfoTaskThread(Thread thread);
-        void setHydroInfo(SparseArray<HydroInfoModel> sparseArray);
+        void setHydroInfoList(SparseArray<HydroInfoModel> sparseArray);
     }
 
     public interface RetrofitApi {
@@ -51,9 +47,9 @@ public class StationHydroInfoRunnable implements Runnable {
         Call<List<HydroInfoModel>> getData();
     }
 
-    public StationHydroInfoRunnable(List<StationHydroRunnable.HydroStationModel> hydroList,
+    public StationHydroInfoRunnable(List<StationHydroStnRunnable.HydroStationModel> hydroStnList,
                                     StationHydroCallback callback) {
-        this.hydroList = hydroList;
+        this.hydroStnList = hydroStnList;
         this.callback = callback;
         this.sparseHydroArray = new SparseArray<>();
     }
@@ -64,37 +60,36 @@ public class StationHydroInfoRunnable implements Runnable {
         callback.setHydroInfoTaskThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
-        for(StationHydroRunnable.HydroStationModel model : hydroList) {
-            log.i("hydro: %s", model.hydroName);
-        }
-
         Call<List<HydroInfoModel>> call = RetrofitClient.getIntance().getRetrofitApi().getData();
-
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<List<HydroInfoModel>> call,
                                    @NonNull Response<List<HydroInfoModel>> response) {
 
                 List<HydroInfoModel> itemList = response.body();
-                List<HydroInfoModel> filteredList = itemList.stream()
-                        .filter(two -> hydroList.stream().anyMatch(one ->
-                                        one.hydroId.equals(two.hydroId)))
-                        .collect(Collectors.toList());
+                if(itemList == null) throw new NullPointerException();
+                List<HydroInfoModel> filteredList = new ArrayList<>();
+
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                    filteredList = itemList.stream()
+                            .filter(stnList -> hydroStnList.stream().anyMatch(infoList ->
+                                    infoList.hydroId.equals(stnList.hydroId)))
+                            .collect(Collectors.toList());
+                }
 
                 int index = 0;
-                for(StationHydroRunnable.HydroStationModel stationModel : hydroList) {
+                for(StationHydroStnRunnable.HydroStationModel stationModel : hydroStnList) {
                     for(HydroInfoModel infoModel : filteredList) {
                         if(stationModel.hydroId.equals(infoModel.hydroId)) {
-                            log.i("same hydroId: %s, %s", index, stationModel.hydroName);
-                            //callback.setHydroInfo(index, infoModel);
                             sparseHydroArray.append(index, infoModel);
                             break;
                         }
                     }
+
                     index ++;
                 }
 
-                callback.setHydroInfo(sparseHydroArray);
+                callback.setHydroInfoList(sparseHydroArray);
             }
 
             @Override

@@ -12,7 +12,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -62,7 +61,7 @@ import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationEvTask;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationGasTask;
-import com.silverback.carman.threads.StationHydroRunnable;
+import com.silverback.carman.threads.StationHydroStnRunnable;
 import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -125,7 +124,7 @@ public class MainActivity extends BaseActivity implements
 
     private List<StationGasRunnable.GasStationItem> gasStationList;
     private List<StationEvRunnable.EvChargerItem> evStationList;
-    private List<StationHydroRunnable.HydroStationModel> hydroStationList;
+    private List<StationHydroStnRunnable.HydroStationModel> hydroStationList;
 
     private MainPricePagerAdapter mainPricePagerAdapter;
     private MainContentFragment mainContentFragment;
@@ -436,7 +435,12 @@ public class MainActivity extends BaseActivity implements
 
             case EV -> infoBoard = InfoBoard.EvInfo.ordinal();
 
-            case HYDRO -> infoBoard = InfoBoard.HydroInfo.ordinal();
+            case HYDRO -> {
+                infoBoard = InfoBoard.HydroInfo.ordinal();
+                stationViewModel.getHydroInfo().observe(this, hydroInfo -> {
+                    mainStationFragment.setHydroInfoArray(hydroInfo);
+                });
+            }
         }
 
         binding.appbar.setExpanded(true, true);
@@ -672,7 +676,7 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
-    private void updateHydroStations(List<StationHydroRunnable.HydroStationModel> hydroStations) {
+    private void updateHydroStations(List<StationHydroStnRunnable.HydroStationModel> hydroStations) {
         if(hydroStations != null && hydroStations.size() > 0) {
             this.hydroStationList = hydroStations;
             mainStationFragment = new MainStationFragment(this);
@@ -684,9 +688,7 @@ public class MainActivity extends BaseActivity implements
                     .setReorderingAllowed(true)
                     .commit();
 
-            stationViewModel.getHydroInfo().observe(this, hydroInfo -> {
-                mainStationFragment.setHydroInfoArray(hydroInfo);
-            });
+
 
         } else {
             stnHydroTask = null;
@@ -756,27 +758,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void getMainActivityResult(ActivityResult result) {
-        if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
-            mainContentFragment.setRecyclerViewScroll();
-        } else {
-            getSupportFragmentManager().beginTransaction()
-                .replace(R.id.nav_host_fragment, MainContentFragment.class, null)
-                .commit();
-        }
-
-        binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
-        binding.appbar.setExpanded(true, true);
-        infoBoard = FuelStation.GAS.ordinal();
-
-        if(binding.mainFab.getVisibility() == View.VISIBLE) {
-            binding.mainFab.setVisibility(View.GONE);
-        }
-
-        if(prevBtnId != -1) {
-            progbtnList.get(prevBtnId).resetProgress();
-            prevBtnId = -1;
-        }
-
+        resetMainContentActivity();
 
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
@@ -792,6 +774,30 @@ public class MainActivity extends BaseActivity implements
 
             case Constants.REQ_MAIN_BOARD_GENERAL -> {}
 
+        }
+    }
+
+    private void resetMainContentActivity() {
+        if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
+            mainContentFragment.setRecyclerViewScroll();
+        } else {
+            binding.mainTopFrame.layoutOpendata.setVisibility(View.GONE);
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.nav_host_fragment, MainContentFragment.class, null)
+                    .commit();
+        }
+
+        binding.mainTopFrame.viewpagerPrice.setCurrentItem(0, true);
+        binding.appbar.setExpanded(true, true);
+        infoBoard = FuelStation.GAS.ordinal();
+
+        if(binding.mainFab.getVisibility() == View.VISIBLE) {
+            binding.mainFab.setVisibility(View.GONE);
+        }
+
+        if(prevBtnId != -1) {
+            progbtnList.get(prevBtnId).resetProgress();
+            prevBtnId = -1;
         }
     }
 

@@ -3,6 +3,7 @@ package com.silverback.carman.threads;
 import android.content.Context;
 import android.location.Location;
 import android.os.Build;
+import android.os.Handler;
 import android.util.SparseArray;
 
 import com.silverback.carman.logs.LoggingHelper;
@@ -12,10 +13,9 @@ import com.silverback.carman.viewmodels.StationViewModel;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
 public class StationHydroTask extends ThreadTask implements
-        StationHydroRunnable.HydroStationCallback,
+        StationHydroStnRunnable.HydroStationCallback,
         StationHydroInfoRunnable.StationHydroCallback {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroTask.class);
@@ -26,12 +26,12 @@ public class StationHydroTask extends ThreadTask implements
     private final Runnable stationHydroRunnable;
     private final Location location;
     private final StationViewModel viewModel;
-    private List<StationHydroRunnable.HydroStationModel> hydroList;
+    private List<StationHydroStnRunnable.HydroStationModel> hydroList;
     private SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseHydroArray;
 
 
     public StationHydroTask(Context context, StationViewModel model, Location location) {
-        stationHydroRunnable = new StationHydroRunnable(context, this);
+        stationHydroRunnable = new StationHydroStnRunnable(context, this);
         sparseHydroArray = new SparseArray<>();
         this.location = location;
         this.viewModel = model;
@@ -41,7 +41,7 @@ public class StationHydroTask extends ThreadTask implements
         return stationHydroRunnable;
     }
 
-    public Runnable getHydroInfoRunnable(List<StationHydroRunnable.HydroStationModel> hydroList) {
+    public Runnable getHydroInfoRunnable(List<StationHydroStnRunnable.HydroStationModel> hydroList) {
         return new StationHydroInfoRunnable(hydroList, this);
     }
 
@@ -62,11 +62,10 @@ public class StationHydroTask extends ThreadTask implements
 
 
     @Override
-    public void setHydroStationList(List<StationHydroRunnable.HydroStationModel> hydroList) {
+    public void setHydroStationList(List<StationHydroStnRunnable.HydroStationModel> hydroList) {
         this.hydroList = hydroList;
-        log.i("Filtered hydro list: %s", hydroList.size());
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            hydroList.sort(Comparator.comparingInt(StationHydroRunnable.HydroStationModel::getDistance));
+            hydroList.sort(Comparator.comparingInt(StationHydroStnRunnable.HydroStationModel::getDistance));
         } else {
             Collections.sort(hydroList, (t1, t2) -> {return Integer.compare((int) t1.getDistance(), (int) t2.getDistance());});
         }
@@ -76,9 +75,10 @@ public class StationHydroTask extends ThreadTask implements
 
 
     @Override
-    public void setHydroInfo(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
+    public void setHydroInfoList(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
         log.i("sparse array: %s", sparseArray.size());
-        viewModel.getHydroInfo().postValue(sparseArray);
+        new Handler().postDelayed(() -> viewModel.getHydroInfo().postValue(sparseArray), 5000);
+        //viewModel.getHydroInfo().postValue(sparseArray);
     }
 
     @Override
@@ -86,7 +86,7 @@ public class StationHydroTask extends ThreadTask implements
         viewModel.getHydroExceptionMessage().postValue(msg);
     }
 
-    public List<StationHydroRunnable.HydroStationModel> getHydroList() {
+    public List<StationHydroStnRunnable.HydroStationModel> getHydroList() {
         return hydroList;
     }
 

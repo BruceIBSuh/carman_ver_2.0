@@ -54,7 +54,7 @@ import com.silverback.carman.databinding.MapGasInfoBinding;
 import com.silverback.carman.databinding.MapHydroInfoBinding;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
-import com.silverback.carman.threads.StationHydroRunnable;
+import com.silverback.carman.threads.StationHydroStnRunnable;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 
@@ -198,7 +198,7 @@ public class StationMapActivity extends AppCompatActivity implements
                     hydroBinding = MapHydroInfoBinding.inflate(getLayoutInflater());
                     binding.frameStnInfo.addView(hydroBinding.getRoot());
 
-                    StationHydroRunnable.HydroStationModel hydroInfo = getIntent().getParcelableExtra("hydroModel");
+                    StationHydroStnRunnable.HydroStationModel hydroInfo = getIntent().getParcelableExtra("hydroModel");
                     Bundle hydroBundle = getIntent().getExtras();
 
                     binding.recyclerComments.removeOnScrollListener(scrollListener);
@@ -455,7 +455,7 @@ public class StationMapActivity extends AppCompatActivity implements
         });
     }
 
-    private void showHydroStationInfo(StationHydroRunnable.HydroStationModel item, Bundle bundle) {
+    private void showHydroStationInfo(StationHydroStnRunnable.HydroStationModel item, Bundle bundle) {
         convMapCoord(bundle.getDouble("longitude"), bundle.getDouble("latitude"));
         multiTypeCommentList.clear();
 

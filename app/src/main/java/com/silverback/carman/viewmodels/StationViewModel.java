@@ -9,7 +9,7 @@ import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationHydroInfoRunnable;
-import com.silverback.carman.threads.StationHydroRunnable;
+import com.silverback.carman.threads.StationHydroStnRunnable;
 import com.silverback.carman.threads.StationGasInfoRunnable;
 
 import java.util.List;
@@ -21,7 +21,7 @@ public class StationViewModel extends ViewModel {
     private MutableLiveData<StationFavRunnable.Info> favStationInfo;
     private MutableLiveData<StationGasRunnable.GasStationItem> currentStation;
     private MutableLiveData<List<StationEvRunnable.EvChargerItem>> evStationList;
-    private MutableLiveData<List<StationHydroRunnable.HydroStationModel>> hydroStationList;
+    private MutableLiveData<List<StationHydroStnRunnable.HydroStationModel>> hydroStationList;
     private MutableLiveData<SparseArray<StationHydroInfoRunnable.HydroInfoModel>> hydroInfoArray;
     private MutableLiveData<String> gasExceptionMsg;
     private MutableLiveData<String> evExceptionMsg;
@@ -54,7 +54,7 @@ public class StationViewModel extends ViewModel {
         return evStationList;
     }
 
-    public MutableLiveData<List<StationHydroRunnable.HydroStationModel>> getHydroStationList() {
+    public MutableLiveData<List<StationHydroStnRunnable.HydroStationModel>> getHydroStationList() {
         if(hydroStationList == null) hydroStationList = new MutableLiveData<>();
         return hydroStationList;
     }

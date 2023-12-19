@@ -32,9 +32,9 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
 
-public class StationHydroRunnable implements Runnable {
+public class StationHydroStnRunnable implements Runnable {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroRunnable.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroStnRunnable.class);
 
     private static final String baseUrl = "http://el.h2nbiz.or.kr/api/chrstnList/";
     private static final String apiKey = "FH2urst1WL61F4tkPb70E3M77FUgwH23j1Fn3d8J6rp4I2y3Nt6x522WwQ09Go0Q";
@@ -55,7 +55,7 @@ public class StationHydroRunnable implements Runnable {
         Call<List<HydroStationModel>> getData();
     }
 
-    public StationHydroRunnable(Context context, HydroStationCallback callback) {
+    public StationHydroStnRunnable(Context context, HydroStationCallback callback) {
         this.callback = callback;
         this.mSettings = PreferenceManager.getDefaultSharedPreferences(context);
     }
@@ -77,6 +77,7 @@ public class StationHydroRunnable implements Runnable {
                                    @NonNull Response<List<HydroStationModel>> response) {
 
                 List<HydroStationModel> itemList = response.body();
+                if(itemList == null) throw new NullPointerException();
 
                 float[] results = new float[3];
                 if (itemList.size() > 0) {
