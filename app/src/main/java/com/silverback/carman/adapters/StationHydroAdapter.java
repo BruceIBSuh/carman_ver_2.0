@@ -3,6 +3,7 @@ package com.silverback.carman.adapters;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -73,7 +74,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         }
 
         void bindHydroItem(StationHydroStnRunnable.HydroStationModel obj) {
-            //binding.imgHydroState.setImageDrawable(getHydroIndicator(obj));
             binding.tvHydroName.setText(obj.hydroName);
             binding.tvChgrNum.setText(String.format("%s %s", Integer.parseInt(obj.dispenser), context.getString(R.string.unit_chgr)));
             binding.tvHydroPrice.setText(String.format("%s%s / %s", df.format(obj.hydroPrice),
@@ -109,11 +109,10 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             int drawableRes = -1;
             switch(model.operation) {
                 case 10 -> drawableRes = android.R.drawable.presence_away;
-                case 20 -> drawableRes = android.R.drawable.presence_invisible;
+                case 20 -> drawableRes = android.R.drawable.presence_busy;
                 case 30 -> drawableRes = android.R.drawable.presence_online;
             }
-
-            binding.imgHydroState.setImageResource(drawableRes);
+            //binding.imgHydroState.setImageResource(drawableRes);
         }
     }
 
@@ -140,9 +139,8 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
-            for(Object obj : payloads) {
-                if(obj instanceof StationHydroInfoRunnable.HydroInfoModel model) {
-                    log.i("partial binding position: %s", position);
+            for(Object payload : payloads) {
+                if(payload instanceof StationHydroInfoRunnable.HydroInfoModel model) {
                     holder.bindHydroInfo(model);
                 }
             }
@@ -217,7 +215,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             int closeHour = Integer.parseInt(day.trim().substring(6, 8));
             int closeMin = Integer.parseInt(day.trim().substring(9, 11));
 
-            log.i("Weekday bizhour: %s, %s, %s, %s, %s", obj.hydroName, openHour, openMin, closeHour, closeMin);
             boolean isOpen = curHour > openHour || (curHour == openHour && curMin > openMin);
             boolean isClose = curHour > closeHour || (curHour == closeHour && curHour > closeMin);
 

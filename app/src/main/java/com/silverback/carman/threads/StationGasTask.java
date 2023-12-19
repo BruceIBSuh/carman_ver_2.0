@@ -123,24 +123,10 @@ public class StationGasTask extends ThreadTask implements
     public void handleTaskState(int state) {
         int outState = 0;
         switch (state) {
-            case DOWNLOAD_NEAR_STATIONS:
-                outState = sThreadManager.DOWNLOAD_NEAR_STATIONS;
-                break;
-
-            case DOWNLOAD_CURRENT_STATION:
-                outState = sThreadManager.DOWNLOAD_CURRENT_STATION;
-                break;
-
-            case DOWNLOAD_STATION_INFO:
-                outState= sThreadManager.TASK_COMPLETE;
-                break;
-
-            case DOWNLOAD_NEAR_STATIONS_FAIL:
-            case DOWNLOAD_CURRENT_STATION_FAIL:
-                outState = sThreadManager.TASK_FAIL;
-                break;
-
-            default: break;
+            case DOWNLOAD_NEAR_STATIONS -> outState = sThreadManager.DOWNLOAD_NEAR_STATIONS;
+            case DOWNLOAD_CURRENT_STATION -> outState = sThreadManager.DOWNLOAD_CURRENT_STATION;
+            case DOWNLOAD_STATION_INFO -> outState = sThreadManager.TASK_COMPLETE;
+            case DOWNLOAD_NEAR_STATIONS_FAIL, DOWNLOAD_CURRENT_STATION_FAIL -> outState = sThreadManager.TASK_FAIL;
         }
 
         sThreadManager.handleState(this, outState);

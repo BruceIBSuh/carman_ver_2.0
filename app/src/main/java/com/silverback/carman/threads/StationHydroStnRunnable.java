@@ -77,7 +77,8 @@ public class StationHydroStnRunnable implements Runnable {
                                    @NonNull Response<List<HydroStationModel>> response) {
 
                 List<HydroStationModel> itemList = response.body();
-                if(itemList == null) throw new NullPointerException();
+                assert itemList != null;
+                log.i("HydroStation list: %s", itemList.size());
 
                 float[] results = new float[3];
                 if (itemList.size() > 0) {

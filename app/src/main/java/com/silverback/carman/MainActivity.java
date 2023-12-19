@@ -435,12 +435,7 @@ public class MainActivity extends BaseActivity implements
 
             case EV -> infoBoard = InfoBoard.EvInfo.ordinal();
 
-            case HYDRO -> {
-                infoBoard = InfoBoard.HydroInfo.ordinal();
-                stationViewModel.getHydroInfo().observe(this, hydroInfo -> {
-                    mainStationFragment.setHydroInfoArray(hydroInfo);
-                });
-            }
+            case HYDRO -> infoBoard = InfoBoard.HydroInfo.ordinal();
         }
 
         binding.appbar.setExpanded(true, true);
@@ -652,8 +647,6 @@ public class MainActivity extends BaseActivity implements
         }
     }
 
-
-
     private void locateHydroStations(Location location) {
         if(stnHydroTask == null || mLastLocation.distanceTo(location) > UPDATE_STATION_DISTANCE) {
             mLastLocation = location;
@@ -663,6 +656,11 @@ public class MainActivity extends BaseActivity implements
             stnHydroTask = ThreadManager.startHydroStationTask(this, stationViewModel, location);
 
             stationViewModel.getHydroStationList().observe(this, this::updateHydroStations);
+
+            stationViewModel.getHydroInfo().observe(this, hydroInfoArray -> {
+                mainStationFragment.setHydroInfoArray(hydroInfoArray);
+            });
+
             stationViewModel.getHydroExceptionMessage().observe(this, err -> {
                 stnHydroTask = null;
                 Toast.makeText(this, err, Toast.LENGTH_SHORT).show();

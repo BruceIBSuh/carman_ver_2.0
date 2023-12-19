@@ -103,8 +103,9 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
     @Override
     public void onBindViewHolder(@NonNull StationGasAdapter.ViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
-        if(payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
-        else {
+        if(payloads.isEmpty()) {
+            super.onBindViewHolder(holder, position, payloads);
+        } else {
             for(Object payload : payloads) {
                 if(payload instanceof SparseArray){
                     Object obj = ((SparseArray<?>)payload).valueAt(position);

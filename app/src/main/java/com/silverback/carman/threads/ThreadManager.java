@@ -79,15 +79,18 @@ public class ThreadManager {
                         ((StationGasTask)task).getFavoriteRunnable());
 
             case DOWNLOAD_NEAR_STATIONS -> {
-                List<StationGasRunnable.GasStationItem> stationList = ((StationGasTask)task).getStationList();
+                StationGasTask gasTask = (StationGasTask)task;
+                List<StationGasRunnable.GasStationItem> stationList = gasTask.getStationList();
                 for(int i = 0; i < stationList.size(); i++) {
-                    InnerClazz.sInstance.threadPoolExecutor
-                            .execute(((StationGasTask)task).getStnInfoRunnable(i));
+                    InnerClazz.sInstance.threadPoolExecutor.execute(gasTask.getStnInfoRunnable(i));
                 }
             }
 
-            case EV_ADDRS_SUCCESS ->
-                InnerClazz.sInstance.threadPoolExecutor.execute(((StationEvTask)task).getEvStnListRunnable());
+            case EV_ADDRS_SUCCESS -> {
+                StationEvTask evTask = (StationEvTask) task;
+                InnerClazz.sInstance.threadPoolExecutor.execute(evTask.getEvStnListRunnable());
+            }
+
 
             case EV_ADDRS_FAIL -> {}
 

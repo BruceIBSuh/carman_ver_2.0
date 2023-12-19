@@ -129,8 +129,8 @@ public class MainStationFragment extends Fragment implements
 
         final int divColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);
         RecyclerItemDecoUtil divider2 = new RecyclerItemDecoUtil(Constants.DIV_MAIN_STN_HEIGT, 0, divColor);
-
-        binding.recyclerStation.setLayoutManager(new LinearLayoutManager(getContext()));
+        LinearLayoutManager layoutManager = new LinearLayoutManager(getActivity());
+        binding.recyclerStation.setLayoutManager(layoutManager);
         binding.recyclerStation.setHasFixedSize(true);
         binding.recyclerStation.addItemDecoration(divider2);
         binding.recyclerStation.setItemAnimator(new DefaultItemAnimator());
@@ -285,9 +285,8 @@ public class MainStationFragment extends Fragment implements
     }
 
     public void setHydroInfoArray(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
-        //hydroAdapter.notifyItemRangeChanged(0, sparseArray.size(), sparseArray);
         for(int i = 0; i < sparseArray.size(); i++) {
-            log.i("sparse key value: %s", sparseArray.keyAt(i));
+            log.i("SparseHydroArray: %s", sparseArray.keyAt(i));
             hydroAdapter.notifyItemChanged(sparseArray.keyAt(i), sparseArray.valueAt(i));
         }
     }

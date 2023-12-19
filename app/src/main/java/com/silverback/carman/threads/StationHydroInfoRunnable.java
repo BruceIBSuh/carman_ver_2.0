@@ -81,11 +81,10 @@ public class StationHydroInfoRunnable implements Runnable {
                 for(StationHydroStnRunnable.HydroStationModel stationModel : hydroStnList) {
                     for(HydroInfoModel infoModel : filteredList) {
                         if(stationModel.hydroId.equals(infoModel.hydroId)) {
-                            sparseHydroArray.append(index, infoModel);
+                            sparseHydroArray.put(index, infoModel);
                             break;
                         }
                     }
-
                     index ++;
                 }
 
