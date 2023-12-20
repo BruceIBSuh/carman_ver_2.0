@@ -435,7 +435,12 @@ public class MainActivity extends BaseActivity implements
 
             case EV -> infoBoard = InfoBoard.EvInfo.ordinal();
 
-            case HYDRO -> infoBoard = InfoBoard.HydroInfo.ordinal();
+            case HYDRO -> {
+                stationViewModel.getHydroInfo().observe(this, hydroInfoArray -> {
+                    mainStationFragment.setHydroInfoArray(hydroInfoArray);
+                });
+                infoBoard = InfoBoard.HydroInfo.ordinal();
+            }
         }
 
         binding.appbar.setExpanded(true, true);
@@ -657,10 +662,6 @@ public class MainActivity extends BaseActivity implements
 
             stationViewModel.getHydroStationList().observe(this, this::updateHydroStations);
 
-            stationViewModel.getHydroInfo().observe(this, hydroInfoArray -> {
-                mainStationFragment.setHydroInfoArray(hydroInfoArray);
-            });
-
             stationViewModel.getHydroExceptionMessage().observe(this, err -> {
                 stnHydroTask = null;
                 Toast.makeText(this, err, Toast.LENGTH_SHORT).show();
@@ -685,8 +686,6 @@ public class MainActivity extends BaseActivity implements
                     .addToBackStack(null)
                     .setReorderingAllowed(true)
                     .commit();
-
-
 
         } else {
             stnHydroTask = null;

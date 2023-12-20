@@ -34,7 +34,15 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroAdapter.class);
 
+    private final int[] drawableRes = {
+            android.R.drawable.presence_online,
+            android.R.drawable.presence_offline,
+            android.R.drawable.presence_busy
+
+    };
+
     private Context context;
+    private List<StationHydroStnRunnable.HydroStationModel> hydroList;
     private final OnHydroItemClickListener callback;
     private final AsyncListDiffer<StationHydroStnRunnable.HydroStationModel> mDiffer;
     private final DecimalFormat df;
@@ -63,6 +71,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     }
 
     public void setHydroStationList(List<StationHydroStnRunnable.HydroStationModel> hydroList) {
+        this.hydroList = hydroList;
         mDiffer.submitList(Lists.newArrayList(hydroList));
     }
 
@@ -102,18 +111,24 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             binding.tvValueDayoff.setText(dayoff);
 
             // Should do go to partial binding
-            binding.imgHydroState.setImageDrawable(getHydroIndicator(obj));
+            int operationCode = obj.getOperationCode();
+            int resource = -1;
+            if(operationCode > 0) {
+                switch(operationCode) {
+                    case 10 -> resource = drawableRes[2];
+                    case 20 -> resource = drawableRes[1];
+                    case 30 -> resource = drawableRes[0];
+                }
+            } else resource = getHydroIndicator(obj.bizDayCode);
+
+            binding.imgHydroState.setImageResource(resource);
         }
 
-        void bindHydroInfo(StationHydroInfoRunnable.HydroInfoModel model) {
-            int drawableRes = -1;
-            switch(model.operation) {
-                case 10 -> drawableRes = android.R.drawable.presence_away;
-                case 20 -> drawableRes = android.R.drawable.presence_busy;
-                case 30 -> drawableRes = android.R.drawable.presence_online;
-            }
-            //binding.imgHydroState.setImageResource(drawableRes);
-        }
+//        void bindHydroIndicator(String bizDayCode) {
+//
+//            Drawable drawable = getHydroIndicator(bizDayCode);
+//            binding.imgHydroState.setImageDrawable(drawable);
+//        }
     }
 
     @NonNull
@@ -130,6 +145,9 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     public void onBindViewHolder(@NonNull StationHydroAdapter.ViewHolder holder, int position) {
         StationHydroStnRunnable.HydroStationModel obj = mDiffer.getCurrentList().get(position);
         holder.bindHydroItem(obj);
+
+        //holder.bindHydroIndicator(obj.bizDayCode);
+
         holder.itemView.setOnClickListener(item -> callback.onHydroItemClicked(position));
     }
 
@@ -140,8 +158,16 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             super.onBindViewHolder(holder, position, payloads);
         } else {
             for(Object payload : payloads) {
-                if(payload instanceof StationHydroInfoRunnable.HydroInfoModel model) {
-                    holder.bindHydroInfo(model);
+                if(payload instanceof Integer) {
+                    log.i("partial binding: %s", position);
+                    int res = -1;
+                    switch((int)payload) {
+                        case 10 -> res = this.drawableRes[2];
+                        case 20 -> res = this.drawableRes[1];
+                        case 30 -> res = this.drawableRes[2];
+                    }
+
+                    holder.binding.imgHydroState.setImageResource(res);
                 }
             }
 
@@ -173,9 +199,10 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     private StringBuilder decodeHydroBizCode(String code) {
         enum DAY { Mon, Tues, Wed, Thurs, Fri, Sat, Sun, Holiday }
-        char[] arrChar = code.toCharArray();
-        String[] days = new String[arrChar.length];
-        for(int i = 0; i < days.length; i++) days[i] = Character.toString(arrChar[i]);
+        //char[] arrChar = code.toCharArray();
+        //String[] days = new String[arrChar.length];
+        String[] days = code.split("(?!^)");
+        //for(int i = 0; i < days.length; i++) days[i] = Character.toString(arrChar[i]);
 
         StringBuilder sb = new StringBuilder();
         int index = 0;
@@ -193,16 +220,16 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         return sb;
     }
 
-    private Drawable getHydroIndicator(StationHydroStnRunnable.HydroStationModel obj) {
+    private int getHydroIndicator(String bizDayCode) {
         int daycode = -1;
         // today: 1 sun 2.mon 3. thues 4. wed 5.thurs 6.fri 7. sat
         switch(today) {
             case 1 -> daycode = 6; case 2 -> daycode = 0; case 3 -> daycode = 1;
             case 4 -> daycode = 2; case 5 -> daycode = 3; case 6 -> daycode = 4;
-            case 7 -> daycode = 5; //case 8 -> daycode = 5;
+            case 7 -> daycode = 5;
         }
 
-        StringBuilder sb = decodeHydroBizCode(obj.bizDayCode);
+        StringBuilder sb = decodeHydroBizCode(bizDayCode);
         // No dayoff
         if(sb.length() == 0) {
             int curHour = Integer.parseInt(currentTime.trim().substring(0, 2));
@@ -215,19 +242,18 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             int closeHour = Integer.parseInt(day.trim().substring(6, 8));
             int closeMin = Integer.parseInt(day.trim().substring(9, 11));
 
-            boolean isOpen = curHour > openHour || (curHour == openHour && curMin > openMin);
+            boolean isOpen = curHour > openHour || (curHour == openHour && curMin >= openMin);
             boolean isClose = curHour > closeHour || (curHour == closeHour && curHour > closeMin);
 
-            return (isOpen && !isClose)
-                    ? AppCompatResources.getDrawable(context, android.R.drawable.presence_online)
-                    : AppCompatResources.getDrawable(context, android.R.drawable.presence_offline);
+            return (isOpen && !isClose)?this.drawableRes[0] : this.drawableRes[1];
+
         } else {
-            String[] days = obj.bizDayCode.split("(?!^)");
+            String[] days = bizDayCode.split("(?!^)");
             if(days[daycode].equals("0")) {
-                return AppCompatResources.getDrawable(context, android.R.drawable.presence_busy);
+                return this.drawableRes[2];
             }
         }
 
-        return AppCompatResources.getDrawable(context, android.R.drawable.presence_online);
+        return android.R.drawable.presence_online;
     }
 }

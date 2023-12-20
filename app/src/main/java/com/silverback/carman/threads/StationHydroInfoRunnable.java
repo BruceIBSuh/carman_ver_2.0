@@ -82,6 +82,8 @@ public class StationHydroInfoRunnable implements Runnable {
                     for(HydroInfoModel infoModel : filteredList) {
                         if(stationModel.hydroId.equals(infoModel.hydroId)) {
                             sparseHydroArray.put(index, infoModel);
+                            stationModel.setOperationCode(infoModel.operation);
+                            log.i("update hydroInfo: %s, %s", infoModel.hydroName, infoModel.operation);
                             break;
                         }
                     }

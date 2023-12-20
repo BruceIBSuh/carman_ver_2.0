@@ -175,9 +175,14 @@ public class StationHydroStnRunnable implements Runnable {
         @SerializedName("usebhr_hr_hldy") public String holidayOpen;
         @SerializedName("useehr_hr_hldy") public String holidayClose;
 
+
         private int distance;
         public void setDistance(int distance) { this.distance = distance; }
         public int getDistance() { return distance; }
+
+        private int operationCode;
+        public void setOperationCode(int code) { this.operationCode = code; }
+        public int getOperationCode() { return operationCode; }
         
         public HydroStationModel(Parcel in) {
             hydroId = in.readString();
