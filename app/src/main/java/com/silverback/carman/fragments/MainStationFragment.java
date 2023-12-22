@@ -3,6 +3,7 @@ package com.silverback.carman.fragments;
 import static com.silverback.carman.adapters.StationEvAdapter.VIEW_COLLAPSED;
 import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.SparseArray;
@@ -45,6 +46,7 @@ public class MainStationFragment extends Fragment implements
     private static final LoggingHelper log = LoggingHelperFactory.create(MainStationFragment.class);
 
     private final OnStationFragmentCallback callback;
+    private Context context;
     private MainActivity.FuelStation fuelStation;
     private FragmentMainStationBinding binding;
     private StationGasAdapter gasListAdapter;
@@ -86,6 +88,9 @@ public class MainStationFragment extends Fragment implements
     @Keep
     public MainStationFragment(OnStationFragmentCallback callback) {
         this.callback = callback;
+        this.context = getContext();
+        log.i("getContext: %s", getContext());
+
     }
 
     public void setGasStationAdapter(StationGasAdapter gasAdapter) {
@@ -107,7 +112,7 @@ public class MainStationFragment extends Fragment implements
     public void setHydroStationList(List<StationHydroStnRunnable.HydroStationModel> hydroList, int btnId){
         this.hydroList = hydroList;
         this.progbtnId = btnId;
-        hydroAdapter = new StationHydroAdapter(this);
+        hydroAdapter = new StationHydroAdapter(getContext(), this);
     }
 
 
@@ -286,8 +291,6 @@ public class MainStationFragment extends Fragment implements
 
     public void setHydroInfoArray(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
         for(int i = 0; i < sparseArray.size(); i++) {
-            log.i("SparseHydroArray: %s, %s", sparseArray.keyAt(i), sparseArray.valueAt(i).operation);
-            this.hydroList.get(sparseArray.keyAt(i)).setOperationCode(sparseArray.valueAt(i).operation);
             hydroAdapter.notifyItemChanged(sparseArray.keyAt(i), sparseArray.valueAt(i).operation);
         }
     }
