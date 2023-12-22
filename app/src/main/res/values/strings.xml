@@ -598,4 +598,20 @@
     <string name="youtube">YouTube</string>
 
 
+    <string name="holiday_new_year">신정</string>
+    <string name="holiday_samiljeol">삼일절</string>
+    <string name="holiday_child">어린이날</string>
+    <string name="holiday_memorial">현충일</string>
+    <string name="holiday_independence">광복절</string>
+    <string name="holiday_foundation">개천절</string>
+    <string name="holiday_hangeul">한글날</string>
+    <string name="holiday_christmas">성탄절</string>
+    <string name="holiday_lunar_new_year">설날</string>
+    <string name="holiday_buda_birthday">석탄일</string>
+    <string name="holiday_chuseok">추석</string>
+
+
+
+
+
 </resources>
