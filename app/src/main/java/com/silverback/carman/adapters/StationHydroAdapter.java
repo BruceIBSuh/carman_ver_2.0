@@ -107,28 +107,28 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
             // Indicate DayOffs
             StringBuilder sb = decodeHydroBizCode(obj.bizDayCode);
-            String dayoff = (sb.length() == 0)?context.getString(R.string.yearround) : sb.toString();
+            String dayoff = (sb.length() == 0) ? context.getString(R.string.yearround) : sb.toString();
             binding.tvValueDayoff.setText(dayoff);
-
-            // Should do go to partial binding
+            
             int operationCode = obj.getOperationCode();
             int resource = -1;
             if(operationCode > 0) {
+                log.i("hydro operation code: %s, %s", obj.hydroName, operationCode);
                 switch(operationCode) {
                     case 10 -> resource = drawableRes[2];
                     case 20 -> resource = drawableRes[1];
                     case 30 -> resource = drawableRes[0];
                 }
+
             } else resource = getHydroIndicator(obj.bizDayCode);
 
             binding.imgHydroState.setImageResource(resource);
         }
 
-//        void bindHydroIndicator(String bizDayCode) {
-//
-//            Drawable drawable = getHydroIndicator(bizDayCode);
-//            binding.imgHydroState.setImageDrawable(drawable);
-//        }
+        void bindHydroIndicator(String bizDayCode) {
+            int res = getHydroIndicator(bizDayCode);
+            binding.imgHydroState.setImageResource(res);
+        }
     }
 
     @NonNull
@@ -143,9 +143,9 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     @Override
     public void onBindViewHolder(@NonNull StationHydroAdapter.ViewHolder holder, int position) {
+        log.i("full binding");
         StationHydroStnRunnable.HydroStationModel obj = mDiffer.getCurrentList().get(position);
         holder.bindHydroItem(obj);
-
         //holder.bindHydroIndicator(obj.bizDayCode);
 
         holder.itemView.setOnClickListener(item -> callback.onHydroItemClicked(position));
@@ -157,18 +157,19 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
+            log.i("partial binding");
             for(Object payload : payloads) {
-                if(payload instanceof Integer) {
-                    log.i("partial binding: %s", position);
-                    int res = -1;
+                //if(payload instanceof Integer) {
+                    log.i("info binding: %s, %s", position, (int)payload);
+                    int resource = -1;
                     switch((int)payload) {
-                        case 10 -> res = this.drawableRes[2];
-                        case 20 -> res = this.drawableRes[1];
-                        case 30 -> res = this.drawableRes[2];
+                        case 30 -> resource = drawableRes[0];
+                        case 20 -> resource = drawableRes[1];
+                        case 10 -> resource = drawableRes[2];
                     }
 
-                    holder.binding.imgHydroState.setImageResource(res);
-                }
+                    holder.binding.imgHydroState.setImageResource(resource);
+                //}
             }
 
         }

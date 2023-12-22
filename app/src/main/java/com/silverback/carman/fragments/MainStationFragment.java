@@ -287,7 +287,6 @@ public class MainStationFragment extends Fragment implements
     public void setHydroInfoArray(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
         for(int i = 0; i < sparseArray.size(); i++) {
             log.i("SparseHydroArray: %s, %s", sparseArray.keyAt(i), sparseArray.valueAt(i).operation);
-            this.hydroList.get(sparseArray.keyAt(i)).setOperationCode(sparseArray.valueAt(i).operation);
             hydroAdapter.notifyItemChanged(sparseArray.keyAt(i), sparseArray.valueAt(i).operation);
         }
     }

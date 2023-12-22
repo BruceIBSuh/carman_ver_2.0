@@ -69,14 +69,13 @@ public class StationHydroTask extends ThreadTask implements
         } else {
             Collections.sort(hydroList, (t1, t2) -> {return Integer.compare((int) t1.getDistance(), (int) t2.getDistance());});
         }
-        log.i("hydro station list");
+
         viewModel.getHydroStationList().postValue(hydroList);
     }
 
 
     @Override
     public void setHydroInfoList(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
-        log.i("hydro info sparse array: %s", sparseArray.size());
         viewModel.getHydroInfo().postValue(sparseArray);
     }
 

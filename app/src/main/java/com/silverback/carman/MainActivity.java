@@ -436,9 +436,6 @@ public class MainActivity extends BaseActivity implements
             case EV -> infoBoard = InfoBoard.EvInfo.ordinal();
 
             case HYDRO -> {
-                stationViewModel.getHydroInfo().observe(this, hydroInfoArray -> {
-                    mainStationFragment.setHydroInfoArray(hydroInfoArray);
-                });
                 infoBoard = InfoBoard.HydroInfo.ordinal();
             }
         }
@@ -661,6 +658,10 @@ public class MainActivity extends BaseActivity implements
             stnHydroTask = ThreadManager.startHydroStationTask(this, stationViewModel, location);
 
             stationViewModel.getHydroStationList().observe(this, this::updateHydroStations);
+
+            stationViewModel.getHydroInfo().observe(this, hydroInfoArray -> {
+                mainStationFragment.setHydroInfoArray(hydroInfoArray);
+            });
 
             stationViewModel.getHydroExceptionMessage().observe(this, err -> {
                 stnHydroTask = null;
