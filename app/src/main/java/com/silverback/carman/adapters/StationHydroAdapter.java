@@ -23,7 +23,6 @@ import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationHydroInfoRunnable;
 import com.silverback.carman.threads.StationHydroStnRunnable;
-import com.silverback.carman.utils.NationalHolidaysUtil;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -45,7 +44,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     };
 
     private Context context;
-    private NationalHolidaysUtil holidays;
     private final OnHydroItemClickListener callback;
     private final AsyncListDiffer<StationHydroStnRunnable.HydroStationModel> mDiffer;
     private final DecimalFormat df;
@@ -54,6 +52,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     private String weekdayBiz, weekendBiz;
     private final int today;
     private final String currentTime;
+    private String holiday;
     private boolean isDayoff;
 
     private int state;
@@ -62,22 +61,18 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         void onHydroItemClicked(int position);
     }
 
-    public StationHydroAdapter(Context context, OnHydroItemClickListener callback) {
-        log.i("Context: %s", context);
+    public StationHydroAdapter(Context context, String holiday,
+                               OnHydroItemClickListener callback) {
         this.context = context;
         this.callback = callback;
-        mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_HYDRO);
         this.df = (DecimalFormat) NumberFormat.getInstance();
+        mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_HYDRO);
         Calendar cal = Calendar.getInstance();
 
         SimpleDateFormat sdf = new SimpleDateFormat("HH:mm", Locale.getDefault());
         today = cal.get(Calendar.DAY_OF_WEEK);
+        this.holiday = holiday;
         currentTime = sdf.format(cal.getTime());
-
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            holidays = new NationalHolidaysUtil(context);
-            isHoliday();
-        }
     }
 
     public void setHydroStationList(List<StationHydroStnRunnable.HydroStationModel> hydroList) {
@@ -166,12 +161,11 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         } else {
             for(Object payload : payloads) {
                 if(payload instanceof Integer) {
-                    log.i("partial binding: %s, %s, %s", position, payload, holder.checkDayOff());
                     if(!holder.checkDayOff()) {
                         switch((int)payload) {
+                            case 30 -> state = drawableRes[0];
                             case 20 -> state = drawableRes[1];
                             case 10 -> state = drawableRes[3];
-                            case 30 -> state = drawableRes[0];
                         }
                     }
                 }
@@ -187,15 +181,17 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     private static final DiffUtil.ItemCallback<StationHydroStnRunnable.HydroStationModel> DIFF_CALLBACK_HYDRO =
             new DiffUtil.ItemCallback<>() {
                 @Override
-                public boolean areItemsTheSame(@NonNull StationHydroStnRunnable.HydroStationModel oldItem,
-                                               @NonNull StationHydroStnRunnable.HydroStationModel newItem)
+                public boolean areItemsTheSame(
+                        @NonNull StationHydroStnRunnable.HydroStationModel oldItem,
+                        @NonNull StationHydroStnRunnable.HydroStationModel newItem)
                 {
                     return oldItem.hashCode() == newItem.hashCode();
                 }
 
                 @Override
-                public boolean areContentsTheSame(@NonNull StationHydroStnRunnable.HydroStationModel oldItem,
-                                                  @NonNull StationHydroStnRunnable.HydroStationModel newItem)
+                public boolean areContentsTheSame(
+                        @NonNull StationHydroStnRunnable.HydroStationModel oldItem,
+                        @NonNull StationHydroStnRunnable.HydroStationModel newItem)
                 {
                     return oldItem.hydroId.equals(newItem.hydroId) && oldItem.hydroName.equals(newItem.hydroName);
                 }
@@ -204,11 +200,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     private StringBuilder decodeHydroBizCode(String code) {
         enum DAY { Mon, Tues, Wed, Thurs, Fri, Sat, Sun, Holiday }
-        //char[] arrChar = code.toCharArray();
-        //String[] days = new String[arrChar.length];
         String[] days = code.split("(?!^)");
-        //for(int i = 0; i < days.length; i++) days[i] = Character.toString(arrChar[i]);
-
         StringBuilder sb = new StringBuilder();
         int index = 0;
         for(String day : days) {
@@ -227,45 +219,29 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     private int getHydroIndicator(String bizDayCode) {
         int daycode = -1;
-        // today: 1 sun 2.mon 3. thues 4. wed 5.thurs 6.fri 7. sat
+        // today: 1.sun 2.mon 3.thues 4.wed 5.thurs 6.fri 7.sat
         switch(today) {
             case 1 -> daycode = 6; case 2 -> daycode = 0; case 3 -> daycode = 1;
             case 4 -> daycode = 2; case 5 -> daycode = 3; case 6 -> daycode = 4;
             case 7 -> daycode = 5;
         }
 
-        StringBuilder sb = decodeHydroBizCode(bizDayCode);
-        // No dayoff
-        if(sb.length() == 0) {
-            int curHour = Integer.parseInt(currentTime.trim().substring(0, 2));
-            int curMin = Integer.parseInt(currentTime.trim().substring(3, 5));
+        String[] days = bizDayCode.split("(?!^)");
+        isDayoff = days[daycode].equals("0") || (!TextUtils.isEmpty(holiday) && days[7].equals("0"));
+        if(isDayoff) return this.drawableRes[2];
 
-            String day = (today == 1 || today == 7) ? weekendBiz : weekdayBiz;
-            int openHour = Integer.parseInt(day.trim().substring(0, 2));
-            int openMin = Integer.parseInt(day.trim().substring(3, 5));
+        int curHour = Integer.parseInt(currentTime.trim().substring(0, 2));
+        int curMin = Integer.parseInt(currentTime.trim().substring(3, 5));
+        String day = (today == 1 || today == 7) ? weekendBiz : weekdayBiz;
 
-            int closeHour = Integer.parseInt(day.trim().substring(6, 8));
-            int closeMin = Integer.parseInt(day.trim().substring(9, 11));
+        int openHour = Integer.parseInt(day.trim().substring(0, 2));
+        int openMin = Integer.parseInt(day.trim().substring(3, 5));
+        int closeHour = Integer.parseInt(day.trim().substring(6, 8));
+        int closeMin = Integer.parseInt(day.trim().substring(9, 11));
 
-            boolean isOpen = curHour > openHour || (curHour == openHour && curMin >= openMin);
-            boolean isClose = curHour > closeHour || (curHour == closeHour && curHour > closeMin);
+        boolean isOpen = (curHour > openHour) || (curHour == openHour && curMin >= openMin);
+        boolean isClose = curHour > closeHour || (curHour == closeHour && curHour > closeMin);
 
-            return (isOpen && !isClose) ? this.drawableRes[0] : this.drawableRes[1];
-
-        } else {
-            String[] days = bizDayCode.split("(?!^)");
-            isDayoff = days[daycode].equals("0");
-            return (isDayoff) ? this.drawableRes[2] : this.drawableRes[0];
-        }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.N)
-    private void isHoliday() {
-
-        List<NationalHolidaysUtil> holidayList = holidays.getLunarCalendar().createHolidayList("2023");
-        for(NationalHolidaysUtil holiday : holidayList) {
-            log.i("holiday: %s", holiday.getName());
-        }
-
+        return (isOpen && !isClose) ? this.drawableRes[0] : this.drawableRes[1];
     }
 }

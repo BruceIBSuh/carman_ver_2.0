@@ -20,6 +20,7 @@ import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -76,7 +77,7 @@ public class StationEvRunnable implements Runnable {
         callback.setEvStationTaskThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
-        String kind = mSettings.getString("pref_ev_station", "00");
+        String kind = mSettings.getString(Constants.EV_STN_AREA, "00");
         switch (kind) {
             case "01" -> kindList.add("H0");
             case "02" -> {
@@ -99,7 +100,7 @@ public class StationEvRunnable implements Runnable {
             StationAddrsRunnable.EvStationRequest evRequest = callback.getEvStationRequest();
             String sigunCode = evRequest.sigunCode;
             int maxNum = (evRequest.maxNumber > 0)? evRequest.maxNumber + 100 : 5000;
-            int radius = Integer.parseInt(mSettings.getString("pref_ev_srch_radius", "1000"));
+            int radius = Integer.parseInt(mSettings.getString(Constants.EV_SEARCH_RADIUS, "1000"));
 
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()

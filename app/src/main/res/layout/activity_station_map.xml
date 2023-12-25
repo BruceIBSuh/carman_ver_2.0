@@ -33,13 +33,22 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
+        android:background="@drawable/bg_round_border"
+        android:backgroundTint="@android:color/white"
         app:behavior_hideable="false"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+        <!--
         <com.google.android.material.bottomsheet.BottomSheetDragHandleView
             android:id="@+id/view_drag_handle"
             android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+        -->
+        <ImageView
+            android:id="@+id/imgview_drag"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@android:color/transparent" />
+            android:layout_gravity="center"
+            android:src="@drawable/ic_bottomsheet_drag" />
         <FrameLayout
             android:id="@+id/frame_stn_info"
             android:layout_width="match_parent"
@@ -51,10 +60,10 @@
             android:background="@android:color/white"
             android:overScrollMode="never" >
             <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_comments"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:nestedScrollingEnabled="false" />
+                android:id="@+id/recycler_comments"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:nestedScrollingEnabled="false" />
         </androidx.core.widget.NestedScrollView>
     </androidx.appcompat.widget.LinearLayoutCompat>
 

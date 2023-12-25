@@ -19,16 +19,16 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.silverback.carman.R;
-import com.silverback.carman.databinding.DialogFinishAppBinding;
+import com.silverback.carman.databinding.DialogAdFinishAppBinding;
 
 import java.io.File;
 
 
-public class FinishAppDialogFragment extends DialogFragment implements View.OnClickListener{
+public class AdFinishAppDialog extends DialogFragment implements View.OnClickListener{
 
     private CollectionReference colRef;
     private Context context;
-    private DialogFinishAppBinding binding;
+    private DialogAdFinishAppBinding binding;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -40,7 +40,7 @@ public class FinishAppDialogFragment extends DialogFragment implements View.OnCl
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        binding = DialogFinishAppBinding.inflate(inflater, container, false);
+        binding = DialogAdFinishAppBinding.inflate(inflater, container, false);
         binding.btnExit.setOnClickListener(this);
         binding.btnCancel.setOnClickListener(this);
         binding.imgviewFinishAds.setOnClickListener(v -> colRef

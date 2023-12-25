@@ -11,6 +11,11 @@
         <item name="textAppearanceBodyMedium">@style/MainMediumBody</item>
         <item name="textAppearanceDisplayMedium">@style/MainDisplay</item>
         <item name="android:listPopupWindowStyle">@style/MainListPopupWindow</item>
+        <item name="bottomSheetDragHandleStyle">@style/Widget.MaterialComponents.BottomSheet.DragHandle</item>
+    </style>
+
+    <style name="Widget.MaterialComponents.BottomSheet.DragHandle" parent="Widget.Material3.BottomSheet.DragHandle">
+        <item name="tint">@android:color/holo_green_light</item>
     </style>
 
     <style name="MainTitle" parent="MainTheme">

@@ -173,4 +173,32 @@
         app:layout_anchor="@id/nav_host_fragment"
         app:layout_anchorGravity="right|bottom" />
 
+    <include
+        android:id="@+id/include_bottomsheet"
+        layout="@layout/dialog_add_start_app" />
+    <!--
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:behavior_hideable="true"
+        app:behavior_peekHeight="0dp"
+        app:behavior_draggable="false"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:id="@+id/view_drag_handle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+        <FrameLayout
+            android:id="@+id/frame_stn_info"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:background="@android:color/holo_green_light"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/view_drag_handle"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    -->
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

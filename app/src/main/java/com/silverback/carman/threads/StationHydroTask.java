@@ -60,19 +60,22 @@ public class StationHydroTask extends ThreadTask implements
         setCurrentThread(thread);
     }
 
-
     @Override
     public void setHydroStationList(List<StationHydroStnRunnable.HydroStationModel> hydroList) {
         this.hydroList = hydroList;
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            hydroList.sort(Comparator.comparingInt(StationHydroStnRunnable.HydroStationModel::getDistance));
+            hydroList.sort(Comparator.comparingInt(
+                    StationHydroStnRunnable.HydroStationModel::getDistance)
+            );
         } else {
-            Collections.sort(hydroList, (t1, t2) -> {return Integer.compare((int) t1.getDistance(), (int) t2.getDistance());});
+            Collections.sort(hydroList, (t1, t2) -> {
+                return Integer.compare((int) t1.getDistance(), (int) t2.getDistance());}
+            );
         }
 
         viewModel.getHydroStationList().postValue(hydroList);
     }
-
 
     @Override
     public void setHydroInfoList(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
@@ -98,6 +101,7 @@ public class StationHydroTask extends ThreadTask implements
 
         sThreadManager.handleState(this, outstate);
     }
+
 
 
 }

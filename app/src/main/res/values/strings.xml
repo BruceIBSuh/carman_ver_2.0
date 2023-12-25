@@ -597,21 +597,10 @@
     <string name="intro_btn_start">시작버튼</string>
     <string name="youtube">YouTube</string>
 
+    <string name="open_data_gas">한국석유공사</string>
+    <string name="open_data_ev">한국환경공단</string>
+    <string name="open_data_hydro">한국가스기술공사</string>
 
-    <string name="holiday_new_year">신정</string>
-    <string name="holiday_samiljeol">삼일절</string>
-    <string name="holiday_child">어린이날</string>
-    <string name="holiday_memorial">현충일</string>
-    <string name="holiday_independence">광복절</string>
-    <string name="holiday_foundation">개천절</string>
-    <string name="holiday_hangeul">한글날</string>
-    <string name="holiday_christmas">성탄절</string>
-    <string name="holiday_lunar_new_year">설날</string>
-    <string name="holiday_buda_birthday">석탄일</string>
-    <string name="holiday_chuseok">추석</string>
-
-
-
-
-
+    <string name="main_bottomsheet_no_today">오늘 열지 않습니다</string>
+    <string name="main_bottomsheet_no_days">%s일간 열지 않습니다</string>
 </resources>

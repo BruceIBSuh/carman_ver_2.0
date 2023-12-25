@@ -123,7 +123,7 @@ public class StationMapActivity extends AppCompatActivity implements
             @Override
             public void onGlobalLayout() {
                 setBottomSheetLayoutHeight();
-                binding.appBar.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
             }
         });
 
@@ -152,7 +152,7 @@ public class StationMapActivity extends AppCompatActivity implements
 
             clipboardManager = (ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
             binding.frameStnInfo.removeAllViews();
-
+            binding.imgviewDrag.setVisibility(View.GONE);
 
             switch (stn) {
                 case GAS -> {
@@ -162,6 +162,7 @@ public class StationMapActivity extends AppCompatActivity implements
 
                     gasBinding = MapGasInfoBinding.inflate(getLayoutInflater());
                     binding.frameStnInfo.addView(gasBinding.getRoot());
+                    binding.imgviewDrag.setVisibility(View.VISIBLE);
 
                     stationMapAdapter = new StationMapAdapter(this);
                     binding.recyclerComments.setAdapter(stationMapAdapter);
@@ -310,8 +311,9 @@ public class StationMapActivity extends AppCompatActivity implements
         final int statusBarHeight = rectangle.top;
         final int appbarHeight = binding.toolbar.getHeight();
         final int stnInfoHeight = binding.frameStnInfo.getHeight();
+        final int dragHeight = binding.imgviewDrag.getHeight();
 
-        final int mapBottomMargin = stnInfoHeight + binding.viewDragHandle.getHeight();
+        final int mapBottomMargin = stnInfoHeight + dragHeight;
         CoordinatorLayout.LayoutParams params = new CoordinatorLayout.LayoutParams(
                 CoordinatorLayout.LayoutParams.MATCH_PARENT,
                 CoordinatorLayout.LayoutParams.WRAP_CONTENT
@@ -319,8 +321,8 @@ public class StationMapActivity extends AppCompatActivity implements
         params.setMargins(0, 0, 0, mapBottomMargin);
         binding.frameMap.setLayoutParams(params);
 
-        bottomSheetBehavior.setPeekHeight(stnInfoHeight, true);
-        bottomSheetBehavior.setExpandedOffset(appbarHeight + statusBarHeight);
+        bottomSheetBehavior.setPeekHeight(stnInfoHeight + binding.imgviewDrag.getHeight(), true);
+        bottomSheetBehavior.setExpandedOffset(appbarHeight + statusBarHeight - dragHeight);
     }
 
     private void createNaverMap() {

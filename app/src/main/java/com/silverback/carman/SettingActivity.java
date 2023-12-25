@@ -337,14 +337,15 @@ public class SettingActivity extends BaseActivity implements
                 resultIntent.putExtra("userImage", userImage);
             }
 
-            case Constants.EV_STN_AREA, Constants.EV_SEARCH_RADIUS  -> resultIntent.putExtra("evStationConfig", true);
+            case Constants.EV_STN_AREA, Constants.EV_SEARCH_RADIUS  -> {
+                resultIntent.putExtra("evStationConfig", true);
+            }
 
-            case Constants.HYDRO_SEARCH_RADIUS -> resultIntent.putExtra("hydroRadius", true);
-
+            case Constants.HYDRO_SEARCH_RADIUS -> {
+                resultIntent.putExtra("hydroRadius", true);
+            }
             //default -> resultIntent.putExtra("reset", false);
         }
-
-
     }
 
     @Override

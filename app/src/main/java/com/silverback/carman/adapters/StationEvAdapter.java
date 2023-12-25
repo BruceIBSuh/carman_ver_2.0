@@ -67,6 +67,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         TextView getEvStationName() {
             return binding.tvEvName;
         }
+        TextView getEvStnId() { return binding.tvStnId; }
         TextView getDistanceView() { return binding.tvDistance;}
         TextView getCntChgrView() { return binding.tvCntChgr; }
         TextView getChgrTypeView() { return binding.tvChgrType;}
@@ -110,22 +111,28 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         switch (viewType) {
             case VIEW_COLLAPSED -> {
                 CollapsedViewHolder holder = (CollapsedViewHolder) viewHolder;
+
                 holder.getChgrStateView().setImageDrawable(getCollapsedDrawable(info));
                 if (info.getCntOpen() > 0) {
                     final String cntChargerOpen = String.valueOf(info.getCntOpen());
                     holder.getOpenChgrCountView().setText(cntChargerOpen);
                 } else holder.getOpenChgrCountView().setText("");
+
                 holder.getEvStationName().setText(info.statNm);
+                holder.getEvStnId().setText(info.statId);
                 holder.getDistanceView().setText(df.format(info.getDistance()));
                 holder.getChgrTypeView().setText(info.getChgrType());
                 holder.getCntChgrView().setText(String.valueOf(info.getCntCharger()));
+
                 int res = (info.getCntCharger() > 1)
                         ? R.drawable.main_ev_expand_multi
                         : R.drawable.main_ev_expand_single;
                 holder.getImageView().setImageResource(res);
+
                 holder.getExpandIconView().setOnClickListener(v -> callback.onEvExpandIconClicked(
                         info.statId, holder.getBindingAdapterPosition(), info.getCntCharger()
                 ));
+
                 viewHolder.itemView.setOnClickListener(view -> {
                     if (callback != null)
                         callback.onEvItemClicked(viewHolder.getBindingAdapterPosition());
@@ -135,12 +142,15 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
             case VIEW_EXPANDED -> {
                 ExpandedViewHolder expandedHolder = (ExpandedViewHolder) viewHolder;
                 expandedHolder.getChgrStateView().setImageDrawable(getExpandedDrawable(info.stat));
+
                 String name = info.statNm + "_" + info.chgerId;
                 expandedHolder.getChgrIdView().setText(name);
+
                 ChargerState chgrState = ChargerState.getByState(info.stat);
                 assert chgrState != null;
                 String detail = setChargingState(info, chgrState);
                 expandedHolder.getChgrTime().setText(detail);
+
                 if (!TextUtils.isEmpty(info.output)) {
                     final String label = context.getString(R.string.main_chgr_label_output);
                     String output = String.format("%s%2s%2s", label, info.output, "kw");
@@ -174,6 +184,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         if(info.getCntOpen() > 0) resource = android.R.drawable.presence_online;
         else if(info.getCntCharging() > 0) resource = android.R.drawable.presence_away;
         else resource = android.R.drawable.presence_busy;
+
         return ContextCompat.getDrawable(context, resource);
     }
 
@@ -221,6 +232,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                     String nodata = context.getString(R.string.main_chgr_no_data);
                     return String.format("%s%5s", label, nodata);
                 }
+
                 int chgrHour = Integer.parseInt(info.nowTsdt.substring(8, 10));
                 int chgrMin = Integer.parseInt(info.nowTsdt.substring(10, 12));
                 String currentTime = BaseActivity.formatMilliseconds("HH:mm", System.currentTimeMillis());

@@ -6,6 +6,7 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,6 +16,7 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -35,6 +37,7 @@ import com.silverback.carman.threads.StationHydroStnRunnable;
 import com.silverback.carman.threads.StationGasInfoRunnable;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
+import com.silverback.carman.viewmodels.StationViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,12 +88,9 @@ public class MainStationFragment extends Fragment implements
         public String getItemId() { return item.chgerId;}
     }
 
-    @Keep
-    public MainStationFragment(OnStationFragmentCallback callback) {
-        this.callback = callback;
-        this.context = getContext();
-        log.i("getContext: %s", getContext());
-
+    public MainStationFragment(Context context) {
+        this.context = context;
+        this.callback = (OnStationFragmentCallback)context;
     }
 
     public void setGasStationAdapter(StationGasAdapter gasAdapter) {
@@ -109,13 +109,14 @@ public class MainStationFragment extends Fragment implements
         evListAdapter = new StationEvAdapter(this);
     }
 
-    public void setHydroStationList(List<StationHydroStnRunnable.HydroStationModel> hydroList, int btnId){
+    public void setHydroStationList(List<StationHydroStnRunnable.HydroStationModel> hydroList,
+                                    int btnId, String holiday)
+    {
         this.hydroList = hydroList;
         this.progbtnId = btnId;
-        hydroAdapter = new StationHydroAdapter(getContext(), this);
+        boolean isHoliday = !TextUtils.isEmpty(holiday);
+        hydroAdapter = new StationHydroAdapter(context, holiday, this);
     }
-
-
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -125,7 +126,6 @@ public class MainStationFragment extends Fragment implements
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-
         evFullList = new ArrayList<>();
         evSimpleList = new ArrayList<>();
 
@@ -267,6 +267,7 @@ public class MainStationFragment extends Fragment implements
         callback.onStationsSet(fuelStation.ordinal());
     }
 
+    /*
     private void setEvStationPagination(List<MultiTypeEvItem> evStationList) {
         final int stationSize = evStationList.size();
         int index = 0;
@@ -282,6 +283,7 @@ public class MainStationFragment extends Fragment implements
         evListAdapter.submitEvList(evSimpleList);
         isScrollable = true;
     }
+     */
 
     private void setHydroStations() {
         hydroAdapter.setHydroStationList(hydroList);

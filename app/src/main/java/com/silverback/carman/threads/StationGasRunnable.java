@@ -55,7 +55,6 @@ public class StationGasRunnable implements Runnable {
     }
 
     public interface RetrofitApi {
-
         @GET("aroundAll.do")
         Call<StationAroundModel> getGasStationAroundModel (
                 @Query("code") String code,

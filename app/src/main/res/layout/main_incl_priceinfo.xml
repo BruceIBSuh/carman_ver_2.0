@@ -85,17 +85,18 @@
             android:layout_alignParentTop="true"
             android:contentDescription="@null"
             android:src="@drawable/logo_public_data" />
-
         <TextView
-            android:id="@+id/tv_content_provider"
+            android:id="@+id/tv_opendata_provider"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="20dp"
             android:layout_marginEnd="3dp"
             android:layout_alignParentEnd="true"
             android:layout_alignParentTop="true"
             android:layout_alignParentBottom="true"
+            android:gravity="center"
+            android:textSize="@dimen/extraSmall"
+            android:textColor="@android:color/darker_gray"
             tools:ignore="RelativeOverlap" />
-
     </RelativeLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

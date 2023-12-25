@@ -15,8 +15,10 @@ import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.CompoundButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,11 +30,15 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -47,13 +53,16 @@ import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
-import com.silverback.carman.dialogs.FinishAppDialogFragment;
+import com.silverback.carman.databinding.DialogAddStartAppBinding;
+import com.silverback.carman.dialogs.AdFinishAppDialog;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.PermGuideDialog;
 import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -64,6 +73,7 @@ import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.threads.StationHydroStnRunnable;
 import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager;
+import com.silverback.carman.threads.TodayIsHolidayTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.CarmanAdManager;
 import com.silverback.carman.utils.Constants;
@@ -95,6 +105,8 @@ public class MainActivity extends BaseActivity implements
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
+
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
     public enum InfoBoard { GasInfo, EvInfo, HydroInfo }
@@ -109,6 +121,7 @@ public class MainActivity extends BaseActivity implements
     private ActionBar actionBar;
 
     private FirebaseFirestore firestore;
+    private FirebaseRemoteConfig remoteConfig;
     private LocationViewModel locationModel;
     private ImageViewModel imgModel;
     private OpinetViewModel opinetModel;
@@ -121,6 +134,7 @@ public class MainActivity extends BaseActivity implements
     private StationGasTask stnGasTask;
     private StationEvTask stnEvTask;
     private StationHydroTask stnHydroTask;
+    private TodayIsHolidayTask holidayTask;
 
     private List<StationGasRunnable.GasStationItem> gasStationList;
     private List<StationEvRunnable.EvChargerItem> evStationList;
@@ -141,6 +155,7 @@ public class MainActivity extends BaseActivity implements
     private boolean isGasPriceSaved;
     private boolean isFuelChanged;
     private boolean bStnOrder = false;
+    private String holiday;
 
     private int progbtnId;
     private int infoBoard = 0;
@@ -175,17 +190,17 @@ public class MainActivity extends BaseActivity implements
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setHomeButtonEnabled(false);
 
-        UPDATE_STATION_DISTANCE= (int) FirebaseRemoteConfig.getInstance().getLong("update_station_distance");
         firestore = FirebaseFirestore.getInstance();
+        remoteConfig = FirebaseRemoteConfig.getInstance();
+        UPDATE_STATION_DISTANCE= (int)remoteConfig.getLong("update_station_distance");
 
         if(isFirstInit) {
             final String title = getString(R.string.dlg_main_permguide);
-            final String path = FirebaseRemoteConfig.getInstance().getString("permission_guide");
+            final String path = remoteConfig.getString("permission_guide");
             new Thread(() -> downloadDialogContent(title, path, false)).start();
+        } else {
+            if(remoteConfig.getBoolean("ad_bottomsheet_show")) showStartAdDialog();
         }
-
-        ExecutorService executorService = Executors.newSingleThreadExecutor();
-        executorService.execute(() -> new CarmanAdManager(MainActivity.this).checkAdPostingPeriod(1));
 
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
@@ -217,6 +232,9 @@ public class MainActivity extends BaseActivity implements
                     .replace(R.id.nav_host_fragment, mainContentFragment)
                     .commit();
         }).start();
+
+        ExecutorService executorService = Executors.newSingleThreadExecutor();
+        executorService.execute(() -> new CarmanAdManager(MainActivity.this).checkAdPostingPeriod(1));
 
         progbtnList = new ArrayList<>();
         progbtnList.add(binding.progbtnGas);
@@ -255,8 +273,7 @@ public class MainActivity extends BaseActivity implements
             }
         });
 
-
-
+        holidayTask = ThreadManager.getHolidayTask(this, stationViewModel);
     }
 
     @Override
@@ -279,6 +296,7 @@ public class MainActivity extends BaseActivity implements
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
 
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
+        stationViewModel.notifyHoliday().observe(this, holiday -> this.holiday = holiday);
     }
 
     @Override
@@ -299,7 +317,6 @@ public class MainActivity extends BaseActivity implements
         if(stnGasTask != null) stnGasTask = null;
         if(stnEvTask != null) stnEvTask = null;
         if(stnHydroTask != null) stnHydroTask = null;
-
     }
 
     @Override
@@ -403,17 +420,17 @@ public class MainActivity extends BaseActivity implements
         switch (footerItem) {
             case TERMS -> {
                 String termsOfUse = getString(R.string.main_footer_terms);
-                String termsPath = FirebaseRemoteConfig.getInstance().getString("footer_terms");
+                String termsPath = remoteConfig.getString("footer_terms");
                 downloadDialogContent(termsOfUse, termsPath, true);
             }
             case POLICY -> {
                 String privacyPolicy = getString(R.string.main_footer_policy);
-                String privacyPath = FirebaseRemoteConfig.getInstance().getString("footer_privacy");
+                String privacyPath = remoteConfig.getString("footer_privacy");
                 downloadDialogContent(privacyPolicy, privacyPath, true);
             }
             case USAGE -> {
                 String usage = getString(R.string.main_footer_usage);
-                String usagePath = FirebaseRemoteConfig.getInstance().getString("footer_usage");
+                String usagePath = remoteConfig.getString("footer_usage");
                 downloadDialogContent(usage, usagePath, true);
             }
         }
@@ -430,12 +447,17 @@ public class MainActivity extends BaseActivity implements
         switch (station) {
             case GAS -> {
                 binding.mainFab.setVisibility(View.VISIBLE);
+                binding.mainTopFrame.tvOpendataProvider.setText(getString(R.string.open_data_gas));
                 infoBoard = InfoBoard.GasInfo.ordinal();
             }
 
-            case EV -> infoBoard = InfoBoard.EvInfo.ordinal();
+            case EV -> {
+                binding.mainTopFrame.tvOpendataProvider.setText(getString(R.string.open_data_ev));
+                infoBoard = InfoBoard.EvInfo.ordinal();
+            }
 
             case HYDRO -> {
+                binding.mainTopFrame.tvOpendataProvider.setText(getString(R.string.open_data_hydro));
                 infoBoard = InfoBoard.HydroInfo.ordinal();
             }
         }
@@ -572,7 +594,7 @@ public class MainActivity extends BaseActivity implements
             mLastLocation = location;
             locationModel.getLocation().removeObserver(locationObserver);
 
-            stationViewModel = new ViewModelProvider(this).get(StationViewModel.class);
+            //stationViewModel = new ViewModelProvider(this).get(StationViewModel.class);
             stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
             stationViewModel.getNearStationList().observe(this, this::updateGasStations);
 
@@ -615,13 +637,13 @@ public class MainActivity extends BaseActivity implements
             mLastLocation = location;
             locationModel.getLocation().removeObserver(locationObserver);
 
-            stationViewModel = new ViewModelProvider(this).get(StationViewModel.class);
+            //stationViewModel = new ViewModelProvider(this).get(StationViewModel.class);
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
 
             stationViewModel.getEvStationList().observe(this, this::updateEvStations);
             stationViewModel.getEvExceptionMessage().observe(this, err -> {
                 stnEvTask = null;
-                addEmptyStationFragment(FuelStation.EV);
+                //addEmptyStationFragment(FuelStation.EV);
             });
 
         } else {
@@ -654,9 +676,8 @@ public class MainActivity extends BaseActivity implements
             mLastLocation = location;
             locationModel.getLocation().removeObserver(locationObserver);
 
-            stationViewModel = new ViewModelProvider(this).get(StationViewModel.class);
+            //stationViewModel = new ViewModelProvider(this).get(StationViewModel.class);
             stnHydroTask = ThreadManager.startHydroStationTask(this, stationViewModel, location);
-
             stationViewModel.getHydroStationList().observe(this, this::updateHydroStations);
 
             stationViewModel.getHydroInfo().observe(this, hydroInfoArray -> {
@@ -667,6 +688,7 @@ public class MainActivity extends BaseActivity implements
                 stnHydroTask = null;
                 Toast.makeText(this, err, Toast.LENGTH_SHORT).show();
                 addEmptyStationFragment(FuelStation.HYDRO);
+                //progbtnList.get(FuelStation.HYDRO.ordinal()).resetProgress();
             });
 
         } else {
@@ -680,7 +702,7 @@ public class MainActivity extends BaseActivity implements
         if(hydroStations != null && hydroStations.size() > 0) {
             this.hydroStationList = hydroStations;
             mainStationFragment = new MainStationFragment(this);
-            mainStationFragment.setHydroStationList(hydroStations, progbtnId);
+            mainStationFragment.setHydroStationList(hydroStations, progbtnId, holiday);
 
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.nav_host_fragment, mainStationFragment)
@@ -769,7 +791,6 @@ public class MainActivity extends BaseActivity implements
             }
 
             case Constants.REQ_MAIN_SETTING_GENERAL -> updateSettingResult(resultIntent);
-
             case Constants.REQ_MAIN_BOARD_GENERAL -> {}
 
         }
@@ -815,7 +836,6 @@ public class MainActivity extends BaseActivity implements
                 setGasSpinnerSelection(gasCode);
             });
         }
-
 
         String district = resultIntent.getStringExtra("distCode");
         String searchRadius = resultIntent.getStringExtra("gasSrchRadius");
@@ -863,7 +883,6 @@ public class MainActivity extends BaseActivity implements
                 childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
                     try (InputStream is = new FileInputStream(tempFile.getPath());
                          BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
-
                         String line;
                         while ((line = br.readLine()) != null) {
                             sb.append(line).append("\n");
@@ -873,7 +892,6 @@ public class MainActivity extends BaseActivity implements
                             String msg = getString(R.string.main_footer_delete_tempFile);
                             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
                         }
-
                     } catch (IOException e) { e.printStackTrace();}
 
                     if (isFullScreen) showFooterItemContent(title, sb.toString(), false);
@@ -901,7 +919,6 @@ public class MainActivity extends BaseActivity implements
     private void showPermGuideContent(String title, String content) {
         PermGuideDialog dialog = new PermGuideDialog(title, content);
         dialog.show(getSupportFragmentManager(), dialog.getTag());
-
         getSupportFragmentManager().setFragmentResultListener("permission", this, (req, res) -> {
             if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
                 checkNotificationPerm();
@@ -919,6 +936,7 @@ public class MainActivity extends BaseActivity implements
 
     private void addEmptyStationFragment(FuelStation fuelStation) {
         if(mainEmptyFragment == null) mainEmptyFragment = new MainEmptyFragment(this);
+
         Bundle bundle = new Bundle();
         bundle.putSerializable("fuelStation", fuelStation);
         bundle.putInt("stationId", fuelStation.ordinal());
@@ -927,14 +945,14 @@ public class MainActivity extends BaseActivity implements
         switch (fuelStation) {
             case GAS -> bundle.putStringArray("gasDefaults", gasStationParams);
             case EV -> {
-                String evArea = mSettings.getString("pref_ev_station", null);
-                String evRadius = mSettings.getString("pref_ev_srch_radius", "5000");
+                String evArea = mSettings.getString(Constants.EV_STN_AREA, "00");
+                String evRadius = mSettings.getString(Constants.EV_SEARCH_RADIUS, "5000");
                 String[] arrEvDefaults = {evRadius, evArea};
                 bundle.putStringArray("evDefaults", arrEvDefaults);
             }
 
             case HYDRO -> {
-                String hydroRadius = mSettings.getString("pref_hydro_radius", "10000");
+                String hydroRadius = mSettings.getString(Constants.HYDRO_SEARCH_RADIUS, "10000");
                 bundle.putString("hydroRadius", hydroRadius);
             }
         }
@@ -958,7 +976,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void showFinishAppDialogAd() {
-        FinishAppDialogFragment finishDialog = new FinishAppDialogFragment();
+        AdFinishAppDialog finishDialog = new AdFinishAppDialog();
         finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
         getSupportFragmentManager().setFragmentResultListener("finish", finishDialog, (req, res) -> {
             if (req.matches("finish") && res.getInt("resultKey") == 0) {
@@ -975,6 +993,42 @@ public class MainActivity extends BaseActivity implements
                 if (CarmanDatabase.getDatabaseInstance(this) != null)
                     CarmanDatabase.destroyInstance();
                 finishAffinity();
+            }
+        });
+    }
+
+    private void showStartAdDialog() {
+        ConstraintLayout layout = binding.includeBottomsheet.bottomSheet;
+        BottomSheetBehavior<ConstraintLayout> behavior = BottomSheetBehavior.from(layout);
+        behavior.setFitToContents(true);
+
+        layout.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                behavior.setPeekHeight(layout.getHeight());
+                layout.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+            }
+        });
+
+        int days = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
+        if(days > 0) {
+            String msg = String.format(
+                    getString(R.string.main_bottomsheet_no_days), String.valueOf(days)
+            );
+            binding.includeBottomsheet.chkbox.setText(msg);
+        }
+
+        binding.includeBottomsheet.chkbox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                layout.setVisibility(View.GONE);
+            }
+        });
+
+        binding.includeBottomsheet.imgbtnExit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                layout.setVisibility(View.GONE);
             }
         });
     }

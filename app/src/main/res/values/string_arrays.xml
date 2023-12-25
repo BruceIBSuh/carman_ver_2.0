@@ -81,7 +81,6 @@
         <item>5,000</item>
     </string-array>
 
-
     <string-array name="list_ev_radius_name">
         <item>@string/pref_radius_500</item>
         <item>@string/pref_radius_1000</item>
@@ -108,6 +107,24 @@
         <item>10000</item>
         <item>25000</item>
         <item>50000</item>
+    </string-array>
+
+    <string-array name="pref_ev_station_name">
+        <item>@string/pref_entry_void</item>
+        <item>@string/pref_ev_residence</item>
+        <item>@string/pref_ev_public</item>
+        <item>@string/pref_ev_commercial</item>
+        <item>@string/pref_ev_parking</item>
+        <item>@string/pref_ev_rest</item>
+    </string-array>
+
+    <string-array name="pref_ev_station_value">
+        <item>00</item>
+        <item>01</item>
+        <item>02</item>
+        <item>03</item>
+        <item>04</item>
+        <item>05</item>
     </string-array>
 
     <string-array name="spinner_expense_period" >
@@ -158,22 +175,7 @@
         <item>@string/pref_edit_image_delete</item>
     </string-array>
 
-    <string-array name="pref_ev_station_name">
-        <item>@string/pref_entry_void</item>
-        <item>@string/pref_ev_residence</item>
-        <item>@string/pref_ev_public</item>
-        <item>@string/pref_ev_commercial</item>
-        <item>@string/pref_ev_parking</item>
-        <item>@string/pref_ev_rest</item>
-    </string-array>
-    <string-array name="pref_ev_station_value">
-        <item>00</item>
-        <item>01</item>
-        <item>02</item>
-        <item>03</item>
-        <item>04</item>
-        <item>05</item>
-    </string-array>
+
 
     <string-array name="service_item_list">
         <item>@string/service_item_engine_oll</item>

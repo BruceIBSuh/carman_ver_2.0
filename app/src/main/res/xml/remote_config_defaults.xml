@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <defaults>
   <entry>
+    <key>ad_bottomsheet_show</key>
+    <value>false</value>
+  </entry>
+  <entry>
+    <key>ad_bottomsheet_no_days</key>
+    <value>3</value>
+  </entry>
+  <entry>
     <key>footer_privacy</key>
     <value>privacy.txt</value>
   </entry>

@@ -23,6 +23,7 @@ public class StationViewModel extends ViewModel {
     private MutableLiveData<List<StationEvRunnable.EvChargerItem>> evStationList;
     private MutableLiveData<List<StationHydroStnRunnable.HydroStationModel>> hydroStationList;
     private MutableLiveData<SparseArray<StationHydroInfoRunnable.HydroInfoModel>> hydroInfoArray;
+    private MutableLiveData<String> holidayInfo;
     private MutableLiveData<String> gasExceptionMsg;
     private MutableLiveData<String> evExceptionMsg;
     private MutableLiveData<String> hydroExceptionMsg;
@@ -62,6 +63,11 @@ public class StationViewModel extends ViewModel {
     public MutableLiveData<SparseArray<StationHydroInfoRunnable.HydroInfoModel>> getHydroInfo() {
         if(hydroInfoArray == null) hydroInfoArray = new MutableLiveData<>();
         return hydroInfoArray;
+    }
+
+    public MutableLiveData<String> notifyHoliday() {
+        if(holidayInfo == null) holidayInfo = new MutableLiveData<>();
+        return holidayInfo;
     }
 
     public MutableLiveData<String> getEvExceptionMessage() {
