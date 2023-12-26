@@ -602,5 +602,5 @@
     <string name="open_data_hydro">한국가스기술공사</string>
 
     <string name="main_bottomsheet_no_today">오늘 열지 않습니다</string>
-    <string name="main_bottomsheet_no_days">%s일간 열지 않습니다</string>
+    <string name="main_bottomsheet_no_days">일간 열지 않습니다</string>
 </resources>

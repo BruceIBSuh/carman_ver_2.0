@@ -7,6 +7,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.graphics.Color;
 import android.location.Location;
+import android.net.ParseException;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,7 +19,8 @@ import android.view.View;
 import android.view.ViewTreeObserver;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.CompoundButton;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -32,18 +34,20 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
@@ -53,7 +57,6 @@ import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
-import com.silverback.carman.databinding.DialogAddStartAppBinding;
 import com.silverback.carman.dialogs.AdFinishAppDialog;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.PermGuideDialog;
@@ -92,6 +95,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collection;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -199,7 +205,8 @@ public class MainActivity extends BaseActivity implements
             final String path = remoteConfig.getString("permission_guide");
             new Thread(() -> downloadDialogContent(title, path, false)).start();
         } else {
-            if(remoteConfig.getBoolean("ad_bottomsheet_show")) showStartAdDialog();
+            boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_show");
+            if(isBottomSheetAdConfig) checkBottomSheetAdLapse();
         }
 
         new Thread(() -> {
@@ -975,6 +982,62 @@ public class MainActivity extends BaseActivity implements
         };
     }
 
+
+    private void checkBottomSheetAdLapse() {
+        int days = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
+        log.i("startadcheck: %s", mSettings.getBoolean("bottomSheetAdChecked", false));
+        if(mSettings.getBoolean("bottomSheetAdChecked", false)) {
+            log.i("check lapse time");
+            Date today = Calendar.getInstance().getTime();
+            firestore.collection("users").document(userId).get().addOnSuccessListener(snapshot -> {
+                if(snapshot.exists()) {
+                    Date lastLogout = snapshot.getDate("last_logout");
+                    int lapse = today.compareTo(lastLogout);
+                    log.i("last login: %s, %s, %s", lastLogout, today, lapse);
+                    if(days < lapse) showStartAdDialog(days);
+                }
+            });
+
+        } else showStartAdDialog(days);
+    }
+
+    private void showStartAdDialog(int days) {
+        log.i("show StartAd");
+        ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
+
+        firestore.collection("admin_ads").whereEqualTo("ad_category", "bottomsheet")
+                .orderBy("timestamp", Query.Direction.DESCENDING).limit(1).get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    DocumentSnapshot snapshot = queryDocumentSnapshots.getDocuments().get(0);
+                    String url = snapshot.getString("ad_image");
+                    Uri uri = Uri.parse(url);
+                    Glide.with(this).load(uri).into(adHolder);
+                });
+
+
+        ConstraintLayout layout = binding.includeBottomsheet.bottomSheet;
+        BottomSheetBehavior<ConstraintLayout> behavior = BottomSheetBehavior.from(layout);
+        behavior.setFitToContents(true);
+
+        layout.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                behavior.setPeekHeight(layout.getHeight());
+                layout.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+            }
+        });
+
+        String msg = (days < 1)? getString(R.string.main_bottomsheet_no_today) :
+                String.format("%s"+ getString(R.string.main_bottomsheet_no_days), days);
+        binding.includeBottomsheet.chkbox.setText(msg);
+
+        binding.includeBottomsheet.chkbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            mSettings.edit().putBoolean("bottomSheetAdChecked", isChecked).apply();
+        });
+
+        binding.includeBottomsheet.imgbtnExit.setOnClickListener(v -> layout.setVisibility(View.GONE));
+    }
+
     private void showFinishAppDialogAd() {
         AdFinishAppDialog finishDialog = new AdFinishAppDialog();
         finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
@@ -997,40 +1060,5 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
-    private void showStartAdDialog() {
-        ConstraintLayout layout = binding.includeBottomsheet.bottomSheet;
-        BottomSheetBehavior<ConstraintLayout> behavior = BottomSheetBehavior.from(layout);
-        behavior.setFitToContents(true);
-
-        layout.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override
-            public void onGlobalLayout() {
-                behavior.setPeekHeight(layout.getHeight());
-                layout.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-            }
-        });
-
-        int days = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
-        if(days > 0) {
-            String msg = String.format(
-                    getString(R.string.main_bottomsheet_no_days), String.valueOf(days)
-            );
-            binding.includeBottomsheet.chkbox.setText(msg);
-        }
-
-        binding.includeBottomsheet.chkbox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                layout.setVisibility(View.GONE);
-            }
-        });
-
-        binding.includeBottomsheet.imgbtnExit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                layout.setVisibility(View.GONE);
-            }
-        });
-    }
 }
 

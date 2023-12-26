@@ -114,7 +114,6 @@ public class MainStationFragment extends Fragment implements
     {
         this.hydroList = hydroList;
         this.progbtnId = btnId;
-        boolean isHoliday = !TextUtils.isEmpty(holiday);
         hydroAdapter = new StationHydroAdapter(context, holiday, this);
     }
 
@@ -260,14 +259,14 @@ public class MainStationFragment extends Fragment implements
 
         }
 
-        //setEvStationPagination(evSimpleList);
-        evListAdapter.submitEvList(evSimpleList);
+        setEvStationPagination(evSimpleList);
+        //evListAdapter.submitEvList(evSimpleList);
         tempList.clear();
 
         callback.onStationsSet(fuelStation.ordinal());
     }
 
-    /*
+
     private void setEvStationPagination(List<MultiTypeEvItem> evStationList) {
         final int stationSize = evStationList.size();
         int index = 0;
@@ -277,13 +276,13 @@ public class MainStationFragment extends Fragment implements
             index++;
         }
 
-        evSimpleList = new ArrayList<>();
         lastPage = index - 1;
+        evSimpleList = new ArrayList<>();
         evSimpleList.addAll(evStationPagerList.get(page));
         evListAdapter.submitEvList(evSimpleList);
         isScrollable = true;
     }
-     */
+
 
     private void setHydroStations() {
         hydroAdapter.setHydroStationList(hydroList);

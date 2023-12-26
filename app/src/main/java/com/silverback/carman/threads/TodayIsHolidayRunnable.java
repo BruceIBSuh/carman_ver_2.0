@@ -82,6 +82,7 @@ public class TodayIsHolidayRunnable implements Runnable {
                 if (response.isSuccessful() && response.body() != null) {
                     HolidayModel model = response.body();
                     List<Item> itemList = model.body.items.itemList;
+
                     outerloop:
                     for (Item item : itemList) {
                         if (today.equals(item.locDate.trim().substring(6, 8))) {

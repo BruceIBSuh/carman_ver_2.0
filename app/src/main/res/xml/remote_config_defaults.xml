@@ -2,11 +2,11 @@
 <defaults>
   <entry>
     <key>ad_bottomsheet_show</key>
-    <value>false</value>
+    <value>true</value>
   </entry>
   <entry>
     <key>ad_bottomsheet_no_days</key>
-    <value>3</value>
+    <value>1</value>
   </entry>
   <entry>
     <key>footer_privacy</key>
