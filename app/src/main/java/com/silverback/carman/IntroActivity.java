@@ -286,6 +286,4 @@ public class IntroActivity extends BaseActivity  {
             public void onError(@NonNull FirebaseRemoteConfigException e) { e.printStackTrace(); }
         });
     }
-
-
 }

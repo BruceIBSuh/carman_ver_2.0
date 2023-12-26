@@ -125,9 +125,6 @@ public class MainStationFragment extends Fragment implements
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        evFullList = new ArrayList<>();
-        evSimpleList = new ArrayList<>();
-
         binding = FragmentMainStationBinding.inflate(inflater, container, false);
         binding.recyclerStation.setVisibility(View.VISIBLE);
 
@@ -143,7 +140,10 @@ public class MainStationFragment extends Fragment implements
         fuelStation = MainActivity.FuelStation.values()[progbtnId];
         switch (fuelStation) {
             case GAS -> setGasStations();
-            case EV -> setEvStations();
+            case EV -> {
+
+                setEvStations();
+            }
             case HYDRO -> setHydroStations();
         }
 
@@ -222,9 +222,11 @@ public class MainStationFragment extends Fragment implements
     }
 
     private void setEvStations() {
-        evFullList.clear();
-        evSimpleList.clear();
-        evFullList.addAll(evStationList);
+        //evFullList.clear();
+        //evSimpleList.clear();
+        evFullList = new ArrayList<>(evStationList);
+        evSimpleList = new ArrayList<>();
+        //evFullList.addAll(evStationList);
 
         List<StationEvRunnable.EvChargerItem> tempList = new ArrayList<>(evStationList);
         binding.recyclerStation.setHasFixedSize(true);
@@ -256,7 +258,6 @@ public class MainStationFragment extends Fragment implements
             tempList.get(m).setCntCharging(cntCharging);
 
             evSimpleList.add(new MultiTypeEvItem(tempList.get(m), VIEW_COLLAPSED));
-
         }
 
         setEvStationPagination(evSimpleList);
@@ -283,7 +284,6 @@ public class MainStationFragment extends Fragment implements
         isScrollable = true;
     }
 
-
     private void setHydroStations() {
         hydroAdapter.setHydroStationList(hydroList);
         binding.recyclerStation.setAdapter(hydroAdapter);
@@ -305,7 +305,6 @@ public class MainStationFragment extends Fragment implements
          binding.recyclerStation.smoothScrollToPosition(0);
     }
 
-
     private final RecyclerView.OnScrollListener scrollListener = new RecyclerView.OnScrollListener(){
         @Override
         public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
@@ -320,6 +319,7 @@ public class MainStationFragment extends Fragment implements
                     isScrollable = false;
                     if(page < lastPage) {
                         page++;
+                        log.i("pagination: %s", page);
                         evSimpleList.addAll(evStationPagerList.get(page));
                         evListAdapter.submitEvList(evSimpleList);
                         isScrollable = true;

@@ -205,14 +205,15 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                         }
                     });
 
-            case FLIPPER_AD -> firestore.collection("admin_ads").whereEqualTo("ad_category", "banner")
-                        .orderBy("timestamp", Query.Direction.DESCENDING)
-                        .limit(flipperTotalPage).get()
-                        .addOnSuccessListener(queryDocumentSnapshots -> {
-                            for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
-                                bindFlipperImages(doc);
-                            }
-                        });
+            case FLIPPER_AD -> firestore.collection("admin_ads")
+                    .whereEqualTo("ad_category", "banner")
+                    .orderBy("timestamp", Query.Direction.DESCENDING)
+                    .limit(flipperTotalPage).get()
+                    .addOnSuccessListener(queryDocumentSnapshots -> {
+                        for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                            bindFlipperImages(doc);
+                        }
+                    });
 
 
             case BANNER_AD -> {
@@ -330,7 +331,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                             Target<Drawable> target, @NonNull DataSource dataSource,
                             boolean isFirstResource)
                     {
-                        imgview.setScaleType(ImageView.ScaleType.FIT_XY);
+                        imgview.setScaleType(ImageView.ScaleType.MATRIX);
                         return false;
                     }
                 }).into(imgview);

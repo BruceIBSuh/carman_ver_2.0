@@ -40,7 +40,6 @@ public class AdFinishAppDialog extends DialogFragment implements View.OnClickLis
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-
         binding = DialogAdFinishAppBinding.inflate(inflater, container, false);
         binding.btnExit.setOnClickListener(this);
         binding.btnCancel.setOnClickListener(this);

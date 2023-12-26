@@ -303,7 +303,11 @@ public class MainActivity extends BaseActivity implements
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
 
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
-        stationViewModel.notifyHoliday().observe(this, holiday -> this.holiday = holiday);
+
+        stationViewModel.notifyHoliday().observe(this, holiday -> {
+            this.holiday = holiday;
+            log.i("Today is Holiday?: %s", holiday);
+        });
     }
 
     @Override
@@ -1055,10 +1059,10 @@ public class MainActivity extends BaseActivity implements
                 firestore.collection("users").document(userId).update("last_logout", FieldValue.serverTimestamp());
                 if (CarmanDatabase.getDatabaseInstance(this) != null)
                     CarmanDatabase.destroyInstance();
+
                 finishAffinity();
             }
         });
     }
-
 }
 

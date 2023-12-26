@@ -81,18 +81,25 @@ public class TodayIsHolidayRunnable implements Runnable {
                                    @NonNull Response<HolidayModel> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     HolidayModel model = response.body();
-                    List<Item> itemList = model.body.items.itemList;
+                    log.i("HolidayModel: %s", model);
 
-                    outerloop:
-                    for (Item item : itemList) {
-                        if (today.equals(item.locDate.trim().substring(6, 8))) {
-                            if (item.isHoliday.equals("Y")) {
-                                callback.notifyTodayIsHoliday(item.dateName);
-                                callback.handleTaskState(HOLIDAY_TASK_SUCCESS);
-                                break outerloop;
+                    try {
+                        List<Item> itemList = model.body.items.itemList;
+                        outerloop:
+                        for (Item item : itemList) {
+                            if (today.equals(item.locDate.trim().substring(6, 8))) {
+                                if (item.isHoliday.equals("Y")) {
+                                    callback.notifyTodayIsHoliday(item.dateName);
+                                    callback.handleTaskState(HOLIDAY_TASK_SUCCESS);
+                                    break outerloop;
+                                }
                             }
                         }
+                    } catch(NullPointerException e) {
+                        e.printStackTrace();
+                        callback.handleTaskState(HOLIDAY_TASK_FAIL);
                     }
+
                 }
             }
 
