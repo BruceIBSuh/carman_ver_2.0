@@ -55,8 +55,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
 
-
-
     private static final int BoardRecent = 0;
     private static final int BoardNotification = 3;
 
@@ -305,7 +303,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         });
 
         params = new FrameLayout.LayoutParams(
-                ViewFlipper.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+                ViewFlipper.LayoutParams.MATCH_PARENT, ViewFlipper.LayoutParams.MATCH_PARENT
         );
 
     }

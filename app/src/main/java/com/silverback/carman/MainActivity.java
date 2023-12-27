@@ -1011,6 +1011,7 @@ public class MainActivity extends BaseActivity implements
 
         firestore.collection("admin_ads").whereEqualTo("ad_category", "bottomsheet")
                 .orderBy("timestamp", Query.Direction.DESCENDING).limit(1).get()
+
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     DocumentSnapshot snapshot = queryDocumentSnapshots.getDocuments().get(0);
                     String url = snapshot.getString("ad_image");
