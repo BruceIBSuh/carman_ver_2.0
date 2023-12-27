@@ -204,7 +204,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                     });
 
             case FLIPPER_AD -> firestore.collection("admin_ads")
-                    .whereEqualTo("ad_category", "banner")
+                    .whereEqualTo("ad_category", "ad_flipper")
                     .orderBy("timestamp", Query.Direction.DESCENDING)
                     .limit(flipperTotalPage).get()
                     .addOnSuccessListener(queryDocumentSnapshots -> {

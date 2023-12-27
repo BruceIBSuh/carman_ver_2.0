@@ -48,7 +48,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:src="@drawable/ic_bottomsheet_drag" />
+            android:src="@drawable/ic_bottomsheet_drag"
+            android:contentDescription="@null" />
         <FrameLayout
             android:id="@+id/frame_stn_info"
             android:layout_width="match_parent"

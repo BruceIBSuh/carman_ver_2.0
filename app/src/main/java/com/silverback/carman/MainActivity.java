@@ -6,6 +6,7 @@ import static com.silverback.carman.fragments.MainContentFragment.ContentType.VI
 import android.Manifest;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.ParseException;
 import android.net.Uri;
@@ -30,6 +31,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -39,15 +41,21 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.target.CustomTarget;
+import com.bumptech.glide.request.transition.Transition;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentChange;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.EventListener;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
@@ -94,12 +102,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
@@ -281,6 +291,7 @@ public class MainActivity extends BaseActivity implements
         });
 
         holidayTask = ThreadManager.getHolidayTask(this, stationViewModel);
+
     }
 
     @Override
@@ -989,7 +1000,6 @@ public class MainActivity extends BaseActivity implements
 
     private void checkBottomSheetAdLapse() {
         int days = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
-        log.i("startadcheck: %s", mSettings.getBoolean("bottomSheetAdChecked", false));
         if(mSettings.getBoolean("bottomSheetAdChecked", false)) {
             log.i("check lapse time");
             Date today = Calendar.getInstance().getTime();
@@ -998,7 +1008,8 @@ public class MainActivity extends BaseActivity implements
                     Date lastLogout = snapshot.getDate("last_logout");
                     int lapse = today.compareTo(lastLogout);
                     log.i("last login: %s, %s, %s", lastLogout, today, lapse);
-                    if(days < lapse) showStartAdDialog(days);
+                    //if(days <= lapse)
+                        showStartAdDialog(days);
                 }
             });
 
@@ -1006,33 +1017,40 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void showStartAdDialog(int days) {
-        log.i("show StartAd");
+        ConstraintLayout layout = binding.includeBottomsheet.bottomSheet;
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
 
-        firestore.collection("admin_ads").whereEqualTo("ad_category", "bottomsheet")
+        firestore.collection("admin_ads").whereEqualTo("ad_category", "ad_bottom")
                 .orderBy("timestamp", Query.Direction.DESCENDING).limit(1).get()
-
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     DocumentSnapshot snapshot = queryDocumentSnapshots.getDocuments().get(0);
+                    Date adDate = snapshot.getDate("timestamp");
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyMMdd", Locale.getDefault());
                     String url = snapshot.getString("ad_image");
                     Uri uri = Uri.parse(url);
-                    Glide.with(this).load(uri).into(adHolder);
+                    Glide.with(this).load(uri).into(new CustomTarget<Drawable>() {
+                        @Override
+                        public void onResourceReady(@NonNull Drawable resource,
+                                                    @Nullable @org.jetbrains.annotations.Nullable Transition<? super Drawable> transition) {
+
+                            BottomSheetBehavior<ConstraintLayout> behavior = BottomSheetBehavior.from(layout);
+                            adHolder.setImageDrawable(resource);
+                        }
+
+                        @Override
+                        public void onLoadCleared(@Nullable @org.jetbrains.annotations.Nullable Drawable placeholder) {
+
+                        }
+                    });
                 });
 
-
-        ConstraintLayout layout = binding.includeBottomsheet.bottomSheet;
         BottomSheetBehavior<ConstraintLayout> behavior = BottomSheetBehavior.from(layout);
-        behavior.setFitToContents(true);
+        behavior.setFitToContents(false);
 
-        layout.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override
-            public void onGlobalLayout() {
-                behavior.setPeekHeight(layout.getHeight());
-                layout.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-            }
-        });
+//        ViewTreeObserver.OnGlobalLayoutListener layoutListener = () -> behavior.setPeekHeight(layout.getHeight());
+//        layout.getViewTreeObserver().addOnGlobalLayoutListener(layoutListener);
 
-        String msg = (days < 1)? getString(R.string.main_bottomsheet_no_today) :
+        String msg = (days == 1)? getString(R.string.main_bottomsheet_no_today) :
                 String.format("%s"+ getString(R.string.main_bottomsheet_no_days), days);
         binding.includeBottomsheet.chkbox.setText(msg);
 
@@ -1040,7 +1058,10 @@ public class MainActivity extends BaseActivity implements
             mSettings.edit().putBoolean("bottomSheetAdChecked", isChecked).apply();
         });
 
-        binding.includeBottomsheet.imgbtnExit.setOnClickListener(v -> layout.setVisibility(View.GONE));
+        binding.includeBottomsheet.imgbtnExit.setOnClickListener(v -> {
+            //layout.getViewTreeObserver().removeOnGlobalLayoutListener(layoutListener);
+            layout.setVisibility(View.GONE);
+        });
     }
 
     private void showFinishAppDialogAd() {

@@ -83,10 +83,10 @@ public class ApplyImageResourceUtil {
             e.printStackTrace();
         }
 
-        switch(orientation) {
-            case 90: matrix.postRotate(90); break;
-            case 180: matrix.postRotate(180); break;
-            case 270: matrix.postRotate(270); break;
+        switch (orientation) {
+            case 90 -> matrix.postRotate(90);
+            case 180 -> matrix.postRotate(180);
+            case 270 -> matrix.postRotate(270);
         }
 
         File imagePath = new File(mContext.getCacheDir(), "images/");

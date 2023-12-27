@@ -291,9 +291,12 @@ public class MainStationFragment extends Fragment implements
     }
 
     public void setHydroInfoArray(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
-        for(int i = 0; i < sparseArray.size(); i++) {
-            hydroAdapter.notifyItemChanged(sparseArray.keyAt(i), sparseArray.valueAt(i).operation);
-        }
+        try {
+            for(int i = 0; i < sparseArray.size(); i++) {
+                hydroAdapter.notifyItemChanged(sparseArray.keyAt(i), sparseArray.valueAt(i).operation);
+            }
+        } catch(NullPointerException e) { e.printStackTrace(); }
+
     }
 
     public void onStationFabClick(boolean bStnOrder) {

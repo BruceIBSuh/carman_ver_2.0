@@ -43,7 +43,7 @@ public class AdFinishAppDialog extends DialogFragment implements View.OnClickLis
         binding = DialogAdFinishAppBinding.inflate(inflater, container, false);
         binding.btnExit.setOnClickListener(this);
         binding.btnCancel.setOnClickListener(this);
-        binding.imgviewFinishAds.setOnClickListener(v -> colRef
+        binding.imgviewFinishAds.setOnClickListener(v -> colRef.whereEqualTo("ad_category", "ad_popup")
                 .orderBy("timestamp", Query.Direction.DESCENDING).limit(1).get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     DocumentSnapshot snapshot = queryDocumentSnapshots.getDocuments().get(0);
