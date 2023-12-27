@@ -27,19 +27,11 @@
             android:textStyle="bold" />
     </FrameLayout>
 
-    <TextView
-        android:id="@+id/tv_stnId"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textSize="@dimen/ultraSmall"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
     <FrameLayout
         android:id="@+id/frame_expand"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/tv_stnId"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent" >
         <ImageView
             android:id="@+id/imgview_expand"
@@ -66,12 +58,20 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:ellipsize="end"
+        android:text="Hello World"
         android:textSize="@dimen/medium"
         app:layout_constraintBottom_toBottomOf="@+id/frame_indicator"
-        app:layout_constraintEnd_toStartOf="@id/tv_stnId"
-        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toEndOf="@+id/frame_indicator"
         app:layout_constraintTop_toTopOf="@+id/frame_indicator" />
+
+    <TextView
+        android:id="@+id/tv_stnId"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:textSize="@dimen/ultraSmall"
+        app:layout_constraintStart_toStartOf="@id/tv_evName"
+        app:layout_constraintTop_toBottomOf="@id/tv_evName" />
 
     <TextView
         android:id="@+id/tv_label_distance"
@@ -80,7 +80,7 @@
         android:layout_marginTop="8dp"
         android:text="@string/main_stn_distance"
         app:layout_constraintStart_toStartOf="@+id/tv_evName"
-        app:layout_constraintTop_toBottomOf="@+id/tv_evName" />
+        app:layout_constraintTop_toBottomOf="@+id/tv_stnId" />
 
     <TextView
         android:id="@+id/tv_distance"

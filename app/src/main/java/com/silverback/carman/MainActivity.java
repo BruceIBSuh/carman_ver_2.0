@@ -4,6 +4,11 @@ package com.silverback.carman;
 import static com.silverback.carman.fragments.MainContentFragment.ContentType.VIEWPAGER_EXPENSE;
 
 import android.Manifest;
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ObjectAnimator;
+import android.animation.TimeInterpolator;
+import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
@@ -1001,17 +1006,12 @@ public class MainActivity extends BaseActivity implements
     private void checkBottomSheetAdLapse() {
         int days = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
         if(mSettings.getBoolean("bottomSheetAdChecked", false)) {
-            log.i("check lapse time");
-            Date today = Calendar.getInstance().getTime();
-            firestore.collection("users").document(userId).get().addOnSuccessListener(snapshot -> {
-                if(snapshot.exists()) {
-                    Date lastLogout = snapshot.getDate("last_logout");
-                    int lapse = today.compareTo(lastLogout);
-                    log.i("last login: %s, %s, %s", lastLogout, today, lapse);
-                    //if(days <= lapse)
-                        showStartAdDialog(days);
-                }
-            });
+            long now = Calendar.getInstance().getTimeInMillis();
+            long checkedTime = mSettings.getLong("checkedTime", now);
+
+            int lapse = (int)((now - checkedTime) / (24 * 60 * 60 * 1000));
+            if(lapse > days) showStartAdDialog(days);
+            else binding.includeBottomsheet.bottomSheet.setVisibility(View.GONE);
 
         } else showStartAdDialog(days);
     }
@@ -1020,38 +1020,22 @@ public class MainActivity extends BaseActivity implements
         ConstraintLayout layout = binding.includeBottomsheet.bottomSheet;
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
 
+        BottomSheetBehavior<ConstraintLayout> behavior = BottomSheetBehavior.from(layout);
+        behavior.setHideable(true);
+        behavior.setFitToContents(false);
+
         firestore.collection("admin_ads").whereEqualTo("ad_category", "ad_bottom")
                 .orderBy("timestamp", Query.Direction.DESCENDING).limit(1).get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     DocumentSnapshot snapshot = queryDocumentSnapshots.getDocuments().get(0);
-                    Date adDate = snapshot.getDate("timestamp");
-                    SimpleDateFormat sdf = new SimpleDateFormat("yyMMdd", Locale.getDefault());
                     String url = snapshot.getString("ad_image");
                     Uri uri = Uri.parse(url);
-                    Glide.with(this).load(uri).into(new CustomTarget<Drawable>() {
-                        @Override
-                        public void onResourceReady(@NonNull Drawable resource,
-                                                    @Nullable @org.jetbrains.annotations.Nullable Transition<? super Drawable> transition) {
-
-                            BottomSheetBehavior<ConstraintLayout> behavior = BottomSheetBehavior.from(layout);
-                            adHolder.setImageDrawable(resource);
-                        }
-
-                        @Override
-                        public void onLoadCleared(@Nullable @org.jetbrains.annotations.Nullable Drawable placeholder) {
-
-                        }
-                    });
+                    Glide.with(this).load(uri).into(adHolder);
                 });
 
-        BottomSheetBehavior<ConstraintLayout> behavior = BottomSheetBehavior.from(layout);
-        behavior.setFitToContents(false);
-
-//        ViewTreeObserver.OnGlobalLayoutListener layoutListener = () -> behavior.setPeekHeight(layout.getHeight());
-//        layout.getViewTreeObserver().addOnGlobalLayoutListener(layoutListener);
-
-        String msg = (days == 1)? getString(R.string.main_bottomsheet_no_today) :
-                String.format("%s"+ getString(R.string.main_bottomsheet_no_days), days);
+        String msg = (days == 1) ?
+                getString(R.string.main_bottomsheet_no_today) :
+                String.format("%s" + getString(R.string.main_bottomsheet_no_days), days);
         binding.includeBottomsheet.chkbox.setText(msg);
 
         binding.includeBottomsheet.chkbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -1059,8 +1043,16 @@ public class MainActivity extends BaseActivity implements
         });
 
         binding.includeBottomsheet.imgbtnExit.setOnClickListener(v -> {
-            //layout.getViewTreeObserver().removeOnGlobalLayoutListener(layoutListener);
-            layout.setVisibility(View.GONE);
+            ObjectAnimator anim = ObjectAnimator.ofInt(layout, "peekHeight", 0);
+            anim.setDuration(500);
+            anim.addListener(new AnimatorListenerAdapter() {
+                public void onAnimationEnd(Animator animation) {
+                    mSettings.edit().putLong("checkedTime", System.currentTimeMillis()).apply();
+                    layout.setVisibility(View.GONE);
+                }
+            });
+
+            anim.start();
         });
     }
 
