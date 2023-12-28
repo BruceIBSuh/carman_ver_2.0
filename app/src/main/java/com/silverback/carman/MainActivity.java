@@ -131,9 +131,9 @@ public class MainActivity extends BaseActivity implements
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
     public enum InfoBoard { GasInfo, EvInfo, HydroInfo }
-
     @Keep
     private BoardReadFragment readPostFragment;
+
     private FullSizeDialogUtil fullSizeDialog;
     private StorageReference storageRef;
     private FragmentTransaction fragmentTransaction;
