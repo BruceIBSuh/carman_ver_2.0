@@ -175,6 +175,9 @@
 
     <include
         android:id="@+id/include_bottomsheet"
-        layout="@layout/dialog_ad_start_app" />
+        layout="@layout/dialog_ad_start_app"
+        app:behavior_peekHeight="0dp"
+        app:behavior_hideable="true"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"/>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

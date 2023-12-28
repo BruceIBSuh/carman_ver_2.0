@@ -157,19 +157,18 @@ public class ExpenseStmtsFragment extends Fragment implements
             assert editMode != null;
 
             switch(editMode){
-                case "delete":
+                case "delete" -> {
                     mRoom.expenseBaseModel().deleteExpenseStmts(stmts.category, stmts.rowId);
                     expenseStatementList.remove(position);
-                    break;
+                }
 
-                case "update":
+                case "update" -> {
                     ExpenseBaseDao.ExpenseStatement result = res.getParcelable("parcelable");
                     assert result != null;
                     expenseStatementList.set(position, result);
-                    break;
-
-                default:break;
+                }
             }
+
             mAdapter.submitList(expenseStatementList);
         });
 

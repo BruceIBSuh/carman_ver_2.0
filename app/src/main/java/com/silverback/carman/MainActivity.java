@@ -50,6 +50,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -62,6 +63,7 @@ import com.google.firebase.firestore.EventListener;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.MetadataChanges;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
@@ -300,7 +302,6 @@ public class MainActivity extends BaseActivity implements
         });
 
         holidayTask = ThreadManager.getHolidayTask(this, stationViewModel);
-
     }
 
     @Override
@@ -1008,39 +1009,39 @@ public class MainActivity extends BaseActivity implements
 
 
     private void checkBottomSheetAdLapse() {
-        int noShowingdays = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
+        int lapse = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
+
         if(mSettings.getBoolean("bottomSheetAdChecked", false)) {
             Calendar cal = Calendar.getInstance();
             Date now = cal.getTime();
             cal.setTimeInMillis(mSettings.getLong("checkedTime", 0));
-            cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + noShowingdays);
+            cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + lapse);
             cal.set(Calendar.HOUR_OF_DAY, 0);
             cal.set(Calendar.MINUTE, 0);
             cal.set(Calendar.SECOND, 0);
-//            if(now.after(cal.getTime())) showStartAdDialog(noShowingdays);
-//            else binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
-            showStartAdDialog(noShowingdays);
+            // Temporarily ignore the lapse time for debugging
+            if(now.after(cal.getTime())) showStartAdDialog(lapse);
+            else binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
 
-        } else showStartAdDialog(noShowingdays);
+        } else showStartAdDialog(lapse);
     }
 
     private void showStartAdDialog(int days) {
         RelativeLayout layout = binding.includeBottomsheet.bottomSheet;
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
 
+        FirebaseFirestore.getInstance().collection("admin_ads")
+                .whereEqualTo("ad_category", "ad_bottom")
+                .orderBy("timestamp",Query.Direction.DESCENDING).limit(1).get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    DocumentSnapshot doc = queryDocumentSnapshots.getDocuments().get(0);
+                    String url = doc.getString("ad_image");
+                    Glide.with(this).load(url).diskCacheStrategy(DiskCacheStrategy.ALL).into(adHolder);
+                });
+
         BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
         behavior.setHideable(true);
         behavior.setFitToContents(false);
-
-        firestore.collection("admin_ads").whereEqualTo("ad_category", "ad_bottom")
-                .orderBy("timestamp", Query.Direction.DESCENDING).limit(1).get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    DocumentSnapshot snapshot = queryDocumentSnapshots.getDocuments().get(0);
-                    String url = snapshot.getString("ad_image");
-                    Uri uri = Uri.parse(url);
-                    Glide.with(this).load(uri).into(adHolder);
-                });
-
         String msg = (days == 1) ?
                 getString(R.string.main_bottomsheet_no_today) :
                 String.format("%s" + getString(R.string.main_bottomsheet_no_days), days);
@@ -1051,21 +1052,18 @@ public class MainActivity extends BaseActivity implements
         });
 
         binding.includeBottomsheet.imgbtnExit.setOnClickListener(v -> {
-            CoordinatorLayout.LayoutParams params = (CoordinatorLayout.LayoutParams)layout.getLayoutParams();
-            ImageView imgview = binding.includeBottomsheet.frameBottomsheetAdd;
-            int prevHeight = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
-                    imgview.getHeight(), getResources().getDisplayMetrics());
-            int newHeight = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
-                    0, getResources().getDisplayMetrics());
-
-            ValueAnimator anim = ValueAnimator.ofInt(prevHeight, newHeight);
-            anim.setDuration(1000);
-            anim.start();
-
+            int bottomSheetHeight = layout.getHeight();
+            ValueAnimator anim = ValueAnimator.ofInt(bottomSheetHeight, 0);
+            anim.setDuration(1000).start();
             anim.addUpdateListener(valueAnimator -> {
-                params.height = (int)valueAnimator.getAnimatedValue();
-                layout.setLayoutParams(params);
-
+                behavior.setPeekHeight((int)valueAnimator.getAnimatedValue());
+            });
+            anim.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    super.onAnimationEnd(animation);
+                    binding.getRoot().removeView(layout);
+                }
             });
         });
     }
