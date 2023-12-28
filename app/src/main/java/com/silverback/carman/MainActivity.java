@@ -19,14 +19,17 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,6 +43,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
@@ -1004,23 +1008,27 @@ public class MainActivity extends BaseActivity implements
 
 
     private void checkBottomSheetAdLapse() {
-        int days = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
+        int noShowingdays = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
         if(mSettings.getBoolean("bottomSheetAdChecked", false)) {
-            long now = Calendar.getInstance().getTimeInMillis();
-            long checkedTime = mSettings.getLong("checkedTime", now);
+            Calendar cal = Calendar.getInstance();
+            Date now = cal.getTime();
+            cal.setTimeInMillis(mSettings.getLong("checkedTime", 0));
+            cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + noShowingdays);
+            cal.set(Calendar.HOUR_OF_DAY, 0);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+//            if(now.after(cal.getTime())) showStartAdDialog(noShowingdays);
+//            else binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
+            showStartAdDialog(noShowingdays);
 
-            int lapse = (int)((now - checkedTime) / (24 * 60 * 60 * 1000));
-            if(lapse > days) showStartAdDialog(days);
-            else binding.includeBottomsheet.bottomSheet.setVisibility(View.GONE);
-
-        } else showStartAdDialog(days);
+        } else showStartAdDialog(noShowingdays);
     }
 
     private void showStartAdDialog(int days) {
-        ConstraintLayout layout = binding.includeBottomsheet.bottomSheet;
+        RelativeLayout layout = binding.includeBottomsheet.bottomSheet;
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
 
-        BottomSheetBehavior<ConstraintLayout> behavior = BottomSheetBehavior.from(layout);
+        BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
         behavior.setHideable(true);
         behavior.setFitToContents(false);
 
@@ -1043,16 +1051,22 @@ public class MainActivity extends BaseActivity implements
         });
 
         binding.includeBottomsheet.imgbtnExit.setOnClickListener(v -> {
-            ObjectAnimator anim = ObjectAnimator.ofInt(layout, "peekHeight", 0);
-            anim.setDuration(500);
-            anim.addListener(new AnimatorListenerAdapter() {
-                public void onAnimationEnd(Animator animation) {
-                    mSettings.edit().putLong("checkedTime", System.currentTimeMillis()).apply();
-                    layout.setVisibility(View.GONE);
-                }
-            });
+            CoordinatorLayout.LayoutParams params = (CoordinatorLayout.LayoutParams)layout.getLayoutParams();
+            ImageView imgview = binding.includeBottomsheet.frameBottomsheetAdd;
+            int prevHeight = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
+                    imgview.getHeight(), getResources().getDisplayMetrics());
+            int newHeight = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
+                    0, getResources().getDisplayMetrics());
 
+            ValueAnimator anim = ValueAnimator.ofInt(prevHeight, newHeight);
+            anim.setDuration(1000);
             anim.start();
+
+            anim.addUpdateListener(valueAnimator -> {
+                params.height = (int)valueAnimator.getAnimatedValue();
+                layout.setLayoutParams(params);
+
+            });
         });
     }
 
