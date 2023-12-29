@@ -94,6 +94,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
         mRoom = CarmanDatabase.getDatabaseInstance(context);
         mSettings = PreferenceManager.getDefaultSharedPreferences(context);
+        sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         fragmentViewModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
 
         fm = getChildFragmentManager();
@@ -110,66 +111,9 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
+        binding = DialogExpenseStmtsBinding.inflate(getLayoutInflater(), container, false);
         binding.imgbtnEdit.setOnClickListener(this);
         binding.imgbtnTrash.setOnClickListener(this);
-        binding.btnCancel.setOnClickListener(v -> dismiss());
-        binding.btnConfirm.setOnClickListener(v -> {
-            stmts.mileage = Integer.parseInt(binding.etOdometer.getText().toString().replace(",", ""));
-            stmts.totalExpense = Integer.parseInt(binding.tvPayment.getText().toString().replace(",", ""));
-
-            if(category == Category.GasExpense) {
-                String name = binding.etStation.getText().toString();
-                String memo = binding.tvMiscMemo.getText().toString();
-                int gas = Integer.parseInt(binding.etGasPayment.getText().toString().replace(",", ""));
-                int wash = Integer.parseInt(binding.etCarwashPayment.getText().toString().replace(",", ""));
-                int extra = Integer.parseInt(binding.etMiscPayment.getText().toString().replace(",", ""));
-
-                mRoom.expenseBaseModel().updateGas(stmts.rowId, name, gas, wash, extra, memo);
-
-            } else if(category == Category.ServiceExpense) {
-                stmts.serviceCenter = binding.etStation.getText().toString();
-                mRoom.expenseBaseModel().updateService(stmts.rowId, stmts.serviceCenter);
-
-                if(mAdapter.removedItemList.size() > 0) {
-                    for(String name : mAdapter.removedItemList) {
-                        mRoom.servicedItemModel().deleteServicedItem(serviceId, name);
-                    }
-                }
-
-                if(addedItemList != null && addedItemList.size() > 0) {
-                    mRoom.servicedItemModel().insertServicedItems(addedItemList);
-                }
-
-                for(ServicedItemDao.ServicedItem item : itemList) {
-                    long serviceId = mRoom.serviceManagerModel().getServicedItemId(stmts.rowId);
-                    mRoom.servicedItemModel().uppdateServicedItem (
-                            serviceId, item.itemName, item.itemPrice, item.itemMemo
-                    );
-                }
-            }
-
-            mRoom.expenseBaseModel().updateExpenseBase (
-                    stmts.rowId, stmts.totalExpense, stmts.dateTime, stmts.mileage
-            );
-
-            Bundle result = new Bundle();
-            result.putString("mode", "update");
-            result.putParcelable("parcelable", stmts);
-            getParentFragmentManager().setFragmentResult("stmts", result);
-            dialog.dismiss();
-        });
-
-        return binding.getRoot();
-    }
-
-
-    @NonNull
-    @Override
-    public Dialog onCreateDialog(Bundle bundle) {
-        super.onCreateDialog(bundle);
-        setCancelable(false);
-        binding = DialogExpenseStmtsBinding.inflate(getLayoutInflater());
 
         for(View view : binding.getRoot().getTouchables()) {
             if(view instanceof EditText) {
@@ -178,13 +122,11 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             }
         }
 
-        sdf = new SimpleDateFormat(getString(R.string.date_format_1), Locale.getDefault());
         binding.etDatetime.setText(sdf.format(stmts.dateTime));
         binding.etOdometer.setText(df.format(stmts.mileage));
         binding.tvPayment.setText(df.format(stmts.totalExpense));
 
-        //binding.imgbtnEdit.setOnClickListener(this);
-        //binding.imgbtnTrash.setOnClickListener(this);
+
         binding.etOdometer.setOnClickListener(this);
         binding.etDatetime.setOnClickListener(v -> {
             ((ExpenseActivity)requireActivity()).setCustomTime(binding.getRoot());
@@ -250,6 +192,62 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             }
         }
 
+        binding.btnCancel.setOnClickListener(v -> dismiss());
+        binding.btnConfirm.setOnClickListener(v -> {
+            stmts.mileage = Integer.parseInt(binding.etOdometer.getText().toString().replace(",", ""));
+            stmts.totalExpense = Integer.parseInt(binding.tvPayment.getText().toString().replace(",", ""));
+
+            if(category == Category.GasExpense) {
+                String name = binding.etStation.getText().toString();
+                String memo = binding.tvMiscMemo.getText().toString();
+                int gas = Integer.parseInt(binding.etGasPayment.getText().toString().replace(",", ""));
+                int wash = Integer.parseInt(binding.etCarwashPayment.getText().toString().replace(",", ""));
+                int extra = Integer.parseInt(binding.etMiscPayment.getText().toString().replace(",", ""));
+
+                mRoom.expenseBaseModel().updateGas(stmts.rowId, name, gas, wash, extra, memo);
+
+            } else if(category == Category.ServiceExpense) {
+                stmts.serviceCenter = binding.etStation.getText().toString();
+                mRoom.expenseBaseModel().updateService(stmts.rowId, stmts.serviceCenter);
+
+                if(mAdapter.removedItemList.size() > 0) {
+                    for(String name : mAdapter.removedItemList) {
+                        mRoom.servicedItemModel().deleteServicedItem(serviceId, name);
+                    }
+                }
+
+                if(addedItemList != null && addedItemList.size() > 0) {
+                    mRoom.servicedItemModel().insertServicedItems(addedItemList);
+                }
+
+                for(ServicedItemDao.ServicedItem item : itemList) {
+                    long serviceId = mRoom.serviceManagerModel().getServicedItemId(stmts.rowId);
+                    mRoom.servicedItemModel().uppdateServicedItem (
+                            serviceId, item.itemName, item.itemPrice, item.itemMemo
+                    );
+                }
+            }
+
+            mRoom.expenseBaseModel().updateExpenseBase (
+                    stmts.rowId, stmts.totalExpense, stmts.dateTime, stmts.mileage
+            );
+
+            Bundle result = new Bundle();
+            result.putString("mode", "update");
+            result.putParcelable("parcelable", stmts);
+            getParentFragmentManager().setFragmentResult("stmts", result);
+            dialog.dismiss();
+        });
+
+        return binding.getRoot();
+    }
+
+
+    @NonNull
+    @Override
+    public Dialog onCreateDialog(Bundle bundle) {
+//        super.onCreateDialog(bundle);
+//        setCancelable(false);
         /*
         dialog = new AlertDialog(context) {
             @Override
@@ -257,11 +255,10 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 super.onCreate(savedInstanceState);
             }
         };
-
          */
 
         dialog = new Dialog(requireContext(), android.R.style.Theme_Material_NoActionBar_Fullscreen);
-        dialog.setCancelable(false);
+        //dialog.setCancelable(false);
         //dialog.setView(binding.getRoot());
         /*
         dialog.setButton(DialogInterface.BUTTON_NEGATIVE, getString(R.string.btn_cancel), (dlg, which) -> dialog.dismiss());
