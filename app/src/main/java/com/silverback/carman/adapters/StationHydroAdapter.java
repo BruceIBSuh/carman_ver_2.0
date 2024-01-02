@@ -1,17 +1,12 @@
 package com.silverback.carman.adapters;
 
 import android.content.Context;
-import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.text.TextUtils;
-import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
@@ -21,7 +16,6 @@ import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerHydroBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
-import com.silverback.carman.threads.StationHydroInfoRunnable;
 import com.silverback.carman.threads.StationHydroStnRunnable;
 
 import java.text.DecimalFormat;
@@ -37,10 +31,10 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroAdapter.class);
 
     private final int[] drawableRes = {
-            android.R.drawable.presence_online,
-            android.R.drawable.presence_offline,
-            android.R.drawable.presence_busy,
-            android.R.drawable.presence_away
+            android.R.drawable.presence_online, // open
+            android.R.drawable.presence_invisible, // close
+            android.R.drawable.presence_busy, // dayoff
+            android.R.drawable.presence_offline // temporarily shut down
     };
 
     private Context context;
@@ -52,7 +46,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     private String weekdayBiz, weekendBiz;
     private final int today;
     private final String currentTime;
-    private String holiday;
+    private final String holiday;
     private boolean isDayoff;
 
     private int state;
@@ -120,8 +114,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
             if(state != drawableRes[2] && operationCode > 0) {
                 switch(operationCode) {
-                    case 20 -> state = drawableRes[1];
-                    case 10 -> state = drawableRes[3];
+                    case 20, 10 -> state = drawableRes[3];
                     default -> state = drawableRes[0];
                 }
             }
@@ -163,9 +156,9 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
                 if(payload instanceof Integer) {
                     if(!holder.checkDayOff()) {
                         switch((int)payload) {
-                            case 30 -> state = drawableRes[0];
-                            case 20 -> state = drawableRes[1];
-                            case 10 -> state = drawableRes[3];
+                            case 30 -> state = drawableRes[0]; // open
+                            case 20 -> state = drawableRes[3]; // close
+                            case 10 -> state = drawableRes[3]; // shutdown
                         }
                     }
                 }

@@ -68,6 +68,7 @@
     <string name="main_hydro_open">영업중</string>
     <string name="main_hydro_close">영업종료</string>
     <string name="main_hydro_dayoff">휴무일</string>
+    <string name="main_hydro_shutdown">영업정지</string>
 
     <string name="main_chgr_label_start">충전시작:</string>
     <string name="main_chgr_label_last">충전종료:</string>
@@ -124,6 +125,7 @@
     <string name="main_footer_delete_tempFile">임시파일 삭제 실패</string>
 
     <string name="main_msg_preparing">준비중입니다</string>
+    <string name="main_server_connection_fail">서버 연결이 원활하지 않습니다. 잠시 후에 다시 연결해 주세요</string>
 
     <string name="map_title_gas">주유소 위치 및 정보</string>
     <string name="map_title_ev">전기충전소 위치 및 정보</string>
@@ -154,6 +156,9 @@
     <string name="map_gas_favorite">단골등록</string>
     <string name="map_gas_rate">평가</string>
     <string name="map_copy_addrs">주소를 복사하였습니다</string>
+    <string name="map_hydro_pressure">응축압력(TT)</string>
+    <string name="map_hydro_waiting">대기차량</string>
+    <string name="map_hydro_capa">충전용량</string>
 
     <string name="exp_toolbar_title">내차 관리</string>
     <string name="exp_title_gas">주유/세차 관리</string>
@@ -241,7 +246,7 @@
     <string name="stat_spinner_all">전체</string>
     <string name="stat_spinner_gas">주유비</string>
     <string name="stat_spinner_service">서비스</string>
-    <string name="stat_dig_title">지출내역</string>
+    <string name="stat_dlg_title">지출내역</string>
     <string name="stat_dlg_stn_gas">주유소</string>
     <string name="stat_dlg_stn_svc">서비스센터</string>
     <string name="stat_dlg_date">지출날짜</string>

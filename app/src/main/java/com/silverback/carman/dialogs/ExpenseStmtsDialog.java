@@ -2,7 +2,6 @@ package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -19,17 +18,19 @@ import android.widget.TextView;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
+import com.google.android.gms.ads.AdRequest;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
+import com.silverback.carman.adapters.BoardPostingAdapter;
+import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.database.ServicedItemDao;
@@ -56,7 +57,6 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     private enum Category { GasExpense, ServiceExpense }
 
     private Context context;
-    //private AlertDialog dialog;
     private Dialog dialog;
     private Category category;
     private CarmanDatabase mRoom;
@@ -70,7 +70,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     private SimpleDateFormat sdf;
     private DecimalFormat df;
 
-    private List<Integer> etList;
+    private List<Integer> editTextIdList;
     private List<String> spinnerList;
     private ServicedItemListAdapter mAdapter;
     private ArrayAdapter<String> spinnerAdapter;
@@ -100,7 +100,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         fm = getChildFragmentManager();
         df = (DecimalFormat) NumberFormat.getInstance(Locale.getDefault());
         df.applyPattern("#,###");
-        etList = new ArrayList<>();
+        editTextIdList = new ArrayList<>();
 
         this.position = requireArguments().getInt("position");
         this.stmts = requireArguments().getParcelable("stmts");
@@ -110,17 +110,23 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
         binding = DialogExpenseStmtsBinding.inflate(getLayoutInflater(), container, false);
-        binding.imgbtnEdit.setOnClickListener(this);
-        binding.imgbtnTrash.setOnClickListener(this);
+
+        AdRequest adRequest = new AdRequest.Builder().build();
+        binding.adView.loadAd(adRequest);
 
         for(View view : binding.getRoot().getTouchables()) {
             if(view instanceof EditText) {
-                etList.add(view.getId());
+                editTextIdList.add(view.getId());
                 view.setEnabled(false);
             }
         }
+
+
+        binding.imgbtnEdit.setOnClickListener(this);
+        binding.imgbtnTrash.setOnClickListener(this);
 
         binding.etDatetime.setText(sdf.format(stmts.dateTime));
         binding.etOdometer.setText(df.format(stmts.mileage));
@@ -164,7 +170,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                     binding.tvMiscMemo.setText(data.extraDetail);
                 });
                 for (View view : binding.layoutGas.getTouchables()) {
-                    if (view instanceof EditText) etList.add(view.getId());
+                    if (view instanceof EditText) editTextIdList.add(view.getId());
                 }
             }
 
@@ -197,34 +203,37 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             stmts.mileage = Integer.parseInt(binding.etOdometer.getText().toString().replace(",", ""));
             stmts.totalExpense = Integer.parseInt(binding.tvPayment.getText().toString().replace(",", ""));
 
-            if(category == Category.GasExpense) {
-                String name = binding.etStation.getText().toString();
-                String memo = binding.tvMiscMemo.getText().toString();
-                int gas = Integer.parseInt(binding.etGasPayment.getText().toString().replace(",", ""));
-                int wash = Integer.parseInt(binding.etCarwashPayment.getText().toString().replace(",", ""));
-                int extra = Integer.parseInt(binding.etMiscPayment.getText().toString().replace(",", ""));
+            switch(category) {
+                case GasExpense -> {
+                    String name = binding.etStation.getText().toString();
+                    String memo = binding.tvMiscMemo.getText().toString();
+                    int gas = Integer.parseInt(binding.etGasPayment.getText().toString().replace(",", ""));
+                    int wash = Integer.parseInt(binding.etCarwashPayment.getText().toString().replace(",", ""));
+                    int extra = Integer.parseInt(binding.etMiscPayment.getText().toString().replace(",", ""));
 
-                mRoom.expenseBaseModel().updateGas(stmts.rowId, name, gas, wash, extra, memo);
+                    mRoom.expenseBaseModel().updateGas(stmts.rowId, name, gas, wash, extra, memo);
+                }
 
-            } else if(category == Category.ServiceExpense) {
-                stmts.serviceCenter = binding.etStation.getText().toString();
-                mRoom.expenseBaseModel().updateService(stmts.rowId, stmts.serviceCenter);
+                case ServiceExpense -> {
+                    stmts.serviceCenter = binding.etStation.getText().toString();
+                    mRoom.expenseBaseModel().updateService(stmts.rowId, stmts.serviceCenter);
 
-                if(mAdapter.removedItemList.size() > 0) {
-                    for(String name : mAdapter.removedItemList) {
-                        mRoom.servicedItemModel().deleteServicedItem(serviceId, name);
+                    if(mAdapter.removedItemList.size() > 0) {
+                        for(String name : mAdapter.removedItemList) {
+                            mRoom.servicedItemModel().deleteServicedItem(serviceId, name);
+                        }
                     }
-                }
 
-                if(addedItemList != null && addedItemList.size() > 0) {
-                    mRoom.servicedItemModel().insertServicedItems(addedItemList);
-                }
+                    if(addedItemList != null && addedItemList.size() > 0) {
+                        mRoom.servicedItemModel().insertServicedItems(addedItemList);
+                    }
 
-                for(ServicedItemDao.ServicedItem item : itemList) {
-                    long serviceId = mRoom.serviceManagerModel().getServicedItemId(stmts.rowId);
-                    mRoom.servicedItemModel().uppdateServicedItem (
-                            serviceId, item.itemName, item.itemPrice, item.itemMemo
-                    );
+                    for(ServicedItemDao.ServicedItem item : itemList) {
+                        long serviceId = mRoom.serviceManagerModel().getServicedItemId(stmts.rowId);
+                        mRoom.servicedItemModel().uppdateServicedItem (
+                                serviceId, item.itemName, item.itemPrice, item.itemMemo
+                        );
+                    }
                 }
             }
 
@@ -246,79 +255,16 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle bundle) {
-//        super.onCreateDialog(bundle);
-//        setCancelable(false);
-        /*
-        dialog = new AlertDialog(context) {
-            @Override
-            public void onCreate(Bundle savedInstanceState) {
-                super.onCreate(savedInstanceState);
-            }
-        };
-         */
-
         dialog = new Dialog(requireContext(), android.R.style.Theme_Material_NoActionBar_Fullscreen);
-        //dialog.setCancelable(false);
-        //dialog.setView(binding.getRoot());
-        /*
-        dialog.setButton(DialogInterface.BUTTON_NEGATIVE, getString(R.string.btn_cancel), (dlg, which) -> dialog.dismiss());
-        dialog.setButton(DialogInterface.BUTTON_POSITIVE, getString(R.string.btn_confirm), (dlg, which) -> {
-            stmts.mileage = Integer.parseInt(binding.etOdometer.getText().toString().replace(",", ""));
-            stmts.totalExpense = Integer.parseInt(binding.tvPayment.getText().toString().replace(",", ""));
-
-            if(category == Category.GasExpense) {
-                String name = binding.etStation.getText().toString();
-                String memo = binding.tvMiscMemo.getText().toString();
-                int gas = Integer.parseInt(binding.etGasPayment.getText().toString().replace(",", ""));
-                int wash = Integer.parseInt(binding.etCarwashPayment.getText().toString().replace(",", ""));
-                int extra = Integer.parseInt(binding.etMiscPayment.getText().toString().replace(",", ""));
-
-                mRoom.expenseBaseModel().updateGas(stmts.rowId, name, gas, wash, extra, memo);
-
-            } else if(category == Category.ServiceExpense) {
-                stmts.serviceCenter = binding.etStation.getText().toString();
-                mRoom.expenseBaseModel().updateService(stmts.rowId, stmts.serviceCenter);
-
-                if(mAdapter.removedItemList.size() > 0) {
-                    for(String name : mAdapter.removedItemList) {
-                        mRoom.servicedItemModel().deleteServicedItem(serviceId, name);
-                    }
-                }
-
-                if(addedItemList != null && addedItemList.size() > 0) {
-                    mRoom.servicedItemModel().insertServicedItems(addedItemList);
-                }
-
-                for(ServicedItemDao.ServicedItem item : itemList) {
-                    long serviceId = mRoom.serviceManagerModel().getServicedItemId(stmts.rowId);
-                    mRoom.servicedItemModel().uppdateServicedItem (
-                            serviceId, item.itemName, item.itemPrice, item.itemMemo
-                    );
-                }
-            }
-
-            mRoom.expenseBaseModel().updateExpenseBase (
-                    stmts.rowId, stmts.totalExpense, stmts.dateTime, stmts.mileage
-            );
-
-            Bundle result = new Bundle();
-            result.putString("mode", "update");
-            result.putParcelable("parcelable", stmts);
-            getParentFragmentManager().setFragmentResult("stmts", result);
-            dialog.dismiss();
-        });
-        */
         return dialog;
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        InputMethodManager imm = (InputMethodManager)
-                context.getSystemService(Context.INPUT_METHOD_SERVICE);
+        InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
         imm.hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
         if(dialog != null) {
-            //dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
             binding.btnConfirm.setEnabled(false);
         }
     }
@@ -337,9 +283,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     public void onClick(View v) {
         if(v instanceof ImageButton) {
             if(v.getId() == R.id.imgbtn_edit) {
-                log.i("edit button clicked");
                 isEditMode = !isEditMode;
-                //dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(isEditMode);
                 binding.btnConfirm.setEnabled(isEditMode);
 
                 int bgAddItem = (isEditMode)? R.drawable.btn_add_on : R.drawable.btn_add_off;
@@ -347,7 +291,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
                 binding.imgbtnAddItem.setBackgroundResource(bgAddItem);
 
-                for(int id : etList) {
+                for(int id : editTextIdList) {
                     EditText editText = binding.getRoot().findViewById(id);
                     editText.setEnabled(isEditMode);
                     editText.setBackground(ContextCompat.getDrawable(context, bg));

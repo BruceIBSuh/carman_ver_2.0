@@ -6,28 +6,20 @@ import static com.silverback.carman.fragments.MainContentFragment.ContentType.VI
 import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
-import android.animation.ObjectAnimator;
-import android.animation.TimeInterpolator;
 import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.drawable.Drawable;
 import android.location.Location;
-import android.net.ParseException;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -39,11 +31,8 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
-import androidx.constraintlayout.widget.ConstraintLayout;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
@@ -51,22 +40,13 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
-import com.bumptech.glide.request.target.CustomTarget;
-import com.bumptech.glide.request.transition.Transition;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.DocumentChange;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.EventListener;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.FirebaseFirestoreException;
-import com.google.firebase.firestore.MetadataChanges;
 import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
-import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
@@ -83,8 +63,6 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -113,14 +91,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
@@ -131,8 +106,6 @@ public class MainActivity extends BaseActivity implements
         MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
@@ -181,6 +154,7 @@ public class MainActivity extends BaseActivity implements
     private String rationale;
     private boolean isGasPriceSaved;
     private boolean isFuelChanged;
+    private boolean isAdBottomChecked;
     private boolean bStnOrder = false;
     private String holiday;
 
@@ -325,10 +299,7 @@ public class MainActivity extends BaseActivity implements
 
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
 
-        stationViewModel.notifyHoliday().observe(this, holiday -> {
-            this.holiday = holiday;
-            log.i("Today is Holiday?: %s", holiday);
-        });
+        stationViewModel.notifyHoliday().observe(this, holiday -> this.holiday = holiday);
     }
 
     @Override
@@ -349,6 +320,7 @@ public class MainActivity extends BaseActivity implements
         if(stnGasTask != null) stnGasTask = null;
         if(stnEvTask != null) stnEvTask = null;
         if(stnHydroTask != null) stnHydroTask = null;
+        if(holidayTask!= null) holidayTask = null;
     }
 
     @Override
@@ -626,7 +598,6 @@ public class MainActivity extends BaseActivity implements
             mLastLocation = location;
             locationModel.getLocation().removeObserver(locationObserver);
 
-            //stationViewModel = new ViewModelProvider(this).get(StationViewModel.class);
             stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
             stationViewModel.getNearStationList().observe(this, this::updateGasStations);
 
@@ -669,13 +640,17 @@ public class MainActivity extends BaseActivity implements
             mLastLocation = location;
             locationModel.getLocation().removeObserver(locationObserver);
 
-            //stationViewModel = new ViewModelProvider(this).get(StationViewModel.class);
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
 
             stationViewModel.getEvStationList().observe(this, this::updateEvStations);
             stationViewModel.getEvExceptionMessage().observe(this, err -> {
-                stnEvTask = null;
-                //addEmptyStationFragment(FuelStation.EV);
+                progbtnList.get(prevBtnId).stopProgress();
+                String msg = getString(R.string.main_server_connection_fail);
+                Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT);
+                sb.setAction(getString(R.string.btn_confirm), v -> {
+                    stnEvTask = null;
+                    progbtnList.get(prevBtnId).stopProgress();
+                }).show();
             });
 
         } else {
@@ -708,19 +683,22 @@ public class MainActivity extends BaseActivity implements
             mLastLocation = location;
             locationModel.getLocation().removeObserver(locationObserver);
 
-            //stationViewModel = new ViewModelProvider(this).get(StationViewModel.class);
             stnHydroTask = ThreadManager.startHydroStationTask(this, stationViewModel, location);
             stationViewModel.getHydroStationList().observe(this, this::updateHydroStations);
 
-            stationViewModel.getHydroInfo().observe(this, hydroInfoArray -> {
-                mainStationFragment.setHydroInfoArray(hydroInfoArray);
-            });
+            stationViewModel.getHydroInfo().observe(this, hydroInfoArray ->
+                    mainStationFragment.setHydroInfoArray(hydroInfoArray)
+            );
 
             stationViewModel.getHydroExceptionMessage().observe(this, err -> {
-                stnHydroTask = null;
-                Toast.makeText(this, err, Toast.LENGTH_SHORT).show();
-                addEmptyStationFragment(FuelStation.HYDRO);
-                //progbtnList.get(FuelStation.HYDRO.ordinal()).resetProgress();
+                progbtnList.get(prevBtnId).stopProgress();
+                String msg = getString(R.string.main_server_connection_fail);
+                Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT);
+                sb.setAction(getString(R.string.btn_confirm), v -> {
+                    stnHydroTask = null;
+                    progbtnList.get(prevBtnId).stopProgress();
+                }).show();
+
             });
 
         } else {
@@ -1011,16 +989,17 @@ public class MainActivity extends BaseActivity implements
     private void checkBottomSheetAdLapse() {
         int lapse = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
 
-        if(mSettings.getBoolean("bottomSheetAdChecked", false)) {
+        if(mSettings.getBoolean("isAdBottom", false)) {
             Calendar cal = Calendar.getInstance();
-            Date now = cal.getTime();
-            cal.setTimeInMillis(mSettings.getLong("checkedTime", 0));
+
+            cal.setTimeInMillis(mSettings.getLong("checkedTime", -1));
             cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + lapse);
             cal.set(Calendar.HOUR_OF_DAY, 0);
             cal.set(Calendar.MINUTE, 0);
             cal.set(Calendar.SECOND, 0);
-            // Temporarily ignore the lapse time for debugging
-            if(now.after(cal.getTime())) showStartAdDialog(lapse);
+            Date lapsedTime = cal.getTime();
+
+            if(Calendar.getInstance().getTime().after(lapsedTime)) showStartAdDialog(lapse);
             else binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
 
         } else showStartAdDialog(lapse);
@@ -1036,7 +1015,7 @@ public class MainActivity extends BaseActivity implements
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     DocumentSnapshot doc = queryDocumentSnapshots.getDocuments().get(0);
                     String url = doc.getString("ad_image");
-                    Glide.with(this).load(url).diskCacheStrategy(DiskCacheStrategy.ALL).into(adHolder);
+                    Glide.with(this).load(url).diskCacheStrategy(DiskCacheStrategy.RESOURCE).into(adHolder);
                 });
 
         BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
@@ -1047,21 +1026,26 @@ public class MainActivity extends BaseActivity implements
                 String.format("%s" + getString(R.string.main_bottomsheet_no_days), days);
         binding.includeBottomsheet.chkbox.setText(msg);
 
-        binding.includeBottomsheet.chkbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            mSettings.edit().putBoolean("bottomSheetAdChecked", isChecked).apply();
-        });
+        binding.includeBottomsheet.chkbox.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> isAdBottomChecked = isChecked
+        );
 
         binding.includeBottomsheet.imgbtnExit.setOnClickListener(v -> {
             int bottomSheetHeight = layout.getHeight();
             ValueAnimator anim = ValueAnimator.ofInt(bottomSheetHeight, 0);
-            anim.setDuration(1000).start();
-            anim.addUpdateListener(valueAnimator -> {
-                behavior.setPeekHeight((int)valueAnimator.getAnimatedValue());
-            });
+            anim.setDuration(500).start();
+            anim.addUpdateListener(valueAnimator ->
+                    behavior.setPeekHeight((int)valueAnimator.getAnimatedValue())
+            );
             anim.addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animation) {
                     super.onAnimationEnd(animation);
+                    mSettings.edit().putBoolean("isAdBottom", isAdBottomChecked).apply();
+                    if(isAdBottomChecked) {
+                        mSettings.edit().putLong("checkedTime", System.currentTimeMillis()).apply();
+                    }
+
                     binding.getRoot().removeView(layout);
                 }
             });

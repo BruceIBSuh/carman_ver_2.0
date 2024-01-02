@@ -35,7 +35,7 @@ public class StationHydroInfoRunnable implements Runnable {
     private final List<StationHydroStnRunnable.HydroStationModel> hydroStnList;
     private final SparseArray<HydroInfoModel> sparseHydroArray;
     private final StationHydroCallback callback;
-    private String hydroId;
+
 
     public interface StationHydroCallback {
         void setHydroInfoTaskThread(Thread thread);
@@ -67,7 +67,13 @@ public class StationHydroInfoRunnable implements Runnable {
                                    @NonNull Response<List<HydroInfoModel>> response) {
 
                 List<HydroInfoModel> itemList = response.body();
-                if(itemList == null) throw new NullPointerException();
+
+                try { if(itemList == null) throw new NullPointerException();}
+                catch(NullPointerException e) {
+                    e.printStackTrace();
+                    return;
+                }
+
                 List<HydroInfoModel> filteredList = new ArrayList<>();
 
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
@@ -83,6 +89,9 @@ public class StationHydroInfoRunnable implements Runnable {
                         if(stationModel.hydroId.equals(infoModel.hydroId)) {
                             sparseHydroArray.put(index, infoModel);
                             stationModel.setOperationCode(infoModel.operation);
+                            stationModel.setChargeCapa(infoModel.chgrCapa);
+                            stationModel.setHydroPressure(infoModel.hydroPressure);
+                            stationModel.setWaitingVehicle(infoModel.waitingVehicle);
                             break;
                         }
                     }
@@ -94,7 +103,7 @@ public class StationHydroInfoRunnable implements Runnable {
 
             @Override
             public void onFailure(@NonNull Call<List<HydroInfoModel>> call, @NonNull Throwable t) {
-                log.e("hydroInfo failed");
+                t.printStackTrace();
             }
         });
 
@@ -133,6 +142,9 @@ public class StationHydroInfoRunnable implements Runnable {
 
         @SerializedName("chrstn_nm")
         public String hydroName;
+
+        @SerializedName("tt_pressr")
+        public int hydroPressure;
 
         @SerializedName("prfect_elctc_posbl_alge")
         public int chgrCapa;

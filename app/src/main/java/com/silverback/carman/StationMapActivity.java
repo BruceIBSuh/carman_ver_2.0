@@ -11,6 +11,7 @@ import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -470,6 +471,13 @@ public class StationMapActivity extends AppCompatActivity implements
         hydroBinding.tvHydroType.setText(item.hydroStnType);
         hydroBinding.tvHydroSupply.setText(item.supplyType);
         hydroBinding.tvHydroVehicle.setText(item.vehicle);
+
+        hydroBinding.tvValuePressure.setText(String.valueOf(item.getHydroPressure()));
+        hydroBinding.tvValueCapa.setText(String.valueOf(item.getChargeCapa()));
+        hydroBinding.tvValueWaiting.setText(String.valueOf(item.getWaitingVehicle()));
+
+
+        Log.d("Hydro Capa:", String.valueOf(item.getHydroPressure()));
 
         hydroBinding.btnHydroCopy.setOnClickListener(v -> {
             ClipData clip = ClipData.newPlainText("address", addr);

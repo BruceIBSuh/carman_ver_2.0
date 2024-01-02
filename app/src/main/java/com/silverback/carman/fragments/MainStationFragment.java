@@ -49,7 +49,7 @@ public class MainStationFragment extends Fragment implements
     private static final LoggingHelper log = LoggingHelperFactory.create(MainStationFragment.class);
 
     private final OnStationFragmentCallback callback;
-    private Context context;
+    private final Context context;
     private MainActivity.FuelStation fuelStation;
     private FragmentMainStationBinding binding;
     private StationGasAdapter gasListAdapter;

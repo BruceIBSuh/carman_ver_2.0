@@ -48,7 +48,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
-        android:background="@drawable/spinner_main_fuel"
+        android:background="@drawable/bg_spinner"
         android:contentDescription="@null"
         android:minWidth="48dp"
         app:layout_constraintBottom_toBottomOf="@+id/view_subtitle_spinner"

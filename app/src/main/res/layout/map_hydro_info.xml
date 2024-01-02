@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/map_hydro_info"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="8dp" >
+    android:padding="8dp">
 
     <ImageView
         android:id="@+id/imgview_hydro"
@@ -14,8 +13,8 @@
         android:layout_alignParentStart="true"
         android:layout_alignParentTop="true"
         android:contentDescription="@null"
-        android:src="@drawable/bg_hydrogen_station"
-        android:scaleType="fitXY" />
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_hydrogen_station" />
 
     <TextView
         android:id="@+id/tv_hydro_name"
@@ -23,8 +22,8 @@
         android:layout_height="wrap_content"
         android:layout_alignTop="@id/imgview_hydro"
         android:layout_alignBottom="@id/imgview_hydro"
-        android:layout_toEndOf="@id/imgview_hydro"
         android:layout_marginStart="8dp"
+        android:layout_toEndOf="@id/imgview_hydro"
         android:ellipsize="end"
         android:maxLines="1"
         android:textColor="#0080FF"
@@ -35,9 +34,9 @@
         android:id="@+id/tv_hydro_addrs"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_alignParentStart="true"
         android:layout_below="@id/tv_hydro_name"
+        android:layout_alignParentStart="true"
+        android:layout_marginTop="8dp"
         android:textSize="@dimen/normal" />
 
     <Button
@@ -59,9 +58,9 @@
         android:id="@+id/tv_label_phone"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_alignParentStart="true"
         android:layout_below="@id/tv_hydro_addrs"
+        android:layout_alignParentStart="true"
+        android:layout_marginTop="8dp"
         android:text="@string/main_hydro_phone"
         android:textStyle="bold" />
 
@@ -69,33 +68,34 @@
         android:id="@+id/tv_hydro_phone"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_toEndOf="@id/tv_label_phone"
         android:layout_alignBaseline="@id/tv_label_phone"
-        android:layout_marginStart="8dp" />
+        android:layout_marginStart="8dp"
+        android:layout_toEndOf="@id/tv_label_phone" />
 
     <TextView
         android:id="@+id/tv_label_stnType"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_toEndOf="@id/tv_hydro_phone"
         android:layout_alignBaseline="@id/tv_hydro_phone"
         android:layout_marginStart="16dp"
+        android:layout_toEndOf="@id/tv_hydro_phone"
         android:text="@string/map_hydro_type_stn"
-        android:textStyle="bold"/>
+        android:textStyle="bold" />
+
     <TextView
         android:id="@+id/tv_hydro_type"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_toEndOf="@id/tv_label_stnType"
         android:layout_alignBaseline="@id/tv_label_stnType"
-        android:layout_marginStart="8dp" />
+        android:layout_marginStart="8dp"
+        android:layout_toEndOf="@id/tv_label_stnType" />
 
     <TextView
         android:id="@+id/tv_label_supplyType"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentStart="true"
         android:layout_below="@id/tv_label_phone"
+        android:layout_alignParentStart="true"
         android:layout_marginTop="8dp"
         android:text="@string/map_hydro_type_supply"
         android:textStyle="bold" />
@@ -104,17 +104,17 @@
         android:id="@+id/tv_hydro_supply"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_toEndOf="@id/tv_label_supplyType"
         android:layout_alignBaseline="@id/tv_label_supplyType"
-        android:layout_marginStart="8dp" />
+        android:layout_marginStart="8dp"
+        android:layout_toEndOf="@id/tv_label_supplyType" />
 
     <TextView
         android:id="@+id/tv_label_vehicle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_toEndOf="@id/tv_hydro_supply"
         android:layout_alignBaseline="@id/tv_hydro_supply"
         android:layout_marginStart="16dp"
+        android:layout_toEndOf="@id/tv_hydro_supply"
         android:text="@string/map_hydro_type_vehicle"
         android:textStyle="bold" />
 
@@ -122,9 +122,64 @@
         android:id="@+id/tv_hydro_vehicle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_toEndOf="@id/tv_label_vehicle"
         android:layout_alignBaseline="@id/tv_label_vehicle"
-        android:layout_marginStart="8dp" />
+        android:layout_marginStart="8dp"
+        android:layout_toEndOf="@id/tv_label_vehicle" />
+
+    <TextView
+        android:id="@+id/tv_label_pressure"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_below="@id/tv_label_supplyType"
+        android:text="@string/map_hydro_pressure"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_value_pressure"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_toEndOf="@id/tv_label_pressure"
+        android:layout_alignBaseline="@id/tv_label_pressure" />
+
+    <TextView
+        android:id="@+id/tv_label_capa"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_alignBaseline="@id/tv_value_pressure"
+        android:layout_toEndOf="@id/tv_value_pressure"
+        android:text="@string/map_hydro_capa"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_value_capa"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_alignBaseline="@id/tv_label_capa"
+        android:layout_toEndOf="@id/tv_label_capa" />
+
+    <TextView
+        android:id="@+id/tv_label_waiting"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_alignBaseline="@id/tv_value_capa"
+        android:layout_toEndOf="@id/tv_value_capa"
+        android:text="@string/map_hydro_waiting"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_value_waiting"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_alignBaseline="@id/tv_label_waiting"
+        android:layout_toEndOf="@id/tv_label_waiting" />
+
+
 
 
 </RelativeLayout>

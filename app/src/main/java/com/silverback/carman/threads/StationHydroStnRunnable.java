@@ -182,6 +182,18 @@ public class StationHydroStnRunnable implements Runnable {
         private int operationCode;
         public void setOperationCode(int code) { this.operationCode = code; }
         public int getOperationCode() { return operationCode; }
+
+        private int hydroPressure;
+        public void setHydroPressure(int pressure) { this.hydroPressure = pressure; }
+        public int getHydroPressure() { return hydroPressure; }
+
+        private int chargeCapa;
+        public void setChargeCapa(int capa) { this.chargeCapa = capa; }
+        public int getChargeCapa() { return chargeCapa; }
+
+        private int waitingVehicle;
+        public void setWaitingVehicle(int vehicle) { this.waitingVehicle = vehicle; }
+        public int getWaitingVehicle() { return waitingVehicle; }
         
         public HydroStationModel(Parcel in) {
             hydroId = in.readString();
@@ -200,6 +212,10 @@ public class StationHydroStnRunnable implements Runnable {
             sunOpen = in.readString(); sunOpen = in.readString();
             holidayOpen = in.readString(); holidayClose = in.readString();
             hydroPrice = in.readInt();
+
+            hydroPressure = in.readInt();
+            chargeCapa = in.readInt();
+            waitingVehicle = in.readInt();
         }
 
         public static final Parcelable.Creator<HydroStationModel> CREATOR = new Parcelable.Creator<>() {
@@ -238,6 +254,8 @@ public class StationHydroStnRunnable implements Runnable {
             out.writeString(sunOpen); out.writeString(sunClose);
             out.writeString(holidayOpen);out.writeString(holidayClose);
             out.writeInt(hydroPrice);
+
+            out.writeInt(hydroPressure);out.writeInt(chargeCapa);out.writeInt(waitingVehicle);
         }
     }
 }

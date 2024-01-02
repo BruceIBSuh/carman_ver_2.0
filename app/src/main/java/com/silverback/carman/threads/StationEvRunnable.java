@@ -17,7 +17,6 @@ import androidx.preference.PreferenceManager;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
-import com.silverback.carman.R;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
@@ -45,8 +44,6 @@ public class StationEvRunnable implements Runnable {
             "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25" +
             "VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
 
-
-    private final Context context;
     private final SharedPreferences mSettings;
     private final ElecStationCallback callback;
 
@@ -64,7 +61,6 @@ public class StationEvRunnable implements Runnable {
     }
 
     public StationEvRunnable(Context context, ElecStationCallback callback) {
-        this.context = context;
         this.callback = callback;
         this.mSettings = PreferenceManager.getDefaultSharedPreferences(context);
 
@@ -133,23 +129,17 @@ public class StationEvRunnable implements Runnable {
                             if (distance > radius) itemList.remove(i);
                             else itemList.get(i).setDistance(distance);
                         }
-
-                        log.i("Filtered Items: %s, %s", radius, itemList.size());
-                        callback.setEvStationList(itemList);
-                        callback.handleTaskState(EV_TASK_SUCCESS);
-
-                    } else {
-                        String msg = context.getString(R.string.main_no_ev);
-                        callback.notifyEvStationError(new Exception(msg));
-                        Thread.currentThread().interrupt();
                     }
+
+                    callback.setEvStationList(itemList);
+                    callback.handleTaskState(EV_TASK_SUCCESS);
                 }
 
                 @Override
                 public void onFailure(@NonNull Call<EvStationModel> call, @NonNull Throwable t) {
+                    log.i("Ev Station failed: %s", t);
                     callback.notifyEvStationError(new Exception(t));
                     callback.handleTaskState(EV_TASK_FAIL);
-                    Thread.currentThread().interrupt();
                 }
             });
 
@@ -165,8 +155,6 @@ public class StationEvRunnable implements Runnable {
                 @Query(value = "numOfRows") int rows,
                 @Query(value = "period") int period,
                 @Query(value = "dataType") String dataType,
-                //@Query(value = "kindDetail") List<String> kindDetail;
-                //@Query(value = "kind") String kind);
                 @Query(value = "kind") List<String> kind);
 
     }
