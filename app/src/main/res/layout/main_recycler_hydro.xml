@@ -59,7 +59,7 @@
         android:id="@+id/tv_chgr_num"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="3dp"
         app:layout_constraintBottom_toBottomOf="@+id/label_chgr_num"
         app:layout_constraintStart_toEndOf="@+id/label_chgr_num"
         app:layout_constraintTop_toTopOf="@+id/label_chgr_num" />
@@ -68,7 +68,7 @@
         android:id="@+id/textView9"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
+        android:layout_marginStart="16dp"
         android:text="@string/map_hydro_price"
         app:layout_constraintBottom_toBottomOf="@+id/tv_hydro_distance"
         app:layout_constraintStart_toEndOf="@+id/tv_chgr_num"
@@ -79,7 +79,7 @@
         android:id="@+id/tv_hydro_price"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="3dp"
         app:layout_constraintBottom_toBottomOf="@+id/textView9"
         app:layout_constraintStart_toEndOf="@+id/textView9"
         app:layout_constraintTop_toTopOf="@+id/textView9" />

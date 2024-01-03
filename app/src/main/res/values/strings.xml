@@ -58,7 +58,7 @@
     <string name="main_general_no_service">준비중입니다</string>
     <string name="main_ev_chgrtype">충전기타입:</string>
 
-    <string name="main_hydro_chgr_num">충전기:</string>
+    <string name="main_hydro_chgr_num">완충가능:</string>
     <string name="main_hydro_bizhour">운영:</string>
     <string name="main_hydro_phone">연락처:</string>
     <string name="weekday">평일:</string>
@@ -538,6 +538,7 @@
     <string name="unit_chgr">대</string>
     <string name="unit_kg">kg</string>
     <string name="alert">경 고</string>
+    <string name="unit_vehicle">대</string>
 
     <string name="service_item_engine_oll">엔진오일 및 오일필터</string>
     <string name="service_item_aircleaner">에어클리너</string>

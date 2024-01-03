@@ -140,10 +140,7 @@ public class MainStationFragment extends Fragment implements
         fuelStation = MainActivity.FuelStation.values()[progbtnId];
         switch (fuelStation) {
             case GAS -> setGasStations();
-            case EV -> {
-
-                setEvStations();
-            }
+            case EV -> setEvStations();
             case HYDRO -> setHydroStations();
         }
 
@@ -293,7 +290,7 @@ public class MainStationFragment extends Fragment implements
     public void setHydroInfoArray(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
         try {
             for(int i = 0; i < sparseArray.size(); i++) {
-                hydroAdapter.notifyItemChanged(sparseArray.keyAt(i), sparseArray.valueAt(i).operation);
+                hydroAdapter.notifyItemChanged(sparseArray.keyAt(i), sparseArray.valueAt(i));
             }
         } catch(NullPointerException e) { e.printStackTrace(); }
 

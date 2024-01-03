@@ -2,9 +2,11 @@ package com.silverback.carman.adapters;
 
 import android.content.Context;
 import android.text.TextUtils;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.AsyncListDiffer;
@@ -16,6 +18,7 @@ import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerHydroBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.threads.StationHydroInfoRunnable;
 import com.silverback.carman.threads.StationHydroStnRunnable;
 
 import java.text.DecimalFormat;
@@ -27,8 +30,6 @@ import java.util.Locale;
 
 
 public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapter.ViewHolder> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroAdapter.class);
 
     private final int[] drawableRes = {
             android.R.drawable.presence_online, // open
@@ -82,7 +83,12 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
         void bindHydroItem(StationHydroStnRunnable.HydroStationModel obj) {
             binding.tvHydroName.setText(obj.hydroName);
-            binding.tvChgrNum.setText(String.format("%s %s", Integer.parseInt(obj.dispenser), context.getString(R.string.unit_chgr)));
+            if(obj.getChargeCapa() > 0) {
+                String capa = String.valueOf(obj.getChargeCapa());
+                String unit = context.getString(R.string.unit_vehicle);
+                binding.tvChgrNum.setText(String.format("%s %s", capa, unit));
+            } else binding.tvChgrNum.setText("n/a");
+
             binding.tvHydroPrice.setText(String.format("%s%s / %s", df.format(obj.hydroPrice),
                     context.getString(R.string.unit_won), context.getString(R.string.unit_kg)));
 
@@ -114,7 +120,8 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
             if(state != drawableRes[2] && operationCode > 0) {
                 switch(operationCode) {
-                    case 20, 10 -> state = drawableRes[3];
+                    case 10 -> state = drawableRes[3];
+                    case 20 -> state = drawableRes[1];
                     default -> state = drawableRes[0];
                 }
             }
@@ -122,6 +129,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             binding.imgHydroState.setImageResource(state);
         }
 
+        TextView getChargeCapa() { return binding.tvChgrNum; }
         boolean checkDayOff() {
             return isDayoff;
         }
@@ -149,15 +157,28 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     @Override
     public void onBindViewHolder(@NonNull StationHydroAdapter.ViewHolder holder, int position,
                                  List<Object>payloads) {
+
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
             for(Object payload : payloads) {
-                if(payload instanceof Integer) {
+                if(payload instanceof StationHydroInfoRunnable.HydroInfoModel) {
+                    StationHydroInfoRunnable.HydroInfoModel model =
+                            (StationHydroInfoRunnable.HydroInfoModel)payload;
+
+                    //int capa = model.chgrCapa;
+                    int operation = model.operation;
+
+                    if(model.chgrCapa > 0) {
+                        String capa = String.valueOf(model.chgrCapa);
+                        String unit = context.getString(R.string.unit_vehicle);
+                        holder.getChargeCapa().setText(String.format("%s %s", capa, unit));
+                    } else holder.getChargeCapa().setText("n/a");
+
                     if(!holder.checkDayOff()) {
-                        switch((int)payload) {
+                        switch(model.operation) {
                             case 30 -> state = drawableRes[0]; // open
-                            case 20 -> state = drawableRes[3]; // close
+                            case 20 -> state = drawableRes[1]; // close
                             case 10 -> state = drawableRes[3]; // shutdown
                         }
                     }

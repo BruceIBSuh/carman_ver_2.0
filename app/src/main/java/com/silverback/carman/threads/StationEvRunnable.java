@@ -260,6 +260,7 @@ public class StationEvRunnable implements Runnable {
             note = in.readString(); limitYn = in.readByte() != 0; limitDetail = in.readString();
             lastTsdt = in.readString(); lastTedt = in.readString();
             delYn = in.readByte() != 0; delDetail = in.readString();
+            distance = in.readInt();
         }
 
 
@@ -280,6 +281,7 @@ public class StationEvRunnable implements Runnable {
             out.writeString(note); out.writeByte((byte)(limitYn?1:0)); out.writeString(limitDetail);
             out.writeString(lastTsdt); out.writeString(lastTedt);
             out.writeByte((byte)(delYn?1:0)); out.writeString(delDetail);
+            out.writeInt(getDistance());
         }
 
         public static final Parcelable.Creator<EvChargerItem> CREATOR = new Parcelable.Creator<>() {

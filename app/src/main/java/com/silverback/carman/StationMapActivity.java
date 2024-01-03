@@ -53,6 +53,8 @@ import com.silverback.carman.databinding.ActivityStationMapBinding;
 import com.silverback.carman.databinding.MapEvInfoBinding;
 import com.silverback.carman.databinding.MapGasInfoBinding;
 import com.silverback.carman.databinding.MapHydroInfoBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationHydroStnRunnable;
@@ -69,6 +71,8 @@ import java.util.Objects;
 public class StationMapActivity extends AppCompatActivity implements
         OnMapReadyCallback,
         LocationSource, LocationListener {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
     public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { COMMENT, AD }
@@ -155,6 +159,8 @@ public class StationMapActivity extends AppCompatActivity implements
             binding.frameStnInfo.removeAllViews();
             binding.imgviewDrag.setVisibility(View.GONE);
 
+            // MapScale: zoom level from 0 to 21
+            int distance = 0;
             switch (stn) {
                 case GAS -> {
                     mapScale = (int) FirebaseRemoteConfig.getInstance().getLong("map_gas_scale");
@@ -171,7 +177,11 @@ public class StationMapActivity extends AppCompatActivity implements
                     StationGasRunnable.GasStationItem gasItem = getIntent().getParcelableExtra("gasInfo");
                     Bundle gasBundle = getIntent().getExtras();
 
-                    if (gasItem != null && gasBundle != null) showGasStationInfo(logo, gasItem, gasBundle);
+                    if (gasItem != null && gasBundle != null) {
+                        showGasStationInfo(logo, gasItem, gasBundle);
+                        log.i("Gas distance: %s", gasItem.distance);
+                        distance = (int)gasItem.distance;
+                    }
                 }
 
                 case EV -> {
@@ -189,7 +199,11 @@ public class StationMapActivity extends AppCompatActivity implements
                     stationMapAdapter = new StationMapAdapter(this);
                     binding.recyclerComments.setAdapter(stationMapAdapter);
 
-                    if (evItem != null && evBundle != null) showEvStationInfo(evItem, evBundle);
+                    if (evItem != null && evBundle != null) {
+                        log.i("EV distance: %s", evItem.getDistance());
+                        distance = evItem.getDistance();
+                        showEvStationInfo(evItem, evBundle);
+                    }
                 }
 
                 case HYDRO -> {
@@ -207,11 +221,18 @@ public class StationMapActivity extends AppCompatActivity implements
                     stationMapAdapter = new StationMapAdapter(this);
                     binding.recyclerComments.setAdapter(stationMapAdapter);
 
-                    if (hydroInfo != null && hydroBundle != null) showHydroStationInfo(hydroInfo, hydroBundle);
+                    if (hydroInfo != null && hydroBundle != null) {
+                        showHydroStationInfo(hydroInfo, hydroBundle);
+                        distance = hydroInfo.getDistance();
+                        log.i("Hydro distance: %s", hydroInfo.getDistance());
+                    }
                 }
 
                 case SVC -> {}
             }
+
+            log.i("MapScale: %s", mapScale);
+            calcMapScale(distance);
         }
     }
 
@@ -462,6 +483,7 @@ public class StationMapActivity extends AppCompatActivity implements
         convMapCoord(bundle.getDouble("longitude"), bundle.getDouble("latitude"));
         multiTypeCommentList.clear();
 
+        log.i("hydro station distance: %s", item.getDistance());
         hydroBinding.tvHydroName.setText(item.hydroName);
         hydroBinding.tvHydroPhone.setText(item.hydroCall);
 
@@ -536,6 +558,20 @@ public class StationMapActivity extends AppCompatActivity implements
                     }
 
                 }).addOnFailureListener(Throwable::printStackTrace);
+    }
+
+    private void calcMapScale(int distance) {
+        int digitCnt = 0;
+        if(distance == 0) digitCnt = 1;
+        else {
+            while(distance != 0) {
+                distance = distance / 10;
+                digitCnt++;
+            }
+        }
+
+        log.i("digit count: %s", digitCnt);
+
     }
 
 }

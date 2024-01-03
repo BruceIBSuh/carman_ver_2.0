@@ -1015,7 +1015,7 @@ public class MainActivity extends BaseActivity implements
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     DocumentSnapshot doc = queryDocumentSnapshots.getDocuments().get(0);
                     String url = doc.getString("ad_image");
-                    Glide.with(this).load(url).diskCacheStrategy(DiskCacheStrategy.RESOURCE).into(adHolder);
+                    Glide.with(this).load(url).diskCacheStrategy(DiskCacheStrategy.ALL).into(adHolder);
                 });
 
         BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);

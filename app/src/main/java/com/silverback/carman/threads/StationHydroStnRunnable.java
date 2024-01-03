@@ -216,6 +216,7 @@ public class StationHydroStnRunnable implements Runnable {
             hydroPressure = in.readInt();
             chargeCapa = in.readInt();
             waitingVehicle = in.readInt();
+            distance = in.readInt();
         }
 
         public static final Parcelable.Creator<HydroStationModel> CREATOR = new Parcelable.Creator<>() {
@@ -256,6 +257,8 @@ public class StationHydroStnRunnable implements Runnable {
             out.writeInt(hydroPrice);
 
             out.writeInt(hydroPressure);out.writeInt(chargeCapa);out.writeInt(waitingVehicle);
+
+            out.writeInt(getDistance());
         }
     }
 }
