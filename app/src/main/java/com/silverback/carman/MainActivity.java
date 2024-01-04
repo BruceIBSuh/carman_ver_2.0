@@ -1021,6 +1021,8 @@ public class MainActivity extends BaseActivity implements
         BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
         behavior.setHideable(true);
         behavior.setFitToContents(false);
+        behavior.setDraggable(false);
+
         String msg = (days == 1) ?
                 getString(R.string.main_bottomsheet_no_today) :
                 String.format("%s" + getString(R.string.main_bottomsheet_no_days), days);
