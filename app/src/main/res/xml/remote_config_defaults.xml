@@ -74,22 +74,6 @@
     <value>3600000</value>
   </entry>
   <entry>
-    <key>map_gas_scale</key>
-    <value>14</value>
-  </entry>
-  <entry>
-    <key>map_ev_scale</key>
-    <value>15</value>
-  </entry>
-  <entry>
-    <key>map_hydro_scale</key>
-    <value>9</value>
-  </entry>
-  <entry>
-    <key>map_svc_scale</key>
-    <value>14</value>
-  </entry>
-  <entry>
     <key>stn_comment_limit</key>
     <value>20</value>
   </entry>

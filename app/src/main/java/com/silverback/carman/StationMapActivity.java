@@ -18,7 +18,6 @@ import android.view.ViewTreeObserver;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
@@ -53,8 +52,6 @@ import com.silverback.carman.databinding.ActivityStationMapBinding;
 import com.silverback.carman.databinding.MapEvInfoBinding;
 import com.silverback.carman.databinding.MapGasInfoBinding;
 import com.silverback.carman.databinding.MapHydroInfoBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationHydroStnRunnable;
@@ -68,11 +65,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-public class StationMapActivity extends AppCompatActivity implements
+public class StationMapActivity extends BaseActivity implements
         OnMapReadyCallback,
         LocationSource, LocationListener {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationMapActivity.class);
 
     public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { COMMENT, AD }
@@ -159,11 +154,10 @@ public class StationMapActivity extends AppCompatActivity implements
             binding.frameStnInfo.removeAllViews();
             binding.imgviewDrag.setVisibility(View.GONE);
 
-            // MapScale: zoom level from 0 to 21
             int distance = 0;
+            int srchRadius = 0;
             switch (stn) {
                 case GAS -> {
-                    mapScale = (int) FirebaseRemoteConfig.getInstance().getLong("map_gas_scale");
                     actionBar.setTitle(getString(R.string.map_title_gas));
                     int logo = getIntent().getIntExtra("logo", -1);
 
@@ -179,14 +173,14 @@ public class StationMapActivity extends AppCompatActivity implements
 
                     if (gasItem != null && gasBundle != null) {
                         showGasStationInfo(logo, gasItem, gasBundle);
-                        log.i("Gas distance: %s", gasItem.distance);
+
                         distance = (int)gasItem.distance;
+                        srchRadius = Integer.parseInt(mSettings.getString(Constants.GAS_SEARCH_RADIUS, "5,000").replace(",", ""));
                     }
                 }
 
                 case EV -> {
                     bottomSheetBehavior.setDraggable(false);
-                    mapScale = (int) FirebaseRemoteConfig.getInstance().getLong("map_ev_scale");
                     actionBar.setTitle(getString(R.string.map_title_ev));
 
                     evBinding = MapEvInfoBinding.inflate(getLayoutInflater());
@@ -200,15 +194,14 @@ public class StationMapActivity extends AppCompatActivity implements
                     binding.recyclerComments.setAdapter(stationMapAdapter);
 
                     if (evItem != null && evBundle != null) {
-                        log.i("EV distance: %s", evItem.getDistance());
-                        distance = evItem.getDistance();
                         showEvStationInfo(evItem, evBundle);
+                        distance = evItem.getDistance();
+                        srchRadius = Integer.parseInt(mSettings.getString(Constants.EV_SEARCH_RADIUS, "1,000").replace(",", ""));
                     }
                 }
 
                 case HYDRO -> {
                     bottomSheetBehavior.setDraggable(false);
-                    mapScale = (int) FirebaseRemoteConfig.getInstance().getLong("map_hydro_scale");
                     actionBar.setTitle(getString(R.string.map_title_hydro));
 
                     hydroBinding = MapHydroInfoBinding.inflate(getLayoutInflater());
@@ -224,15 +217,14 @@ public class StationMapActivity extends AppCompatActivity implements
                     if (hydroInfo != null && hydroBundle != null) {
                         showHydroStationInfo(hydroInfo, hydroBundle);
                         distance = hydroInfo.getDistance();
-                        log.i("Hydro distance: %s", hydroInfo.getDistance());
+                        srchRadius = Integer.parseInt(mSettings.getString(Constants.HYDRO_SEARCH_RADIUS, "20,000").replace(",", ""));
                     }
                 }
 
                 case SVC -> {}
             }
 
-            log.i("MapScale: %s", mapScale);
-            calcMapScale(distance);
+            calcMapScale(srchRadius, distance);
         }
     }
 
@@ -340,6 +332,7 @@ public class StationMapActivity extends AppCompatActivity implements
                 CoordinatorLayout.LayoutParams.MATCH_PARENT,
                 CoordinatorLayout.LayoutParams.WRAP_CONTENT
         );
+
         params.setMargins(0, 0, 0, mapBottomMargin);
         binding.frameMap.setLayoutParams(params);
 
@@ -483,7 +476,6 @@ public class StationMapActivity extends AppCompatActivity implements
         convMapCoord(bundle.getDouble("longitude"), bundle.getDouble("latitude"));
         multiTypeCommentList.clear();
 
-        log.i("hydro station distance: %s", item.getDistance());
         hydroBinding.tvHydroName.setText(item.hydroName);
         hydroBinding.tvHydroPhone.setText(item.hydroCall);
 
@@ -560,18 +552,26 @@ public class StationMapActivity extends AppCompatActivity implements
                 }).addOnFailureListener(Throwable::printStackTrace);
     }
 
-    private void calcMapScale(int distance) {
-        int digitCnt = 0;
-        if(distance == 0) digitCnt = 1;
-        else {
-            while(distance != 0) {
-                distance = distance / 10;
-                digitCnt++;
-            }
+    private void calcMapScale(int max, int distance) {
+        int seq = 0;
+        int num = 1;
+
+        while(num <= max) {
+            if(seq % 2 == 0) num = num * 2;
+            else num = (num * 2) + ((int)Math.pow(10, String.valueOf(num).length() - 1));
+
+            if(distance >= num) {
+                switch(num) {
+                    case 20 -> mapScale = 17; case 50 -> mapScale = 16; case 100 -> mapScale = 15;
+                    case 200 -> mapScale = 14; case 500 -> mapScale = 13; case 1000 -> mapScale = 12;
+                    case 2000 -> mapScale = 11; case 5000 -> mapScale = 10; case 10000 -> mapScale = 9;
+                    case 20000 -> mapScale = 8; case 50000 -> mapScale = 7; default -> mapScale = 6;
+                }
+
+                if(num != (int)Math.pow(10, String.valueOf(num).length() - 1)) seq++;
+
+            } else break;
         }
-
-        log.i("digit count: %s", digitCnt);
-
     }
 
 }
