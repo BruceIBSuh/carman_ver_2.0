@@ -42,6 +42,8 @@ import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardPostingAdapter;
 import com.silverback.carman.databinding.BoardFragmentPagerBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -63,6 +65,8 @@ import java.util.Objects;
 public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
         BoardPostingAdapter.OnPostingAdapterCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
 
     private FirebaseFirestore firestore;
     private CollectionReference colRef;
@@ -164,7 +168,6 @@ public class BoardPagerFragment extends Fragment implements
         binding.recyclerBoardPostings.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerBoardPostings.setItemViewCacheSize(15);
         binding.recyclerBoardPostings.setDrawingCacheEnabled(true);
-
 
         binding.recyclerBoardPostings.setAdapter(postingAdapter);
         binding.recyclerBoardPostings.addOnScrollListener(scrollListener);
@@ -330,7 +333,6 @@ public class BoardPagerFragment extends Fragment implements
         final int HEADER_TYPE = 2;
 
         BoardActivity.PostingBoard board = BoardActivity.PostingBoard.values()[currentPage];
-
         for(DocumentSnapshot doc : querySnapshot) {
             boolean isAdFirst = postingNum == 0 && IS_AD_FIRST;
             switch (board) {
@@ -412,6 +414,7 @@ public class BoardPagerFragment extends Fragment implements
             try {
                 binding.tvEmptyView.setVisibility(View.GONE);
                 binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
+                binding.recyclerBoardPostings.smoothScrollToPosition(0);
             } catch (NullPointerException e) {
                 binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
             }
@@ -448,6 +451,7 @@ public class BoardPagerFragment extends Fragment implements
                 queryPagingUtil.setPostQuery(colRef, currentPage);
                 rotation.cancel();
             }
+
             @Override
             public void onAnimationCancel(@NonNull Animator animator) {}
             @Override

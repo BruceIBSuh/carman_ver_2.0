@@ -28,6 +28,7 @@ import com.silverback.carman.utils.MultiTypePostingItem;
 import com.silverback.carman.utils.YoutubePostingtUtil;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -58,8 +59,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         this.postingAdapterCallback = callback;
         firestore = FirebaseFirestore.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
-        sdf = new SimpleDateFormat("MM.dd HH:mm", Locale.getDefault());
-
+        sdf = new SimpleDateFormat();
         youtubeUtil = new YoutubePostingtUtil();
         String regexp = "http://img\\.youtube\\.com/vi/[^#&?]*/0\\.jpg";
         pattern = Pattern.compile(regexp, Pattern.CASE_INSENSITIVE);
@@ -154,12 +154,17 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 DocumentSnapshot headerShot = mDiffer.getCurrentList().get(position).getDocument();
                 headerHolder.getHeaderTitleView().setText(headerShot.getString("post_title"));
                 Date date1 = headerShot.getDate("timestamp");
+
+                String sdfPattern = isPostingYearThisYear(date1)?"MM.dd.HH:ss" : "yy.MM.dd";
+                sdf.applyPattern(sdfPattern);
+
                 headerHolder.getHeaderDateView().setText(sdf.format(Objects.requireNonNull(date1)));
                 headerHolder.getHeaderViewCountView().setText(String.valueOf(headerShot.getLong("cnt_view")));
                 headerHolder.getHeaderCommentCountView().setText(String.valueOf(headerShot.getLong("cnt_comment")));
                 holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked(
                         headerShot, holder.getBindingAdapterPosition())
                 );
+
                 if (headerShot.get("post_images") != null) {
                     List<?> postImageList = (List<?>) headerShot.get("post_images");
                     assert postImageList != null;
@@ -184,6 +189,10 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 postHolder.getPostTitleView().setText(snapshot.getString("post_title"));
                 postHolder.getPostNumView().setText(String.valueOf(multiTypeItem.getItemIndex()));
                 Date date2 = snapshot.getDate("timestamp");
+
+                String sdfPattern = isPostingYearThisYear(date2)?"MM.dd.HH:ss" : "yy.MM.dd";
+                sdf.applyPattern(sdfPattern);
+
                 postHolder.getPostDateView().setText(sdf.format(Objects.requireNonNull(date2)));
                 postHolder.getViewerCountView().setText(String.valueOf(snapshot.getLong("cnt_view")));
                 postHolder.getCommentCountView().setText(String.valueOf(snapshot.getLong("cnt_comment")));
@@ -312,5 +321,13 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     return super.getChangePayload(oldItem, newItem);
                 }
             };
+
+    private boolean isPostingYearThisYear(Date date) {
+        int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(date);
+        int postingYear = cal.get(Calendar.YEAR);
+        return currentYear == postingYear;
+    }
 
 }

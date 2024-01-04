@@ -216,8 +216,6 @@ public class StationGasRunnable implements Runnable {
             stnCompany = in.readString();
             gasPrice = in.readInt();
             distance = in.readFloat();
-//            x = in.readDouble();
-//            y = in.readDouble();
             isCarWash = in.readByte() != 0;
             isCVS = in.readByte() != 0;
             isService = in.readByte() != 0;
@@ -250,8 +248,6 @@ public class StationGasRunnable implements Runnable {
             parcel.writeString(stnCompany);
             parcel.writeInt(gasPrice);
             parcel.writeFloat(distance);
-//            parcel.writeDouble(x);
-//            parcel.writeDouble(y);
             parcel.writeByte((byte)(isCarWash?1:0));
             parcel.writeByte((byte)(isCVS?1:0));
             parcel.writeByte((byte)(isService?1:0));

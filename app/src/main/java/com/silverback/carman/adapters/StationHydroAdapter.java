@@ -30,6 +30,7 @@ import java.util.Locale;
 
 
 public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapter.ViewHolder> {
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroAdapter.class);
 
     private final int[] drawableRes = {
             android.R.drawable.presence_online, // open
@@ -86,7 +87,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             if(obj.getChargeCapa() > 0) {
                 String capa = String.valueOf(obj.getChargeCapa());
                 String unit = context.getString(R.string.unit_vehicle);
-                binding.tvChgrNum.setText(String.format("%s %s", capa, unit));
+                binding.tvChgrNum.setText(String.format("%s%s", capa, unit));
             } else binding.tvChgrNum.setText("n/a");
 
             binding.tvHydroPrice.setText(String.format("%s%s / %s", df.format(obj.hydroPrice),
@@ -119,6 +120,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             int operationCode = obj.getOperationCode();
 
             if(state != drawableRes[2] && operationCode > 0) {
+                log.i("operation in binding: %s, %s", obj.hydroName, operationCode);
                 switch(operationCode) {
                     case 10 -> state = drawableRes[3];
                     case 20 -> state = drawableRes[1];
@@ -166,13 +168,12 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
                     StationHydroInfoRunnable.HydroInfoModel model =
                             (StationHydroInfoRunnable.HydroInfoModel)payload;
 
-                    //int capa = model.chgrCapa;
                     int operation = model.operation;
-
+                    log.i("operation in the partial binding: %s, %s", model.hydroName, operation);
                     if(model.chgrCapa > 0) {
                         String capa = String.valueOf(model.chgrCapa);
                         String unit = context.getString(R.string.unit_vehicle);
-                        holder.getChargeCapa().setText(String.format("%s %s", capa, unit));
+                        holder.getChargeCapa().setText(String.format("%s%s", capa, unit));
                     } else holder.getChargeCapa().setText("n/a");
 
                     if(!holder.checkDayOff()) {

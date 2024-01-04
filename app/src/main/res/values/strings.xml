@@ -58,7 +58,7 @@
     <string name="main_general_no_service">준비중입니다</string>
     <string name="main_ev_chgrtype">충전기타입:</string>
 
-    <string name="main_hydro_chgr_num">완충가능:</string>
+    <string name="main_hydro_chgr_num">충전재고량:</string>
     <string name="main_hydro_bizhour">운영:</string>
     <string name="main_hydro_phone">연락처:</string>
     <string name="weekday">평일:</string>
@@ -156,9 +156,9 @@
     <string name="map_gas_favorite">단골등록</string>
     <string name="map_gas_rate">평가</string>
     <string name="map_copy_addrs">주소를 복사하였습니다</string>
-    <string name="map_hydro_pressure">응축압력(TT)</string>
-    <string name="map_hydro_waiting">대기차량</string>
-    <string name="map_hydro_capa">충전용량</string>
+    <string name="map_hydro_pressure">TT압력:</string>
+    <string name="map_hydro_waiting">대기차량:</string>
+    <string name="map_hydro_capa">충전재고량:</string>
 
     <string name="exp_toolbar_title">내차 관리</string>
     <string name="exp_title_gas">주유/세차 관리</string>

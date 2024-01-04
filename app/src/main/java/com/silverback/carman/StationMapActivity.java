@@ -487,11 +487,10 @@ public class StationMapActivity extends BaseActivity implements
         hydroBinding.tvHydroVehicle.setText(item.vehicle);
 
         hydroBinding.tvValuePressure.setText(String.valueOf(item.getHydroPressure()));
-        hydroBinding.tvValueCapa.setText(String.valueOf(item.getChargeCapa()));
-        hydroBinding.tvValueWaiting.setText(String.valueOf(item.getWaitingVehicle()));
 
-
-        Log.d("Hydro Capa:", String.valueOf(item.getHydroPressure()));
+        String unit = getString(R.string.unit_vehicle);
+        hydroBinding.tvValueCapa.setText(String.format("%s%s",String.valueOf(item.getChargeCapa()),unit));
+        hydroBinding.tvValueWaiting.setText(String.format("%s%s", String.valueOf(item.getWaitingVehicle()), unit));
 
         hydroBinding.btnHydroCopy.setOnClickListener(v -> {
             ClipData clip = ClipData.newPlainText("address", addr);
