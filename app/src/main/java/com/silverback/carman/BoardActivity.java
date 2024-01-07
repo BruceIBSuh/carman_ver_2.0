@@ -237,7 +237,6 @@ public class BoardActivity extends BaseActivity implements
 
     @Override
     public void onCheckedChanged(CompoundButton chkbox, boolean isChecked) {
-
         if(isChecked) cbAutoFilter.add(chkbox.getText().toString());
         else cbAutoFilter.remove(chkbox.getText().toString());
 

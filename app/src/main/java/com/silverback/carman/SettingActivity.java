@@ -344,7 +344,6 @@ public class SettingActivity extends BaseActivity implements
             case Constants.HYDRO_SEARCH_RADIUS -> {
                 resultIntent.putExtra("hydroRadius", true);
             }
-            //default -> resultIntent.putExtra("reset", false);
         }
     }
 
@@ -440,8 +439,6 @@ public class SettingActivity extends BaseActivity implements
         log.i("updateAutoPreference:%s, %s", index, autoId);
         this.autoId = autoId;
         resultIntent.putExtra("autoId", autoId);
-
-
         prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);
         prefLiveData.observe(this, new Observer<>() {
             @Override

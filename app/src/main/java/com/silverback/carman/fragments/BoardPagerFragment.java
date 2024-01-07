@@ -4,6 +4,7 @@ import android.animation.Animator;
 import android.animation.ObjectAnimator;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.text.TextUtils;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
@@ -66,8 +67,6 @@ public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
         BoardPostingAdapter.OnPostingAdapterCallback {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(BoardPagerFragment.class);
-
     private FirebaseFirestore firestore;
     private CollectionReference colRef;
     private QueryPostPaginationUtil queryPagingUtil;
@@ -77,6 +76,7 @@ public class BoardPagerFragment extends Fragment implements
     private MenuHost menuHost;
     private BoardFragmentPagerBinding binding;
     private ProgressBar progbar;
+    private ObjectAnimator rotation;
     private List<MultiTypePostingItem> multiTypeItemList;
     private ArrayList<String> autofilter;
     private String automaker;
@@ -127,7 +127,6 @@ public class BoardPagerFragment extends Fragment implements
         postingAdapter = new BoardPostingAdapter(this);
         autoClubPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
 
-
         FirebaseRemoteConfig config = FirebaseRemoteConfig.getInstance();
         AD_POSITION = (int)config.getLong("ad_insert_position");
         IS_AD_FIRST = config.getBoolean("ad_insert_first");
@@ -140,7 +139,6 @@ public class BoardPagerFragment extends Fragment implements
         queryPagingUtil.setPostQuery(colRef, currentPage);
         isScrollable = false;
         isItemChanged = false;
-
     }
 
     @Override
@@ -149,7 +147,7 @@ public class BoardPagerFragment extends Fragment implements
         binding = BoardFragmentPagerBinding.inflate(inflater, container, false);
         progbar = binding.progbarBoardLoading;
         progbar.getIndeterminateDrawable().setColorFilter(
-                ContextCompat.getColor(requireContext(), android.R.color.holo_blue_light),
+                ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
                 android.graphics.PorterDuff.Mode.SRC_IN);
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
@@ -206,7 +204,6 @@ public class BoardPagerFragment extends Fragment implements
                     if(TextUtils.isEmpty(automaker)) {
                         menu.getItem(0).setVisible(false);
                         actionView.setVisibility(View.GONE);
-
                     } else {
                         menu.getItem(0).setVisible(true);
                         actionView.setVisibility(View.VISIBLE);
@@ -215,13 +212,12 @@ public class BoardPagerFragment extends Fragment implements
                         if(emblemRes > 0) imgEmblem.setImageResource(emblemRes);
                         else loadAutoMakerEmblem(pbEmblem, imgEmblem);
 
-                        actionView.setOnClickListener(view -> rotateAutoEmblem(menu.getItem(0)).start());
+                        actionView.setOnClickListener(view -> {
+                            rotateAutoEmblem(menu.getItem(0)).start();
+                        });
                     }
-
                 } else if(menu.getItem(0).isVisible()) menu.getItem(1).setVisible(false);
-
             }
-
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
         fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef ->
@@ -293,7 +289,6 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
-        progbar.setVisibility(View.GONE);
         isScrollable = true;
         postingNum = 0;
         if(isItemChanged || currentPage == autoClubPage) multiTypeItemList.clear();
@@ -356,7 +351,6 @@ public class BoardPagerFragment extends Fragment implements
                 case NOTI -> {
                     Object isHeader = doc.get("isHeader");
                     assert isHeader != null;
-
                     if ((boolean) isHeader) {
                         multiTypeItemList.add(new MultiTypePostingItem(doc, HEADER_TYPE, postingNum));
 
@@ -364,7 +358,6 @@ public class BoardPagerFragment extends Fragment implements
                         if (postingNum > 0 && postingNum % AD_POSITION == 0) {
                             multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                         }
-
                         postingNum++;
                         multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     }
@@ -385,40 +378,34 @@ public class BoardPagerFragment extends Fragment implements
                 isScrollable = false;
                 queryPagingUtil.setNextPostQuery();
                 return;
-            } else {
-                progbar.setVisibility(View.GONE);
-                postingAdapter.submitPostList(multiTypeItemList);
-                if(isItemChanged) {
-                    binding.recyclerBoardPostings.smoothScrollToPosition(0);
-                    isItemChanged = false;
-                }
-            }
-
-        } else {
-            progbar.setVisibility(View.GONE);
-            postingAdapter.submitPostList(multiTypeItemList);
-            if(isItemChanged) {
-                binding.recyclerBoardPostings.smoothScrollToPosition(0);
-                isItemChanged = false;
-            }
+            } else binding.recyclerBoardPostings.smoothScrollToPosition(0);
         }
 
-        if(isLast && multiTypeItemList.size() == 0) {
-            binding.recyclerBoardPostings.setVisibility(View.GONE);
-            binding.tvEmptyView.setVisibility(View.VISIBLE);
-            if(currentPage == autoClubPage) {
-                String msg = getString(R.string.board_emptyview_autoclub);
-                binding.tvEmptyView.setText(msg);
-            }
-        } else {
-            try {
+        postingAdapter.submitPostList(multiTypeItemList);
+        progbar.setVisibility(View.GONE);
+        isItemChanged = !isItemChanged;
+
+        if(isLast) {
+            if(multiTypeItemList.size() == 0) {
+                binding.recyclerBoardPostings.setVisibility(View.GONE);
+                binding.tvEmptyView.setVisibility(View.VISIBLE);
+                if(currentPage == autoClubPage) {
+                    String msg = getString(R.string.board_emptyview_autoclub);
+                    binding.tvEmptyView.setText(msg);
+                }
+            } else {
                 binding.tvEmptyView.setVisibility(View.GONE);
                 binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-                binding.recyclerBoardPostings.smoothScrollToPosition(0);
-            } catch (NullPointerException e) {
-                binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
             }
         }
+
+        new Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                binding.recyclerBoardPostings.smoothScrollToPosition(0);
+            }
+        }, 10);
+
     }
 
     public void resetAutoFilter(ArrayList<String> autofilter) {
@@ -433,22 +420,26 @@ public class BoardPagerFragment extends Fragment implements
 
     private ObjectAnimator rotateAutoEmblem(MenuItem item) {
         isViewOrder = !isViewOrder;
-        String label = (isViewOrder)?getString(R.string.board_autoclub_sort_view):getString(R.string.board_autoclub_sort_time);
+        String label = (isViewOrder)?
+                getString(R.string.board_autoclub_sort_view):
+                getString(R.string.board_autoclub_sort_time);
 
         TextView tvSorting = Objects.requireNonNull(item.getActionView()).findViewById(R.id.tv_sorting_order);
         tvSorting.setText(label);
 
-        ObjectAnimator rotation = ObjectAnimator.ofFloat(item.getActionView(), "rotationY", 0.0f, 360f);
+        rotation = ObjectAnimator.ofFloat(item.getActionView(), "rotationY", 0.0f, 360f);
         rotation.setDuration(500);
         rotation.setInterpolator(new AccelerateDecelerateInterpolator());
 
         rotation.addListener(new Animator.AnimatorListener() {
             @Override
-            public void onAnimationStart(@NonNull Animator animator) {}
-            @Override
-            public void onAnimationEnd(@NonNull Animator animator) {
+            public void onAnimationStart(@NonNull Animator animator) {
+                progbar.setVisibility(View.VISIBLE);
                 queryPagingUtil.setAutoClubOrder(isViewOrder);
                 queryPagingUtil.setPostQuery(colRef, currentPage);
+            }
+            @Override
+            public void onAnimationEnd(@NonNull Animator animator) {
                 rotation.cancel();
             }
 
