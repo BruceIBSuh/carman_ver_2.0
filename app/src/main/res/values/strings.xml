@@ -23,7 +23,7 @@
     <string name="general_spinner_gasoline">휘발유</string>
     <string name="general_spinner_diesel">경유</string>
     <string name="general_spinner_lpg">LPG</string>
-    <string name="general_spinner_premium">고급휘발유</string>
+    <string name="general_spinner_premium">고급휘발유</string>유
     <string name="main_spinner_elec">충전</string>
     <string name="general_expense_gas">[ 주유지출 ]</string>
     <string name="general_expense_service">[ 서비스지출 ]</string>
@@ -474,6 +474,8 @@
     <string name="pref_auto_model">모델 이름</string>
     <string name="pref_auto_year">생산년도(연식)</string>
     <string name="pref_auto_reg">가입회원 </string>
+    <string name="pref_auto_gasoline">가솔린</string>
+    <string name="pref_auto_diesel">디젤</string>
 
     <string name="pref_userpic_title">사용자 이미지 선택</string>
     <string name="pref_userpic_gallery">갤러리</string>

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <defaults>
   <entry>
+    <key>notification_visible</key>
+    <value>false</value>
+  </entry>
+  <entry>
     <key>ad_bottomsheet_show</key>
     <value>true</value>
   </entry>

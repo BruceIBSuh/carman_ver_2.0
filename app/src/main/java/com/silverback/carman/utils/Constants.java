@@ -54,6 +54,9 @@ public class Constants {
     public static final String SERVICE_ITEMS = "carman_service_checklist";
     public static final String USER_NAME = "carman_pref_username";
     public static final String USER_IMAGE = "carman_pref_user_image";
+    public static final String FUEL_TYPE = "carman_pref_fuelType";
+    public static final String TOTAL_MILEAGE = "carman_pref_totalMileage";
+    public static final String AVG_MILEAGE = "carman_pref_avgMileage";
     public static final String AUTO_DATA = "carman_pref_autodata";
     public static final String AUTO_NAME = "carman_pref_autoname";
     public static final String AUTOCLUB_LOCK = "carman_pref_autoclub_lock";

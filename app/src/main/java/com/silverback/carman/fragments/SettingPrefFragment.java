@@ -214,7 +214,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
             }
         } else autoInfoPref.setSummaryProvider(pref -> empty);
 
-        fuelPreference = findPreference("fuelType");
+        fuelPreference = findPreference(Constants.FUEL_TYPE);
         assert fuelPreference != null;
         for(int i = 0; i < arrFuelCode.length; i++) {
             if(arrFuelCode[i].equals(autoPref.fuelType)) {
@@ -222,7 +222,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 break;
             }
         }
-
         fuelPreference.setOnPreferenceClickListener(preference -> {
             settingListDialog = new SettingListDialog(fuelPreference);
             settingListDialog.show(getChildFragmentManager(), settingListDialog.getTag());
@@ -239,7 +238,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
             return true;
         });
 
-        totalMileagePref = findPreference("totalMileage");
+        totalMileagePref = findPreference(Constants.TOTAL_MILEAGE);
         assert totalMileagePref != null;
         totalMileagePref.setSummary(String.format("%s%4s", df.format(autoPref.totalMileage), unitKM));
         totalMileagePref.setOnPreferenceClickListener(preference -> {
@@ -247,7 +246,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
             return true;
         });
 
-        avgMileagePref = findPreference("avgMileage");
+        avgMileagePref = findPreference(Constants.AVG_MILEAGE);
         assert avgMileagePref != null;
         avgMileagePref.setSummary(String.format("%s%4s", df.format(autoPref.avgMileage), unitKM));
         avgMileagePref.setOnPreferenceClickListener(preference -> {
@@ -317,6 +316,26 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 autoInfoPref.showProgressBar(true);
                 queryAutoMaker(jsonArray.optString(0));
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray.toString());
+
+                String engineType = autoInfoList.get(AutoInfo.Engine.ordinal());
+                if(!TextUtils.isEmpty(engineType)) {
+                    String spinnerName = null;
+                    String fuelCode = null;
+                    if(engineType.equals(getString(R.string.pref_auto_gasoline))) {
+                        spinnerName = getString(R.string.general_spinner_gasoline);
+                        fuelCode = "B027";
+                    } else if(engineType.equals(getString(R.string.pref_auto_diesel))) {
+                        spinnerName = getString(R.string.general_spinner_diesel);
+                        fuelCode = "D047";
+                    }
+
+                    if(!TextUtils.isEmpty(spinnerName) ) {
+                        mSettings.edit().putString(Constants.FUEL_TYPE, fuelCode).apply();
+                        fuelPreference.setSummary(spinnerName);
+                    }
+
+                    preferenceCallback.onAutoPreferenceChanged(fuelPreference, fuelCode);
+                }
             }
         });
 
@@ -361,18 +380,20 @@ public class SettingPrefFragment extends SettingBaseFragment {
         settingEditDialog.show(getChildFragmentManager(), settingEditDialog.getTag());
         getChildFragmentManager().setFragmentResultListener("preference", this, (req, res) -> {
             final String result = res.getString("summary");
-            switch(preference.getKey()){
-                case "carman_pref_autoname":
+            switch (preference.getKey()) {
+                case Constants.AUTO_NAME -> {
                     preference.setSummary(result);
                     preferenceCallback.onAutoPreferenceChanged(preference, result);
-                    break;
-                case "totalMileage": case "avgMileage":
+                }
+
+                case Constants.TOTAL_MILEAGE , Constants.AVG_MILEAGE -> {
                     preference.setSummary(String.format("%s%4s", result, "km"));
                     assert result != null;
-                    int mileage = Integer.parseInt(result.replace(",",""));
+                    int mileage = Integer.parseInt(result.replace(",", ""));
                     preferenceCallback.onAutoPreferenceChanged(preference, mileage);
-                    break;
-                default:break;
+                }
+
+                default -> {}
             }
 
             getChildFragmentManager().beginTransaction().remove(settingEditDialog).commit();

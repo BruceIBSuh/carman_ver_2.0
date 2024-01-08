@@ -113,6 +113,4 @@ public abstract class SettingPreferenceDao {
         public String autoName;
         public AutoNameId(){}
     }
-
-
 }

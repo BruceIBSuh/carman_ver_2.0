@@ -47,6 +47,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
@@ -58,11 +59,13 @@ import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.AdFinishAppDialog;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
-import com.silverback.carman.dialogs.PermGuideDialog;
+import com.silverback.carman.dialogs.NotificationDialog;
 import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -100,12 +103,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends BaseActivity implements
         StationGasAdapter.OnGasAdapterListener,
         MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
@@ -153,7 +159,6 @@ public class MainActivity extends BaseActivity implements
     private String gasCode;
     private String rationale;
     private boolean isGasPriceSaved;
-    private boolean isFuelChanged;
     private boolean isAdBottomChecked;
     private boolean bStnOrder = false;
     private String holiday;
@@ -199,9 +204,14 @@ public class MainActivity extends BaseActivity implements
             final String title = getString(R.string.dlg_main_permguide);
             final String path = remoteConfig.getString("permission_guide");
             new Thread(() -> downloadDialogContent(title, path, false)).start();
+
         } else {
-            boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_show");
-            if(isBottomSheetAdConfig) checkBottomSheetAdLapse();
+            boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
+            boolean isNotificationConfig = remoteConfig.getBoolean("notification_visible");
+            if(isNotificationConfig) {
+                binding.includeBottomsheet.bottomSheet.setVisibility(View.GONE);
+                showNotification();
+            } else if(isBottomSheetAdConfig) checkBottomSheetAdLapse();
         }
 
         new Thread(() -> {
@@ -359,7 +369,7 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
-        isFuelChanged = !(gasStationParams[0].equals(arrGasCode[pos]));
+        boolean isFuelChanged = !(gasStationParams[0].equals(arrGasCode[pos]));
         gasCode = (isFuelChanged)? arrGasCode[pos] : gasStationParams[0];
 
         binding.mainTopFrame.avgPriceView.addPriceView(gasCode);
@@ -531,7 +541,7 @@ public class MainActivity extends BaseActivity implements
             progbtnList.get(prevBtnId).resetProgress();
         }
 
-        if(prevBtnId == btnId) {//|| binding.navHostFragment.getFragment() == mainEmptyFragment) {
+        if(prevBtnId == btnId) {
             binding.mainFab.setVisibility(View.GONE);
             binding.mainTopFrame.layoutOpendata.setVisibility(View.GONE);
             binding.appbar.setExpanded(true, true);
@@ -802,7 +812,6 @@ public class MainActivity extends BaseActivity implements
 
             case Constants.REQ_MAIN_SETTING_GENERAL -> updateSettingResult(resultIntent);
             case Constants.REQ_MAIN_BOARD_GENERAL -> {}
-
         }
     }
 
@@ -849,10 +858,12 @@ public class MainActivity extends BaseActivity implements
 
         String district = resultIntent.getStringExtra("distCode");
         String searchRadius = resultIntent.getStringExtra("gasSrchRadius");
+        String gasCode = resultIntent.getStringExtra("gasCode");
+
+        if(!TextUtils.isEmpty(gasCode)) setGasSpinnerSelection(gasCode);
 
         if(!TextUtils.isEmpty(searchRadius)) {
             stnGasTask = null;
-            isFuelChanged = true;
             gasStationParams[1] = searchRadius;
         }
 
@@ -876,32 +887,30 @@ public class MainActivity extends BaseActivity implements
 
     private void downloadDialogContent(String title, String path, boolean isFullScreen) {
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
-        StorageReference childRef = storageRef.child("admin_docs").child(path);
+        StorageReference childRef = storageRef.child("admin_doc").child(path);
         boolean isHtml = path.contains(".html");
 
         if(isHtml) {
-            childRef.getDownloadUrl().addOnSuccessListener(uri -> {
-                String path1 = uri.toString();
-                showFooterItemContent(title, path1, true);
-            });
+            childRef.getDownloadUrl().addOnSuccessListener(uri ->
+                    showFooterItemContent(title, uri.toString(), true)
+            );
 
         } else {
             try {
                 StringBuffer sb = new StringBuffer();
                 tempFile = File.createTempFile("tmpContent", "txt");
-
                 childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
                     try (InputStream is = new FileInputStream(tempFile.getPath());
                          BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
-                        String line;
-                        while ((line = br.readLine()) != null) {
-                            sb.append(line).append("\n");
-                        }
+                            String line;
+                            while ((line = br.readLine()) != null) {
+                                sb.append(line).append("\n");
+                            }
 
-                        if (!tempFile.delete()) {
-                            String msg = getString(R.string.main_footer_delete_tempFile);
-                            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
-                        }
+                            if (!tempFile.delete()) {
+                                String msg = getString(R.string.main_footer_delete_tempFile);
+                                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                            }
                     } catch (IOException e) { e.printStackTrace();}
 
                     if (isFullScreen) showFooterItemContent(title, sb.toString(), false);
@@ -927,7 +936,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void showPermGuideContent(String title, String content) {
-        PermGuideDialog dialog = new PermGuideDialog(title, content);
+        NotificationDialog dialog = new NotificationDialog(title, content);
         dialog.show(getSupportFragmentManager(), dialog.getTag());
         getSupportFragmentManager().setFragmentResultListener("permission", this, (req, res) -> {
             if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
@@ -1075,6 +1084,29 @@ public class MainActivity extends BaseActivity implements
                 finishAffinity();
             }
         });
+    }
+
+    private void showNotification() {
+        firestore.collection("admin_noti").orderBy("posting_time", Query.Direction.DESCENDING)
+                .limit(1).get()
+                .addOnCompleteListener(task -> {
+                    if(task.isSuccessful()) {
+                        for(QueryDocumentSnapshot doc : task.getResult()) {
+                            if(doc.exists()) {
+                                int period = (Objects.requireNonNull(doc.getLong("posting_period"))).intValue();
+                                Date postingDate = Objects.requireNonNull(doc.getDate("posting_time"));
+                                Date now = Calendar.getInstance().getTime();
+                                long lapse = now.getTime() - postingDate.getTime();
+                                boolean isLapsed = period >= TimeUnit.MILLISECONDS.toDays(lapse);
+                                log.i("noti lapsed: %s, %s", lapse, isLapsed);
+
+                                break;
+                            }
+                        }
+
+                    }
+                });
+
     }
 }
 

@@ -109,15 +109,13 @@ public class GasPriceRunnable implements Runnable {
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
         try {
-            switch(category) {
-                case AVG:
+            switch (category) {
+                case AVG -> {
                     task.setGasPriceThread(Thread.currentThread());
-                    if(Thread.interrupted()) throw new InterruptedException();
-
+                    if (Thread.interrupted()) throw new InterruptedException();
                     Call<AvgPriceModel> avgCall = RetrofitClient.getIntance()
                             .getRetrofitApi()
                             .getAvgPriceModel(API_KEY, "json");
-
                     avgCall.enqueue(new Callback<AvgPriceModel>() {
                         @Override
                         public void onResponse(@NonNull Call<AvgPriceModel> call,
@@ -125,7 +123,7 @@ public class GasPriceRunnable implements Runnable {
                             AvgPriceModel avgModel = response.body();
                             assert avgModel != null;
                             List<AvgPrice> avgPriceList = new ArrayList<>(avgModel.result.avgPriceList);
-                            if(!avgPriceList.isEmpty()) {
+                            if (!avgPriceList.isEmpty()) {
                                 avgPriceList.remove(avgPriceList.get(3));
                                 savePriceInfo(avgPriceList, Constants.AVG_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
@@ -142,19 +140,16 @@ public class GasPriceRunnable implements Runnable {
                             task.handlePriceTaskState(TASK_FAIL);
                         }
                     });
+                }
 
-                    break;
-
-                case SIDO:
+                case SIDO -> {
                     task.setGasPriceThread(Thread.currentThread());
-                    if(Thread.interrupted()) throw new InterruptedException();
-
+                    if (Thread.interrupted()) throw new InterruptedException();
                     final String sidoCode = task.getDistrictCode().substring(0, 2);
                     Call<SidoPriceModel> sidoCall = RetrofitClient.getIntance()
                             .getRetrofitApi()
                             .getSidoPriceModel(API_KEY, "json", sidoCode);
-
-                    sidoCall.enqueue(new Callback<SidoPriceModel>() {
+                    sidoCall.enqueue(new Callback<>() {
                         @Override
                         public void onResponse(@NonNull Call<SidoPriceModel> call,
                                                @NonNull Response<SidoPriceModel> response) {
@@ -162,7 +157,7 @@ public class GasPriceRunnable implements Runnable {
                             assert sidoModel != null;
                             List<SidoPrice> sidoPriceList = new ArrayList<>(sidoModel.result.sidoPriceList);
 
-                            if(!sidoPriceList.isEmpty()) {
+                            if (!sidoPriceList.isEmpty()) {
                                 savePriceInfo(sidoPriceList, Constants.SIDO_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
                             } else {
@@ -177,18 +172,15 @@ public class GasPriceRunnable implements Runnable {
                             task.handlePriceTaskState(TASK_FAIL);
                         }
                     });
+                }
 
-                    break;
-
-                case SIGUN:
+                case SIGUN -> {
                     task.setGasPriceThread(Thread.currentThread());
-                    if(Thread.interrupted()) throw new InterruptedException();
-
+                    if (Thread.interrupted()) throw new InterruptedException();
                     final String sigunCode = task.getDistrictCode();
                     Call<SigunPriceModel> sigunCall = RetrofitClient.getIntance()
                             .getRetrofitApi()
                             .getSigunPriceModel(API_KEY, "json", sigunCode.substring(0, 2), sigunCode);
-
                     sigunCall.enqueue(new Callback<SigunPriceModel>() {
                         @Override
                         public void onResponse(@NonNull Call<SigunPriceModel> call,
@@ -197,7 +189,7 @@ public class GasPriceRunnable implements Runnable {
                             assert sigunModel != null;
                             List<SigunPrice> sigunPriceList = new ArrayList<>(sigunModel.result.sigunPriceList);
 
-                            if(!sigunPriceList.isEmpty()) {
+                            if (!sigunPriceList.isEmpty()) {
                                 savePriceInfo(sigunPriceList, Constants.SIGUN_PRICE);
                                 task.handlePriceTaskState(TASK_COMPLETE);
                             } else {
@@ -212,8 +204,7 @@ public class GasPriceRunnable implements Runnable {
                             task.handlePriceTaskState(TASK_FAIL);
                         }
                     });
-
-                    break;
+                }
             }
 
         } catch (InterruptedException e) {

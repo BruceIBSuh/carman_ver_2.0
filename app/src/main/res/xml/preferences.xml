@@ -31,17 +31,17 @@
             app:title="@string/pref_title_autodata" />
 
         <Preference
-            app:key="fuelType"
+            app:key="carman_pref_fuelType"
             app:title="@string/pref_title_engine"
             app:defaultValue="@string/default_fuel_code" />
 
         <Preference
-            app:key="totalMileage"
+            app:key="carman_pref_totalMileage"
             app:title="@string/pref_title_totalMileage"
             app:defaultValue="1000" />
 
         <Preference
-            app:key="avgMileage"
+            app:key="carman_pref_avgMileage"
             app:title="@string/pref_title_avgMileage"
             app:defaultValue="5000" />
     </PreferenceCategory>

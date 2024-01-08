@@ -40,6 +40,5 @@ public class SettingListDialog extends DialogFragment {
         });
 
         return builder.create();
-
     }
 }
