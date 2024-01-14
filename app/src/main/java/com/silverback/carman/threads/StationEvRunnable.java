@@ -54,7 +54,9 @@ public class StationEvRunnable implements Runnable {
         void setEvStationTaskThread(Thread thread);
         void setEvStationList(List<EvChargerItem> evList);
         Location getEvStationLocation();
+
         StationAddrsRunnable.EvStationRequest getEvStationRequest();
+        StationAddrsRunnable.EvStationParams getEvStationParams();
 
         void handleTaskState(int state);
         void notifyEvStationError(Exception e);
@@ -93,11 +95,18 @@ public class StationEvRunnable implements Runnable {
         try {
             if(Thread.interrupted()) throw new InterruptedException();
 
-            StationAddrsRunnable.EvStationRequest evRequest = callback.getEvStationRequest();
-            String sigunCode = evRequest.sigunCode;
-            int maxNum = (evRequest.maxNumber > 0)? evRequest.maxNumber + 100 : 5000;
-            int radius = Integer.parseInt(mSettings.getString(Constants.EV_SEARCH_RADIUS, "1000"));
+//            StationAddrsRunnable.EvStationRequest evRequest = callback.getEvStationRequest();
+//            String sigunCode = evRequest.sigunCode;
 
+            StationAddrsRunnable.EvStationParams params = callback.getEvStationParams();
+            String sigunCode = params.getSigunCode();
+            int maxNumber = params.getMaxCount();
+
+
+            //int maxNum = (evRequest.maxNumber > 0)? evRequest.maxNumber + 100 : 5000;
+            int maxNum = (maxNumber > 0) ? maxNumber + 100 : 9999;
+            int radius = Integer.parseInt(mSettings.getString(Constants.EV_SEARCH_RADIUS, "1000"));
+            log.i("ev params: %s, %s, %s", sigunCode, maxNum, radius);
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
                     .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON", kindList);
@@ -116,6 +125,7 @@ public class StationEvRunnable implements Runnable {
 
                     itemList.clear();
                     itemList = model.items.itemList;
+                    log.i("ev item list: %s", itemList.size());
 
                     float[] results = new float[3];
                     if (itemList.size() > 0) {

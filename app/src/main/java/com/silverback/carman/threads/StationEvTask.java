@@ -25,6 +25,8 @@ public class StationEvTask extends ThreadTask implements
     private final Location location;
     private final StationViewModel viewModel;
     private StationAddrsRunnable.EvStationRequest evRequest;
+    private StationAddrsRunnable.EvStationParams params;
+
 
     public StationEvTask(Context context, StationViewModel viewModel, Location location){
         this.location = location;
@@ -57,8 +59,18 @@ public class StationEvTask extends ThreadTask implements
     }
 
     @Override
+    public void setEvParams(StationAddrsRunnable.EvStationParams params) {
+        this.params = params;
+    }
+
+    @Override
     public StationAddrsRunnable.EvStationRequest getEvStationRequest() {
         return this.evRequest;
+    }
+
+    @Override
+    public StationAddrsRunnable.EvStationParams getEvStationParams() {
+        return this.params;
     }
 
     @Override

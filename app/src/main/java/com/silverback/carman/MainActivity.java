@@ -40,14 +40,17 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
@@ -203,16 +206,9 @@ public class MainActivity extends BaseActivity implements
         if(isFirstInit) {
             final String title = getString(R.string.dlg_main_permguide);
             final String path = remoteConfig.getString("permission_guide");
-            new Thread(() -> downloadDialogContent(title, path, false)).start();
-
-        } else {
-            boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
-            boolean isNotificationConfig = remoteConfig.getBoolean("notification_visible");
-            if(isNotificationConfig) {
-                binding.includeBottomsheet.bottomSheet.setVisibility(View.GONE);
-                showNotification();
-            } else if(isBottomSheetAdConfig) checkBottomSheetAdLapse();
-        }
+            downloadDialogContent(title, path, false);
+            //new Thread(() -> downloadDialogContent(title, path, false)).start();
+        } else showNotification();
 
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
@@ -308,7 +304,6 @@ public class MainActivity extends BaseActivity implements
         imgResUtil.applyGlideToDrawable(imgUri, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgModel);
 
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
-
         stationViewModel.notifyHoliday().observe(this, holiday -> this.holiday = holiday);
     }
 
@@ -887,14 +882,13 @@ public class MainActivity extends BaseActivity implements
 
     private void downloadDialogContent(String title, String path, boolean isFullScreen) {
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
-        StorageReference childRef = storageRef.child("admin_doc").child(path);
+        StorageReference childRef = storageRef.child("admin_docs").child(path);
         boolean isHtml = path.contains(".html");
 
         if(isHtml) {
             childRef.getDownloadUrl().addOnSuccessListener(uri ->
                     showFooterItemContent(title, uri.toString(), true)
             );
-
         } else {
             try {
                 StringBuffer sb = new StringBuffer();
@@ -997,10 +991,8 @@ public class MainActivity extends BaseActivity implements
 
     private void checkBottomSheetAdLapse() {
         int lapse = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
-
         if(mSettings.getBoolean("isAdBottom", false)) {
             Calendar cal = Calendar.getInstance();
-
             cal.setTimeInMillis(mSettings.getLong("checkedTime", -1));
             cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + lapse);
             cal.set(Calendar.HOUR_OF_DAY, 0);
@@ -1016,6 +1008,7 @@ public class MainActivity extends BaseActivity implements
 
     private void showStartAdDialog(int days) {
         RelativeLayout layout = binding.includeBottomsheet.bottomSheet;
+        layout.setVisibility(View.VISIBLE);
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
 
         FirebaseFirestore.getInstance().collection("admin_ads")
@@ -1048,6 +1041,7 @@ public class MainActivity extends BaseActivity implements
             anim.addUpdateListener(valueAnimator ->
                     behavior.setPeekHeight((int)valueAnimator.getAnimatedValue())
             );
+
             anim.addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animation) {
@@ -1056,7 +1050,6 @@ public class MainActivity extends BaseActivity implements
                     if(isAdBottomChecked) {
                         mSettings.edit().putLong("checkedTime", System.currentTimeMillis()).apply();
                     }
-
                     binding.getRoot().removeView(layout);
                 }
             });
@@ -1087,26 +1080,29 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void showNotification() {
-        firestore.collection("admin_noti").orderBy("posting_time", Query.Direction.DESCENDING)
-                .limit(1).get()
-                .addOnCompleteListener(task -> {
-                    if(task.isSuccessful()) {
-                        for(QueryDocumentSnapshot doc : task.getResult()) {
-                            if(doc.exists()) {
-                                int period = (Objects.requireNonNull(doc.getLong("posting_period"))).intValue();
-                                Date postingDate = Objects.requireNonNull(doc.getDate("posting_time"));
-                                Date now = Calendar.getInstance().getTime();
-                                long lapse = now.getTime() - postingDate.getTime();
-                                boolean isLapsed = period >= TimeUnit.MILLISECONDS.toDays(lapse);
-                                log.i("noti lapsed: %s, %s", lapse, isLapsed);
+        CollectionReference colRef = firestore.collection("admin_noti");
+        Query query = colRef.orderBy("posting_time", Query.Direction.DESCENDING).limit(1);
+        query.get().addOnCompleteListener(task -> {
+            boolean isLapsed = false;
+            if (task.isSuccessful()) {
+                DocumentSnapshot doc = task.getResult().getDocuments().get(0);
+                if (doc.exists()) {
+                    int period = (Objects.requireNonNull(doc.getLong("posting_period"))).intValue();
+                    Date postingDate = Objects.requireNonNull(doc.getDate("posting_time"));
+                    Date now = Calendar.getInstance().getTime();
+                    long lapse = now.getTime() - postingDate.getTime();
+                    isLapsed = period >= TimeUnit.MILLISECONDS.toDays(lapse);
+                }
+            }
 
-                                break;
-                            }
-                        }
-
-                    }
-                });
-
+            if(isLapsed) {
+                Toast.makeText(this, "Opening Notification", Toast.LENGTH_LONG).show();
+                binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
+            } else {
+                boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
+                if(isBottomSheetAdConfig) checkBottomSheetAdLapse();
+            }
+        });
     }
 }
 

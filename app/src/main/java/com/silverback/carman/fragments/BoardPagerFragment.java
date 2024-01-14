@@ -343,6 +343,7 @@ public class BoardPagerFragment extends Fragment implements
                         if (isAdFirst || (postingNum > 0 && postingNum % AD_POSITION == 0)) {
                             multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                         }
+
                         postingNum++;
                         multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     }
@@ -378,7 +379,16 @@ public class BoardPagerFragment extends Fragment implements
                 isScrollable = false;
                 queryPagingUtil.setNextPostQuery();
                 return;
-            } else binding.recyclerBoardPostings.smoothScrollToPosition(0);
+            }
+//            else {
+//                binding.recyclerBoardPostings.smoothScrollToPosition(0);
+//            }
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    binding.recyclerBoardPostings.smoothScrollToPosition(0);
+                }
+            }, 10);
         }
 
         postingAdapter.submitPostList(multiTypeItemList);
@@ -399,12 +409,14 @@ public class BoardPagerFragment extends Fragment implements
             }
         }
 
+        /*
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
                 binding.recyclerBoardPostings.smoothScrollToPosition(0);
             }
         }, 10);
+         */
 
     }
 
