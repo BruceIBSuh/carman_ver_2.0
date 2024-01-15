@@ -193,7 +193,7 @@ public class StationAddrsRunnable implements Runnable {
         });
     }
 
-    public class EvStationParams {
+    public static class EvStationParams {
         int maxCount;
         String sigunCode;
         public EvStationParams() {}
@@ -502,13 +502,14 @@ public class StationAddrsRunnable implements Runnable {
                     case "진안군" -> { max = 1000; sigunCode = "45720"; }
                 }
             }
+
             case "제주특별자치도" -> {
                 switch(sigun) {
                     case "서귀포시" -> { max = 1000; sigunCode = "50130"; }
                     case "제주시" -> { max = 1200; sigunCode = "50110"; }
-
                 }
             }
+
             case "충청남도" -> {
                 switch(sigun) {
                     case "계룡시" -> { max = 1000; sigunCode = "44250"; }

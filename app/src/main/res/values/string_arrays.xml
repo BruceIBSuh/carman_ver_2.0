@@ -48,7 +48,6 @@
         <item>@string/general_spinner_diesel</item>
         <item>@string/general_spinner_lpg</item>
         <item>@string/general_spinner_premium</item>
-        <!--<item>@string/main_spinner_elec</item>-->
     </string-array>
 
     <string-array name="spinner_fuel_code">

@@ -284,7 +284,10 @@ public class SettingActivity extends BaseActivity implements
 
             case Constants.FUEL_TYPE -> {
                 log.i("Fuel Type changed: %s", value);
-                resultIntent.putExtra("gasCode", (String) value);
+                String fuelCode = (String)value;
+                if(fuelCode.equals("elec") || fuelCode.equals("hydro")) fuelCode = "B027";
+
+                resultIntent.putExtra("gasCode", fuelCode);
                 mRoom.settingPreferenceModel().updateFuelType(autoId, (String) value);
             }
 
@@ -340,7 +343,6 @@ public class SettingActivity extends BaseActivity implements
 
             case Constants.EV_STN_AREA, Constants.EV_SEARCH_RADIUS  ->
                     resultIntent.putExtra("evStationConfig", true);
-
 
             case Constants.HYDRO_SEARCH_RADIUS -> resultIntent.putExtra("hydroRadius", true);
         }

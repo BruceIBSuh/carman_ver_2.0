@@ -40,7 +40,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
-import com.google.android.gms.tasks.Task;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.CollectionReference;
@@ -49,8 +48,6 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
-import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
@@ -207,8 +204,8 @@ public class MainActivity extends BaseActivity implements
             final String title = getString(R.string.dlg_main_permguide);
             final String path = remoteConfig.getString("permission_guide");
             downloadDialogContent(title, path, false);
-            //new Thread(() -> downloadDialogContent(title, path, false)).start();
-        } else showNotification();
+
+        } else showStartingAlertOrBottomAd();
 
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
@@ -691,10 +688,6 @@ public class MainActivity extends BaseActivity implements
             stnHydroTask = ThreadManager.startHydroStationTask(this, stationViewModel, location);
             stationViewModel.getHydroStationList().observe(this, this::updateHydroStations);
 
-            stationViewModel.getHydroInfo().observe(this, hydroInfoArray ->
-                    mainStationFragment.setHydroInfoArray(hydroInfoArray)
-            );
-
             stationViewModel.getHydroExceptionMessage().observe(this, err -> {
                 progbtnList.get(prevBtnId).stopProgress();
                 String msg = getString(R.string.main_server_connection_fail);
@@ -718,6 +711,9 @@ public class MainActivity extends BaseActivity implements
             this.hydroStationList = hydroStations;
             mainStationFragment = new MainStationFragment(this);
             mainStationFragment.setHydroStationList(hydroStations, progbtnId, holiday);
+            stationViewModel.getHydroInfo().observe(this, hydroInfoArray ->
+                    mainStationFragment.setHydroInfoArray(hydroInfoArray)
+            );
 
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.nav_host_fragment, mainStationFragment)
@@ -729,8 +725,6 @@ public class MainActivity extends BaseActivity implements
             stnHydroTask = null;
             addEmptyStationFragment(FuelStation.HYDRO);
         }
-
-
     }
 
     private void locateSvcStations(Location location) {
@@ -932,7 +926,7 @@ public class MainActivity extends BaseActivity implements
     private void showPermGuideContent(String title, String content) {
         NotificationDialog dialog = new NotificationDialog(title, content);
         dialog.show(getSupportFragmentManager(), dialog.getTag());
-        getSupportFragmentManager().setFragmentResultListener("permission", this, (req, res) -> {
+        getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) -> {
             if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
                 checkNotificationPerm();
             }
@@ -1079,29 +1073,46 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
-    private void showNotification() {
+    private void showStartingAlertOrBottomAd() {
         CollectionReference colRef = firestore.collection("admin_noti");
         Query query = colRef.orderBy("posting_time", Query.Direction.DESCENDING).limit(1);
         query.get().addOnCompleteListener(task -> {
-            boolean isLapsed = false;
+            String title = null;
+            String content = null;
+            boolean isPostExpired = false;
             if (task.isSuccessful()) {
                 DocumentSnapshot doc = task.getResult().getDocuments().get(0);
                 if (doc.exists()) {
                     int period = (Objects.requireNonNull(doc.getLong("posting_period"))).intValue();
+                    title = doc.getString("noti_title");
+                    content = doc.getString("content");
+
                     Date postingDate = Objects.requireNonNull(doc.getDate("posting_time"));
                     Date now = Calendar.getInstance().getTime();
                     long lapse = now.getTime() - postingDate.getTime();
-                    isLapsed = period >= TimeUnit.MILLISECONDS.toDays(lapse);
+                    isPostExpired = period < TimeUnit.MILLISECONDS.toDays(lapse);
+                }
+
+                log.i("isPostExpired: %s", isPostExpired);
+
+                if(isPostExpired) {
+                    boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
+                    if(isBottomSheetAdConfig) checkBottomSheetAdLapse();
+
+                } else {
+                    binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
+
+                    NotificationDialog dialog = new NotificationDialog(title, content);
+                    dialog.show(getSupportFragmentManager(), dialog.getTag());
+
+                    getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) -> {
+                        getSupportFragmentManager().beginTransaction().remove(dialog).commit();
+                    });
+
                 }
             }
 
-            if(isLapsed) {
-                Toast.makeText(this, "Opening Notification", Toast.LENGTH_LONG).show();
-                binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
-            } else {
-                boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
-                if(isBottomSheetAdConfig) checkBottomSheetAdLapse();
-            }
+
         });
     }
 }

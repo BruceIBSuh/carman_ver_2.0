@@ -74,14 +74,14 @@
             app:key="pref_ev_station_area"
             app:entries="@array/pref_ev_station_name"
             app:entryValues="@array/pref_ev_station_value"
-            app:defaultValue="00"
+            app:defaultValue="@string/default_no_set"
             app:useSimpleSummaryProvider="true"/>
         <ListPreference
             app:title="@string/pref_ev_radius"
             app:key="pref_ev_srch_radius"
             app:entries="@array/list_ev_radius_name"
             app:entryValues="@array/list_ev_radius_value"
-            app:defaultValue="1000"
+            app:defaultValue="1,000"
             app:useSimpleSummaryProvider="true"/>
     </PreferenceCategory>
 

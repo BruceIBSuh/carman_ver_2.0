@@ -42,7 +42,7 @@ public class NotificationDialog extends DialogFragment {
         binding.btnExit.setOnClickListener(btn -> {
             Bundle result = new Bundle();
             result.putBoolean("confirm", true);
-            getParentFragmentManager().setFragmentResult("permission", result);
+            getParentFragmentManager().setFragmentResult("result", result);
             this.dismiss();
         });
 
