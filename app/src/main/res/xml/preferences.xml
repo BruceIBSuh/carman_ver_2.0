@@ -74,14 +74,14 @@
             app:key="pref_ev_station_area"
             app:entries="@array/pref_ev_station_name"
             app:entryValues="@array/pref_ev_station_value"
-            app:defaultValue="@string/default_no_set"
+            app:defaultValue="00"
             app:useSimpleSummaryProvider="true"/>
         <ListPreference
             app:title="@string/pref_ev_radius"
             app:key="pref_ev_srch_radius"
-            app:entries="@array/list_ev_radius_name"
-            app:entryValues="@array/list_ev_radius_value"
-            app:defaultValue="1,000"
+            app:entries="@array/ev_radius_name"
+            app:entryValues="@array/ev_radius_value"
+            app:defaultValue="500"
             app:useSimpleSummaryProvider="true"/>
     </PreferenceCategory>
 
@@ -92,9 +92,9 @@
         <ListPreference
             app:title="@string/pref_hydro_radius"
             app:key="pref_hydro_srch_radius"
-            app:entries="@array/list_hydro_radius_name"
-            app:entryValues="@array/list_hydro_radius_value"
-            app:defaultValue="25000"
+            app:entries="@array/hydro_radius_name"
+            app:entryValues="@array/hydro_radius_value"
+            app:defaultValue="10000"
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 

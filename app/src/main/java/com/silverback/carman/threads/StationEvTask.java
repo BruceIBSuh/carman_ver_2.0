@@ -63,10 +63,13 @@ public class StationEvTask extends ThreadTask implements
         this.params = params;
     }
 
+    /*
     @Override
     public StationAddrsRunnable.EvStationRequest getEvStationRequest() {
         return this.evRequest;
     }
+
+     */
 
     @Override
     public StationAddrsRunnable.EvStationParams getEvStationParams() {

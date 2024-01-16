@@ -70,30 +70,31 @@ public class MainPricePagerFragment extends Fragment {
                              ViewGroup container, Bundle savedStateInstance) {
 
         PagerEnum fragment = PagerEnum.values()[page];
-        switch(fragment) {
-            case DISTRICT:
+        switch (fragment) {
+            case DISTRICT -> {
                 distBinding = MainPagerDistrictPriceBinding.inflate(inflater);
                 return distBinding.getRoot();
+            }
 
-            case FAVORITE:
+            case FAVORITE -> {
                 stnBinding = MainPagerStationPriceBinding.inflate(inflater);
                 mRoom.favoriteModel().getFirstFav(0).observe(getViewLifecycleOwner(), firstFav -> {
-                    if(firstFav != null) {
+                    if (firstFav != null) {
                         this.firstFav = firstFav;
                         oilPriceList = firstFav.convJsonToList(firstFav.oilPrices);
                         int today = Integer.parseInt(sdf.format(System.currentTimeMillis()));
 
-                        for(StationFavRunnable.OilPrice oilPrice : oilPriceList) {
+                        for (StationFavRunnable.OilPrice oilPrice : oilPriceList) {
                             int tradeDt = Integer.parseInt(oilPrice.getTradeDate());
-                            if(today > tradeDt) {
+                            if (today > tradeDt) {
                                 favTask = ThreadManager.startFavTask(firstFav.providerId, stnModel);
                                 break;
                             }
                         }
                     } else stnBinding.stnPriceView.addPriceView(fuelCode, null);
                 });
-
                 return stnBinding.getRoot();
+            }
         }
 
         return null;

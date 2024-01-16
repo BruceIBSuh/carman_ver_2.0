@@ -80,28 +80,28 @@
         <item>5,000</item>
     </string-array>
 
-    <string-array name="list_ev_radius_name">
+    <string-array name="ev_radius_name">
         <item>@string/pref_radius_500</item>
         <item>@string/pref_radius_1000</item>
         <item>@string/pref_radius_2500</item>
         <item>@string/pref_radius_5000</item>
     </string-array>
 
-    <string-array name="list_ev_radius_value">
+    <string-array name="ev_radius_value">
         <item>500</item>
         <item>1000</item>
         <item>2500</item>
         <item>5000</item>
     </string-array>
 
-    <string-array name="list_hydro_radius_name">
+    <string-array name="hydro_radius_name">
         <item>5 km</item>
         <item>10 km</item>
         <item>25 km</item>
         <item>50 km</item>
     </string-array>
 
-    <string-array name="list_hydro_radius_value">
+    <string-array name="hydro_radius_value">
         <item>5000</item>
         <item>10000</item>
         <item>25000</item>
@@ -118,12 +118,12 @@
     </string-array>
 
     <string-array name="pref_ev_station_value">
-        <item>00</item>
-        <item>01</item>
-        <item>02</item>
-        <item>03</item>
-        <item>04</item>
-        <item>05</item>
+        <item>0</item>
+        <item>H0</item>
+        <item>A0</item>
+        <item>E0</item>
+        <item>B0</item>
+        <item>C0</item>
     </string-array>
 
     <string-array name="spinner_expense_period" >

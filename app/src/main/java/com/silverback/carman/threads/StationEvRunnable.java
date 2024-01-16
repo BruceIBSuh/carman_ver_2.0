@@ -55,7 +55,7 @@ public class StationEvRunnable implements Runnable {
         void setEvStationList(List<EvChargerItem> evList);
         Location getEvStationLocation();
 
-        StationAddrsRunnable.EvStationRequest getEvStationRequest();
+        //StationAddrsRunnable.EvStationRequest getEvStationRequest();
         StationAddrsRunnable.EvStationParams getEvStationParams();
 
         void handleTaskState(int state);
@@ -75,19 +75,19 @@ public class StationEvRunnable implements Runnable {
         callback.setEvStationTaskThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
-        String kind = mSettings.getString(Constants.EV_STN_AREA, "00");
+        String kind = mSettings.getString(Constants.EV_STN_AREA, "0");
         switch (kind) {
-            case "01" -> kindList.add("H0");
-            case "02" -> {
+            case "H0" -> kindList.add("H0");
+            case "A0" -> {
                 String[] publicArea = {"A0", "J0", "D0"};
                 kindList.addAll(Arrays.asList(publicArea));
             }
-            case "03" -> {
+            case "E0" -> {
                 String[] commercial = {"E0", "F0", "I0"};
                 kindList.addAll(Arrays.asList(commercial));
             }
-            case "04" -> kindList.add("B0");
-            case "05" -> kindList.add("C0");
+            case "B0" -> kindList.add("B0");
+            case "C0" -> kindList.add("C0");
             default -> kindList = null;
         }
 
@@ -95,18 +95,12 @@ public class StationEvRunnable implements Runnable {
         try {
             if(Thread.interrupted()) throw new InterruptedException();
 
-//            StationAddrsRunnable.EvStationRequest evRequest = callback.getEvStationRequest();
-//            String sigunCode = evRequest.sigunCode;
-
             StationAddrsRunnable.EvStationParams params = callback.getEvStationParams();
             String sigunCode = params.getSigunCode();
             int maxNumber = params.getMaxCount();
 
-
-            //int maxNum = (evRequest.maxNumber > 0)? evRequest.maxNumber + 100 : 5000;
             int maxNum = (maxNumber > 0) ? maxNumber + 100 : 9999;
             int radius = Integer.parseInt(mSettings.getString(Constants.EV_SEARCH_RADIUS, "1000"));
-            log.i("ev params: %s, %s, %s", sigunCode, maxNum, radius);
             Call<EvStationModel> call = RetrofitClient.getIntance()
                     .getRetrofitApi()
                     .reqeustEvStation(serviceKey, 1, sigunCode, maxNum, 5,  "JSON", kindList);

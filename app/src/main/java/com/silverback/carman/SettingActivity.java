@@ -123,6 +123,7 @@ public class SettingActivity extends BaseActivity implements
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle(getString(R.string.setting_toolbar_title));
 
+
         if(getIntent() != null) {
             requestCode = getIntent().getIntExtra("caller", -1);
             prefKey = getIntent().getStringExtra("preference");
@@ -171,10 +172,19 @@ public class SettingActivity extends BaseActivity implements
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                String msg = getString(R.string.pref_msg_block_backpress);
-                Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT);
-                sb.getView().setBackgroundColor(getColor(R.color.bgBoardTab));
-                sb.show();
+                Fragment childFragment = getSupportFragmentManager().findFragmentById(R.id.frame_setting);
+                if(childFragment instanceof SettingPrefFragment) {
+                    String msg = getString(R.string.pref_msg_block_backpress);
+                    Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT);
+                    sb.getView().setBackgroundColor(getColor(R.color.bgBoardTab));
+                    sb.show();
+                } else {
+                    getSupportFragmentManager().popBackStack();
+                    Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.setting_toolbar_title));
+                    if(binding.spinner.getVisibility() != View.VISIBLE) {
+                        binding.spinner.setVisibility(View.VISIBLE);
+                    }
+                }
             }
         });
     }
@@ -214,7 +224,9 @@ public class SettingActivity extends BaseActivity implements
             } else {
                 getSupportFragmentManager().popBackStack();
                 Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.setting_toolbar_title));
-                if(binding.spinner.getVisibility() != View.VISIBLE) binding.spinner.setVisibility(View.VISIBLE);
+                if(binding.spinner.getVisibility() != View.VISIBLE) {
+                    binding.spinner.setVisibility(View.VISIBLE);
+                }
                 return false;
             }
 
@@ -300,7 +312,6 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        //resultIntent.putExtra("autoId", autoId);
         switch (Objects.requireNonNull(key)) {
             case Constants.USER_NAME -> {
                 String userName = sharedPreferences.getString(key, null);
@@ -308,11 +319,13 @@ public class SettingActivity extends BaseActivity implements
             }
 
             case Constants.DISTRICT -> {
+                log.i("District changed");
                 try {
                     String jsonDist = sharedPreferences.getString(key, null);
                     JSONArray jsonDistArray = new JSONArray(jsonDist);
                     String distCode = jsonDistArray.optString(2);
                     resultIntent.putExtra("distCode", distCode);
+                    log.i("district code: %s", distCode);
                 } catch (JSONException e) {
                     e.printStackTrace();
                 }

@@ -7,10 +7,14 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.adapter.FragmentViewHolder;
 
 import com.silverback.carman.fragments.MainPricePagerFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 
 public class MainPricePagerAdapter extends FragmentStateAdapter {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainPricePagerAdapter.class);
 
     private enum PricePage { DISTRICT, FAVORITE }
 
@@ -31,11 +35,10 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     @Override
     public Fragment createFragment(int position) {
         MainPricePagerFragment.PagerEnum fragment = MainPricePagerFragment.PagerEnum.values()[position];
-        switch(fragment) {
-            case DISTRICT: return districtFragment = MainPricePagerFragment.getInstance(fuelCode, 0);
-            case FAVORITE: return favStationFragment = MainPricePagerFragment.getInstance(fuelCode, 1);
-            default: return MainPricePagerFragment.getInstance(fuelCode, position);
-        }
+        return switch (fragment) {
+            case DISTRICT -> districtFragment = MainPricePagerFragment.getInstance(fuelCode, 0);
+            case FAVORITE -> favStationFragment = MainPricePagerFragment.getInstance(fuelCode, 1);
+        };
 
     }
 
@@ -45,13 +48,9 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else if(payloads.get(0) instanceof String) {
-            switch(PricePage.values()[position]) {
-                case DISTRICT:
-                    districtFragment.loadGasPrice(0, (String)payloads.get(0));
-                    break;
-                case FAVORITE:
-                    favStationFragment.loadGasPrice(1, (String)payloads.get(0));
-                    break;
+            switch (PricePage.values()[position]) {
+                case DISTRICT -> districtFragment.loadGasPrice(0, (String) payloads.get(0));
+                case FAVORITE -> favStationFragment.loadGasPrice(1, (String) payloads.get(0));
             }
         }
     }

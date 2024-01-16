@@ -57,7 +57,7 @@ import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
-import com.silverback.carman.dialogs.AdFinishAppDialog;
+import com.silverback.carman.dialogs.FinishingAdDialog;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.NotificationDialog;
 import com.silverback.carman.fragments.BoardReadFragment;
@@ -274,7 +274,7 @@ public class MainActivity extends BaseActivity implements
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                showFinishAppDialogAd();
+                showFinishingAdDialog();
             }
         });
 
@@ -847,7 +847,9 @@ public class MainActivity extends BaseActivity implements
 
         String district = resultIntent.getStringExtra("distCode");
         String searchRadius = resultIntent.getStringExtra("gasSrchRadius");
-        String gasCode = resultIntent.getStringExtra("gasCode");
+        String gasCode = (TextUtils.isEmpty(resultIntent.getStringExtra("gasCode")) ?
+                gasStationParams[0] : resultIntent.getStringExtra("gasCode"));
+
 
         if(!TextUtils.isEmpty(gasCode)) setGasSpinnerSelection(gasCode);
 
@@ -994,13 +996,13 @@ public class MainActivity extends BaseActivity implements
             cal.set(Calendar.SECOND, 0);
             Date lapsedTime = cal.getTime();
 
-            if(Calendar.getInstance().getTime().after(lapsedTime)) showStartAdDialog(lapse);
+            if(Calendar.getInstance().getTime().after(lapsedTime)) showOpeningAdDialog(lapse);
             else binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
 
-        } else showStartAdDialog(lapse);
+        } else showOpeningAdDialog(lapse);
     }
 
-    private void showStartAdDialog(int days) {
+    private void showOpeningAdDialog(int days) {
         RelativeLayout layout = binding.includeBottomsheet.bottomSheet;
         layout.setVisibility(View.VISIBLE);
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
@@ -1050,8 +1052,8 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
-    private void showFinishAppDialogAd() {
-        AdFinishAppDialog finishDialog = new AdFinishAppDialog();
+    private void showFinishingAdDialog() {
+        FinishingAdDialog finishDialog = new FinishingAdDialog();
         finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
         getSupportFragmentManager().setFragmentResultListener("finish", finishDialog, (req, res) -> {
             if (req.matches("finish") && res.getInt("resultKey") == 0) {
@@ -1079,7 +1081,7 @@ public class MainActivity extends BaseActivity implements
         query.get().addOnCompleteListener(task -> {
             String title = null;
             String content = null;
-            boolean isPostExpired = false;
+            boolean isAlertExpired = false;
             if (task.isSuccessful()) {
                 DocumentSnapshot doc = task.getResult().getDocuments().get(0);
                 if (doc.exists()) {
@@ -1090,12 +1092,11 @@ public class MainActivity extends BaseActivity implements
                     Date postingDate = Objects.requireNonNull(doc.getDate("posting_time"));
                     Date now = Calendar.getInstance().getTime();
                     long lapse = now.getTime() - postingDate.getTime();
-                    isPostExpired = period < TimeUnit.MILLISECONDS.toDays(lapse);
+                    isAlertExpired = period < TimeUnit.MILLISECONDS.toDays(lapse);
                 }
 
-                log.i("isPostExpired: %s", isPostExpired);
 
-                if(isPostExpired) {
+                if(isAlertExpired) {
                     boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
                     if(isBottomSheetAdConfig) checkBottomSheetAdLapse();
 

@@ -55,6 +55,8 @@ import com.silverback.carman.dialogs.SettingDistSpinnerDialog;
 import com.silverback.carman.dialogs.SettingEditDialog;
 import com.silverback.carman.dialogs.SettingListDialog;
 import com.silverback.carman.dialogs.SettingUserNameDialog;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PermissionCheckUtil;
@@ -76,6 +78,8 @@ import java.util.Map;
 import java.util.Objects;
 
 public class SettingPrefFragment extends SettingBaseFragment {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
 
     private final PreferenceChangeListener preferenceCallback;
     private PermissionCheckUtil permUtil;
@@ -181,6 +185,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
             getChildFragmentManager().setFragmentResultListener("requestMedia", imgChooserDialog, (req, res) -> {
                 if(req.matches("requestMedia")) selectImageMedia(res.getInt("mediaType"));
             });
+
             return true;
         });
 
@@ -197,6 +202,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
             });
             return true;
         });
+
 
         autoNamePref = findPreference(Constants.AUTO_NAME);
         assert autoNamePref != null;
@@ -219,19 +225,21 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         fuelPreference = findPreference(Constants.FUEL_TYPE);
         assert fuelPreference != null;
-        if(Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
+        if( Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
             for(int i = 0; i < arrFuelCode.length; i++) {
                 if(arrFuelCode[i].equals(autoPref.fuelType)) {
                     fuelPreference.setSummary(arrFuelName[i]);
                     break;
                 }
             }
+        } else fuelPreference.setSummary(autoPref.fuelType);
 
-            fuelPreference.setOnPreferenceClickListener(preference -> {
+        fuelPreference.setOnPreferenceClickListener(preference -> {
+            if(TextUtils.isEmpty(autoPref.autoInfo) || Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
                 settingListDialog = new SettingListDialog(fuelPreference);
                 settingListDialog.show(getChildFragmentManager(), settingListDialog.getTag());
 
-                getChildFragmentManager().setFragmentResultListener("preference", this, (req, res) -> {
+                getChildFragmentManager().setFragmentResultListener("preference", getViewLifecycleOwner(), (req, res) -> {
                     final String fuelName = res.getString("fuelName");
                     final String fuelCode = res.getString("fuelCode");
 
@@ -241,9 +249,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 });
 
                 return true;
-            });
 
-        } else fuelPreference.setSummary(autoPref.fuelType);
+            } else {
+                Snackbar.make(requireView(), getString(R.string.setting_msg_change_fuel), Snackbar.LENGTH_SHORT).show();
+                return false;
+            }
+
+        });
+
 
         totalMileagePref = findPreference(Constants.TOTAL_MILEAGE);
         assert totalMileagePref != null;
@@ -435,6 +448,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     break;
                 }
             }
+
         } else fuelPreference.setSummary(autoPref.fuelType);
 
         avgMileagePref.setSummary(String.format("%s%4s", df.format(autoPref.avgMileage), unitKM));
