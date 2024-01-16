@@ -40,6 +40,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.CollectionReference;
@@ -48,6 +49,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
@@ -77,6 +79,7 @@ import com.silverback.carman.threads.StationHydroStnRunnable;
 import com.silverback.carman.threads.StationHydroTask;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.TodayIsHolidayTask;
+import com.silverback.carman.utils.AdvertiseManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.CarmanAdManager;
 import com.silverback.carman.utils.Constants;
@@ -204,8 +207,7 @@ public class MainActivity extends BaseActivity implements
             final String title = getString(R.string.dlg_main_permguide);
             final String path = remoteConfig.getString("permission_guide");
             downloadDialogContent(title, path, false);
-
-        } else showStartingAlertOrBottomAd();
+        } else showOpeningDialog();
 
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
@@ -984,7 +986,7 @@ public class MainActivity extends BaseActivity implements
         };
     }
 
-
+    /*
     private void checkBottomSheetAdLapse() {
         int lapse = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
         if(mSettings.getBoolean("isAdBottom", false)) {
@@ -1001,6 +1003,8 @@ public class MainActivity extends BaseActivity implements
 
         } else showOpeningAdDialog(lapse);
     }
+
+     */
 
     private void showOpeningAdDialog(int days) {
         RelativeLayout layout = binding.includeBottomsheet.bottomSheet;
@@ -1075,13 +1079,13 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
-    private void showStartingAlertOrBottomAd() {
+    private void showOpeningDialog() {
         CollectionReference colRef = firestore.collection("admin_noti");
         Query query = colRef.orderBy("posting_time", Query.Direction.DESCENDING).limit(1);
         query.get().addOnCompleteListener(task -> {
             String title = null;
             String content = null;
-            boolean isAlertExpired = false;
+            boolean isNotificationExpired = false;
             if (task.isSuccessful()) {
                 DocumentSnapshot doc = task.getResult().getDocuments().get(0);
                 if (doc.exists()) {
@@ -1092,17 +1096,30 @@ public class MainActivity extends BaseActivity implements
                     Date postingDate = Objects.requireNonNull(doc.getDate("posting_time"));
                     Date now = Calendar.getInstance().getTime();
                     long lapse = now.getTime() - postingDate.getTime();
-                    isAlertExpired = period < TimeUnit.MILLISECONDS.toDays(lapse);
+                    isNotificationExpired = period < TimeUnit.MILLISECONDS.toDays(lapse);
                 }
 
-
-                if(isAlertExpired) {
+                if(isNotificationExpired) {
                     boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
-                    if(isBottomSheetAdConfig) checkBottomSheetAdLapse();
+                    if(isBottomSheetAdConfig) {
+                        int lapse = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
+                        if(mSettings.getBoolean("isAdBottom", false)) {
+                            Calendar cal = Calendar.getInstance();
+                            cal.setTimeInMillis(mSettings.getLong("checkedTime", -1));
+                            cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + lapse);
+                            cal.set(Calendar.HOUR_OF_DAY, 0);
+                            cal.set(Calendar.MINUTE, 0);
+                            cal.set(Calendar.SECOND, 0);
+                            Date lapsedTime = cal.getTime();
+
+                            if(Calendar.getInstance().getTime().after(lapsedTime)) showOpeningAdDialog(lapse);
+                            else binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
+
+                        } else showOpeningAdDialog(lapse);
+                    }
 
                 } else {
                     binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
-
                     NotificationDialog dialog = new NotificationDialog(title, content);
                     dialog.show(getSupportFragmentManager(), dialog.getTag());
 
@@ -1112,8 +1129,6 @@ public class MainActivity extends BaseActivity implements
 
                 }
             }
-
-
         });
     }
 }
