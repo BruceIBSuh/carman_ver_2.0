@@ -1,10 +1,21 @@
 package com.silverback.carman.utils;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.RelativeLayout;
 
 import androidx.fragment.app.FragmentManager;
 
-import com.google.android.gms.tasks.OnSuccessListener;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.google.android.gms.tasks.Task;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
@@ -13,109 +24,199 @@ import com.google.firebase.firestore.PropertyName;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.MainActivity;
-import com.silverback.carman.database.CarmanDatabase;
+import com.silverback.carman.R;
+import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishingAdDialog;
-import com.silverback.carman.dialogs.NotificationDialog;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
-import java.io.File;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 public class AdvertiseManager {
-    private static final LoggingHelper log = LoggingHelperFactory.create(AdvertiseManager.class);
 
-    private Context context;
-    private FragmentManager fm;
+    private final Context context;
     private final FirebaseFirestore firestore;
-    private int period;
-    private Date postingDate;
+    private final AdManagerCallback callback;
+    private DocumentSnapshot snapshot;
+    private AdvertiseObj adObj;
+    private boolean isAdChecked;
+
+    public interface AdManagerCallback {
+        void initAdSequence(String title, String content, boolean isExpired);
+        void notifyBottomSheetAd(boolean isVisible, int period);
+        void notifyBottomSheetChecked(boolean isChecked);
+        void notifyFinishApp();
+    }
 
     public AdvertiseManager(Context context) {
         this.context = context;
-        fm = ((MainActivity)context).getSupportFragmentManager();
         firestore = FirebaseFirestore.getInstance();
-
+        this.callback = (AdManagerCallback)context;
     }
 
-    public void queryAd(String category) {
-        firestore.collection("admin_ads").whereEqualTo("ad_category", category)
+    public Task<QuerySnapshot> performAdvertiseQuery(String category) {
+        return firestore.collection("admin_ads").whereEqualTo("ad_category", category)
                 .orderBy("timestamp", Query.Direction.DESCENDING).limit(1)
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    DocumentSnapshot doc = queryDocumentSnapshots.getDocuments().get(0);
-                    AdvertiseObj obj = doc.toObject(AdvertiseObj.class);
-                    assert obj != null;
-                    period = obj.period;
-                    postingDate = obj.timestamp;
-                    log.i("Field value: %s, %s, %s", period, postingDate, isAdExpired());
-                });
+                .get();
+
     }
 
-    public void queryNoti() {
-        CollectionReference colRef = firestore.collection("admin_noti");
-        Query query = colRef.orderBy("posting_time", Query.Direction.DESCENDING).limit(1);
-        query.get().addOnCompleteListener(task -> {
-            boolean isNotificationExpired = false;
-            if (task.isSuccessful()) {
-                DocumentSnapshot doc = task.getResult().getDocuments().get(0);
-                if (doc.exists()) {
-                    NotificationObj notiObj = doc.toObject(NotificationObj.class);
-                    int period = notiObj.postingPeriod;
-                    String title = notiObj.notiTitle;
-                    String content = notiObj.content;
-                    Date postingDate = notiObj.postingTime;
-                    Date now = Calendar.getInstance().getTime();
-                    long lapse = now.getTime() - postingDate.getTime();
-                    isNotificationExpired = period < TimeUnit.MILLISECONDS.toDays(lapse);
-
-                    if(isNotificationExpired) {
-
-                    }
-                }
-            }
-        });
-    }
-
-    private boolean isAdExpired() {
+    private boolean isAdPostingDaysExpired(Date postingDate, int period) {
         Calendar cal = Calendar.getInstance();
         cal.setTime(postingDate);
         cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + period);
         cal.set(Calendar.HOUR_OF_DAY, 0);
         cal.set(Calendar.MINUTE, 0);
         cal.set(Calendar.SECOND, 0);
-        Date lapsedTime = cal.getTime();
+        Date expired = cal.getTime();
 
-        return Calendar.getInstance().getTime().after(lapsedTime) ;
+        return Calendar.getInstance().getTime().after(expired) ;
     }
 
-    private boolean isOpeningAdExpired() {
+    public void checkNotificationExpired() {
+        CollectionReference colRef = firestore.collection("admin_noti");
+        Query query = colRef.orderBy("posting_time", Query.Direction.DESCENDING).limit(1);
+        query.get().addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                DocumentSnapshot doc = task.getResult().getDocuments().get(0);
+                if (doc.exists()) {
+                    NotificationObj notiObj = doc.toObject(NotificationObj.class);
+                    assert notiObj != null;
 
-        return false;
+                    int period = notiObj.postingPeriod;
+                    String title = notiObj.notiTitle;
+                    String content = notiObj.content;
+
+                    Date postingDate = notiObj.postingTime;
+                    Date now = Calendar.getInstance().getTime();
+                    long lapse = now.getTime() - postingDate.getTime();
+                    boolean isExpired = period < TimeUnit.MILLISECONDS.toDays(lapse);
+
+                    callback.initAdSequence(title, content, isExpired);
+                }
+            }
+        });
     }
 
-    public boolean isEndingAdExpired() {
+    public void checkBottomSheetAdValid(int period, long checkedTime, boolean isChecked) {
+        boolean isCheckedTimeLapsed;
+        if(isChecked) {
+            Calendar cal = Calendar.getInstance();
+            cal.setTimeInMillis(checkedTime);
+            cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + period);
+            cal.set(Calendar.HOUR_OF_DAY, 0);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+            Date invisibleTime = cal.getTime();
+            isCheckedTimeLapsed = Calendar.getInstance().getTime().after(invisibleTime);
 
-        return false;
+        } else isCheckedTimeLapsed = true;
+
+        if(isCheckedTimeLapsed) {
+            performAdvertiseQuery("ad_bottom").addOnSuccessListener(querySnapshot -> {
+                snapshot = querySnapshot.getDocuments().get(0);
+                adObj = snapshot.toObject(AdvertiseObj.class);
+                assert adObj != null;
+
+                int postingDays = adObj.days;
+                Date postingDate = adObj.timestamp;
+                boolean isBottomSheetExpired = isAdPostingDaysExpired(postingDate, postingDays);
+
+                callback.notifyBottomSheetAd(isBottomSheetExpired, period);
+            });
+        }
     }
 
-    public boolean isFlipperAdExpired() {
-        return false;
+    public void showBottomSheetAd(ActivityMainBinding binding, int days) {
+        RelativeLayout layout = binding.includeBottomsheet.bottomSheet;
+        layout.setVisibility(View.VISIBLE);
+        ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
+        String imgUrl = adObj.imgUrl;
+        Glide.with(context).load(imgUrl)
+                .skipMemoryCache(true)
+                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                .into(adHolder);
+
+        BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
+        behavior.setHideable(true);
+        behavior.setFitToContents(false);
+        behavior.setDraggable(false);
+
+        String msg = (days == 1) ?
+                context.getResources().getString(R.string.main_bottomsheet_no_today) :
+                String.format("%s" + context.getResources().getString(R.string.main_bottomsheet_no_days), days);
+        binding.includeBottomsheet.chkbox.setText(msg);
+
+        binding.includeBottomsheet.chkbox.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> isAdChecked = isChecked
+        );
+
+        binding.includeBottomsheet.imgbtnExit.setOnClickListener(v -> {
+            int bottomSheetHeight = layout.getHeight();
+            ValueAnimator anim = ValueAnimator.ofInt(bottomSheetHeight, 0);
+            anim.setDuration(500).start();
+            anim.addUpdateListener(valueAnimator ->
+                    behavior.setPeekHeight((int)valueAnimator.getAnimatedValue())
+            );
+
+            anim.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    super.onAnimationEnd(animation);
+                    callback.notifyBottomSheetChecked(isAdChecked);
+                }
+            });
+        });
     }
 
-    public void showOpeningAd() {
+    public void showFinishingAd(FragmentManager fm) {
+        performAdvertiseQuery("ad_ending").addOnSuccessListener(querySnapshot -> {
+            DocumentSnapshot snapshot = querySnapshot.getDocuments().get(0);
+            AdvertiseObj adObj = snapshot.toObject(AdvertiseObj.class);
+            assert adObj != null;
+
+            int postingDays = adObj.days;
+            Date postingDate = adObj.timestamp;
+            boolean isExpired = isAdPostingDaysExpired(postingDate, postingDays);
+
+            if(!isExpired) {
+                FinishingAdDialog finishDialog = new FinishingAdDialog(context);
+                finishDialog.setCancelable(false);
+
+                Bundle bundle = new Bundle();
+                bundle.putString("adImage", adObj.imgUrl);
+                bundle.putString("adLink", adObj.adLink);
+                finishDialog.setArguments(bundle);
+
+                finishDialog.show(fm, finishDialog.getTag());
+
+                fm.setFragmentResultListener("finish", finishDialog, (req, res) -> {
+                    if(!req.matches("finish")) return;
+                    if(res.getBoolean("isLinkClicked")) {
+                        snapshot.getReference().update("ad_cnt", FieldValue.increment(1));
+                    }
+                    if(res.getInt("resultKey") == 0) callback.notifyFinishApp();;
+                });
+
+            } else {
+
+                AlertDialog.Builder builder = new AlertDialog.Builder((MainActivity)context);
+                builder.setMessage("Closing the App");
+
+                builder.setPositiveButton(android.R.string.ok, (dialogInterface, i) -> {
+                    callback.notifyFinishApp();
+                }).setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> {});
+
+                Objects.requireNonNull(builder.create().getWindow()).setBackgroundDrawableResource(android.R.color.holo_green_light);
+                builder.show();
+            }
+
+        }).addOnFailureListener(e -> callback.notifyFinishApp());
 
     }
 
-    public void showEndingAd() {
-
-    }
-
-
-    private class NotificationObj {
+    private static class NotificationObj {
         @PropertyName("noti_title")
         public String notiTitle;
 
@@ -127,33 +228,19 @@ public class AdvertiseManager {
 
         @PropertyName("posting_time")
         public Date postingTime;
-
-        @PropertyName("source")
-        public String source;
     }
 
     private static class AdvertiseObj {
-        @PropertyName("ad_category")
-        public String adCategory;
-
         @PropertyName("ad_image")
         public String imgUrl;
 
         @PropertyName("ad_link")
         public String adLink;
 
-        @PropertyName("ad_title")
-        public String adTitle;
-
         @PropertyName("timestamp")
         public Date timestamp;
 
         @PropertyName("ad_days")
-        public int period;
-
-        public AdvertiseObj() {}
-
-
-
+        public int days;
     }
 }

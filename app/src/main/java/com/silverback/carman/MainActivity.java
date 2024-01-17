@@ -4,9 +4,6 @@ package com.silverback.carman;
 import static com.silverback.carman.fragments.MainContentFragment.ContentType.VIEWPAGER_EXPENSE;
 
 import android.Manifest;
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
-import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.graphics.Color;
 import android.location.Location;
@@ -20,8 +17,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.ImageView;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -38,18 +33,11 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
-import com.google.android.gms.tasks.OnSuccessListener;
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
@@ -59,7 +47,6 @@ import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
-import com.silverback.carman.dialogs.FinishingAdDialog;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.NotificationDialog;
 import com.silverback.carman.fragments.BoardReadFragment;
@@ -98,23 +85,23 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends BaseActivity implements
         StationGasAdapter.OnGasAdapterListener,
         MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener,
-        MainStationFragment.OnStationFragmentCallback, MainEmptyFragment.MainEmptyCallback {
+        MainStationFragment.OnStationFragmentCallback,
+        MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
 
     private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
+
+
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
@@ -125,6 +112,7 @@ public class MainActivity extends BaseActivity implements
     private FullSizeDialogUtil fullSizeDialog;
     private StorageReference storageRef;
     private FragmentTransaction fragmentTransaction;
+    private AdvertiseManager adManager;
 
     private ActivityMainBinding binding;
     private ActionBar actionBar;
@@ -162,7 +150,6 @@ public class MainActivity extends BaseActivity implements
     private String gasCode;
     private String rationale;
     private boolean isGasPriceSaved;
-    private boolean isAdBottomChecked;
     private boolean bStnOrder = false;
     private String holiday;
 
@@ -201,13 +188,16 @@ public class MainActivity extends BaseActivity implements
 
         firestore = FirebaseFirestore.getInstance();
         remoteConfig = FirebaseRemoteConfig.getInstance();
+
+        adManager = new AdvertiseManager(this);
+
         UPDATE_STATION_DISTANCE= (int)remoteConfig.getLong("update_station_distance");
 
         if(isFirstInit) {
             final String title = getString(R.string.dlg_main_permguide);
             final String path = remoteConfig.getString("permission_guide");
             downloadDialogContent(title, path, false);
-        } else showOpeningDialog();
+        } else adManager.checkNotificationExpired();//showOpeningDialog();
 
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
@@ -276,7 +266,8 @@ public class MainActivity extends BaseActivity implements
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                showFinishingAdDialog();
+                adManager.showFinishingAd(getSupportFragmentManager());
+                //showFinishingAdDialog();
             }
         });
 
@@ -491,6 +482,60 @@ public class MainActivity extends BaseActivity implements
         settingIntent.putExtra("caller", Constants.REQ_MAIN_SETTING_GENERAL);
         settingIntent.putExtra("preference", preference);
         activityResultLauncher.launch(settingIntent);
+    }
+
+    @Override
+    public void initAdSequence(String title, String content, boolean isNotificationExpired) {
+        if(isNotificationExpired) {
+            log.i("notification expired");
+            boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
+            if(isBottomSheetAdConfig) {
+                int period = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
+                boolean isChecked = mSettings.getBoolean("isAdBottom", false);
+                long checkedTime = mSettings.getLong("checkedTime", -1);
+                adManager.checkBottomSheetAdValid(period, checkedTime, isChecked);
+            }
+
+        } else {
+            binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
+            NotificationDialog dialog = new NotificationDialog(title, content);
+            dialog.show(getSupportFragmentManager(), dialog.getTag());
+
+            getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) ->
+                    getSupportFragmentManager().beginTransaction().remove(dialog).commit()
+            );
+        }
+
+    }
+
+    @Override
+    public void notifyBottomSheetAd(boolean isExpired, int period) {
+        if(isExpired)  binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
+        else adManager.showBottomSheetAd(binding, period);
+    }
+
+    @Override
+    public void notifyBottomSheetChecked(boolean isChecked) {
+        mSettings.edit().putBoolean("isAdBottom", isChecked).apply();
+        if(isChecked) mSettings.edit().putLong("checkedTime", System.currentTimeMillis()).apply();
+        binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
+    }
+
+    @Override
+    public void notifyFinishApp() {
+        File cacheDir = getCacheDir();
+        if (cacheDir.exists()) {
+            for (File file : Objects.requireNonNull(cacheDir.listFiles())) {
+                if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
+                    getApplicationContext().deleteFile(file.getName());
+                }
+            }
+        }
+
+        firestore.collection("users").document(userId).update("last_logout", FieldValue.serverTimestamp());
+        if (CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
+
+        finishAffinity();
     }
 
     private void setGasSpinnerSelection(String gasCode) {
@@ -984,152 +1029,6 @@ public class MainActivity extends BaseActivity implements
                 mSettings.getString(Constants.GAS_SEARCH_RADIUS, "2500"),
                 mSettings.getString(Constants.ORDER, "2")
         };
-    }
-
-    /*
-    private void checkBottomSheetAdLapse() {
-        int lapse = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
-        if(mSettings.getBoolean("isAdBottom", false)) {
-            Calendar cal = Calendar.getInstance();
-            cal.setTimeInMillis(mSettings.getLong("checkedTime", -1));
-            cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + lapse);
-            cal.set(Calendar.HOUR_OF_DAY, 0);
-            cal.set(Calendar.MINUTE, 0);
-            cal.set(Calendar.SECOND, 0);
-            Date lapsedTime = cal.getTime();
-
-            if(Calendar.getInstance().getTime().after(lapsedTime)) showOpeningAdDialog(lapse);
-            else binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
-
-        } else showOpeningAdDialog(lapse);
-    }
-
-     */
-
-    private void showOpeningAdDialog(int days) {
-        RelativeLayout layout = binding.includeBottomsheet.bottomSheet;
-        layout.setVisibility(View.VISIBLE);
-        ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
-
-        FirebaseFirestore.getInstance().collection("admin_ads")
-                .whereEqualTo("ad_category", "ad_bottom")
-                .orderBy("timestamp",Query.Direction.DESCENDING).limit(1).get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    DocumentSnapshot doc = queryDocumentSnapshots.getDocuments().get(0);
-                    String url = doc.getString("ad_image");
-                    Glide.with(this).load(url).diskCacheStrategy(DiskCacheStrategy.ALL).into(adHolder);
-                });
-
-        BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
-        behavior.setHideable(true);
-        behavior.setFitToContents(false);
-        behavior.setDraggable(false);
-
-        String msg = (days == 1) ?
-                getString(R.string.main_bottomsheet_no_today) :
-                String.format("%s" + getString(R.string.main_bottomsheet_no_days), days);
-        binding.includeBottomsheet.chkbox.setText(msg);
-
-        binding.includeBottomsheet.chkbox.setOnCheckedChangeListener(
-                (buttonView, isChecked) -> isAdBottomChecked = isChecked
-        );
-
-        binding.includeBottomsheet.imgbtnExit.setOnClickListener(v -> {
-            int bottomSheetHeight = layout.getHeight();
-            ValueAnimator anim = ValueAnimator.ofInt(bottomSheetHeight, 0);
-            anim.setDuration(500).start();
-            anim.addUpdateListener(valueAnimator ->
-                    behavior.setPeekHeight((int)valueAnimator.getAnimatedValue())
-            );
-
-            anim.addListener(new AnimatorListenerAdapter() {
-                @Override
-                public void onAnimationEnd(Animator animation) {
-                    super.onAnimationEnd(animation);
-                    mSettings.edit().putBoolean("isAdBottom", isAdBottomChecked).apply();
-                    if(isAdBottomChecked) {
-                        mSettings.edit().putLong("checkedTime", System.currentTimeMillis()).apply();
-                    }
-                    binding.getRoot().removeView(layout);
-                }
-            });
-        });
-    }
-
-    private void showFinishingAdDialog() {
-        FinishingAdDialog finishDialog = new FinishingAdDialog();
-        finishDialog.show(getSupportFragmentManager(), finishDialog.getTag());
-        getSupportFragmentManager().setFragmentResultListener("finish", finishDialog, (req, res) -> {
-            if (req.matches("finish") && res.getInt("resultKey") == 0) {
-                File cacheDir = getCacheDir();
-                if (cacheDir.exists()) {
-                    for (File file : Objects.requireNonNull(cacheDir.listFiles())) {
-                        if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
-                            getApplicationContext().deleteFile(file.getName());
-                        }
-                    }
-                }
-
-                firestore.collection("users").document(userId).update("last_logout", FieldValue.serverTimestamp());
-                if (CarmanDatabase.getDatabaseInstance(this) != null)
-                    CarmanDatabase.destroyInstance();
-
-                finishAffinity();
-            }
-        });
-    }
-
-    private void showOpeningDialog() {
-        CollectionReference colRef = firestore.collection("admin_noti");
-        Query query = colRef.orderBy("posting_time", Query.Direction.DESCENDING).limit(1);
-        query.get().addOnCompleteListener(task -> {
-            String title = null;
-            String content = null;
-            boolean isNotificationExpired = false;
-            if (task.isSuccessful()) {
-                DocumentSnapshot doc = task.getResult().getDocuments().get(0);
-                if (doc.exists()) {
-                    int period = (Objects.requireNonNull(doc.getLong("posting_period"))).intValue();
-                    title = doc.getString("noti_title");
-                    content = doc.getString("content");
-
-                    Date postingDate = Objects.requireNonNull(doc.getDate("posting_time"));
-                    Date now = Calendar.getInstance().getTime();
-                    long lapse = now.getTime() - postingDate.getTime();
-                    isNotificationExpired = period < TimeUnit.MILLISECONDS.toDays(lapse);
-                }
-
-                if(isNotificationExpired) {
-                    boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
-                    if(isBottomSheetAdConfig) {
-                        int lapse = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
-                        if(mSettings.getBoolean("isAdBottom", false)) {
-                            Calendar cal = Calendar.getInstance();
-                            cal.setTimeInMillis(mSettings.getLong("checkedTime", -1));
-                            cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + lapse);
-                            cal.set(Calendar.HOUR_OF_DAY, 0);
-                            cal.set(Calendar.MINUTE, 0);
-                            cal.set(Calendar.SECOND, 0);
-                            Date lapsedTime = cal.getTime();
-
-                            if(Calendar.getInstance().getTime().after(lapsedTime)) showOpeningAdDialog(lapse);
-                            else binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
-
-                        } else showOpeningAdDialog(lapse);
-                    }
-
-                } else {
-                    binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
-                    NotificationDialog dialog = new NotificationDialog(title, content);
-                    dialog.show(getSupportFragmentManager(), dialog.getTag());
-
-                    getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) -> {
-                        getSupportFragmentManager().beginTransaction().remove(dialog).commit();
-                    });
-
-                }
-            }
-        });
     }
 }
 

@@ -235,6 +235,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         } else fuelPreference.setSummary(autoPref.fuelType);
 
         fuelPreference.setOnPreferenceClickListener(preference -> {
+            log.i("fuelType of autoPref: %s", autoPref.fuelType);
             if(TextUtils.isEmpty(autoPref.autoInfo) || Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
                 settingListDialog = new SettingListDialog(fuelPreference);
                 settingListDialog.show(getChildFragmentManager(), settingListDialog.getTag());
@@ -439,6 +440,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
             parseAutoData(autoPref.autoInfo);
             autoInfoPref.showProgressBar(true);
             queryAutoMaker(autoInfoList.get(AutoInfo.Maker.ordinal()));
+
         } else autoInfoPref.setSummaryProvider(summary -> empty);
 
         if(Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
