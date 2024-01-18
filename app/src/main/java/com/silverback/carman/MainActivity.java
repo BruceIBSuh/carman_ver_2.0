@@ -18,7 +18,6 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResult;
@@ -77,12 +76,9 @@ import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
 import com.silverback.carman.views.StationProgressButton;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -98,10 +94,6 @@ public class MainActivity extends BaseActivity implements
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback,
         MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
-
-
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
@@ -143,7 +135,6 @@ public class MainActivity extends BaseActivity implements
     private MainEmptyFragment mainEmptyFragment;
     private StationGasAdapter gasAdapter;
     private ApplyImageResourceUtil imgResUtil;
-    private File tempFile;
 
     private List<StationProgressButton> progbtnList;
     private String[] arrGasCode, gasStationParams;
@@ -197,7 +188,7 @@ public class MainActivity extends BaseActivity implements
             final String title = getString(R.string.dlg_main_permguide);
             final String path = remoteConfig.getString("permission_guide");
             downloadDialogContent(title, path, false);
-        } else adManager.checkNotificationExpired();//showOpeningDialog();
+        } else adManager.checkNotificationExpired();
 
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
@@ -263,15 +254,14 @@ public class MainActivity extends BaseActivity implements
             startActivity(boardIntent);
         });
 
+        holidayTask = ThreadManager.getHolidayTask(this, stationViewModel);
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
                 adManager.showFinishingAd(getSupportFragmentManager());
-                //showFinishingAdDialog();
             }
         });
-
-        holidayTask = ThreadManager.getHolidayTask(this, stationViewModel);
     }
 
     @Override
@@ -422,11 +412,13 @@ public class MainActivity extends BaseActivity implements
                 String termsPath = remoteConfig.getString("footer_terms");
                 downloadDialogContent(termsOfUse, termsPath, true);
             }
+
             case POLICY -> {
                 String privacyPolicy = getString(R.string.main_footer_policy);
                 String privacyPath = remoteConfig.getString("footer_privacy");
                 downloadDialogContent(privacyPolicy, privacyPath, true);
             }
+
             case USAGE -> {
                 String usage = getString(R.string.main_footer_usage);
                 String usagePath = remoteConfig.getString("footer_usage");
@@ -487,7 +479,6 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void initAdSequence(String title, String content, boolean isNotificationExpired) {
         if(isNotificationExpired) {
-            log.i("notification expired");
             boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
             if(isBottomSheetAdConfig) {
                 int period = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
@@ -798,7 +789,7 @@ public class MainActivity extends BaseActivity implements
         String value = String.format("%s (%s)", avgPrice, avgDiff);
         binding.gasStatus.tvCollapsedAvgPrice.setText(value);
 
-        final String[] arrFile = {Constants.SIDO_PRICE, Constants.SIGUN_PRICE};
+        final String[] arrFile = { Constants.SIDO_PRICE, Constants.SIGUN_PRICE };
         for(String fName : arrFile) {
             File file = new File(getCacheDir(), fName);
             Uri uri = Uri.fromFile(file);
@@ -853,7 +844,7 @@ public class MainActivity extends BaseActivity implements
 
     private void resetMainContentActivity() {
         if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
-            mainContentFragment.setRecyclerViewScroll();
+            if(mainContentFragment != null) mainContentFragment.setRecyclerViewScroll();
         } else {
             binding.mainTopFrame.layoutOpendata.setVisibility(View.GONE);
             getSupportFragmentManager().beginTransaction()
@@ -926,34 +917,31 @@ public class MainActivity extends BaseActivity implements
     private void downloadDialogContent(String title, String path, boolean isFullScreen) {
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
         StorageReference childRef = storageRef.child("admin_docs").child(path);
+        File dir = context.getCacheDir();
+
         boolean isHtml = path.contains(".html");
+        boolean isFileSaved = false;
 
-        if(isHtml) {
-            childRef.getDownloadUrl().addOnSuccessListener(uri ->
-                    showFooterItemContent(title, uri.toString(), true)
-            );
-        } else {
+        for(File f : dir.listFiles()) {
+            if(f.getName().contains(path.substring(0, path.indexOf(".")))) {
+                isFileSaved = true;
+                String sb = getFileFromStorage(f);
+
+                if (isFullScreen) showFooterItemContent(title, sb.toString(), isHtml);
+                else showPermGuideContent(title, sb.toString());
+
+                break;
+            }
+        }
+
+        if(!isFileSaved) {
             try {
-                StringBuffer sb = new StringBuffer();
-                tempFile = File.createTempFile("tmpContent", "txt");
-                childRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
-                    try (InputStream is = new FileInputStream(tempFile.getPath());
-                         BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
-                            String line;
-                            while ((line = br.readLine()) != null) {
-                                sb.append(line).append("\n");
-                            }
-
-                            if (!tempFile.delete()) {
-                                String msg = getString(R.string.main_footer_delete_tempFile);
-                                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
-                            }
-                    } catch (IOException e) { e.printStackTrace();}
-
-                    if (isFullScreen) showFooterItemContent(title, sb.toString(), false);
+                File footer = File.createTempFile(path, null, context.getCacheDir());
+                childRef.getFile(footer).addOnSuccessListener(taskSnapshot -> {
+                    String sb = getFileFromStorage(footer);
+                    if (isFullScreen) showFooterItemContent(title, sb.toString(), isHtml);
                     else showPermGuideContent(title, sb.toString());
                 });
-
             } catch (IOException e) { e.printStackTrace(); }
         }
     }

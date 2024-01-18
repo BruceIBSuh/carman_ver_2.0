@@ -14,6 +14,8 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
 
 import com.silverback.carman.databinding.DialogFullScreenBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class FullSizeDialogUtil extends DialogFragment {
 
@@ -54,14 +56,8 @@ public class FullSizeDialogUtil extends DialogFragment {
         binding.tvTitle.setText(title);
 
         if(isHTML) {
-            binding.webviewContent.loadUrl(content);
+            binding.webviewContent.loadData(content, "text/html", null);
             binding.viewswitcher.setDisplayedChild(1);
-
-//            binding.webviewContent.setWebViewClient(new WebViewClient(){
-//                public void onPageFinished(WebView webView, String url){
-//                    binding.viewswitcher.setDisplayedChild(1);
-//                }
-//            });
 
         } else {
             binding.tvContent.setText(content);
@@ -73,6 +69,8 @@ public class FullSizeDialogUtil extends DialogFragment {
             Bundle result = new Bundle();
             result.putBoolean("confirm", true);
             getParentFragmentManager().setFragmentResult("fullSizeDialog", result);
+            binding.tvContent.setVisibility(View.GONE);
+            binding.webviewContent.setVisibility(View.GONE);
             this.dismiss();
         });
 

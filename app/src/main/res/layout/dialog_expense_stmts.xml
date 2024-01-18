@@ -128,7 +128,7 @@
         android:id="@+id/textView12"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="1dp"
+        android:layout_marginStart="8dp"
         android:text="@string/unit_km"
         android:textColor="@android:color/primary_text_light"
         app:layout_constraintBottom_toBottomOf="@+id/et_odometer"
@@ -160,7 +160,7 @@
         android:id="@+id/textView13"
         android:layout_width="16dp"
         android:layout_height="22dp"
-        android:layout_marginStart="2dp"
+        android:layout_marginStart="8dp"
         android:text="@string/unit_won"
         android:textColor="@android:color/primary_text_light"
         app:layout_constraintBottom_toBottomOf="@+id/tv_payment"
@@ -219,6 +219,7 @@
                 android:layout_height="wrap_content"
                 android:layout_alignBaseline="@id/tv_gas_payment"
                 android:layout_toEndOf="@id/et_gas_payment"
+                android:layout_marginStart="3dp"
                 android:text="@string/unit_won"
                 android:textColor="@android:color/primary_text_light" />
         </RelativeLayout>
@@ -228,7 +229,6 @@
             android:layout_height="32dp"
             android:layout_weight="1"
             android:gravity="center">
-
             <TextView
                 android:id="@+id/tv_carwash_payment"
                 style="@style/ExpenseLabel"
@@ -237,7 +237,6 @@
                 android:labelFor="@id/et_carwash_payment"
                 android:text="@string/stat_dlg_exp_wash"
                 android:textColor="@android:color/primary_text_light" />
-
             <EditText
                 android:id="@+id/et_carwash_payment"
                 style="@style/ExpenseDialog.Input"
@@ -250,13 +249,13 @@
                 android:inputType="numberDecimal"
                 android:minWidth="50dp"
                 tools:ignore="Autofill" />
-
             <TextView
                 android:id="@+id/tv_wash_won"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignBaseline="@id/tv_carwash_payment"
                 android:layout_toEndOf="@id/et_carwash_payment"
+                android:layout_marginStart="3dp"
                 android:text="@string/unit_won"
                 android:textColor="@android:color/primary_text_light" />
         </RelativeLayout>
@@ -266,7 +265,6 @@
             android:layout_height="32dp"
             android:layout_weight="1"
             android:gravity="end|center">
-
             <TextView
                 android:id="@+id/tv_misc_payment"
                 style="@style/ExpenseLabel"
@@ -274,7 +272,6 @@
                 android:layout_alignParentTop="true"
                 android:text="@string/stat_dlg_exp_misc"
                 android:textColor="@android:color/primary_text_light" />
-
             <EditText
                 android:id="@+id/et_misc_payment"
                 style="@style/ExpenseDialog.Input"
@@ -287,17 +284,16 @@
                 android:inputType="numberDecimal"
                 android:minWidth="50dp"
                 tools:ignore="Autofill" />
-
             <TextView
                 android:id="@+id/tv_misc_won"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignBaseline="@id/tv_misc_payment"
                 android:layout_toEndOf="@id/et_misc_payment"
+                android:layout_marginStart="3dp"
                 android:text="@string/unit_won"
                 android:textColor="@android:color/primary_text_light" />
         </RelativeLayout>
-
     </androidx.appcompat.widget.LinearLayoutCompat>
 
     <androidx.appcompat.widget.LinearLayoutCompat
@@ -320,8 +316,14 @@
             android:textStyle="bold" />
         <TextView
             android:id="@+id/tv_misc_memo"
-            style="@style/ExpenseDialog.Input"
             android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="72dp"
+            android:gravity="start|top"
+            android:padding="8dp"
+            android:textSize="@dimen/small"
+            android:textColor="@android:color/black"
             tools:ignore="Autofill" />
     </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -329,7 +331,8 @@
         android:id="@+id/listview_serviced_item"
         android:layout_width="0dp"
         android:layout_height="150dp"
-        android:padding="3dp"
+        android:layout_margin="8dp"
+        android:padding="8dp"
         android:background="#F3F3F3"
         android:divider="#F5F5F5"
         android:dividerHeight="8dp"
