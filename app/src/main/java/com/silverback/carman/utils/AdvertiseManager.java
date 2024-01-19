@@ -23,7 +23,6 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishingAdDialog;
@@ -55,14 +54,14 @@ public class AdvertiseManager {
         this.callback = (AdManagerCallback)context;
     }
 
-    public Task<QuerySnapshot> performAdvertiseQuery(String category) {
+    public Task<QuerySnapshot> queryAdvertise(String category) {
         return firestore.collection("admin_ads").whereEqualTo("ad_category", category)
                 .orderBy("timestamp", Query.Direction.DESCENDING).limit(1)
                 .get();
 
     }
 
-    private boolean isAdPostingDaysExpired(Date postingDate, int period) {
+    private boolean isPostingDaysExpired(Date postingDate, int period) {
         Calendar cal = Calendar.getInstance();
         cal.setTime(postingDate);
         cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + period);
@@ -99,7 +98,7 @@ public class AdvertiseManager {
         });
     }
 
-    public void checkBottomSheetAdValid(int period, long checkedTime, boolean isChecked) {
+    public void checkBottomSheetAdVisible(int period, long checkedTime, boolean isChecked) {
         boolean isCheckedTimeLapsed;
         if(isChecked) {
             Calendar cal = Calendar.getInstance();
@@ -114,14 +113,14 @@ public class AdvertiseManager {
         } else isCheckedTimeLapsed = true;
 
         if(isCheckedTimeLapsed) {
-            performAdvertiseQuery("ad_bottom").addOnSuccessListener(querySnapshot -> {
+            queryAdvertise("ad_bottom").addOnSuccessListener(querySnapshot -> {
                 snapshot = querySnapshot.getDocuments().get(0);
                 adObj = snapshot.toObject(AdvertiseObj.class);
                 assert adObj != null;
 
                 int postingDays = adObj.days;
                 Date postingDate = adObj.timestamp;
-                boolean isBottomSheetExpired = isAdPostingDaysExpired(postingDate, postingDays);
+                boolean isBottomSheetExpired = isPostingDaysExpired(postingDate, postingDays);
 
                 callback.notifyBottomSheetAd(isBottomSheetExpired, period);
             });
@@ -171,14 +170,14 @@ public class AdvertiseManager {
     }
 
     public void showFinishingAd(FragmentManager fm) {
-        performAdvertiseQuery("ad_ending").addOnSuccessListener(querySnapshot -> {
+        queryAdvertise("ad_ending").addOnSuccessListener(querySnapshot -> {
             DocumentSnapshot snapshot = querySnapshot.getDocuments().get(0);
             AdvertiseObj adObj = snapshot.toObject(AdvertiseObj.class);
             assert adObj != null;
 
             int postingDays = adObj.days;
             Date postingDate = adObj.timestamp;
-            boolean isExpired = isAdPostingDaysExpired(postingDate, postingDays);
+            boolean isExpired = isPostingDaysExpired(postingDate, postingDays);
 
             if(!isExpired) {
                 FinishingAdDialog finishDialog = new FinishingAdDialog(context);
@@ -193,20 +192,21 @@ public class AdvertiseManager {
 
                 fm.setFragmentResultListener("finish", finishDialog, (req, res) -> {
                     if(!req.matches("finish")) return;
+
                     if(res.getBoolean("isLinkClicked")) {
                         snapshot.getReference().update("ad_cnt", FieldValue.increment(1));
                     }
-                    if(res.getInt("resultKey") == 0) callback.notifyFinishApp();;
+
+                    if(res.getInt("resultKey") == 0) callback.notifyFinishApp();
                 });
 
             } else {
+                AlertDialog.Builder builder = new AlertDialog.Builder(context);
+                builder.setMessage(context.getString(R.string.main_alert_closing_app));
 
-                AlertDialog.Builder builder = new AlertDialog.Builder((MainActivity)context);
-                builder.setMessage("Closing the App");
-
-                builder.setPositiveButton(android.R.string.ok, (dialogInterface, i) -> {
-                    callback.notifyFinishApp();
-                }).setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> {});
+                builder.setPositiveButton(android.R.string.ok, (dialogInterface, i) ->
+                                callback.notifyFinishApp()
+                        ).setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> {});
 
                 Objects.requireNonNull(builder.create().getWindow()).setBackgroundDrawableResource(android.R.color.holo_green_light);
                 builder.show();

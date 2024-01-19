@@ -103,7 +103,10 @@ public class IntroActivity extends BaseActivity  {
 
             } else {
                 new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
-                if(TextUtils.isEmpty(userId)) firstInitProcess();
+                if(TextUtils.isEmpty(userId)) {
+                    isFirstInit = true;
+                    firstInitProcess();
+                }
                 else regularInitProcess();
             }
         });
@@ -127,8 +130,6 @@ public class IntroActivity extends BaseActivity  {
             if(task.isSuccessful()) {
                 FirebaseUser firebaseUser = mAuth.getCurrentUser();
                 if(firebaseUser == null || mAuth.getUid() == null) return;
-
-                this.isFirstInit = true;
                 this.userId = mAuth.getUid();
 
                 Map<String, Object> userData = new HashMap<>();

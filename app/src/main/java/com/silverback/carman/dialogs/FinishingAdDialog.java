@@ -51,7 +51,7 @@ public class FinishingAdDialog extends DialogFragment implements View.OnClickLis
             if (!TextUtils.isEmpty(adLink)) {
                 isLinkClicked = true;
                 Intent adIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(adLink));
-                ((MainActivity)context).startActivity(adIntent);
+                context.startActivity(adIntent);
             }
         });
 
@@ -78,10 +78,13 @@ public class FinishingAdDialog extends DialogFragment implements View.OnClickLis
     @Override
     public void onClick(View view) {
         Bundle bundle = new Bundle();
+
         if(view.getId() == R.id.btn_exit) bundle.putInt("resultKey", 0);
         else if(view.getId() == R.id.btn_cancel) bundle.putInt("resultKey", -1);
+
         bundle.putBoolean("isLinkClicked", isLinkClicked);
         getParentFragmentManager().setFragmentResult("finish", bundle);
+
         this.dismiss();
     }
 }

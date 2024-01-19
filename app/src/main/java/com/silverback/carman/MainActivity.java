@@ -52,8 +52,6 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -105,12 +103,14 @@ public class MainActivity extends BaseActivity implements
     private StorageReference storageRef;
     private FragmentTransaction fragmentTransaction;
     private AdvertiseManager adManager;
+    private File cacheDir;
 
     private ActivityMainBinding binding;
     private ActionBar actionBar;
 
     private FirebaseFirestore firestore;
     private FirebaseRemoteConfig remoteConfig;
+
     private LocationViewModel locationModel;
     private ImageViewModel imgModel;
     private OpinetViewModel opinetModel;
@@ -159,6 +159,8 @@ public class MainActivity extends BaseActivity implements
     private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
+
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -179,15 +181,18 @@ public class MainActivity extends BaseActivity implements
 
         firestore = FirebaseFirestore.getInstance();
         remoteConfig = FirebaseRemoteConfig.getInstance();
-
+        UPDATE_STATION_DISTANCE= (int)remoteConfig.getLong("update_station_distance");
         adManager = new AdvertiseManager(this);
 
-        UPDATE_STATION_DISTANCE= (int)remoteConfig.getLong("update_station_distance");
+        File[] externalCacheDirs = ContextCompat.getExternalCacheDirs(this);
+        if(externalCacheDirs.length > 0) cacheDir = externalCacheDirs[0];
+        else cacheDir = getApplicationContext().getExternalCacheDir();
 
         if(isFirstInit) {
             final String title = getString(R.string.dlg_main_permguide);
             final String path = remoteConfig.getString("permission_guide");
             downloadDialogContent(title, path, false);
+
         } else adManager.checkNotificationExpired();
 
         new Thread(() -> {
@@ -484,7 +489,7 @@ public class MainActivity extends BaseActivity implements
                 int period = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
                 boolean isChecked = mSettings.getBoolean("isAdBottom", false);
                 long checkedTime = mSettings.getLong("checkedTime", -1);
-                adManager.checkBottomSheetAdValid(period, checkedTime, isChecked);
+                adManager.checkBottomSheetAdVisible(period, checkedTime, isChecked);
             }
 
         } else {
@@ -514,7 +519,6 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void notifyFinishApp() {
-        File cacheDir = getCacheDir();
         if (cacheDir.exists()) {
             for (File file : Objects.requireNonNull(cacheDir.listFiles())) {
                 if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
@@ -791,7 +795,7 @@ public class MainActivity extends BaseActivity implements
 
         final String[] arrFile = { Constants.SIDO_PRICE, Constants.SIGUN_PRICE };
         for(String fName : arrFile) {
-            File file = new File(getCacheDir(), fName);
+            File file = new File(cacheDir, fName);
             Uri uri = Uri.fromFile(file);
             try (InputStream is = getContentResolver().openInputStream(uri);
                  ObjectInputStream ois = new ObjectInputStream(is)) {
@@ -917,13 +921,11 @@ public class MainActivity extends BaseActivity implements
     private void downloadDialogContent(String title, String path, boolean isFullScreen) {
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
         StorageReference childRef = storageRef.child("admin_docs").child(path);
-        File cacheDir = this.getCacheDir();
 
         boolean isHtml = path.contains(".html");
         boolean isFileSaved = false;
 
         try {
-
             for(File f : Objects.requireNonNull(cacheDir.listFiles())) {
                 if(f.getName().contains(path.substring(0, path.indexOf(".")))) {
                     isFileSaved = true;
@@ -935,19 +937,14 @@ public class MainActivity extends BaseActivity implements
                     break;
                 }
             }
+
         } catch(NullPointerException e) {
             e.printStackTrace();
         }
 
         if(!isFileSaved) {
             try {
-                for(File f : Objects.requireNonNull(cacheDir.listFiles())) {
-                    if(f.getName().contains(path.substring(0, path.indexOf("_")))) {
-                        if(f.delete()) break;
-                    }
-                }
-
-                File footer = File.createTempFile(path, null, getCacheDir());
+                File footer = File.createTempFile(path, null, cacheDir);
                 childRef.getFile(footer).addOnSuccessListener(taskSnapshot -> {
                     String sb = getFileFromStorage(footer);
                     if (isFullScreen) showFooterItemContent(title, sb, isHtml);
