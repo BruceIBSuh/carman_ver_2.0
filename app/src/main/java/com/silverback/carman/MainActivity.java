@@ -917,30 +917,41 @@ public class MainActivity extends BaseActivity implements
     private void downloadDialogContent(String title, String path, boolean isFullScreen) {
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
         StorageReference childRef = storageRef.child("admin_docs").child(path);
-        File dir = context.getCacheDir();
+        File cacheDir = this.getCacheDir();
 
         boolean isHtml = path.contains(".html");
         boolean isFileSaved = false;
 
-        for(File f : dir.listFiles()) {
-            if(f.getName().contains(path.substring(0, path.indexOf(".")))) {
-                isFileSaved = true;
-                String sb = getFileFromStorage(f);
+        try {
 
-                if (isFullScreen) showFooterItemContent(title, sb.toString(), isHtml);
-                else showPermGuideContent(title, sb.toString());
+            for(File f : Objects.requireNonNull(cacheDir.listFiles())) {
+                if(f.getName().contains(path.substring(0, path.indexOf(".")))) {
+                    isFileSaved = true;
+                    String sb = getFileFromStorage(f);
 
-                break;
+                    if (isFullScreen) showFooterItemContent(title, sb, isHtml);
+                    else showPermGuideContent(title, sb);
+
+                    break;
+                }
             }
+        } catch(NullPointerException e) {
+            e.printStackTrace();
         }
 
         if(!isFileSaved) {
             try {
-                File footer = File.createTempFile(path, null, context.getCacheDir());
+                for(File f : Objects.requireNonNull(cacheDir.listFiles())) {
+                    if(f.getName().contains(path.substring(0, path.indexOf("_")))) {
+                        if(f.delete()) break;
+                    }
+                }
+
+                File footer = File.createTempFile(path, null, getCacheDir());
                 childRef.getFile(footer).addOnSuccessListener(taskSnapshot -> {
                     String sb = getFileFromStorage(footer);
-                    if (isFullScreen) showFooterItemContent(title, sb.toString(), isHtml);
-                    else showPermGuideContent(title, sb.toString());
+                    if (isFullScreen) showFooterItemContent(title, sb, isHtml);
+                    else showPermGuideContent(title, sb);
                 });
             } catch (IOException e) { e.printStackTrace(); }
         }

@@ -55,7 +55,7 @@ public abstract class BaseActivity extends AppCompatActivity {
             Manifest.permission.ACCESS_COARSE_LOCATION
     };
 
-    protected Context context;
+    //protected Context context;
     protected ConnectivityManager connManager;
     protected PendingIntent pendingIntent;
     protected PermissionCheckUtil permCheckUtil;
@@ -76,7 +76,7 @@ public abstract class BaseActivity extends AppCompatActivity {
             super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
-        this.context = getApplicationContext();
+        //this.context = getApplicationContext();
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         networkViewModel = new ViewModelProvider(this).get(NetworkBroadcastReceiver.NetworkViewModel.class);
         mRoom = CarmanDatabase.getDatabaseInstance(this);
@@ -85,7 +85,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         userId = getUserIdFromStorage(this);
         autoId = mSettings.getInt("autoId", 0);
         isNetworkConnected = checkNetworkConnected(this);
-        checkNetworkState(context);
+        checkNetworkState(this);
     }
 
     @Override
@@ -207,18 +207,19 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     public static int getGasStationImage(String name) {
         int resId = -1;
-        switch(name) {
-            case "SKE": resId = R.drawable.logo_sk; break;
-            case "GSC": resId = R.drawable.logo_gs; break;
-            case "HDO": resId = R.drawable.logo_hyundai; break;
-            case "SOL": resId = R.drawable.logo_soil; break;
-            case "RTO": resId = R.drawable.logo_pb; break;
-            case "RTX": resId = R.drawable.logo_express; break;
-            case "NHO": resId = R.drawable.logo_nonghyup; break;
-            case "E1G": resId = R.drawable.logo_e1g; break;
-            case "SKG": resId = R.drawable.logo_skg; break;
-            case "ETC": resId = R.drawable.logo_anonym; break;
-            default: break;
+        switch (name) {
+            case "SKE" -> resId = R.drawable.logo_sk;
+            case "GSC" -> resId = R.drawable.logo_gs;
+            case "HDO" -> resId = R.drawable.logo_hyundai;
+            case "SOL" -> resId = R.drawable.logo_soil;
+            case "RTO" -> resId = R.drawable.logo_pb;
+            case "RTX" -> resId = R.drawable.logo_express;
+            case "NHO" -> resId = R.drawable.logo_nonghyup;
+            case "E1G" -> resId = R.drawable.logo_e1g;
+            case "SKG" -> resId = R.drawable.logo_skg;
+            case "ETC" -> resId = R.drawable.logo_anonym;
+            default -> {
+            }
         }
 
         return resId;

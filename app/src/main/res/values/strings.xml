@@ -355,7 +355,7 @@
     <string name="setting_delete_default">첫번째 차량은 기본 관리 차량으로서 삭제할 수 없습니다</string>
     <string name="setting_delete_auto">등록차량을 삭제하면 주유 및 정비 등 <b>관련 데이터는 모두 삭제</b>되고 복구될 수 없습니다.\n삭제하시겠습니까?</string>
     <string name="setting_msg_no_auto_added">관리차량을 더 이상 추가할 수 없습니다. 관리차량은 <b>최대 %d 대</b> 까지 추가할 수 있습니다.</string>
-    <string name="setting_msg_change_fuel">친환경 엔진(연료)은 차량정보에서 변경 가능합니다</string>
+    <string name="setting_msg_change_fuel">친환경 엔진타입(연료)은 차량정보에서 변경 가능합니다</string>
 
     <string name="pref_category_userinfo">사용자정보</string>
     <string name="pref_category_auto_info">차량정보</string>
@@ -573,6 +573,7 @@
     <string name="btn_regit_reply">답글등록</string>
     <string name="btn_board_load_comment">댓글 더보기</string>
 
+
     <string name="menu_edit">수정</string>
     <string name="menu_delete">삭제</string>
     <string name="menu_emblem">엠블렘</string>
@@ -611,7 +612,21 @@
 
     <string name="open_data_gas">한국석유공사</string>
     <string name="open_data_ev">한국환경공단</string>
-    <string name="open_data_hydro">한국가스기술공사</string>
+    <string name="open_data_hydro">한국가스기술공사</string>함
+
+    <string name="svc_company_void">설정안함</string>
+    <string name="svc_company_bluhands">블루핸즈</string>
+    <string name="svc_company_autoq">오토큐</string>
+    <string name="svc_company_carfos">카포스</string>
+    <string name="svc_company_speedmate">스피드메이트</string>
+    <string name="svc_company_tstation">티스테이션</string>
+    <string name="svc_company_autooasis">오토오아시스</string>
+    <string name="svc_company_luma">루마</string>
+    <string name="svc_company_master">마스터</string>
+    <string name="svc_company_carzen">카젠</string>
+    <string name="svc_company_seden">세덴</string>
+    <string name="svc_company_ts">TS교통안전공단</string>
+
 
     <string name="main_bottomsheet_no_today">오늘 열지 않습니다</string>
     <string name="main_bottomsheet_no_days">일간 열지 않습니다</string>

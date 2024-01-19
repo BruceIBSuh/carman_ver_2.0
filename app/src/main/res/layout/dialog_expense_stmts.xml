@@ -312,8 +312,7 @@
             android:layout_height="wrap_content"
             android:text="@string/stat_dlg_label_memo"
             android:textColor="@android:color/primary_text_light"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textSize="14sp" />
         <TextView
             android:id="@+id/tv_misc_memo"
             android:layout_width="match_parent"

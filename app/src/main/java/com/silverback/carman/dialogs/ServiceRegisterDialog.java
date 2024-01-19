@@ -45,7 +45,7 @@ import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
 import com.silverback.carman.database.FavProviderEntity;
-import com.silverback.carman.databinding.DialogRegisterProviderBinding;
+import com.silverback.carman.databinding.DialogRegisterServiceBinding;
 import com.silverback.carman.threads.DistSpinnerTask;
 import com.silverback.carman.threads.GeocoderReverseTask;
 import com.silverback.carman.threads.GeocoderTask;
@@ -64,7 +64,7 @@ import java.util.Map;
 public class ServiceRegisterDialog extends DialogFragment implements
         AdapterView.OnItemSelectedListener, TextWatcher {
 
-    private DialogRegisterProviderBinding binding;
+    private DialogRegisterServiceBinding binding;
     private SharedPreferences mSettings;
     private FirebaseFirestore firestore;
     private FragmentSharedModel fragmentModel;
@@ -82,6 +82,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
     private String svcName;
     private String distCode;
     private String userName;
+    private String company;
 
     private int mSidoItemPos, mSigunItemPos, tmpSigunPos;
     private boolean isLocationFetched;
@@ -131,7 +132,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        binding = DialogRegisterProviderBinding.inflate(getLayoutInflater());
+        binding = DialogRegisterServiceBinding.inflate(getLayoutInflater());
         setCancelable(false);
 
         userName = mSettings.getString(Constants.USER_NAME, null);
@@ -139,8 +140,13 @@ public class ServiceRegisterDialog extends DialogFragment implements
         binding.tvCommentLength.setText(String.format("%s/%s", 0, MAX_COMMENT_LENGTH));
         createDistrictSpinners();
 
+        ArrayAdapter<CharSequence> companyAdapter = ArrayAdapter.createFromResource(
+                requireContext(), R.array.svc_company, R.layout.spinner_settings_entry);
+        companyAdapter.setDropDownViewResource(R.layout.spinner_settings_dropdown);
+
         binding.spinnerSido.setOnItemSelectedListener(this);
         binding.spinnerSigun.setOnItemSelectedListener(this);
+        binding.spinnerCompany.setOnItemSelectedListener(this);
         binding.btnCurrentLocation.setOnClickListener(view -> checkPermission());
         binding.etServiceComment.addTextChangedListener(this);
 
@@ -191,9 +197,13 @@ public class ServiceRegisterDialog extends DialogFragment implements
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
-        if(parent == binding.spinnerSido) {
+        if(parent == binding.spinnerCompany) {
+            company = parent.getItemAtPosition(pos).toString();
+
+        } else if(parent == binding.spinnerSido) {
             spinnerTask = ThreadManager.loadDistSpinnerTask(getContext(), opinetModel, pos);
             if(pos != mSidoItemPos) mSigunItemPos = 0;
+
         } else tmpSigunPos = pos;
     }
 
@@ -247,6 +257,13 @@ public class ServiceRegisterDialog extends DialogFragment implements
         binding.spinnerSido.setAdapter(sidoAdapter);
         binding.spinnerSido.setSelection(mSidoItemPos);
 
+        ArrayAdapter<CharSequence> svcAdapter = ArrayAdapter.createFromResource (
+                requireContext(), R.array.svc_company, R.layout.spinner_service_name
+        );
+        svcAdapter.setDropDownViewResource(R.layout.spinner_service_name_dropdown);
+        binding.spinnerCompany.setAdapter(svcAdapter);
+
+
         opinetModel.getSpinnerDataList().observe(this, sigunList -> {
             sigunAdapter = new SigunSpinnerAdapter(getContext());
             sigunAdapter.addSigunList(sigunList);
@@ -254,9 +271,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
             binding.spinnerSigun.setSelection(mSigunItemPos);
         });
 
-        ArrayAdapter<CharSequence> companyAdapter = ArrayAdapter.createFromResource(
-                requireContext(), R.array.svc_company, R.layout.spinner_settings_entry);
-        companyAdapter.setDropDownViewResource(R.layout.spinner_settings_dropdown);
+
     }
 
 
@@ -331,7 +346,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
         isRegistered = false;
         binding.progbarRegister.setVisibility(View.VISIBLE);
         binding.progbarRegister.getIndeterminateDrawable().setColorFilter (
-                requireContext().getColor(android.R.color.holo_blue_light),
+                ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
                 android.graphics.PorterDuff.Mode.SRC_IN
         );
 
@@ -346,32 +361,37 @@ public class ServiceRegisterDialog extends DialogFragment implements
         svcData.put("svc_name", svcName);
         svcData.put("phone", binding.etPhone.getText().toString());
         svcData.put("address", mAddress);
+        svcData.put("company", company);
         svcData.put("geopoint", new GeoPoint(mLocation.getLatitude(), mLocation.getLongitude()));
 
         final CollectionReference colRef = firestore.collection("svc_station");
-        colRef.whereEqualTo("svc_name", svcName).get().addOnSuccessListener(snapshot -> {
-            if(snapshot.size() > 0) {
-                for(QueryDocumentSnapshot doc : snapshot) {
-                    GeoPoint geoPoint = (GeoPoint)doc.get("geopoint");
-                    isRegistered = checkGeofenceArea(geoPoint);
-                    uploadServiceComment(doc.getId());
-                    break;
-                }
-            }
+        colRef.whereEqualTo("svc_company", company).whereEqualTo("svc_name", svcName).get()
+                .addOnSuccessListener(snapshot -> {
+                    if(snapshot.size() > 0) {
+                        for(QueryDocumentSnapshot doc : snapshot) {
+                            GeoPoint geoPoint = (GeoPoint)doc.get("geopoint");
+                            isRegistered = checkGeofenceArea(geoPoint);
+                            uploadServiceComment(doc.getId());
+                            break;
+                        }
+                    }
 
-            if(!isRegistered) {
-                firestore.collection("svc_station").add(svcData).addOnSuccessListener(docRef -> {
-                    String docId = docRef.getId();
-                    uploadServiceComment(docId);
-                }).addOnFailureListener(e ->
-                        Toast.makeText(requireContext(), getString(R.string.err_upload), Toast.LENGTH_SHORT).show()
-                );
-            }
+                    if(!isRegistered) {
+                        colRef.add(svcData).addOnSuccessListener(docRef -> {
+                            final String comment = binding.etServiceComment.getText().toString();
+                            if(binding.rbService.getRating() > 0 || !comment.isEmpty()) {
+                                String docId = docRef.getId();
+                                uploadServiceComment(docId);
+                            }
 
-            binding.progbarRegister.setVisibility(View.GONE);
+                        }).addOnFailureListener(e -> Toast.makeText
+                                (requireContext(), getString(R.string.err_upload), Toast.LENGTH_SHORT).show()
+                        );
+                    }
 
-        }).addOnFailureListener(Throwable::printStackTrace);
+                    binding.progbarRegister.setVisibility(View.GONE);
 
+                }).addOnFailureListener(Throwable::printStackTrace);
     }
 
     private FavProviderEntity createFavServiceModel(String docId) {
