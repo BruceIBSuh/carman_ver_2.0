@@ -61,7 +61,7 @@ public class AdvertiseManager {
 
     }
 
-    private boolean isPostingDaysExpired(Date postingDate, int period) {
+    private boolean isAdExpired(Date postingDate, int period) {
         Calendar cal = Calendar.getInstance();
         cal.setTime(postingDate);
         cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + period);
@@ -73,7 +73,7 @@ public class AdvertiseManager {
         return Calendar.getInstance().getTime().after(expired) ;
     }
 
-    public void checkNotificationExpired() {
+    public void checkAlertExpired() {
         CollectionReference colRef = firestore.collection("admin_noti");
         Query query = colRef.orderBy("posting_time", Query.Direction.DESCENDING).limit(1);
         query.get().addOnCompleteListener(task -> {
@@ -109,7 +109,6 @@ public class AdvertiseManager {
             cal.set(Calendar.SECOND, 0);
             Date invisibleTime = cal.getTime();
             isCheckedTimeLapsed = Calendar.getInstance().getTime().after(invisibleTime);
-
         } else isCheckedTimeLapsed = true;
 
         if(isCheckedTimeLapsed) {
@@ -120,7 +119,7 @@ public class AdvertiseManager {
 
                 int postingDays = adObj.days;
                 Date postingDate = adObj.timestamp;
-                boolean isBottomSheetExpired = isPostingDaysExpired(postingDate, postingDays);
+                boolean isBottomSheetExpired = isAdExpired(postingDate, postingDays);
 
                 callback.notifyBottomSheetAd(isBottomSheetExpired, period);
             });
@@ -177,7 +176,7 @@ public class AdvertiseManager {
 
             int postingDays = adObj.days;
             Date postingDate = adObj.timestamp;
-            boolean isExpired = isPostingDaysExpired(postingDate, postingDays);
+            boolean isExpired = isAdExpired(postingDate, postingDays);
 
             if(!isExpired) {
                 FinishingAdDialog finishDialog = new FinishingAdDialog(context);
@@ -219,13 +218,10 @@ public class AdvertiseManager {
     private static class NotificationObj {
         @PropertyName("noti_title")
         public String notiTitle;
-
         @PropertyName("content")
         public String content;
-
         @PropertyName("posting_period")
         public int postingPeriod;
-
         @PropertyName("posting_time")
         public Date postingTime;
     }
@@ -233,13 +229,10 @@ public class AdvertiseManager {
     private static class AdvertiseObj {
         @PropertyName("ad_image")
         public String imgUrl;
-
         @PropertyName("ad_link")
         public String adLink;
-
         @PropertyName("timestamp")
         public Date timestamp;
-
         @PropertyName("ad_days")
         public int days;
     }

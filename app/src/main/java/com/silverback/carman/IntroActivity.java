@@ -72,16 +72,13 @@ public class IntroActivity extends BaseActivity  {
         firestore = FirebaseFirestore.getInstance();
         updateRemoteConfigDefaults();
 
-
         if(getIntent().getBooleanExtra("isGeofencing", false)) {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
         }
 
-
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         defaultDistrict = getResources().getStringArray(R.array.default_district);
-
 
         binding.btnStart.setOnClickListener(view -> {
             binding.pbIntro.setVisibility(View.VISIBLE);
@@ -106,8 +103,7 @@ public class IntroActivity extends BaseActivity  {
                 if(TextUtils.isEmpty(userId)) {
                     isFirstInit = true;
                     firstInitProcess();
-                }
-                else regularInitProcess();
+                } else regularInitProcess();
             }
         });
     }

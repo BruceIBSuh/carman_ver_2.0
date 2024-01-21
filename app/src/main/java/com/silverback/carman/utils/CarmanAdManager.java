@@ -24,7 +24,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 public class CarmanAdManager {
-
     private final Context context;
     private final FirebaseFirestore firestore;
 
@@ -40,10 +39,10 @@ public class CarmanAdManager {
                     DocumentSnapshot document = snapshots.getDocuments().get(0);
                     Date postingDate = document.getDate("timestamp");
                     Long postingPeriod = document.getLong("ad_days");
+
                     if(postingDate != null && postingPeriod != null) {
                         long days = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - postingDate.getTime());
                         File adFile = new File(context.getExternalFilesDir(null), "adEndingImages.jpg");
-
                         if(days > postingPeriod || !adFile.exists()) {
                             String strImage = document.getString("ad_image");
                             downloadImage(strImage);
@@ -62,7 +61,7 @@ public class CarmanAdManager {
             File[] externalStorageVolumes = ContextCompat.getExternalFilesDirs(
                     context.getApplicationContext(), null);
             File primaryExternalStorage = externalStorageVolumes[0];
-            File adFile = new File(primaryExternalStorage, "adEndingImages.jpg");
+            File adFile = new File(primaryExternalStorage, "bottomAd.jpg");
 
             try {
                 URL url = new URL(urlString);

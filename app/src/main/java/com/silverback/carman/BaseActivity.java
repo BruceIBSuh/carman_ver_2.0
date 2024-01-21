@@ -55,7 +55,6 @@ public abstract class BaseActivity extends AppCompatActivity {
             Manifest.permission.ACCESS_COARSE_LOCATION
     };
 
-    //protected Context context;
     protected ConnectivityManager connManager;
     protected PendingIntent pendingIntent;
     protected PermissionCheckUtil permCheckUtil;
@@ -76,7 +75,6 @@ public abstract class BaseActivity extends AppCompatActivity {
             super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
-        //this.context = getApplicationContext();
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
         networkViewModel = new ViewModelProvider(this).get(NetworkBroadcastReceiver.NetworkViewModel.class);
         mRoom = CarmanDatabase.getDatabaseInstance(this);
@@ -165,7 +163,6 @@ public abstract class BaseActivity extends AppCompatActivity {
                     mSettings.getString(Constants.DISTRICT,
                     Arrays.asList(getResources().getStringArray(R.array.default_district)).toString())
             );
-
         } catch(JSONException e) {
             e.printStackTrace();
             return null;
@@ -236,8 +233,8 @@ public abstract class BaseActivity extends AppCompatActivity {
                 sb.append(line);
                 line = br.readLine();
             }
-
-        } catch(IOException e) {e.printStackTrace();
+        } catch(IOException e) {
+            e.printStackTrace();
         } finally {userId = sb.toString();}
 
         return userId;

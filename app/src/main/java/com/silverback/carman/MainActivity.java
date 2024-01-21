@@ -52,6 +52,8 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -92,6 +94,8 @@ public class MainActivity extends BaseActivity implements
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback,
         MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
@@ -159,8 +163,6 @@ public class MainActivity extends BaseActivity implements
     private final ActivityResultLauncher<String[]> multiLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::requestPermCallback);
 
-
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -192,8 +194,7 @@ public class MainActivity extends BaseActivity implements
             final String title = getString(R.string.dlg_main_permguide);
             final String path = remoteConfig.getString("permission_guide");
             downloadDialogContent(title, path, false);
-
-        } else adManager.checkNotificationExpired();
+        } else adManager.checkAlertExpired();
 
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
@@ -226,8 +227,9 @@ public class MainActivity extends BaseActivity implements
                     .commit();
         }).start();
 
-        ExecutorService executorService = Executors.newSingleThreadExecutor();
-        executorService.execute(() -> new CarmanAdManager(MainActivity.this).checkAdPostingPeriod(1));
+
+//        ExecutorService executorService = Executors.newSingleThreadExecutor();
+//        executorService.execute(() -> new CarmanAdManager(MainActivity.this).checkAdPostingPeriod(1));
 
         progbtnList = new ArrayList<>();
         progbtnList.add(binding.progbtnGas);
@@ -482,18 +484,29 @@ public class MainActivity extends BaseActivity implements
     }
 
     @Override
-    public void initAdSequence(String title, String content, boolean isNotificationExpired) {
-        if(isNotificationExpired) {
-            boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
-            if(isBottomSheetAdConfig) {
-                int period = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
-                boolean isChecked = mSettings.getBoolean("isAdBottom", false);
-                long checkedTime = mSettings.getLong("checkedTime", -1);
-                adManager.checkBottomSheetAdVisible(period, checkedTime, isChecked);
-            }
+    public void initAdSequence(String title, String content, boolean isExpired) {
+        boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
+        log.i("isBottomAd: %s", isBottomSheetAdConfig);
+        if(isBottomSheetAdConfig) {
+            int period = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
+            boolean isChecked = mSettings.getBoolean("isAdBottom", false);
+            long checkedTime = mSettings.getLong("checkedTime", -1);
+            adManager.checkBottomSheetAdVisible(period, checkedTime, isChecked);
+        }
 
-        } else {
-            binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
+//        if(isExpired) {
+//            boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
+//            if(isBottomSheetAdConfig) {
+//                int period = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
+//                boolean isChecked = mSettings.getBoolean("isAdBottom", false);
+//                long checkedTime = mSettings.getLong("checkedTime", -1);
+//                adManager.checkBottomSheetAdVisible(period, checkedTime, isChecked);
+//            }
+//        }
+
+        //else {
+        if(!isExpired) {
+            //binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
             NotificationDialog dialog = new NotificationDialog(title, content);
             dialog.show(getSupportFragmentManager(), dialog.getTag());
 
@@ -501,11 +514,11 @@ public class MainActivity extends BaseActivity implements
                     getSupportFragmentManager().beginTransaction().remove(dialog).commit()
             );
         }
-
     }
 
     @Override
     public void notifyBottomSheetAd(boolean isExpired, int period) {
+        log.i("bottom ad chkbox: %s", isExpired);
         if(isExpired)  binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
         else adManager.showBottomSheetAd(binding, period);
     }
@@ -519,13 +532,13 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void notifyFinishApp() {
-        if (cacheDir.exists()) {
-            for (File file : Objects.requireNonNull(cacheDir.listFiles())) {
-                if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
-                    getApplicationContext().deleteFile(file.getName());
-                }
-            }
-        }
+//        if (cacheDir.exists()) {
+//            for (File file : Objects.requireNonNull(cacheDir.listFiles())) {
+//                if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
+//                    getApplicationContext().deleteFile(file.getName());
+//                }
+//            }
+//        }
 
         firestore.collection("users").document(userId).update("last_logout", FieldValue.serverTimestamp());
         if (CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
