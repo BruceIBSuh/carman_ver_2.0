@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CompoundButton;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -17,11 +18,16 @@ public class NotificationDialog extends DialogFragment {
     private DialogNotificationBinding binding;
     private final String title;
     private final String content;
+    private boolean isChkboxChecked;
+    private boolean isCheckkboxVisible;
 
     public NotificationDialog(String title, String content) {
         this.title = title;
         this.content = content;
         setCancelable(false);
+
+        if(getArguments() != null) isCheckkboxVisible = getArguments().getBoolean("isCheckboxVisible");
+
     }
 
     @Override
@@ -36,11 +42,18 @@ public class NotificationDialog extends DialogFragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
         binding = DialogNotificationBinding.inflate(inflater, null, false);
+        if(isCheckkboxVisible) binding.chkboxNoShow.setVisibility(View.VISIBLE);
+        else binding.chkboxNoShow.setVisibility(View.GONE);
 
         binding.tvNotificationTitle.setText(title);
         binding.tvNotificationContent.setText(content);
+        binding.chkboxNoShow.setOnCheckedChangeListener((compoundButton, isChecked) -> {
+            isChkboxChecked = isChecked;
+        });
+
         binding.btnExit.setOnClickListener(btn -> {
             Bundle result = new Bundle();
+            result.putBoolean("isChkboxChecked", isChkboxChecked);
             result.putBoolean("confirm", true);
             getParentFragmentManager().setFragmentResult("result", result);
             this.dismiss();

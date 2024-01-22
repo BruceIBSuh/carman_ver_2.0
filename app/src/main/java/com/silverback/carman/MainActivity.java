@@ -67,7 +67,6 @@ import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.TodayIsHolidayTask;
 import com.silverback.carman.utils.AdvertiseManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
-import com.silverback.carman.utils.CarmanAdManager;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.viewmodels.ImageViewModel;
@@ -85,8 +84,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class MainActivity extends BaseActivity implements
         StationGasAdapter.OnGasAdapterListener,
@@ -107,7 +104,7 @@ public class MainActivity extends BaseActivity implements
     private StorageReference storageRef;
     private FragmentTransaction fragmentTransaction;
     private AdvertiseManager adManager;
-    private File cacheDir;
+    private File externalCacheDir;
 
     private ActivityMainBinding binding;
     private ActionBar actionBar;
@@ -187,14 +184,14 @@ public class MainActivity extends BaseActivity implements
         adManager = new AdvertiseManager(this);
 
         File[] externalCacheDirs = ContextCompat.getExternalCacheDirs(this);
-        if(externalCacheDirs.length > 0) cacheDir = externalCacheDirs[0];
-        else cacheDir = getApplicationContext().getExternalCacheDir();
+        if(externalCacheDirs.length > 0) externalCacheDir = externalCacheDirs[0];
+        else externalCacheDir = getApplicationContext().getExternalCacheDir();
 
         if(isFirstInit) {
             final String title = getString(R.string.dlg_main_permguide);
             final String path = remoteConfig.getString("permission_guide");
             downloadDialogContent(title, path, false);
-        } else adManager.checkAlertExpired();
+        } else adManager.checkNotificationExpired();
 
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
@@ -226,10 +223,6 @@ public class MainActivity extends BaseActivity implements
                     .replace(R.id.nav_host_fragment, mainContentFragment)
                     .commit();
         }).start();
-
-
-//        ExecutorService executorService = Executors.newSingleThreadExecutor();
-//        executorService.execute(() -> new CarmanAdManager(MainActivity.this).checkAdPostingPeriod(1));
 
         progbtnList = new ArrayList<>();
         progbtnList.add(binding.progbtnGas);
@@ -486,7 +479,6 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void initAdSequence(String title, String content, boolean isExpired) {
         boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
-        log.i("isBottomAd: %s", isBottomSheetAdConfig);
         if(isBottomSheetAdConfig) {
             int period = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
             boolean isChecked = mSettings.getBoolean("isAdBottom", false);
@@ -494,31 +486,20 @@ public class MainActivity extends BaseActivity implements
             adManager.checkBottomSheetAdVisible(period, checkedTime, isChecked);
         }
 
-//        if(isExpired) {
-//            boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
-//            if(isBottomSheetAdConfig) {
-//                int period = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
-//                boolean isChecked = mSettings.getBoolean("isAdBottom", false);
-//                long checkedTime = mSettings.getLong("checkedTime", -1);
-//                adManager.checkBottomSheetAdVisible(period, checkedTime, isChecked);
-//            }
-//        }
-
-        //else {
-        if(!isExpired) {
-            //binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
+        if(!isExpired || !mSettings.getBoolean("isNotificationNoShow", false)) {
             NotificationDialog dialog = new NotificationDialog(title, content);
             dialog.show(getSupportFragmentManager(), dialog.getTag());
 
-            getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) ->
-                    getSupportFragmentManager().beginTransaction().remove(dialog).commit()
-            );
+            getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) -> {
+                boolean isChkboxChecked = res.getBoolean("isChkboxChecked", true);
+                mSettings.edit().putBoolean("isNotificationNoShow", isChkboxChecked).apply();
+                getSupportFragmentManager().beginTransaction().remove(dialog).commit();
+            });
         }
     }
 
     @Override
     public void notifyBottomSheetAd(boolean isExpired, int period) {
-        log.i("bottom ad chkbox: %s", isExpired);
         if(isExpired)  binding.getRoot().removeView(binding.includeBottomsheet.bottomSheet);
         else adManager.showBottomSheetAd(binding, period);
     }
@@ -532,13 +513,13 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void notifyFinishApp() {
-//        if (cacheDir.exists()) {
-//            for (File file : Objects.requireNonNull(cacheDir.listFiles())) {
-//                if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
-//                    getApplicationContext().deleteFile(file.getName());
-//                }
-//            }
-//        }
+        if (externalCacheDir.exists()) {
+            for (File file : Objects.requireNonNull(externalCacheDir.listFiles())) {
+                if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
+                    getApplicationContext().deleteFile(file.getName());
+                }
+            }
+        }
 
         firestore.collection("users").document(userId).update("last_logout", FieldValue.serverTimestamp());
         if (CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
@@ -808,7 +789,8 @@ public class MainActivity extends BaseActivity implements
 
         final String[] arrFile = { Constants.SIDO_PRICE, Constants.SIGUN_PRICE };
         for(String fName : arrFile) {
-            File file = new File(cacheDir, fName);
+
+            File file = new File(getCacheDir(), fName);
             Uri uri = Uri.fromFile(file);
             try (InputStream is = getContentResolver().openInputStream(uri);
                  ObjectInputStream ois = new ObjectInputStream(is)) {
@@ -825,6 +807,7 @@ public class MainActivity extends BaseActivity implements
                                 binding.gasStatus.tvCollapsedSidoPrice.setText(priceDiff);
                             }
                         }
+
                         case Constants.SIGUN_PRICE -> {
                             GasPriceRunnable.SigunPrice sigun = (GasPriceRunnable.SigunPrice) x;
                             if (sigun.prodCd.matches(gasCode)) {
@@ -939,7 +922,7 @@ public class MainActivity extends BaseActivity implements
         boolean isFileSaved = false;
 
         try {
-            for(File f : Objects.requireNonNull(cacheDir.listFiles())) {
+            for(File f : Objects.requireNonNull(externalCacheDir.listFiles())) {
                 if(f.getName().contains(path.substring(0, path.indexOf(".")))) {
                     isFileSaved = true;
                     String sb = getFileFromStorage(f);
@@ -957,7 +940,7 @@ public class MainActivity extends BaseActivity implements
 
         if(!isFileSaved) {
             try {
-                File footer = File.createTempFile(path, null, cacheDir);
+                File footer = File.createTempFile(path, null, externalCacheDir);
                 childRef.getFile(footer).addOnSuccessListener(taskSnapshot -> {
                     String sb = getFileFromStorage(footer);
                     if (isFullScreen) showFooterItemContent(title, sb, isHtml);
@@ -972,6 +955,9 @@ public class MainActivity extends BaseActivity implements
             fullSizeDialog = FullSizeDialogUtil.getInstance(title, content, isHTML);
         } else fullSizeDialog.dismiss();
 
+        Bundle arg = new Bundle();
+        arg.putBoolean("isCheckkboxVisible", true);
+        fullSizeDialog.setArguments(arg);
         fullSizeDialog.show(getSupportFragmentManager(), fullSizeDialog.getTag());
         getSupportFragmentManager().setFragmentResultListener("fullSizeDialog", this, (req, res) -> {
             if(res.getBoolean("confirm")) {
@@ -983,6 +969,9 @@ public class MainActivity extends BaseActivity implements
 
     private void showPermGuideContent(String title, String content) {
         NotificationDialog dialog = new NotificationDialog(title, content);
+        Bundle bundle = new Bundle();
+        bundle.putBoolean("isCheckboxVisible", false);
+        dialog.setArguments(bundle);
         dialog.show(getSupportFragmentManager(), dialog.getTag());
         getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) -> {
             if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){

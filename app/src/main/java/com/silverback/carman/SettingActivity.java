@@ -275,6 +275,7 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void onAutoPreferenceChanged(Preference preference, Object value) {
+        log.i("autopreference changed: %s, %s", preference.getKey(), value);
         switch (preference.getKey()) {
             case Constants.AUTO_NAME -> {
                 spinnerAdapter.changeItem(autoNameArray.indexOfKey(autoId), (String) value);
@@ -306,6 +307,7 @@ public class SettingActivity extends BaseActivity implements
             case Constants.AUTO_DATA -> {
                 this.autoInfo = (String) value;
                 if (autoInfo != null) resultIntent.putExtra("autofilter", autoInfo);
+                else mRoom.settingPreferenceModel().updateFuelType(autoId, "B027");
             }
         }
     }

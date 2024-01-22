@@ -224,6 +224,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
 
         fuelPreference = findPreference(Constants.FUEL_TYPE);
+        log.i("fuel type in Dao: %s", autoPref.fuelType);
         assert fuelPreference != null;
         if( Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
             for(int i = 0; i < arrFuelCode.length; i++) {
@@ -232,10 +233,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     break;
                 }
             }
+
         } else fuelPreference.setSummary(autoPref.fuelType);
 
+
         fuelPreference.setOnPreferenceClickListener(preference -> {
-            log.i("fuelType of autoPref: %s", autoPref.fuelType);
+            log.i("fuel pref clicked: %s, %s", autoPref.autoInfo, autoPref.fuelType);
             if(TextUtils.isEmpty(autoPref.autoInfo) || Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
                 settingListDialog = new SettingListDialog(fuelPreference);
                 settingListDialog.show(getChildFragmentManager(), settingListDialog.getTag());
@@ -249,12 +252,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     getChildFragmentManager().beginTransaction().remove(settingListDialog).commit();
                 });
 
-                return true;
-
             } else {
                 Snackbar.make(requireView(), getString(R.string.setting_msg_change_fuel), Snackbar.LENGTH_SHORT).show();
-                return false;
             }
+
+            return true;
 
         });
 
@@ -326,7 +328,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         fragmentModel.getAutoData().observe(this.getViewLifecycleOwner(), jsonArray -> {
             if(jsonArray == null || jsonArray.isNull(0)) {
+                log.i("json auto array: %s", jsonArray);
                 autoInfoPref.setSummaryProvider(pref -> empty);
+                fuelPreference.setSummary(getString(R.string.general_spinner_gasoline));
+                autoPref.fuelType = "B027";
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, null);
 
             } else {
@@ -338,10 +343,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray.toString());
 
                 String engineType = autoInfoList.get(AutoInfo.Engine.ordinal());
+                log.i("fuel changed: %s", engineType);
                 if(!TextUtils.isEmpty(engineType)) {
                     String fuelName = null;
                     String fuelCode = null;
-
                     if(engineType.equals(getString(R.string.pref_auto_gasoline))) {
                         fuelName = getString(R.string.general_spinner_gasoline);
                         fuelCode = "B027";
@@ -360,6 +365,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     }
 
                     if(!TextUtils.isEmpty(fuelName) ) {
+                        autoPref.fuelType = fuelCode;
                         mSettings.edit().putString(Constants.FUEL_TYPE, fuelCode).apply();
                         fuelPreference.setSummary(fuelName);
                     }
@@ -433,15 +439,18 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     public void updateAutoInfo(SettingPreferenceDao.SettingPreference preference) {
         this.autoPref = preference;
-        autoInfoPref.setSummaryProvider(summary -> "");
+        autoInfoPref.setSummaryProvider(summary -> null);
         autoNamePref.setSummary(autoPref.autoName);
+        log.i("Update autoPref: %s", autoPref.autoInfo);
 
         if(!TextUtils.isEmpty(autoPref.autoInfo)) {
             parseAutoData(autoPref.autoInfo);
             autoInfoPref.showProgressBar(true);
             queryAutoMaker(autoInfoList.get(AutoInfo.Maker.ordinal()));
-
-        } else autoInfoPref.setSummaryProvider(summary -> empty);
+        } else {
+            autoInfoPref.setSummaryProvider(summary -> empty);
+            autoPref.fuelType = "B027";
+        }
 
         if(Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
             for(int i = 0; i < arrFuelCode.length; i++) {
@@ -451,7 +460,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 }
             }
 
-        } else fuelPreference.setSummary(autoPref.fuelType);
+        } else {
+            autoPref.fuelType = preference.fuelType;
+            fuelPreference.setSummary(autoPref.fuelType);
+        }
 
         avgMileagePref.setSummary(String.format("%s%4s", df.format(autoPref.avgMileage), unitKM));
         totalMileagePref.setSummary(String.format("%s%4s", df.format(autoPref.totalMileage), unitKM));

@@ -26,13 +26,18 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishingAdDialog;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 public class AdvertiseManager {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(AdvertiseManager.class);
 
     private final Context context;
     private final FirebaseFirestore firestore;
@@ -73,7 +78,7 @@ public class AdvertiseManager {
         return Calendar.getInstance().getTime().after(expired) ;
     }
 
-    public void checkAlertExpired() {
+    public void checkNotificationExpired() {
         CollectionReference colRef = firestore.collection("admin_noti");
         Query query = colRef.orderBy("posting_time", Query.Direction.DESCENDING).limit(1);
         query.get().addOnCompleteListener(task -> {
@@ -89,10 +94,11 @@ public class AdvertiseManager {
 
                     Date postingDate = notiObj.postingTime;
                     Date now = Calendar.getInstance().getTime();
-                    long lapse = now.getTime() - postingDate.getTime();
-                    boolean isExpired = period < TimeUnit.MILLISECONDS.toDays(lapse);
 
-                    callback.initAdSequence(title, content, isExpired);
+                    long lapse = now.getTime() - postingDate.getTime();
+                    boolean isNotificationExpired = period < TimeUnit.MILLISECONDS.toDays(lapse);
+
+                    callback.initAdSequence(title, content, isNotificationExpired);
                 }
             }
         });
@@ -112,7 +118,7 @@ public class AdvertiseManager {
         } else isCheckedTimeLapsed = true;
 
         if(isCheckedTimeLapsed) {
-            queryAdvertise("ad_bottom").addOnSuccessListener(querySnapshot -> {
+            queryAdvertise("ad_opening").addOnSuccessListener(querySnapshot -> {
                 snapshot = querySnapshot.getDocuments().get(0);
                 adObj = snapshot.toObject(AdvertiseObj.class);
                 assert adObj != null;
@@ -129,17 +135,20 @@ public class AdvertiseManager {
     public void showBottomSheetAd(ActivityMainBinding binding, int days) {
         RelativeLayout layout = binding.includeBottomsheet.bottomSheet;
         layout.setVisibility(View.VISIBLE);
+
+        BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
+        behavior.setHideable(true);
+        behavior.setFitToContents(true);
+        behavior.setDraggable(false);
+
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
         String imgUrl = adObj.imgUrl;
         Glide.with(context).load(imgUrl)
                 .skipMemoryCache(true)
-                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
                 .into(adHolder);
 
-        BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
-        behavior.setHideable(true);
-        behavior.setFitToContents(false);
-        behavior.setDraggable(false);
+
 
         String msg = (days == 1) ?
                 context.getResources().getString(R.string.main_bottomsheet_no_today) :

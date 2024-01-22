@@ -90,26 +90,19 @@ public class GeneralAlertDialog extends DialogFragment {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setView(binding.getRoot()).setPositiveButton(getString(R.string.btn_confirm), (dialog, which) -> {
-            switch(category) {
-                case Constants.GAS:
-                    fragmentModel.getAlertGasResult().setValue(true);
-                    break;
-
-                case Constants.SVC:
-                    fragmentModel.getAlertSvcResult().setValue(true);
-                    break;
-
-                case Constants.BOARD:
+            switch (category) {
+                case Constants.GAS -> fragmentModel.getAlertGasResult().setValue(true);
+                case Constants.SVC -> fragmentModel.getAlertSvcResult().setValue(true);
+                case Constants.BOARD -> {
                     Bundle result = new Bundle();
                     result.putBoolean("confirmed", true);
                     getParentFragmentManager().setFragmentResult("alert", result);
-                    break;
-
-                case Constants.YOUTUBE:
+                }
+                case Constants.YOUTUBE -> {
                     Bundle youtubeResult = new Bundle();
                     youtubeResult.putString("youtubeLink", binding.etYoutubeLink.getText().toString());
                     getParentFragmentManager().setFragmentResult("youtube", youtubeResult);
-                    break;
+                }
             }
 
             dismiss();

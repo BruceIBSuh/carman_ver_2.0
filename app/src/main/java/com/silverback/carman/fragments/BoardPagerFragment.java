@@ -39,6 +39,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.google.firebase.storage.FirebaseStorage;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardPostingAdapter;
@@ -537,6 +538,7 @@ public class BoardPagerFragment extends Fragment implements
             case "BMW" -> R.drawable.emblem_bmw;
             case "렉서스" -> R.drawable.emblem_lexus;
             case "포르쉐" -> R.drawable.emblem_porsche;
+            case "" -> R.drawable.emblem_jaguar;
             default -> -1;
         };
     }
