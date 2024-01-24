@@ -13,7 +13,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -55,8 +54,6 @@ import com.silverback.carman.dialogs.SettingDistSpinnerDialog;
 import com.silverback.carman.dialogs.SettingEditDialog;
 import com.silverback.carman.dialogs.SettingListDialog;
 import com.silverback.carman.dialogs.SettingUserNameDialog;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PermissionCheckUtil;
@@ -79,7 +76,7 @@ import java.util.Objects;
 
 public class SettingPrefFragment extends SettingBaseFragment {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
+    //private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
 
     private final PreferenceChangeListener preferenceCallback;
     private PermissionCheckUtil permUtil;
@@ -224,7 +221,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
 
         fuelPreference = findPreference(Constants.FUEL_TYPE);
-        log.i("fuel type in Dao: %s", autoPref.fuelType);
         assert fuelPreference != null;
         if( Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
             for(int i = 0; i < arrFuelCode.length; i++) {
@@ -238,8 +234,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
 
         fuelPreference.setOnPreferenceClickListener(preference -> {
-            log.i("fuel pref clicked: %s, %s", autoPref.autoInfo, autoPref.fuelType);
-            if(TextUtils.isEmpty(autoPref.autoInfo) || Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
+            if(Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
                 settingListDialog = new SettingListDialog(fuelPreference);
                 settingListDialog.show(getChildFragmentManager(), settingListDialog.getTag());
 
@@ -328,7 +323,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         fragmentModel.getAutoData().observe(this.getViewLifecycleOwner(), jsonArray -> {
             if(jsonArray == null || jsonArray.isNull(0)) {
-                log.i("json auto array: %s", jsonArray);
                 autoInfoPref.setSummaryProvider(pref -> empty);
                 fuelPreference.setSummary(getString(R.string.general_spinner_gasoline));
                 autoPref.fuelType = "B027";
@@ -343,7 +337,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray.toString());
 
                 String engineType = autoInfoList.get(AutoInfo.Engine.ordinal());
-                log.i("fuel changed: %s", engineType);
                 if(!TextUtils.isEmpty(engineType)) {
                     String fuelName = null;
                     String fuelCode = null;
@@ -441,7 +434,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         this.autoPref = preference;
         autoInfoPref.setSummaryProvider(summary -> null);
         autoNamePref.setSummary(autoPref.autoName);
-        log.i("Update autoPref: %s", autoPref.autoInfo);
 
         if(!TextUtils.isEmpty(autoPref.autoInfo)) {
             parseAutoData(autoPref.autoInfo);

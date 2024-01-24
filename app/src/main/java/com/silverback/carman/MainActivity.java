@@ -1,6 +1,5 @@
 package com.silverback.carman;
 
-
 import static com.silverback.carman.fragments.MainContentFragment.ContentType.VIEWPAGER_EXPENSE;
 
 import android.Manifest;
@@ -52,8 +51,6 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -92,8 +89,6 @@ public class MainActivity extends BaseActivity implements
         MainStationFragment.OnStationFragmentCallback,
         MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
-
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
     public enum InfoBoard { GasInfo, EvInfo, HydroInfo }
@@ -104,7 +99,7 @@ public class MainActivity extends BaseActivity implements
     private StorageReference storageRef;
     private FragmentTransaction fragmentTransaction;
     private AdvertiseManager adManager;
-    private File externalCacheDir;
+    private File extCacheDir;
 
     private ActivityMainBinding binding;
     private ActionBar actionBar;
@@ -184,8 +179,8 @@ public class MainActivity extends BaseActivity implements
         adManager = new AdvertiseManager(this);
 
         File[] externalCacheDirs = ContextCompat.getExternalCacheDirs(this);
-        if(externalCacheDirs.length > 0) externalCacheDir = externalCacheDirs[0];
-        else externalCacheDir = getApplicationContext().getExternalCacheDir();
+        if(externalCacheDirs.length > 0) extCacheDir = externalCacheDirs[0];
+        else extCacheDir = getApplicationContext().getExternalCacheDir();
 
         if(isFirstInit) {
             final String title = getString(R.string.dlg_main_permguide);
@@ -477,7 +472,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     @Override
-    public void initAdSequence(String title, String content, boolean isExpired) {
+    public void initAdSequence(String title, String content, boolean isNotificationExpired) {
         boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
         if(isBottomSheetAdConfig) {
             int period = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
@@ -486,13 +481,16 @@ public class MainActivity extends BaseActivity implements
             adManager.checkBottomSheetAdVisible(period, checkedTime, isChecked);
         }
 
-        if(!isExpired || !mSettings.getBoolean("isNotificationNoShow", false)) {
+        if(!isNotificationExpired || !mSettings.getBoolean("isNotiChecked", false)) {
             NotificationDialog dialog = new NotificationDialog(title, content);
+            Bundle args = new Bundle();
+            args.putBoolean("isChkboxVisible", true);
+            dialog.setArguments(args);
             dialog.show(getSupportFragmentManager(), dialog.getTag());
 
             getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) -> {
                 boolean isChkboxChecked = res.getBoolean("isChkboxChecked", true);
-                mSettings.edit().putBoolean("isNotificationNoShow", isChkboxChecked).apply();
+                mSettings.edit().putBoolean("isNotiChecked", isChkboxChecked).apply();
                 getSupportFragmentManager().beginTransaction().remove(dialog).commit();
             });
         }
@@ -513,8 +511,8 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void notifyFinishApp() {
-        if (externalCacheDir.exists()) {
-            for (File file : Objects.requireNonNull(externalCacheDir.listFiles())) {
+        if (extCacheDir.exists()) {
+            for (File file : Objects.requireNonNull(extCacheDir.listFiles())) {
                 if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
                     getApplicationContext().deleteFile(file.getName());
                 }
@@ -922,7 +920,7 @@ public class MainActivity extends BaseActivity implements
         boolean isFileSaved = false;
 
         try {
-            for(File f : Objects.requireNonNull(externalCacheDir.listFiles())) {
+            for(File f : Objects.requireNonNull(extCacheDir.listFiles())) {
                 if(f.getName().contains(path.substring(0, path.indexOf(".")))) {
                     isFileSaved = true;
                     String sb = getFileFromStorage(f);
@@ -940,9 +938,9 @@ public class MainActivity extends BaseActivity implements
 
         if(!isFileSaved) {
             try {
-                File footer = File.createTempFile(path, null, externalCacheDir);
-                childRef.getFile(footer).addOnSuccessListener(taskSnapshot -> {
-                    String sb = getFileFromStorage(footer);
+                File f = File.createTempFile(path, null, extCacheDir);
+                childRef.getFile(f).addOnSuccessListener(taskSnapshot -> {
+                    String sb = getFileFromStorage(f);
                     if (isFullScreen) showFooterItemContent(title, sb, isHtml);
                     else showPermGuideContent(title, sb);
                 });
@@ -955,10 +953,9 @@ public class MainActivity extends BaseActivity implements
             fullSizeDialog = FullSizeDialogUtil.getInstance(title, content, isHTML);
         } else fullSizeDialog.dismiss();
 
-        Bundle arg = new Bundle();
-        arg.putBoolean("isCheckkboxVisible", true);
-        fullSizeDialog.setArguments(arg);
+
         fullSizeDialog.show(getSupportFragmentManager(), fullSizeDialog.getTag());
+
         getSupportFragmentManager().setFragmentResultListener("fullSizeDialog", this, (req, res) -> {
             if(res.getBoolean("confirm")) {
                 binding.appbar.setExpanded(true, true);
@@ -970,9 +967,10 @@ public class MainActivity extends BaseActivity implements
     private void showPermGuideContent(String title, String content) {
         NotificationDialog dialog = new NotificationDialog(title, content);
         Bundle bundle = new Bundle();
-        bundle.putBoolean("isCheckboxVisible", false);
+        bundle.putBoolean("isChkboxVisible", false);
         dialog.setArguments(bundle);
         dialog.show(getSupportFragmentManager(), dialog.getTag());
+
         getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) -> {
             if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
                 checkNotificationPerm();

@@ -5,34 +5,38 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CompoundButton;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 import com.silverback.carman.databinding.DialogNotificationBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class NotificationDialog extends DialogFragment {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(NotificationDialog.class);
 
     private DialogNotificationBinding binding;
     private final String title;
     private final String content;
     private boolean isChkboxChecked;
-    private boolean isCheckkboxVisible;
+    private boolean isChkboxVisible;
 
     public NotificationDialog(String title, String content) {
         this.title = title;
         this.content = content;
         setCancelable(false);
 
-        if(getArguments() != null) isCheckkboxVisible = getArguments().getBoolean("isCheckboxVisible");
+
 
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
+
         return binding.getRoot();
     }
 
@@ -42,7 +46,14 @@ public class NotificationDialog extends DialogFragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
         binding = DialogNotificationBinding.inflate(inflater, null, false);
-        if(isCheckkboxVisible) binding.chkboxNoShow.setVisibility(View.VISIBLE);
+
+        if(getArguments() != null) {
+            isChkboxVisible = getArguments().getBoolean("isChkboxVisible");
+            log.i("isChkboxVisible: %s", isChkboxVisible);
+        }
+
+
+        if(isChkboxVisible) binding.chkboxNoShow.setVisibility(View.VISIBLE);
         else binding.chkboxNoShow.setVisibility(View.GONE);
 
         binding.tvNotificationTitle.setText(title);

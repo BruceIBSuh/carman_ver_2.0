@@ -537,8 +537,9 @@ public class BoardPagerFragment extends Fragment implements
             case "벤츠" -> R.drawable.emblem_mercedes;
             case "BMW" -> R.drawable.emblem_bmw;
             case "렉서스" -> R.drawable.emblem_lexus;
+            case "혼다" -> R.drawable.emblem_honda;
             case "포르쉐" -> R.drawable.emblem_porsche;
-            case "" -> R.drawable.emblem_jaguar;
+            case "재규어" -> R.drawable.emblem_jaguar;
             default -> -1;
         };
     }
