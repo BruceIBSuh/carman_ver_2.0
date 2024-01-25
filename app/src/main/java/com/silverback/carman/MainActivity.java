@@ -51,6 +51,8 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -88,6 +90,8 @@ public class MainActivity extends BaseActivity implements
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback,
         MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
+
+    //private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
@@ -472,7 +476,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     @Override
-    public void initAdSequence(String title, String content, boolean isNotificationExpired) {
+    public void initAdSequence(String title, String content, boolean isNotiExpired) {
         boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
         if(isBottomSheetAdConfig) {
             int period = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
@@ -481,7 +485,7 @@ public class MainActivity extends BaseActivity implements
             adManager.checkBottomSheetAdVisible(period, checkedTime, isChecked);
         }
 
-        if(!isNotificationExpired || !mSettings.getBoolean("isNotiChecked", false)) {
+        if(!isNotiExpired && !mSettings.getBoolean("isNotiChecked", false)) {
             NotificationDialog dialog = new NotificationDialog(title, content);
             Bundle args = new Bundle();
             args.putBoolean("isChkboxVisible", true);
@@ -493,6 +497,9 @@ public class MainActivity extends BaseActivity implements
                 mSettings.edit().putBoolean("isNotiChecked", isChkboxChecked).apply();
                 getSupportFragmentManager().beginTransaction().remove(dialog).commit();
             });
+
+        } else {
+            if(isNotiExpired) mSettings.edit().putBoolean("isNotiChecked", false).apply();
         }
     }
 

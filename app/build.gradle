@@ -7,11 +7,9 @@ plugins {
 android {
     namespace "com.silverback.carman"
     compileSdk 34
-
     //compileSdkVersion 34
     //buildTools 33.0.1
     //buildToolsVersion '33.0.1'
-
     defaultConfig {
         applicationId "com.silverback.carman"
         minSdkVersion 23

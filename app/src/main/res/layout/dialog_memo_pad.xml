@@ -10,7 +10,7 @@
         android:id="@+id/view_memo_title"
         android:layout_width="0dp"
         android:layout_height="35dp"
-        android:background="@color/bgMemoPadTitle"
+        android:background="@android:color/holo_blue_light"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

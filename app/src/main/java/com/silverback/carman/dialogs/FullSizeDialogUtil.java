@@ -57,12 +57,16 @@ public class FullSizeDialogUtil extends DialogFragment {
 
         if(isHTML) {
             binding.webviewContent.loadData(content, "text/html", null);
-            binding.viewswitcher.setDisplayedChild(1);
+            binding.webviewContent.setVisibility(View.VISIBLE);
+            binding.tvContent.setVisibility(View.GONE);
+            //binding.viewswitcher.setDisplayedChild(1);
 
         } else {
+            binding.webviewContent.setVisibility(View.GONE);
+            binding.tvContent.setVisibility(View.VISIBLE);
             binding.tvContent.setText(content);
             binding.tvContent.setMovementMethod(ScrollingMovementMethod.getInstance());
-            binding.viewswitcher.setDisplayedChild(0);
+            //binding.viewswitcher.setDisplayedChild(0);
         }
 
         binding.imgviewClose.setOnClickListener(v -> {
