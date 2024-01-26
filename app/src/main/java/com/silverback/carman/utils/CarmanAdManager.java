@@ -74,6 +74,7 @@ public class CarmanAdManager {
                         if(file.delete()) break;
                     }
                 }
+
                 saveAdImagesInStorage(bitmap, adFile);
 
             } catch (IOException e) { e.printStackTrace(); }

@@ -5,15 +5,27 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.os.Environment;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentManager;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.bumptech.glide.request.target.CustomTarget;
+import com.bumptech.glide.request.target.SimpleTarget;
+import com.bumptech.glide.request.transition.Transition;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.firebase.firestore.CollectionReference;
@@ -26,13 +38,25 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishingAdDialog;
+import com.silverback.carman.dialogs.NotificationDialog;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 public class AdvertiseManager {
@@ -57,6 +81,8 @@ public class AdvertiseManager {
         this.context = context;
         firestore = FirebaseFirestore.getInstance();
         this.callback = (AdManagerCallback)context;
+
+
     }
 
     public Task<QuerySnapshot> queryAdvertise(String category) {
@@ -138,15 +164,47 @@ public class AdvertiseManager {
 
         BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
         behavior.setHideable(true);
-        behavior.setFitToContents(true);
+        //behavior.setFitToContents(false);
         behavior.setDraggable(false);
+
+
 
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
         String imgUrl = adObj.imgUrl;
-        Glide.with(context).load(imgUrl)
+
+        Glide.with(context).asBitmap().load(imgUrl)
                 .skipMemoryCache(true)
                 .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                .into(adHolder);
+                //.into(adHolder);
+                .into(new CustomTarget<Bitmap>() {
+                    @Override
+                    public void onResourceReady(@NonNull Bitmap resource,
+                                                @Nullable @org.jetbrains.annotations.Nullable
+                                                Transition<? super Bitmap> transition) {
+
+                        layout.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+                            @Override
+                            public void onGlobalLayout() {
+                                RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(
+                                        RelativeLayout.LayoutParams.MATCH_PARENT,
+                                        RelativeLayout.LayoutParams.WRAP_CONTENT
+                                );
+
+                                int marginTop = binding.includeBottomsheet.viewHeader.getHeight();
+                                params.setMargins(0, marginTop, 0, 0);
+                                adHolder.setLayoutParams(params);
+                                adHolder.setImageBitmap(resource);
+                                binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                            }
+                        });
+
+
+                    }
+
+                    @Override
+                    public void onLoadCleared(@Nullable @org.jetbrains.annotations.Nullable
+                                              Drawable placeholder) {}
+                });
 
 
 
@@ -223,6 +281,68 @@ public class AdvertiseManager {
         }).addOnFailureListener(e -> callback.notifyFinishApp());
 
     }
+
+    private void downloadAdImage(String urlString) {
+        ExecutorService executorService = Executors.newSingleThreadExecutor();
+        executorService.execute(() -> {
+            boolean isExternalStorageWritable = Environment.getExternalStorageState()
+                    .equals(Environment.MEDIA_MOUNTED);
+            if (!isExternalStorageWritable) return;
+
+            File[] externalStorageVolumes = ContextCompat.getExternalFilesDirs(
+                    context.getApplicationContext(), null);
+            File primaryExternalStorage = externalStorageVolumes[0];
+            File adFile = new File(primaryExternalStorage, "bottomAd.jpg");
+
+            try {
+                URL url = new URL(urlString);
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                InputStream is = conn.getInputStream();
+                BufferedInputStream bis = new BufferedInputStream(is);
+                Bitmap bitmap = BitmapFactory.decodeStream(bis);
+                for (File file : Objects.requireNonNull(primaryExternalStorage.listFiles())) {
+                    if (file.getName().contains("adEndingImages")) {
+                        if (file.delete()) break;
+                    }
+                }
+
+                saveAdImagesInStorage(bitmap, adFile);
+                bis.close();
+                is.close();
+
+            } catch (IOException e) { e.printStackTrace();}
+
+        });
+    }
+
+    private void saveAdImagesInStorage(Bitmap bitmap, File adFile) {
+        byte[] byteAdImage = compressAdImage(bitmap);
+        try(FileOutputStream fos = new FileOutputStream(adFile);
+            BufferedOutputStream bos = new BufferedOutputStream(fos)) {
+            bos.write(byteAdImage);
+
+        } catch(IOException e) { e.printStackTrace();}
+
+    }
+
+    private byte[] compressAdImage(Bitmap bitmap)  {
+        int compressDensity = 100;
+        int streamLength;
+        ByteArrayOutputStream baos;
+        byte[] bmpByteArray;
+
+        do {
+            baos = new ByteArrayOutputStream();
+            bitmap.compress(Bitmap.CompressFormat.JPEG, compressDensity, baos);
+            bmpByteArray = baos.toByteArray();
+            streamLength = bmpByteArray.length;
+            compressDensity -= 5;
+
+        } while (streamLength >= Constants.MAX_CLOSING_AD_SIZE);
+
+        return bmpByteArray;
+    }
+
 
     private static class NotificationObj {
         @PropertyName("noti_title")

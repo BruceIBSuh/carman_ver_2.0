@@ -28,9 +28,6 @@ public class NotificationDialog extends DialogFragment {
         this.title = title;
         this.content = content;
         setCancelable(false);
-
-
-
     }
 
     @Override
