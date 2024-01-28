@@ -164,10 +164,8 @@ public class AdvertiseManager {
 
         BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
         behavior.setHideable(true);
-        //behavior.setFitToContents(false);
+        behavior.setFitToContents(false);
         behavior.setDraggable(false);
-
-
 
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
         String imgUrl = adObj.imgUrl;
@@ -182,9 +180,9 @@ public class AdvertiseManager {
                                                 @Nullable @org.jetbrains.annotations.Nullable
                                                 Transition<? super Bitmap> transition) {
 
-                        layout.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                            @Override
-                            public void onGlobalLayout() {
+                        //layout.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+                            //@Override
+                            //public void onGlobalLayout() {
                                 RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(
                                         RelativeLayout.LayoutParams.MATCH_PARENT,
                                         RelativeLayout.LayoutParams.WRAP_CONTENT
@@ -194,19 +192,15 @@ public class AdvertiseManager {
                                 params.setMargins(0, marginTop, 0, 0);
                                 adHolder.setLayoutParams(params);
                                 adHolder.setImageBitmap(resource);
-                                binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                            }
-                        });
-
-
+                                //binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                            //}
+                        //});
                     }
 
                     @Override
                     public void onLoadCleared(@Nullable @org.jetbrains.annotations.Nullable
                                               Drawable placeholder) {}
                 });
-
-
 
         String msg = (days == 1) ?
                 context.getResources().getString(R.string.main_bottomsheet_no_today) :
@@ -270,11 +264,10 @@ public class AdvertiseManager {
                 AlertDialog.Builder builder = new AlertDialog.Builder(context);
                 builder.setMessage(context.getString(R.string.main_alert_closing_app));
 
-                builder.setPositiveButton(android.R.string.ok, (dialogInterface, i) ->
+                builder.setPositiveButton(context.getString(R.string.btn_confirm), (dialogInterface, i) ->
                                 callback.notifyFinishApp()
-                        ).setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> {});
+                ).setNegativeButton(context.getString(R.string.btn_cancel), (dialogInterface, i) -> {});
 
-                Objects.requireNonNull(builder.create().getWindow()).setBackgroundDrawableResource(android.R.color.holo_green_light);
                 builder.show();
             }
 

@@ -15,7 +15,7 @@ import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(RecyclerItemDecoUtil.class);
+    //private static final LoggingHelper log = LoggingHelperFactory.create(RecyclerItemDecoUtil.class);
 
     private RecyclerStickyHeaderListener mListener;
     private final int dividerHeight;
@@ -66,10 +66,8 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         for(int i = 0; i < parent.getChildCount(); i++) {
             View child = parent.getChildAt(i);
             params = (RecyclerView.LayoutParams)child.getLayoutParams();
-            log.i("bottom margin: %s, %s, %s", padding, params.topMargin, params.bottomMargin);
             int top = child.getBottom();// + params.bottomMargin + padding;
             float bottom = top + dividerHeight + params.topMargin - padding;
-            log.i("divider: %s, %s, %s", padding, top, bottom);
             c.drawRect(left, top, right, bottom, paint);
         }
 
