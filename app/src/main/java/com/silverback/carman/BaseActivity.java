@@ -169,13 +169,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         }
     }
 
-    public DecimalFormat getDecimalFormat() {
-        DecimalFormat df = (DecimalFormat)NumberFormat.getInstance(Locale.getDefault());
-        df.applyPattern("#,###");
-        df.setDecimalSeparatorAlwaysShown(false);
-        return df;
-    }
-
     public static DecimalFormat getDecimalFormatInstance() {
         if(df == null) {
             df = (DecimalFormat) NumberFormat.getInstance(Locale.KOREAN);
@@ -240,7 +233,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         return userId;
     }
 
-    public String getFileFromStorage(File file) {
+    public String readFileFromStorage(File file) {
         StringBuilder sb = new StringBuilder();
         try (InputStream is = new FileInputStream(file.getPath());
              BufferedReader br = new BufferedReader(new InputStreamReader(is))) {

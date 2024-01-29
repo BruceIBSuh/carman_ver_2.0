@@ -11,20 +11,17 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.View;
-import android.view.ViewTreeObserver;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentManager;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.target.CustomTarget;
-import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -38,9 +35,6 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishingAdDialog;
-import com.silverback.carman.dialogs.NotificationDialog;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -51,7 +45,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Objects;
@@ -60,8 +53,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 public class AdvertiseManager {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(AdvertiseManager.class);
 
     private final Context context;
     private final FirebaseFirestore firestore;
@@ -173,28 +164,20 @@ public class AdvertiseManager {
         Glide.with(context).asBitmap().load(imgUrl)
                 .skipMemoryCache(true)
                 .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                //.into(adHolder);
                 .into(new CustomTarget<Bitmap>() {
                     @Override
                     public void onResourceReady(@NonNull Bitmap resource,
                                                 @Nullable @org.jetbrains.annotations.Nullable
                                                 Transition<? super Bitmap> transition) {
+                            RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(
+                                    RelativeLayout.LayoutParams.MATCH_PARENT,
+                                    RelativeLayout.LayoutParams.WRAP_CONTENT
+                            );
 
-                        //layout.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                            //@Override
-                            //public void onGlobalLayout() {
-                                RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(
-                                        RelativeLayout.LayoutParams.MATCH_PARENT,
-                                        RelativeLayout.LayoutParams.WRAP_CONTENT
-                                );
-
-                                int marginTop = binding.includeBottomsheet.viewHeader.getHeight();
-                                params.setMargins(0, marginTop, 0, 0);
-                                adHolder.setLayoutParams(params);
-                                adHolder.setImageBitmap(resource);
-                                //binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                            //}
-                        //});
+                            int marginTop = binding.includeBottomsheet.viewHeader.getHeight();
+                            params.setMargins(0, marginTop, 0, 0);
+                            adHolder.setLayoutParams(params);
+                            adHolder.setImageBitmap(resource);
                     }
 
                     @Override

@@ -51,8 +51,6 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -83,7 +81,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ExecutorService;
 
 public class MainActivity extends BaseActivity implements
         StationGasAdapter.OnGasAdapterListener,
@@ -92,7 +89,6 @@ public class MainActivity extends BaseActivity implements
         MainStationFragment.OnStationFragmentCallback,
         MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
 
-    //private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
@@ -927,31 +923,27 @@ public class MainActivity extends BaseActivity implements
         boolean isHtml = path.contains(".html");
         boolean isFileSaved = false;
 
-        try {
-            for(File f : Objects.requireNonNull(extCacheDir.listFiles())) {
-                if(f.getName().contains(path.substring(0, path.indexOf(".")))) {
-                    isFileSaved = true;
-                    String sb = getFileFromStorage(f);
+        for(File f : Objects.requireNonNull(extCacheDir.listFiles())) {
+            if(f.getName().contains(path.substring(0, path.indexOf(".")))) {
+                isFileSaved = true;
+                String sb = readFileFromStorage(f);
 
-                    if (isFullScreen) showFooterItemContent(title, sb, isHtml);
-                    else showPermGuideContent(title, sb);
+                if (isFullScreen) showFooterItemContent(title, sb, isHtml);
+                else showPermGuideContent(title, sb);
 
-                    break;
-                }
+                break;
             }
-
-        } catch(NullPointerException e) {
-            e.printStackTrace();
         }
 
         if(!isFileSaved) {
             try {
                 File f = File.createTempFile(path, null, extCacheDir);
                 childRef.getFile(f).addOnSuccessListener(taskSnapshot -> {
-                    String sb = getFileFromStorage(f);
+                    String sb = readFileFromStorage(f);
                     if (isFullScreen) showFooterItemContent(title, sb, isHtml);
                     else showPermGuideContent(title, sb);
                 });
+
             } catch (IOException e) { e.printStackTrace(); }
         }
     }
