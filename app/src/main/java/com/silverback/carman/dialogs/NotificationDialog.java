@@ -11,12 +11,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 import com.silverback.carman.databinding.DialogNotificationBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class NotificationDialog extends DialogFragment {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(NotificationDialog.class);
 
     private DialogNotificationBinding binding;
     private final String title;
@@ -46,7 +42,6 @@ public class NotificationDialog extends DialogFragment {
 
         if(getArguments() != null) {
             isChkboxVisible = getArguments().getBoolean("isChkboxVisible");
-            log.i("isChkboxVisible: %s", isChkboxVisible);
         }
 
 
