@@ -63,6 +63,4 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
             WorkManager.getInstance(context).enqueue(workRequest);
         }
     }
-
-
 }

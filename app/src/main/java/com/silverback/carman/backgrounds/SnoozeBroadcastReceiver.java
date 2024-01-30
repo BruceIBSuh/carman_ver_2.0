@@ -11,16 +11,23 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import java.util.concurrent.TimeUnit;
 
 public class SnoozeBroadcastReceiver extends BroadcastReceiver {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(SnoozeBroadcastReceiver.class);
 
     @Override
     public void onReceive(Context context, Intent intent) {
         final int SNOOZE = (int) FirebaseRemoteConfig.getInstance().getLong("geofence_snooze");
         int pause = PreferenceManager.getDefaultSharedPreferences(context).getInt(
                 "snoozeDuration", (SNOOZE > 0) ? SNOOZE : 10);
+
+        log.i("snooze time: %s, %s", SNOOZE, pause);
+
         String providerId = intent.getStringExtra(Constants.GEO_ID);
         String providerName = intent.getStringExtra(Constants.GEO_NAME);
         String providerAddrs = intent.getStringExtra(Constants.GEO_ADDRS);

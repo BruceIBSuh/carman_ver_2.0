@@ -208,8 +208,7 @@ public abstract class BaseActivity extends AppCompatActivity {
             case "E1G" -> resId = R.drawable.logo_e1g;
             case "SKG" -> resId = R.drawable.logo_skg;
             case "ETC" -> resId = R.drawable.logo_anonym;
-            default -> {
-            }
+            default -> {}
         }
 
         return resId;
