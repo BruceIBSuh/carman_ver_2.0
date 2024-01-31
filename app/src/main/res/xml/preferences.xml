@@ -124,6 +124,15 @@
             app:summaryOn="@string/pref_app_geofnece_on"
             app:summaryOff= "@string/pref_app_geofence_off"
             app:layout="@layout/view_switch_pref" />
+
+        <ListPreference
+            app:title="다시 알림"
+            app:key="snoozeDuration"
+            app:entries="@array/pref_snooze_time"
+            app:entryValues="@array/pref_snooze_value"
+            app:defaultValue="MIN"
+            app:useSimpleSummaryProvider="true" />
+
     </PreferenceCategory>
 
     <PreferenceCategory

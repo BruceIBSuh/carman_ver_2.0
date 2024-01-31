@@ -46,7 +46,7 @@ import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
-import com.silverback.carman.dialogs.NotificationDialog;
+import com.silverback.carman.dialogs.OpeningAlertDialog;
 import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
@@ -473,7 +473,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     @Override
-    public void initAdSequence(String title, String content, boolean isNotiExpired) {
+    public void initAdSequence(String title, String content, boolean isAlertExpired) {
         boolean isBottomSheetAdConfig = remoteConfig.getBoolean("ad_bottomsheet_visible");
         if(isBottomSheetAdConfig) {
             int period = (int)remoteConfig.getLong("ad_bottomsheet_no_days");
@@ -482,8 +482,8 @@ public class MainActivity extends BaseActivity implements
             adManager.checkBottomSheetAdVisible(period, checkedTime, isChecked);
         }
 
-        if(!isNotiExpired && !mSettings.getBoolean("isNotiChecked", false)) {
-            NotificationDialog dialog = new NotificationDialog(title, content);
+        if(!isAlertExpired && !mSettings.getBoolean("isNotiChecked", false)) {
+            OpeningAlertDialog dialog = new OpeningAlertDialog(title, content);
             Bundle args = new Bundle();
             args.putBoolean("isChkboxVisible", true);
             dialog.setArguments(args);
@@ -496,7 +496,7 @@ public class MainActivity extends BaseActivity implements
             });
 
         } else {
-            if(isNotiExpired) mSettings.edit().putBoolean("isNotiChecked", false).apply();
+            if(isAlertExpired) mSettings.edit().putBoolean("isNotiChecked", false).apply();
         }
     }
 
@@ -965,7 +965,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void showPermGuideContent(String title, String content) {
-        NotificationDialog dialog = new NotificationDialog(title, content);
+        OpeningAlertDialog dialog = new OpeningAlertDialog(title, content);
         Bundle bundle = new Bundle();
         bundle.putBoolean("isChkboxVisible", false);
         dialog.setArguments(bundle);

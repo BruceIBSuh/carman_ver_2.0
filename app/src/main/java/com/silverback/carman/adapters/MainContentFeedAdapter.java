@@ -329,7 +329,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                             Target<Drawable> target, @NonNull DataSource dataSource,
                             boolean isFirstResource)
                     {
-                        imgview.setScaleType(ImageView.ScaleType.MATRIX);
+                        imgview.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
                         return false;
                     }
                 }).into(imgview);

@@ -34,6 +34,7 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
+
         MainPricePagerFragment.PagerEnum fragment = MainPricePagerFragment.PagerEnum.values()[position];
         return switch (fragment) {
             case DISTRICT -> districtFragment = MainPricePagerFragment.getInstance(fuelCode, 0);

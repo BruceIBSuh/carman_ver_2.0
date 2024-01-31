@@ -6,6 +6,7 @@
     android:layout_height="match_parent"
     android:background="@android:color/white">
     <View
+        android:id="@+id/view_title"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:layout_alignParentStart="true"
@@ -33,6 +34,14 @@
         app:srcCompat="@drawable/ic_arrow_exit_24"
         android:contentDescription="@null" />
 
+    <ProgressBar style="@android:style/Widget.Holo.Light.ProgressBar.Small"
+        android:id="@+id/progbar_footer"
+        android:visibility="gone"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="center"
+        android:layout_centerInParent="true" />
+
     <TextView
         android:id="@+id/tv_content"
         android:visibility="gone"
@@ -54,25 +63,5 @@
         android:layout_alignParentStart="true"
         android:layout_alignParentEnd="true"
         android:background="@android:color/transparent"/>
-    <!--
-    <ViewSwitcher
-        android:id="@+id/viewswitcher"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_below="@id/tv_title"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentEnd="true">
-        <TextView
-            android:id="@+id/tv_content"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="8dp"
-            android:scrollbars="vertical"
-            android:textColor="#202020"/>
-        <WebView
-            android:id="@+id/webview_content"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-    </ViewSwitcher>
-    -->
+
 </RelativeLayout>

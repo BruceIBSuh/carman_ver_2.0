@@ -1,12 +1,9 @@
 package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
-import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.method.ScrollingMovementMethod;
-import android.util.Base64;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,12 +11,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
-import androidx.webkit.WebViewCompat;
 
 import com.silverback.carman.databinding.DialogFullScreenBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 public class FullSizeDialogUtil extends DialogFragment {
 
@@ -50,9 +45,6 @@ public class FullSizeDialogUtil extends DialogFragment {
         this.isHTML = requireArguments().getBoolean("isHtml");
         this.title = requireArguments().getString("title");
         this.content = requireArguments().getString("content");
-
-        PackageInfo webViewPackageInfo = WebViewCompat.getCurrentWebViewPackage(getContext());
-        Log.d("MY_APP_TAG", "WebView version: " + webViewPackageInfo.versionName);
     }
 
     @Override
@@ -63,26 +55,27 @@ public class FullSizeDialogUtil extends DialogFragment {
         binding.tvTitle.setText(title);
 
         if(isHTML) {
+            binding.progbarFooter.setVisibility(View.VISIBLE);
+            binding.progbarFooter.getIndeterminateDrawable().setColorFilter (
+                    ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
+                    android.graphics.PorterDuff.Mode.SRC_IN
+            );
+
             binding.webviewContent.setBackgroundColor(Color.argb(1, 0, 0 ,0));
-            binding.webviewContent.getSettings().setJavaScriptEnabled(true);
-            //String encodedHtml = Base64.encodeToString(content.getBytes(), Base64.NO_PADDING);
             binding.webviewContent.loadData(content, "text/html", null);
-            //binding.webviewContent.loadUrl("http://m.naver.com");
             binding.webviewContent.setWebViewClient(new WebViewClient() {
                 public void onPageFinished(WebView view, String url) {
                     binding.webviewContent.setVisibility(View.VISIBLE);
                     binding.tvContent.setVisibility(View.GONE);
+                    binding.progbarFooter.setVisibility(View.GONE);
                 }
             });
-
-            //binding.viewswitcher.setDisplayedChild(1);
 
         } else {
             binding.webviewContent.setVisibility(View.GONE);
             binding.tvContent.setVisibility(View.VISIBLE);
             binding.tvContent.setText(content);
             binding.tvContent.setMovementMethod(ScrollingMovementMethod.getInstance());
-            //binding.viewswitcher.setDisplayedChild(0);
         }
 
         binding.imgviewClose.setOnClickListener(v -> {

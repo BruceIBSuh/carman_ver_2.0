@@ -3,30 +3,28 @@ package com.silverback.carman.backgrounds;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.preference.PreferenceManager;
+
 import androidx.core.app.NotificationManagerCompat;
+import androidx.preference.PreferenceManager;
 import androidx.work.Constraints;
 import androidx.work.Data;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
-import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
+
+import java.util.Calendar;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 public class SnoozeBroadcastReceiver extends BroadcastReceiver {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(SnoozeBroadcastReceiver.class);
+    public enum  SnoozeDuration { MIN, HOUR, HOURS, EVENING, TONIGHT, TOMORROW }
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        final int SNOOZE = (int) FirebaseRemoteConfig.getInstance().getLong("geofence_snooze");
-        int pause = PreferenceManager.getDefaultSharedPreferences(context).getInt(
-                "snoozeDuration", (SNOOZE > 0) ? SNOOZE : 10);
-
-        log.i("snooze time: %s, %s", SNOOZE, pause);
+        String pause = PreferenceManager.getDefaultSharedPreferences(context).getString("snoozeDuration", "MIN");
+        int snoozeTime = getSnoozeTime(pause);
 
         String providerId = intent.getStringExtra(Constants.GEO_ID);
         String providerName = intent.getStringExtra(Constants.GEO_NAME);
@@ -50,12 +48,39 @@ public class SnoozeBroadcastReceiver extends BroadcastReceiver {
 
         OneTimeWorkRequest snoozeWorkRequest = new OneTimeWorkRequest.Builder(GeofenceNotiWorker.class)
                 .setConstraints(constraints)
-                .setInitialDelay(pause, TimeUnit.MINUTES)
+                .setInitialDelay(snoozeTime, TimeUnit.MINUTES)
                 .setInputData(geoData)
                 .addTag(String.valueOf(notiId))
                 .build();
 
         WorkManager.getInstance(context).enqueue(snoozeWorkRequest);
         NotificationManagerCompat.from(context).cancel(notiId);
+    }
+
+    private int getSnoozeTime(String value) {
+        Calendar cal = Calendar.getInstance(Locale.getDefault());
+        int curHour = cal.get(Calendar.HOUR_OF_DAY);
+        int curMin = cal.get(Calendar.MINUTE);
+        SnoozeDuration snoozeDuration = SnoozeDuration.valueOf(value);
+
+        switch (snoozeDuration) {
+            case MIN -> cal.set(Calendar.MINUTE, curMin + 30);
+            case HOUR -> cal.set(Calendar.HOUR_OF_DAY, curHour + 1);
+            case HOURS -> cal.set(Calendar.HOUR_OF_DAY, curHour + 3);
+            case EVENING -> cal.set(Calendar.HOUR_OF_DAY, 19);
+            case TONIGHT -> cal.set(Calendar.HOUR_OF_DAY, 22);
+            case TOMORROW -> {
+                cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + 1);
+                cal.set(Calendar.HOUR_OF_DAY, 9);
+            }
+        }
+
+        cal.set(Calendar.SECOND, 0);
+        long gap = cal.getTimeInMillis() - System.currentTimeMillis();
+        if(gap > 0) {
+            int min = (int)(gap / (1000 * 60));
+            return Math.max(min, 30);
+        } else return 30;
+
     }
 }

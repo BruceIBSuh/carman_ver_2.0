@@ -143,6 +143,24 @@
         <item>@string/stat_spinner_service</item>
     </string-array>
 
+    <string-array name="pref_snooze_time">
+        <item>@string/pref_snooze_30</item>
+        <item>@string/pref_snooze_60</item>
+        <item>@string/pref_snooze_180</item>
+        <item>@string/pref_snooze_evening</item>
+        <item>@string/pref_snooze_tonight</item>
+        <item>@string/pref_snooze_tomorrow</item>
+    </string-array>
+
+    <string-array name="pref_snooze_value">
+        <item>MIN</item>
+        <item>HOUR</item>
+        <item>HOURS</item>
+        <item>EVENING</item>
+        <item>TONIGHT</item>
+        <item>TOMORROW</item>
+    </string-array>
+
     <string-array name="sido_name">
         <item>@string/pref_spinner_sido_seoul</item>
         <item>@string/pref_spinner_sido_gyunggi</item>

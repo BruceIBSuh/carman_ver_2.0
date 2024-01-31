@@ -12,7 +12,7 @@ import androidx.fragment.app.DialogFragment;
 
 import com.silverback.carman.databinding.DialogNotificationBinding;
 
-public class NotificationDialog extends DialogFragment {
+public class OpeningAlertDialog extends DialogFragment {
 
     private DialogNotificationBinding binding;
     private final String title;
@@ -20,7 +20,7 @@ public class NotificationDialog extends DialogFragment {
     private boolean isChkboxChecked;
     private boolean isChkboxVisible;
 
-    public NotificationDialog(String title, String content) {
+    public OpeningAlertDialog(String title, String content) {
         this.title = title;
         this.content = content;
         setCancelable(false);

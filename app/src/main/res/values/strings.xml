@@ -489,6 +489,14 @@
     <string name="setting_fav_gas">즐겨찾기로 설정한 주유소가 없습니다</string>
     <string name="setting_fav_svc">즐겨찾기로 설정한 서비스센터가 없습니다</string>
 
+    <string name="pref_snooze_30">30분</string>
+    <string name="pref_snooze_60">1시간</string>
+    <string name="pref_snooze_180">3시간</string>
+    <string name="pref_snooze_evening">오늘 늦게</string>
+    <string name="pref_snooze_tonight">오늘 저녁</string>
+    <string name="pref_snooze_tomorrow">내일</string>
+
+
     <string name="location_notify_gps">gps 활성화에 실패하였습니다. 잠시뒤에 다시 시도해 주세요</string>
     <string name="location_notify_network">네트워크 연결에 실패하였습니다. 네트워크를 확인해 주세요</string>
     <string name="location_null">현재 위치를 찾지 못했습니다.\n버튼을 눌러서 현재 위치를 업데이트 해주세요</string>

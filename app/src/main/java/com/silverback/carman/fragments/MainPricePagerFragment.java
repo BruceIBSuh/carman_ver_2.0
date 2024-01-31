@@ -41,7 +41,7 @@ public class MainPricePagerFragment extends Fragment {
     private String fuelCode;
 
     @Keep
-    private MainPricePagerFragment() {}
+    public MainPricePagerFragment() {}
 
     public static MainPricePagerFragment getInstance(String fuelCode, int page) {
         MainPricePagerFragment fragment = new MainPricePagerFragment();

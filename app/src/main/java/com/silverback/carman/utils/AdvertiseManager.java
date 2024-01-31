@@ -96,7 +96,7 @@ public class AdvertiseManager {
     }
 
     public void checkNotificationExpired() {
-        CollectionReference colRef = firestore.collection("admin_noti");
+        CollectionReference colRef = firestore.collection("admin_alert");
         Query query = colRef.orderBy("posting_time", Query.Direction.DESCENDING).limit(1);
         query.get().addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
@@ -321,7 +321,7 @@ public class AdvertiseManager {
 
 
     private static class NotificationObj {
-        @PropertyName("noti_title")
+        @PropertyName("title")
         public String notiTitle;
         @PropertyName("content")
         public String content;
