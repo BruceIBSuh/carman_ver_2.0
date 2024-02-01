@@ -50,6 +50,8 @@
     </declare-styleable>
 
     <declare-styleable name="AutoDataPreference">
+        <attr name="textStyle" format="reference" />
+        <attr name="textColor" format="reference|color"/>
         <attr name="pbAutoData" format="reference" />
         <attr name="showIndicator" format="boolean" />
     </declare-styleable>

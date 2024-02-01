@@ -25,6 +25,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.FragmentResultListener;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
@@ -34,12 +35,14 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.storage.FileDownloadTask;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
@@ -54,6 +57,8 @@ import com.silverback.carman.dialogs.SettingDistSpinnerDialog;
 import com.silverback.carman.dialogs.SettingEditDialog;
 import com.silverback.carman.dialogs.SettingListDialog;
 import com.silverback.carman.dialogs.SettingUserNameDialog;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PermissionCheckUtil;
@@ -63,7 +68,12 @@ import com.silverback.carman.views.AutoDataPreference;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -76,7 +86,7 @@ import java.util.Objects;
 
 public class SettingPrefFragment extends SettingBaseFragment {
 
-    //private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
+    private static final LoggingHelper log = LoggingHelperFactory.create(SettingPrefFragment.class);
 
     private final PreferenceChangeListener preferenceCallback;
     private PermissionCheckUtil permUtil;
@@ -200,7 +210,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
             return true;
         });
 
-
         autoNamePref = findPreference(Constants.AUTO_NAME);
         assert autoNamePref != null;
         autoNamePref.setSummary(autoPref.autoName);
@@ -311,8 +320,31 @@ public class SettingPrefFragment extends SettingBaseFragment {
         Preference licensePref = findPreference("carman_app_license");
         assert licensePref != null;
         licensePref.setOnPreferenceClickListener(v -> {
-            FullSizeDialogUtil dialog = FullSizeDialogUtil.getInstance("License", "Hello World", false);
-            dialog.show(requireActivity().getSupportFragmentManager(), dialog.getTag());
+            final String path = "admin_docs/license.txt";
+            try {
+                File f = File.createTempFile("license", "txt");
+                storage.getReference().child(path).getFile(f).addOnSuccessListener(taskSnapshot -> {
+                    StringBuilder sb = new StringBuilder();
+                    try (InputStream is = new FileInputStream(f);
+                         BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            sb.append(line).append("\n");
+                        }
+
+                        String title = getString(R.string.pref_title_license);
+                        FullSizeDialogUtil dialog = FullSizeDialogUtil.getInstance(title, sb.toString(), false);
+                        dialog.show(requireActivity().getSupportFragmentManager(), dialog.getTag());
+
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    } finally { f.delete(); }
+
+                });
+
+            } catch (IOException e) { e.printStackTrace();}
+
             return true;
         });
     }

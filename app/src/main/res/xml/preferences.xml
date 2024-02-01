@@ -28,7 +28,7 @@
         <com.silverback.carman.views.AutoDataPreference
             app:fragment="com.silverback.carman.fragments.SettingAutoFragment"
             app:key="carman_pref_autodata"
-            app:title="@string/pref_title_autodata" />
+            app:title="@string/pref_title_autodata"  />
 
         <Preference
             app:key="carman_pref_fuelType"

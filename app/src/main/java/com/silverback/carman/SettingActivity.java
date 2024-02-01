@@ -65,8 +65,6 @@ public class SettingActivity extends BaseActivity implements
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
         SharedPreferences.OnSharedPreferenceChangeListener {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(SettingActivity.class);
-
     public static final int REQUEST_PERM_CAMERA = 1000;
 
     private Intent resultIntent;
@@ -175,9 +173,7 @@ public class SettingActivity extends BaseActivity implements
                 Fragment childFragment = getSupportFragmentManager().findFragmentById(R.id.frame_setting);
                 if(childFragment instanceof SettingPrefFragment) {
                     String msg = getString(R.string.pref_msg_block_backpress);
-                    Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT);
-                    sb.getView().setBackgroundColor(getColor(R.color.bgBoardTab));
-                    sb.show();
+                    Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 } else {
                     getSupportFragmentManager().popBackStack();
                     Objects.requireNonNull(getSupportActionBar()).setTitle(getString(R.string.setting_toolbar_title));
@@ -275,7 +271,6 @@ public class SettingActivity extends BaseActivity implements
 
     @Override
     public void onAutoPreferenceChanged(Preference preference, Object value) {
-        log.i("autopreference changed: %s, %s", preference.getKey(), value);
         switch (preference.getKey()) {
             case Constants.AUTO_NAME -> {
                 spinnerAdapter.changeItem(autoNameArray.indexOfKey(autoId), (String) value);
@@ -285,18 +280,15 @@ public class SettingActivity extends BaseActivity implements
             }
 
             case Constants.TOTAL_MILEAGE -> {
-                log.i("Total Mileage changed:%s", value);
                 resultIntent.putExtra("totalMileage", (int) value);
                 mRoom.settingPreferenceModel().updateTotalMileage(autoId, (int) value);
             }
 
             case Constants.AVG_MILEAGE -> {
-                log.i("Avg Mileage changed:%s", value);
                 mRoom.settingPreferenceModel().updateAvgMileage(autoId, (int) value);
             }
 
             case Constants.FUEL_TYPE -> {
-                log.i("Fuel Type changed: %s", value);
                 String fuelCode = (String)value;
                 if(fuelCode.equals("elec") || fuelCode.equals("hydro")) fuelCode = "B027";
 
@@ -321,13 +313,11 @@ public class SettingActivity extends BaseActivity implements
             }
 
             case Constants.DISTRICT -> {
-                log.i("District changed");
                 try {
                     String jsonDist = sharedPreferences.getString(key, null);
                     JSONArray jsonDistArray = new JSONArray(jsonDist);
                     String distCode = jsonDistArray.optString(2);
                     resultIntent.putExtra("distCode", distCode);
-                    log.i("district code: %s", distCode);
                 } catch (JSONException e) {
                     e.printStackTrace();
                 }
@@ -452,7 +442,6 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void updateAutoPreference(int index, int autoId) {
-        log.i("updateAutoPreference:%s, %s", index, autoId);
         this.autoId = autoId;
         resultIntent.putExtra("autoId", autoId);
         prefLiveData = mRoom.settingPreferenceModel().loadAutoPreference(autoId);

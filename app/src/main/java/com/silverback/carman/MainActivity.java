@@ -72,9 +72,12 @@ import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
 import com.silverback.carman.views.StationProgressButton;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -515,10 +518,10 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void notifyFinishApp() {
-        if (extCacheDir.exists()) {
-            for (File file : Objects.requireNonNull(extCacheDir.listFiles())) {
+        if (getCacheDir().exists()) {
+            for (File file : Objects.requireNonNull(getCacheDir().listFiles())) {
                 if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
-                    getApplicationContext().deleteFile(file.getName());
+                    deleteFile(file.getName());
                 }
             }
         }
@@ -1025,6 +1028,21 @@ public class MainActivity extends BaseActivity implements
                 mSettings.getString(Constants.GAS_SEARCH_RADIUS, "2500"),
                 mSettings.getString(Constants.ORDER, "2")
         };
+    }
+
+    private String readFileFromStorage(File file) {
+        StringBuilder sb = new StringBuilder();
+        try (InputStream is = new FileInputStream(file.getPath());
+             BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                sb.append(line).append("\n");
+            }
+            return sb.toString();
+        } catch (IOException e) {
+            e.printStackTrace();
+            return getString(R.string.err_download);
+        }
     }
 }
 

@@ -232,19 +232,4 @@ public abstract class BaseActivity extends AppCompatActivity {
         return userId;
     }
 
-    public String readFileFromStorage(File file) {
-        StringBuilder sb = new StringBuilder();
-        try (InputStream is = new FileInputStream(file.getPath());
-             BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                sb.append(line).append("\n");
-            }
-            return sb.toString();
-        } catch (IOException e) {
-            e.printStackTrace();
-            return getString(R.string.err_download);
-        }
-    }
-
 }

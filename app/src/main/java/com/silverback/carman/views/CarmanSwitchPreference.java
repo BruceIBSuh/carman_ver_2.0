@@ -3,6 +3,8 @@ package com.silverback.carman.views;
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.util.AttributeSet;
 import android.view.View;
@@ -40,7 +42,11 @@ public class CarmanSwitchPreference extends SwitchPreferenceCompat {
 
         if(switchView instanceof SwitchCompat) switchCompat = (SwitchCompat) switchView;
         if(summaryView instanceof TextView) switchSummary = (TextView) summaryView;
-        if(titleView instanceof TextView) ((TextView)titleView).setText(getTitle());
+        if(titleView instanceof TextView) {
+            ((TextView)titleView).setTypeface(null, Typeface.NORMAL);
+            ((TextView)titleView).setTextColor(Color.BLACK);
+            ((TextView)titleView).setText(getTitle());
+        }
         switchCompat.setChecked(isChecked());
 
         if(getKey().equals(Constants.GEOFENCE_SWITCH)) setSummaryByPermission();
