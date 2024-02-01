@@ -13,7 +13,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.PropertyName;
-import com.silverback.carman.BaseActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.CardviewSettingFavoriteBinding;
@@ -62,7 +61,7 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
             binding.tvProviderName.setText(favorite.stationName);
             binding.tvProviderAddrs.setText(favorite.addrsNew);
             if(favorite.company != null) {
-                int imgResource = BaseActivity.getGasStationImage(favorite.company);
+                int imgResource = getGasStationImage(favorite.company);
                 if (imgResource != -1) binding.imgLogo.setImageResource(imgResource);
             }
         }
@@ -81,6 +80,24 @@ public class SettingFavoriteAdapter extends RecyclerView.Adapter<SettingFavorite
                 binding.rbFavorite.setStepSize(0.5f);
                 binding.rbFavorite.setRating(rating);
             }
+        }
+
+        int getGasStationImage(String name) {
+            int resId = -1;
+            switch (name) {
+                case "SKE" -> resId = R.drawable.logo_sk;
+                case "GSC" -> resId = R.drawable.logo_gs;
+                case "HDO" -> resId = R.drawable.logo_hyundai;
+                case "SOL" -> resId = R.drawable.logo_soil;
+                case "RTO" -> resId = R.drawable.logo_pb;
+                case "RTX" -> resId = R.drawable.logo_express;
+                case "NHO" -> resId = R.drawable.logo_nonghyup;
+                case "E1G" -> resId = R.drawable.logo_e1g;
+                case "SKG" -> resId = R.drawable.logo_skg;
+                case "ETC" -> resId = R.drawable.logo_anonym;
+                default -> {}
+            }
+            return resId;
         }
     }
 

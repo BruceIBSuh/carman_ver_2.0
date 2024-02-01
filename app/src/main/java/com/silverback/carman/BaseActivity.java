@@ -195,25 +195,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         return -1;
     }
 
-    public static int getGasStationImage(String name) {
-        int resId = -1;
-        switch (name) {
-            case "SKE" -> resId = R.drawable.logo_sk;
-            case "GSC" -> resId = R.drawable.logo_gs;
-            case "HDO" -> resId = R.drawable.logo_hyundai;
-            case "SOL" -> resId = R.drawable.logo_soil;
-            case "RTO" -> resId = R.drawable.logo_pb;
-            case "RTX" -> resId = R.drawable.logo_express;
-            case "NHO" -> resId = R.drawable.logo_nonghyup;
-            case "E1G" -> resId = R.drawable.logo_e1g;
-            case "SKG" -> resId = R.drawable.logo_skg;
-            case "ETC" -> resId = R.drawable.logo_anonym;
-            default -> {}
-        }
-
-        return resId;
-    }
-
     public String getUserIdFromStorage(Context context) {
         StringBuilder sb = new StringBuilder();
         try (FileInputStream fis = context.openFileInput("userId");
@@ -225,6 +206,7 @@ public abstract class BaseActivity extends AppCompatActivity {
                 sb.append(line);
                 line = br.readLine();
             }
+
         } catch(IOException e) {
             e.printStackTrace();
         } finally {userId = sb.toString();}
