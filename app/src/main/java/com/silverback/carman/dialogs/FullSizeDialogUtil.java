@@ -62,7 +62,7 @@ public class FullSizeDialogUtil extends DialogFragment {
             );
 
             binding.webviewContent.setBackgroundColor(Color.argb(1, 0, 0 ,0));
-            binding.webviewContent.loadData(content, "text/html", null);
+            binding.webviewContent.loadData(content, "text/html;charset=utf-8", "UTF-8");
             binding.webviewContent.setWebViewClient(new WebViewClient() {
                 public void onPageFinished(WebView view, String url) {
                     binding.webviewContent.setVisibility(View.VISIBLE);

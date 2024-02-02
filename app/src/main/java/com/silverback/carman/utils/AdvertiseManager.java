@@ -155,7 +155,7 @@ public class AdvertiseManager {
 
         BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
         behavior.setHideable(true);
-        behavior.setFitToContents(false);
+        //behavior.setFitToContents(false);
         behavior.setDraggable(false);
 
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;

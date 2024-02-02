@@ -17,6 +17,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResult;
@@ -51,6 +52,8 @@ import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -84,6 +87,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class MainActivity extends BaseActivity implements
         StationGasAdapter.OnGasAdapterListener,
@@ -92,6 +97,7 @@ public class MainActivity extends BaseActivity implements
         MainStationFragment.OnStationFragmentCallback,
         MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
@@ -521,7 +527,10 @@ public class MainActivity extends BaseActivity implements
         if (getCacheDir().exists()) {
             for (File file : Objects.requireNonNull(getCacheDir().listFiles())) {
                 if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
-                    deleteFile(file.getName());
+                    if(!file.delete()) {
+                        String msg = getString(R.string.main_footer_delete_tempFile);
+                        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                    }
                 }
             }
         }
@@ -939,6 +948,14 @@ public class MainActivity extends BaseActivity implements
         }
 
         if(!isFileSaved) {
+            for(File f: Objects.requireNonNull(extCacheDir.listFiles())) {
+                Matcher m = Pattern.compile("^[^_\\.]*").matcher(f.getName());
+                if(m.find() && path.contains(m.group())) {
+                    String msg = getString(R.string.file_del_cache_fail);
+                    if(!f.delete()) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                }
+            }
+
             try {
                 File f = File.createTempFile(path, null, extCacheDir);
                 childRef.getFile(f).addOnSuccessListener(taskSnapshot -> {
