@@ -161,6 +161,8 @@ public class AdvertiseManager {
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
         String imgUrl = adObj.imgUrl;
 
+        Glide.with(context).asGif().load(imgUrl).into(adHolder);
+        /*
         Glide.with(context).asBitmap().load(imgUrl)
                 .skipMemoryCache(true)
                 .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
@@ -184,6 +186,8 @@ public class AdvertiseManager {
                     public void onLoadCleared(@Nullable @org.jetbrains.annotations.Nullable
                                               Drawable placeholder) {}
                 });
+
+         */
 
         String msg = (days == 1) ?
                 context.getResources().getString(R.string.main_bottomsheet_no_today) :

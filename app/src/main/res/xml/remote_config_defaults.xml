@@ -4,91 +4,117 @@
     <key>notification_visible</key>
     <value>false</value>
   </entry>
+
   <entry>
     <key>ad_bottomsheet_show</key>
     <value>true</value>
   </entry>
+
   <entry>
     <key>ad_bottomsheet_no_days</key>
     <value>1</value>
   </entry>
+
   <entry>
-    <key>footer_privacy</key>
-    <value>privacy.txt</value>
+    <key>ad_flipper_title</key>
+    <value>ShowRoom</value>
   </entry>
-  <entry>
-    <key>footer_terms</key>
-    <value>termsOfUse.txt</value>
-  </entry>
-  <entry>
-    <key>footer_usage</key>
-    <value>usage.html</value>
-  </entry>
-  <entry>
-    <key>permission_guide</key>
-    <value>permission.txt</value>
-  </entry>
-  <entry>
-    <key>pref_license</key>
-    <value>license.txt</value>
-  </entry>
+
   <entry>
     <key>ad_insert_position</key>
     <value>10</value>
-  </entry>
-  <entry>
-    <key>paging_post</key>
-    <value>10</value>
-  </entry>
-  <entry>
-    <key>paging_comment</key>
-    <value>3</value>
-  </entry>
-  <entry>
-    <key>paging_reply</key>
-    <value>3</value>
   </entry>
 
   <entry>
     <key>ad_insert_first</key>
     <value>true</value>
   </entry>
+
+  <entry>
+    <key>footer_privacy</key>
+    <value>privacy.txt</value>
+  </entry>
+
+  <entry>
+    <key>footer_terms</key>
+    <value>termsOfUse.txt</value>
+  </entry>
+
+  <entry>
+    <key>footer_usage</key>
+    <value>usage.html</value>
+  </entry>
+
+  <entry>
+    <key>permission_guide</key>
+    <value>permission.txt</value>
+  </entry>
+
+  <entry>
+    <key>pref_license</key>
+    <value>license.txt</value>
+  </entry>
+
+  <entry>
+    <key>paging_post</key>
+    <value>10</value>
+  </entry>
+
+  <entry>
+    <key>paging_comment</key>
+    <value>3</value>
+  </entry>
+
+  <entry>
+    <key>paging_reply</key>
+    <value>3</value>
+  </entry>
+
   <entry>
     <key>geofence_radius</key>
     <value>150</value>
   </entry>
+
   <entry>
     <key>update_station_distance</key>
     <value>50</value>
   </entry>
+
   <entry>
     <key>max_fav_stations</key>
     <value>10</value>
   </entry>
+
   <entry>
     <key>geofence_snooze</key>
     <value>10</value>
   </entry>
+
   <entry>
     <key>max_regit_auto</key>
     <value>3</value>
   </entry>
+
   <entry>
     <key>opinet_update_interval</key>
     <value>3600000</value>
   </entry>
+
   <entry>
     <key>stn_comment_limit</key>
     <value>20</value>
   </entry>
+
   <entry>
     <key>memo_length_misc</key>
     <value>50</value>
   </entry>
+
   <entry>
     <key>memo_length_comment</key>
     <value>200</value>
   </entry>
+
   <entry>
     <key>post_comment_length</key>
     <value>200</value>

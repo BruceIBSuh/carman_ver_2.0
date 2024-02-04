@@ -28,7 +28,7 @@ public class MainContentFragment extends Fragment {
         NOTIFICATION,
         FLIPPER_AD,
         VIEWPAGER_EXPENSE,
-        CARLIFE,
+        AUTOLIFE,
         BANNER_AD,
         FOOTER
     }

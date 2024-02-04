@@ -13,7 +13,8 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent" >
+    </ViewFlipper>
 
     <RelativeLayout
         android:layout_width="match_parent"
@@ -24,6 +25,16 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/tv_flipper_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentTop="true"
+            android:textColor="@android:color/darker_gray"
+            android:textStyle="bold" />
+
         <TextView
             android:id="@+id/tv_flip_page"
             android:layout_width="wrap_content"
@@ -49,6 +60,22 @@
             android:text="@string/value_zero"
             android:textSize='@dimen/extraSmall'
             android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tv_ad_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_alignParentBottom="true"
+            android:textSize="@dimen/small"
+            android:textColor="@android:color/darker_gray" />
+        <TextView
+            android:id="@+id/tv_ad_automaker"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_above="@id/tv_ad_title"
+            android:layout_alignParentEnd="true"
+            android:textSize="@dimen/small"
+            android:textColor="@android:color/darker_gray" />
     </RelativeLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
