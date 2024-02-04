@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -24,6 +25,7 @@ import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogSettingUsernameBinding;
 
 import java.util.Date;
+import java.util.regex.Pattern;
 
 public class SettingUserNameDialog extends DialogFragment {
 
@@ -63,6 +65,7 @@ public class SettingUserNameDialog extends DialogFragment {
         binding.etUserName.setText(userName);
         binding.etUserName.requestFocus();
         binding.etUserName.setSelection(userName.length());
+        binding.btnVerify.setEnabled(false);
         binding.etUserName.setOnClickListener(view -> binding.etUserName.getText().clear());
 
         binding.etUserName.addTextChangedListener(new TextWatcher() {
@@ -81,6 +84,10 @@ public class SettingUserNameDialog extends DialogFragment {
             if(TextUtils.isEmpty(userName) || userName.equals(getString(R.string.pref_entry_void))) {
                 String msg = getString(R.string.pref_hint_username);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                return;
+            } else if(!Pattern.matches("^[A-Za-z][\\w\\d._-]?[a-zA-Z0-9]$", userName)) {
+                Log.d("not valid name", userName);
+                Snackbar.make(binding.getRoot(), "no valid name", Snackbar.LENGTH_SHORT).show();
                 return;
             }
 

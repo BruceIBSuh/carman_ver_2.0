@@ -295,18 +295,19 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         flipperBinding.flipperAd.setOutAnimation(context, android.R.anim.slide_out_right);
         flipperBinding.flipperAd.setInAnimation(context, android.R.anim.slide_in_left);
 
-        final int flipTotalPages = (int)config.getLong("viewflipper_total_page");
+        final int totalPage = (int)config.getLong("viewflipper_total_page");
         final String flipTitle = config.getString("ad_flipper_title");
 
         flipperBinding.tvFlipperTitle.setText(flipTitle);
-        flipperBinding.tvTotalPage.setText(String.valueOf(flipTotalPages));
+        //flipperBinding.tvTotalPage.setText(String.valueOf(flipTotalPages));
+        flipperBinding.tvFlipPage.setText(String.format("%s/%s", 1, totalPage));
 
         flipperBinding.flipperAd.getInAnimation().setAnimationListener(new Animation.AnimationListener()
         {
             @Override
             public void onAnimationStart(Animation animation) {
                 int page = flipperBinding.flipperAd.getDisplayedChild();
-                flipperBinding.tvFlipPage.setText(String.valueOf(page + 1));
+                flipperBinding.tvFlipPage.setText(String.format("%s/%s", page + 1, totalPage));
                 flipperBinding.tvAdTitle.setText(flipperList.get(page).getString("ad_title"));
                 flipperBinding.tvAdAutomaker.setText(flipperList.get(page).getString("advertiser"));
             }
