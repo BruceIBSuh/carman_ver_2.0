@@ -50,9 +50,7 @@ public class OpeningAlertDialog extends DialogFragment {
 
         binding.tvNotificationTitle.setText(title);
         binding.tvNotificationContent.setText(content);
-        binding.chkboxNoShow.setOnCheckedChangeListener((compoundButton, isChecked) -> {
-            isChkboxChecked = isChecked;
-        });
+        binding.chkboxNoShow.setOnCheckedChangeListener((compoundButton, isChecked) -> isChkboxChecked = isChecked);
 
         binding.btnExit.setOnClickListener(btn -> {
             Bundle result = new Bundle();

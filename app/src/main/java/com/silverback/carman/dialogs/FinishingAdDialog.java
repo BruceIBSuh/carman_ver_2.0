@@ -57,7 +57,7 @@ public class FinishingAdDialog extends DialogFragment implements View.OnClickLis
 
         Glide.with(this).load(imgUrl)
                 .skipMemoryCache(true)
-                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
                 .into(binding.imgviewFinishAds);
 
 

@@ -49,10 +49,12 @@
         android:id="@+id/frame_bottomsheet_add"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="250dp"
+        android:maxHeight="500dp"
         android:layout_below="@id/view_header"
         android:layout_alignParentStart="true"
         android:layout_alignParentEnd="true"
         android:contentDescription="@null"
-        android:backgroundTint="@android:color/white"/>
+        android:background="@android:color/transparent"/>
 
 </RelativeLayout>

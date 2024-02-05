@@ -97,7 +97,6 @@ public class MainActivity extends BaseActivity implements
         MainStationFragment.OnStationFragmentCallback,
         MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum FooterItem { TERMS, POLICY, USAGE }
@@ -949,8 +948,9 @@ public class MainActivity extends BaseActivity implements
 
         if(!isFileSaved) {
             for(File f: Objects.requireNonNull(extCacheDir.listFiles())) {
-                Matcher m = Pattern.compile("^[^_\\.]*").matcher(f.getName());
-                if(m.find() && path.contains(m.group())) {
+                //Matcher m = Pattern.compile("^[^_\\.]*").matcher(f.getName());
+                if(Pattern.matches("^[^_.]*", f.getName())) {
+                //if(m.find() && path.contains(m.group())) {
                     String msg = getString(R.string.file_del_cache_fail);
                     if(!f.delete()) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
                 }

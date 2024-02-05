@@ -3,8 +3,10 @@ package com.silverback.carman.adapters;
 import static com.silverback.carman.fragments.MainContentFragment.ContentType.VIEWPAGER_EXPENSE;
 
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.LayoutInflater;
@@ -24,7 +26,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.load.resource.gif.GifDrawable;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 import com.google.android.gms.ads.AdRequest;
@@ -34,7 +38,6 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
-import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
@@ -45,13 +48,11 @@ import com.silverback.carman.databinding.MainContentFlipperBinding;
 import com.silverback.carman.databinding.MainContentFooterBinding;
 import com.silverback.carman.databinding.MainContentNotificationBinding;
 import com.silverback.carman.fragments.MainContentFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.YoutubePostingtUtil;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
@@ -69,7 +70,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     private MainContentAdsBinding adsBinding;
     private MainContentCarlifeBinding carlifeBinding;
     private MainContentFooterBinding footerBinding;
-    private ViewFlipper.LayoutParams viewFlipperParams;
+    private ViewFlipper.LayoutParams flipperParams;
 
     private final FirebaseRemoteConfig config;
     private final int flipperTotalPage;
@@ -138,7 +139,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case FLIPPER_AD -> {
                 flipperBinding = MainContentFlipperBinding.inflate(inflater, parent, false);
-                viewFlipperParams = new FrameLayout.LayoutParams (
+                flipperParams = new FrameLayout.LayoutParams (
                         ViewFlipper.LayoutParams.MATCH_PARENT,
                         ViewFlipper.LayoutParams.MATCH_PARENT
                 );
@@ -323,33 +324,69 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private void bindFlipperImages(QueryDocumentSnapshot doc) {
         final ImageView imgview = new ImageView(context);
-        imgview.setLayoutParams(viewFlipperParams);
+        imgview.setLayoutParams(flipperParams);
 
-        Glide.with(context).load(doc.getString("ad_image"))
-                .error(R.drawable.emblem_hyundai)
-                .listener(new RequestListener<>() {
-                    @Override
-                    public boolean onLoadFailed(
-                            @Nullable @org.jetbrains.annotations.Nullable GlideException e,
-                            @Nullable @org.jetbrains.annotations.Nullable Object model,
-                            @NonNull Target<Drawable> target, boolean isFirstResource) {
-                        return false;
-                    }
+        if(Objects.requireNonNull(doc.getString("ad_format")).matches("gif")) {
+            Glide.with(context).asGif().load(doc.getString("ad_image"))
+                    .error(R.drawable.emblem_hyundai)
+                    .skipMemoryCache(true)
+                    .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                    .listener(new RequestListener<>() {
+                        @Override
+                        public boolean onLoadFailed(@Nullable @org.jetbrains.annotations.Nullable GlideException e,
+                                                    @Nullable @org.jetbrains.annotations.Nullable Object model,
+                                                    @NonNull Target<GifDrawable> target, boolean isFirstResource) {
+                            return false;
+                        }
 
-                    @Override
-                    public boolean onResourceReady(
-                            @NonNull Drawable resource, @NonNull Object model,
-                            Target<Drawable> target, @NonNull DataSource dataSource,
-                            boolean isFirstResource)
-                    {
-                        imgview.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-                        flipperBinding.tvAdTitle.setText(doc.getString("ad_title"));
-                        flipperBinding.tvAdAutomaker.setText(doc.getString("advertiser"));
-                        return false;
-                    }
-                }).into(imgview);
+                        @Override
+                        public boolean onResourceReady(@NonNull GifDrawable resource,
+                                                       @NonNull Object model, Target<GifDrawable> target,
+                                                       @NonNull DataSource dataSource,
+                                                       boolean isFirstResource) {
+                            imgview.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                            flipperBinding.tvAdTitle.setText(doc.getString("ad_title"));
+                            flipperBinding.tvAdAutomaker.setText(doc.getString("advertiser"));
+                            resource.start();
+                            return false;
+                        }
+                    }).into(imgview);
+
+        } else {
+            Glide.with(context).load(doc.getString("ad_image"))
+                    .error(R.drawable.emblem_hyundai)
+                    .skipMemoryCache(true)
+                    .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                    .listener(new RequestListener<>() {
+                        @Override
+                        public boolean onLoadFailed(
+                                @Nullable @org.jetbrains.annotations.Nullable GlideException e,
+                                @Nullable @org.jetbrains.annotations.Nullable Object model,
+                                @NonNull Target<Drawable> target, boolean isFirstResource) {
+                            return false;
+                        }
+
+                        @Override
+                        public boolean onResourceReady(
+                                @NonNull Drawable resource, @NonNull Object model,
+                                Target<Drawable> target, @NonNull DataSource dataSource,
+                                boolean isFirstResource)
+                        {
+                            imgview.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                            flipperBinding.tvAdTitle.setText(doc.getString("ad_title"));
+                            flipperBinding.tvAdAutomaker.setText(doc.getString("advertiser"));
+                            return false;
+                        }
+                    }).into(imgview);
+        }
 
         flipperBinding.flipperAd.addView(imgview);
+        imgview.setOnClickListener(view -> {
+            if(!TextUtils.isEmpty(doc.getString("ad_link"))) {
+                Intent adIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(doc.getString("ad_link")));
+                context.startActivity(adIntent);
+            }
+        });
     }
 
     private void attachThumbnailIcon(DocumentSnapshot snapshot, ImageView imgview) {

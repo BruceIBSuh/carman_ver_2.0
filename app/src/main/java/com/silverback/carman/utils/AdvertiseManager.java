@@ -5,11 +5,14 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
@@ -21,6 +24,7 @@ import androidx.fragment.app.FragmentManager;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.bumptech.glide.load.resource.gif.GifDrawable;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.google.android.gms.tasks.Task;
@@ -135,7 +139,7 @@ public class AdvertiseManager {
         } else isCheckedTimeLapsed = true;
 
         if(isCheckedTimeLapsed) {
-            queryAdvertise("ad_opening").addOnSuccessListener(querySnapshot -> {
+            queryAdvertise("opening").addOnSuccessListener(querySnapshot -> {
                 snapshot = querySnapshot.getDocuments().get(0);
                 adObj = snapshot.toObject(AdvertiseObj.class);
                 assert adObj != null;
@@ -155,44 +159,76 @@ public class AdvertiseManager {
 
         BottomSheetBehavior<RelativeLayout> behavior = BottomSheetBehavior.from(layout);
         behavior.setHideable(true);
-        //behavior.setFitToContents(false);
+        behavior.setFitToContents(true);
         behavior.setDraggable(false);
 
         ImageView adHolder = binding.includeBottomsheet.frameBottomsheetAdd;
         String imgUrl = adObj.imgUrl;
+        final int height = adHolder.getMeasuredHeight();
 
-        Glide.with(context).asGif().load(imgUrl).into(adHolder);
-        /*
-        Glide.with(context).asBitmap().load(imgUrl)
-                .skipMemoryCache(true)
-                .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                .into(new CustomTarget<Bitmap>() {
-                    @Override
-                    public void onResourceReady(@NonNull Bitmap resource,
-                                                @Nullable @org.jetbrains.annotations.Nullable
-                                                Transition<? super Bitmap> transition) {
-                            RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(
-                                    RelativeLayout.LayoutParams.MATCH_PARENT,
-                                    RelativeLayout.LayoutParams.WRAP_CONTENT
-                            );
+        RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.MATCH_PARENT,
+                RelativeLayout.LayoutParams.WRAP_CONTENT
+        );
+
+
+        if(adObj.adFormat.matches("gif")) {
+            Glide.with(context).asGif().load(imgUrl)
+                    .skipMemoryCache(true)
+                    .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                    .override(params.width, height)
+                    .into(new CustomTarget<GifDrawable>() {
+                        @Override
+                        public void onResourceReady(@NonNull GifDrawable resource,
+                                                    @Nullable @org.jetbrains.annotations.Nullable
+                                                    Transition<? super GifDrawable> transition) {
+                            int marginTop = binding.includeBottomsheet.viewHeader.getHeight();
+                            params.setMargins(0, marginTop, 0, 0);
+                            adHolder.setLayoutParams(params);
+                            adHolder.setImageDrawable(resource);
+                            resource.start();
+                        }
+
+                        @Override
+                        public void onLoadCleared(@Nullable @org.jetbrains.annotations.Nullable
+                                                  Drawable placeholder) {}
+                    });
+
+
+        } else {
+            Glide.with(context).asBitmap().load(imgUrl)
+                    .skipMemoryCache(true)
+                    .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                    .into(new CustomTarget<Bitmap>() {
+                        @Override
+                        public void onResourceReady(@NonNull Bitmap resource,
+                                                    @Nullable @org.jetbrains.annotations.Nullable
+                                                    Transition<? super Bitmap> transition) {
+
 
                             int marginTop = binding.includeBottomsheet.viewHeader.getHeight();
                             params.setMargins(0, marginTop, 0, 0);
                             adHolder.setLayoutParams(params);
                             adHolder.setImageBitmap(resource);
-                    }
+                        }
 
-                    @Override
-                    public void onLoadCleared(@Nullable @org.jetbrains.annotations.Nullable
-                                              Drawable placeholder) {}
-                });
-
-         */
+                        @Override
+                        public void onLoadCleared(@Nullable @org.jetbrains.annotations.Nullable
+                                                  Drawable placeholder) {}
+                    });
+        }
 
         String msg = (days == 1) ?
                 context.getResources().getString(R.string.main_bottomsheet_no_today) :
                 String.format("%s" + context.getResources().getString(R.string.main_bottomsheet_no_days), days);
         binding.includeBottomsheet.chkbox.setText(msg);
+
+        adHolder.setOnClickListener(view -> {
+            if(!TextUtils.isEmpty(adObj.adLink)) {
+                Intent adIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(adObj.adLink));
+                context.startActivity(adIntent);
+            }
+        });
 
         binding.includeBottomsheet.chkbox.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> isAdChecked = isChecked
@@ -217,7 +253,7 @@ public class AdvertiseManager {
     }
 
     public void showFinishingAd(FragmentManager fm) {
-        queryAdvertise("ad_ending").addOnSuccessListener(querySnapshot -> {
+        queryAdvertise("closing").addOnSuccessListener(querySnapshot -> {
             DocumentSnapshot snapshot = querySnapshot.getDocuments().get(0);
             AdvertiseObj adObj = snapshot.toObject(AdvertiseObj.class);
             assert adObj != null;
@@ -344,5 +380,7 @@ public class AdvertiseManager {
         public Date timestamp;
         @PropertyName("ad_days")
         public int days;
+        @PropertyName("ad_format")
+        public String adFormat;
     }
 }
