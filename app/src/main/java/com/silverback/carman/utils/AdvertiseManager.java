@@ -171,7 +171,6 @@ public class AdvertiseManager {
                 RelativeLayout.LayoutParams.WRAP_CONTENT
         );
 
-
         if(adObj.adFormat.matches("gif")) {
             Glide.with(context).asGif().load(imgUrl)
                     .skipMemoryCache(true)
@@ -185,6 +184,7 @@ public class AdvertiseManager {
                             int marginTop = binding.includeBottomsheet.viewHeader.getHeight();
                             params.setMargins(0, marginTop, 0, 0);
                             adHolder.setLayoutParams(params);
+                            adHolder.setBackgroundColor(ContextCompat.getColor(context, android.R.color.transparent));
                             adHolder.setImageDrawable(resource);
                             resource.start();
                         }

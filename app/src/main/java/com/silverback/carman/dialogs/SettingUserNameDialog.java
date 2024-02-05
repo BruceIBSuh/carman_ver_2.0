@@ -23,6 +23,8 @@ import com.google.firebase.firestore.Transaction;
 import com.google.firebase.firestore.WriteBatch;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogSettingUsernameBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.Date;
 import java.util.regex.Matcher;
@@ -82,18 +84,18 @@ public class SettingUserNameDialog extends DialogFragment {
 
         binding.btnVerify.setOnClickListener(v -> {
             final String userName = binding.etUserName.getText().toString().trim();
-            final String regexp = "(^[A-Za-z가-힣]+)([가-힣\\w\\d._-]?)([가-힣a-zA-Z0-9]{2,10}$)";
-
+            final String regexp = "(^[A-Za-z가-힣]+)([가-힣\\w\\d._-]?)([가-힣a-zA-Z0-9]+$)";
             if(TextUtils.isEmpty(userName) || userName.equals(getString(R.string.pref_entry_void))) {
                 String msg = getString(R.string.pref_hint_username);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
+            } else if(userName.length() < 3 || userName.length() > 10) {
+                String msg = getString(R.string.pref_name_length);
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                return;
             } else if(!Pattern.matches(regexp, userName)) {
-                String msg;
-                Matcher m = Pattern.compile(regexp).matcher(userName);
-                Log.d("Group Count", String.valueOf(m.groupCount()));
-
-                Snackbar.make(binding.getRoot(), "no valid name", Snackbar.LENGTH_SHORT).show();
+                String msg = getString(R.string.pref_invalid_name);
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
             }
 
@@ -137,28 +139,5 @@ public class SettingUserNameDialog extends DialogFragment {
             batch.commit().addOnSuccessListener(aVoid -> {});
             return null;
         });
-    }
-
-    private String checkUserNameValidity(String userName) {
-        String msg = "";
-
-        if(userName.length() < 3 || userName.length() > 10) {
-            msg = "user name must be at least 3 and at most 10 letters including number";
-        } else if(!Pattern.matches("^[a-zA-Z]", userName)) {
-            msg = "user name must begin with a letter";
-        } else if (!Pattern.matches("[a-zA-Z0-9]$", userName)) {
-            msg = "user name must end with a letter or number";
-        } else if (!Pattern.matches("^[a-zA-Z]+[\\w\\d._][a-zA-Z0-9]$", userName)) {
-            msg = "special character can be only _.-";
-        } else {
-            for(char c : userName.toCharArray()) {
-                if(Character.UnicodeBlock.of(c) != Character.UnicodeBlock.BASIC_LATIN
-                        && !Pattern.matches("^[가-힣]{3,10}", userName)) {
-                    msg = "Korean letter must be written in the right way";
-                }
-            }
-        }
-
-        return msg;
     }
 }
