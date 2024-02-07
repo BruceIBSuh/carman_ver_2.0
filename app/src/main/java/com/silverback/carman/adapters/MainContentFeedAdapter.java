@@ -1,5 +1,6 @@
 package com.silverback.carman.adapters;
 
+import static androidx.viewpager2.widget.ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT;
 import static com.silverback.carman.fragments.MainContentFragment.ContentType.VIEWPAGER_EXPENSE;
 
 import android.content.Context;
@@ -21,7 +22,6 @@ import android.widget.ViewFlipper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -39,7 +39,6 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainContentAdsBinding;
 import com.silverback.carman.databinding.MainContentCarlifeBinding;
@@ -63,6 +62,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     private MainContentFragment.ContentType contentType;
     private final MainContentAdapterListener mCallback;
     private final FirebaseFirestore firestore;
+    private MainRecentPostAdapter recentAdapter;
 
     private MainContentNotificationBinding notiBinding;
     private MainContentExpenseBinding expBinding;
@@ -81,21 +81,15 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     public interface MainContentAdapterListener {
         void onClickPostingIcon(int category);
         void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position);
-        void onClickFooterItem(MainActivity.FooterItem item);
+        void onClickFooterItem(MainContentFragment.FooterItem footerItem);
     }
 
-    public MainContentFeedAdapter(FragmentActivity fa, Fragment fragment) {
-        this.mCallback = (MainContentAdapterListener)fa;
+    public MainContentFeedAdapter(Fragment f, int autoId) {
+        this.mCallback = (MainContentAdapterListener)f;
         firestore = FirebaseFirestore.getInstance();
         config = FirebaseRemoteConfig.getInstance();
         flipperTotalPage = (int)config.getLong("viewflipper_total_page");
-
-        mainExpPagerAdapter = new MainExpensePagerAdapter(
-                fragment.getChildFragmentManager(), fragment.getLifecycle()
-        );
-    }
-
-    public void setExpenseFeedParams(int autoId) {
+        mainExpPagerAdapter = new MainExpensePagerAdapter(f.getChildFragmentManager(), f.getLifecycle());
         mainExpPagerAdapter.setInitParams(autoId);
     }
 
@@ -177,11 +171,9 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                     .limit(Constants.MAIN_NOTI_POST_NUM)
                     .addSnapshotListener((querySanpshots, e) -> {
                         if (e != null || querySanpshots == null) return;
-                        MainRecentPostAdapter notiAdapter = new MainRecentPostAdapter(
-                                querySanpshots, BoardNotification, mCallback
-                        );
+                        recentAdapter = new MainRecentPostAdapter(querySanpshots, BoardNotification, mCallback);
+                        notiBinding.recyclerview.setAdapter(recentAdapter);
 
-                        notiBinding.recyclerview.setAdapter(notiAdapter);
                         for (DocumentSnapshot snapshot : querySanpshots) {
                             if (snapshot.get("post_images") != null) {
                                 attachThumbnailIcon(snapshot, notiBinding.thumbnail);
@@ -190,16 +182,17 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                         }
                     });
 
-            case VIEWPAGER_EXPENSE -> expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+            case VIEWPAGER_EXPENSE -> {
+                expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                expBinding.mainPagerExpense.setOffscreenPageLimit(OFFSCREEN_PAGE_LIMIT_DEFAULT);
+            }
 
             case AUTOLIFE -> firestore.collection("user_post").whereEqualTo("isGeneral", true)
                     .orderBy("timestamp", Query.Direction.DESCENDING)
                     .limit(Constants.MAIN_RECENT_POST_NUM)
                     .addSnapshotListener((querySnapshots, e) -> {
                         if (e != null || querySnapshots == null) return;
-                        MainRecentPostAdapter recentAdapter = new MainRecentPostAdapter(
-                                querySnapshots, BoardRecent, mCallback
-                        );
+                        recentAdapter = new MainRecentPostAdapter(querySnapshots, BoardRecent, mCallback);
 
                         carlifeBinding.recyclerCarlife.setAdapter(recentAdapter);
                         for (DocumentSnapshot snapshot : querySnapshots) {
@@ -243,15 +236,15 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case FOOTER -> {
                 footerBinding.tvTerms.setOnClickListener(view ->
-                        mCallback.onClickFooterItem(MainActivity.FooterItem.TERMS)
+                        mCallback.onClickFooterItem(MainContentFragment.FooterItem.TERMS)
                 );
 
                 footerBinding.tvPrivacy.setOnClickListener(view ->
-                        mCallback.onClickFooterItem(MainActivity.FooterItem.POLICY)
+                        mCallback.onClickFooterItem(MainContentFragment.FooterItem.POLICY)
                 );
 
                 footerBinding.tvGuide.setOnClickListener(view ->
-                        mCallback.onClickFooterItem(MainActivity.FooterItem.USAGE)
+                        mCallback.onClickFooterItem(MainContentFragment.FooterItem.USAGE)
                 );
             }
         }
@@ -269,11 +262,9 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                     if(contentType == VIEWPAGER_EXPENSE) {
                         mainExpPagerAdapter.setInitParams((int)payloads.get(0));
                         expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
-                        mainExpPagerAdapter.notifyItemRangeChanged(0, mainExpPagerAdapter.getItemCount());
                     }
 
                     break;
-
                 }
             }
 

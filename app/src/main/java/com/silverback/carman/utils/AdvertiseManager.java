@@ -99,7 +99,7 @@ public class AdvertiseManager {
         return Calendar.getInstance().getTime().after(expired) ;
     }
 
-    public void checkNotificationExpired() {
+    public void checkOpeningAlertExpired() {
         CollectionReference colRef = firestore.collection("admin_alert");
         Query query = colRef.orderBy("posting_time", Query.Direction.DESCENDING).limit(1);
         query.get().addOnCompleteListener(task -> {

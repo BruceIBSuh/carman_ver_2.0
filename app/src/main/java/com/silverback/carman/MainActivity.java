@@ -1,7 +1,5 @@
 package com.silverback.carman;
 
-import static com.silverback.carman.fragments.MainContentFragment.ContentType.VIEWPAGER_EXPENSE;
-
 import android.Manifest;
 import android.content.Intent;
 import android.graphics.Color;
@@ -23,37 +21,27 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
-import com.silverback.carman.adapters.MainContentFeedAdapter;
 import com.silverback.carman.adapters.MainPricePagerAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.ActivityMainBinding;
-import com.silverback.carman.dialogs.FullSizeDialogUtil;
 import com.silverback.carman.dialogs.OpeningAlertDialog;
-import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -68,7 +56,6 @@ import com.silverback.carman.threads.TodayIsHolidayTask;
 import com.silverback.carman.utils.AdvertiseManager;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.viewmodels.ImageViewModel;
 import com.silverback.carman.viewmodels.LocationViewModel;
 import com.silverback.carman.viewmodels.OpinetViewModel;
@@ -83,33 +70,21 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class MainActivity extends BaseActivity implements
         StationGasAdapter.OnGasAdapterListener,
-        MainContentFeedAdapter.MainContentAdapterListener,
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback,
         MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
 
-
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
-    public enum FooterItem { TERMS, POLICY, USAGE }
     public enum InfoBoard { GasInfo, EvInfo, HydroInfo }
-    @Keep
-    private BoardReadFragment readPostFragment;
 
-    private FullSizeDialogUtil fullSizeDialog;
-    private StorageReference storageRef;
-    private FragmentTransaction fragmentTransaction;
+
     private AdvertiseManager adManager;
-    private File extCacheDir;
-
     private ActivityMainBinding binding;
     private ActionBar actionBar;
 
@@ -140,6 +115,7 @@ public class MainActivity extends BaseActivity implements
     private MainEmptyFragment mainEmptyFragment;
     private StationGasAdapter gasAdapter;
     private ApplyImageResourceUtil imgResUtil;
+
 
     private List<StationProgressButton> progbtnList;
     private String[] arrGasCode, gasStationParams;
@@ -187,15 +163,8 @@ public class MainActivity extends BaseActivity implements
         UPDATE_STATION_DISTANCE= (int)remoteConfig.getLong("update_station_distance");
         adManager = new AdvertiseManager(this);
 
-        File[] externalCacheDirs = ContextCompat.getExternalCacheDirs(this);
-        if(externalCacheDirs.length > 0) extCacheDir = externalCacheDirs[0];
-        else extCacheDir = getApplicationContext().getExternalCacheDir();
-
-        if(isFirstInit) {
-            final String title = getString(R.string.dlg_main_permguide);
-            final String path = remoteConfig.getString("permission_guide");
-            downloadDialogContent(title, path, false);
-        } else adManager.checkNotificationExpired();
+        if(isFirstInit) showPermissionGuide();
+        else adManager.checkOpeningAlertExpired();
 
         new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
@@ -217,9 +186,10 @@ public class MainActivity extends BaseActivity implements
         }).start();
 
         new Thread(() -> {
-            mainContentFragment = new MainContentFragment();
+            mainContentFragment = new MainContentFragment(this);
             Bundle args = new Bundle();
             args.putInt("autoId", autoId);
+            args.putString("userId", userId);
             args.putBoolean("isAnimActive", true);
             mainContentFragment.setArguments(args);
             getSupportFragmentManager().beginTransaction()
@@ -366,71 +336,6 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void onNothingSelected(AdapterView<?> adapterView) {}
-
-
-    @Override
-    public void onClickPostingIcon(int category) {
-        Intent boardIntent = new Intent(this, BoardActivity.class);
-        boardIntent.putExtra("category", category);
-        startActivity(boardIntent);
-    }
-
-    @Override
-    public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position) {
-        if(readPostFragment == null) readPostFragment = BoardReadFragment.getInstance();
-        CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
-
-        Bundle bundle = new Bundle();
-        bundle.putBoolean("isLinkedMode", true);
-        bundle.putParcelable("postingObj", toObject);
-        bundle.putInt("page", category);
-        bundle.putInt("position", position);
-        bundle.putString("viewerId", userId);
-        bundle.putString("documentId", snapshot.getId());
-        readPostFragment.setArguments(bundle);
-
-        fragmentTransaction = getSupportFragmentManager().beginTransaction().replace(android.R.id.content, readPostFragment);
-
-        DocumentReference viewerRef = snapshot.getReference().collection("viewers").document(userId);
-        firestore.runTransaction(transaction -> {
-            DocumentSnapshot viewershot = transaction.get(viewerRef);
-            if(!viewershot.exists()) {
-                snapshot.getReference().update("cnt_view", FieldValue.increment(1));
-                Map<String, Object> data = new HashMap<>();
-                data.put("timestamp", FieldValue.serverTimestamp());
-                viewerRef.set(data, SetOptions.merge())
-                        .addOnSuccessListener(aVoid -> fragmentTransaction.commit())
-                        .addOnFailureListener(Throwable::printStackTrace);
-            } else fragmentTransaction.commit();
-
-            return null;
-        });
-
-    }
-
-    @Override
-    public void onClickFooterItem(FooterItem footerItem) {
-        switch (footerItem) {
-            case TERMS -> {
-                String termsOfUse = getString(R.string.main_footer_terms);
-                String termsPath = remoteConfig.getString("footer_terms");
-                downloadDialogContent(termsOfUse, termsPath, true);
-            }
-
-            case POLICY -> {
-                String privacyPolicy = getString(R.string.main_footer_policy);
-                String privacyPath = remoteConfig.getString("footer_privacy");
-                downloadDialogContent(privacyPolicy, privacyPath, true);
-            }
-
-            case USAGE -> {
-                String usage = getString(R.string.main_footer_usage);
-                String usagePath = remoteConfig.getString("footer_usage");
-                downloadDialogContent(usage, usagePath, true);
-            }
-        }
-
-    }
 
     @Override
     public void onStationsSet(int progbtnId) {
@@ -591,6 +496,7 @@ public class MainActivity extends BaseActivity implements
 
             Bundle bundle = new Bundle();
             bundle.putInt("autoId", autoId);
+            bundle.putString("userId", userId);
             bundle.putBoolean("isAnimActive", false);
             mainContentFragment.setArguments(bundle);
             getSupportFragmentManager().beginTransaction()
@@ -847,7 +753,6 @@ public class MainActivity extends BaseActivity implements
             case Constants.REQ_MAIN_EXPENSE_TOTAL -> {
                 int total = resultIntent.getIntExtra("expense", 0);
                 mainContentFragment.updateExpensePagerFeed(autoId, total > 0);
-                mainContentFragment.getContentAdapter().notifyItemChanged(VIEWPAGER_EXPENSE.ordinal(), autoId);
             }
 
             case Constants.REQ_MAIN_SETTING_GENERAL -> updateSettingResult(resultIntent);
@@ -886,7 +791,7 @@ public class MainActivity extends BaseActivity implements
             this.autoId = autoId;
             if(mainContentFragment != null) {
                 mainContentFragment.updateExpensePagerFeed(autoId, true);
-                mainContentFragment.getContentAdapter().notifyItemChanged(VIEWPAGER_EXPENSE.ordinal(), autoId);
+                //mainContentFragment.getContentAdapter().notifyItemChanged(expenseFeed, autoId);
             }
 
             mRoom.settingPreferenceModel().loadAutoPreference(autoId).observe(this, pref -> {
@@ -927,76 +832,42 @@ public class MainActivity extends BaseActivity implements
         if(isHydroRadiusUpdated) stnHydroTask = null;
     }
 
-    private void downloadDialogContent(String title, String path, boolean isFullScreen) {
-        if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
-        StorageReference childRef = storageRef.child("admin_docs").child(path);
+    private void showPermissionGuide() {
+        final String title = getString(R.string.dlg_main_permguide);
+        final String path = "permission.txt";
 
-        boolean isHtml = path.contains(".html");
-        boolean isFileSaved = false;
+        StorageReference childRef = FirebaseStorage.getInstance().getReference().child(path);
+        childRef.getDownloadUrl().addOnSuccessListener(uri -> {
+            File file = new File(uri.toString());
+            StringBuilder sb = new StringBuilder();
 
-        for(File f : Objects.requireNonNull(extCacheDir.listFiles())) {
-            if(f.getName().contains(path.substring(0, path.indexOf(".")))) {
-                isFileSaved = true;
-                String sb = readFileFromStorage(f);
-
-                if (isFullScreen) showFooterItemContent(title, sb, isHtml);
-                else showPermGuideContent(title, sb);
-
-                break;
-            }
-        }
-
-        if(!isFileSaved) {
-            for(File f: Objects.requireNonNull(extCacheDir.listFiles())) {
-                //Matcher m = Pattern.compile("^[^_\\.]*").matcher(f.getName());
-                if(Pattern.matches("^[^_.]*", f.getName())) {
-                //if(m.find() && path.contains(m.group())) {
-                    String msg = getString(R.string.file_del_cache_fail);
-                    if(!f.delete()) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+            try (InputStream is = new FileInputStream(file.getPath());
+                 BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    sb.append(line).append("\n");
                 }
+
+            } catch (IOException e) {
+                e.printStackTrace();
             }
 
-            try {
-                File f = File.createTempFile(path, null, extCacheDir);
-                childRef.getFile(f).addOnSuccessListener(taskSnapshot -> {
-                    String sb = readFileFromStorage(f);
-                    if (isFullScreen) showFooterItemContent(title, sb, isHtml);
-                    else showPermGuideContent(title, sb);
-                });
+            OpeningAlertDialog dialog = new OpeningAlertDialog(title, sb.toString());
+            Bundle bundle = new Bundle();
+            bundle.putBoolean("isChkboxVisible", false);
+            dialog.setArguments(bundle);
+            dialog.show(getSupportFragmentManager(), dialog.getTag());
 
-            } catch (IOException e) { e.printStackTrace(); }
-        }
-    }
-
-    private void showFooterItemContent(String title, String content, boolean isHTML) {
-        if(fullSizeDialog == null) {
-            fullSizeDialog = FullSizeDialogUtil.getInstance(title, content, isHTML);
-        } else fullSizeDialog.dismiss();
-
-
-        fullSizeDialog.show(getSupportFragmentManager(), fullSizeDialog.getTag());
-
-        getSupportFragmentManager().setFragmentResultListener("fullSizeDialog", this, (req, res) -> {
-            if(res.getBoolean("confirm")) {
-                binding.appbar.setExpanded(true, true);
-                fullSizeDialog = null;
-            }
+            getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) -> {
+                if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
+                    checkNotificationPerm();
+                }
+            });
         });
+
+
     }
 
-    private void showPermGuideContent(String title, String content) {
-        OpeningAlertDialog dialog = new OpeningAlertDialog(title, content);
-        Bundle bundle = new Bundle();
-        bundle.putBoolean("isChkboxVisible", false);
-        dialog.setArguments(bundle);
-        dialog.show(getSupportFragmentManager(), dialog.getTag());
-
-        getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) -> {
-            if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
-                checkNotificationPerm();
-            }
-        });
-    }
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void checkNotificationPerm() {
@@ -1045,21 +916,6 @@ public class MainActivity extends BaseActivity implements
                 mSettings.getString(Constants.GAS_SEARCH_RADIUS, "2500"),
                 mSettings.getString(Constants.ORDER, "2")
         };
-    }
-
-    private String readFileFromStorage(File file) {
-        StringBuilder sb = new StringBuilder();
-        try (InputStream is = new FileInputStream(file.getPath());
-             BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                sb.append(line).append("\n");
-            }
-            return sb.toString();
-        } catch (IOException e) {
-            e.printStackTrace();
-            return getString(R.string.err_download);
-        }
     }
 }
 

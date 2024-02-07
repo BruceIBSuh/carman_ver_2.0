@@ -82,20 +82,24 @@ public class MainExpensePagerFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         monthlyExpense = new RecentMonthlyExpense(getViewLifecycleOwner());
-        switch(expensePage){
-            case TotalExpense:
+        switch (expensePage) {
+            case TotalExpense -> {
                 totalBinding = MainContentPagerTotalBinding.inflate(inflater, container, false);
                 String month = String.valueOf(calendar.get(Calendar.MONTH) + 1);
                 totalBinding.tvSubtitleMonth.setText(month);
                 monthlyExpense.queryThisMonthExpense();
                 return totalBinding.getRoot();
+            }
 
-            case ConfigExpense:
+            case ConfigExpense -> {
                 expConfigBinding = MainContentPagerConfigBinding.inflate(inflater, container, false);
                 monthlyExpense.setMonthlyExpenseConfig();
                 return expConfigBinding.getRoot();
+            }
 
-            default: return null;
+            default -> {
+                return null;
+            }
 
         }
     }
@@ -202,10 +206,10 @@ public class MainExpensePagerFragment extends Fragment {
                 queryMonthlyExpense(start, end).observe(lifeCycleOwner, expenses -> {
                     count++;
                     for(ExpenseBaseDao.ExpenseByMonth expense : expenses) {
-                        switch(index) {
-                            case 1: arrExpense[1] += expense.totalExpense;break;
-                            case 2: arrExpense[2] += expense.totalExpense;break;
-                            default: break;
+                        switch (index) {
+                            case 1 -> arrExpense[1] += expense.totalExpense;
+                            case 2 -> arrExpense[2] += expense.totalExpense;
+                            default -> {}
                         }
                     }
 

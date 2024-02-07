@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/main_fav_price"
     android:padding="8dp"
-    tools:context=".fragments.MainPricePagerFragment">
+    tools:context=".fragments.MainGasPricePagerFragment">
 
     <com.silverback.carman.views.OpinetStationPriceView
         android:id="@+id/stnPriceView"

@@ -9,6 +9,8 @@ import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
 
+import androidx.annotation.NonNull;
+
 import com.silverback.carman.R;
 
 public class ExpenseConfigView extends View {
@@ -43,9 +45,7 @@ public class ExpenseConfigView extends View {
             arrArcColor[1] = ta.getColor(R.styleable.ExpenseConfigView_svcColor, 0);
             arrArcColor[2] = ta.getColor(R.styleable.ExpenseConfigView_washColor, 0);
             arrArcColor[3] = ta.getColor(R.styleable.ExpenseConfigView_miscColor, 0);
-        } finally {
-            ta.recycle();
-        }
+        } finally { ta.recycle(); }
     }
 
     private void init(){
@@ -79,7 +79,7 @@ public class ExpenseConfigView extends View {
     }
 
     @Override
-    protected void onDraw(Canvas canvas) {
+    protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
         final float radius = (float)mViewHeight/2;
         final float left = (float)mViewWidth / 2 - radius;

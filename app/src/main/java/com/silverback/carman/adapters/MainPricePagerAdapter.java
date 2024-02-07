@@ -6,7 +6,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.adapter.FragmentViewHolder;
 
-import com.silverback.carman.fragments.MainPricePagerFragment;
+import com.silverback.carman.fragments.MainGasPricePagerFragment;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 
@@ -18,8 +18,8 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
 
     private enum PricePage { DISTRICT, FAVORITE }
 
-    private MainPricePagerFragment districtFragment;
-    private MainPricePagerFragment favStationFragment;
+    private MainGasPricePagerFragment districtFragment;
+    private MainGasPricePagerFragment favStationFragment;
     private String fuelCode;
 
 
@@ -35,10 +35,10 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
     @Override
     public Fragment createFragment(int position) {
 
-        MainPricePagerFragment.PagerEnum fragment = MainPricePagerFragment.PagerEnum.values()[position];
+        MainGasPricePagerFragment.PagerEnum fragment = MainGasPricePagerFragment.PagerEnum.values()[position];
         return switch (fragment) {
-            case DISTRICT -> districtFragment = MainPricePagerFragment.getInstance(fuelCode, 0);
-            case FAVORITE -> favStationFragment = MainPricePagerFragment.getInstance(fuelCode, 1);
+            case DISTRICT -> districtFragment = MainGasPricePagerFragment.getInstance(fuelCode, 0);
+            case FAVORITE -> favStationFragment = MainGasPricePagerFragment.getInstance(fuelCode, 1);
         };
 
     }
@@ -58,6 +58,6 @@ public class MainPricePagerAdapter extends FragmentStateAdapter {
 
     @Override
     public int getItemCount() {
-        return MainPricePagerFragment.PagerEnum.values().length;
+        return MainGasPricePagerFragment.PagerEnum.values().length;
     }
 }

@@ -25,7 +25,7 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
-public class MainPricePagerFragment extends Fragment {
+public class MainGasPricePagerFragment extends Fragment {
 
     public enum PagerEnum { DISTRICT, FAVORITE }
 
@@ -41,10 +41,10 @@ public class MainPricePagerFragment extends Fragment {
     private String fuelCode;
 
     @Keep
-    public MainPricePagerFragment() {}
+    public MainGasPricePagerFragment() {}
 
-    public static MainPricePagerFragment getInstance(String fuelCode, int page) {
-        MainPricePagerFragment fragment = new MainPricePagerFragment();
+    public static MainGasPricePagerFragment getInstance(String fuelCode, int page) {
+        MainGasPricePagerFragment fragment = new MainGasPricePagerFragment();
         Bundle args = new Bundle();
         args.putInt("page", page);
         args.putString("fuelCode", fuelCode);

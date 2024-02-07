@@ -100,10 +100,8 @@ public class IntroActivity extends BaseActivity  {
 
             } else {
                 new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
-                if(TextUtils.isEmpty(userId)) {
-                    isFirstInit = true;
-                    firstInitProcess();
-                } else regularInitProcess();
+                if(TextUtils.isEmpty(userId)) firstInitProcess();
+                else regularInitProcess();
             }
         });
     }
@@ -122,6 +120,7 @@ public class IntroActivity extends BaseActivity  {
     }
 
     private void firstInitProcess() {
+        isFirstInit = true;
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 FirebaseUser firebaseUser = mAuth.getCurrentUser();
@@ -180,8 +179,8 @@ public class IntroActivity extends BaseActivity  {
                     if(alertDialog != null) alertDialog.dismiss();
                     binding.pbIntro.setVisibility(View.GONE);
                     binding.viewStarterOn.setVisibility(View.GONE);
-                });
-                snackbar.show();
+                }).show();
+
             }
         });
 
