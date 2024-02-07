@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.RelativeLayout;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -44,13 +45,21 @@ public class OpeningAlertDialog extends DialogFragment {
             isChkboxVisible = getArguments().getBoolean("isChkboxVisible");
         }
 
-
         if(isChkboxVisible) binding.chkboxNoShow.setVisibility(View.VISIBLE);
-        else binding.chkboxNoShow.setVisibility(View.GONE);
+        else {
+            binding.chkboxNoShow.setVisibility(View.GONE);
+            RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams)
+                    binding.btnExit.getLayoutParams();
+            params.addRule(RelativeLayout.ALIGN_PARENT_START);
+            params.addRule(RelativeLayout.ALIGN_PARENT_END);
+            binding.btnExit.setLayoutParams(params);
+        }
 
         binding.tvNotificationTitle.setText(title);
         binding.tvNotificationContent.setText(content);
-        binding.chkboxNoShow.setOnCheckedChangeListener((compoundButton, isChecked) -> isChkboxChecked = isChecked);
+        binding.chkboxNoShow.setOnCheckedChangeListener(
+                (compoundButton, isChecked) -> isChkboxChecked = isChecked
+        );
 
         binding.btnExit.setOnClickListener(btn -> {
             Bundle result = new Bundle();

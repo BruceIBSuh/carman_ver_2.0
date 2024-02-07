@@ -73,6 +73,7 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
 
     private FullSizeDialogUtil fullSizeDialog;
     private final Context context;
+    private File extCacheDir;
     private int autoId;
     private String userId;
     private boolean isAnimActive;
@@ -94,6 +95,11 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
         locationViewModel = new ViewModelProvider(this).get(LocationViewModel.class);
         fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         fragmentSharedModel.isMainNumAnimated().setValue(isAnimActive);
+
+        File[] externalCacheDirs = ContextCompat.getExternalCacheDirs(context);
+        if(externalCacheDirs.length > 0) extCacheDir = externalCacheDirs[0];
+        else extCacheDir = context.getApplicationContext().getExternalCacheDir();
+
     }
 
     @Override
@@ -201,7 +207,7 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
         boolean isHtml = path.contains(".html");
         boolean isFileSaved = false;
 
-        for(File f : Objects.requireNonNull(context.getFilesDir().listFiles())) {
+        for(File f : Objects.requireNonNull(extCacheDir.listFiles())) {
             if(f.getName().contains(path.substring(0, path.indexOf(".")))) {
                 isFileSaved = true;
                 String sb = readFileFromStorage(f);
@@ -212,7 +218,7 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
         }
 
         if(!isFileSaved) {
-            for(File f: Objects.requireNonNull(context.getFilesDir().listFiles())) {
+            for(File f: Objects.requireNonNull(extCacheDir.listFiles())) {
                 if(Pattern.matches(f.getName() + "[^_.]*", f.getName())) {
                     String msg = getString(R.string.file_del_cache_fail);
                     if(!f.delete()) Toast.makeText(getActivity(), msg, Toast.LENGTH_SHORT).show();
@@ -220,9 +226,9 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
             }
 
             try {
-                File f = File.createTempFile(path, null, context.getFilesDir());
-                childRef.getFile(f).addOnSuccessListener(taskSnapshot -> {
-                    String sb = readFileFromStorage(f);
+                File file = File.createTempFile(path, null, extCacheDir);
+                childRef.getFile(file).addOnSuccessListener(taskSnapshot -> {
+                    String sb = readFileFromStorage(file);
                     showFooterItemContent(title, sb, isHtml);
                 });
 

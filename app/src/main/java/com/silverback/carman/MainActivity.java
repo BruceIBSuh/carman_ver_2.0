@@ -42,6 +42,8 @@ import com.silverback.carman.dialogs.OpeningAlertDialog;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -69,6 +71,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -80,6 +83,8 @@ public class MainActivity extends BaseActivity implements
         MainStationFragment.OnStationFragmentCallback,
         MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
+
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum InfoBoard { GasInfo, EvInfo, HydroInfo }
 
@@ -89,6 +94,7 @@ public class MainActivity extends BaseActivity implements
     private ActionBar actionBar;
 
     private FirebaseFirestore firestore;
+    private StorageReference storageRef;
     private FirebaseRemoteConfig remoteConfig;
 
     private LocationViewModel locationModel;
@@ -409,7 +415,9 @@ public class MainActivity extends BaseActivity implements
             });
 
         } else {
-            if(isAlertExpired) mSettings.edit().putBoolean("isNotiChecked", false).apply();
+            if(isAlertExpired) {
+                mSettings.edit().putBoolean("isNotiChecked", false).apply();
+            }
         }
     }
 
@@ -834,35 +842,30 @@ public class MainActivity extends BaseActivity implements
 
     private void showPermissionGuide() {
         final String title = getString(R.string.dlg_main_permguide);
-        final String path = "permission.txt";
+        if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
+        storageRef.child("admin_docs/permission.txt").getDownloadUrl().addOnSuccessListener(uri -> {
+            new Thread(() -> {
+                try {
+                    URL url = new URL(uri.toString());
+                    InputStreamReader isr = new InputStreamReader(url.openStream());
+                    BufferedReader bufferedReader = new BufferedReader(isr);
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = bufferedReader.readLine()) != null) {
+                        sb.append(line);
+                        sb.append("\n"); // Add a new line character
+                    }
+                    bufferedReader.close();
 
-        StorageReference childRef = FirebaseStorage.getInstance().getReference().child(path);
-        childRef.getDownloadUrl().addOnSuccessListener(uri -> {
-            File file = new File(uri.toString());
-            StringBuilder sb = new StringBuilder();
-
-            try (InputStream is = new FileInputStream(file.getPath());
-                 BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    sb.append(line).append("\n");
-                }
-
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-
-            OpeningAlertDialog dialog = new OpeningAlertDialog(title, sb.toString());
-            Bundle bundle = new Bundle();
-            bundle.putBoolean("isChkboxVisible", false);
-            dialog.setArguments(bundle);
-            dialog.show(getSupportFragmentManager(), dialog.getTag());
-
-            getSupportFragmentManager().setFragmentResultListener("result", this, (req, res) -> {
-                if(res.getBoolean("confirm") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU){
-                    checkNotificationPerm();
-                }
-            });
+                    //runOnUiThread(() -> {
+                        OpeningAlertDialog dialog = new OpeningAlertDialog(title, sb.toString());
+                        Bundle bundle = new Bundle();
+                        bundle.putBoolean("isChkboxVisible", false);
+                        dialog.setArguments(bundle);
+                        dialog.show(getSupportFragmentManager(), dialog.getTag());
+                    //});
+                } catch (IOException e) { e.printStackTrace(); }
+            }).start();
         });
 
 

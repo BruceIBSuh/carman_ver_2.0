@@ -28,6 +28,8 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfigException;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadTask;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.ThreadManager;
@@ -46,6 +48,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class IntroActivity extends BaseActivity  {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
 
     private ActivityIntroBinding binding;
     private FirebaseAuth mAuth;
@@ -99,9 +103,12 @@ public class IntroActivity extends BaseActivity  {
                 });
 
             } else {
+                log.i("user id: %s", userId);
                 new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
-                if(TextUtils.isEmpty(userId)) firstInitProcess();
-                else regularInitProcess();
+                if(TextUtils.isEmpty(userId)) {
+                    isFirstInit = true;
+                    firstInitProcess();
+                } else regularInitProcess();
             }
         });
     }
@@ -120,7 +127,6 @@ public class IntroActivity extends BaseActivity  {
     }
 
     private void firstInitProcess() {
-        isFirstInit = true;
         mAuth.signInAnonymously().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 FirebaseUser firebaseUser = mAuth.getCurrentUser();
@@ -164,7 +170,6 @@ public class IntroActivity extends BaseActivity  {
                     try {
                         if(isComplete) regularInitProcess();
                         else throw new FileNotFoundException();
-
                     } catch(FileNotFoundException e) {
                         e.printStackTrace();
                         Toast.makeText(this, R.string.err_intro_distcode, Toast.LENGTH_SHORT).show();
@@ -194,6 +199,9 @@ public class IntroActivity extends BaseActivity  {
         mainIntent.putExtra("isFirstInit", isFirstInit);
         mainIntent.putExtra("userId", userId);
         mainIntent.putExtra("autoId", autoId);
+
+        log.i("is first init: %s, %s, %s", isFirstInit, userId, autoId);
+
 
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();

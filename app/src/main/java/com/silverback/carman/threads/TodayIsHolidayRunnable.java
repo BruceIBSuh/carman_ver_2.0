@@ -85,6 +85,7 @@ public class TodayIsHolidayRunnable implements Runnable {
 
                     try {
                         List<Item> itemList = model.body.items.itemList;
+                        log.i("Item List: %s", itemList.size());
                         outerloop:
                         for (Item item : itemList) {
                             if (today.equals(item.locDate.trim().substring(6, 8))) {
