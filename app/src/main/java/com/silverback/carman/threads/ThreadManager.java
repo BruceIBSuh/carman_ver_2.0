@@ -114,7 +114,6 @@ public class ThreadManager {
 
             case TASK_FAIL -> {
                 if(task instanceof StationEvTask) msg.sendToTarget();
-                break;
             }
 
             default -> msg.sendToTarget();
@@ -126,8 +125,8 @@ public class ThreadManager {
         InnerClazz.sInstance.mWorkerThreadQueue.toArray(taskDownloadArray);
 
         int taskDownloadArrayLen = taskDownloadArray.length;
-        for (int taskArrayIndex = 0; taskArrayIndex < taskDownloadArrayLen; taskArrayIndex++) {
-            Thread thread = taskDownloadArray[taskArrayIndex].getCurrentThread();
+        for (ThreadTask threadTask : taskDownloadArray) {
+            Thread thread = threadTask.getCurrentThread();
             if (null != thread) {
                 thread.interrupt();
             }

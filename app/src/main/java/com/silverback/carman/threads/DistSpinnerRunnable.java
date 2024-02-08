@@ -3,9 +3,13 @@ package com.silverback.carman.threads;
 import android.content.Context;
 import android.net.Uri;
 
+import androidx.core.content.ContextCompat;
+
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.utils.Constants;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectInputStream;
@@ -40,9 +44,17 @@ public class DistSpinnerRunnable implements Runnable {
         final String sidoCode = convertCode(code);
         List<DistrictDownloadRunnable.Area> distCodeList = new ArrayList<>();
 
-        File file = new File(context.getFilesDir(), Constants.FILE_DISTRICT_CODE);
+        File extFileDir;
+        String fileName = FirebaseRemoteConfig.getInstance().getString("district_code");
+        File[] externalFilesDirs = ContextCompat.getExternalFilesDirs(context.getApplicationContext(), null);
+
+        if(externalFilesDirs.length > 0) extFileDir = externalFilesDirs[0];
+        else extFileDir = context.getExternalFilesDir(null);
+
+        File file = new File(extFileDir, fileName);
         Uri uri = Uri.fromFile(file);
-        try(InputStream is = context.getContentResolver().openInputStream(uri);
+        try(//InputStream is = context.getContentResolver().openInputStream(uri);
+            InputStream is = new FileInputStream(file);
             ObjectInputStream ois = new ObjectInputStream(is)) {
             Object objList = ois.readObject();
             if(objList instanceof ArrayList<?>) {

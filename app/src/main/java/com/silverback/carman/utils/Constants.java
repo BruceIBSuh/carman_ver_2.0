@@ -46,7 +46,6 @@ public class Constants {
     public static final String AVG_PRICE = "com.silverback.carman.AVG_PRICE";
     public static final String SIDO_PRICE = "com.silverback.carman.SIDO_PRICE";
     public static final String SIGUN_PRICE = "com.silverback.carman.SIGUN_PRICE";
-    public static final String FILE_DISTRICT_CODE = "com.silverback.carman.DIST_CODE";
     public static final String FILE_IMAGES = "com.silverback.carman.fileprovider";
     public static final String imgPath = "android.resource://com.silverback.carman/drawable/";
 

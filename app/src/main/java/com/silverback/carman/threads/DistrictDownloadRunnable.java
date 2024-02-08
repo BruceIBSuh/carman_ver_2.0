@@ -3,12 +3,16 @@ package com.silverback.carman.threads;
 import android.content.Context;
 import android.os.Build;
 import android.os.Process;
+
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.R;
-import com.silverback.carman.utils.Constants;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -17,6 +21,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -74,20 +79,20 @@ public class DistrictDownloadRunnable implements Runnable {
                     .getRetrofitApi()
                     .getAreaCodeModel(opinetKey, sidocode, "json");
 
-            call.enqueue(new Callback<AreaCodeModel>() {
+            call.enqueue(new Callback<>() {
                 @Override
                 public void onResponse(@NonNull Call<AreaCodeModel> call,
                                        @NonNull Response<AreaCodeModel> response) {
-                   AreaCodeModel model = response.body();
-                   assert model != null;
-                   areaList.addAll(model.result.areaList);
+                    AreaCodeModel model = response.body();
+                    assert model != null;
+                    areaList.addAll(model.result.areaList);
 
-                   if(index == arrSido.length - 1) {
-                       boolean isSaved = saveDistCode(areaList);
-                       mTask.hasDistCodeSaved(isSaved);
-                       mTask.handleDistCodeTask(TASK_COMPLETE);
-                   }
-                   index++;
+                    if (index == arrSido.length - 1) {
+                        boolean isSaved = saveDistCode(areaList);
+                        mTask.hasDistCodeSaved(isSaved);
+                        mTask.handleDistCodeTask(TASK_COMPLETE);
+                    }
+                    index++;
                 }
 
                 @Override
@@ -152,15 +157,25 @@ public class DistrictDownloadRunnable implements Runnable {
     }
 
     private boolean saveDistCode(List<Area> list) {
-        File file = new File(context.getFilesDir(), Constants.FILE_DISTRICT_CODE);
-        try(FileOutputStream fos = new FileOutputStream(file);
-            ObjectOutputStream oos = new ObjectOutputStream(fos)) {
+        File extFileDir;
+        String fileName = FirebaseRemoteConfig.getInstance().getString("district_code");
+
+        File[] externalFilesDirs = ContextCompat.getExternalFilesDirs(context.getApplicationContext(), null);
+        if(externalFilesDirs.length > 0) extFileDir = externalFilesDirs[0];
+        else extFileDir = context.getExternalFilesDir(null);
+
+        try {
+            File file = new File(extFileDir, fileName);
+            FileOutputStream fos = new FileOutputStream(file);
+            ObjectOutputStream oos = new ObjectOutputStream(fos);
             oos.writeObject(list);
+            oos.close();
             return true;
 
-        } catch (IOException e) { e.printStackTrace();}
-
-        return false;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
 }

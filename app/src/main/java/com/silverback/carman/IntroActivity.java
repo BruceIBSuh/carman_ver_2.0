@@ -200,8 +200,6 @@ public class IntroActivity extends BaseActivity  {
         mainIntent.putExtra("userId", userId);
         mainIntent.putExtra("autoId", autoId);
 
-        log.i("is first init: %s, %s, %s", isFirstInit, userId, autoId);
-
 
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();

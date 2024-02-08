@@ -36,6 +36,11 @@
   </entry>
 
   <entry>
+    <key>district_code</key>
+    <value>districtCode</value>
+  </entry>
+
+  <entry>
     <key>footer_terms</key>
     <value>termsOfUse.txt</value>
   </entry>

@@ -28,6 +28,8 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -247,10 +249,12 @@ public class MainActivity extends BaseActivity implements
     @Override
     public void onResume() {
         super.onResume();
+        binding.appbar.setExpanded(true, true);
 
         if(binding.navHostFragment.getFragment() instanceof MainStationFragment) {
-            binding.appbar.setExpanded(true, true);
             mainStationFragment.setRecyclerStationViewScroll();
+        } else if(binding.navHostFragment.getFragment() instanceof MainContentFragment) {
+            mainContentFragment.setRecyclerViewScroll();
         }
 
         String userName = mSettings.getString(Constants.USER_NAME, "Carman");
@@ -436,6 +440,9 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void notifyFinishApp() {
+        firestore.collection("users").document(userId).update("last_logout", FieldValue.serverTimestamp());
+        if (CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
+
         if (getCacheDir().exists()) {
             for (File file : Objects.requireNonNull(getCacheDir().listFiles())) {
                 if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
@@ -447,10 +454,15 @@ public class MainActivity extends BaseActivity implements
             }
         }
 
-        firestore.collection("users").document(userId).update("last_logout", FieldValue.serverTimestamp());
-        if (CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
-
-        finishAffinity();
+        firestore.collection("users").document(userId)
+                .update("last_logout", FieldValue.serverTimestamp()).addOnSuccessListener(unused -> {
+                    if (CarmanDatabase.getDatabaseInstance(this) != null)
+                        CarmanDatabase.destroyInstance();
+                    finishAffinity();
+                }).addOnFailureListener(e -> {
+                    e.printStackTrace();
+                    finishAffinity();
+                });
     }
 
     private void setGasSpinnerSelection(String gasCode) {
@@ -871,14 +883,6 @@ public class MainActivity extends BaseActivity implements
 
     }
 
-
-    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
-    private void checkNotificationPerm() {
-        String notiPerm = Manifest.permission.POST_NOTIFICATIONS;
-        rationale = getString(R.string.rationale_post_noti);
-        permCheckUtil.setPermissionLauncher(singleLauncher, null);
-        permCheckUtil.checkRuntimeSinglePerm(this, notiPerm, rationale, () -> {});
-    }
 
     private void addEmptyStationFragment(FuelStation fuelStation) {
         if(mainEmptyFragment == null) mainEmptyFragment = new MainEmptyFragment(this);

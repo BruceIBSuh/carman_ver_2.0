@@ -16,10 +16,13 @@ import java.io.File;
         ServiceManagerEntity.class,
         ServicedItemEntity.class,
         FavProviderEntity.class,
-        SettingPreferenceEntity.class}, version = 1, exportSchema = false)
+        SettingPreferenceEntity.class},
+        version = 1,
+        exportSchema = false)
 
 public abstract class CarmanDatabase extends RoomDatabase {
     private static CarmanDatabase INSTANCE;
+
     public abstract ExpenseBaseDao expenseBaseModel();
     public abstract GasManagerDao gasManagerModel();
     public abstract ServiceManagerDao serviceManagerModel();
@@ -29,18 +32,24 @@ public abstract class CarmanDatabase extends RoomDatabase {
 
     public static CarmanDatabase getDatabaseInstance(Context context) {
         if(INSTANCE == null) {
-            boolean isStorage = Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED) ||
-                    Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED_READ_ONLY);
-            if(!isStorage) return null;
+//            boolean isStorage = Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED) ||
+//                    Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED_READ_ONLY);
+//            if(!isStorage) return null;
 
-            File[] externalStorageVolumes = ContextCompat.getExternalFilesDirs(
-                    context.getApplicationContext(), null);
-            File primaryExternalStorage = externalStorageVolumes[0];
-            File roomFile = new File(primaryExternalStorage, "carman_sqlite");
+//            File[] externalStorageVolumes = ContextCompat.getExternalFilesDirs(
+//                    context.getApplicationContext(), null);
+//            File primaryExternalStorage = externalStorageVolumes[0];
+//            File roomFile = new File(primaryExternalStorage, "carman_sqlite");
 
-            INSTANCE = Room.databaseBuilder(context.getApplicationContext(), CarmanDatabase.class, roomFile.getAbsolutePath())
+//            INSTANCE = Room.databaseBuilder(context.getApplicationContext(), CarmanDatabase.class, roomFile.getAbsolutePath())
+//                    .allowMainThreadQueries()
+//                    //.enableMultiInstanceInvalidation()
+//                    .fallbackToDestructiveMigration()
+//                    .build();
+
+            INSTANCE = Room.databaseBuilder(context.getApplicationContext(), CarmanDatabase.class, "room_carman")
                     .allowMainThreadQueries()
-                    .enableMultiInstanceInvalidation()
+                    //.enableMultiInstanceInvalidation()
                     .fallbackToDestructiveMigration()
                     .build();
         }

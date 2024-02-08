@@ -218,12 +218,14 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
         }
 
         if(!isFileSaved) {
+            /*
             for(File f: Objects.requireNonNull(extCacheDir.listFiles())) {
                 if(Pattern.matches(f.getName() + "[^_.]*", f.getName())) {
                     String msg = getString(R.string.file_del_cache_fail);
                     if(!f.delete()) Toast.makeText(getActivity(), msg, Toast.LENGTH_SHORT).show();
                 }
             }
+             */
 
             try {
                 File file = File.createTempFile(path, null, extCacheDir);
