@@ -31,6 +31,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
+import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
@@ -46,6 +47,8 @@ import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.DialogRegisterServiceBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistSpinnerTask;
 import com.silverback.carman.threads.GeocoderReverseTask;
 import com.silverback.carman.threads.GeocoderTask;
@@ -274,7 +277,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
 
     }
 
-
     private void setReverseGeocoderAddrs() {
         binding.progbarLocation.setVisibility(View.VISIBLE);
         locationTask = ThreadManager.fetchLocationTask(getContext(), locationModel);
@@ -330,7 +332,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
             locationModel.getGeocoderException().observe(this, msg ->
                     Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG).show()
             );
-
         }
     }
 
@@ -382,16 +383,25 @@ public class ServiceRegisterDialog extends DialogFragment implements
                             if(binding.rbService.getRating() > 0 || !comment.isEmpty()) {
                                 String docId = docRef.getId();
                                 uploadServiceComment(docId);
+                            } else {
+                                FavProviderEntity svcEntity = createFavServiceModel(docRef.getId());
+                                fragmentModel.getRegisteredSvcEntity().setValue(svcEntity);
+                                dialog.dismiss();
                             }
 
-                        }).addOnFailureListener(e -> Toast.makeText
-                                (requireContext(), getString(R.string.err_upload), Toast.LENGTH_SHORT).show()
-                        );
+                        }).addOnFailureListener(e -> {
+                            String msg = getString(R.string.err_upload);
+                            Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                            dialog.dismiss();
+                        });
                     }
 
                     binding.progbarRegister.setVisibility(View.GONE);
 
-                }).addOnFailureListener(Throwable::printStackTrace);
+                }).addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) { dialog.dismiss(); }
+                });
     }
 
     private FavProviderEntity createFavServiceModel(String docId) {
@@ -449,9 +459,13 @@ public class ServiceRegisterDialog extends DialogFragment implements
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkRuntimeMultiPerm(requireActivity(), perms, rationale, this::setReverseGeocoderAddrs);
+            permUtil.checkRuntimeMultiPerm(
+                    requireActivity(), perms, rationale, this::setReverseGeocoderAddrs
+            );
         } else {
-            permUtil.checkRuntimeSinglePerm(requireActivity(), perms[0], rationale, this::setReverseGeocoderAddrs);
+            permUtil.checkRuntimeSinglePerm(
+                    requireActivity(), perms[0], rationale, this::setReverseGeocoderAddrs
+            );
         }
     }
 

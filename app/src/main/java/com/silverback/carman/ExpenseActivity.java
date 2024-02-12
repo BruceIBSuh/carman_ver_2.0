@@ -36,7 +36,6 @@ import com.silverback.carman.dialogs.NumberPadDialog;
 import com.silverback.carman.fragments.ExpenseGasFragment;
 import com.silverback.carman.fragments.ExpenseGraphFragment;
 import com.silverback.carman.fragments.ExpenseServiceFragment;
-import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationGasTask;
 import com.silverback.carman.utils.Constants;
 
@@ -49,8 +48,9 @@ public class ExpenseActivity extends BaseActivity {
     public enum Category {
         GAS(130), SVC(110), STAT(190);
         final int height;
+
         Category(int height) {this.height = height;}
-        int getHeight() {return height;}
+        int getHeight() { return height; }
     }
 
     private enum AppbarState { Collapsed, Expanded, Idle }
@@ -62,7 +62,6 @@ public class ExpenseActivity extends BaseActivity {
 
     private ViewPager2 recentExpensePager;
     private MenuItem menuSave;
-    private LocationTask locationTask;
     private StationGasTask stationGasTask;
 
     private int geofenceCategory;
@@ -114,9 +113,8 @@ public class ExpenseActivity extends BaseActivity {
     public void onPause() {
         super.onPause();
         binding.pagerTabFragment.unregisterOnPageChangeCallback(addPageChangeCallback());
-        if(locationTask != null) locationTask = null;
-        if(stationGasTask != null) stationGasTask = null;
 
+        if(stationGasTask != null) stationGasTask = null;
         if(numPad != null) numPad = null;
         if(memoPad != null) memoPad = null;
     }
@@ -125,7 +123,6 @@ public class ExpenseActivity extends BaseActivity {
     public void onStop(){
         super.onStop();
     }
-
 
     @Override
     public boolean onCreateOptionsMenu(@NonNull Menu menu) {
@@ -145,11 +142,10 @@ public class ExpenseActivity extends BaseActivity {
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if(item.getItemId() == android.R.id.home) {
             if(isGeofencing) {
-                Intent mainIntent = new Intent(this, IntroActivity.class);
-                mainIntent.putExtra("isGeofencing", true);
-                startActivity(mainIntent);
+                Intent introIntent = new Intent(this, IntroActivity.class);
+                introIntent.putExtra("isGeofencing", true);
+                startActivity(introIntent);
                 return true;
-
             } else {
                 if(currentPage == Category.STAT.ordinal()) return false;
                 else {
@@ -157,11 +153,9 @@ public class ExpenseActivity extends BaseActivity {
                     return true;
                 }
             }
-
         } else if(item.getItemId() == R.id.save_expense) {
             saveExpenseData();
             return false;
-
         } else return super.onOptionsItemSelected(item);
     }
 
@@ -298,6 +292,7 @@ public class ExpenseActivity extends BaseActivity {
                 }
             }
         });
+
         animSet.start();
     }
 
@@ -319,8 +314,6 @@ public class ExpenseActivity extends BaseActivity {
 
         });
     }
-
-
 
     private void saveExpenseData() {
         int totalExpense = 0;

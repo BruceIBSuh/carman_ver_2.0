@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -47,10 +46,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
-import java.util.regex.Pattern;
 
-public class MainContentFragment extends Fragment implements MainContentFeedAdapter.MainContentAdapterListener  {
+public class MainContentFragment extends Fragment implements
+        MainContentFeedAdapter.MainContentAdapterListener  {
 
     public enum FooterItem { TERMS, POLICY, USAGE }
     public enum ContentType {
@@ -62,6 +60,7 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
         FOOTER
     }
 
+    private FirebaseFirestore firestore;
     private StorageReference storageRef;
     private BoardReadFragment readPostFragment;
     private FragmentTransaction ft;
@@ -70,10 +69,9 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
     private LocationViewModel locationViewModel;
     private FragmentSharedModel fragmentSharedModel;
 
-
     private FullSizeDialogUtil fullSizeDialog;
     private final Context context;
-    private File extCacheDir;
+    private File extFileDir;
     private int autoId;
     private String userId;
     private boolean isAnimActive;
@@ -92,19 +90,18 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
             this.isAnimActive = getArguments().getBoolean("isAnimActive", true);
         }
 
+        firestore = FirebaseFirestore.getInstance();
         locationViewModel = new ViewModelProvider(this).get(LocationViewModel.class);
         fragmentSharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         fragmentSharedModel.isMainNumAnimated().setValue(isAnimActive);
 
-        File[] externalCacheDirs = ContextCompat.getExternalCacheDirs(context);
-        if(externalCacheDirs.length > 0) extCacheDir = externalCacheDirs[0];
-        else extCacheDir = context.getApplicationContext().getExternalCacheDir();
-
+        File[] extFileDirs = ContextCompat.getExternalFilesDirs(context.getApplicationContext(), null);
+        if(extFileDirs.length > 0) extFileDir = extFileDirs[0];
+        else extFileDir = context.getExternalFilesDir(null);
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-
         binding = FragmentMainContentBinding.inflate(inflater, container, false);
         final int divColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);
         RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAIN, 0, divColor);
@@ -143,7 +140,9 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
     }
 
     @Override
-    public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position) {
+    public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position)
+            throws NullPointerException
+    {
         if(readPostFragment == null) readPostFragment = BoardReadFragment.getInstance();
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
 
@@ -156,11 +155,12 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
         bundle.putString("documentId", snapshot.getId());
         readPostFragment.setArguments(bundle);
 
-        ft = requireActivity().getSupportFragmentManager().beginTransaction()
+        ft = getActivity().getSupportFragmentManager()
+                .beginTransaction()
                 .replace(android.R.id.content, readPostFragment);
 
         DocumentReference viewerRef = snapshot.getReference().collection("viewers").document(userId);
-        FirebaseFirestore.getInstance().runTransaction(transaction -> {
+        firestore.runTransaction(transaction -> {
             DocumentSnapshot viewershot = transaction.get(viewerRef);
             if(!viewershot.exists()) {
                 snapshot.getReference().update("cnt_view", FieldValue.increment(1));
@@ -200,60 +200,56 @@ public class MainContentFragment extends Fragment implements MainContentFeedAdap
 
     }
 
-    public void downloadDialogContent(String title, String path) {
+    public void downloadDialogContent(String title, String fileName) {
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
-        StorageReference childRef = storageRef.child("admin_docs").child(path);
+        StorageReference childRef = storageRef.child("admin_docs").child(fileName);
 
-        boolean isHtml = path.contains(".html");
-        boolean isFileSaved = false;
+        boolean isHtml = fileName.contains(".html");
+        boolean hasFileSaved = false;
 
-        for(File f : Objects.requireNonNull(extCacheDir.listFiles())) {
-            if(f.getName().contains(path.substring(0, path.indexOf(".")))) {
-                isFileSaved = true;
+        for(File f : extFileDir.listFiles()) {
+            if(f.getName().equals(fileName)) {
+                hasFileSaved = true;
                 String sb = readFileFromStorage(f);
                 showFooterItemContent(title, sb, isHtml);
-
                 break;
             }
         }
 
-        if(!isFileSaved) {
-            /*
-            for(File f: Objects.requireNonNull(extCacheDir.listFiles())) {
-                if(Pattern.matches(f.getName() + "[^_.]*", f.getName())) {
-                    String msg = getString(R.string.file_del_cache_fail);
-                    if(!f.delete()) Toast.makeText(getActivity(), msg, Toast.LENGTH_SHORT).show();
+        if(!hasFileSaved) {
+            for(File f : extFileDir.listFiles()) {
+                String[] name = f.getName().split("[(_\\d)\\.]+");
+                if(fileName.contains(name[0])) {
+                    if(f.delete()) break;
                 }
             }
-             */
 
-            try {
-                File file = File.createTempFile(path, null, extCacheDir);
-                childRef.getFile(file).addOnSuccessListener(taskSnapshot -> {
-                    String sb = readFileFromStorage(file);
-                    showFooterItemContent(title, sb, isHtml);
-                });
-
-            } catch (IOException e) { e.printStackTrace(); }
+            File file = new File(extFileDir, fileName);
+            childRef.getFile(file).addOnSuccessListener(taskSnapshot -> {
+                String sb = readFileFromStorage(file);
+                showFooterItemContent(title, sb, isHtml);
+            });
         }
     }
 
-    public String readFileFromStorage(File file) {
+    private String readFileFromStorage(File file) {
         StringBuilder sb = new StringBuilder();
-        try (InputStream is = new FileInputStream(file.getPath());
+        try (InputStream is = new FileInputStream(file);
              BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+
             String line;
             while ((line = br.readLine()) != null) {
                 sb.append(line).append("\n");
             }
             return sb.toString();
+
         } catch (IOException e) {
             e.printStackTrace();
             return getString(R.string.err_download);
         }
     }
 
-    public void showFooterItemContent(String title, String content, boolean isHTML) {
+    private void showFooterItemContent(String title, String content, boolean isHTML) {
         if(fullSizeDialog == null) {
             fullSizeDialog = FullSizeDialogUtil.getInstance(title, content, isHTML);
         } else fullSizeDialog.dismiss();

@@ -98,8 +98,7 @@
         android:padding="0dp"
         android:text="@string/svc_btn_eval"
         android:textColor="@android:color/white"
-        android:textSize="@dimen/btnText"
-        android:visibility="gone" />
+        android:textSize="@dimen/btnText" />
 
     <ProgressBar
         android:id="@+id/pb_search_station"

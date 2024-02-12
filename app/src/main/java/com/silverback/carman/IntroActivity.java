@@ -49,8 +49,6 @@ import java.util.Map;
 
 public class IntroActivity extends BaseActivity  {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(IntroActivity.class);
-
     private ActivityIntroBinding binding;
     private FirebaseAuth mAuth;
     private FirebaseFirestore firestore;
@@ -74,15 +72,14 @@ public class IntroActivity extends BaseActivity  {
 
         mAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
+        opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
+        defaultDistrict = getResources().getStringArray(R.array.default_district);
         updateRemoteConfigDefaults();
 
         if(getIntent().getBooleanExtra("isGeofencing", false)) {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
         }
-
-        opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
-        defaultDistrict = getResources().getStringArray(R.array.default_district);
 
         binding.btnStart.setOnClickListener(view -> {
             binding.pbIntro.setVisibility(View.VISIBLE);
@@ -103,7 +100,6 @@ public class IntroActivity extends BaseActivity  {
                 });
 
             } else {
-                log.i("user id: %s", userId);
                 new Thread(() -> MobileAds.initialize(IntroActivity.this)).start();
                 if(TextUtils.isEmpty(userId)) {
                     isFirstInit = true;

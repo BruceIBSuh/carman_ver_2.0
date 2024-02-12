@@ -46,16 +46,15 @@ public class DistSpinnerRunnable implements Runnable {
 
         File extFileDir;
         String fileName = FirebaseRemoteConfig.getInstance().getString("district_code");
-        File[] externalFilesDirs = ContextCompat.getExternalFilesDirs(context.getApplicationContext(), null);
+        File[] extFilesDirs = ContextCompat.getExternalFilesDirs(context.getApplicationContext(), null);
 
-        if(externalFilesDirs.length > 0) extFileDir = externalFilesDirs[0];
+        if(extFilesDirs.length > 0) extFileDir = extFilesDirs[0];
         else extFileDir = context.getExternalFilesDir(null);
 
         File file = new File(extFileDir, fileName);
-        Uri uri = Uri.fromFile(file);
-        try(//InputStream is = context.getContentResolver().openInputStream(uri);
-            InputStream is = new FileInputStream(file);
-            ObjectInputStream ois = new ObjectInputStream(is)) {
+        try (InputStream is = new FileInputStream(file);
+             ObjectInputStream ois = new ObjectInputStream(is)) {
+
             Object objList = ois.readObject();
             if(objList instanceof ArrayList<?>) {
                 for(Object distcode : (ArrayList<?>)objList) {

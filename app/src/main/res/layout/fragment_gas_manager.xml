@@ -89,7 +89,6 @@
 
         <ImageButton
             android:id="@+id/btn_gas_favorite"
-            android:visibility="gone"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginStart="40dp"
@@ -130,6 +129,7 @@
 
         <ImageButton
             android:id="@+id/imgbtn_gas_search"
+            android:visibility="gone"
             android:layout_width="25dp"
             android:layout_height="0dp"
             android:background="@color/bgToolbar"

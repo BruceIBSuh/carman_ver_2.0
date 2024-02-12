@@ -35,6 +35,8 @@ import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.FragmentServiceManagerBinding;
 import com.silverback.carman.dialogs.ExpenseFavoriteDialog;
 import com.silverback.carman.dialogs.ServiceRegisterDialog;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
@@ -108,15 +110,15 @@ public class ExpenseServiceFragment extends Fragment implements
 
         this.autoId = requireArguments().getInt("autoId");
         this.totalMileage = requireArguments().getInt("totalMileage");
+        final String action = getActivity().getIntent().getAction();
 
-        final String action = requireActivity().getIntent().getAction();
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             isGeofenceIntent = true;
             svcName = requireActivity().getIntent().getStringExtra(Constants.GEO_NAME);
             svcId = requireActivity().getIntent().getStringExtra(Constants.GEO_ID);
             geoTime = requireActivity().getIntent().getLongExtra(Constants.GEO_TIME, -1);
             category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
-        }
+        } else isGeofenceIntent = false;
 
         GEOFENCE_RADIUS = (int) FirebaseRemoteConfig.getInstance().getLong("geofence_radius");
         MAX_FAVORITE = (int) FirebaseRemoteConfig.getInstance().getLong("max_fav_stations");
@@ -134,6 +136,8 @@ public class ExpenseServiceFragment extends Fragment implements
         }
 
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
+        binding.tvServiceDate.setText(sdf.format(visitTime));
+
         String period = mSettings.getString(Constants.SERVICE_PERIOD, getString(R.string.pref_svc_period_mileage));
         int option = (Objects.equals(period, getString(R.string.pref_svc_period_mileage)))? 0 : 1;
 
@@ -172,23 +176,23 @@ public class ExpenseServiceFragment extends Fragment implements
     @Override
     public void onResume() {
         super.onResume();
-
-
-        //binding.tvServiceDate.setText(sdf.format(System.currentTimeMillis()));
-        fragmentModel.getCurrentFragment().setValue(ExpenseActivity.Category.SVC.ordinal());
+        binding.tvServiceDate.setText(sdf.format(System.currentTimeMillis()));
+        fragmentModel.getCurrentFragment().setValue(Constants.SVC);
     }
 
     @Override
     public void onPause() {
         super.onPause();
+        fragmentModel.getCurrentFragment().removeObservers(this);
         if(serviceRegisterDialog != null) serviceRegisterDialog = null;
         if(locationTask != null) locationTask = null;
-        fragmentModel.getCurrentFragment().removeObservers(this);
     }
 
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if(isGeofenceIntent) return;
+
         locationModel.getLocation().observe(getViewLifecycleOwner(), currentLocation -> {
             binding.pbSearchStation.setVisibility(View.GONE);
             binding.btnRegisterService.setVisibility(View.VISIBLE);
@@ -266,12 +270,12 @@ public class ExpenseServiceFragment extends Fragment implements
     }
 
     private void initSvcGeofenceAction() {
+        isSvcFavorite = true;
         binding.etServiceProvider.setText(svcName);
         binding.etServiceProvider.clearFocus();
-        isSvcFavorite = true;
-
         binding.btnSvcFavorite.setImageResource(R.drawable.ic_favorite_on);
         binding.btnResetDatetime.setVisibility(View.GONE);
+        binding.btnRegisterService.setVisibility(View.GONE);
     }
 
     public void setTotalServicePayment(int payment) {
@@ -313,8 +317,6 @@ public class ExpenseServiceFragment extends Fragment implements
         });
     }
 
-
-
     private void switchServiceSpanType(RadioGroup group, int checkedId) {
         if(checkedId == R.id.radio_mileage) mAdapter.setSvcPeriodOption(0);
         else if(checkedId == R.id.radio_month) mAdapter.setSvcPeriodOption(1);
@@ -322,15 +324,20 @@ public class ExpenseServiceFragment extends Fragment implements
 
     private void registerFavService() {
         svcName = binding.etServiceProvider.getText().toString();
+
         if(TextUtils.isEmpty(svcName)) {
             String msg = getString(R.string.svc_msg_empty_name);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
+                    .setGestureInsetBottomIgnored(true)
+                    .show();
             return;
         }
 
         if(isSvcFavorite) {
             String msg = getString(R.string.svc_msg_already_registered);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
+                    .setGestureInsetBottomIgnored(true)
+                    .show();
         } else {
             String district = mSettings.getString(Constants.DISTRICT, null);
             try {
@@ -345,7 +352,8 @@ public class ExpenseServiceFragment extends Fragment implements
     public void setServiceFavorite() {
         if(isGeofenceIntent) {
             String msg =  getString(R.string.msg_noti_favorite);
-            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
+                    .setGestureInsetBottomIgnored(true).show();
             return;
         }
 

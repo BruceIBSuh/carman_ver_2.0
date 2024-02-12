@@ -173,14 +173,12 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
                 if(payload instanceof Integer) {
                     arrItemCost[position] = (Integer)payload;
 
-                } else if(payload instanceof String) {
+                } else if(payload instanceof String serviceMemo) {
 
-                    String serviceMemo = (String) payload;
                     holder.binding.tvItemMemo.setText(serviceMemo);
                     arrItemMemo[position] = serviceMemo;
 
-                } else if(payload instanceof ServiceManagerDao.LatestServiceData) {
-                    ServiceManagerDao.LatestServiceData data = (ServiceManagerDao.LatestServiceData)payload;
+                } else if(payload instanceof ServiceManagerDao.LatestServiceData data) {
                     lastMileage = data.mileage;
                     lastTime = data.dateTime;
                     setServiceHistory(holder, lastTime, lastMileage);

@@ -85,7 +85,7 @@ public class MainActivity extends BaseActivity implements
         MainStationFragment.OnStationFragmentCallback,
         MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
+    //private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum InfoBoard { GasInfo, EvInfo, HydroInfo }
@@ -204,6 +204,7 @@ public class MainActivity extends BaseActivity implements
                     .addToBackStack(null)
                     .replace(R.id.nav_host_fragment, mainContentFragment)
                     .commit();
+
         }).start();
 
         progbtnList = new ArrayList<>();
@@ -764,10 +765,10 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void getMainActivityResult(ActivityResult result) {
-        resetMainContentActivity();
-
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
+
+        resetMainContentActivity();
 
         switch (result.getResultCode()) {
             case Constants.REQ_MAIN_EXPENSE_TOTAL -> {
@@ -786,7 +787,7 @@ public class MainActivity extends BaseActivity implements
         } else {
             binding.mainTopFrame.layoutOpendata.setVisibility(View.GONE);
             getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.nav_host_fragment, MainContentFragment.class, null)
+                    .replace(R.id.nav_host_fragment, mainContentFragment)
                     .commit();
         }
 

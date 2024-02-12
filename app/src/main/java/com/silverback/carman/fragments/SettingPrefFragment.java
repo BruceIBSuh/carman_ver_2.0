@@ -24,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -41,6 +42,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
@@ -232,9 +234,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     break;
                 }
             }
-
         } else fuelPreference.setSummary(autoPref.fuelType);
-
 
         fuelPreference.setOnPreferenceClickListener(preference -> {
             if(Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
@@ -314,35 +314,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         Preference licensePref = findPreference("carman_app_license");
         assert licensePref != null;
         licensePref.setOnPreferenceClickListener(v -> {
-            final String path = "admin_docs/license.txt";
-            try {
-                File f = File.createTempFile("license", "txt");
-                storage.getReference().child(path).getFile(f).addOnSuccessListener(taskSnapshot -> {
-                    StringBuilder sb = new StringBuilder();
-                    try (InputStream is = new FileInputStream(f);
-                         BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
-
-                        String line;
-                        while ((line = br.readLine()) != null) {
-                            sb.append(line).append("\n");
-                        }
-
-                        String title = getString(R.string.pref_title_license);
-                        FullSizeDialogUtil dialog = FullSizeDialogUtil.getInstance(title, sb.toString(), false);
-                        dialog.show(requireActivity().getSupportFragmentManager(), dialog.getTag());
-
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    } finally {
-                        if(!f.delete()) {
-                            String msg = getString(R.string.main_footer_delete_tempFile);
-                            Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                });
-
-            } catch (IOException e) { e.printStackTrace();}
-
+            showLicenseContent();
             return true;
         });
     }
@@ -635,6 +607,57 @@ public class SettingPrefFragment extends SettingBaseFragment {
             e.printStackTrace();
             return null;
         }
+    }
+
+    private void showLicenseContent() {
+        String title = getString(R.string.pref_title_license);
+        String fileName = FirebaseRemoteConfig.getInstance().getString("pref_license");
+        String path = "admin_docs/" + fileName;
+
+        File extFileDir;
+        File[] extFilesDirs = ContextCompat.getExternalFilesDirs(getContext().getApplicationContext(), null);
+        if(extFilesDirs.length > 0) extFileDir = extFilesDirs[0];
+        else extFileDir = requireContext().getExternalFilesDir(null);
+
+        boolean hasFileSaved = false;
+        for(File f : extFileDir.listFiles()) {
+            if(f.getName().equals(fileName)) {
+                hasFileSaved = true;
+                readFileFromStorage(f, title);
+                break;
+            }
+        }
+
+        if(!hasFileSaved) {
+            for(File f : extFileDir.listFiles()) {
+                String[] name = f.getName().split("[(_\\d)\\.]+");
+                if(fileName.contains(name[0])) {
+                    if(f.delete()) break;
+                }
+            }
+
+            File file = new File(extFileDir, fileName);
+            storage.getReference().child(path).getFile(file).addOnSuccessListener(task -> {
+                readFileFromStorage(file, title);
+            });
+        }
+
+    }
+
+    private void readFileFromStorage(File file, String title) {
+        StringBuilder sb = new StringBuilder();
+        try (InputStream is = new FileInputStream(file);
+             BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+
+            String line;
+            while ((line = br.readLine()) != null) {
+                sb.append(line).append("\n");
+            }
+
+            FullSizeDialogUtil dialog = FullSizeDialogUtil.getInstance(title, sb.toString(), false);
+            dialog.show(requireActivity().getSupportFragmentManager(), dialog.getTag());
+
+        } catch (IOException e) { e.printStackTrace(); }
     }
 
 }

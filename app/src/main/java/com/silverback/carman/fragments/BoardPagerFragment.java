@@ -99,7 +99,9 @@ public class BoardPagerFragment extends Fragment implements
     private BoardReadFragment readPostFragment;
 
 
-    public static BoardPagerFragment newInstance(int page, String userId, int autoId, ArrayList<String> values){
+    public static BoardPagerFragment newInstance(int page, String userId, int autoId,
+                                                 ArrayList<String> values)
+    {
         BoardPagerFragment fragment = new BoardPagerFragment();
         Bundle args = new Bundle();
         args.putString("userId", userId);

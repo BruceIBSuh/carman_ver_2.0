@@ -45,6 +45,8 @@ import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.GasManagerEntity;
 import com.silverback.carman.databinding.FragmentGasManagerBinding;
 import com.silverback.carman.dialogs.ExpenseFavoriteDialog;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationFavTask;
@@ -71,8 +73,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-
 public class ExpenseGasFragment extends Fragment implements View.OnClickListener {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGasFragment.class);
 
     private FragmentManager fm;
     private FragmentGasManagerBinding binding;
@@ -131,7 +134,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             geoTime = requireActivity().getIntent().getLongExtra(Constants.GEO_TIME, -1);
             geoPrice = requireActivity().getIntent().getIntExtra(Constants.GEO_OILPRICE, 0);
             category = requireActivity().getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
-
         } else isGeofenceIntent = false;
 
         firestore = FirebaseFirestore.getInstance();
@@ -158,11 +160,9 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                              Bundle savedInstanceState) {
 
         binding = FragmentGasManagerBinding.inflate(inflater, container, false);
-        requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
+        getActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
 
-        if(isGeofenceIntent && category == Constants.GAS) {
-            initGeofenceIntentAction();
-        }
+        if(isGeofenceIntent && category == Constants.GAS) initGeofenceIntentAction();
 
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvGasDatetime.setText(sdf.format(visitTime));
@@ -224,6 +224,8 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         else return;
 
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
+
+            log.i("Location of gas station: %s", location);
             String[] defaultParams = ((ExpenseActivity)requireActivity()).getNearStationParams();
             defaultParams[1] = String.valueOf(GEOFENCE_RADIUS);
 
@@ -291,9 +293,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     public void onResume() {
         super.onResume();
         fragmentModel.getCurrentFragment().setValue(Constants.GAS);
-        if(!isGeofenceIntent) {
-            binding.tvGasDatetime.setText(sdf.format(System.currentTimeMillis()));
-        }
+        if(!isGeofenceIntent) binding.tvGasDatetime.setText(sdf.format(System.currentTimeMillis()));
     }
 
     @Override
@@ -334,19 +334,20 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     }
 
     private void initLocationTask() {
-        locationTask = ThreadManager.fetchLocationTask(requireActivity(), locationModel);
+        locationTask = ThreadManager.fetchLocationTask(getActivity(), locationModel);
 
         binding.etStationName.getText().clear();
         binding.pbSearchStation.setVisibility(View.VISIBLE);
         binding.imgbtnGasSearch.setVisibility(View.GONE);
-        binding.btnGasFavorite.setVisibility(View.GONE);
         binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_off);
+        binding.btnGasFavorite.setVisibility(View.GONE);
     }
 
     private void initGeofenceIntentAction() {
         isFavoriteGas = true;
         binding.etStationName.setText(stnName);
         binding.etLiterPrice.setText(this.literPrice = df.format(geoPrice));
+        binding.btnGasDatetime.setVisibility(View.GONE);
         binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
     }
 
@@ -384,7 +385,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
     private void setGasFavorite() {
         if(isGeofenceIntent) {
             String msg = getString(R.string.msg_noti_favorite);
-            Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             return;
         }
 
@@ -406,7 +407,9 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             int placeholder = mRoom.favoriteModel().countFavoriteNumber(Constants.GAS);
             if (placeholder > MAX_FAVORITE) {
                 final String msg = getString(R.string.exp_snackbar_favorite_limit);
-                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
+                        .setGestureInsetBottomIgnored(true).show();
+
             } else addFavGasStation(placeholder);
         }
 
@@ -433,7 +436,9 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         isFavoriteGas = true;
         binding.btnGasFavorite.setImageResource(R.drawable.ic_favorite_on);
         String msg = getString(R.string.gas_snackbar_favorite_added);
-        Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).setGestureInsetBottomIgnored(true).show();
+        Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT)
+                .setGestureInsetBottomIgnored(true)
+                .show();
 
         boolean isGeofence = mSettings.getBoolean(Constants.GEOFENCE_SWITCH, false);
         if(isGeofence) {
@@ -448,10 +453,8 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                 favorite.put("favorite_num", 1);
                 firestore.collection("gas_eval").document(stnId).set(favorite);
             }
-
         }).addOnFailureListener(Throwable::printStackTrace);
     }
-
 
     private FavProviderEntity createGasFavoriteModel(int placeHolder) {
         FavProviderEntity entity = new FavProviderEntity();
@@ -606,11 +609,15 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             permUtil.setPermissionLauncher(singlePermLauncher, multiPermLauncher);
-            permUtil.checkRuntimeMultiPerm(requireActivity(), permissions, rationale, this::initLocationTask);
+            permUtil.checkRuntimeMultiPerm(
+                    getActivity(), permissions, rationale, this::initLocationTask
+            );
 
         } else {
             permUtil.setPermissionLauncher(singlePermLauncher, null);
-            permUtil.checkRuntimeSinglePerm(requireActivity(), permissions[0], rationale, this::initLocationTask);
+            permUtil.checkRuntimeSinglePerm(
+                    getActivity(), permissions[0], rationale, this::initLocationTask
+            );
         }
     }
 

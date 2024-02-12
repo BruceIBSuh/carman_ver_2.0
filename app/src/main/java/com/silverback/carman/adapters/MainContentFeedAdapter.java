@@ -47,6 +47,8 @@ import com.silverback.carman.databinding.MainContentFlipperBinding;
 import com.silverback.carman.databinding.MainContentFooterBinding;
 import com.silverback.carman.databinding.MainContentNotificationBinding;
 import com.silverback.carman.fragments.MainContentFragment;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.YoutubePostingtUtil;
 
@@ -54,6 +56,8 @@ import java.util.List;
 import java.util.Objects;
 
 public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainContentFeedAdapter.class);
 
     private static final int BoardRecent = 0;
     private static final int BoardNotification = 3;
@@ -120,6 +124,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case VIEWPAGER_EXPENSE -> {
                 expBinding = MainContentExpenseBinding.inflate(inflater, parent, false);
+                expBinding.mainPagerExpense.setOffscreenPageLimit(2);
+                expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
                 return new ViewHolder(expBinding.getRoot());
             }
 
@@ -183,8 +189,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                     });
 
             case VIEWPAGER_EXPENSE -> {
-                expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
-                expBinding.mainPagerExpense.setOffscreenPageLimit(OFFSCREEN_PAGE_LIMIT_DEFAULT);
+                mainExpPagerAdapter.notifyItemChanged(0, mainExpPagerAdapter.getItemCount());
             }
 
             case AUTOLIFE -> firestore.collection("user_post").whereEqualTo("isGeneral", true)
@@ -260,8 +265,10 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 if(obj instanceof Integer) {
                     contentType = MainContentFragment.ContentType.values()[position];
                     if(contentType == VIEWPAGER_EXPENSE) {
+                        log.i("partial binding to ViewPager expense");
                         mainExpPagerAdapter.setInitParams((int)payloads.get(0));
                         expBinding.mainPagerExpense.setAdapter(mainExpPagerAdapter);
+                        mainExpPagerAdapter.notifyItemChanged(0, mainExpPagerAdapter.getItemCount());
                     }
 
                     break;

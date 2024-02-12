@@ -126,7 +126,7 @@
             app:layout="@layout/view_switch_pref" />
 
         <ListPreference
-            app:title="다시 알림"
+            app:title="@string/pref_geofence_snooze"
             app:key="snoozeDuration"
             app:entries="@array/pref_snooze_time"
             app:entryValues="@array/pref_snooze_value"

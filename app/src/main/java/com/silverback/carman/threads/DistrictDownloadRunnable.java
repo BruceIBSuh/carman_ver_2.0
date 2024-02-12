@@ -160,16 +160,14 @@ public class DistrictDownloadRunnable implements Runnable {
         File extFileDir;
         String fileName = FirebaseRemoteConfig.getInstance().getString("district_code");
 
-        File[] externalFilesDirs = ContextCompat.getExternalFilesDirs(context.getApplicationContext(), null);
-        if(externalFilesDirs.length > 0) extFileDir = externalFilesDirs[0];
+        File[] filesDirs = ContextCompat.getExternalFilesDirs(context.getApplicationContext(), null);
+        if(filesDirs.length > 0) extFileDir = filesDirs[0];
         else extFileDir = context.getExternalFilesDir(null);
 
-        try {
-            File file = new File(extFileDir, fileName);
-            FileOutputStream fos = new FileOutputStream(file);
-            ObjectOutputStream oos = new ObjectOutputStream(fos);
+        File file = new File(extFileDir, fileName);
+        try (FileOutputStream fos = new FileOutputStream(file);
+             ObjectOutputStream oos = new ObjectOutputStream(fos)) {
             oos.writeObject(list);
-            oos.close();
             return true;
 
         } catch (IOException e) {
