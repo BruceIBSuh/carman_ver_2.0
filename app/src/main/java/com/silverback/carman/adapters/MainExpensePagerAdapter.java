@@ -16,6 +16,8 @@ import java.util.List;
 
 public class MainExpensePagerAdapter extends FragmentStateAdapter {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainExpensePagerAdapter.class);
+
     private static final int NUM_PAGES = Constants.NUM_FEED_EXPENSE;
     private int autoId;
 
@@ -37,6 +39,7 @@ public class MainExpensePagerAdapter extends FragmentStateAdapter {
     @Override
     public void onBindViewHolder(@NonNull FragmentViewHolder holder, int position,
                                  @NonNull List<Object> payloads) {
+        log.i("MainExpensePagerAdapter: %s, %s, %s", holder, position, payloads);
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         }

@@ -41,8 +41,6 @@ import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivitySettingsBinding;
 import com.silverback.carman.dialogs.RegisterAutotDialog;
 import com.silverback.carman.fragments.SettingPrefFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.FavoriteGeofenceHelper;
@@ -284,9 +282,7 @@ public class SettingActivity extends BaseActivity implements
                 mRoom.settingPreferenceModel().updateTotalMileage(autoId, (int) value);
             }
 
-            case Constants.AVG_MILEAGE -> {
-                mRoom.settingPreferenceModel().updateAvgMileage(autoId, (int) value);
-            }
+            case Constants.AVG_MILEAGE -> mRoom.settingPreferenceModel().updateAvgMileage(autoId, (int) value);
 
             case Constants.FUEL_TYPE -> {
                 String fuelCode = (String)value;

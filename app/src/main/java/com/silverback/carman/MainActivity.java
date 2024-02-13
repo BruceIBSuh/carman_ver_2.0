@@ -28,8 +28,6 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -44,8 +42,6 @@ import com.silverback.carman.dialogs.OpeningAlertDialog;
 import com.silverback.carman.fragments.MainContentFragment;
 import com.silverback.carman.fragments.MainEmptyFragment;
 import com.silverback.carman.fragments.MainStationFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.GasPriceRunnable;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.LocationTask;
@@ -68,7 +64,6 @@ import com.silverback.carman.views.StationProgressButton;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -84,8 +79,6 @@ public class MainActivity extends BaseActivity implements
         AdapterView.OnItemSelectedListener,
         MainStationFragment.OnStationFragmentCallback,
         MainEmptyFragment.MainEmptyCallback, AdvertiseManager.AdManagerCallback {
-
-    //private static final LoggingHelper log = LoggingHelperFactory.create(MainActivity.class);
 
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum InfoBoard { GasInfo, EvInfo, HydroInfo }
@@ -175,6 +168,19 @@ public class MainActivity extends BaseActivity implements
         else adManager.checkOpeningAlertExpired();
 
         new Thread(() -> {
+            mainContentFragment = new MainContentFragment(this);
+            Bundle args = new Bundle();
+            args.putInt("autoId", autoId);
+            args.putString("userId", userId);
+            args.putBoolean("isAnimActive", true);
+            mainContentFragment.setArguments(args);
+            getSupportFragmentManager().beginTransaction()
+                    .addToBackStack(null)
+                    .replace(R.id.nav_host_fragment, mainContentFragment)
+                    .commit();
+        }).start();
+
+        new Thread(() -> {
             ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(
                     MainActivity.this, R.array.spinner_fuel_name, R.layout.main_spinner_gas);
             spinnerAdapter.setDropDownViewResource(R.layout.main_spinner_dropdown);
@@ -193,19 +199,6 @@ public class MainActivity extends BaseActivity implements
             runOnUiThread(() -> binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter));
         }).start();
 
-        new Thread(() -> {
-            mainContentFragment = new MainContentFragment(this);
-            Bundle args = new Bundle();
-            args.putInt("autoId", autoId);
-            args.putString("userId", userId);
-            args.putBoolean("isAnimActive", true);
-            mainContentFragment.setArguments(args);
-            getSupportFragmentManager().beginTransaction()
-                    .addToBackStack(null)
-                    .replace(R.id.nav_host_fragment, mainContentFragment)
-                    .commit();
-
-        }).start();
 
         progbtnList = new ArrayList<>();
         progbtnList.add(binding.progbtnGas);
@@ -856,30 +849,30 @@ public class MainActivity extends BaseActivity implements
     private void showPermissionGuide() {
         final String title = getString(R.string.dlg_main_permguide);
         if(storageRef == null) storageRef = FirebaseStorage.getInstance().getReference();
-        storageRef.child("admin_docs/permission.txt").getDownloadUrl().addOnSuccessListener(uri -> {
-            new Thread(() -> {
-                try {
-                    URL url = new URL(uri.toString());
-                    InputStreamReader isr = new InputStreamReader(url.openStream());
-                    BufferedReader bufferedReader = new BufferedReader(isr);
-                    StringBuilder sb = new StringBuilder();
-                    String line;
-                    while ((line = bufferedReader.readLine()) != null) {
-                        sb.append(line);
-                        sb.append("\n"); // Add a new line character
-                    }
-                    bufferedReader.close();
+        storageRef.child("admin_docs/permission.txt").getDownloadUrl().addOnSuccessListener(uri ->
+                new Thread(() -> {
+                    try {
+                        URL url = new URL(uri.toString());
+                        InputStreamReader isr = new InputStreamReader(url.openStream());
+                        BufferedReader bufferedReader = new BufferedReader(isr);
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = bufferedReader.readLine()) != null) {
+                            sb.append(line);
+                            sb.append("\n"); // Add a new line character
+                        }
+                        bufferedReader.close();
 
-                    //runOnUiThread(() -> {
-                        OpeningAlertDialog dialog = new OpeningAlertDialog(title, sb.toString());
-                        Bundle bundle = new Bundle();
-                        bundle.putBoolean("isChkboxVisible", false);
-                        dialog.setArguments(bundle);
-                        dialog.show(getSupportFragmentManager(), dialog.getTag());
-                    //});
-                } catch (IOException e) { e.printStackTrace(); }
-            }).start();
-        });
+                        //runOnUiThread(() -> {
+                            OpeningAlertDialog dialog = new OpeningAlertDialog(title, sb.toString());
+                            Bundle bundle = new Bundle();
+                            bundle.putBoolean("isChkboxVisible", false);
+                            dialog.setArguments(bundle);
+                            dialog.show(getSupportFragmentManager(), dialog.getTag());
+                        //});
+                    } catch (IOException e) { e.printStackTrace(); }
+            }).start()
+        );
 
 
     }

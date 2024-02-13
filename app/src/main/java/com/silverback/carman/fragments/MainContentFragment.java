@@ -46,6 +46,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class MainContentFragment extends Fragment implements
         MainContentFeedAdapter.MainContentAdapterListener  {
@@ -155,7 +156,7 @@ public class MainContentFragment extends Fragment implements
         bundle.putString("documentId", snapshot.getId());
         readPostFragment.setArguments(bundle);
 
-        ft = getActivity().getSupportFragmentManager()
+        ft = requireActivity().getSupportFragmentManager()
                 .beginTransaction()
                 .replace(android.R.id.content, readPostFragment);
 
@@ -207,7 +208,7 @@ public class MainContentFragment extends Fragment implements
         boolean isHtml = fileName.contains(".html");
         boolean hasFileSaved = false;
 
-        for(File f : extFileDir.listFiles()) {
+        for(File f : Objects.requireNonNull(extFileDir.listFiles())) {
             if(f.getName().equals(fileName)) {
                 hasFileSaved = true;
                 String sb = readFileFromStorage(f);
@@ -217,8 +218,8 @@ public class MainContentFragment extends Fragment implements
         }
 
         if(!hasFileSaved) {
-            for(File f : extFileDir.listFiles()) {
-                String[] name = f.getName().split("[(_\\d)\\.]+");
+            for(File f : Objects.requireNonNull(extFileDir.listFiles())) {
+                String[] name = f.getName().split("[(_\\d).]+");
                 if(fileName.contains(name[0])) {
                     if(f.delete()) break;
                 }

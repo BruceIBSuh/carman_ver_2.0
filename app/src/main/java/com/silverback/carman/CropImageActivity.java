@@ -127,6 +127,7 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             bmpByteArray = baos.toByteArray();
             streamLength = bmpByteArray.length;
             compressDensity -= 5;
+
         } while(streamLength >= Constants.MAX_ICON_SIZE);
 
         return bmpByteArray;

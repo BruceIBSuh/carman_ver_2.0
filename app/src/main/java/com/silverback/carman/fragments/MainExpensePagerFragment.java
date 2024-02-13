@@ -21,6 +21,8 @@ import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.database.GasManagerDao;
 import com.silverback.carman.databinding.MainContentPagerConfigBinding;
 import com.silverback.carman.databinding.MainContentPagerTotalBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
@@ -31,6 +33,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class MainExpensePagerFragment extends Fragment {
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(MainExpensePagerFragment.class);
 
     private static final int NumOfPrevMonths = 3;
     private enum ExpensePage { TotalExpense, ConfigExpense }
@@ -92,8 +96,10 @@ public class MainExpensePagerFragment extends Fragment {
             }
 
             case ConfigExpense -> {
+                log.i("ConfigExpense");
                 expConfigBinding = MainContentPagerConfigBinding.inflate(inflater, container, false);
                 monthlyExpense.setMonthlyExpenseConfig();
+                expConfigBinding.expenseConfigView.invalidate();
                 return expConfigBinding.getRoot();
             }
 
@@ -248,6 +254,7 @@ public class MainExpensePagerFragment extends Fragment {
 
                     int[] data = {gasOnly, svcTotal, washTotal, miscTotal};
                     expConfigBinding.expenseConfigView.setExpenseConfigData(data);
+                    expConfigBinding.expenseConfigView.invalidate();
                 });
             });
         }
