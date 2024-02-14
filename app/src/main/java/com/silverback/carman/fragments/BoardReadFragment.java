@@ -12,10 +12,12 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Vibrator;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -37,6 +39,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
@@ -74,6 +77,8 @@ import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -213,8 +218,14 @@ public class BoardReadFragment extends DialogFragment implements
         setUserProfile(postingObject, binding.tvUsername, binding.imgUserpic);
         binding.tvPostTitle.setText(postingObject.postTitle);
 
-        String dateFormat = getString(R.string.date_format_3);
-        SimpleDateFormat sdf = new SimpleDateFormat(dateFormat, Locale.getDefault());
+        Date date = postingObject.timestamp;
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(date);
+        int postingDay = cal.get(Calendar.YEAR);
+        Log.d("posting day", String.valueOf(postingDay));
+
+        String dateFormat = getString(R.string.date_format_9);
+        SimpleDateFormat sdf = new SimpleDateFormat(dateFormat, Locale.KOREAN);
         String postDate = sdf.format(postingObject.timestamp);
         binding.tvPostingDate.setText(postDate);
 
@@ -356,6 +367,9 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onPostEvaluation(boolean isLike) {
         setCompathyCount(isLike);
+        Vibrator vib = ContextCompat.getSystemService(requireContext(), Vibrator.class);
+        if(vib != null) vib.vibrate(500);
+
     }
 
     @Override
@@ -663,8 +677,9 @@ public class BoardReadFragment extends DialogFragment implements
 
     private void setCompathyCount(boolean isLike) {
         final String msg = getString(R.string.board_msg_compathy);
+        Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT);
         if(hasCompathy) {
-            Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+            sb.setGestureInsetBottomIgnored(true).show();
             return;
         }
 
@@ -674,14 +689,13 @@ public class BoardReadFragment extends DialogFragment implements
                 DocumentSnapshot snapshot = task.getResult();
                 if(snapshot != null && snapshot.exists()) {
                     hasCompathy = true;
-                    Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+                    sb.setGestureInsetBottomIgnored(true).show();
                 } else {
                     int inc = isLike ? 1 : -1;
                     postRef.update("cnt_compathy", FieldValue.increment(inc)).addOnSuccessListener(aVoid -> {
                         Map<String, Object> data = new HashMap<>();
                         data.put("timestamp", FieldValue.serverTimestamp());
                         compathyRef.set(data);
-
                         cntCompathy += inc;
 
                         SparseIntArray sparseArray = new SparseIntArray(1);

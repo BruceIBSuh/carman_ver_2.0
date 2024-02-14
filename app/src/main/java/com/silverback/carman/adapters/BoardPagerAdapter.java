@@ -49,8 +49,7 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, position);
         else {
             for(Object payload : payloads) {
-                if(payload instanceof ArrayList<?>) {
-                    ArrayList<?> tempList = (ArrayList<?>)payload;
+                if(payload instanceof ArrayList<?> tempList) {
                     ArrayList<String> autofilter = new ArrayList<>();
                     for(Object obj : tempList) autofilter.add((String)obj);
                     int page = sparseArray.indexOfKey(position);
@@ -67,10 +66,6 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
         return NUM_BOARD_PAGES;
     }
 
-    @Override
-    public long getItemId(int position){
-        return position;
-    }
 
     @Override
     public boolean containsItem(long itemId) {

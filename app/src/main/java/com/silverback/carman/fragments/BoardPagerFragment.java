@@ -39,13 +39,10 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
-import com.google.firebase.storage.FirebaseStorage;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardPostingAdapter;
 import com.silverback.carman.databinding.BoardFragmentPagerBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
@@ -156,12 +153,6 @@ public class BoardPagerFragment extends Fragment implements
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         final int dividerColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);
 
-        /*
-        RecyclerItemDecoUtil itemDeco = (currentPage == 3) ?
-                new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_MAP, 0, dividerColor, this) :
-                new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
-        */
-
         RecyclerItemDecoUtil itemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
         binding.recyclerBoardPostings.setLayoutManager(layout);
         binding.recyclerBoardPostings.addItemDecoration(itemDeco);
@@ -215,9 +206,7 @@ public class BoardPagerFragment extends Fragment implements
                         if(emblemRes > 0) imgEmblem.setImageResource(emblemRes);
                         else loadAutoMakerEmblem(pbEmblem, imgEmblem);
 
-                        actionView.setOnClickListener(view -> {
-                            rotateAutoEmblem(menu.getItem(0)).start();
-                        });
+                        actionView.setOnClickListener(view -> rotateAutoEmblem(menu.getItem(0)).start());
                     }
                 } else if(menu.getItem(0).isVisible()) menu.getItem(1).setVisible(false);
             }
@@ -383,15 +372,8 @@ public class BoardPagerFragment extends Fragment implements
                 queryPagingUtil.setNextPostQuery();
                 return;
             }
-//            else {
-//                binding.recyclerBoardPostings.smoothScrollToPosition(0);
-//            }
-            new Handler().postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    binding.recyclerBoardPostings.smoothScrollToPosition(0);
-                }
-            }, 10);
+
+            new Handler().postDelayed(() -> binding.recyclerBoardPostings.smoothScrollToPosition(0), 10);
         }
 
         postingAdapter.submitPostList(multiTypeItemList);

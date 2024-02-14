@@ -152,22 +152,24 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         final LayoutInflater inflater = LayoutInflater.from(parent.getContext());
 
         switch (viewType) {
-            case POST_CONTENT:
+            case POST_CONTENT -> {
                 postBinding = BoardReadPostBinding.inflate(inflater, parent, false);
                 return new PostContentViewHolder(postBinding.getRoot());
+            }
 
-            case COMMENT_HEADER:
+            case COMMENT_HEADER -> {
                 BoardReadHeaderBinding headerBinding = BoardReadHeaderBinding.inflate(inflater, parent, false);
                 headerBinding.switchComment.setOnCheckedChangeListener(this);
                 headerBinding.tvComment.setOnClickListener(callback::onCommentClicked);
-
                 return new CommentHeaderViewHolder(headerBinding.getRoot());
+            }
 
-            case BANNER_ADMOB:
+            case BANNER_ADMOB -> {
                 adBinding = MainContentAdsBinding.inflate(inflater, parent, false);
                 return new AdViewHolder(adBinding.getRoot());
+            }
 
-            case COMMENT_LIST:
+            case COMMENT_LIST -> {
                 commentBinding = BoardReadCommentBinding.inflate(inflater, parent, false);
                 LinearLayoutManager layout = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
                 RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST,
@@ -177,28 +179,26 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 commentBinding.recyclerComments.addItemDecoration(divider);
                 commentBinding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
                 commentBinding.recyclerComments.setAdapter(commentAdapter);
-
                 return new CommentListViewHolder(commentBinding.getRoot());
+            }
 
-            case DUMMY_VIEW:
-            default:
+            default -> {
                 int px = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 200,
                         context.getResources().getDisplayMetrics());
                 View emptyView = new View(context);
                 emptyView.setBackgroundColor(Color.RED);
                 emptyView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px));
                 return new EmptyViewHolder(emptyView);
+            }
         }
     }
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         switch (position) {
-            case POST_CONTENT:
-                readPostContent(postingObj);
-                break;
+            case POST_CONTENT -> readPostContent(postingObj);
 
-            case COMMENT_HEADER:
+            case COMMENT_HEADER -> {
                 final CommentHeaderViewHolder headerHolder = (CommentHeaderViewHolder) holder;
                 headerHolder.getCommentCountView().setText(String.valueOf(postingObj.cntComment));
                 headerHolder.getCommentUpload().setOnClickListener(v -> {
@@ -208,32 +208,29 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 });
                 headerHolder.getLikeButton().setOnClickListener(v -> callback.onPostEvaluation(true));
                 headerHolder.getDislikeButton().setOnClickListener(v -> callback.onPostEvaluation(false));
-                break;
+            }
 
-            case COMMENT_LIST:
+            case COMMENT_LIST -> {
                 final CommentListViewHolder commentHolder = (CommentListViewHolder) holder;
                 commentHolder.getLoadComment().setOnClickListener(v -> callback.onLoadComment());
-                break;
+            }
 
-            case BANNER_ADMOB:
+            case BANNER_ADMOB -> {
                 AdView adView = new AdView(context);
                 adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
                 adBinding.getRoot().addView(adView);
-
                 WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
                 Display display = wm.getDefaultDisplay();
                 DisplayMetrics outMetrics = new DisplayMetrics();
                 display.getMetrics(outMetrics);
                 float pxWidth = outMetrics.widthPixels;
                 float density = outMetrics.density;
-
                 int adWidth = (int) (pxWidth / density);
                 AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, adWidth);
-
                 AdRequest adRequest = new AdRequest.Builder().build();
                 adView.setAdSize(adSize);
                 adView.loadAd(adRequest);
-                break;
+            }
         }
     }
 
@@ -241,8 +238,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position, List<Object> payloads) {
         if (payloads.isEmpty()) super.onBindViewHolder(holder, position, payloads);
         else {
-            if (holder instanceof CommentHeaderViewHolder) {
-                CommentHeaderViewHolder headerHolder = (CommentHeaderViewHolder) holder;
+            if (holder instanceof CommentHeaderViewHolder headerHolder) {
                 for (Object obj : payloads) {
                     if (obj instanceof Integer) {
                         final String cntComment = String.valueOf(obj);
@@ -261,14 +257,14 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
     @Override
     public int getItemViewType(int position) {
-        switch (position) {
-            case 0: return POST_CONTENT;
-            case 1: return BANNER_ADMOB;
-            case 2: return COMMENT_HEADER;
-            case 3: return COMMENT_LIST;
-            case 4: return DUMMY_VIEW;
-            default: return -1;
-        }
+        return switch (position) {
+            case 0 -> POST_CONTENT;
+            case 1 -> BANNER_ADMOB;
+            case 2 -> COMMENT_HEADER;
+            case 3 -> COMMENT_LIST;
+            case 4 -> DUMMY_VIEW;
+            default -> -1;
+        };
     }
 
     @Override

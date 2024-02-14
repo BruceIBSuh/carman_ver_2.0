@@ -61,6 +61,11 @@
   </entry>
 
   <entry>
+    <key>post_number_visible</key>
+    <value>300</value>
+  </entry>
+
+  <entry>
     <key>paging_post</key>
     <value>10</value>
   </entry>

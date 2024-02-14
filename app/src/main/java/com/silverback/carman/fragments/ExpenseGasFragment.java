@@ -160,7 +160,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                              Bundle savedInstanceState) {
 
         binding = FragmentGasManagerBinding.inflate(inflater, container, false);
-        getActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
+        requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
 
         if(isGeofenceIntent && category == Constants.GAS) initGeofenceIntentAction();
 

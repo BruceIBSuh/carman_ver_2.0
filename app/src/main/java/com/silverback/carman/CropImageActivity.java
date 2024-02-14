@@ -15,6 +15,8 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.FileProvider;
 
 import com.silverback.carman.databinding.ActivityCropImageBinding;
+import com.silverback.carman.logs.LoggingHelper;
+import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.views.DrawEditorView;
 
@@ -30,6 +32,8 @@ import java.util.Locale;
 import java.util.Objects;
 
 public class CropImageActivity extends AppCompatActivity implements View.OnClickListener{
+
+    private static final LoggingHelper log = LoggingHelperFactory.create(CropImageActivity.class);
 
     private Uri mUri;
     private DrawEditorView drawView;
@@ -115,6 +119,7 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
         } else finish();
     }
 
+
     private byte[] scaleDownCroppedBitmap(final Bitmap bitmap) throws IllegalArgumentException {
         int compressDensity = 100;
         int streamLength;
@@ -129,6 +134,7 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             compressDensity -= 5;
 
         } while(streamLength >= Constants.MAX_ICON_SIZE);
+
 
         return bmpByteArray;
     }

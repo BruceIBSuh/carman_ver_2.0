@@ -529,6 +529,7 @@
     <string name="option_main_switch">차량 전환</string>
 
     <string name="date_format_1">yyyy년 MM월dd일(E) HH시 mm분</string>
+
     <string name="date_format_2">yy/MM/dd(E)HH:mm</string>
     <string name="date_format_3">yy.MM.dd.HH:mm</string>
     <string name="date_format_4">yy년MM월dd일</string>
@@ -536,6 +537,7 @@
     <string name="date_format_6">MM월dd일(E) HH시mm분</string>
     <string name="date_format_7">yy/MM/dd(E)HH:mm</string>
     <string name="date_format_8">yy.MM.dd</string>
+    <string name="date_format_9">yy년 MM월dd일(E) HH시 mm분</string>
     <string name="filename_attached_image">yyMMddHHmmss</string>
 
     <string name="title_activity_station_maps">Map</string>
