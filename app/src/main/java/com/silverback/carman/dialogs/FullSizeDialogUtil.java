@@ -7,6 +7,8 @@ import android.text.method.ScrollingMovementMethod;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.JsResult;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -60,6 +62,7 @@ public class FullSizeDialogUtil extends DialogFragment {
                     ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
                     android.graphics.PorterDuff.Mode.SRC_IN
             );
+
 
             binding.webviewContent.setBackgroundColor(Color.argb(1, 0, 0 ,0));
             binding.webviewContent.loadData(content, "text/html;charset=utf-8", "UTF-8");
