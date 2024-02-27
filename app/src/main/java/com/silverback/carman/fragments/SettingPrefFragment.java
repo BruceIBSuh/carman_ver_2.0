@@ -1,6 +1,5 @@
 package com.silverback.carman.fragments;
 
-
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
@@ -16,7 +15,6 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -40,12 +38,9 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
-import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
-import com.google.firebase.storage.UploadTask;
 import com.silverback.carman.CropImageActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
@@ -77,7 +72,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -512,19 +506,16 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     private void getCroppedImageResult(ActivityResult result) {
         if(result.getData() == null) return;
-        Uri croppedImageUri = result.getData().getData();
-        uploadUserImage(croppedImageUri);
-
-        assert croppedImageUri != null;
-        glideUserImageToIcon(croppedImageUri);
+        byte[] byteCroppedImage = result.getData().getByteArrayExtra("byteArray");
+        uploadUserImage(byteCroppedImage);
     }
 
     private void glideUserImageToIcon(Uri uri) {
         final float scale = requireContext().getResources().getDisplayMetrics().density;
-        final int size = (int)(Constants.ICON_SIZE_PREFERENCE * scale + 0.5f);
-
+        final int size = (int)(Constants.ICON_SIZE_PREFERENCE * scale);// + 0.5f);
         Glide.with(this).load(uri).override(size)
-                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                .skipMemoryCache(true)
+                .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
                 .fitCenter()
                 .circleCrop()
                 .into(new CustomTarget<Drawable>() {
@@ -533,61 +524,36 @@ public class SettingPrefFragment extends SettingBaseFragment {
                                                 @Nullable Transition<? super Drawable> transition) {
                         userInfo.setIcon(res);
                     }
+
                     @Override
                     public void onLoadCleared(@Nullable Drawable placeholder) {}
                 });
     }
 
-    public void uploadUserImage(Uri uri) {
-        final StorageReference userImgRef = storage.getReference().child("user_pic/" + userId + ".png");
-        if(uri == null) {
+    public void uploadUserImage(byte[] byteCroppedImg) {
+        final StorageReference userImgRef = storage.getReference().child("user_pic/" + userId + ".jpg");
+        if(byteCroppedImg == null) {
             userImgRef.delete().addOnSuccessListener(aVoid -> {
-                final String msg = getString(R.string.pref_snackbar_image_deleted);
-                Snackbar.make(parentView, msg, Snackbar.LENGTH_SHORT).show();
-
                 userRef.update("user_pic", null).addOnSuccessListener(bVoid -> {
                     mSettings.edit().putString(Constants.USER_IMAGE, null).apply();
-                    updatePostUserImage(null);
+                    userInfo.setIcon(R.drawable.ic_user_blank);
                 }).addOnFailureListener(Throwable::printStackTrace);
 
             }).addOnFailureListener(Throwable::printStackTrace);
 
-            return;
+        } else {
+            userImgRef.putBytes(byteCroppedImg).addOnSuccessListener(uploadTask -> {
+                userImgRef.getDownloadUrl().addOnCompleteListener(downloadTask -> {
+                    if(downloadTask.isSuccessful()) {
+                        Uri uri = downloadTask.getResult();
+                        userRef.update("user_pic", uri.toString()).addOnSuccessListener(aVoid -> {
+                            glideUserImageToIcon(uri);
+                            mSettings.edit().putString(Constants.USER_IMAGE, uri.toString()).apply();
+                        });
+                    }
+                });
+            }).addOnFailureListener(Throwable::printStackTrace);
         }
-
-        UploadTask uploadTask = userImgRef.putFile(uri);
-        uploadTask.addOnProgressListener(listener -> {})
-                .addOnSuccessListener(taskSnapshot -> {})
-                .addOnFailureListener(Throwable::printStackTrace);
-
-        uploadTask.continueWithTask(task -> userImgRef.getDownloadUrl()).addOnCompleteListener(task -> {
-            if(task.isSuccessful()) {
-                Uri downloadUserImageUri = task.getResult();
-                Map<String, String> uriUserImage = new HashMap<>();
-                uriUserImage.put("user_pic", downloadUserImageUri.toString());
-
-                userRef.set(uriUserImage, SetOptions.merge()).addOnCompleteListener(userimgTask -> {
-                    if(userimgTask.isSuccessful()) {
-                        mSettings.edit().putString(Constants.USER_IMAGE, uri.toString()).apply();
-                    }
-                });
-
-                updatePostUserImage(downloadUserImageUri);
-            }
-        });
-    }
-
-    private void updatePostUserImage(Uri uri) {
-        firestore.collection("user_post").whereEqualTo("user_id", userId).get()
-                .addOnCompleteListener(postTask -> {
-                    if(postTask.isSuccessful() && postTask.getResult() != null) {
-                        for(QueryDocumentSnapshot document : postTask.getResult()) {
-                            DocumentReference docRef = document.getReference();
-                            if(uri == null) docRef.update("user_pic", null);
-                            else docRef.update("user_pic", uri.toString());
-                        }
-                    }
-                });
     }
 
     private String getPackageVersionName() {

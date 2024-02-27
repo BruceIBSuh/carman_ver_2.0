@@ -119,7 +119,6 @@ public class SettingActivity extends BaseActivity implements
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle(getString(R.string.setting_toolbar_title));
 
-
         if(getIntent() != null) {
             requestCode = getIntent().getIntExtra("caller", -1);
             prefKey = getIntent().getStringExtra("preference");

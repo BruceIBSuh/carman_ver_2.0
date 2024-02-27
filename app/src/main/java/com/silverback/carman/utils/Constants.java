@@ -25,7 +25,7 @@ public class Constants {
     public static final int LOCATION_UPDATE_INTERVAL = 1000;
 
     public static final int ICON_SIZE_TOOLBAR_USERPIC = 45;
-    public static final int ICON_SIZE_PREFERENCE = 40;
+    public static final int ICON_SIZE_PREFERENCE = 50;
     public static final int IMAGESPAN_THUMBNAIL_SIZE = 36;
     public static final int MAX_ICON_SIZE = 1024 * 5;
     public static final int MAX_IMAGE_SIZE = 1024 * 100;

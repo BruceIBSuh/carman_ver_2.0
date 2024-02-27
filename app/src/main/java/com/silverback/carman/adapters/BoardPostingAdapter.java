@@ -138,8 +138,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 params2.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
                 headerView.setLayoutParams(params2);
                 viewHolder = new HeaderViewHolder(headerView);
-
-
             }
 
             case AD -> {

@@ -36,7 +36,6 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
@@ -128,15 +127,10 @@ public class BoardReadFragment extends DialogFragment implements
     private int youtubeWidth, youtubeHeight;
     private int maxCommentLength;
 
-    @Keep
-    private BoardEditFragment editFragment;
-
     final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResultCallback);
 
-    @Keep
-    public BoardReadFragment() {}
-
+    private BoardReadFragment() {}
     public static BoardReadFragment getInstance() {
         return new BoardReadFragment();
     }
@@ -314,7 +308,7 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public boolean onMenuItemClick(MenuItem menuItem) {
         if(menuItem.getItemId() == R.id.action_board_edit) {
-            editFragment = new BoardEditFragment();
+            BoardEditFragment editFragment = new BoardEditFragment();
             Bundle editBundle = new Bundle();
             editBundle.putString("documentId", documentId);
             editBundle.putString("postTitle", postingObject.postTitle);
@@ -366,10 +360,11 @@ public class BoardReadFragment extends DialogFragment implements
 
     @Override
     public void onPostEvaluation(boolean isLike) {
-        setCompathyCount(isLike);
         Vibrator vib = ContextCompat.getSystemService(requireContext(), Vibrator.class);
-        if(vib != null) vib.vibrate(500);
-
+        if(vib != null) {
+            vib.vibrate(100);
+            setCompathyCount(isLike);
+        }
     }
 
     @Override

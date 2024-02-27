@@ -9,7 +9,6 @@
 
     <TextView
         android:id="@+id/tv_terms"
-
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
@@ -58,7 +57,7 @@
         android:id="@+id/tv_company_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="32dp"
         android:text="@string/main_footer_company"
         android:textColor="#827F7F"
         android:textSize="@dimen/subtitle"
@@ -66,5 +65,18 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_privacy" />
+
+    <TextView
+        android:id="@+id/tv_company_info"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="@string/main_footer_info"
+        android:textSize="@dimen/small"
+        android:textColor="@android:color/darker_gray"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tv_company_name" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

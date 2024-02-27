@@ -25,6 +25,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
@@ -255,7 +256,10 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
+        FragmentTransaction ft = requireActivity().getSupportFragmentManager().beginTransaction();
         if(readPostFragment == null) readPostFragment = BoardReadFragment.getInstance();
+        else ft.remove(readPostFragment);
+
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
         Bundle bundle = new Bundle();
         if(updateCompathy != null && updateCompathy.keyAt(0) == position) {
@@ -272,9 +276,7 @@ public class BoardPagerFragment extends Fragment implements
         bundle.putInt("emblemRes", emblemRes);
         bundle.putString("documentId", snapshot.getId());
         readPostFragment.setArguments(bundle);
-        requireActivity().getSupportFragmentManager().beginTransaction()
-                .add(android.R.id.content, readPostFragment)
-                .commit();
+        ft.add(android.R.id.content, readPostFragment).commit();
 
         addViewCount(snapshot.getReference(), position);
     }

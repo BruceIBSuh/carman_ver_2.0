@@ -3,10 +3,8 @@ package com.silverback.carman.utils;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Point;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.provider.MediaStore;
@@ -19,15 +17,12 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.FileProvider;
-import androidx.core.content.res.ResourcesCompat;
 import androidx.exifinterface.media.ExifInterface;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
 import java.io.ByteArrayOutputStream;
@@ -35,12 +30,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Objects;
 
 
 public class ApplyImageResourceUtil {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(ApplyImageResourceUtil.class);
 
     private final Context mContext;
     public ApplyImageResourceUtil(Context context) {
@@ -52,7 +44,6 @@ public class ApplyImageResourceUtil {
         Display display = wm.getDefaultDisplay();
         Point size = new Point();
         display.getSize(size);
-
         return size;
     }
 
@@ -149,7 +140,6 @@ public class ApplyImageResourceUtil {
             bmpByteArray = baos.toByteArray();
             streamLength = bmpByteArray.length;
             compressDensity -= 5;
-
         } while(streamLength >= maxSize);
 
         return bmpByteArray;
@@ -221,7 +211,4 @@ public class ApplyImageResourceUtil {
                     public void onLoadCleared(@Nullable Drawable placeholder) {}
                 });
     }
-
-
-
 }

@@ -17,6 +17,7 @@ import androidx.core.content.FileProvider;
 import com.silverback.carman.databinding.ActivityCropImageBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
+import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.views.DrawEditorView;
 
@@ -33,8 +34,7 @@ import java.util.Objects;
 
 public class CropImageActivity extends AppCompatActivity implements View.OnClickListener{
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(CropImageActivity.class);
-
+    private ApplyImageResourceUtil imgResUtil;
     private Uri mUri;
     private DrawEditorView drawView;
     private ImageView mImageView;
@@ -52,6 +52,7 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
 
         DisplayMetrics metrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getMetrics(metrics);
+        imgResUtil = new ApplyImageResourceUtil(this);
 
         mImageView = binding.imgUserpic;
         drawView = binding.viewCustomDrawEditorView;
@@ -78,64 +79,12 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
             Bitmap croppedBitmap = drawView.getCroppedBitmap();
             if (croppedBitmap == null) return;
 
-            File imagePath = new File(getFilesDir(), "images/");
-            if (!imagePath.exists()) {
-                try {
-                    boolean hasImagePath = imagePath.mkdir();
-                    if (!hasImagePath) throw new FileNotFoundException();
-                } catch(FileNotFoundException e){
-                    e.printStackTrace();
-                    return;
-                }
-            } else {
-                for(File file : Objects.requireNonNull(imagePath.listFiles())) {
-                    if(file.getName().contains("userImage")) {
-                        getApplicationContext().deleteFile(file.getName());
-                    }
-                }
-            }
+            byte[] byteUserImage = imgResUtil.compressBitmap(croppedBitmap, Constants.MAX_ICON_SIZE);
+            Intent resultIntent = new Intent();
+            resultIntent.putExtra("byteArray", byteUserImage);
+            setResult(RESULT_OK, resultIntent);
+        }
 
-            SimpleDateFormat sdf = new SimpleDateFormat("hhmmss", Locale.US);
-            String filename = sdf.format(Calendar.getInstance().getTimeInMillis());
-            File imgFile = new File(imagePath, "userImage_" + filename + ".jpg");
-
-            byte[] byteUserImage = scaleDownCroppedBitmap(croppedBitmap);
-
-            try(FileOutputStream fos = new FileOutputStream(imgFile);
-                BufferedOutputStream bos = new BufferedOutputStream(fos)) {
-                bos.write(byteUserImage);
-            } catch(IOException e) {
-                e.printStackTrace();
-            } finally {
-                Uri croppedUri = FileProvider.getUriForFile (this,
-                        getApplicationContext().getPackageName() + ".fileprovider", imgFile);
-                Intent resultIntent = new Intent();
-                resultIntent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                resultIntent.setData(croppedUri);
-                setResult(RESULT_OK, resultIntent);
-                finish();
-            }
-
-        } else finish();
-    }
-
-
-    private byte[] scaleDownCroppedBitmap(final Bitmap bitmap) throws IllegalArgumentException {
-        int compressDensity = 100;
-        int streamLength;
-        ByteArrayOutputStream baos;
-        byte[] bmpByteArray;
-
-        do {
-            baos = new ByteArrayOutputStream();
-            bitmap.compress(Bitmap.CompressFormat.JPEG, compressDensity, baos);
-            bmpByteArray = baos.toByteArray();
-            streamLength = bmpByteArray.length;
-            compressDensity -= 5;
-
-        } while(streamLength >= Constants.MAX_ICON_SIZE);
-
-
-        return bmpByteArray;
+        finish();
     }
 }
