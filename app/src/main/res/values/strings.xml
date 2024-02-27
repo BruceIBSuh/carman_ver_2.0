@@ -123,6 +123,7 @@
     <string name="main_footer_company">Mantle &amp; Core</string>
     <string name="main_footer_info">맨틀엔코어\n서울시 영등포구 경인로775 에이스하이테크시티812호\nAll Rights Reserved</string>
     <string name="main_footer_delete_tempFile">임시파일 삭제 실패</string>
+    <string name="main_footer_copy_email">%s 을 클립보드에 복사하였습니다</string>
 
     <string name="main_bottomsheet_no_today">오늘 열지 않습니다</string>
     <string name="main_bottomsheet_no_days">일간 열지 않습니다</string>
@@ -621,7 +622,7 @@
     <string name="err_geofence_null">Geofence API 불러내기를 실패하였습니다.</string>
     <string name="naver_geo_joonggu">중구</string>
 
-    <string name="err_intro_distcode">지역코드 내려받기를 실패다하였습니다</string>
+    <string name="err_intro_distcode">지역코드 내려받기를 실패하였습니다</string>
     <string name="err_expense_mileage">입력 주행거리가 현재 주행거리보다 클 수 없습니다</string>
 
     <string name="err_upload">업로드를 하지 못했습니</string>

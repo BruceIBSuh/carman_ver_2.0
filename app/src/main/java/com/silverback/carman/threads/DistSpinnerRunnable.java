@@ -44,22 +44,16 @@ public class DistSpinnerRunnable implements Runnable {
         final String sidoCode = convertCode(code);
         List<DistrictDownloadRunnable.Area> distCodeList = new ArrayList<>();
 
-        File extFileDir;
         String fileName = FirebaseRemoteConfig.getInstance().getString("district_code");
-        File[] extFilesDirs = ContextCompat.getExternalFilesDirs(context.getApplicationContext(), null);
 
-        if(extFilesDirs.length > 0) extFileDir = extFilesDirs[0];
-        else extFileDir = context.getExternalFilesDir(null);
-
-        File file = new File(extFileDir, fileName);
+        File file = new File(context.getFilesDir(), fileName);
         try (InputStream is = new FileInputStream(file);
              ObjectInputStream ois = new ObjectInputStream(is)) {
 
             Object objList = ois.readObject();
             if(objList instanceof ArrayList<?>) {
                 for(Object distcode : (ArrayList<?>)objList) {
-                    if(distcode instanceof DistrictDownloadRunnable.Area) {
-                        DistrictDownloadRunnable.Area area = (DistrictDownloadRunnable.Area)distcode;
+                    if(distcode instanceof DistrictDownloadRunnable.Area area) {
                         if(area.getAreaCd().substring(0, 2).equals(sidoCode)) distCodeList.add(area);
                     }
                 }
@@ -75,19 +69,11 @@ public class DistSpinnerRunnable implements Runnable {
     }
 
     private String convertCode(int code) {
-        String sidoCode = "01";
-        switch(code) {
-            case 0: sidoCode = "01"; break; case 1: sidoCode = "02"; break;
-            case 2: sidoCode = "03"; break; case 3: sidoCode = "04"; break;
-            case 4: sidoCode = "05"; break; case 5: sidoCode = "06"; break;
-            case 6: sidoCode = "07"; break; case 7: sidoCode = "08"; break;
-            case 8: sidoCode = "09"; break; case 9: sidoCode = "10"; break;
-            case 10: sidoCode = "11"; break; case 11: sidoCode = "14"; break;
-            case 12: sidoCode = "15"; break; case 13: sidoCode = "16"; break;
-            case 14: sidoCode = "17"; break; case 15: sidoCode = "18"; break;
-            case 16: sidoCode = "19"; break;
-        }
+        return switch (code) {
+            case 1 -> "02";case 2 -> "03";case 3 -> "04";case 4 -> "05";case 5 -> "06";case 6 -> "07";
+            case 7 -> "08";case 8 -> "09";case 9 -> "10";case 10 -> "11";case 11 -> "14";case 12 -> "15";
+            case 13 -> "16";case 14 -> "17";case 15 -> "18";case 16 -> "19";default -> "01";
+        };
 
-        return sidoCode;
     }
 }

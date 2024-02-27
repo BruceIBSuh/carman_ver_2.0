@@ -5,7 +5,6 @@ import android.os.Build;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.gson.Gson;
@@ -157,14 +156,9 @@ public class DistrictDownloadRunnable implements Runnable {
     }
 
     private boolean saveDistCode(List<Area> list) {
-        File extFileDir;
         String fileName = FirebaseRemoteConfig.getInstance().getString("district_code");
+        File file = new File(context.getFilesDir(), fileName);
 
-        File[] filesDirs = ContextCompat.getExternalFilesDirs(context.getApplicationContext(), null);
-        if(filesDirs.length > 0) extFileDir = filesDirs[0];
-        else extFileDir = context.getExternalFilesDir(null);
-
-        File file = new File(extFileDir, fileName);
         try (FileOutputStream fos = new FileOutputStream(file);
              ObjectOutputStream oos = new ObjectOutputStream(fos)) {
             oos.writeObject(list);
@@ -175,5 +169,4 @@ public class DistrictDownloadRunnable implements Runnable {
             return false;
         }
     }
-
 }

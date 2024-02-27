@@ -28,8 +28,6 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfigException;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.silverback.carman.database.SettingPreferenceEntity;
 import com.silverback.carman.databinding.ActivityIntroBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistrictDownloadTask;
 import com.silverback.carman.threads.GasPriceTask;
 import com.silverback.carman.threads.ThreadManager;
@@ -40,12 +38,14 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class IntroActivity extends BaseActivity  {
 
@@ -196,6 +196,22 @@ public class IntroActivity extends BaseActivity  {
         mainIntent.putExtra("userId", userId);
         mainIntent.putExtra("autoId", autoId);
 
+        String distcodeName = FirebaseRemoteConfig.getInstance().getString("district_code");
+        boolean distCodeSaved = false;
+        for(File f : Objects.requireNonNull(getFilesDir().listFiles())) {
+            if(distcodeName.equals(f.getName())) {
+                distCodeSaved = true;
+                break;
+            }
+        }
+
+        if(!distCodeSaved) {
+            distCodeTask = ThreadManager.saveDistrictCodeTask(this, opinetModel);
+            opinetModel.distCodeComplete().observe(this, isComplete -> {
+                try { if(!isComplete) throw new FileNotFoundException(); }
+                catch(FileNotFoundException e) { e.printStackTrace(); }
+            });
+        }
 
         if(checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();
