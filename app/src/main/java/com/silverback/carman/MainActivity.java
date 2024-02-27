@@ -263,6 +263,7 @@ public class MainActivity extends BaseActivity implements
 
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
         stationViewModel.notifyHoliday().observe(this, holiday -> this.holiday = holiday);
+
     }
 
     @Override

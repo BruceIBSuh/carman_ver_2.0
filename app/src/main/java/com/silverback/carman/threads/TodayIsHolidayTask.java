@@ -1,15 +1,8 @@
 package com.silverback.carman.threads;
 
-import android.content.Context;
-
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.StationViewModel;
 
-public class TodayIsHolidayTask extends ThreadTask implements
-        TodayIsHolidayRunnable.HolidayCallback {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(TodayIsHolidayTask.class);
+public class TodayIsHolidayTask extends ThreadTask implements TodayIsHolidayRunnable.HolidayCallback {
 
     protected static final int HOLIDAY_TASK_SUCCESS = 1;
     protected static final int HOLIDAY_TASK_FAIL = -1;
@@ -17,8 +10,7 @@ public class TodayIsHolidayTask extends ThreadTask implements
     private final Runnable todayIsHolidayRunnable;
     private final StationViewModel model;
 
-    public TodayIsHolidayTask(Context context, StationViewModel model) {
-        log.i("TodayIsHolidayTask");
+    public TodayIsHolidayTask(StationViewModel model) {
         todayIsHolidayRunnable = new TodayIsHolidayRunnable(this);
         this.model = model;
     }

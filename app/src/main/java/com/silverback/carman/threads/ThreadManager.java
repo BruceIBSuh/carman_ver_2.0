@@ -136,7 +136,7 @@ public class ThreadManager {
     public static TodayIsHolidayTask getHolidayTask(Context context, StationViewModel model)
     {
         TodayIsHolidayTask holidayTask = (TodayIsHolidayTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
-        if(holidayTask == null) holidayTask = new TodayIsHolidayTask(context, model);
+        if(holidayTask == null) holidayTask = new TodayIsHolidayTask(model);
         InnerClazz.sInstance.threadPoolExecutor.execute(holidayTask.getTodayIsHolidayRunnable());
 
         return holidayTask;

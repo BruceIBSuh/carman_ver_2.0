@@ -30,13 +30,12 @@ import java.util.Locale;
 
 
 public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapter.ViewHolder> {
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroAdapter.class);
 
     private final int[] drawableRes = {
-            android.R.drawable.presence_online, // open
-            android.R.drawable.presence_invisible, // close
-            android.R.drawable.presence_busy, // dayoff
-            android.R.drawable.presence_offline // temporarily shut down
+            android.R.drawable.presence_online,
+            android.R.drawable.presence_invisible,
+            android.R.drawable.presence_busy,
+            android.R.drawable.presence_offline
     };
 
     private Context context;
@@ -50,7 +49,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     private final String currentTime;
     private final String holiday;
     private boolean isDayoff;
-
     private int state;
 
     public interface OnHydroItemClickListener {
@@ -90,8 +88,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
                 binding.tvChgrNum.setText(String.format("%s%s", capa, unit));
             } else binding.tvChgrNum.setText("n/a");
 
-            binding.tvHydroPrice.setText(String.format("%s%s / %s", df.format(obj.hydroPrice),
-                    context.getString(R.string.unit_won), context.getString(R.string.unit_kg)));
+            binding.tvHydroPrice.setText(String.format("%s%s / %s", df.format(obj.hydroPrice), context.getString(R.string.unit_won), context.getString(R.string.unit_kg)));
 
             float distance = Math.round((float) obj.getDistance() / 100) / 10f;
             binding.tvHydroDistance.setText(df.format(distance).concat(distUnit));
@@ -110,17 +107,14 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
                 binding.tvValueWeekend.setVisibility(View.GONE);
             } else binding.tvValueWeekend.setText(weekendBiz);
 
-            // Indicate DayOffs
             StringBuilder sb = decodeHydroBizCode(obj.bizDayCode);
             String dayoff = (sb.length() == 0) ? context.getString(R.string.yearround) : sb.toString();
             binding.tvValueDayoff.setText(dayoff);
 
-            // Should do go to partial binding
             state = getHydroIndicator(obj.bizDayCode);
             int operationCode = obj.getOperationCode();
 
             if(state != drawableRes[2] && operationCode > 0) {
-                log.i("operation in binding: %s, %s", obj.hydroName, operationCode);
                 switch(operationCode) {
                     case 10 -> state = drawableRes[3];
                     case 20 -> state = drawableRes[1];
@@ -159,7 +153,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     @Override
     public void onBindViewHolder(@NonNull StationHydroAdapter.ViewHolder holder, int position,
                                  List<Object>payloads) {
-
         if(payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads);
         } else {
@@ -169,7 +162,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
                             (StationHydroInfoRunnable.HydroInfoModel)payload;
 
                     int operation = model.operation;
-                    log.i("operation in the partial binding: %s, %s", model.hydroName, operation);
                     if(model.chgrCapa > 0) {
                         String capa = String.valueOf(model.chgrCapa);
                         String unit = context.getString(R.string.unit_vehicle);
@@ -178,9 +170,9 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
                     if(!holder.checkDayOff()) {
                         switch(model.operation) {
-                            case 30 -> state = drawableRes[0]; // open
-                            case 20 -> state = drawableRes[1]; // close
-                            case 10 -> state = drawableRes[3]; // shutdown
+                            case 30 -> state = drawableRes[0];
+                            case 20 -> state = drawableRes[1];
+                            case 10 -> state = drawableRes[3];
                         }
                     }
                 }
@@ -234,7 +226,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
     private int getHydroIndicator(String bizDayCode) {
         int daycode = -1;
-        // today: 1.sun 2.mon 3.thues 4.wed 5.thurs 6.fri 7.sat
         switch(today) {
             case 1 -> daycode = 6; case 2 -> daycode = 0; case 3 -> daycode = 1;
             case 4 -> daycode = 2; case 5 -> daycode = 3; case 6 -> daycode = 4;

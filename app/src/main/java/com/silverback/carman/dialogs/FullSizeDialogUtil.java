@@ -135,6 +135,7 @@ public class FullSizeDialogUtil extends DialogFragment {
                     dialog = new AlertDialog.Builder(context)
                             .setMessage(String.format(context.getString(R.string.main_footer_copy_email), email))
                             .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> {
+                                clipboardManager.setPrimaryClip(ClipData.newPlainText("", email));
                                 result.confirm();
                                 dialog.dismiss();
                                 dialog = null;
@@ -143,9 +144,9 @@ public class FullSizeDialogUtil extends DialogFragment {
                             .create();
                     dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
                 }
-
                 dialog.show();
-            }
+
+            } else result.confirm();
 
             return true;
         }

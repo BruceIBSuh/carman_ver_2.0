@@ -29,11 +29,9 @@ import retrofit2.http.GET;
 import retrofit2.http.Query;
 
 public class TodayIsHolidayRunnable implements Runnable {
-    private static final LoggingHelper log = LoggingHelperFactory.create(TodayIsHolidayRunnable.class);
 
     private static final String baseUrl = "http://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/";
     private static final String apiKey = "Wd%2FkK0BbiWJlv1Rj9oR0Q7WA0aQ0UO3%2FY11uMkriK57e25VBUaNk1hQxQWv0svLZln5raxjA%2BFuCXzqm8pWu%2FQ%3D%3D";
-
     private final HolidayCallback callback;
     private final String year;
     private final String month;
@@ -74,18 +72,16 @@ public class TodayIsHolidayRunnable implements Runnable {
         Call<HolidayModel> call = RetrofitClient.getIntance()
                 .getRetrofitApi()
                 .getHolidayData(year, month, apiKey, "xml", 1, 20);
-
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<HolidayModel> call,
                                    @NonNull Response<HolidayModel> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     HolidayModel model = response.body();
-                    log.i("HolidayModel: %s", model);
 
                     try {
+                        if(model.body.items.itemList == null) return;
                         List<Item> itemList = model.body.items.itemList;
-                        log.i("Item List: %s", itemList.size());
                         outerloop:
                         for (Item item : itemList) {
                             if (today.equals(item.locDate.trim().substring(6, 8))) {
