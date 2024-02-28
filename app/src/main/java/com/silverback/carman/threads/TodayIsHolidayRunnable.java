@@ -81,14 +81,14 @@ public class TodayIsHolidayRunnable implements Runnable {
 
                     try {
                         if(model.body.items.itemList == null) return;
+
                         List<Item> itemList = model.body.items.itemList;
-                        outerloop:
                         for (Item item : itemList) {
                             if (today.equals(item.locDate.trim().substring(6, 8))) {
                                 if (item.isHoliday.equals("Y")) {
                                     callback.notifyTodayIsHoliday(item.dateName);
                                     callback.handleTaskState(HOLIDAY_TASK_SUCCESS);
-                                    break outerloop;
+                                    break;
                                 }
                             }
                         }

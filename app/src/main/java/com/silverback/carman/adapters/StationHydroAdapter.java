@@ -31,6 +31,8 @@ import java.util.Locale;
 
 public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapter.ViewHolder> {
 
+    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroAdapter.class);
+
     private final int[] drawableRes = {
             android.R.drawable.presence_online,
             android.R.drawable.presence_invisible,
@@ -63,9 +65,9 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_HYDRO);
         Calendar cal = Calendar.getInstance();
 
+        this.holiday = holiday;
         SimpleDateFormat sdf = new SimpleDateFormat("HH:mm", Locale.getDefault());
         today = cal.get(Calendar.DAY_OF_WEEK);
-        this.holiday = holiday;
         currentTime = sdf.format(cal.getTime());
     }
 
@@ -111,6 +113,8 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             String dayoff = (sb.length() == 0) ? context.getString(R.string.yearround) : sb.toString();
             binding.tvValueDayoff.setText(dayoff);
 
+            log.i("Business Day Code: %s", obj.bizDayCode);
+
             state = getHydroIndicator(obj.bizDayCode);
             int operationCode = obj.getOperationCode();
 
@@ -146,7 +150,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
 
         StationHydroStnRunnable.HydroStationModel obj = mDiffer.getCurrentList().get(position);
         holder.bindHydroItem(obj);
-
         holder.itemView.setOnClickListener(item -> callback.onHydroItemClicked(position));
     }
 
@@ -157,11 +160,9 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             super.onBindViewHolder(holder, position, payloads);
         } else {
             for(Object payload : payloads) {
-                if(payload instanceof StationHydroInfoRunnable.HydroInfoModel) {
-                    StationHydroInfoRunnable.HydroInfoModel model =
-                            (StationHydroInfoRunnable.HydroInfoModel)payload;
-
-                    int operation = model.operation;
+                if(payload instanceof StationHydroInfoRunnable.HydroInfoModel model) {
+                    //int operation = model.operation;
+                    log.i("hyro operation:%s, %s", model.pos, model.operation);
                     if(model.chgrCapa > 0) {
                         String capa = String.valueOf(model.chgrCapa);
                         String unit = context.getString(R.string.unit_vehicle);
@@ -218,6 +219,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
                     case Fri -> sb.append("금");case Sat -> sb.append("토");
                     case Sun -> sb.append("일");case Holiday -> sb.append("공");
                 }
+                sb.append(" ");
             }
             index++;
         }
@@ -225,6 +227,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     }
 
     private int getHydroIndicator(String bizDayCode) {
+        log.i("Day Of Week: %s", today);
         int daycode = -1;
         switch(today) {
             case 1 -> daycode = 6; case 2 -> daycode = 0; case 3 -> daycode = 1;

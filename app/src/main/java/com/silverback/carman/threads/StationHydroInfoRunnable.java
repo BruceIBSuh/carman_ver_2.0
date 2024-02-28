@@ -92,7 +92,7 @@ public class StationHydroInfoRunnable implements Runnable {
                             stationModel.setChargeCapa(infoModel.chgrCapa);
                             stationModel.setHydroPressure(infoModel.hydroPressure);
                             stationModel.setWaitingVehicle(infoModel.waitingVehicle);
-                            break;
+                            //break;
                         }
                     }
                     index ++;
