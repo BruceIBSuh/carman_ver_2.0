@@ -293,7 +293,6 @@ public class MainStationFragment extends Fragment implements
                 hydroAdapter.notifyItemChanged(sparseArray.keyAt(i), sparseArray.valueAt(i));
             }
         } catch(NullPointerException e) { e.printStackTrace(); }
-
     }
 
     public void onStationFabClick(boolean bStnOrder) {

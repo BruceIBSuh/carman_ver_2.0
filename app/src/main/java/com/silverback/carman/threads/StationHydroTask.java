@@ -63,6 +63,7 @@ public class StationHydroTask extends ThreadTask implements
     @Override
     public void setHydroStationList(List<StationHydroStnRunnable.HydroStationModel> hydroList) {
         this.hydroList = hydroList;
+        log.i("hydro list within distance: %s", hydroList.size());
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             hydroList.sort(Comparator.comparingInt(
@@ -79,6 +80,7 @@ public class StationHydroTask extends ThreadTask implements
 
     @Override
     public void setHydroInfoList(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
+        log.i("Hydro sparese info: %s", sparseArray.size());
         viewModel.getHydroInfo().postValue(sparseArray);
     }
 

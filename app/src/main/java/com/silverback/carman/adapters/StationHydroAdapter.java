@@ -113,9 +113,12 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             String dayoff = (sb.length() == 0) ? context.getString(R.string.yearround) : sb.toString();
             binding.tvValueDayoff.setText(dayoff);
 
-            log.i("Business Day Code: %s", obj.bizDayCode);
+            log.i("Business Day Code: %s, %s", obj.bizDayCode, obj.getPosState());
 
             state = getHydroIndicator(obj.bizDayCode);
+            binding.imgHydroState.setImageResource(state);
+
+            /*
             int operationCode = obj.getOperationCode();
 
             if(state != drawableRes[2] && operationCode > 0) {
@@ -127,6 +130,20 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             }
 
             binding.imgHydroState.setImageResource(state);
+
+             */
+            if(obj.getPosState() != 0) {
+                String msg = null;
+                switch(obj.getPosState()) {
+                    case 1 -> msg = "영업중지";
+                    case 2 -> msg = "점검중";
+                    case 3 -> msg = "T/T교체중";
+                    case 9 -> msg = "기타 고장";
+                }
+
+                log.i("Hydro Message: %s", msg);
+                binding.imgHydroState.setImageResource(drawableRes[3]);
+            }
         }
 
         TextView getChargeCapa() { return binding.tvChgrNum; }
@@ -161,8 +178,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         } else {
             for(Object payload : payloads) {
                 if(payload instanceof StationHydroInfoRunnable.HydroInfoModel model) {
-                    //int operation = model.operation;
-                    log.i("hyro operation:%s, %s", model.pos, model.operation);
                     if(model.chgrCapa > 0) {
                         String capa = String.valueOf(model.chgrCapa);
                         String unit = context.getString(R.string.unit_vehicle);

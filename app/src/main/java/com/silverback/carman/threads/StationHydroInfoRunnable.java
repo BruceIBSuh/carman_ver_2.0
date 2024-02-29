@@ -24,6 +24,7 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
+import retrofit2.http.Query;
 
 public class StationHydroInfoRunnable implements Runnable {
 
@@ -37,6 +38,7 @@ public class StationHydroInfoRunnable implements Runnable {
     private final StationHydroCallback callback;
 
 
+
     public interface StationHydroCallback {
         void setHydroInfoTaskThread(Thread thread);
         void setHydroInfoList(SparseArray<HydroInfoModel> sparseArray);
@@ -44,12 +46,14 @@ public class StationHydroInfoRunnable implements Runnable {
 
     public interface RetrofitApi {
         @GET("currentInfo")
-        Call<List<HydroInfoModel>> getData();
+        Call<List<HydroInfoModel>> getHydroInfoData();
     }
 
     public StationHydroInfoRunnable(List<StationHydroStnRunnable.HydroStationModel> hydroStnList,
-                                    StationHydroCallback callback) {
+                                    StationHydroCallback callback )
+    {
         this.hydroStnList = hydroStnList;
+        //this.hydroStnModel = hydroStnModel;
         this.callback = callback;
         this.sparseHydroArray = new SparseArray<>();
     }
@@ -60,7 +64,7 @@ public class StationHydroInfoRunnable implements Runnable {
         callback.setHydroInfoTaskThread(Thread.currentThread());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
 
-        Call<List<HydroInfoModel>> call = RetrofitClient.getIntance().getRetrofitApi().getData();
+        Call<List<HydroInfoModel>> call = RetrofitClient.getIntance().getRetrofitApi().getHydroInfoData();
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<List<HydroInfoModel>> call,
@@ -68,34 +72,57 @@ public class StationHydroInfoRunnable implements Runnable {
 
                 List<HydroInfoModel> itemList = response.body();
 
-                try { if(itemList == null) throw new NullPointerException();}
-                catch(NullPointerException e) {
+                try {
+                    if (itemList == null) throw new NullPointerException();
+                } catch (NullPointerException e) {
                     e.printStackTrace();
                     return;
                 }
 
-                List<HydroInfoModel> filteredList = new ArrayList<>();
-
+                List<HydroInfoModel> filteredList;
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
                     filteredList = itemList.stream()
                             .filter(stnList -> hydroStnList.stream().anyMatch(infoList ->
                                     infoList.hydroId.equals(stnList.hydroId)))
                             .collect(Collectors.toList());
-                }
 
-                int index = 0;
-                for(StationHydroStnRunnable.HydroStationModel stationModel : hydroStnList) {
-                    for(HydroInfoModel infoModel : filteredList) {
-                        if(stationModel.hydroId.equals(infoModel.hydroId)) {
-                            sparseHydroArray.put(index, infoModel);
-                            stationModel.setOperationCode(infoModel.operation);
-                            stationModel.setChargeCapa(infoModel.chgrCapa);
-                            stationModel.setHydroPressure(infoModel.hydroPressure);
-                            stationModel.setWaitingVehicle(infoModel.waitingVehicle);
-                            //break;
-                        }
+                    for(int i = 0; i < filteredList.size(); i++) {
+                        addHydroInfoData(i, hydroStnList.get(i), filteredList.get(i));
+                        /*
+                        sparseHydroArray.put(i, filteredList.get(i));
+                        hydroStnList.get(i).setOperationCode(filteredList.get(i).operation);
+                        hydroStnList.get(i).setChargeCapa(filteredList.get(i).chgrCapa);
+                        hydroStnList.get(i).setHydroPressure(filteredList.get(i).hydroPressure);
+                        hydroStnList.get(i).setWaitingVehicle(filteredList.get(i).waitingVehicle);
+                        hydroStnList.get(i).setPosState(filteredList.get(i).pos);
+
+                         */
                     }
-                    index ++;
+
+                } else {
+                    log.i("hydroStnList: %s", hydroStnList.size());
+                    int index = 0;
+                    for (StationHydroStnRunnable.HydroStationModel stationModel : hydroStnList) {
+                        for (HydroInfoModel infoModel : itemList) {
+                            if (stationModel.hydroId.equals(infoModel.hydroId)) {
+                                addHydroInfoData(index, stationModel, infoModel);
+                                break;
+                                /*
+                                log.i("info index: %s", index);
+                                sparseHydroArray.put(index, infoModel);
+                                stationModel.setOperationCode(infoModel.operation);
+                                stationModel.setChargeCapa(infoModel.chgrCapa);
+                                stationModel.setHydroPressure(infoModel.hydroPressure);
+                                stationModel.setWaitingVehicle(infoModel.waitingVehicle);
+                                stationModel.setPosState(infoModel.pos);
+                                break;
+
+                                 */
+                            }
+                        }
+
+                        index++;
+                    }
                 }
 
                 callback.setHydroInfoList(sparseHydroArray);
@@ -172,5 +199,16 @@ public class StationHydroInfoRunnable implements Runnable {
 
         @SerializedName("last_mdfcn_dt")
         public String lastUpdate;
+    }
+
+    private void addHydroInfoData(int index, StationHydroStnRunnable.HydroStationModel stnModel,
+                                  HydroInfoModel infoModel)
+    {
+        sparseHydroArray.put(index, infoModel);
+        stnModel.setOperationCode(infoModel.operation);
+        stnModel.setChargeCapa(infoModel.chgrCapa);
+        stnModel.setHydroPressure(infoModel.hydroPressure);
+        stnModel.setWaitingVehicle(infoModel.waitingVehicle);
+        stnModel.setPosState(infoModel.pos);
     }
 }

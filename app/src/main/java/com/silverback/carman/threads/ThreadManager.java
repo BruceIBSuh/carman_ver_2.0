@@ -99,8 +99,6 @@ public class ThreadManager {
                 InnerClazz.sInstance.threadPoolExecutor.execute(hydroTask.getHydroInfoRunnable(hydroList));
             }
 
-            case HYDRO_STN_FAIL -> {}
-
             case TASK_COMPLETE -> {
                 if(task instanceof StationEvTask) {
                     Message evMessage = mMainHandler.obtainMessage(state, task);
@@ -133,7 +131,7 @@ public class ThreadManager {
         }
     }
 
-    public static TodayIsHolidayTask getHolidayTask(Context context, StationViewModel model)
+    public static TodayIsHolidayTask getHolidayTask(StationViewModel model)
     {
         TodayIsHolidayTask holidayTask = (TodayIsHolidayTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
         if(holidayTask == null) holidayTask = new TodayIsHolidayTask(model);
@@ -222,6 +220,7 @@ public class ThreadManager {
     {
         StationGasTask stationGasTask = (StationGasTask)InnerClazz.sInstance.mThreadTaskQueue.poll();
         if(stationGasTask == null) stationGasTask = new StationGasTask();
+
         stationGasTask.initStationTask(model, location, params);
         InnerClazz.sInstance.threadPoolExecutor.execute(stationGasTask.getStnListRunnable());
 

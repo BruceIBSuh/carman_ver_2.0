@@ -52,7 +52,7 @@ public class StationHydroStnRunnable implements Runnable {
 
     public interface RetrofitApi {
         @GET("operationInfo")
-        Call<List<HydroStationModel>> getData();
+        Call<List<HydroStationModel>> getHydroStationData();
     }
 
     public StationHydroStnRunnable(Context context, HydroStationCallback callback) {
@@ -69,7 +69,7 @@ public class StationHydroStnRunnable implements Runnable {
         int hydroRadius = Integer.parseInt(mSettings.getString("pref_hydro_srch_radius", "25000"));
 
         Call<List<HydroStationModel>> call = RetrofitClient.getIntance()
-                        .getRetrofitApi().getData();
+                        .getRetrofitApi().getHydroStationData();
 
         call.enqueue(new Callback<>() {
             @Override
@@ -194,6 +194,11 @@ public class StationHydroStnRunnable implements Runnable {
         private int waitingVehicle;
         public void setWaitingVehicle(int vehicle) { this.waitingVehicle = vehicle; }
         public int getWaitingVehicle() { return waitingVehicle; }
+
+        private int posState;
+        public void setPosState(int pos) { this.posState = pos; }
+        public int getPosState() { return posState; }
+
         
         public HydroStationModel(Parcel in) {
             hydroId = in.readString();
@@ -217,6 +222,7 @@ public class StationHydroStnRunnable implements Runnable {
             chargeCapa = in.readInt();
             waitingVehicle = in.readInt();
             distance = in.readInt();
+            posState = in.readInt();
         }
 
         public static final Parcelable.Creator<HydroStationModel> CREATOR = new Parcelable.Creator<>() {
@@ -257,8 +263,7 @@ public class StationHydroStnRunnable implements Runnable {
             out.writeInt(hydroPrice);
 
             out.writeInt(hydroPressure);out.writeInt(chargeCapa);out.writeInt(waitingVehicle);
-
-            out.writeInt(getDistance());
+            out.writeInt(getDistance());out.writeInt(posState);
         }
     }
 }

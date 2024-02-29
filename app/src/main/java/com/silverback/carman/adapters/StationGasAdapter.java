@@ -124,18 +124,16 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
     }
 
     private static final DiffUtil.ItemCallback<StationGasRunnable.GasStationItem> DIFF_CALLBACK_GAS =
-            new DiffUtil.ItemCallback<StationGasRunnable.GasStationItem>() {
+            new DiffUtil.ItemCallback<>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull StationGasRunnable.GasStationItem oldItem,
-                                               @NonNull StationGasRunnable.GasStationItem newItem)
-                {
+                                               @NonNull StationGasRunnable.GasStationItem newItem) {
                     return oldItem.hashCode() == newItem.hashCode();
                 }
 
                 @Override
                 public boolean areContentsTheSame(@NonNull StationGasRunnable.GasStationItem oldItem,
-                                                  @NonNull StationGasRunnable.GasStationItem newItem)
-                {
+                                                  @NonNull StationGasRunnable.GasStationItem newItem) {
                     return oldItem.gasPrice == newItem.gasPrice;
                 }
             };
