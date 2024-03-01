@@ -27,17 +27,12 @@ import retrofit2.http.GET;
 import retrofit2.http.Query;
 
 public class StationHydroInfoRunnable implements Runnable {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroInfoRunnable.class);
-
     private static final String baseUrl = "https://el.h2nbiz.or.kr/api/chrstnList/";
     private static final String apiKey = "FH2urst1WL61F4tkPb70E3M77FUgwH23j1Fn3d8J6rp4I2y3Nt6x522WwQ09Go0Q";
 
     private final List<StationHydroStnRunnable.HydroStationModel> hydroStnList;
     private final SparseArray<HydroInfoModel> sparseHydroArray;
     private final StationHydroCallback callback;
-
-
 
     public interface StationHydroCallback {
         void setHydroInfoTaskThread(Thread thread);
@@ -53,7 +48,6 @@ public class StationHydroInfoRunnable implements Runnable {
                                     StationHydroCallback callback )
     {
         this.hydroStnList = hydroStnList;
-        //this.hydroStnModel = hydroStnModel;
         this.callback = callback;
         this.sparseHydroArray = new SparseArray<>();
     }
@@ -88,36 +82,15 @@ public class StationHydroInfoRunnable implements Runnable {
 
                     for(int i = 0; i < filteredList.size(); i++) {
                         addHydroInfoData(i, hydroStnList.get(i), filteredList.get(i));
-                        /*
-                        sparseHydroArray.put(i, filteredList.get(i));
-                        hydroStnList.get(i).setOperationCode(filteredList.get(i).operation);
-                        hydroStnList.get(i).setChargeCapa(filteredList.get(i).chgrCapa);
-                        hydroStnList.get(i).setHydroPressure(filteredList.get(i).hydroPressure);
-                        hydroStnList.get(i).setWaitingVehicle(filteredList.get(i).waitingVehicle);
-                        hydroStnList.get(i).setPosState(filteredList.get(i).pos);
-
-                         */
                     }
 
                 } else {
-                    log.i("hydroStnList: %s", hydroStnList.size());
                     int index = 0;
                     for (StationHydroStnRunnable.HydroStationModel stationModel : hydroStnList) {
                         for (HydroInfoModel infoModel : itemList) {
                             if (stationModel.hydroId.equals(infoModel.hydroId)) {
                                 addHydroInfoData(index, stationModel, infoModel);
                                 break;
-                                /*
-                                log.i("info index: %s", index);
-                                sparseHydroArray.put(index, infoModel);
-                                stationModel.setOperationCode(infoModel.operation);
-                                stationModel.setChargeCapa(infoModel.chgrCapa);
-                                stationModel.setHydroPressure(infoModel.hydroPressure);
-                                stationModel.setWaitingVehicle(infoModel.waitingVehicle);
-                                stationModel.setPosState(infoModel.pos);
-                                break;
-
-                                 */
                             }
                         }
 

@@ -34,8 +34,6 @@ import retrofit2.http.GET;
 
 public class StationHydroStnRunnable implements Runnable {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroStnRunnable.class);
-
     private static final String baseUrl = "http://el.h2nbiz.or.kr/api/chrstnList/";
     private static final String apiKey = "FH2urst1WL61F4tkPb70E3M77FUgwH23j1Fn3d8J6rp4I2y3Nt6x522WwQ09Go0Q";
 
@@ -78,7 +76,6 @@ public class StationHydroStnRunnable implements Runnable {
 
                 List<HydroStationModel> itemList = response.body();
                 assert itemList != null;
-                log.i("HydroStation list: %s", itemList.size());
 
                 float[] results = new float[3];
                 if (itemList.size() > 0) {

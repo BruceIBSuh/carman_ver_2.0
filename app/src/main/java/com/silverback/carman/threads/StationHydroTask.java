@@ -18,8 +18,6 @@ public class StationHydroTask extends ThreadTask implements
         StationHydroStnRunnable.HydroStationCallback,
         StationHydroInfoRunnable.StationHydroCallback {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroTask.class);
-
     protected static final int HYDRO_TASK_SUCCESS = 1;
     protected static final int HYDRO_TASK_FAIL = -1;
 
@@ -63,8 +61,6 @@ public class StationHydroTask extends ThreadTask implements
     @Override
     public void setHydroStationList(List<StationHydroStnRunnable.HydroStationModel> hydroList) {
         this.hydroList = hydroList;
-        log.i("hydro list within distance: %s", hydroList.size());
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             hydroList.sort(Comparator.comparingInt(
                     StationHydroStnRunnable.HydroStationModel::getDistance)
@@ -80,7 +76,6 @@ public class StationHydroTask extends ThreadTask implements
 
     @Override
     public void setHydroInfoList(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
-        log.i("Hydro sparese info: %s", sparseArray.size());
         viewModel.getHydroInfo().postValue(sparseArray);
     }
 
@@ -103,7 +98,4 @@ public class StationHydroTask extends ThreadTask implements
 
         sThreadManager.handleState(this, outstate);
     }
-
-
-
 }

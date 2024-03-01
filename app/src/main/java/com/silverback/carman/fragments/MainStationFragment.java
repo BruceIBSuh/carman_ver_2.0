@@ -209,9 +209,14 @@ public class MainStationFragment extends Fragment implements
     }
 
     private void setGasStations() {
-        binding.recyclerStation.setAdapter(gasListAdapter);
-        gasListAdapter.submitGasStationList(gasStationList);
-        callback.onStationsSet(fuelStation.ordinal());
+        try {
+            binding.recyclerStation.setAdapter(gasListAdapter);
+            gasListAdapter.submitGasStationList(gasStationList);
+            callback.onStationsSet(fuelStation.ordinal());
+        } catch(NullPointerException e) {
+            e.printStackTrace();
+            return;
+        }
     }
 
     public void setGasStationFacility(SparseArray<StationGasInfoRunnable.Info> sparseInfoArray) {
@@ -282,9 +287,14 @@ public class MainStationFragment extends Fragment implements
     }
 
     private void setHydroStations() {
-        hydroAdapter.setHydroStationList(hydroList);
-        binding.recyclerStation.setAdapter(hydroAdapter);
-        callback.onStationsSet(fuelStation.ordinal());
+        try {
+            hydroAdapter.setHydroStationList(hydroList);
+            binding.recyclerStation.setAdapter(hydroAdapter);
+            callback.onStationsSet(fuelStation.ordinal());
+        } catch(NullPointerException e) {
+            e.printStackTrace();
+            return;
+        }
     }
 
     public void setHydroInfoArray(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {

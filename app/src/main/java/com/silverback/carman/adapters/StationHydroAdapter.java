@@ -113,14 +113,11 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             String dayoff = (sb.length() == 0) ? context.getString(R.string.yearround) : sb.toString();
             binding.tvValueDayoff.setText(dayoff);
 
-            log.i("Business Day Code: %s, %s", obj.bizDayCode, obj.getPosState());
-
             state = getHydroIndicator(obj.bizDayCode);
-            binding.imgHydroState.setImageResource(state);
+            //binding.imgHydroState.setImageResource(state);
 
             /*
             int operationCode = obj.getOperationCode();
-
             if(state != drawableRes[2] && operationCode > 0) {
                 switch(operationCode) {
                     case 10 -> state = drawableRes[3];
@@ -128,10 +125,9 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
                     default -> state = drawableRes[0];
                 }
             }
-
             binding.imgHydroState.setImageResource(state);
-
              */
+            log.i("pos state: %s, %s", obj.hydroName, obj.getPosState());
             if(obj.getPosState() != 0) {
                 String msg = null;
                 switch(obj.getPosState()) {
@@ -141,9 +137,13 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
                     case 9 -> msg = "기타 고장";
                 }
 
-                log.i("Hydro Message: %s", msg);
-                binding.imgHydroState.setImageResource(drawableRes[3]);
-            }
+                //binding.imgHydroState.setImageResource(drawableRes[3]);
+                state = drawableRes[3];
+                binding.tvPosState.setVisibility(View.VISIBLE);
+                binding.tvPosState.setText(msg);
+            } else binding.tvPosState.setVisibility(View.GONE);
+
+            binding.imgHydroState.setImageResource(state);
         }
 
         TextView getChargeCapa() { return binding.tvChgrNum; }
@@ -242,7 +242,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
     }
 
     private int getHydroIndicator(String bizDayCode) {
-        log.i("Day Of Week: %s", today);
         int daycode = -1;
         switch(today) {
             case 1 -> daycode = 6; case 2 -> daycode = 0; case 3 -> daycode = 1;
