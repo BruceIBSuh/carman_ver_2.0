@@ -2,7 +2,6 @@ package com.silverback.carman.adapters;
 
 import android.content.Context;
 import android.text.TextUtils;
-import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,8 +15,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.common.collect.Lists;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.MainRecyclerHydroBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationHydroInfoRunnable;
 import com.silverback.carman.threads.StationHydroStnRunnable;
 
@@ -30,8 +27,6 @@ import java.util.Locale;
 
 
 public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapter.ViewHolder> {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationHydroAdapter.class);
 
     private final int[] drawableRes = {
             android.R.drawable.presence_online,
@@ -75,7 +70,7 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
         mDiffer.submitList(Lists.newArrayList(hydroList));
     }
 
-    protected class ViewHolder extends RecyclerView.ViewHolder {
+    public class ViewHolder extends RecyclerView.ViewHolder {
         private final MainRecyclerHydroBinding binding;
         public ViewHolder(View itemView) {
             super(itemView);
@@ -112,22 +107,8 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
             StringBuilder sb = decodeHydroBizCode(obj.bizDayCode);
             String dayoff = (sb.length() == 0) ? context.getString(R.string.yearround) : sb.toString();
             binding.tvValueDayoff.setText(dayoff);
-
             state = getHydroIndicator(obj.bizDayCode);
-            //binding.imgHydroState.setImageResource(state);
 
-            /*
-            int operationCode = obj.getOperationCode();
-            if(state != drawableRes[2] && operationCode > 0) {
-                switch(operationCode) {
-                    case 10 -> state = drawableRes[3];
-                    case 20 -> state = drawableRes[1];
-                    default -> state = drawableRes[0];
-                }
-            }
-            binding.imgHydroState.setImageResource(state);
-             */
-            log.i("pos state: %s, %s", obj.hydroName, obj.getPosState());
             if(obj.getPosState() != 0) {
                 String msg = null;
                 switch(obj.getPosState()) {

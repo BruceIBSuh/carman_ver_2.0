@@ -233,7 +233,7 @@ public class StationMapActivity extends BaseActivity implements
         super.onStart();
         if (locationManager != null) {
             try { locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, this);}
-            catch(SecurityException e) { e.printStackTrace();}
+            catch(SecurityException e) { handleTryCatchError(e);}
         }
     }
 
@@ -538,7 +538,7 @@ public class StationMapActivity extends BaseActivity implements
         DocumentSnapshot lastVisible = queryCommentShot.getDocuments().get(queryCommentShot.size() - 1);
         queryComment.startAfter(lastVisible).limit(commentLimit).get()
                 .addOnSuccessListener(nextShot -> {
-                    if(nextShot.size() > 0) {
+                    if(!nextShot.isEmpty()) {
                         final int itemType = ItemType.COMMENT.ordinal();
                         for(DocumentSnapshot document : nextShot) {
                             multiTypeCommentList.add(new MultiTypeCommentItem(document, itemType));

@@ -115,7 +115,7 @@ public class PostReportDialog extends DialogFragment {
             return convertView;
         }
 
-        public class ViewHolder {
+        static class ViewHolder {
             CheckBox chkbox;
             TextView tvReportReason;
         }

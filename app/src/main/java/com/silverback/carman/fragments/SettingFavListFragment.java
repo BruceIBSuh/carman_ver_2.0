@@ -71,9 +71,9 @@ public class SettingFavListFragment extends Fragment implements
 
         mRoom.favoriteModel().queryFavProviders(category).observe(getViewLifecycleOwner(), favList -> {
             this.favList = favList;
-            int view = (favList.size() == 0)? 0 : 1;
+            int view = (favList.isEmpty())? 0 : 1;
             binding.viewswitcher.setDisplayedChild(view);
-            if(favList.size() > 0) binding.imgviewGuide.setVisibility(View.VISIBLE);
+            if(!favList.isEmpty()) binding.imgviewGuide.setVisibility(View.VISIBLE);
 
             if(view == 0) {
                 String emptyMsg = (category == Constants.GAS) ?
@@ -143,8 +143,6 @@ public class SettingFavListFragment extends Fragment implements
                 }
                 return false;
             }
-            @Override
-            public void onPrepareMenu(@NonNull Menu menu) {}
 
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
     }

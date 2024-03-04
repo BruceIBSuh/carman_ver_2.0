@@ -179,7 +179,7 @@ public class BoardActivity extends BaseActivity implements
 
                 case AUTOCLUB -> {
                     animAutoFilter(true);
-                    if (cbAutoFilter.size() > 0) {
+                    if (!cbAutoFilter.isEmpty()) {
                         clubTitle = createAutoClubTitle();
                         actionBar.setTitle(clubTitle);
                     } else {
@@ -308,7 +308,7 @@ public class BoardActivity extends BaseActivity implements
         }
 
         try { jsonAutoArray = new JSONArray(json);}
-        catch (JSONException | NullPointerException e) { e.printStackTrace(); }
+        catch (JSONException | NullPointerException e) { handleTryCatchError(e); }
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -452,7 +452,7 @@ public class BoardActivity extends BaseActivity implements
                         pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
 
                     } catch (JSONException e) {
-                        e.printStackTrace();
+                        handleTryCatchError(e);
                     }
                 }
             }

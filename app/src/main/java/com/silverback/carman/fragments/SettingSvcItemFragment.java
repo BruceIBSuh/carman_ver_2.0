@@ -4,6 +4,7 @@ package com.silverback.carman.fragments;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -70,7 +71,12 @@ public class SettingSvcItemFragment extends Fragment implements
         try {
             jsonSvcItemArray = new JSONArray(json);
             mAdapter = new SettingSvcItemAdapter(jsonSvcItemArray, average, this);
-        } catch(JSONException e) { e.printStackTrace();}
+        } catch(JSONException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
 
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
     }
@@ -153,7 +159,12 @@ public class SettingSvcItemFragment extends Fragment implements
             mAdapter.notifyItemMoved(from, to);
             mAdapter.notifyItemRangeChanged(Math.min(from, to), Math.abs(from - to) + 1, true);
 
-        } catch(JSONException e) { e.printStackTrace(); }
+        } catch(JSONException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
     }
 
     @Override
@@ -191,7 +202,12 @@ public class SettingSvcItemFragment extends Fragment implements
         try {
             jsonSvcItemArray.getJSONObject(position).put("mileage", mileage);
             jsonSvcItemArray.getJSONObject(position).put("month", month);
-        } catch(JSONException e) {e.printStackTrace();}
+        } catch(JSONException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
 
     }
 
@@ -226,6 +242,11 @@ public class SettingSvcItemFragment extends Fragment implements
                 tvMessage.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
                 snackbar.show();
             }
-        } catch (JSONException | NullPointerException e) { e.printStackTrace(); }
+        } catch (JSONException | NullPointerException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
     }
 }

@@ -79,7 +79,7 @@ public abstract class SettingPreferenceDao {
             avgMileage = in.readInt();
         }
 
-        public static final Creator<SettingPreference> CREATOR = new Creator<SettingPreference>() {
+        public static final Creator<SettingPreference> CREATOR = new Creator<>() {
             @Override
             public SettingPreference createFromParcel(Parcel in) {
                 return new SettingPreference(in);

@@ -455,7 +455,7 @@ public class MainActivity extends BaseActivity implements
                         CarmanDatabase.destroyInstance();
                     finishAffinity();
                 }).addOnFailureListener(e -> {
-                    e.printStackTrace();
+                    handleTryCatchError(e);
                     finishAffinity();
                 });
     }
@@ -581,7 +581,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void updateGasStations(List<StationGasRunnable.GasStationItem> gasStationList) {
-        if (gasStationList != null && gasStationList.size() > 0) {
+        if (gasStationList != null && !gasStationList.isEmpty()) {
             this.gasStationList = gasStationList;
             mainStationFragment.setGasStationList(gasStationList, FuelStation.GAS.ordinal());
 
@@ -633,7 +633,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void updateEvStations(List<StationEvRunnable.EvChargerItem> evStationList) {
-        if (evStationList != null && evStationList.size() > 0) {
+        if (evStationList != null && !evStationList.isEmpty()) {
             this.evStationList = evStationList;
             mainStationFragment = new MainStationFragment(this);
             mainStationFragment.setEvStationList(evStationList, progbtnId);
@@ -677,7 +677,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void updateHydroStations(List<StationHydroStnRunnable.HydroStationModel> hydroStations) {
-        if(hydroStations != null && hydroStations.size() > 0) {
+        if(hydroStations != null && !hydroStations.isEmpty()) {
             this.hydroStationList = hydroStations;
             mainStationFragment = new MainStationFragment(this);
             mainStationFragment.setHydroStationList(hydroStations, progbtnId, holiday);
@@ -754,7 +754,7 @@ public class MainActivity extends BaseActivity implements
                     }
                 }
 
-            } catch (IOException | ClassNotFoundException e) { e.printStackTrace();}
+            } catch (IOException | ClassNotFoundException e) { handleTryCatchError(e);}
         }
     }
 
@@ -854,28 +854,31 @@ public class MainActivity extends BaseActivity implements
                 new Thread(() -> {
                     try {
                         URL url = new URL(uri.toString());
-                        InputStreamReader isr = new InputStreamReader(url.openStream());
-                        BufferedReader bufferedReader = new BufferedReader(isr);
-                        StringBuilder sb = new StringBuilder();
-                        String line;
-                        while ((line = bufferedReader.readLine()) != null) {
-                            sb.append(line);
-                            sb.append("\n"); // Add a new line character
-                        }
-                        bufferedReader.close();
+                        OpeningAlertDialog dialog = getOpeningAlertDialog(url, title);
+                        Bundle bundle = new Bundle();
+                        bundle.putBoolean("isChkboxVisible", false);
+                        dialog.setArguments(bundle);
+                        dialog.show(getSupportFragmentManager(), dialog.getTag());
 
-                        //runOnUiThread(() -> {
-                            OpeningAlertDialog dialog = new OpeningAlertDialog(title, sb.toString());
-                            Bundle bundle = new Bundle();
-                            bundle.putBoolean("isChkboxVisible", false);
-                            dialog.setArguments(bundle);
-                            dialog.show(getSupportFragmentManager(), dialog.getTag());
-                        //});
-                    } catch (IOException e) { e.printStackTrace(); }
+                    } catch (IOException e) { handleTryCatchError(e); }
+
             }).start()
         );
+    }
 
+    @NonNull
+    private static OpeningAlertDialog getOpeningAlertDialog(URL url, String title) throws IOException {
+        InputStreamReader isr = new InputStreamReader(url.openStream());
+        BufferedReader bufferedReader = new BufferedReader(isr);
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = bufferedReader.readLine()) != null) {
+            sb.append(line);
+            sb.append("\n");
+        }
+        bufferedReader.close();
 
+        return new OpeningAlertDialog(title, sb.toString());
     }
 
 

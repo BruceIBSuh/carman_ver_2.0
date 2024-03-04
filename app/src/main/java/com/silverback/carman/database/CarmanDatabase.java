@@ -1,14 +1,10 @@
 package com.silverback.carman.database;
 
 import android.content.Context;
-import android.os.Environment;
 
-import androidx.core.content.ContextCompat;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
-
-import java.io.File;
 
 @Database(entities = {
         ExpenseBaseEntity.class,

@@ -72,6 +72,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private final FirebaseRemoteConfig config;
     private final int flipperTotalPage;
+    private final int flipperInterval;
     private List<DocumentSnapshot> flipperList;
 
     private final MainExpensePagerAdapter mainExpPagerAdapter;
@@ -85,13 +86,16 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     public MainContentFeedAdapter(Fragment f, int autoId) {
         this.mCallback = (MainContentAdapterListener)f;
         firestore = FirebaseFirestore.getInstance();
+
         config = FirebaseRemoteConfig.getInstance();
-        flipperTotalPage = (int)config.getLong("viewflipper_total_page");
+        flipperTotalPage = (int)config.getLong("ad_flipper_total_page");
+        flipperInterval = (int)config.getLong("ad_flipper_interval");
+
         mainExpPagerAdapter = new MainExpensePagerAdapter(f.getChildFragmentManager(), f.getLifecycle());
         mainExpPagerAdapter.setInitParams(autoId);
     }
 
-    private static class ViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder {
         public ViewHolder(View itemView) {
             super(itemView);
             ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(itemView.getLayoutParams());
@@ -138,7 +142,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 );
 
                 createFlipperViewHolder();
-
                 return new ViewHolder(flipperBinding.getRoot());
             }
 
@@ -202,8 +205,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                         }
                     });
 
-            case FLIPPER_AD -> firestore.collection("admin_ads")
-                    .whereEqualTo("ad_category", "flipping")
+            case FLIPPER_AD -> firestore.collection("admin_ads").whereEqualTo("ad_category", "flipping")
                     .orderBy("timestamp", Query.Direction.DESCENDING)
                     .limit(flipperTotalPage).get()
                     .addOnSuccessListener(queryDocumentSnapshots -> {
@@ -279,7 +281,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private void createFlipperViewHolder() {
         flipperBinding.flipperAd.setAutoStart(true);
-        flipperBinding.flipperAd.setFlipInterval(20000);
+        flipperBinding.flipperAd.setFlipInterval(flipperInterval);
         flipperBinding.flipperAd.setOutAnimation(context, android.R.anim.slide_out_right);
         flipperBinding.flipperAd.setInAnimation(context, android.R.anim.slide_in_left);
 
@@ -287,7 +289,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         final String flipTitle = config.getString("ad_flipper_title");
 
         flipperBinding.tvFlipperTitle.setText(flipTitle);
-        //flipperBinding.tvTotalPage.setText(String.valueOf(flipTotalPages));
         flipperBinding.tvFlipPage.setText(String.format("%s/%s", 1, totalPage));
 
         flipperBinding.flipperAd.getInAnimation().setAnimationListener(new Animation.AnimationListener()

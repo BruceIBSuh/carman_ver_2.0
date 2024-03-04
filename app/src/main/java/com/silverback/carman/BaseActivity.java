@@ -15,6 +15,7 @@ import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
@@ -45,6 +46,7 @@ import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Locale;
+import java.util.Objects;
 
 public abstract class BaseActivity extends AppCompatActivity {
 
@@ -162,7 +164,7 @@ public abstract class BaseActivity extends AppCompatActivity {
                     Arrays.asList(getResources().getStringArray(R.array.default_district)).toString())
             );
         } catch(JSONException e) {
-            e.printStackTrace();
+            e.getLocalizedMessage();
             return null;
         }
     }
@@ -206,9 +208,16 @@ public abstract class BaseActivity extends AppCompatActivity {
             }
 
         } catch(IOException e) {
-            e.printStackTrace();
+            e.getLocalizedMessage();
         } finally {userId = sb.toString();}
 
         return userId;
+    }
+
+    public void handleTryCatchError(Exception e) {
+        StackTraceElement[] elements = e.getStackTrace();
+        for(StackTraceElement element : elements) {
+            Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+        }
     }
 }

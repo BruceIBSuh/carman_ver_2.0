@@ -162,9 +162,8 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
         else {
             for(Object obj : payloads) {
-                if(obj instanceof String) {
+                if(obj instanceof String commentId) {
                     DocumentSnapshot doc = mDiffer.getCurrentList().get(pos);
-                    String commentId = (String)obj;
 
                     if(commentId.equals(doc.getString("user_id"))) {
                         if(isBlocked) {
@@ -329,29 +328,22 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
     }
 
     private static final DiffUtil.ItemCallback<DocumentSnapshot> DIFF_CALLBACK_REPLY =
-            new DiffUtil.ItemCallback<DocumentSnapshot>() {
-        @Override
-        public boolean areItemsTheSame(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
-            return oldItem.getId().equals(newItem.getId());
-        }
-        @Override
-        public boolean areContentsTheSame(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
-            return oldItem.equals(newItem);
-        }
-        public Object getChangePayload(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
-            return super.getChangePayload(oldItem, newItem);
-        }
-    };
+            new DiffUtil.ItemCallback<>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
+                    return oldItem.getId().equals(newItem.getId());
+                }
 
+                @Override
+                public boolean areContentsTheSame(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
+                    return oldItem.equals(newItem);
+                }
 
-    /**
-     * When the reply switch changes, check if the user(viewer) blocklist contains the reply id and
-     * block or unblock the reply.
-     *
-     * @param holder RecyclerView.ViewHolder
-     * @param replyUserId reply owner's id
-     * @param content reply content by the block or unblock state
-     */
+                public Object getChangePayload(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
+                    return super.getChangePayload(oldItem, newItem);
+                }
+            };
+
     private void checkReplyUserIdBlocked(ViewHolder holder, String replyUserId, String content) {
         viewerRef.collection("blocklist").document(replyUserId).get()
                 .addOnSuccessListener(doc -> {

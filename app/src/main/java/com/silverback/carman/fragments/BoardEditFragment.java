@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
+import android.util.Log;
 import android.util.SparseArray;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -134,7 +135,7 @@ public class BoardEditFragment extends DialogFragment implements
         uriEditList = new ArrayList<>();
 
         if(autofilter != null) editedFilterList = new ArrayList<>(autofilter);
-        if(uriStringList != null && uriStringList.size() > 0) {
+        if(uriStringList != null && !uriStringList.isEmpty()) {
             for(String uriString : uriStringList) uriEditList.add(Uri.parse(uriString));
         }
     }
@@ -151,7 +152,7 @@ public class BoardEditFragment extends DialogFragment implements
         binding.toolbarBoardEdit.setNavigationOnClickListener(view -> dismiss());
         binding.toolbarBoardEdit.setOnMenuItemClickListener(item -> {
             binding.progbarBoardUpdate.setVisibility(View.VISIBLE);
-            if(uriEditList.size() > 0) updateImageToStorage();
+            if(!uriEditList.isEmpty()) updateImageToStorage();
             else updatePost();
             return true;
         });
@@ -163,7 +164,7 @@ public class BoardEditFragment extends DialogFragment implements
         binding.etBoardEditTitle.setText(title);
         binding.btnAttachImage.setOnClickListener(button -> selectImageMedia());
 
-        if(uriStringList != null && uriStringList.size() > 0) {
+        if(uriStringList != null && !uriStringList.isEmpty()) {
             LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
             linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
             imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
@@ -174,7 +175,7 @@ public class BoardEditFragment extends DialogFragment implements
         SpannableStringBuilder ssb = new SpannableStringBuilder(content);
         binding.etEditContent.setText(ssb);
         spanHandler = new BoardImageSpanHandler(binding.etEditContent, this);
-        if(uriEditList != null && uriEditList.size() > 0) setThumbnailImages();
+        if(uriEditList != null && !uriEditList.isEmpty()) setThumbnailImages();
 
         docRef.get().addOnSuccessListener(doc -> {
             if(doc != null && doc.exists()) {
@@ -279,7 +280,13 @@ public class BoardEditFragment extends DialogFragment implements
         params.setMarginEnd(10);
 
         try {jsonAutoArray = new JSONArray(json);}
-        catch (JSONException e) {e.printStackTrace();}
+        catch (JSONException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
+
         if(TextUtils.isEmpty(json) || jsonAutoArray.isNull(0)) return;
 
         CheckBox cbGeneral = new CheckBox(getContext());
@@ -421,7 +428,7 @@ public class BoardEditFragment extends DialogFragment implements
 
         List<String> tempList = new ArrayList<>();
         for(Uri uri : uriEditList) tempList.add(uri.toString());
-        if(uriStringList != null && uriStringList.size() > 0) {
+        if(uriStringList != null && !uriStringList.isEmpty()) {
             uriStringList.removeAll(tempList);
             for(String url : uriStringList) storage.getReferenceFromUrl(url).delete();
             uriStringList.clear();
@@ -451,7 +458,7 @@ public class BoardEditFragment extends DialogFragment implements
             editedPost.put("auto_filter", editedFilterList); // BUG
         }
 
-        if (uriEditList.size() > 0) {
+        if (!uriEditList.isEmpty()) {
             List<String> postImages = new ArrayList<>();
             docRef.update("post_images", FieldValue.delete());
             for (Uri uri : uriEditList) postImages.add(uri.toString());
@@ -465,7 +472,11 @@ public class BoardEditFragment extends DialogFragment implements
             sharedModel.getEditedPosting().setValue(sparseArray);
             dismiss();
         }).addOnFailureListener(e -> {
-            e.printStackTrace();
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+
             Toast.makeText(getContext(), e.toString(), Toast.LENGTH_SHORT).show();
             binding.progbarBoardUpdate.setVisibility(View.GONE);
         });

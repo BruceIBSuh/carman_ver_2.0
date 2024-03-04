@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -35,8 +36,6 @@ import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.FragmentServiceManagerBinding;
 import com.silverback.carman.dialogs.ExpenseFavoriteDialog;
 import com.silverback.carman.dialogs.ServiceRegisterDialog;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.utils.Constants;
@@ -110,7 +109,7 @@ public class ExpenseServiceFragment extends Fragment implements
 
         this.autoId = requireArguments().getInt("autoId");
         this.totalMileage = requireArguments().getInt("totalMileage");
-        final String action = getActivity().getIntent().getAction();
+        final String action = requireActivity().getIntent().getAction();
 
         if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
             isGeofenceIntent = true;
@@ -152,7 +151,12 @@ public class ExpenseServiceFragment extends Fragment implements
 
         String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
         try {jsonServiceArray = new JSONArray(jsonServiceItems);}
-        catch (JSONException e) { e.printStackTrace();}
+        catch (JSONException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
 
         binding.recyclerServiceItems.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.recyclerServiceItems.setHasFixedSize(true);
@@ -244,7 +248,11 @@ public class ExpenseServiceFragment extends Fragment implements
         try {
             Number num = df.parse(binding.tvSvcMileage.getText().toString());
             if(num != null) return num.intValue();
-        } catch(ParseException e) { e.printStackTrace();}
+        } catch(ParseException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }}
 
         return 0;
     }
@@ -289,8 +297,14 @@ public class ExpenseServiceFragment extends Fragment implements
         String name = null;
         for(int i = 0; i < jsonServiceArray.length(); i++) {
             final int position = i;
+
             try { name = jsonServiceArray.optJSONObject(i).getString("name");}
-            catch(JSONException e) { e.printStackTrace(); }
+            catch(JSONException e) {
+                StackTraceElement[] elements = e.getStackTrace();
+                for(StackTraceElement element : elements) {
+                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+                }
+            }
 
             mRoom.serviceManagerModel().loadServiceData(autoId, name).observe(getViewLifecycleOwner(), data -> {
                 if(data != null) mAdapter.setLatestService(position, data);
@@ -345,7 +359,12 @@ public class ExpenseServiceFragment extends Fragment implements
                 String distCode = (String)jsonArray.get(2);
                 serviceRegisterDialog = ServiceRegisterDialog.newInstance(svcName, distCode);
                 serviceRegisterDialog.show(getChildFragmentManager(), null);
-            } catch(JSONException e) { e.printStackTrace(); }
+            } catch(JSONException e) {
+                StackTraceElement[] elements = e.getStackTrace();
+                for(StackTraceElement element : elements) {
+                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+                }
+            }
         }
     }
 

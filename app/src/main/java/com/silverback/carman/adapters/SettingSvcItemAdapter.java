@@ -3,6 +3,7 @@ package com.silverback.carman.adapters;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,6 +22,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.util.List;
+import java.util.Objects;
 
 public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAdapter.ViewHolder>
         implements ItemTouchHelperCallback.RecyclerItemMoveListener {
@@ -44,7 +46,7 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
         sparseItemArray = new SparseArray<>();
     }
 
-    protected static class ViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder {
         private final SettingCardviewChecklistBinding binding;
         public ViewHolder(View view) {
             super(view);
@@ -76,23 +78,28 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
             holder.getMileage().setOnFocusChangeListener((v, hasFocus) -> {
                 if (hasFocus) setServiceMileage(holder.getMileage(), holder.getMonth());
                 else {
-                    if(sparseItemArray.size() > 0) {
+                    if (sparseItemArray.size() > 0) {
                         mCallback.changeServicePeriod(position, sparseItemArray);
                     }
                 }
             });
 
             holder.getMonth().setOnFocusChangeListener((v, hasFocus) -> {
-                if(hasFocus) setServicePeriod(holder.getMonth(), holder.getMileage());
+                if (hasFocus) setServicePeriod(holder.getMonth(), holder.getMileage());
                 else {
-                    if(sparseItemArray.size() > 0) {
+                    if (sparseItemArray.size() > 0) {
                         mCallback.changeServicePeriod(position, sparseItemArray);
                     }
 
                 }
             });
 
-        } catch(JSONException e) { e.printStackTrace();}
+        } catch (JSONException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for (StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
     }
 
     @Override

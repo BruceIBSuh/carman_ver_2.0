@@ -7,14 +7,10 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.adapter.FragmentViewHolder;
 
 import com.silverback.carman.fragments.MainGasPricePagerFragment;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 
 public class MainPricePagerAdapter extends FragmentStateAdapter {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainPricePagerAdapter.class);
 
     private enum PricePage { DISTRICT, FAVORITE }
 

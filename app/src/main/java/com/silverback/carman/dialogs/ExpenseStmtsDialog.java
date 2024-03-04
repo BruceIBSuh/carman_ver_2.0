@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -29,15 +30,11 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.ExpenseActivity;
 import com.silverback.carman.R;
-import com.silverback.carman.adapters.BoardPostingAdapter;
-import com.silverback.carman.adapters.BoardReadFeedAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.database.ServicedItemDao;
 import com.silverback.carman.database.ServicedItemEntity;
 import com.silverback.carman.databinding.DialogExpenseStmtsBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
@@ -50,10 +47,10 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickListener  {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseStmtsDialog.class);
     private enum Category { GasExpense, ServiceExpense }
 
     private Context context;
@@ -193,7 +190,10 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                     spinnerAdapter = createServiceItemSpinner();
                     mAdapter.setSpinnerAdapter(spinnerAdapter);
                 } catch (JSONException e) {
-                    e.printStackTrace();
+                    StackTraceElement[] elements = e.getStackTrace();
+                    for(StackTraceElement element : elements) {
+                        Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+                    }
                 }
             }
         }
@@ -218,13 +218,13 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                     stmts.serviceCenter = binding.etStation.getText().toString();
                     mRoom.expenseBaseModel().updateService(stmts.rowId, stmts.serviceCenter);
 
-                    if(mAdapter.removedItemList.size() > 0) {
+                    if(!mAdapter.removedItemList.isEmpty()) {
                         for(String name : mAdapter.removedItemList) {
                             mRoom.servicedItemModel().deleteServicedItem(serviceId, name);
                         }
                     }
 
-                    if(addedItemList != null && addedItemList.size() > 0) {
+                    if(addedItemList != null && !addedItemList.isEmpty()) {
                         mRoom.servicedItemModel().insertServicedItems(addedItemList);
                     }
 
@@ -403,7 +403,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         private final TextView tvTotalPayment;
         private boolean isEnabled;
 
-        private class ViewHolder {
+        private static class ViewHolder {
             TextView itemName;
             TextView itemPrice;
             TextView itemMemo;

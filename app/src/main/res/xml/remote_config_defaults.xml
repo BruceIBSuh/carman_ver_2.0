@@ -21,6 +21,16 @@
   </entry>
 
   <entry>
+    <key>ad_flipper_interval</key>
+    <value>20000</value>
+  </entry>
+
+  <entry>
+    <key>ad_flipper_total_page</key>
+    <value>3</value>
+  </entry>
+
+  <entry>
     <key>ad_insert_position</key>
     <value>10</value>
   </entry>
@@ -128,16 +138,6 @@
   <entry>
     <key>post_comment_length</key>
     <value>200</value>
-  </entry>
-
-  <entry>
-    <key>viewflipper_total_page</key>
-    <value>3</value>
-  </entry>
-
-  <entry>
-    <key>viewflipper_interval</key>
-    <value>30000</value>
   </entry>
 
 </defaults>

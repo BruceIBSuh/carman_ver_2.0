@@ -101,11 +101,11 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
 
 
     private static final DiffUtil.ItemCallback<ExpenseBaseDao.ExpenseStatement> DIFF_CALLBACK_POST =
-            new DiffUtil.ItemCallback<ExpenseBaseDao.ExpenseStatement>() {
+            new DiffUtil.ItemCallback<>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull ExpenseBaseDao.ExpenseStatement oldItem,
                                                @NonNull ExpenseBaseDao.ExpenseStatement newItem) {
-                    return oldItem.rowId ==  newItem.rowId;
+                    return oldItem.rowId == newItem.rowId;
                 }
 
                 @Override

@@ -314,7 +314,7 @@ public class SettingActivity extends BaseActivity implements
                     String distCode = jsonDistArray.optString(2);
                     resultIntent.putExtra("distCode", distCode);
                 } catch (JSONException e) {
-                    e.printStackTrace();
+                    handleTryCatchError(e);
                 }
             }
 
@@ -464,7 +464,7 @@ public class SettingActivity extends BaseActivity implements
             Method method = Spinner.class.getDeclaredMethod("onDetachedFromWindow");
             method.setAccessible(true);
             method.invoke(binding.spinner);
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) { handleTryCatchError(e); }
     }
 
     private void registerNewAuto(int autoId) {

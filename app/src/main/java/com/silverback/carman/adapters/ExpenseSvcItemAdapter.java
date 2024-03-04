@@ -195,9 +195,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
         return jsonArray.length();
     }
 
-    @Override
-    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {}
-
     private void animSlideUpAndDown(View target, int startValue, int endValue) {
         int convEndValue = (int) TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, endValue, target.getResources().getDisplayMetrics());

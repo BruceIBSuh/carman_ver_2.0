@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -80,7 +81,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     private final PreferenceChangeListener preferenceCallback;
     private PermissionCheckUtil permUtil;
-    private FirebaseFirestore firestore;
     private FirebaseStorage storage;
     private DocumentReference userRef;
     private SharedPreferences mSettings;
@@ -143,14 +143,19 @@ public class SettingPrefFragment extends SettingBaseFragment {
         autoPref = requireArguments().getParcelable("autoData");
 
         try {jsonDistrict = new JSONArray(requireArguments().getString("district"));}
-        catch(JSONException e) {e.printStackTrace();}
+        catch(JSONException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
 
         this.empty = getString(R.string.pref_entry_void);
         this.unitKM = getString(R.string.unit_km);
         this.arrFuelCode = getResources().getStringArray(R.array.spinner_fuel_code);
         this.arrFuelName = getResources().getStringArray(R.array.spinner_fuel_name);
 
-        firestore = FirebaseFirestore.getInstance();
+        FirebaseFirestore firestore = FirebaseFirestore.getInstance();
         CarmanDatabase mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
         storage = FirebaseStorage.getInstance();
@@ -212,7 +217,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         assert autoInfoPref != null;
         if(!TextUtils.isEmpty(autoPref.autoInfo)) {
             parseAutoData(autoPref.autoInfo);
-            if(autoInfoList.size() > 0) {
+            if(!autoInfoList.isEmpty()) {
                 queryAutoMaker(autoInfoList.get(0));
                 autoInfoPref.showProgressBar(true);
             }
@@ -533,26 +538,24 @@ public class SettingPrefFragment extends SettingBaseFragment {
     public void uploadUserImage(byte[] byteCroppedImg) {
         final StorageReference userImgRef = storage.getReference().child("user_pic/" + userId + ".jpg");
         if(byteCroppedImg == null) {
-            userImgRef.delete().addOnSuccessListener(aVoid -> {
-                userRef.update("user_pic", null).addOnSuccessListener(bVoid -> {
-                    mSettings.edit().putString(Constants.USER_IMAGE, null).apply();
-                    userInfo.setIcon(R.drawable.ic_user_blank);
-                }).addOnFailureListener(Throwable::printStackTrace);
-
-            }).addOnFailureListener(Throwable::printStackTrace);
+            userImgRef.delete().addOnSuccessListener(aVoid ->
+                    userRef.update("user_pic", null).addOnSuccessListener(bVoid -> {
+                        mSettings.edit().putString(Constants.USER_IMAGE, null).apply();
+                        userInfo.setIcon(R.drawable.ic_user_blank);
+                    }).addOnFailureListener(Throwable::printStackTrace));
 
         } else {
-            userImgRef.putBytes(byteCroppedImg).addOnSuccessListener(uploadTask -> {
-                userImgRef.getDownloadUrl().addOnCompleteListener(downloadTask -> {
-                    if(downloadTask.isSuccessful()) {
-                        Uri uri = downloadTask.getResult();
-                        userRef.update("user_pic", uri.toString()).addOnSuccessListener(aVoid -> {
-                            glideUserImageToIcon(uri);
-                            mSettings.edit().putString(Constants.USER_IMAGE, uri.toString()).apply();
-                        });
-                    }
-                });
-            }).addOnFailureListener(Throwable::printStackTrace);
+            userImgRef.putBytes(byteCroppedImg).addOnSuccessListener(uploadTask ->
+                    userImgRef.getDownloadUrl().addOnCompleteListener(downloadTask -> {
+                        if(downloadTask.isSuccessful()) {
+                            Uri uri = downloadTask.getResult();
+                            userRef.update("user_pic", uri.toString()).addOnSuccessListener(aVoid -> {
+                                glideUserImageToIcon(uri);
+                                mSettings.edit().putString(Constants.USER_IMAGE, uri.toString()).apply();
+                            });
+                        }
+                     }))
+                    .addOnFailureListener(Throwable::printStackTrace);
         }
     }
 
@@ -570,7 +573,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
             return packageInfo.versionName;
 
         } catch(PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+
             return null;
         }
     }
@@ -581,12 +588,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
         String path = "admin_docs/" + fileName;
 
         File extFileDir;
-        File[] extFilesDirs = ContextCompat.getExternalFilesDirs(getContext().getApplicationContext(), null);
+        File[] extFilesDirs = ContextCompat.getExternalFilesDirs(requireContext().getApplicationContext(), null);
         if(extFilesDirs.length > 0) extFileDir = extFilesDirs[0];
         else extFileDir = requireContext().getExternalFilesDir(null);
 
         boolean hasFileSaved = false;
-        for(File f : extFileDir.listFiles()) {
+        assert extFileDir != null;
+
+        for(File f : Objects.requireNonNull(extFileDir.listFiles())) {
             if(f.getName().equals(fileName)) {
                 hasFileSaved = true;
                 readFileFromStorage(f, title);
@@ -595,17 +604,17 @@ public class SettingPrefFragment extends SettingBaseFragment {
         }
 
         if(!hasFileSaved) {
-            for(File f : extFileDir.listFiles()) {
-                String[] name = f.getName().split("[(_\\d)\\.]+");
+            for(File f : Objects.requireNonNull(extFileDir.listFiles())) {
+                String[] name = f.getName().split("[(_\\d).]+");
                 if(fileName.contains(name[0])) {
                     if(f.delete()) break;
                 }
             }
 
             File file = new File(extFileDir, fileName);
-            storage.getReference().child(path).getFile(file).addOnSuccessListener(task -> {
-                readFileFromStorage(file, title);
-            });
+            storage.getReference().child(path).getFile(file).addOnSuccessListener(task ->
+                    readFileFromStorage(file, title)
+            );
         }
 
     }
@@ -623,7 +632,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
             FullSizeDialogUtil dialog = FullSizeDialogUtil.getInstance(title, sb.toString(), false);
             dialog.show(requireActivity().getSupportFragmentManager(), dialog.getTag());
 
-        } catch (IOException e) { e.printStackTrace(); }
+        } catch (IOException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
     }
 
 }

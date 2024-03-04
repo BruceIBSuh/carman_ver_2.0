@@ -46,7 +46,6 @@ public class YoutubeDialogFragment extends DialogFragment {
         
         webview.setBackgroundColor(0);
         webview.getSettings().setJavaScriptEnabled(true);
-        //webview.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
         webview.getSettings().setMediaPlaybackRequiresUserGesture(false);
         webview.setWebViewClient(new WebViewClient(){
             @Override
@@ -54,8 +53,6 @@ public class YoutubeDialogFragment extends DialogFragment {
                 webview.setWebChromeClient(webChromeClient);
             }
         });
-
-        //webview.setWebChromeClient(webChromeClient);
 
         DisplayMetrics metrics = new DisplayMetrics();
         requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);

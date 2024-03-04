@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
+import android.util.Log;
 import android.util.SparseArray;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -29,7 +30,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
@@ -59,8 +59,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Objects;
 
 @Keep
 public class BoardWriteFragment extends DialogFragment implements
@@ -224,7 +223,7 @@ public class BoardWriteFragment extends DialogFragment implements
         binding.toolbarBoardWrite.inflateMenu(R.menu.options_board_write);
         binding.toolbarBoardWrite.setOnMenuItemClickListener(item -> {
             binding.progbarBoardUploading.setVisibility(View.VISIBLE);
-            if(uriImageList.size() == 0) uploadPostToFirestore();
+            if(uriImageList.isEmpty()) uploadPostToFirestore();
             else uploadImageToStorage();
 
             return true;
@@ -255,7 +254,13 @@ public class BoardWriteFragment extends DialogFragment implements
         binding.layoutAutofilter.removeAllViews();
 
         try { jsonAutoArray = new JSONArray(json);}
-        catch(JSONException e) {e.printStackTrace();}
+        catch(JSONException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
+
         if(TextUtils.isEmpty(json) || jsonAutoArray.isNull(0)) return;
 
         CheckBox cbGeneral = new CheckBox(getContext());
@@ -409,10 +414,12 @@ public class BoardWriteFragment extends DialogFragment implements
                     //binding.progbarBoardUploading.setVisibility(View.GONE);
                     //dismiss();
                 }).addOnFailureListener(e -> {
-                    e.printStackTrace();
-                    //binding.progbarBoardUploading.setVisibility(View.GONE);
+                    StackTraceElement[] elements = e.getStackTrace();
+                    for(StackTraceElement element : elements) {
+                        Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+                    }
+
                     Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
-                    //dismiss();
                 });
             }
             return null;
@@ -421,8 +428,11 @@ public class BoardWriteFragment extends DialogFragment implements
             dismiss();
 
         }).addOnFailureListener(e -> {
-            e.printStackTrace();
-            //binding.progbarBoardUploading.setVisibility(View.GONE);
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+
             Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
             dismiss();
         });
@@ -432,7 +442,10 @@ public class BoardWriteFragment extends DialogFragment implements
         try {
             if(TextUtils.isEmpty(userId)||TextUtils.isEmpty(userName)) throw new NullPointerException();
         } catch(NullPointerException e) {
-            e.printStackTrace();
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
             return false;
         }
 

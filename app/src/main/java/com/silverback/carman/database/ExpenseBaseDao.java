@@ -107,7 +107,7 @@ public abstract class ExpenseBaseDao {
             serviceCenter = in.readString();
         }
 
-        public static final Creator<ExpenseStatement> CREATOR = new Creator<ExpenseStatement>() {
+        public static final Creator<ExpenseStatement> CREATOR = new Creator<>() {
             @Override
             public ExpenseStatement createFromParcel(Parcel in) {
                 return new ExpenseStatement(in);

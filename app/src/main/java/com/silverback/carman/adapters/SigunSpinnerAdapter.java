@@ -72,6 +72,7 @@ public class SigunSpinnerAdapter extends BaseAdapter {
     public void addSigunList(List<DistrictDownloadRunnable.Area> sigunList) {
         mDistCodeList = sigunList;
     }
+
     public void removeAll() {
         mDistCodeList.clear();
     }

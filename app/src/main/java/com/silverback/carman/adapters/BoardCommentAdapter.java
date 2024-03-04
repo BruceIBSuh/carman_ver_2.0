@@ -121,7 +121,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                 DocumentSnapshot doc = task.getResult();
                 if(doc.exists()) {
                     List<?> viewerNames = (List<?>)doc.get("user_names");
-                    if(viewerNames != null && viewerNames.size() > 0) viewerName = (String)viewerNames.get(0);
+                    if(viewerNames != null && !viewerNames.isEmpty()) viewerName = (String)viewerNames.get(0);
                     else viewerName = Objects.requireNonNull(context).getString(R.string.def_autoname);
                 }
             }
@@ -212,9 +212,8 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                     holder.commentBinding.switchReply.setChecked(false);
                 } else if(obj instanceof Integer) {
                     holder.getReplyCountView().setText(String.valueOf(payloads.get(0)));
-                } else if(obj instanceof String) {
+                } else if(obj instanceof String commentId) {
                     DocumentSnapshot doc = mDiffer.getCurrentList().get(pos);
-                    String commentId = (String)obj;
                     if(commentId.equals(doc.getString("user_id"))) {
                         if(isBlocked) {
                             String msg = context.getString(R.string.board_blocked_post);
@@ -438,20 +437,22 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
     private static final DiffUtil.ItemCallback<DocumentSnapshot> DIFF_CALLBACK_COMMENT =
-            new DiffUtil.ItemCallback<DocumentSnapshot>() {
+            new DiffUtil.ItemCallback<>() {
 
-        @Override
-        public boolean areItemsTheSame(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
-            return oldItem.getId().equals(newItem.getId());
-        }
-        @Override
-        public boolean areContentsTheSame(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
-            return oldItem.equals(newItem);
-        }
-        public Object getChangePayload(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
-            return super.getChangePayload(oldItem, newItem);
-        }
-    };
+                @Override
+                public boolean areItemsTheSame(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
+                    return oldItem.getId().equals(newItem.getId());
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
+                    return oldItem.equals(newItem);
+                }
+
+                public Object getChangePayload(@NonNull DocumentSnapshot oldItem, @NonNull DocumentSnapshot newItem) {
+                    return super.getChangePayload(oldItem, newItem);
+                }
+            };
 
 
     public void switchCommentReplyOff(){

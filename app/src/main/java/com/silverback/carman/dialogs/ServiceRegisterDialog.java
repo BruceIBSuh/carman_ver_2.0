@@ -14,6 +14,7 @@ import android.text.SpannableString;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
+import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -31,7 +32,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
-import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
@@ -47,8 +47,6 @@ import com.silverback.carman.SettingActivity;
 import com.silverback.carman.adapters.SigunSpinnerAdapter;
 import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.databinding.DialogRegisterServiceBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.DistSpinnerTask;
 import com.silverback.carman.threads.GeocoderReverseTask;
 import com.silverback.carman.threads.GeocoderTask;
@@ -62,6 +60,7 @@ import com.silverback.carman.viewmodels.OpinetViewModel;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 
 public class ServiceRegisterDialog extends DialogFragment implements
@@ -368,7 +367,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
         final CollectionReference colRef = firestore.collection("svc_station");
         colRef.whereEqualTo("svc_company", company).whereEqualTo("svc_name", svcName).get()
                 .addOnSuccessListener(snapshot -> {
-                    if(snapshot.size() > 0) {
+                    if(!snapshot.isEmpty()) {
                         for(QueryDocumentSnapshot doc : snapshot) {
                             GeoPoint geoPoint = (GeoPoint)doc.get("geopoint");
                             isRegistered = checkGeofenceArea(geoPoint);
@@ -398,10 +397,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
 
                     binding.progbarRegister.setVisibility(View.GONE);
 
-                }).addOnFailureListener(new OnFailureListener() {
-                    @Override
-                    public void onFailure(@NonNull Exception e) { dialog.dismiss(); }
-                });
+                }).addOnFailureListener(e -> dialog.dismiss());
     }
 
     private FavProviderEntity createFavServiceModel(String docId) {
@@ -469,7 +465,16 @@ public class ServiceRegisterDialog extends DialogFragment implements
         }
     }
 
-    private void requestPermCallback(boolean result) {}
+    private void requestPermCallback(boolean result) {
+        try {
+            if(!result) throw new SecurityException();
+        } catch(SecurityException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
+    }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void requestPermCallback(Map<String, Boolean> result) {}

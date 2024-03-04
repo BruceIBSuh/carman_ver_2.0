@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
+import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -118,7 +119,7 @@ public class BoardPagerFragment extends Fragment implements
             autoId = getArguments().getInt("autoId", -1);
             currentPage = getArguments().getInt("currentPage");
             autofilter = getArguments().getStringArrayList("autofilter");
-            if(autofilter != null && autofilter.size() > 0) automaker = autofilter.get(0);
+            if(autofilter != null && !autofilter.isEmpty()) automaker = autofilter.get(0);
         }
 
         firestore = FirebaseFirestore.getInstance();
@@ -287,7 +288,7 @@ public class BoardPagerFragment extends Fragment implements
         postingNum = 0;
         if(isItemChanged || currentPage == autoClubPage) multiTypeItemList.clear();
 
-        if(querySnapshot.isEmpty() || querySnapshot.size() == 0) {
+        if(querySnapshot == null || querySnapshot.isEmpty()) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
             return;
@@ -326,11 +327,11 @@ public class BoardPagerFragment extends Fragment implements
             boolean isAdFirst = postingNum == 0 && IS_AD_FIRST;
             switch (board) {
                 case AUTOCLUB -> {
-                    if (autofilter == null || autofilter.size() == 0) break;
+                    if (autofilter == null || autofilter.isEmpty()) break;
 
                     ArrayList<String> filters = new ArrayList<>();
                     ArrayList<?> autoFilters = (ArrayList<?>) doc.get("auto_filter");
-                    if (autoFilters == null || autoFilters.size() == 0) return;
+                    if (autoFilters == null || autoFilters.isEmpty()) return;
 
                     for (Object obj : autoFilters) filters.add((String) obj);
                     if (filters.containsAll(autofilter)) {
@@ -383,7 +384,7 @@ public class BoardPagerFragment extends Fragment implements
         isItemChanged = !isItemChanged;
 
         if(isLast) {
-            if(multiTypeItemList.size() == 0) {
+            if(multiTypeItemList.isEmpty()) {
                 binding.recyclerBoardPostings.setVisibility(View.GONE);
                 binding.tvEmptyView.setVisibility(View.VISIBLE);
                 if(currentPage == autoClubPage) {
@@ -395,16 +396,6 @@ public class BoardPagerFragment extends Fragment implements
                 binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
             }
         }
-
-        /*
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                binding.recyclerBoardPostings.smoothScrollToPosition(0);
-            }
-        }, 10);
-         */
-
     }
 
     public void resetAutoFilter(ArrayList<String> autofilter) {
@@ -494,7 +485,12 @@ public class BoardPagerFragment extends Fragment implements
                 return null;
             });
 
-        } catch(IOException e) { e.printStackTrace();}
+        } catch(IOException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
     }
 
     private void loadAutoMakerEmblem(ProgressBar pb, ImageView imgview) {

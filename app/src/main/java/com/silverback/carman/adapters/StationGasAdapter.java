@@ -138,6 +138,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
                 }
             };
 
+
     public List<StationGasRunnable.GasStationItem> sortStationList(boolean isPriceOrder) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (isPriceOrder) {
@@ -148,7 +149,7 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
 
         } else {
             if (isPriceOrder) {
-                Collections.sort(stationList, (t1, t2) -> Integer.compare((int) t1.gasPrice, (int) t2.gasPrice));
+                Collections.sort(stationList, (t1, t2) -> Integer.compare(t1.gasPrice, t2.gasPrice));
             } else {
                 Collections.sort(stationList, (t1, t2) -> Integer.compare((int) t1.distance, (int) t2.distance));
             }

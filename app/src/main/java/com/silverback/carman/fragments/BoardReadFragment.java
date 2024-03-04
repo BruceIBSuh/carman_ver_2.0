@@ -82,6 +82,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 public class BoardReadFragment extends DialogFragment implements
         Toolbar.OnMenuItemClickListener,
@@ -158,7 +159,7 @@ public class BoardReadFragment extends DialogFragment implements
                 uriStringList = new ArrayList<>(postingObject.getPostImages());
             }
 
-            if(postingObject.autofilter != null && postingObject.autofilter.size() > 0) {
+            if(postingObject.autofilter != null && !postingObject.autofilter.isEmpty()) {
                 autofilter = new ArrayList<>(postingObject.autofilter);
             }
         }
@@ -317,11 +318,11 @@ public class BoardReadFragment extends DialogFragment implements
             editBundle.putInt("page", page);
             editBundle.putInt("position", position);
 
-            if (uriStringList != null && uriStringList.size() > 0) {
+            if (uriStringList != null && !uriStringList.isEmpty()) {
                 editBundle.putStringArrayList("uriImgList", uriStringList);
             }
 
-            if(autofilter != null && autofilter.size() > 0){
+            if(autofilter != null && !autofilter.isEmpty()){
                 editBundle.putStringArrayList("autofilter", autofilter);
             }
 
@@ -346,7 +347,12 @@ public class BoardReadFragment extends DialogFragment implements
                         dismiss();
                     }).addOnFailureListener(e -> {
                         sharedModel.getNotifyPostChanged().setValue(false);
-                        e.printStackTrace();
+
+                        StackTraceElement[] elements = e.getStackTrace();
+                        for(StackTraceElement element : elements) {
+                            Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+                        }
+
                         dismiss();
                     });
                 }
@@ -567,7 +573,12 @@ public class BoardReadFragment extends DialogFragment implements
                 }
             });
 
-        } catch(JSONException e) { e.printStackTrace(); }
+        } catch(JSONException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
 
     }
 

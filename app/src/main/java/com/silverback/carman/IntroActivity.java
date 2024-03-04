@@ -140,7 +140,9 @@ public class IntroActivity extends BaseActivity  {
                 docRef.set(userData).addOnSuccessListener(aVoid -> {
                     try (FileOutputStream fos = openFileOutput("userId", Context.MODE_PRIVATE)){
                         fos.write(userId.getBytes());
-                    } catch (IOException | SecurityException e) { e.printStackTrace();}
+                    } catch (IOException | SecurityException e) {
+                        e.getLocalizedMessage();
+                    }
                 });
 
                 JSONArray jsonDistArray = new JSONArray(Arrays.asList(getResources()
@@ -167,7 +169,7 @@ public class IntroActivity extends BaseActivity  {
                         if(isComplete) regularInitProcess();
                         else throw new FileNotFoundException();
                     } catch(FileNotFoundException e) {
-                        e.printStackTrace();
+
                         Toast.makeText(this, R.string.err_intro_distcode, Toast.LENGTH_SHORT).show();
                         regularInitProcess();
                     }
@@ -209,7 +211,7 @@ public class IntroActivity extends BaseActivity  {
             distCodeTask = ThreadManager.saveDistrictCodeTask(this, opinetModel);
             opinetModel.distCodeComplete().observe(this, isComplete -> {
                 try { if(!isComplete) throw new FileNotFoundException(); }
-                catch(FileNotFoundException e) { e.printStackTrace(); }
+                catch(FileNotFoundException e) { handleTryCatchError(e);}
             });
         }
 
@@ -222,8 +224,7 @@ public class IntroActivity extends BaseActivity  {
                     if(isSaved) {
                         mSettings.edit().putLong(Constants.OPINET_UPDATE_TIME, System.currentTimeMillis()).apply();
                     } else throw new FileNotFoundException();
-
-                } catch (FileNotFoundException e) { e.printStackTrace();}
+                } catch (FileNotFoundException e) { handleTryCatchError(e);}
 
                 mainIntent.putExtra("isGasPriceSaved", isSaved);
                 startActivity(mainIntent);
@@ -252,7 +253,8 @@ public class IntroActivity extends BaseActivity  {
             jsonArray.put(10, createJsonSvcItemObject("배터리 교체", 70000, 84));
             jsonArray.put(11, createJsonSvcItemObject("트랜스미션오일 교체", 50000, 60));
             jsonArray.put(12, createJsonSvcItemObject("타이밍벨트", 70000, 84));
-        } catch(JSONException e) { e.printStackTrace();}
+
+        } catch(JSONException e) { handleTryCatchError(e); }
 
         return jsonArray;
     }
@@ -278,7 +280,7 @@ public class IntroActivity extends BaseActivity  {
             PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
             return pInfo.versionName;
         } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
+            handleTryCatchError(e);
             return getString(R.string.map_ev_void);
         }
     }
@@ -297,7 +299,7 @@ public class IntroActivity extends BaseActivity  {
                 firebaseRemoteConfig.activate().addOnCompleteListener(task -> {});
             }
             @Override
-            public void onError(@NonNull FirebaseRemoteConfigException e) { e.printStackTrace(); }
+            public void onError(@NonNull FirebaseRemoteConfigException e) { handleTryCatchError(e); }
         });
     }
 }

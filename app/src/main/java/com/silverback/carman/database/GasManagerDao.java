@@ -80,16 +80,6 @@ public abstract class GasManagerDao {
         public int gasAmount;
     }
 
-    public static class CarWashData {
-        @ColumnInfo(name = "date_time")
-        public long dateTime;
-        @ColumnInfo(name = "mileage")
-        public int mileage;
-        @ColumnInfo(name = "stn_name")
-        public String stnName;
-        @ColumnInfo(name = "wash_payment")
-        public int washPayment;
-    }
 
     public static class MiscExpense {
         @ColumnInfo(name = "wash_payment")

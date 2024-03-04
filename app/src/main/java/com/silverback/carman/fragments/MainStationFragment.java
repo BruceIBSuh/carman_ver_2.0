@@ -6,17 +6,15 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
+import android.util.Log;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -31,16 +29,16 @@ import com.silverback.carman.databinding.FragmentMainStationBinding;
 import com.silverback.carman.logs.LoggingHelper;
 import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
+import com.silverback.carman.threads.StationGasInfoRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
 import com.silverback.carman.threads.StationHydroInfoRunnable;
 import com.silverback.carman.threads.StationHydroStnRunnable;
-import com.silverback.carman.threads.StationGasInfoRunnable;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
-import com.silverback.carman.viewmodels.StationViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class MainStationFragment extends Fragment implements
         StationEvAdapter.OnEvItemClickListener,
@@ -172,7 +170,12 @@ public class MainStationFragment extends Fragment implements
             try {
                 evSimpleList.subList(prevEvPos + 1, prevEvPos + 1 + prevEvCount).clear();
                 evListAdapter.submitEvList(evSimpleList);
-            } catch(IndexOutOfBoundsException e) { e.printStackTrace();}
+            } catch(IndexOutOfBoundsException e) {
+                StackTraceElement[] elements = e.getStackTrace();
+                for(StackTraceElement element : elements) {
+                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+                }
+            }
 
             if(prevEvPos == position) {
                 prevEvPos = -1;
@@ -214,8 +217,10 @@ public class MainStationFragment extends Fragment implements
             gasListAdapter.submitGasStationList(gasStationList);
             callback.onStationsSet(fuelStation.ordinal());
         } catch(NullPointerException e) {
-            e.printStackTrace();
-            return;
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
         }
     }
 
@@ -292,8 +297,10 @@ public class MainStationFragment extends Fragment implements
             binding.recyclerStation.setAdapter(hydroAdapter);
             callback.onStationsSet(fuelStation.ordinal());
         } catch(NullPointerException e) {
-            e.printStackTrace();
-            return;
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
         }
     }
 
@@ -302,7 +309,12 @@ public class MainStationFragment extends Fragment implements
             for(int i = 0; i < sparseArray.size(); i++) {
                 hydroAdapter.notifyItemChanged(sparseArray.keyAt(i), sparseArray.valueAt(i));
             }
-        } catch(NullPointerException e) { e.printStackTrace(); }
+        } catch(NullPointerException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
     }
 
     public void onStationFabClick(boolean bStnOrder) {

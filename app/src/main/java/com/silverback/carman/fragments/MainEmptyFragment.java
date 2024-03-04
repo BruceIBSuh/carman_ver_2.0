@@ -8,6 +8,7 @@ import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,13 +21,14 @@ import com.silverback.carman.R;
 import com.silverback.carman.databinding.FragmentMainEmptyBinding;
 import com.silverback.carman.utils.Constants;
 
+import java.util.Objects;
+
 public class MainEmptyFragment extends Fragment {
 
     private final MainEmptyCallback callback;
     private FragmentMainEmptyBinding binding;
     private MainActivity.FuelStation fuelStation;
     private boolean isNetworkConnected;
-    private int stationId;
     private String[] gasDefaults, evDefaults;
     private String hydroRadius;
     private String srchRadius;
@@ -47,7 +49,6 @@ public class MainEmptyFragment extends Fragment {
         if(getArguments() != null) {
             this.fuelStation = (MainActivity.FuelStation)getArguments().getSerializable("fuelStation");
             this.isNetworkConnected = getArguments().getBoolean("network", true);
-            this.stationId = getArguments().getInt("stationId");
             this.gasDefaults = getArguments().getStringArray("gasDefaults");
             this.evDefaults = getArguments().getStringArray("evDefaults");
             this.hydroRadius = getArguments().getString("hydroRadius");
@@ -139,7 +140,12 @@ public class MainEmptyFragment extends Fragment {
                     callback.onEmptySpanClick(Constants.REQ_MAIN_SETTING_EV, Constants.EV_STN_AREA);
                 }
             }, areaStart, areaEnd, Spanned.SPAN_INCLUSIVE_INCLUSIVE);
-        } catch(IndexOutOfBoundsException e) { e.printStackTrace(); }
+        } catch(IndexOutOfBoundsException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
 
         return ss;
     }

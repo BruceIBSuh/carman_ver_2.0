@@ -1,14 +1,17 @@
 package com.silverback.carman.backgrounds;
 
+import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.TaskStackBuilder;
@@ -51,9 +54,9 @@ public class GeofenceNotiWorker extends Worker {
     private String fuelCode;
     private int geoPrice;
 
-    public interface RetrofitApi {
+    private interface RetrofitApi {
         @GET("detailById.do")
-        Call<FavPriceModel> getFavPriceModel (
+        Call<FavPriceModel> getFavPriceModel(
                 @Query("code") String code,
                 @Query("id") String id,
                 @Query("out") String out
@@ -97,7 +100,7 @@ public class GeofenceNotiWorker extends Worker {
                     if (category == Constants.GAS) {
                         Call<FavPriceModel> call = retrofit.create(RetrofitApi.class)
                                 .getFavPriceModel("F186170711", stnId, "json");
-                        call.enqueue(new Callback<FavPriceModel>() {
+                        call.enqueue(new Callback<>() {
                             @Override
                             public void onResponse(@NonNull Call<FavPriceModel> call,
                                                    @NonNull Response<FavPriceModel> response) {
@@ -115,7 +118,8 @@ public class GeofenceNotiWorker extends Worker {
                             }
 
                             @Override
-                            public void onFailure(@NonNull Call<FavPriceModel> call, @NonNull Throwable t) {}
+                            public void onFailure(@NonNull Call<FavPriceModel> call, @NonNull Throwable t) {
+                            }
                         });
 
                     } else if (category == Constants.SVC) {
@@ -140,8 +144,7 @@ public class GeofenceNotiWorker extends Worker {
     }
 
     private void createNotification(int notiId, String providerId, String name, String addrs,
-                                    int category, int geoPrice, long visitTime)
-    {
+                                    int category, int geoPrice, long visitTime) {
         String title = null;
         String extendedText = null;
 
@@ -150,7 +153,7 @@ public class GeofenceNotiWorker extends Worker {
         String contentText = String.format("%s\n%s\n%s", name, addrs, time);
         this.geoPrice = geoPrice;
 
-        switch(category) {
+        switch (category) {
             case Constants.GAS:
                 title = context.getString(R.string.noti_geofence_title_gas);
                 extendedText = context.getResources().getString(R.string.noti_geofence_content_gas);
@@ -161,13 +164,14 @@ public class GeofenceNotiWorker extends Worker {
                 extendedText = context.getResources().getString(R.string.noti_geofence_content_svc);
                 break;
 
-            default: break;
+            default:
+                break;
         }
 
         PendingIntent resultIntent = createResultPendingIntent(
                 notiId, providerId, name, category, geoPrice, visitTime);
 
-        int icon = (category == Constants.GAS)? R.drawable.ic_gas_station:R.drawable.ic_svc_center;
+        int icon = (category == Constants.GAS) ? R.drawable.ic_gas_station : R.drawable.ic_svc_center;
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context, Constants.CHANNEL_ID);
         mBuilder.setSmallIcon(icon)
                 .setShowWhen(true)
@@ -181,13 +185,19 @@ public class GeofenceNotiWorker extends Worker {
                         notiId, providerId, name, category, addrs, geoPrice, visitTime)
                 ).build();
 
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = createNotificationChannel();
-            if(channel != null) channel.setVibrationPattern(new long[]{0, 500, 500, 500, 500, 500});
+            if (channel != null)
+                channel.setVibrationPattern(new long[]{0, 500, 500, 500, 500, 500});
 
         } else mBuilder.setVibrate(new long[]{0, 500, 500, 500, 500, 500});
 
         Notification notification = mBuilder.build();
+        if (ActivityCompat.checkSelfPermission (context, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+
         notiManager.notify(notiId, notification);
     }
 

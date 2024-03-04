@@ -153,7 +153,7 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     private void setPostUserProfile(String userId, TextView textView, ImageView imageView) {
         firestore.collection("users").document(userId).get().addOnSuccessListener(user -> {
             List<?> names = (List<?>)user.get("user_names");
-            if(names == null || names.size() == 0) return;
+            if(names == null || names.isEmpty()) return;
             textView.setText((String)names.get(names.size() - 1));
 
             String image = user.getString("user_pic");
