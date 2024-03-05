@@ -31,5 +31,4 @@ public class MultiTypePostingItem {
     }
     public int getId() { return this.itemId; }
     public int getItemIndex() { return this.itemIndex; }
-
 }

@@ -3,12 +3,14 @@ package com.silverback.carman.utils;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.widget.EditText;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.Locale;
+import java.util.Objects;
 
 public class NumberTextWatcher implements TextWatcher {
 
@@ -47,7 +49,12 @@ public class NumberTextWatcher implements TextWatcher {
                 editText.setSelection(editText.getText().length());
             }
 
-        } catch (NumberFormatException | ParseException e) { e.printStackTrace(); }
+        } catch (NumberFormatException | ParseException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
 
         editText.addTextChangedListener(this);
     }

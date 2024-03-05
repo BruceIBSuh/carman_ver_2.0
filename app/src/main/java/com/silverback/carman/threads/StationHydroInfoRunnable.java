@@ -1,6 +1,7 @@
 package com.silverback.carman.threads;
 
 import android.os.Process;
+import android.util.Log;
 import android.util.SparseArray;
 
 import androidx.annotation.NonNull;
@@ -8,11 +9,9 @@ import androidx.annotation.NonNull;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -24,7 +23,6 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
-import retrofit2.http.Query;
 
 public class StationHydroInfoRunnable implements Runnable {
     private static final String baseUrl = "https://el.h2nbiz.or.kr/api/chrstnList/";
@@ -69,7 +67,10 @@ public class StationHydroInfoRunnable implements Runnable {
                 try {
                     if (itemList == null) throw new NullPointerException();
                 } catch (NullPointerException e) {
-                    e.printStackTrace();
+                    StackTraceElement[] elements = e.getStackTrace();
+                    for(StackTraceElement element : elements) {
+                        Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+                    }
                     return;
                 }
 
@@ -103,7 +104,10 @@ public class StationHydroInfoRunnable implements Runnable {
 
             @Override
             public void onFailure(@NonNull Call<List<HydroInfoModel>> call, @NonNull Throwable t) {
-                t.printStackTrace();
+                StackTraceElement[] elements = t.getStackTrace();
+                for(StackTraceElement element : elements) {
+                    Log.e(element.toString(), Objects.requireNonNull(t.getMessage()));
+                }
             }
         });
 
@@ -140,9 +144,6 @@ public class StationHydroInfoRunnable implements Runnable {
         @SerializedName("chrstn_mno")
         public String hydroId;
 
-        @SerializedName("chrstn_nm")
-        public String hydroName;
-
         @SerializedName("tt_pressr")
         public int hydroPressure;
 
@@ -155,30 +156,18 @@ public class StationHydroInfoRunnable implements Runnable {
         @SerializedName("cnf_sttus_cd")
         public int state;
 
-        @SerializedName("cnf_sttus_nm")
-        public String stnState;
-
         @SerializedName("oper_sttus_cd")
         public int operation;
-
-        @SerializedName("oper_sttus_nm")
-        public String stnOperation;
 
         @SerializedName("pos_sttus_cd")
         public int pos;
 
-        @SerializedName("pos_sttus_nm")
-        public String posState;
-
-        @SerializedName("last_mdfcn_dt")
-        public String lastUpdate;
     }
 
     private void addHydroInfoData(int index, StationHydroStnRunnable.HydroStationModel stnModel,
                                   HydroInfoModel infoModel)
     {
         sparseHydroArray.put(index, infoModel);
-        stnModel.setOperationCode(infoModel.operation);
         stnModel.setChargeCapa(infoModel.chgrCapa);
         stnModel.setHydroPressure(infoModel.hydroPressure);
         stnModel.setWaitingVehicle(infoModel.waitingVehicle);

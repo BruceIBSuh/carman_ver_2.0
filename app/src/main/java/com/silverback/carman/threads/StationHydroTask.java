@@ -3,11 +3,8 @@ package com.silverback.carman.threads;
 import android.content.Context;
 import android.location.Location;
 import android.os.Build;
-import android.os.Handler;
 import android.util.SparseArray;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.viewmodels.StationViewModel;
 
 import java.util.Collections;
@@ -25,12 +22,10 @@ public class StationHydroTask extends ThreadTask implements
     private final Location location;
     private final StationViewModel viewModel;
     private List<StationHydroStnRunnable.HydroStationModel> hydroList;
-    private SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseHydroArray;
 
 
     public StationHydroTask(Context context, StationViewModel model, Location location) {
         stationHydroRunnable = new StationHydroStnRunnable(context, this);
-        sparseHydroArray = new SparseArray<>();
         this.location = location;
         this.viewModel = model;
     }
@@ -67,7 +62,7 @@ public class StationHydroTask extends ThreadTask implements
             );
         } else {
             Collections.sort(hydroList, (t1, t2) -> {
-                return Integer.compare((int) t1.getDistance(), (int) t2.getDistance());}
+                return Integer.compare(t1.getDistance(), t2.getDistance());}
             );
         }
 

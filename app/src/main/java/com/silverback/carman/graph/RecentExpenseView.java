@@ -8,6 +8,8 @@ import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
+
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import com.silverback.carman.R;
 import java.text.SimpleDateFormat;
@@ -153,7 +155,7 @@ public class RecentExpenseView extends View {
     }
 
     @Override
-    protected void onDraw(Canvas canvas) {
+    protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
         this.setBackgroundColor(ContextCompat.getColor(context, android.R.color.holo_blue_dark));
 
@@ -161,7 +163,7 @@ public class RecentExpenseView extends View {
         canvas.drawRect(barOffset - 1, 0, barOffset + 1, mViewHeight, dividerPaint);
         canvas.drawRect(barOffset * 2 - 1, 0, barOffset * 2 + 1, mViewHeight, dividerPaint);
 
-        if(percentList != null && percentList.size() > 0) {
+        if(percentList != null && !percentList.isEmpty()) {
             for(int i = 0; i < 3; i++) {
                 int reverse = (mSize - 1) - i;
                 float textOffset = textPaint.measureText(arrMonthName[i]);

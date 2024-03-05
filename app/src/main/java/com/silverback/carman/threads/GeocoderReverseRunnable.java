@@ -38,7 +38,7 @@ public class GeocoderReverseRunnable implements Runnable {
         List<Address> addressList;
         try {
             addressList = geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3);
-            if(addressList == null || addressList.size() == 0) return;
+            if(addressList == null || addressList.isEmpty()) return;
             for(Address addrs : addressList) {
                 if(addrs != null) {
                     String address = addrs.getAddressLine(0).substring(5);

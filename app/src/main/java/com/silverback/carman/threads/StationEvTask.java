@@ -24,7 +24,6 @@ public class StationEvTask extends ThreadTask implements
     private final Runnable mStationAddrsRunnable;
     private final Location location;
     private final StationViewModel viewModel;
-    private StationAddrsRunnable.EvStationRequest evRequest;
     private StationAddrsRunnable.EvStationParams params;
 
 
@@ -53,23 +52,11 @@ public class StationEvTask extends ThreadTask implements
         super.setCurrentThread(thread);
     }
 
-    @Override
-    public void setEvRequest(StationAddrsRunnable.EvStationRequest evRequest) {
-        this.evRequest = evRequest;
-    }
 
     @Override
     public void setEvParams(StationAddrsRunnable.EvStationParams params) {
         this.params = params;
     }
-
-    /*
-    @Override
-    public StationAddrsRunnable.EvStationRequest getEvStationRequest() {
-        return this.evRequest;
-    }
-
-     */
 
     @Override
     public StationAddrsRunnable.EvStationParams getEvStationParams() {
@@ -84,10 +71,10 @@ public class StationEvTask extends ThreadTask implements
     @Override
     public void setEvStationList(@NonNull List<StationEvRunnable.EvChargerItem> evList) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            evList.sort(Comparator.comparingInt(t -> (int) t.getDistance()));
+            evList.sort(Comparator.comparingInt(StationEvRunnable.EvChargerItem::getDistance));
         } else {
             Collections.sort(evList, (t1, t2) -> {
-                return Integer.compare((int) t1.getDistance(), (int) t2.getDistance());
+                return Integer.compare(t1.getDistance(), t2.getDistance());
             });
         }
 

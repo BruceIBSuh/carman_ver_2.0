@@ -39,7 +39,7 @@ public class GeocoderRunnable implements Runnable {
 
         try {
             List<Address> addrsList = geocoder.getFromLocationName(locationName, 2);
-            if(addrsList == null || addrsList.size() == 0) return;
+            if(addrsList == null || addrsList.isEmpty()) return;
 
             for(Address addrs : addrsList) {
                 if(addrs.hasLatitude() && addrs.hasLongitude()) {

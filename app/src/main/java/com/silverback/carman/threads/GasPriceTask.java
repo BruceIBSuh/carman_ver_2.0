@@ -55,19 +55,19 @@ public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetP
         boolean isSaved;
         index++;
         if(index == 3) {
-            switch (state) {
-                case TASK_COMPLETE:
+            isSaved = switch (state) {
+                case TASK_COMPLETE -> {
                     outstate = sThreadManager.TASK_COMPLETE;
-                    isSaved = true;
-                    break;
+                    yield true;
+                }
 
-                case TASK_FAIL:
+                case TASK_FAIL -> {
                     outstate = sThreadManager.TASK_FAIL;
-                    isSaved = false;
-                    break;
+                    yield false;
+                }
 
-                default: isSaved = true; break;
-            }
+                default -> true;
+            };
 
             viewModel.districtPriceDone().postValue(isSaved);
             sThreadManager.handleState(this, outstate);

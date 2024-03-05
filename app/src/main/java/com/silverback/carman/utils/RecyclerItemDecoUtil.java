@@ -10,12 +10,7 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
-
 public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
-
-    //private static final LoggingHelper log = LoggingHelperFactory.create(RecyclerItemDecoUtil.class);
 
     private RecyclerStickyHeaderListener mListener;
     private final int dividerHeight;

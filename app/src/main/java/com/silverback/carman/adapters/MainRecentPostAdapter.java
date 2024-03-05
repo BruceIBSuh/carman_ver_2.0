@@ -14,6 +14,8 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ItemviewMainRecentPostBinding;
 
+import java.util.List;
+
 public class MainRecentPostAdapter extends RecyclerView.Adapter<MainRecentPostAdapter.ViewHolder> {
 
     private final QuerySnapshot querySnapshot;
@@ -56,7 +58,14 @@ public class MainRecentPostAdapter extends RecyclerView.Adapter<MainRecentPostAd
         holder.getTitleView().setText(snapshot.getString("post_title"));
 
         if(snapshot.get("post_images") != null) {
+            List<?> images = (List<?>)snapshot.get("post_images");
+            assert images != null;
+
+            String imgUrl = (String)images.get(0);
+            int res = imgUrl.contains("youtube")?R.drawable.logo_youtube : R.drawable.ic_img_attached;
+            holder.getImageAttachView().setImageResource(res);
             holder.getImageAttachView().setVisibility(View.VISIBLE);
+
         } else holder.getImageAttachView().setVisibility(View.INVISIBLE);
 
         holder.getTitleView().setOnClickListener(view ->

@@ -6,6 +6,8 @@ import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Process;
+import android.util.Log;
+
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
@@ -13,6 +15,7 @@ import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Objects;
 
 public class UploadBitmapRunnable implements Runnable {
 
@@ -73,7 +76,12 @@ public class UploadBitmapRunnable implements Runnable {
                 uploadBitmapToStorage(bmpByteArray, position);
             }
 
-        } catch(IOException | NullPointerException e) {e.printStackTrace();}
+        } catch(IOException | NullPointerException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
     }
 
     private void uploadBitmapToStorage(byte[] bitmapByteArray, final int position) {

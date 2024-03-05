@@ -3,6 +3,7 @@ package com.silverback.carman.threads;
 import android.content.Context;
 import android.os.Build;
 import android.os.Process;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 
@@ -19,6 +20,7 @@ import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -50,7 +52,7 @@ public class DistrictDownloadRunnable implements Runnable {
         void handleDistCodeTask(int state);
     }
 
-    public interface RetrofitApi {
+    private interface RetrofitApi {
         @GET("areaCode.do")
         Call<AreaCodeModel> getAreaCodeModel (
                 @Query("code") String code,
@@ -96,7 +98,11 @@ public class DistrictDownloadRunnable implements Runnable {
 
                 @Override
                 public void onFailure(@NonNull Call<AreaCodeModel> call, @NonNull Throwable t) {
-                    t.printStackTrace();
+                    StackTraceElement[] elements = t.getStackTrace();
+                    for(StackTraceElement element : elements) {
+                        Log.e(element.toString(), Objects.requireNonNull(t.getMessage()));
+                    }
+
                     mTask.handleDistCodeTask(TASK_FAIL);
                     Thread.currentThread().interrupt();
                 }
@@ -165,7 +171,10 @@ public class DistrictDownloadRunnable implements Runnable {
             return true;
 
         } catch (IOException e) {
-            e.printStackTrace();
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
             return false;
         }
     }

@@ -5,6 +5,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 
@@ -19,6 +20,7 @@ import com.silverback.carman.database.FavProviderEntity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class FavoriteGeofenceHelper {
 
@@ -74,7 +76,12 @@ public class FavoriteGeofenceHelper {
             mGeofencingClient.addGeofences(getGeofencingRequest(), getGeofencePendingIntent())
                     .addOnSuccessListener((Activity)context, Void -> {})
                     .addOnFailureListener((Activity) context, e -> {});
-        } catch(SecurityException e) { e.printStackTrace();}
+        } catch(SecurityException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
     }
 
     public void removeFavoriteGeofence(@Nullable String stnId) {

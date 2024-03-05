@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
+import android.util.Log;
 import android.view.Display;
 import android.view.WindowManager;
 import android.widget.ImageView;
@@ -30,6 +31,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Objects;
 
 
 public class ApplyImageResourceUtil {
@@ -55,7 +57,11 @@ public class ApplyImageResourceUtil {
             orientation = exifInterface.getRotationDegrees();
         } catch(IOException e) {
             orientation = -1;
-            e.printStackTrace();
+
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
         }
 
         return orientation;
@@ -71,7 +77,10 @@ public class ApplyImageResourceUtil {
         try {
             BitmapFactory.decodeStream(mContext.getContentResolver().openInputStream(uri), null, options);
         } catch(IOException e) {
-            e.printStackTrace();
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
         }
 
         switch (orientation) {
@@ -83,7 +92,12 @@ public class ApplyImageResourceUtil {
         File imagePath = new File(mContext.getCacheDir(), "images/");
         if(!imagePath.exists()) {
             try { if(!imagePath.mkdir()) throw new NullPointerException();}
-            catch(NullPointerException e) {e.printStackTrace();}
+            catch(NullPointerException e) {
+                StackTraceElement[] elements = e.getStackTrace();
+                for(StackTraceElement element : elements) {
+                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+                }
+            }
         }
 
         File fRotated = new File(imagePath, "tmpRotated.jpg");
@@ -96,7 +110,10 @@ public class ApplyImageResourceUtil {
             return FileProvider.getUriForFile(mContext, Constants.FILE_IMAGES, fRotated);
 
         } catch(IOException e) {
-            e.printStackTrace();
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
         }
 
         return null;
@@ -195,16 +212,14 @@ public class ApplyImageResourceUtil {
                                                 @Nullable Transition<? super Bitmap> transition) {
 
                         Bitmap bitmap = resource;
-                        boolean isYoutube = false;
 
                         if(uri.toString().contains("youtube")) {
                             YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
                             bitmap = youtubeUtil.addYoutubeLogoToThumbnail(context, resource, 0.7f);
-                            isYoutube = true;
                         }
 
                         ImageSpan imgSpan = new ImageSpan(context, bitmap);
-                        spanHandler.setImageSpan(imgSpan, isYoutube);
+                        spanHandler.setImageSpan(imgSpan);
                     }
 
                     @Override

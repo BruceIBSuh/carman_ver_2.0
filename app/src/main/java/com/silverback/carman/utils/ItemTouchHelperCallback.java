@@ -84,17 +84,4 @@ public class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
         background.draw(canvas);
         iconTrash.draw(canvas);
     }
-
-
-    @Override
-    public boolean isLongPressDragEnabled() {
-        return true;
-    }
-
-    @Override
-    public boolean isItemViewSwipeEnabled() {
-        return true;
-    }
-
-
 }

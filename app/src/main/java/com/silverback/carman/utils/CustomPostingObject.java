@@ -72,7 +72,7 @@ public class CustomPostingObject implements Parcelable {
         userPic = in.readString();
     }
 
-    public static final Creator<CustomPostingObject> CREATOR = new Creator<CustomPostingObject>() {
+    public static final Creator<CustomPostingObject> CREATOR = new Creator<>() {
         @Override
         public CustomPostingObject createFromParcel(Parcel in) {
             return new CustomPostingObject(in);

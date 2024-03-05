@@ -221,6 +221,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 queryAutoMaker(autoInfoList.get(0));
                 autoInfoPref.showProgressBar(true);
             }
+
         } else autoInfoPref.setSummaryProvider(pref -> empty);
 
 
@@ -395,7 +396,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     public void setAutoModelSnapshot(DocumentSnapshot modelshot) {
         if(modelshot != null && modelshot.exists()) {
             String num = String.valueOf(modelshot.getLong("reg_model"));
-            String summary = String.format("%s [ %s ] %7s [ %s ]",
+            String summary = String.format("%s [ %s ] %10s [ %s ]",
                     autoInfoList.get(AutoInfo.Maker.ordinal()), regMakerNum, modelshot.getId(), num);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);

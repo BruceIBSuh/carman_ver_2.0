@@ -21,6 +21,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.Transaction;
 import com.google.firebase.firestore.WriteBatch;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogSettingUsernameBinding;
 import com.silverback.carman.logs.LoggingHelper;
@@ -33,6 +34,7 @@ import java.util.regex.Pattern;
 public class SettingUserNameDialog extends DialogFragment {
 
     private FirebaseFirestore firestore;
+    private FirebaseRemoteConfig remoteConfig;
     private DialogSettingUsernameBinding binding;
     private String userName;
     private final String userId;
@@ -47,6 +49,7 @@ public class SettingUserNameDialog extends DialogFragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         firestore = FirebaseFirestore.getInstance();
+        remoteConfig = FirebaseRemoteConfig.getInstance();
     }
 
     @NonNull
@@ -85,12 +88,14 @@ public class SettingUserNameDialog extends DialogFragment {
         binding.btnVerify.setOnClickListener(v -> {
             final String userName = binding.etUserName.getText().toString().trim();
             final String regexp = "(^[A-Za-z가-힣]+)([가-힣\\w\\d._-]?)([가-힣a-zA-Z0-9]+$)";
+            final long maxNameLength = remoteConfig.getLong("user_name_length");
+
             if(TextUtils.isEmpty(userName) || userName.equals(getString(R.string.pref_entry_void))) {
                 String msg = getString(R.string.pref_hint_username);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
-            } else if(userName.length() < 3 || userName.length() > 10) {
-                String msg = getString(R.string.pref_name_length);
+            } else if(userName.length() < 3 || userName.length() > maxNameLength) {
+                String msg = String.format(getString(R.string.pref_name_length), maxNameLength);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
             } else if(!Pattern.matches(regexp, userName)) {

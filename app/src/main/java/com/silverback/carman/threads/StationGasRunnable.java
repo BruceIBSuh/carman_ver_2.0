@@ -105,7 +105,7 @@ public class StationGasRunnable implements Runnable {
                 assert model != null;
                 List<GasStationItem> itemList = model.result.oilList;
 
-                if (itemList.size() > 0) {
+                if (!itemList.isEmpty()) {
                     if (radius.equals(String.valueOf(GEOFENCE_RADIUS))) {
                         mTask.setCurrentStation(itemList.get(0));
                         mTask.handleTaskState(DOWNLOAD_CURRENT_STATION);

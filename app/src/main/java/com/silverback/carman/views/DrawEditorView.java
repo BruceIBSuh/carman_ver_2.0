@@ -15,6 +15,7 @@ import android.graphics.Xfermode;
 import android.net.Uri;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ImageView;
@@ -24,6 +25,7 @@ import com.silverback.carman.R;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class DrawEditorView extends View {
 
@@ -289,8 +291,41 @@ public class DrawEditorView extends View {
         opts.inTargetDensity =  metrics.densityDpi;
 
         try {BitmapFactory.decodeStream(context.getContentResolver().openInputStream(uri), null, opts);}
-        catch(IOException e) { e.printStackTrace(); }
+        catch(IOException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
 
+        int inSampleSize = getSampleSize(opts);
+        opts.inJustDecodeBounds = false;
+        opts.inSampleSize = inSampleSize;
+
+        try {
+            mBitmap = BitmapFactory.decodeStream(context.getContentResolver().openInputStream(uri), null, opts);
+        } catch(IOException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            } 
+        }
+
+        if(mBitmap == null) return;
+        scale = Math.min(imgViewWidth / mBitmap.getWidth(), imgViewHeight / mBitmap.getHeight());
+
+        Matrix matrix = new Matrix();
+        matrix.postScale(scale, scale);
+        offsetX = (imgViewWidth - mBitmap.getWidth() * scale) / 2;
+        offsetY = (imgViewHeight - mBitmap.getHeight() * scale) / 2;
+        matrix.postTranslate(offsetX, offsetY);
+
+        imageView.setImageMatrix(matrix);
+        imageView.setImageBitmap(mBitmap);
+        boundaryRectF.set(offsetX, offsetY, imgViewWidth - offsetX, imgViewHeight - offsetY);
+    }
+
+    private int getSampleSize(BitmapFactory.Options opts) {
         int bmpWidth = opts.outWidth;
         int bmpHeight = opts.outHeight;
         int reqWidth = (int)imgViewWidth / 2;
@@ -305,25 +340,7 @@ public class DrawEditorView extends View {
             }
         }
 
-        opts.inJustDecodeBounds = false;
-        opts.inSampleSize = inSampleSize;
-
-        try {
-            mBitmap = BitmapFactory.decodeStream(context.getContentResolver().openInputStream(uri), null, opts);
-        } catch(IOException e) { e.printStackTrace(); }
-
-        if(mBitmap == null) return;
-        scale = Math.min(imgViewWidth / mBitmap.getWidth(), imgViewHeight / mBitmap.getHeight());
-
-        Matrix matrix = new Matrix();
-        matrix.postScale(scale, scale);
-        offsetX = (imgViewWidth - mBitmap.getWidth() * scale) / 2;
-        offsetY = (imgViewHeight - mBitmap.getHeight() * scale) / 2;
-        matrix.postTranslate(offsetX, offsetY);
-
-        imageView.setImageMatrix(matrix);
-        imageView.setImageBitmap(mBitmap);
-        boundaryRectF.set(offsetX, offsetY, imgViewWidth - offsetX, imgViewHeight - offsetY);
+        return inSampleSize;
     }
 
     public Bitmap getCroppedBitmap() {

@@ -246,21 +246,11 @@ public class StatGraphView extends View {
     private int getMeasurement(int measureSpec, int preferred){
 
         int specSize = MeasureSpec.getSize(measureSpec);
-        int measurement;
-
-        switch(MeasureSpec.getMode(measureSpec)){
-            case MeasureSpec.EXACTLY: case MeasureSpec.UNSPECIFIED:
-                measurement = specSize;
-                break;
-            case MeasureSpec.AT_MOST:
-                measurement = Math.min(preferred, specSize);
-                break;
-            default:
-                measurement = preferred;
-                break;
-        }
-
-        return measurement;
+        return switch (MeasureSpec.getMode(measureSpec)) {
+            case MeasureSpec.EXACTLY, MeasureSpec.UNSPECIFIED -> specSize;
+            case MeasureSpec.AT_MOST -> Math.min(preferred, specSize);
+            default -> preferred;
+        };
     }
 
     private int dip2px(Context context, float dipValue) {

@@ -46,8 +46,6 @@ import com.silverback.carman.database.FavProviderEntity;
 import com.silverback.carman.database.GasManagerEntity;
 import com.silverback.carman.databinding.FragmentGasManagerBinding;
 import com.silverback.carman.dialogs.ExpenseFavoriteDialog;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.LocationTask;
 import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationFavTask;
@@ -75,8 +73,6 @@ import java.util.Map;
 import java.util.Objects;
 
 public class ExpenseGasFragment extends Fragment implements View.OnClickListener {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(ExpenseGasFragment.class);
 
     private FragmentManager fm;
     private FragmentGasManagerBinding binding;
@@ -225,8 +221,6 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
         else return;
 
         locationModel.getLocation().observe(getViewLifecycleOwner(), location -> {
-
-            log.i("Location of gas station: %s", location);
             String[] defaultParams = ((ExpenseActivity)requireActivity()).getNearStationParams();
             defaultParams[1] = String.valueOf(GEOFENCE_RADIUS);
 
@@ -278,9 +272,9 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
             stnListModel.getFavStationInfo().observe(getViewLifecycleOwner(), data -> {
                 String fuelCode = mSettings.getString(Constants.FUEL, "B027");
                 List<StationFavRunnable.OilPrice> priceList = data.oilPriceList;
-                for(StationFavRunnable.OilPrice price : priceList) {
-                    if(fuelCode.matches(price.getOilCode())) {
-                        binding.etLiterPrice.setText(this.literPrice = df.format(price.getPrice()));
+                for(StationFavRunnable.OilPrice favPrice : priceList) {
+                    if(fuelCode.matches(favPrice.oilCode)) {
+                        binding.etLiterPrice.setText(this.literPrice = df.format(favPrice.price));
                         break;
                     }
                 }

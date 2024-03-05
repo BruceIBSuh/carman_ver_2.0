@@ -16,6 +16,7 @@ import com.silverback.carman.viewmodels.OpinetViewModel;
 import com.silverback.carman.viewmodels.StationViewModel;
 
 import java.util.List;
+import java.util.Queue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -40,7 +41,7 @@ public class ThreadManager {
     private static final TimeUnit KEEP_ALIVE_TIME_UNIT = TimeUnit.SECONDS;
 
     private final BlockingQueue<Runnable> mWorkerThreadQueue;
-    private final BlockingQueue<ThreadTask> mThreadTaskQueue;
+    private final Queue<ThreadTask> mThreadTaskQueue;
 
     private final ThreadPoolExecutor threadPoolExecutor;
     private final Handler mMainHandler;
@@ -118,18 +119,20 @@ public class ThreadManager {
         }
     }
 
-    public synchronized void cancelAllThreads() {
-        ThreadTask[] taskDownloadArray = new ThreadTask[InnerClazz.sInstance.mWorkerThreadQueue.size()];
-        InnerClazz.sInstance.mWorkerThreadQueue.toArray(taskDownloadArray);
+    /*
+    public static synchronized void cancelAllThreads() {
+        ThreadTask[] taskArray = new ThreadTask[InnerClazz.sInstance.mWorkerThreadQueue.size()];
+        InnerClazz.sInstance.mWorkerThreadQueue.toArray(taskArray);
 
-        int taskDownloadArrayLen = taskDownloadArray.length;
-        for (ThreadTask threadTask : taskDownloadArray) {
+        for (ThreadTask threadTask : taskArray) {
             Thread thread = threadTask.getCurrentThread();
             if (null != thread) {
                 thread.interrupt();
             }
         }
     }
+
+     */
 
     public static TodayIsHolidayTask getHolidayTask(StationViewModel model)
     {

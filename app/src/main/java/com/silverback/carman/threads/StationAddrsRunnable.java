@@ -5,6 +5,7 @@ import static com.silverback.carman.threads.StationEvTask.EV_ADDRS_TASK_SUCCESS;
 import android.location.Location;
 import android.os.Process;
 import android.text.TextUtils;
+import android.util.Log;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -16,13 +17,10 @@ import com.google.firebase.firestore.PropertyName;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.net.SocketTimeoutException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -37,8 +35,6 @@ import retrofit2.http.Query;
 
 public class StationAddrsRunnable implements Runnable {
 
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationAddrsRunnable.class);
-
     private static final String endPoint = "https://naveropenapi.apigw.ntruss.com";
     private final StationAddrsCallback callback;
     private final CollectionReference colRef;
@@ -48,13 +44,12 @@ public class StationAddrsRunnable implements Runnable {
     public interface StationAddrsCallback {
         Location getEvStationLocation();
         void setStationAddrsThread(Thread thread);
-        void setEvRequest(EvStationRequest evRequest);
         void setEvParams(EvStationParams params);
         void notifyAddrsException(Exception e);
         void handleTaskState(int state);
     }
 
-    public interface RetrofitApi {
+    private interface RetrofitApi {
         @GET("/map-reversegeocode/v2/gc")
         @Headers({
                 "X-NCP-APIGW-API-KEY-ID:ortunjkmiq",
@@ -97,7 +92,7 @@ public class StationAddrsRunnable implements Runnable {
                 }
 
                 List<Addrs> addressList = model.addrsList;
-                if(addressList == null || addressList.size() == 0) {
+                if(addressList == null || addressList.isEmpty()) {
                     callback.notifyAddrsException(new IndexOutOfBoundsException());
                     Thread.currentThread().interrupt();
                     return;
@@ -107,22 +102,25 @@ public class StationAddrsRunnable implements Runnable {
                 final String sido = area.area_1.name;
                 final String sigun = area.area_2.name.split("\\W+")[0];
 
-                log.i("reverse geocode: %s, %s", sido, sigun);
                 EvStationParams evParams = new EvStationParams();
                 convDistrictCode(sido, sigun);
+
                 if(!TextUtils.isEmpty(sigunCode)) {
                     evParams.setMaxCount(max);
                     evParams.setSigunCode(sigunCode);
                     callback.setEvParams(evParams);
                     callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
-                }
-                //queryDistrictCode(sido, sigun);
+
+                } else queryDistrictCode(evParams, sido, sigun);
             }
 
             @Override
             public void onFailure(@NonNull Call<NaverGeoModel> call, @NonNull Throwable t) {
                 callback.notifyAddrsException(new SocketTimeoutException(t.toString()));
-                t.printStackTrace();
+                StackTraceElement[] elements = t.getStackTrace();
+                for(StackTraceElement element : elements) {
+                    Log.e(element.toString(), Objects.requireNonNull(t.getMessage()));
+                }
             }
         });
     }
@@ -180,13 +178,18 @@ public class StationAddrsRunnable implements Runnable {
         public String name;
     }
 
-    private void queryDistrictCode(String sidoName, String sigunName) {
+    private void queryDistrictCode(EvStationParams params, String sidoName, String sigunName) {
         colRef.document(sidoName).collection("sigun").document(sigunName).get().addOnCompleteListener(task -> {
             if(task.isSuccessful()) {
                 DocumentSnapshot snapshot = task.getResult();
                 if(snapshot.exists()) {
+
                     EvStationRequest evRequest = snapshot.toObject(EvStationRequest.class);
-                    callback.setEvRequest(evRequest);
+                    assert evRequest != null;
+
+                    params.setMaxCount(evRequest.maxNumber);
+                    params.setSigunCode(evRequest.sigunCode);
+                    callback.setEvParams(params);
                     callback.handleTaskState(EV_ADDRS_TASK_SUCCESS);
                 }
             }
@@ -196,12 +199,13 @@ public class StationAddrsRunnable implements Runnable {
     public static class EvStationParams {
         int maxCount;
         String sigunCode;
+
+        @Keep
         public EvStationParams() {}
 
         public int getMaxCount() {
             return maxCount;
         }
-
         public void setMaxCount(int maxCount) {
             this.maxCount = maxCount;
         }
@@ -209,12 +213,12 @@ public class StationAddrsRunnable implements Runnable {
         public String getSigunCode() {
             return sigunCode;
         }
-
         public void setSigunCode(String sigunCode) {
             this.sigunCode = sigunCode;
         }
 
     }
+
 
     public static class EvStationRequest {
         @Keep
@@ -238,10 +242,7 @@ public class StationAddrsRunnable implements Runnable {
                     case "강릉시" -> { max = 1000; sigunCode = "42150"; }
                     case "고성군" -> { max = 1000; sigunCode = "42820"; }
                     case "동해시" -> { max = 1000; sigunCode = "42170"; }
-                    case "삼척시" -> {
-                        log.i("Gangwon Samcheog");
-                        max = 1000; sigunCode = "42230";
-                    }
+                    case "삼척시" -> { max = 1000; sigunCode = "42230"; }
                     case "속초시" -> { max = 1000; sigunCode = "42210"; }
                     case "양구군" -> { max = 1000; sigunCode = "42800"; }
                     case "양양군" -> { max = 1000; sigunCode = "42830"; }

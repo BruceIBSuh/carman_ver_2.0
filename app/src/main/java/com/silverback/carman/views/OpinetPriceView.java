@@ -24,6 +24,7 @@ public abstract class OpinetPriceView extends ConstraintLayout {
     }
 
     abstract void getAttributes(Context context, AttributeSet attrs);
+
     void setColoredTextView(TextView textView, float price, float diff) {
         int colorDiff = (diff > 0)? priceUpColor : priceDownColor;
         SpannableStringBuilder ssb = new SpannableStringBuilder();

@@ -18,6 +18,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
 import com.silverback.carman.R;
+import com.silverback.carman.views.AutoDataPreference;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -76,9 +77,8 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         String reg = "\\[ \\d+ ]";
         Matcher m = Pattern.compile(reg).matcher(summary);
         while(m.find()) {
-            int color = ContextCompat.getColor(requireContext(), R.color.regit_num);
-            sb.setSpan(new ForegroundColorSpan(color), m.start(), m.end(),
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            int color = ContextCompat.getColor(requireContext(), R.color.regit_auto_num);
+            sb.setSpan(new ForegroundColorSpan(color), m.start(), m.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
 
         pref.setSummaryProvider(preference -> sb);

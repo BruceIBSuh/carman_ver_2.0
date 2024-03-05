@@ -85,7 +85,7 @@ public class MainGasPricePagerFragment extends Fragment {
                         int today = Integer.parseInt(sdf.format(System.currentTimeMillis()));
 
                         for (StationFavRunnable.OilPrice oilPrice : oilPriceList) {
-                            int tradeDt = Integer.parseInt(oilPrice.getTradeDate());
+                            int tradeDt = Integer.parseInt(oilPrice.tradeDate);
                             if (today > tradeDt) {
                                 favTask = ThreadManager.startFavTask(firstFav.providerId, stnModel);
                                 break;
@@ -113,8 +113,8 @@ public class MainGasPricePagerFragment extends Fragment {
             outerloop:
             for(StationFavRunnable.OilPrice curPrice : info.oilPriceList) {
                 for(StationFavRunnable.OilPrice savedPrice : oilPriceList) {
-                    if(curPrice.getOilCode().matches(savedPrice.getOilCode())) {
-                        if(curPrice.getPrice() != savedPrice.getPrice()) {
+                    if(curPrice.oilCode.matches(savedPrice.oilCode)) {
+                        if(curPrice.price != savedPrice.price) {
                             updateStationPrice(info);
                             break outerloop;
                         }

@@ -1,6 +1,8 @@
 package com.silverback.carman.utils;
 
 import android.content.Context;
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationServices;
@@ -11,6 +13,8 @@ import com.google.android.gms.location.SettingsClient;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
+
+import java.util.Objects;
 
 public class CarmanLocationHelper implements
         OnSuccessListener<LocationSettingsResponse>, OnFailureListener {
@@ -47,5 +51,10 @@ public class CarmanLocationHelper implements
     public void onSuccess(LocationSettingsResponse locationSettingsResponse) {}
 
     @Override
-    public void onFailure(@NonNull Exception e){ e.printStackTrace();}
+    public void onFailure(@NonNull Exception e) {
+        StackTraceElement[] elements = e.getStackTrace();
+        for(StackTraceElement element : elements) {
+            Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+        }
+    }
 }

@@ -14,15 +14,15 @@ public class ServiceItemRecyclerView extends RecyclerView {
 
     public ServiceItemRecyclerView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        getAttribute(context, attrs);
+        getAttribute(context);
     }
 
     public ServiceItemRecyclerView(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
-        getAttribute(context, attrs);
+        getAttribute(context);
     }
 
-    private void getAttribute(Context context, AttributeSet attrs) {
+    private void getAttribute(Context context) {
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(context);
         setLayoutManager(layoutManager);
     }

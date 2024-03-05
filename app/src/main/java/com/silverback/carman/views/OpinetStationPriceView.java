@@ -15,7 +15,6 @@ import java.util.List;
 public class OpinetStationPriceView extends OpinetPriceView {
 
     private ViewStationPriceBinding binding;
-    private List<StationFavRunnable.OilPrice> savedPriceList;
 
     public OpinetStationPriceView(Context context) {
         super(context);
@@ -47,15 +46,15 @@ public class OpinetStationPriceView extends OpinetPriceView {
             List<StationFavRunnable.OilPrice> prevList = firstFav.convJsonToList(firstFav.prevPrices);
 
             for(StationFavRunnable.OilPrice curPrice : curList){
-                if(curPrice.getOilCode().matches(oilCode)) {
+                if(curPrice.oilCode.matches(oilCode)) {
                     if(prevList == null) {
-                        setColoredTextView(binding.tvFavPrice, curPrice.getPrice(), 0);
+                        setColoredTextView(binding.tvFavPrice, curPrice.price, 0);
                         break;
                     } else {
                         for(StationFavRunnable.OilPrice prev : prevList) {
-                            if(prev.getOilCode().matches(oilCode)) {
-                                final int diff = curPrice.getPrice() - prev.getPrice();
-                                setColoredTextView(binding.tvFavPrice, curPrice.getPrice(), diff);
+                            if(prev.oilCode.matches(oilCode)) {
+                                final int diff = curPrice.price - prev.price;
+                                setColoredTextView(binding.tvFavPrice, curPrice.price, diff);
                                 break;
                             }
                         }

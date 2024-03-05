@@ -140,4 +140,9 @@
     <value>200</value>
   </entry>
 
+  <entry>
+    <key>user_name_length</key>
+    <value>15</value>
+  </entry>
+
 </defaults>

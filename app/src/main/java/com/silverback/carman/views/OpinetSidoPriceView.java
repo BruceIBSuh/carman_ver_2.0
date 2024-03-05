@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.net.Uri;
 import android.util.AttributeSet;
+import android.util.Log;
 import android.view.LayoutInflater;
 
 import com.silverback.carman.R;
@@ -15,6 +16,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectInputStream;
+import java.util.Objects;
 
 public class OpinetSidoPriceView extends OpinetPriceView {
 
@@ -59,6 +61,11 @@ public class OpinetSidoPriceView extends OpinetPriceView {
                     setColoredTextView(sidoBinding.tvSidoPrice, price, diff);
                 }
             }
-        } catch(IOException | ClassNotFoundException e) { e.printStackTrace();}
+        } catch(IOException | ClassNotFoundException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
     }
 }

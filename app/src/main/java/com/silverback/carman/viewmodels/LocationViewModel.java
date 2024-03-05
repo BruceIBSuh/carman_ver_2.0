@@ -1,11 +1,8 @@
 package com.silverback.carman.viewmodels;
 
 import android.location.Location;
-
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-
-import com.google.android.gms.location.FusedLocationProviderClient;
 
 public class LocationViewModel extends ViewModel {
 

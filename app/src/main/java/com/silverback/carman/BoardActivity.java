@@ -207,6 +207,7 @@ public class BoardActivity extends BaseActivity implements
         if(TextUtils.isEmpty(userName)) {
             final String msg = getString(R.string.board_msg_username);
             Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG);
+            snackbar.setGestureInsetBottomIgnored(true);
             snackbar.setAction(R.string.board_msg_action_setting, v -> {
                 Intent intent = new Intent(this, SettingActivity.class);
                 intent.putExtra("caller", Constants.REQ_BOARD_SETTING_USERNAME);

@@ -285,7 +285,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         flipperBinding.flipperAd.setOutAnimation(context, android.R.anim.slide_out_right);
         flipperBinding.flipperAd.setInAnimation(context, android.R.anim.slide_in_left);
 
-        final int totalPage = (int)config.getLong("viewflipper_total_page");
+        final int totalPage = (int)config.getLong("ad_flipper_total_page");
         final String flipTitle = config.getString("ad_flipper_title");
 
         flipperBinding.tvFlipperTitle.setText(flipTitle);

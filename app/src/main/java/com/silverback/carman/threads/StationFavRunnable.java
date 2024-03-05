@@ -1,9 +1,7 @@
 package com.silverback.carman.threads;
 
-
-import static com.silverback.carman.threads.StationFavRunnable.RetrofitApi.BASE_URL;
-
 import android.os.Process;
+import android.util.Log;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -14,6 +12,7 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
+import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -33,8 +32,8 @@ public class StationFavRunnable implements Runnable {
         void setFavoriteInfo(Info info);
     }
 
-    public interface RetrofitApi {
-        String BASE_URL = "https://www.opinet.co.kr/api/";
+    private interface RetrofitApi {
+
         @GET("detailById.do")
         Call<FavStationModel> getStationInfoModel (
                 @Query("code") String code,
@@ -59,12 +58,12 @@ public class StationFavRunnable implements Runnable {
                     .getRetrofitApi()
                     .getStationInfoModel(key, mCallback.getStationId(), "json");
 
-            call.enqueue(new Callback<FavStationModel>() {
+            call.enqueue(new Callback<>() {
                 @Override
                 public void onResponse(@NonNull Call<FavStationModel> call,
                                        @NonNull Response<FavStationModel> response) {
                     FavStationModel model = response.body();
-                    if(model != null && model.result.info.size() > 0) {
+                    if (model != null && !model.result.info.isEmpty()) {
                         Info info = model.result.info.get(0);
                         mCallback.setFavoriteInfo(info);
                     }
@@ -73,11 +72,19 @@ public class StationFavRunnable implements Runnable {
                 @Override
                 public void onFailure(@NonNull Call<FavStationModel> call, @NonNull Throwable t) {
                     Thread.currentThread().interrupt();
-                    t.printStackTrace();
+                    StackTraceElement[] elements = t.getStackTrace();
+                    for (StackTraceElement element : elements) {
+                        Log.e(element.toString(), Objects.requireNonNull(t.getMessage()));
+                    }
                 }
             });
 
-        } catch(InterruptedException e) { e.printStackTrace(); }
+        } catch(InterruptedException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
     }
 
     private static class RetrofitClient {
@@ -85,7 +92,7 @@ public class StationFavRunnable implements Runnable {
         private RetrofitClient() {
             Gson gson = new GsonBuilder().setLenient().create();
             Retrofit retrofit = new Retrofit.Builder()
-                    .baseUrl(BASE_URL)
+                    .baseUrl("https://www.opinet.co.kr/api/")
                     .addConverterFactory(GsonConverterFactory.create(gson))
                     .build();
             retrofitApi = retrofit.create(RetrofitApi.class);
@@ -162,21 +169,19 @@ public class StationFavRunnable implements Runnable {
         public OilPrice() {}
         @Keep
         @SerializedName("PRODCD")
-        private String oilCode;
+        public String oilCode;
+
         @Keep
         @SerializedName("PRICE")
-        private int price;
+        public int price;
+
         @Keep
         @SerializedName("TRADE_DT")
-        private String tradeDate;
+        public String tradeDate;
+
         @Keep
         @SerializedName("TRADE_TM")
-        private String tradeTime;
+        public String tradeTime;
 
-        public String getOilCode() { return oilCode; }
-        public int getPrice() { return price; }
-        public String getTradeDate() { return tradeDate; }
-        @Keep
-        public String getTradeTime() { return tradeTime; }
     }
 }

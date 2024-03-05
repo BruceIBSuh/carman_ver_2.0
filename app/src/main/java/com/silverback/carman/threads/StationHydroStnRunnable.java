@@ -17,8 +17,6 @@ import androidx.preference.PreferenceManager;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -78,7 +76,7 @@ public class StationHydroStnRunnable implements Runnable {
                 assert itemList != null;
 
                 float[] results = new float[3];
-                if (itemList.size() > 0) {
+                if (!itemList.isEmpty()) {
                     for (int i = itemList.size() - 1; i >= 0; i--) {
                         Location.distanceBetween(loc.getLatitude(), loc.getLongitude(),
                                 itemList.get(i).latitude, itemList.get(i).longitude, results
@@ -175,10 +173,6 @@ public class StationHydroStnRunnable implements Runnable {
         private int distance;
         public void setDistance(int distance) { this.distance = distance; }
         public int getDistance() { return distance; }
-
-        private int operationCode;
-        public void setOperationCode(int code) { this.operationCode = code; }
-        public int getOperationCode() { return operationCode; }
 
         private int hydroPressure;
         public void setHydroPressure(int pressure) { this.hydroPressure = pressure; }

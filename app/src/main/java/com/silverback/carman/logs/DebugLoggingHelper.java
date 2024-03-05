@@ -10,21 +10,15 @@ import androidx.collection.ArrayMap;
 
 import java.util.Locale;
 
-/**
- * Uses {@link Log} to implement the {@link LoggingHelper} interface
- */
-
 final class DebugLoggingHelper implements LoggingHelper {
 
     @VisibleForTesting
     final String tag;
     private final ArrayMap<String, Long> loggingSessionIdToTimeInMillis;
 
-    public DebugLoggingHelper(@NonNull Class cls) {
+    public DebugLoggingHelper(@NonNull Class<?> cls) {
         loggingSessionIdToTimeInMillis = new ArrayMap<>();
-        // Substring the tag name out of the class name as long as the max length.
-        this.tag = cls.getSimpleName().substring(0,
-                cls.getSimpleName().length() > 23 ? 23 : cls.getSimpleName().length());
+        this.tag = cls.getSimpleName().substring(0, Math.min(cls.getSimpleName().length(), 23));
     }
 
     @Override

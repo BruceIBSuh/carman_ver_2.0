@@ -1,6 +1,7 @@
 package com.silverback.carman.threads;
 
 public class ThreadTask {
+
     protected ThreadManager sThreadManager;
     private Thread mCurrentThread;
 

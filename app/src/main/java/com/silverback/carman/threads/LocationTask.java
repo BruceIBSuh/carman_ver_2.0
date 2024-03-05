@@ -41,15 +41,11 @@ public class LocationTask extends ThreadTask implements LocationRunnable.Locatio
 
     @Override
     public void handleLocationTask(int state) {
-        int outstate = 0;
-        switch(state){
-            case LOCATION_TASK_COMPLETE:
-                outstate = sThreadManager.TASK_COMPLETE;
-                break;
-            case LOCATION_TASK_FAIL:
-                outstate = sThreadManager.TASK_FAIL;
-                break;
-        }
+        int outstate = switch (state) {
+            case LOCATION_TASK_COMPLETE -> sThreadManager.TASK_COMPLETE;
+            case LOCATION_TASK_FAIL -> sThreadManager.TASK_FAIL;
+            default -> 0;
+        };
 
         sThreadManager.handleState(this, outstate);
     }

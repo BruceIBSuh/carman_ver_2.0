@@ -13,6 +13,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
@@ -326,7 +327,12 @@ public class AdvertiseManager {
                 bis.close();
                 is.close();
 
-            } catch (IOException e) { e.printStackTrace();}
+            } catch (IOException e) {
+                StackTraceElement[] elements = e.getStackTrace();
+                for(StackTraceElement element : elements) {
+                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+                }
+            }
 
         });
     }
@@ -337,7 +343,12 @@ public class AdvertiseManager {
             BufferedOutputStream bos = new BufferedOutputStream(fos)) {
             bos.write(byteAdImage);
 
-        } catch(IOException e) { e.printStackTrace();}
+        } catch(IOException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
 
     }
 

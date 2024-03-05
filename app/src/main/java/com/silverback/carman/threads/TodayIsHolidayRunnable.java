@@ -4,20 +4,19 @@ import static com.silverback.carman.threads.TodayIsHolidayTask.HOLIDAY_TASK_FAIL
 import static com.silverback.carman.threads.TodayIsHolidayTask.HOLIDAY_TASK_SUCCESS;
 
 import android.os.Process;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.tickaroo.tikxml.TikXml;
 import com.tickaroo.tikxml.annotation.Element;
 import com.tickaroo.tikxml.annotation.PropertyElement;
 import com.tickaroo.tikxml.annotation.Xml;
 import com.tickaroo.tikxml.retrofit.TikXmlConverterFactory;
 
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -43,7 +42,7 @@ public class TodayIsHolidayRunnable implements Runnable {
         void handleTaskState(int state);
     }
 
-    public interface RetrofitApi {
+    private interface RetrofitApi {
         @GET("getRestDeInfo")
         Call<HolidayModel> getHolidayData(
                 @Query("solYear") String year,
@@ -93,7 +92,11 @@ public class TodayIsHolidayRunnable implements Runnable {
                             }
                         }
                     } catch(NullPointerException e) {
-                        e.printStackTrace();
+                        StackTraceElement[] elements = e.getStackTrace();
+                        for(StackTraceElement element : elements) {
+                            Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+                        }
+
                         callback.handleTaskState(HOLIDAY_TASK_FAIL);
                     }
 

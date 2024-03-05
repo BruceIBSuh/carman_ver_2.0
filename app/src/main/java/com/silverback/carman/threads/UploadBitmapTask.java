@@ -55,16 +55,11 @@ public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable
 
     @Override
     public void handleUploadBitmapState(int state) {
-        int outState = 0;
-        switch(state) {
-            case UploadBitmapRunnable.UPLOAD_BITMAP_COMPLETE:
-                outState = sThreadManager.TASK_COMPLETE;
-                break;
-
-            case UploadBitmapRunnable.UPLOAD_BITMAP_FAIL:
-                outState = sThreadManager.TASK_FAIL;
-                break;
-        }
+        int outState = switch (state) {
+            case UploadBitmapRunnable.UPLOAD_BITMAP_COMPLETE -> sThreadManager.TASK_COMPLETE;
+            case UploadBitmapRunnable.UPLOAD_BITMAP_FAIL -> sThreadManager.TASK_FAIL;
+            default -> 0;
+        };
 
         handleTaskState(this, outState);
     }

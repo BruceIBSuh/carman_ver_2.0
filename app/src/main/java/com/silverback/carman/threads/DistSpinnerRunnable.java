@@ -1,12 +1,9 @@
 package com.silverback.carman.threads;
 
 import android.content.Context;
-import android.net.Uri;
-
-import androidx.core.content.ContextCompat;
+import android.util.Log;
 
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
-import com.silverback.carman.utils.Constants;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -15,6 +12,7 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class DistSpinnerRunnable implements Runnable {
 
@@ -63,7 +61,10 @@ public class DistSpinnerRunnable implements Runnable {
             task.handleDistCodeSpinnerTask(SPINNER_DIST_CODE_COMPLETE);
 
         } catch (IOException | ClassNotFoundException | ClassCastException e) {
-            e.printStackTrace();
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
             task.handleDistCodeSpinnerTask(SPINNER_DIST_CODE_FAIL);
         }
     }
