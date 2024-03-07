@@ -451,14 +451,15 @@ public class MainActivity extends BaseActivity implements
 
         firestore.collection("users").document(userId)
                 .update("last_logout", FieldValue.serverTimestamp()).addOnSuccessListener(unused -> {
-                    if (CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
+                    if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
                     finishAffinity();
-                    //ThreadManager.cancelAllThreads();
+                    ThreadManager.getInstance().cancelAllThreads();
 
                 }).addOnFailureListener(e -> {
+                    if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
                     handleTryCatchError(e);
                     finishAffinity();
-                    //ThreadManager.cancelAllThreads();
+                    ThreadManager.getInstance().cancelAllThreads();
                 });
 
     }

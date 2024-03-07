@@ -9,6 +9,7 @@ import android.location.Location;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.os.Process;
+import android.util.Log;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -17,13 +18,12 @@ import androidx.preference.PreferenceManager;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.SerializedName;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -36,8 +36,6 @@ import retrofit2.http.GET;
 import retrofit2.http.Query;
 
 public class StationEvRunnable implements Runnable {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationEvRunnable.class);
 
     private static final String endPoint = "http://apis.data.go.kr/B552584/EvCharger/";
     private static final String serviceKey =
@@ -119,10 +117,9 @@ public class StationEvRunnable implements Runnable {
 
                     itemList.clear();
                     itemList = model.items.itemList;
-                    log.i("ev item list: %s", itemList.size());
 
                     float[] results = new float[3];
-                    if (itemList.size() > 0) {
+                    if (!itemList.isEmpty()) {
                         for (int i = itemList.size() - 1; i >= 0; i--) {
                             Location.distanceBetween(
                                     location.getLatitude(), location.getLongitude(),
@@ -141,13 +138,17 @@ public class StationEvRunnable implements Runnable {
 
                 @Override
                 public void onFailure(@NonNull Call<EvStationModel> call, @NonNull Throwable t) {
-                    log.i("Ev Station failed: %s", t);
                     callback.notifyEvStationError(new Exception(t));
                     callback.handleTaskState(EV_TASK_FAIL);
                 }
             });
 
-        } catch (InterruptedException e) { e.printStackTrace(); }
+        } catch (InterruptedException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
     }
 
     private interface RetrofitApi {

@@ -7,13 +7,10 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
@@ -41,20 +38,8 @@ import com.silverback.carman.R;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishingAdDialog;
 
-import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Objects;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 public class AdvertiseManager {
@@ -127,17 +112,7 @@ public class AdvertiseManager {
     }
 
     public void checkBottomSheetAdVisible(int period, long checkedTime, boolean isChecked) {
-        boolean isCheckedTimeLapsed;
-        if(isChecked) {
-            Calendar cal = Calendar.getInstance();
-            cal.setTimeInMillis(checkedTime);
-            cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + period);
-            cal.set(Calendar.HOUR_OF_DAY, 0);
-            cal.set(Calendar.MINUTE, 0);
-            cal.set(Calendar.SECOND, 0);
-            Date invisibleTime = cal.getTime();
-            isCheckedTimeLapsed = Calendar.getInstance().getTime().after(invisibleTime);
-        } else isCheckedTimeLapsed = true;
+        boolean isCheckedTimeLapsed = isCheckedTimeLapsed(period, checkedTime, isChecked);
 
         if(isCheckedTimeLapsed) {
             queryAdvertise("opening").addOnSuccessListener(querySnapshot -> {
@@ -152,6 +127,21 @@ public class AdvertiseManager {
                 callback.notifyBottomSheetAd(isBottomSheetExpired, period);
             });
         }
+    }
+
+    private boolean isCheckedTimeLapsed(int period, long checkedTime, boolean isChecked) {
+        boolean isCheckedTimeLapsed;
+        if(isChecked) {
+            Calendar cal = Calendar.getInstance();
+            cal.setTimeInMillis(checkedTime);
+            cal.set(Calendar.DAY_OF_MONTH, cal.get(Calendar.DAY_OF_MONTH) + period);
+            cal.set(Calendar.HOUR_OF_DAY, 0);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+            Date invisibleTime = cal.getTime();
+            isCheckedTimeLapsed = Calendar.getInstance().getTime().after(invisibleTime);
+        } else isCheckedTimeLapsed = true;
+        return isCheckedTimeLapsed;
     }
 
     public void showBottomSheetAd(ActivityMainBinding binding, int days) {
@@ -298,78 +288,6 @@ public class AdvertiseManager {
         }).addOnFailureListener(e -> callback.notifyFinishApp());
 
     }
-
-    private void downloadAdImage(String urlString) {
-        ExecutorService executorService = Executors.newSingleThreadExecutor();
-        executorService.execute(() -> {
-            boolean isExternalStorageWritable = Environment.getExternalStorageState()
-                    .equals(Environment.MEDIA_MOUNTED);
-            if (!isExternalStorageWritable) return;
-
-            File[] externalStorageVolumes = ContextCompat.getExternalFilesDirs(
-                    context.getApplicationContext(), null);
-            File primaryExternalStorage = externalStorageVolumes[0];
-            File adFile = new File(primaryExternalStorage, "bottomAd.jpg");
-
-            try {
-                URL url = new URL(urlString);
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                InputStream is = conn.getInputStream();
-                BufferedInputStream bis = new BufferedInputStream(is);
-                Bitmap bitmap = BitmapFactory.decodeStream(bis);
-                for (File file : Objects.requireNonNull(primaryExternalStorage.listFiles())) {
-                    if (file.getName().contains("adEndingImages")) {
-                        if (file.delete()) break;
-                    }
-                }
-
-                saveAdImagesInStorage(bitmap, adFile);
-                bis.close();
-                is.close();
-
-            } catch (IOException e) {
-                StackTraceElement[] elements = e.getStackTrace();
-                for(StackTraceElement element : elements) {
-                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-                }
-            }
-
-        });
-    }
-
-    private void saveAdImagesInStorage(Bitmap bitmap, File adFile) {
-        byte[] byteAdImage = compressAdImage(bitmap);
-        try(FileOutputStream fos = new FileOutputStream(adFile);
-            BufferedOutputStream bos = new BufferedOutputStream(fos)) {
-            bos.write(byteAdImage);
-
-        } catch(IOException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
-
-    }
-
-    private byte[] compressAdImage(Bitmap bitmap)  {
-        int compressDensity = 100;
-        int streamLength;
-        ByteArrayOutputStream baos;
-        byte[] bmpByteArray;
-
-        do {
-            baos = new ByteArrayOutputStream();
-            bitmap.compress(Bitmap.CompressFormat.JPEG, compressDensity, baos);
-            bmpByteArray = baos.toByteArray();
-            streamLength = bmpByteArray.length;
-            compressDensity -= 5;
-
-        } while (streamLength >= Constants.MAX_CLOSING_AD_SIZE);
-
-        return bmpByteArray;
-    }
-
 
     private static class NotificationObj {
         @PropertyName("title")

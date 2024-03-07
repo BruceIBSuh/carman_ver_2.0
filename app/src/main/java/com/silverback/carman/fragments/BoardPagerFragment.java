@@ -4,7 +4,6 @@ import android.animation.Animator;
 import android.animation.ObjectAnimator;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.SparseIntArray;
@@ -172,7 +171,6 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onResume() {
         super.onResume();
-        binding.recyclerBoardPostings.smoothScrollToPosition(0);
     }
 
     @Override
@@ -367,6 +365,7 @@ public class BoardPagerFragment extends Fragment implements
                     multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                 }
             }
+
         }
 
         if(currentPage == autoClubPage) {
@@ -375,12 +374,12 @@ public class BoardPagerFragment extends Fragment implements
                 queryPagingUtil.setNextPostQuery();
                 return;
             }
-
-            new Handler().postDelayed(() -> binding.recyclerBoardPostings.smoothScrollToPosition(0), 10);
         }
 
         postingAdapter.submitPostList(multiTypeItemList);
         progbar.setVisibility(View.GONE);
+
+        if(isItemChanged) binding.recyclerBoardPostings.smoothScrollToPosition(0);
         isItemChanged = !isItemChanged;
 
         if(isLast) {

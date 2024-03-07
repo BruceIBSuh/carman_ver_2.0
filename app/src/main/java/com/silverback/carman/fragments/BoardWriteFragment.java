@@ -334,11 +334,10 @@ public class BoardWriteFragment extends DialogFragment implements
                     generalDialog.show(getChildFragmentManager(), generalDialog.getTag());
 
                     getChildFragmentManager().setFragmentResultListener("youtube", generalDialog, (req2, res2) -> {
-                        //if(req2.matches("youtube")) {
-                            YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
-                            this.imageUri = youtubeUtil.downloadYoutubeThumbnail(res2.getString("youtubeLink"));
-                            addImageThumbnail(imageUri);
-                        //}
+                        YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
+                        this.imageUri = youtubeUtil.downloadYoutubeThumbnail(res2.getString("youtubeLink"));
+                        addImageThumbnail(imageUri);
+
                     });
                 }
             }
@@ -365,7 +364,6 @@ public class BoardWriteFragment extends DialogFragment implements
             if(uri.toString().contains("youtube")) {
                 isYoutube = true;
                 sparseUriArray.put(i, uri);
-                //if(uriImageList.size() == sparseUriArray.size()) uploadPostToFirestore();
 
             } else {
                 isYoutube = false;
@@ -397,10 +395,7 @@ public class BoardWriteFragment extends DialogFragment implements
         }
 
         if(page == autoPage) {
-            //List<String> filterList = new ArrayList<>(cbAutoFilter);
-            //log.i("Autofilter: %s", filterList.size());
             post.put("auto_filter", cbAutoFilter);
-            //post.put("auto_filter", filterList);
             post.put("isGeneral", isGeneral);
         } else post.put("isGeneral", true);
         
@@ -409,11 +404,10 @@ public class BoardWriteFragment extends DialogFragment implements
             DocumentSnapshot doc = transaction.get(docRef);
             if (doc.exists()) {
                 post.put("user_pic", doc.getString("user_pic"));
-                firestore.collection("user_post").add(post).addOnSuccessListener(postRef -> {
-                    fragmentModel.getNewPosting().setValue(postRef);
-                    //binding.progbarBoardUploading.setVisibility(View.GONE);
-                    //dismiss();
-                }).addOnFailureListener(e -> {
+                firestore.collection("user_post").add(post).addOnSuccessListener(postRef ->
+                        fragmentModel.getNewPosting().postValue(postRef)
+
+                ).addOnFailureListener(e -> {
                     StackTraceElement[] elements = e.getStackTrace();
                     for(StackTraceElement element : elements) {
                         Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
@@ -423,6 +417,7 @@ public class BoardWriteFragment extends DialogFragment implements
                 });
             }
             return null;
+
         }).addOnSuccessListener(Void -> {
             binding.progbarBoardUploading.setVisibility(View.GONE);
             dismiss();

@@ -19,8 +19,6 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.silverback.carman.coords.GeoPoint;
 import com.silverback.carman.coords.GeoTrans;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -35,8 +33,6 @@ import retrofit2.http.GET;
 import retrofit2.http.Query;
 
 public class StationGasRunnable implements Runnable {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(StationGasRunnable.class);
 
     private static final String BASE_URL = "https://www.opinet.co.kr/api/";
     private static final String opinetCode = "F186170711";
@@ -223,7 +219,7 @@ public class StationGasRunnable implements Runnable {
             addrsOld = in.readString();
         }
 
-        public static final Creator<GasStationItem> CREATOR = new Creator<GasStationItem>() {
+        public static final Creator<GasStationItem> CREATOR = new Creator<>() {
             @Override
             public GasStationItem createFromParcel(Parcel in) {
                 return new GasStationItem(in);

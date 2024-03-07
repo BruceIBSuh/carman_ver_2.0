@@ -224,8 +224,8 @@ public class BoardReadFragment extends DialogFragment implements
         String postDate = sdf.format(postingObject.timestamp);
         binding.tvPostingDate.setText(postDate);
 
-        binding.tvCntComment.setText(String.valueOf(cntComment));
-        binding.tvCntCompathy.setText(String.valueOf(cntCompathy));
+        binding.includePostReadNum.tvCntComment.setText(String.valueOf(cntComment));
+        binding.includePostReadNum.tvCntCompathy.setText(String.valueOf(cntCompathy));
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         binding.recyclerReadFeed.setHasFixedSize(false);
@@ -519,7 +519,9 @@ public class BoardReadFragment extends DialogFragment implements
     public void deleteComment(DocumentSnapshot doc) {
         postRef.update("cnt_comment", FieldValue.increment(-1)).addOnSuccessListener(bVoid -> {
             cntComment--;
-            binding.tvCntComment.setText(String.valueOf(cntComment));
+            binding.includePostReadNum.tvCntComment.setText(String.valueOf(cntComment));
+            binding.includeToolbarPostEvalNum.tvCntComment.setText(String.valueOf(cntComment));
+
             boardReadFeedAdapter.notifyItemChanged(COMMENT_HEADER, cntComment);
             SparseIntArray sparseArray = new SparseIntArray(1);
             sparseArray.put(position, cntComment);
@@ -637,13 +639,19 @@ public class BoardReadFragment extends DialogFragment implements
                 binding.toolbarBoardRead.setSubtitle(postingObject.userName);
                 binding.toolbarBoardRead.setTitleMarginEnd(0);
                 binding.toolbarBoardRead.setNavigationIcon(null);
+
+                binding.includeToolbarPostEvalNum.layoutPostEval.setVisibility(View.VISIBLE);
+                binding.includeToolbarPostEvalNum.tvCntComment.setText(String.valueOf(cntComment));
+                binding.includeToolbarPostEvalNum.tvCntCompathy.setText(String.valueOf(cntCompathy));
                 break;
 
             case STATE_EXPANDED:
                 binding.toolbarBoardRead.setNavigationIcon(R.drawable.ic_action_navigation);
+                binding.includeToolbarPostEvalNum.layoutPostEval.setVisibility(View.GONE);
 
                 if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
                     binding.toolbarBoardRead.setTitle(autoTitle);
+
                 } else binding.toolbarBoardRead.setTitle(pageTitle);
 
                 binding.toolbarBoardRead.setSubtitle("");
@@ -667,7 +675,9 @@ public class BoardReadFragment extends DialogFragment implements
             queryPaginationUtil.setCommentQuery(postRef, "timestamp");
             postRef.update("cnt_comment", FieldValue.increment(1)).addOnSuccessListener(Void -> {
                 cntComment++;
-                binding.tvCntComment.setText(String.valueOf(cntComment));
+                binding.includePostReadNum.tvCntComment.setText(String.valueOf(cntComment));
+                binding.includeToolbarPostEvalNum.tvCntComment.setText(String.valueOf(cntComment));
+
                 boardReadFeedAdapter.notifyItemChanged(COMMENT_HEADER, cntComment);
 
                 SparseIntArray sparseArray = new SparseIntArray();
@@ -707,7 +717,9 @@ public class BoardReadFragment extends DialogFragment implements
                         SparseIntArray sparseArray = new SparseIntArray(1);
                         sparseArray.put(position, cntCompathy);
                         sharedModel.getCompathyCount().setValue(sparseArray);
-                        binding.tvCntCompathy.setText(String.valueOf(cntCompathy));
+                        binding.includePostReadNum.tvCntCompathy.setText(String.valueOf(cntCompathy));
+                        binding.includeToolbarPostEvalNum.tvCntCompathy.setText(String.valueOf(cntCompathy));
+
                     });
                 }
             }

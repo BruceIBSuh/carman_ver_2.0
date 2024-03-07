@@ -35,14 +35,13 @@ public class ThreadManager {
     public final int HYDRO_STN_SUCCESS = 103;
     public final int HYDRO_STN_FAIL = -103;
 
-    private static final int CORE_POOL_SIZE = 4;
-    private static final int MAXIMUM_POOL_SIZE = 8;
+    private static final int CORE_POOL_SIZE = 3;
+    private static final int MAXIMUM_POOL_SIZE = 6;
     private static final int KEEP_ALIVE_TIME = 1;
     private static final TimeUnit KEEP_ALIVE_TIME_UNIT = TimeUnit.SECONDS;
 
     private final BlockingQueue<Runnable> mWorkerThreadQueue;
     private final Queue<ThreadTask> mThreadTaskQueue;
-
     private final ThreadPoolExecutor threadPoolExecutor;
     private final Handler mMainHandler;
 
@@ -76,8 +75,7 @@ public class ThreadManager {
         Message msg = mMainHandler.obtainMessage(state, task);
         switch(state) {
             case DOWNLOAD_CURRENT_STATION ->
-                InnerClazz.sInstance.threadPoolExecutor.execute(
-                        ((StationGasTask)task).getFavoriteRunnable());
+                InnerClazz.sInstance.threadPoolExecutor.execute(((StationGasTask)task).getFavoriteRunnable());
 
             case DOWNLOAD_NEAR_STATIONS -> {
                 StationGasTask gasTask = (StationGasTask)task;
@@ -119,20 +117,17 @@ public class ThreadManager {
         }
     }
 
-    /*
-    public static synchronized void cancelAllThreads() {
-        ThreadTask[] taskArray = new ThreadTask[InnerClazz.sInstance.mWorkerThreadQueue.size()];
-        InnerClazz.sInstance.mWorkerThreadQueue.toArray(taskArray);
-
-        for (ThreadTask threadTask : taskArray) {
-            Thread thread = threadTask.getCurrentThread();
-            if (null != thread) {
-                thread.interrupt();
+    public void cancelAllThreads() {
+        threadPoolExecutor.shutdown();
+        ThreadTask[] tasks = new ThreadTask[mWorkerThreadQueue.size()];
+        InnerClazz.sInstance.mThreadTaskQueue.toArray(tasks);
+        synchronized(InnerClazz.sInstance) {
+            for(ThreadTask task : tasks) {
+                Thread thread = task.getCurrentThread();
+                if(thread != null) thread.interrupt();
             }
         }
     }
-
-     */
 
     public static TodayIsHolidayTask getHolidayTask(StationViewModel model)
     {

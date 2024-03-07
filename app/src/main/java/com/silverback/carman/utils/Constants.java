@@ -29,7 +29,6 @@ public class Constants {
     public static final int IMAGESPAN_THUMBNAIL_SIZE = 36;
     public static final int MAX_ICON_SIZE = 1024 * 5;
     public static final int MAX_IMAGE_SIZE = 1024 * 100;
-    public static final int MAX_CLOSING_AD_SIZE = 1024 * 100;
 
     public static final int DIV_HEIGHT_MAIN = 8;
     public static final int DIV_HEIGHT_EXPENSE = 3;

@@ -36,14 +36,30 @@
                 app:titleTextColor="#FFFFFF"
                 app:navigationIcon="?homeAsUpIndicator"
                 app:layout_collapseMode="pin">
-                <ImageView
-                    android:id="@+id/toolbar_emblem"
-                    android:layout_width="80dp"
+                <RelativeLayout
+                    android:layout_width="100dp"
                     android:layout_height="?attr/actionBarSize"
-                    android:paddingVertical="4dp"
                     android:layout_gravity="end"
-                    android:scaleType="fitCenter"
-                    android:contentDescription="@null" />
+                    android:gravity="center_vertical" >
+                    <ImageView
+                        android:id="@+id/toolbar_emblem"
+                        android:layout_width="64dp"
+                        android:layout_height="40dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_alignParentTop="true"
+                        android:layout_gravity="end"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="@null" />
+                    <include
+                        layout="@layout/view_post_read_num"
+                        android:id="@+id/include_toolbar_post_eval_num"
+                        android:visibility="gone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/toolbar_emblem"
+                        android:layout_alignParentEnd="true" />
+                </RelativeLayout>
+
             </androidx.appcompat.widget.Toolbar>
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/constraint_header"
@@ -74,7 +90,6 @@
                     app:layout_constraintStart_toStartOf="@+id/tv_post_title"
                     app:layout_constraintTop_toBottomOf="@+id/tv_post_title"
                     tools:src="@tools:sample/avatars[0]" />
-
                 <TextView
                     android:id="@+id/tv_username"
                     android:layout_width="0dp"
@@ -86,7 +101,6 @@
                     android:textSize="@dimen/contentNormal"
                     app:layout_constraintStart_toEndOf="@+id/img_userpic"
                     app:layout_constraintTop_toTopOf="@+id/img_userpic" />
-
                 <TextView
                     android:id="@+id/tv_posting_date"
                     android:layout_width="0dp"
@@ -97,6 +111,15 @@
                     android:textSize="@dimen/extraSmallText"
                     app:layout_constraintStart_toStartOf="@id/tv_username"
                     app:layout_constraintBottom_toBottomOf="@id/img_userpic" />
+                <include
+                    android:id="@+id/include_post_read_num"
+                    layout="@layout/view_post_read_num"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintBottom_toBottomOf="@id/tv_posting_date"
+                    app:layout_constraintTop_toTopOf="@id/tv_posting_date"
+                    app:layout_constraintEnd_toEndOf="parent" />
+                <!--
 
                 <ImageView
                     android:id="@+id/img_compathy"
@@ -144,6 +167,7 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="@+id/img_compathy"
                     app:layout_constraintBottom_toBottomOf="@+id/img_compathy" />
+                -->
 
             </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.appbar.CollapsingToolbarLayout>

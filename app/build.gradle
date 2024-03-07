@@ -52,33 +52,21 @@ android {
 
     java {
         toolchain {
-            languageVersion = JavaLanguageVersion.of(17);
+            languageVersion = JavaLanguageVersion.of(17)
         }
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
-        //sourceCompatibility = '1.8'
-        //targetCompatibility = '1.8'
     }
 
 }
 
 dependencies {
-//    implementation fileTree(include: ['*.jar'], dir: 'libs')
-//    implementation files('libs/poi-3.17.jar')
-//    implementation files('libs/poi-ooxml-3.17.jar')
-
-
-//    configurations.implementation {
-//        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
-//    }
-
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.5.2'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
-
 
     def room_version = '2.6.1'
     testImplementation "androidx.room:room-testing:$room_version"

@@ -230,6 +230,7 @@ public class BoardActivity extends BaseActivity implements
             args.putBoolean("isLocked", isLocked);
             args.putStringArrayList("checkedList", cbAutoFilter);
         }
+
         writePostFragment.setArguments(args);
         getSupportFragmentManager().beginTransaction()
                 .replace(android.R.id.content, writePostFragment)

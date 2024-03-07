@@ -18,7 +18,6 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
 import com.silverback.carman.R;
-import com.silverback.carman.views.AutoDataPreference;
 
 import org.json.JSONArray;
 import org.json.JSONException;
