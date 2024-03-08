@@ -33,6 +33,7 @@ import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
@@ -373,6 +374,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             if(!TextUtils.isEmpty(doc.getString("ad_link"))) {
                 Intent adIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(doc.getString("ad_link")));
                 context.startActivity(adIntent);
+                doc.getReference().update("ad_cnt", FieldValue.increment(1));
             }
         });
     }

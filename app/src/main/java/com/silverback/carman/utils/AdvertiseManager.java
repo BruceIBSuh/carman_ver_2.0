@@ -218,6 +218,8 @@ public class AdvertiseManager {
             if(!TextUtils.isEmpty(adObj.adLink)) {
                 Intent adIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(adObj.adLink));
                 context.startActivity(adIntent);
+
+                snapshot.getReference().update("ad_cnt", FieldValue.increment(1));
             }
         });
 
@@ -266,7 +268,6 @@ public class AdvertiseManager {
 
                 fm.setFragmentResultListener("finish", finishDialog, (req, res) -> {
                     if(!req.matches("finish")) return;
-
                     if(res.getBoolean("isLinkClicked")) {
                         snapshot.getReference().update("ad_cnt", FieldValue.increment(1));
                     }
