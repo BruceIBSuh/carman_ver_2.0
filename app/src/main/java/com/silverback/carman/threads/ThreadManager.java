@@ -40,13 +40,12 @@ public class ThreadManager {
     private static final int KEEP_ALIVE_TIME = 1;
     private static final TimeUnit KEEP_ALIVE_TIME_UNIT = TimeUnit.SECONDS;
 
-    private final BlockingQueue<Runnable> mWorkerThreadQueue;
     private final Queue<ThreadTask> mThreadTaskQueue;
     private final ThreadPoolExecutor threadPoolExecutor;
     private final Handler mMainHandler;
 
     private ThreadManager() {
-        mWorkerThreadQueue = new LinkedBlockingQueue<>();
+        BlockingQueue<Runnable> mWorkerThreadQueue = new LinkedBlockingQueue<>();
         mThreadTaskQueue = new LinkedBlockingQueue<>();
 
         threadPoolExecutor = new ThreadPoolExecutor(
@@ -114,18 +113,6 @@ public class ThreadManager {
             }
 
             default -> msg.sendToTarget();
-        }
-    }
-
-    public void cancelAllThreads() {
-        threadPoolExecutor.shutdown();
-        ThreadTask[] tasks = new ThreadTask[mWorkerThreadQueue.size()];
-        InnerClazz.sInstance.mThreadTaskQueue.toArray(tasks);
-        synchronized(InnerClazz.sInstance) {
-            for(ThreadTask task : tasks) {
-                Thread thread = task.getCurrentThread();
-                if(thread != null) thread.interrupt();
-            }
         }
     }
 

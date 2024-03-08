@@ -453,13 +453,11 @@ public class MainActivity extends BaseActivity implements
                 .update("last_logout", FieldValue.serverTimestamp()).addOnSuccessListener(unused -> {
                     if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
                     finishAffinity();
-                    ThreadManager.getInstance().cancelAllThreads();
 
                 }).addOnFailureListener(e -> {
                     if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
                     handleTryCatchError(e);
                     finishAffinity();
-                    ThreadManager.getInstance().cancelAllThreads();
                 });
 
     }

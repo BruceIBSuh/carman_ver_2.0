@@ -4,6 +4,7 @@ import static android.content.Context.INPUT_METHOD_SERVICE;
 import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_HEADER;
 import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_LIST;
 
+import android.app.ActionBar;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -37,6 +38,7 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
@@ -127,6 +129,7 @@ public class BoardReadFragment extends DialogFragment implements
     private boolean isLinkedMode;
     private int youtubeWidth, youtubeHeight;
     private int maxCommentLength;
+    private boolean isPostEditable;
 
     final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResultCallback);
@@ -206,9 +209,10 @@ public class BoardReadFragment extends DialogFragment implements
 
         binding.toolbarBoardRead.setNavigationOnClickListener(v -> dismiss());
         if(postingObject.userId != null && postingObject.userId.equals(viewerId)) {
+            isPostEditable = true;
             binding.toolbarBoardRead.inflateMenu(R.menu.board_options_read);
             binding.toolbarBoardRead.setOnMenuItemClickListener(this);
-        }
+        } else isPostEditable = false;
 
         setUserProfile(postingObject, binding.tvUsername, binding.imgUserpic);
         binding.tvPostTitle.setText(postingObject.postTitle);
@@ -216,8 +220,6 @@ public class BoardReadFragment extends DialogFragment implements
         Date date = postingObject.timestamp;
         Calendar cal = Calendar.getInstance();
         cal.setTime(date);
-        int postingDay = cal.get(Calendar.YEAR);
-        Log.d("posting day", String.valueOf(postingDay));
 
         String dateFormat = getString(R.string.date_format_9);
         SimpleDateFormat sdf = new SimpleDateFormat(dateFormat, Locale.KOREAN);
@@ -236,9 +238,7 @@ public class BoardReadFragment extends DialogFragment implements
         binding.appbarBoardRead.addOnOffsetChangedListener(new AppBarStateChangeListener() {
             @Override
             public void onStateChanged(AppBarLayout appBarLayout, int state) {
-                binding.appbarBoardRead.post(() ->
-                    animToolbarTitleIcon(state)
-                );
+                binding.appbarBoardRead.post(() -> animToolbarTitleIcon(state));
             }
         });
 
@@ -628,39 +628,51 @@ public class BoardReadFragment extends DialogFragment implements
 
     private void animToolbarTitleIcon(int state) {
         SpannableString spannable = new SpannableString(postingObject.postTitle);
+        LinearLayoutCompat layout = binding.layoutEmblem;
+        ViewGroup.LayoutParams params = layout.getLayoutParams();
+
+        int visibility = (isPostEditable)? View.GONE : View.VISIBLE;
+        layout.setVisibility(visibility);
+
         switch(state) {
-            case STATE_COLLAPSED:
+            case STATE_COLLAPSED -> {
                 String userPic = TextUtils.isEmpty(postingObject.userPic)
                         ? Constants.imgPath + "ic_user_blank"
                         : postingObject.userPic;
                 imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
+
+                //if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
+                    binding.toolbarEmblem.getLayoutParams().height = (int) (params.height * 0.7);
+                    binding.toolbarEmblem.requestLayout();
+               // }// else binding.toolbarEmblem.setVisibility(View.GONE);
+
+                binding.includeToolbarPostEvalNum.layoutPostEval.setVisibility(View.VISIBLE);
+                binding.includeToolbarPostEvalNum.tvCntComment.setText(String.valueOf(cntComment));
+                binding.includeToolbarPostEvalNum.tvCntCompathy.setText(String.valueOf(cntCompathy));
 
                 binding.toolbarBoardRead.setTitle(spannable);
                 binding.toolbarBoardRead.setSubtitle(postingObject.userName);
                 binding.toolbarBoardRead.setTitleMarginEnd(0);
                 binding.toolbarBoardRead.setNavigationIcon(null);
 
-                binding.includeToolbarPostEvalNum.layoutPostEval.setVisibility(View.VISIBLE);
-                binding.includeToolbarPostEvalNum.tvCntComment.setText(String.valueOf(cntComment));
-                binding.includeToolbarPostEvalNum.tvCntCompathy.setText(String.valueOf(cntCompathy));
-                break;
+            }
 
-            case STATE_EXPANDED:
+
+            case STATE_EXPANDED -> {
                 binding.toolbarBoardRead.setNavigationIcon(R.drawable.ic_action_navigation);
                 binding.includeToolbarPostEvalNum.layoutPostEval.setVisibility(View.GONE);
 
                 if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
                     binding.toolbarBoardRead.setTitle(autoTitle);
-
+                    binding.toolbarEmblem.getLayoutParams().height = ActionBar.LayoutParams.MATCH_PARENT;
+                    binding.toolbarEmblem.requestLayout();
                 } else binding.toolbarBoardRead.setTitle(pageTitle);
 
                 binding.toolbarBoardRead.setSubtitle("");
                 binding.toolbarBoardRead.setLogo(null);
-                break;
+            }
 
-            case STATE_IDLE:
-                break;
-
+            case STATE_IDLE -> {}
         }
     }
 
