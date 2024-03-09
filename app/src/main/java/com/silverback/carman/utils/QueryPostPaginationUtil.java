@@ -46,25 +46,25 @@ public class QueryPostPaginationUtil {
         this.querySnapshot = null;
         this.colRef = colRef;
 
-        switch(BoardActivity.PostingBoard.values()[category]){
-            case RECENT:
+        switch (BoardActivity.PostingBoard.values()[category]) {
+            case RECENT -> {
                 this.field = "timestamp";
                 query = colRef.whereEqualTo("isGeneral", true).orderBy(field, Query.Direction.DESCENDING);
-                break;
-            case POPULAR:
+            }
+            case POPULAR -> {
                 this.field = "cnt_view";
                 query = colRef.whereEqualTo("isGeneral", true).orderBy(field, Query.Direction.DESCENDING);
-                break;
-            case AUTOCLUB:
-                this.field = (isViewOrder)? "cnt_view" : "timestamp";
+            }
+            case AUTOCLUB -> {
+                this.field = (isViewOrder) ? "cnt_view" : "timestamp";
                 query = colRef.whereEqualTo("isAutoClub", true).orderBy(field, Query.Direction.DESCENDING);
-                break;
-            case NOTI:
+            }
+            case NOTI -> {
                 this.field = "timestamp";
                 query = firestore.collection("admin_post")
                         .orderBy("isHeader", Query.Direction.DESCENDING)
                         .orderBy("timestamp", Query.Direction.DESCENDING);
-                break;
+            }
         }
 
         query.limit(PAGINATION).get().addOnSuccessListener(querySnapshot -> {
@@ -98,14 +98,17 @@ public class QueryPostPaginationUtil {
         querySnapshot = null;
         this.field = field;
         query = docRef.collection("comments").orderBy(field, Query.Direction.DESCENDING).limit(PAGING_COMMENT);
+
         query.get().addOnSuccessListener(queryCommentShot -> {
             this.querySnapshot = queryCommentShot;
             mCallback.getFirstQueryResult(queryCommentShot);
+
         }).addOnFailureListener(mCallback::getQueryErrorResult);
     }
 
     public void setNextCommentQuery() {
         DocumentSnapshot lastVisible = querySnapshot.getDocuments().get(querySnapshot.size() - 1);
+
         query.startAfter(lastVisible).limit(PAGING_COMMENT).get().addOnSuccessListener(comments ->{
             this.querySnapshot = comments;
             if(comments.size() >= PAGING_COMMENT) mCallback.getNextQueryResult(querySnapshot);
