@@ -8,12 +8,9 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.tickaroo.tikxml.TikXml;
-import com.tickaroo.tikxml.annotation.Element;
-import com.tickaroo.tikxml.annotation.PropertyElement;
-import com.tickaroo.tikxml.annotation.Xml;
-import com.tickaroo.tikxml.retrofit.TikXmlConverterFactory;
-
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.SerializedName;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Objects;
@@ -24,6 +21,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
 
@@ -70,7 +68,7 @@ public class TodayIsHolidayRunnable implements Runnable {
 
         Call<HolidayModel> call = RetrofitClient.getIntance()
                 .getRetrofitApi()
-                .getHolidayData(year, month, apiKey, "xml", 1, 20);
+                .getHolidayData(year, month, apiKey, "json", 1, 20);
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<HolidayModel> call,
@@ -119,11 +117,11 @@ public class TodayIsHolidayRunnable implements Runnable {
     private static class RetrofitClient {
         private final RetrofitApi retrofitApi;
         private RetrofitClient() {
-            TikXml parser = new TikXml.Builder().exceptionOnUnreadXml(false).build();
+            Gson gson = new GsonBuilder().setLenient().create();
             Retrofit retrofit = new Retrofit.Builder()
                     .baseUrl(baseUrl)
                     .client(okHttpClient)
-                    .addConverterFactory(TikXmlConverterFactory.create(parser))
+                    .addConverterFactory(GsonConverterFactory.create(gson))
                     .build();
             retrofitApi = retrofit.create(RetrofitApi.class);
         }
@@ -133,51 +131,28 @@ public class TodayIsHolidayRunnable implements Runnable {
         public RetrofitApi getRetrofitApi() { return retrofitApi; }
     }
 
-    @Xml(name="response")
     static class HolidayModel {
-        @Element(name="header")
-        public Header header;
-        @Element(name="body")
+        @SerializedName("body")
         public Body body;
     }
 
-    @Xml(name="header")
-    static class Header {
-        @PropertyElement(name="resultCode")
-        public String resultCode;
-        @PropertyElement(name="resultMsg")
-        public String resultMsg;
-    }
-
-    @Xml(name="body")
     static class Body {
-        @Element(name="items")
+        @SerializedName("items")
         public Items items;
-        @PropertyElement(name="numOfRows")
-        public int numOfRows;
-        @PropertyElement(name="pageNo")
-        public int pageIndex;
-        @PropertyElement(name="totalCount")
-        public int totalCount;
     }
 
-    @Xml(name="items")
     static class Items {
-        @Element(name = "item")
+        @SerializedName("item")
         public List<Item> itemList;
     }
 
-    @Xml(name="item")
+
     static class Item {
-        @PropertyElement(name="dateKind")
-        public String dateKind;
-        @PropertyElement(name="dateName")
+        @SerializedName("dateName")
         public String dateName;
-        @PropertyElement(name="isHoliday")
+        @SerializedName("isHoliday")
         public String isHoliday;
-        @PropertyElement(name="locdate")
+        @SerializedName("locdate")
         public String locDate;
-        @PropertyElement(name="seq")
-        public int seq;
     }
 }

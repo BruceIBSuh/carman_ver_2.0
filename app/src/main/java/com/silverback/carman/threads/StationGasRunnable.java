@@ -50,7 +50,7 @@ public class StationGasRunnable implements Runnable {
         void handleTaskState(int state);
     }
 
-    public interface RetrofitApi {
+    private interface RetrofitApi {
         @GET("aroundAll.do")
         Call<StationAroundModel> getGasStationAroundModel (
                 @Query("code") String code,
@@ -163,13 +163,13 @@ public class StationGasRunnable implements Runnable {
 
     public static class StationAroundModel {
         @SerializedName("RESULT")
-        @Expose
+        //@Expose
         public Result result;
     }
 
     public static class Result {
         @SerializedName("OIL")
-        @Expose
+        //@Expose
         public List<GasStationItem> oilList;
     }
 

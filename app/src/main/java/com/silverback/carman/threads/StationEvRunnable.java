@@ -230,8 +230,6 @@ public class StationEvRunnable implements Runnable {
         @Keep @SerializedName("delDetail") public String delDetail;
         @Keep @SerializedName("kind") public String kind;
         @Keep @SerializedName("kindDetail") public String kindDetail;
-
-
         @Keep public String getStnType() { return convStationType(kind); }
         @Keep public String getStnTypeDetail() { return convStationTypeDetail(kindDetail); }
 
