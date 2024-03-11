@@ -26,8 +26,6 @@ import com.silverback.carman.adapters.StationEvAdapter;
 import com.silverback.carman.adapters.StationGasAdapter;
 import com.silverback.carman.adapters.StationHydroAdapter;
 import com.silverback.carman.databinding.FragmentMainStationBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationGasInfoRunnable;
 import com.silverback.carman.threads.StationGasRunnable;
@@ -43,8 +41,6 @@ import java.util.Objects;
 public class MainStationFragment extends Fragment implements
         StationEvAdapter.OnEvItemClickListener,
         StationHydroAdapter.OnHydroItemClickListener {
-
-    private static final LoggingHelper log = LoggingHelperFactory.create(MainStationFragment.class);
 
     private final OnStationFragmentCallback callback;
     private final Context context;
@@ -229,11 +225,8 @@ public class MainStationFragment extends Fragment implements
     }
 
     private void setEvStations() {
-        //evFullList.clear();
-        //evSimpleList.clear();
         evFullList = new ArrayList<>(evStationList);
         evSimpleList = new ArrayList<>();
-        //evFullList.addAll(evStationList);
 
         List<StationEvRunnable.EvChargerItem> tempList = new ArrayList<>(evStationList);
         binding.recyclerStation.setHasFixedSize(true);
@@ -340,7 +333,6 @@ public class MainStationFragment extends Fragment implements
                     isScrollable = false;
                     if(page < lastPage) {
                         page++;
-                        log.i("pagination: %s", page);
                         evSimpleList.addAll(evStationPagerList.get(page));
                         evListAdapter.submitEvList(evSimpleList);
                         isScrollable = true;

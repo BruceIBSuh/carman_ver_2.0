@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -24,11 +23,8 @@ import com.google.firebase.firestore.WriteBatch;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogSettingUsernameBinding;
-import com.silverback.carman.logs.LoggingHelper;
-import com.silverback.carman.logs.LoggingHelperFactory;
 
 import java.util.Date;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class SettingUserNameDialog extends DialogFragment {
@@ -106,7 +102,7 @@ public class SettingUserNameDialog extends DialogFragment {
 
             Query query = firestore.collection("users").whereArrayContains("user_names", userName);
             query.get().addOnSuccessListener(querySnapshot -> {
-                if(querySnapshot.size() > 0) {
+                if(!querySnapshot.isEmpty()) {
                     alertDialog.getButton(BUTTON_POSITIVE).setEnabled(false);
                     binding.btnVerify.setEnabled(false);
                     String msg = getString(R.string.pref_username_msg_invalid);

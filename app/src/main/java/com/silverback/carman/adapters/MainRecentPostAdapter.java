@@ -1,5 +1,6 @@
 package com.silverback.carman.adapters;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,6 +10,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
@@ -20,6 +22,7 @@ public class MainRecentPostAdapter extends RecyclerView.Adapter<MainRecentPostAd
 
     private final QuerySnapshot querySnapshot;
     private final MainContentFeedAdapter.MainContentAdapterListener callback;
+    private Context context;
     private final int category;
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -48,6 +51,7 @@ public class MainRecentPostAdapter extends RecyclerView.Adapter<MainRecentPostAd
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View postView = LayoutInflater.from(parent.getContext()).inflate(
                 R.layout.itemview_main_recent_post, parent, false);
+        this.context = parent.getContext();
 
         return new ViewHolder(postView);
     }
@@ -68,9 +72,14 @@ public class MainRecentPostAdapter extends RecyclerView.Adapter<MainRecentPostAd
 
         } else holder.getImageAttachView().setVisibility(View.INVISIBLE);
 
-        holder.getTitleView().setOnClickListener(view ->
-                callback.onClickPostingTitle(snapshot, category, position)
-        );
+        holder.getTitleView().setOnClickListener(view -> {
+            if(snapshot.exists()) {
+                callback.onClickPostingTitle(snapshot, category, position);
+            } else {
+                String msg = context.getString(R.string.err_get_post);
+                Snackbar.make(holder.itemView.getRootView(), msg, Snackbar.LENGTH_SHORT).show();
+            }
+        });
 
     }
 
