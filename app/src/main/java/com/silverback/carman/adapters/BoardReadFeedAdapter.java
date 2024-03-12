@@ -367,6 +367,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 Matcher matcher = pattern.matcher(obj.getPostImages().get(index));
                 if (matcher.find()) callback.onYoutubeFullscreen(webView, matcher.group(1));
             }
+
             start = m.end();
             index++;
         }

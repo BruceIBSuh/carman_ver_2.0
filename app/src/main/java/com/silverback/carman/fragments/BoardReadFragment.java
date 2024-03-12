@@ -641,10 +641,8 @@ public class BoardReadFragment extends DialogFragment implements
                         : postingObject.userPic;
                 imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
 
-                //if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
-                    binding.toolbarEmblem.getLayoutParams().height = (int) (params.height * 0.7);
-                    binding.toolbarEmblem.requestLayout();
-               // }// else binding.toolbarEmblem.setVisibility(View.GONE);
+                binding.toolbarEmblem.getLayoutParams().height = (int) (params.height * 0.7);
+                binding.toolbarEmblem.requestLayout();
 
                 binding.includeToolbarPostEvalNum.layoutPostEval.setVisibility(View.VISIBLE);
                 binding.includeToolbarPostEvalNum.tvCntComment.setText(String.valueOf(cntComment));
