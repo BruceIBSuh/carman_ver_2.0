@@ -24,7 +24,13 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogSettingUsernameBinding;
 
+import org.json.JSONArray;
+import org.json.JSONStringer;
+
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 import java.util.regex.Pattern;
 
 public class SettingUserNameDialog extends DialogFragment {
@@ -85,6 +91,10 @@ public class SettingUserNameDialog extends DialogFragment {
             final String userName = binding.etUserName.getText().toString().trim();
             final String regexp = "(^[A-Za-z가-힣]+)([가-힣\\w\\d._-]?)([가-힣a-zA-Z0-9]+$)";
             final long maxNameLength = remoteConfig.getLong("user_name_length");
+            final String[] arrReserved = {
+                    "admin", "Admin", "ADMIN", "carman", "carmen", "Carman", "Carmen", "관리자",
+                    "카르맨", "카르멘"
+            };
 
             if(TextUtils.isEmpty(userName) || userName.equals(getString(R.string.pref_entry_void))) {
                 String msg = getString(R.string.pref_hint_username);
@@ -96,6 +106,10 @@ public class SettingUserNameDialog extends DialogFragment {
                 return;
             } else if(!Pattern.matches(regexp, userName)) {
                 String msg = getString(R.string.pref_invalid_name);
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                return;
+            } else if(Arrays.asList(arrReserved).contains(userName)) {
+                String msg = getString(R.string.pref_reserved_name);
                 Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
             }

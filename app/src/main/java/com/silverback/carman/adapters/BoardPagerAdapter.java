@@ -19,7 +19,6 @@ import java.util.List;
 
 public class BoardPagerAdapter extends FragmentStateAdapter {
 
-    @Keep
     private BoardPagerFragment boardPagerFragment;
     private final String userId;
     private final int autoId;

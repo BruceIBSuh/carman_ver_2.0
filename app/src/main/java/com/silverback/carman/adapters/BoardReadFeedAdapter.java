@@ -65,6 +65,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     private BoardReadPostBinding postBinding;
     private BoardReadCommentBinding commentBinding;
     private MainContentAdsBinding adBinding;
+    private int contentViewId;
     private final int pagingComment;
 
     public interface ReadFeedAdapterCallback {
@@ -200,12 +201,14 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
             case COMMENT_HEADER -> {
                 final CommentHeaderViewHolder headerHolder = (CommentHeaderViewHolder) holder;
+
                 headerHolder.getCommentCountView().setText(String.valueOf(postingObj.cntComment));
                 headerHolder.getCommentUpload().setOnClickListener(v -> {
                     String comment = headerHolder.getCommentView().getText().toString();
                     callback.onCommentUpload(comment);
                     headerHolder.getCommentView().setText(null);
                 });
+
                 headerHolder.getLikeButton().setOnClickListener(v -> callback.onPostEvaluation(true));
                 headerHolder.getDislikeButton().setOnClickListener(v -> callback.onPostEvaluation(false));
             }
@@ -291,7 +294,8 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     }
 
     private void readPostContent(CustomPostingObject obj) {
-        final String youtubeLink = "https?://(?:[0-9A-Z-]+\\.)?(?:youtu\\.be/|youtube\\.com\\S*[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|</a>))[?=&+%\\w]*";
+        final String youtubeLink = "https?://(?:[0-9A-Z-]+\\.)?(?:youtu\\.be/|youtube\\.com\\S*" +
+                "[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|</a>))[?=&+%\\w]*";
         final String REGEX_MARKUP = "\\[image_\\d+]";
 
         final String content = obj.postContent;
@@ -319,17 +323,29 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
         while (m.find()) {
             String paragraph = content.substring(start, m.start());
-            TextView tv = new TextView(context);
-            tv.setId(View.generateViewId());
-            tv.setText(paragraph);
-            parent.addView(tv, params);
+            setContentViewLayout(parent, params, paragraph);
+
+//            if(obj.userName.equals("admin")) {
+//                WebView webView = new WebView(context);
+//                webView.setId(View.generateViewId());
+//                webView.loadData(paragraph, "text/html", "utf-8");
+//                parent.addView(webView, params);
+//                viewId = webView.getId();
+//            } else {
+//                TextView tv = new TextView(context);
+//                tv.setId(View.generateViewId());
+//                tv.setText(paragraph);
+//                parent.addView(tv, params);
+//                viewId = tv.getId();
+//            }
+
             target = (start == 0) ? postBinding.guideline.getId() : prevImageId;
 
             ConstraintSet tvSet = new ConstraintSet();
             tvSet.clone(parent);
-            tvSet.connect(tv.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
-            tvSet.connect(tv.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
-            tvSet.connect(tv.getId(), ConstraintSet.TOP, target, ConstraintSet.BOTTOM, 16);
+            tvSet.connect(contentViewId, ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
+            tvSet.connect(contentViewId, ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
+            tvSet.connect(contentViewId, ConstraintSet.TOP, target, ConstraintSet.BOTTOM, 16);
             tvSet.applyTo(parent);
 
             if (obj.getPostImages().get(index).contains("firebasestorage")) {
@@ -342,7 +358,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 imgSet.clone(parent);
                 imgSet.connect(imgView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
                 imgSet.connect(imgView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
-                imgSet.connect(imgView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
+                imgSet.connect(imgView.getId(), ConstraintSet.TOP, contentViewId, ConstraintSet.BOTTOM, 0);
                 imgSet.applyTo(parent);
 
                 Glide.with(context).asBitmap().load(obj.getPostImages().get(index))
@@ -360,7 +376,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 webviewSet.clone(parent);
                 webviewSet.connect(webView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
                 webviewSet.connect(webView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
-                webviewSet.connect(webView.getId(), ConstraintSet.TOP, tv.getId(), ConstraintSet.BOTTOM, 0);
+                webviewSet.connect(webView.getId(), ConstraintSet.TOP, contentViewId, ConstraintSet.BOTTOM, 0);
                 webviewSet.applyTo(parent);
 
                 Pattern pattern = Pattern.compile(youtubeLink, Pattern.CASE_INSENSITIVE);
@@ -373,30 +389,61 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
 
         if (start == 0) {
-            TextView simpleText = new TextView(context);
-            simpleText.setId(View.generateViewId());
-            simpleText.setText(content);
-            parent.addView(simpleText, params);
+            setContentViewLayout(parent, params, content);
+//            if(obj.userName.equals("admin")) {
+//                WebView webView = new WebView(context);
+//                webView.setId(View.generateViewId());
+//                webView.loadData(content, "text/html", "utf-8");
+//                parent.addView(webView, params);
+//                viewId = webView.getId();
+//            } else {
+//                TextView tv = new TextView(context);
+//                tv.setId(View.generateViewId());
+//                tv.setText(content);
+//                parent.addView(tv, params);
+//                viewId = tv.getId();
+//            }
+
+//            TextView simpleText = new TextView(context);
+//            simpleText.setId(View.generateViewId());
+//            simpleText.setText(content);
+//            parent.addView(simpleText, params);
 
             ConstraintSet tvSet = new ConstraintSet();
             tvSet.clone(parent);
-            tvSet.connect(simpleText.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
-            tvSet.connect(simpleText.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
-            tvSet.connect(simpleText.getId(), ConstraintSet.TOP, postBinding.guideline.getId(), ConstraintSet.BOTTOM, 16);
+            tvSet.connect(contentViewId, ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
+            tvSet.connect(contentViewId, ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
+            tvSet.connect(contentViewId, ConstraintSet.TOP, postBinding.guideline.getId(), ConstraintSet.BOTTOM, 16);
             tvSet.applyTo(parent);
 
         } else if (start < content.length()) {
             String lastParagraph = content.substring(start);
-            TextView lastView = new TextView(context);
-            lastView.setId(View.generateViewId());
-            lastView.setText(lastParagraph);
-            parent.addView(lastView, params);
+//            TextView lastView = new TextView(context);
+//            lastView.setId(View.generateViewId());
+//            lastView.setText(lastParagraph);
+//            parent.addView(lastView, params);
+
+//            if(obj.userName.equals("admin")) {
+//                WebView webView = new WebView(context);
+//                webView.setId(View.generateViewId());
+//                webView.loadData(content, "text/html", "utf-8");
+//                parent.addView(webView, params);
+//                viewId = webView.getId();
+//            } else {
+//                TextView tv = new TextView(context);
+//                tv.setId(View.generateViewId());
+//                tv.setText(content);
+//                parent.addView(tv, params);
+//                viewId = tv.getId();
+//            }
+
+            setContentViewLayout(parent, params, lastParagraph);
 
             ConstraintSet tvSet = new ConstraintSet();
             tvSet.clone(parent);
-            tvSet.connect(lastView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
-            tvSet.connect(lastView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
-            tvSet.connect(lastView.getId(), ConstraintSet.TOP, prevImageId, ConstraintSet.BOTTOM, 0);
+            tvSet.connect(contentViewId, ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
+            tvSet.connect(contentViewId, ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
+            tvSet.connect(contentViewId, ConstraintSet.TOP, prevImageId, ConstraintSet.BOTTOM, 0);
             tvSet.applyTo(parent);
 
         } else if (start == content.length()) {
@@ -405,6 +452,27 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             imageSet.connect(parent.getId(), ConstraintSet.TOP, prevImageId, ConstraintSet.BOTTOM, 0);
             imageSet.applyTo(parent);
         }
+    }
+
+    private void setContentViewLayout(ConstraintLayout parent, ViewGroup.LayoutParams params,
+                                      String content)
+    {
+        View contentView;
+        if(postingObj.userName.equals("admin")) {
+            contentView = new WebView(context);
+            ((WebView) contentView).getSettings().setDefaultFontSize(14);
+
+            ((WebView) contentView).loadData(content, "text/html", "utf-8");
+
+
+        } else {
+            contentView = new TextView(context);
+            ((TextView) contentView).setText(content);
+        }
+
+        contentView.setId(View.generateViewId());
+        contentViewId = contentView.getId();
+        parent.addView(contentView, params);
     }
 
     public View getLoadCommentView() {

@@ -456,6 +456,7 @@
     <string name="pref_username_msg_invalid">이미 사용중입니다</string>
     <string name="pref_username_msg_available">사용 가능합니다</string>
     <string name="pref_invalid_name">유효하지 않은 이름입니다</string>
+    <string name="pref_reserved_name">예약어는 사용자이름으로 사용할 수 없습니다</string>
     <string name="pref_name_length">이름은 3자이상 %d자 이하 이어야 합니다</string>
     <string name="pref_auto_title">나의 오토클럽(차량정보)</string>
     <string name="pref_auto_maker">제조사/브랜드</string>

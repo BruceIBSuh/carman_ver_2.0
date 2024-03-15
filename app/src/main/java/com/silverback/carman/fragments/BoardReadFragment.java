@@ -183,7 +183,7 @@ public class BoardReadFragment extends DialogFragment implements
         commentAdapter = new BoardCommentAdapter(this, firestore, config, commentShotList, viewerId);
         boardReadFeedAdapter = new BoardReadFeedAdapter(postingObject, config, commentAdapter, this);
 
-        String target = (page == BoardActivity.PostingBoard.NOTI.ordinal())?"admin_post":"user_post";
+        String target = (page == BoardActivity.PostingBoard.NOTI.ordinal()) ? "admin_post" : "user_post";
         postRef = firestore.collection(target).document(documentId);
         queryPaginationUtil.setCommentQuery(postRef, "timestamp");
 
@@ -439,6 +439,7 @@ public class BoardReadFragment extends DialogFragment implements
         if(TextUtils.isEmpty(comment)) {
             final String msg = getString(R.string.board_msg_no_comment);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+
         } else uploadComment(comment);
     }
 

@@ -3,8 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="4dp"
-    android:background="#F5F5F5">
+    android:background="#F5F5F5"
+    android:padding="4dp">
 
     <ImageView
         android:id="@+id/img_header_bullet"
@@ -21,10 +21,9 @@
         android:id="@+id/tv_header_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="16dp"
         android:textSize="@dimen/normal"
         app:layout_constraintBottom_toBottomOf="@+id/img_header_bullet"
-        app:layout_constraintEnd_toStartOf="@+id/img_header_attached"
+        app:layout_constraintEnd_toStartOf="@+id/guideline13"
         app:layout_constraintStart_toStartOf="@+id/guideline_header"
         app:layout_constraintTop_toTopOf="@+id/img_header_bullet" />
 
@@ -57,9 +56,10 @@
         android:id="@+id/img_icon_viewcount"
         android:layout_width="25dp"
         android:layout_height="25dp"
+        android:layout_marginEnd="8dp"
         android:background="@drawable/ic_board_viewcount"
         android:contentDescription="@null"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/tv_header_date"
         app:layout_constraintEnd_toStartOf="@+id/tv_header_viewcount"
         app:layout_constraintTop_toTopOf="@+id/tv_header_date" />
 
@@ -67,7 +67,7 @@
         android:id="@+id/tv_header_viewcount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="16dp"
+        android:layout_marginEnd="32dp"
         android:textSize="@dimen/small"
         app:layout_constraintBottom_toBottomOf="@+id/img_icon_viewcount"
         app:layout_constraintEnd_toStartOf="@+id/img_icon_count_comment"
@@ -77,23 +77,51 @@
         android:id="@+id/img_icon_count_comment"
         android:layout_width="25dp"
         android:layout_height="25dp"
+        android:layout_marginEnd="8dp"
         android:contentDescription="@null"
         android:padding="3dp"
         android:src="@drawable/ic_board_cmtcnt"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/tv_header_comment_count"
-        app:layout_constraintTop_toTopOf="@+id/tv_header_viewcount" />
+        app:layout_constraintBottom_toBottomOf="@id/tv_header_viewcount"
+        app:layout_constraintEnd_toStartOf="@id/tv_header_comment_count"
+        app:layout_constraintTop_toTopOf="@id/tv_header_viewcount" />
 
     <TextView
         android:id="@+id/tv_header_comment_count"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="16dp"
         android:textSize="@dimen/small"
         app:layout_constraintBottom_toBottomOf="@+id/img_icon_count_comment"
-        app:layout_constraintEnd_toStartOf="@+id/img_header_attached"
+        app:layout_constraintEnd_toStartOf="@+id/guideline13"
         app:layout_constraintTop_toTopOf="@+id/img_icon_count_comment" />
 
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline13"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.8" />
+
+    <ImageView
+        android:id="@+id/img_attached"
+        android:layout_width="0dp"
+        android:layout_height="60dp"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/guideline13"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tv_post_imgnum"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@android:color/white"
+        android:textSize="@dimen/extraSmall"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@id/img_attached"
+        app:layout_constraintEnd_toEndOf="@id/img_attached" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

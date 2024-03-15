@@ -32,6 +32,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -92,7 +93,7 @@ public class BoardPagerFragment extends Fragment implements
     private boolean IS_AD_FIRST;
     private int PAGINATION;
     private boolean isItemChanged;
-    private SparseIntArray updateCompathy;
+    private SparseIntArray compathy;
 
     @Keep
     private BoardReadFragment readPostFragment;
@@ -237,13 +238,12 @@ public class BoardPagerFragment extends Fragment implements
         });
 
         fragmentModel.getCommentCount().observe(getViewLifecycleOwner(), sparseArray -> {
+            isItemChanged = true;
             postingAdapter.notifyItemChanged(sparseArray.keyAt(0), sparseArray.valueAt(0));
             queryPagingUtil.setPostQuery(colRef, currentPage);
         });
 
-        fragmentModel.getCompathyCount().observe(getViewLifecycleOwner(), sparseArray ->
-                updateCompathy = sparseArray
-        );
+        fragmentModel.getCompathyCount().observe(getViewLifecycleOwner(), sparseArray -> compathy = sparseArray);
     }
 
     @Override
@@ -261,9 +261,9 @@ public class BoardPagerFragment extends Fragment implements
 
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
         Bundle bundle = new Bundle();
-        if(updateCompathy != null && updateCompathy.keyAt(0) == position) {
+        if(compathy != null && compathy.keyAt(0) == position) {
             assert toObject != null;
-            toObject.cntCompathy = updateCompathy.valueAt(0);
+            toObject.cntCompathy = compathy.valueAt(0);
         }
 
         bundle.putParcelable("postingObj", toObject);
@@ -274,6 +274,7 @@ public class BoardPagerFragment extends Fragment implements
         bundle.putString("autoEmblem", autoEmblem);
         bundle.putInt("emblemRes", emblemRes);
         bundle.putString("documentId", snapshot.getId());
+
         readPostFragment.setArguments(bundle);
         ft.add(android.R.id.content, readPostFragment).commit();
 
@@ -333,6 +334,7 @@ public class BoardPagerFragment extends Fragment implements
                         if (isAdFirst || (postingNum > 0 && postingNum % AD_POSITION == 0)) {
                             multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                         }
+
                         postingNum++;
                         multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     }
@@ -341,6 +343,7 @@ public class BoardPagerFragment extends Fragment implements
                 case NOTI -> {
                     Object isHeader = doc.get("isHeader");
                     assert isHeader != null;
+
                     if ((boolean) isHeader) {
                         multiTypeItemList.add(new MultiTypePostingItem(doc, HEADER_TYPE, postingNum));
 
@@ -348,6 +351,7 @@ public class BoardPagerFragment extends Fragment implements
                         if (postingNum > 0 && postingNum % AD_POSITION == 0) {
                             multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                         }
+
                         postingNum++;
                         multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     }
@@ -463,32 +467,21 @@ public class BoardPagerFragment extends Fragment implements
     };
 
     public void addViewCount(DocumentReference docref, int pos) {
-        try(FileInputStream fis = Objects.requireNonNull(requireActivity()).openFileInput("userId");
-            BufferedReader br = new BufferedReader(new InputStreamReader(fis))) {
-            final String viewerId = br.readLine();
-
-            DocumentReference viewerRef = docref.collection("viewers").document(viewerId);
-            firestore.runTransaction(transaction -> {
-                DocumentSnapshot viewershot = transaction.get(viewerRef);
-                if(!viewershot.exists()) {
-                    docref.update("cnt_view", FieldValue.increment(1));
-                    Map<String, Object> data = new HashMap<>();
-                    data.put("timestamp", FieldValue.serverTimestamp());
-                    docref.collection("viewers").document(viewerId).set(data, SetOptions.merge())
-                            .addOnSuccessListener(aVoid -> docref.get().addOnSuccessListener(doc ->
-                                    postingAdapter.notifyItemChanged(pos, doc.getLong("cnt_view"))
-                            )).addOnFailureListener(Throwable::printStackTrace);
-                }
-
-                return null;
-            });
-
-        } catch(IOException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+        DocumentReference viewerRef = docref.collection("viewers").document(userId);
+        firestore.runTransaction(transaction -> {
+            DocumentSnapshot viewershot = transaction.get(viewerRef);
+            if(!viewershot.exists()) {
+                docref.update("cnt_view", FieldValue.increment(1));
+                Map<String, Object> data = new HashMap<>();
+                data.put("timestamp", FieldValue.serverTimestamp());
+                docref.collection("viewers").document(userId).set(data, SetOptions.merge())
+                        .addOnSuccessListener(aVoid -> docref.get().addOnSuccessListener(
+                                doc -> postingAdapter.notifyItemChanged(pos, doc.getLong("cnt_view"))
+                        )).addOnFailureListener(Throwable::printStackTrace);
             }
-        }
+
+            return null;
+        });
     }
 
     private void loadAutoMakerEmblem(ProgressBar pb, ImageView imgview) {
