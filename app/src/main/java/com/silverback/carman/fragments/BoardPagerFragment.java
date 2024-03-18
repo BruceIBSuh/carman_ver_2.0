@@ -5,7 +5,6 @@ import android.animation.ObjectAnimator;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -207,7 +206,10 @@ public class BoardPagerFragment extends Fragment implements
                         if(emblemRes > 0) imgEmblem.setImageResource(emblemRes);
                         else loadAutoMakerEmblem(pbEmblem, imgEmblem);
 
-                        actionView.setOnClickListener(view -> rotateAutoEmblem(menu.getItem(0)).start());
+                        actionView.setOnClickListener(view -> {
+                            isItemChanged = true;
+                            rotateAutoEmblem(menu.getItem(0)).start();
+                        });
                     }
                 } else if(menu.getItem(0).isVisible()) menu.getItem(1).setVisible(false);
             }
@@ -224,7 +226,7 @@ public class BoardPagerFragment extends Fragment implements
 
         fragmentModel.getNotifyPostChanged().observe(getViewLifecycleOwner(), isRemoved -> {
             if(isRemoved) {
-                isItemChanged = true;
+                //isItemChanged = true;
                 queryPagingUtil.setPostQuery(colRef, currentPage);
             }
         });
@@ -232,18 +234,20 @@ public class BoardPagerFragment extends Fragment implements
         fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray -> {
             final DocumentReference docRef = (DocumentReference)sparseArray.valueAt(0);
             docRef.get().addOnSuccessListener(doc -> {
-                isItemChanged = true;
+                //isItemChanged = true;
                 queryPagingUtil.setPostQuery(colRef, currentPage);
             });
         });
 
         fragmentModel.getCommentCount().observe(getViewLifecycleOwner(), sparseArray -> {
-            isItemChanged = true;
+            //isItemChanged = true;
             postingAdapter.notifyItemChanged(sparseArray.keyAt(0), sparseArray.valueAt(0));
             queryPagingUtil.setPostQuery(colRef, currentPage);
         });
 
-        fragmentModel.getCompathyCount().observe(getViewLifecycleOwner(), sparseArray -> compathy = sparseArray);
+        fragmentModel.getCompathyCount().observe(getViewLifecycleOwner(),
+                sparseCompathyArray -> compathy = sparseCompathyArray
+        );
     }
 
     @Override
@@ -283,14 +287,19 @@ public class BoardPagerFragment extends Fragment implements
 
     @Override
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
-        isScrollable = true;
-        postingNum = 0;
-        if(isItemChanged || currentPage == autoClubPage) multiTypeItemList.clear();
+        if(currentPage == autoClubPage || isItemChanged) multiTypeItemList.clear();
 
         if(querySnapshot == null || querySnapshot.isEmpty()) {
             binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
-        } else addPostByCategory(querySnapshot, false);
+        } else {
+            binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
+            binding.tvEmptyView.setVisibility(View.GONE);
+
+            isScrollable = true;
+            postingNum = 0;
+            addPostByCategory(querySnapshot, false);
+        }
     }
 
     @Override
@@ -326,15 +335,14 @@ public class BoardPagerFragment extends Fragment implements
                     if (autofilter == null || autofilter.isEmpty()) break;
 
                     ArrayList<String> filters = new ArrayList<>();
-                    ArrayList<?> autoFilters = (ArrayList<?>) doc.get("auto_filter");
-                    if (autoFilters == null || autoFilters.isEmpty()) return;
+                    ArrayList<?> docFilters = (ArrayList<?>) doc.get("auto_filter");
+                    if (docFilters == null || docFilters.isEmpty()) return;
 
-                    for (Object obj : autoFilters) filters.add((String) obj);
+                    for (Object obj : docFilters) filters.add((String) obj);
                     if (filters.containsAll(autofilter)) {
                         if (isAdFirst || (postingNum > 0 && postingNum % AD_POSITION == 0)) {
                             multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                         }
-
                         postingNum++;
                         multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     }
@@ -351,7 +359,6 @@ public class BoardPagerFragment extends Fragment implements
                         if (postingNum > 0 && postingNum % AD_POSITION == 0) {
                             multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                         }
-
                         postingNum++;
                         multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     }
@@ -372,6 +379,9 @@ public class BoardPagerFragment extends Fragment implements
                 isScrollable = false;
                 queryPagingUtil.setNextPostQuery();
                 return;
+            } else if(isLast && multiTypeItemList.size() == 0) {
+                binding.recyclerBoardPostings.setVisibility(View.GONE);
+                binding.tvEmptyView.setVisibility(View.VISIBLE);
             }
         }
 
@@ -383,25 +393,31 @@ public class BoardPagerFragment extends Fragment implements
             isItemChanged = !isItemChanged;
         }
 
-
-        if(isLast) {
-            if(multiTypeItemList.isEmpty()) {
-                binding.recyclerBoardPostings.setVisibility(View.GONE);
-                binding.tvEmptyView.setVisibility(View.VISIBLE);
-                if(currentPage == autoClubPage) {
-                    String msg = getString(R.string.board_emptyview_autoclub);
-                    binding.tvEmptyView.setText(msg);
-                }
-            } else {
-                binding.tvEmptyView.setVisibility(View.GONE);
-                binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-                postingAdapter.notifyItemRangeChanged(0, multiTypeItemList.size(), multiTypeItemList);
-            }
-        }
+//        if(isLast) {
+//            Log.d("isLast", String.valueOf(multiTypeItemList.size()));
+//            if(multiTypeItemList.isEmpty()) {
+//                binding.recyclerBoardPostings.setVisibility(View.GONE);
+//                binding.tvEmptyView.setVisibility(View.VISIBLE);
+//                if(currentPage == autoClubPage) {
+//                    String msg = getString(R.string.board_emptyview_autoclub);
+//                    binding.tvEmptyView.setText(msg);
+//                }
+//            } else {
+//                binding.tvEmptyView.setVisibility(View.GONE);
+//                binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
+//
+//                if(isItemChanged) {
+//                    binding.recyclerBoardPostings.smoothScrollToPosition(0);
+//                    isItemChanged = !isItemChanged;
+//                }
+//            }
+//        }
     }
 
     public void resetAutoFilter(ArrayList<String> autofilter) {
         isScrollable = false;
+        isItemChanged = true;
+
         this.autofilter = autofilter;
         this.automaker = autofilter.get(0);
         String field = (isViewOrder) ? "cnt_view" : "timestamp";

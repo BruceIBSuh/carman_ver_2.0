@@ -163,13 +163,11 @@ public class StationGasRunnable implements Runnable {
 
     public static class StationAroundModel {
         @SerializedName("RESULT")
-        //@Expose
         public Result result;
     }
 
     public static class Result {
         @SerializedName("OIL")
-        //@Expose
         public List<GasStationItem> oilList;
     }
 

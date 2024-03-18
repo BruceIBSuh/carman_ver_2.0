@@ -53,7 +53,6 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
                     for(Object obj : tempList) autofilter.add((String)obj);
                     int page = sparseArray.indexOfKey(position);
                     sparseArray.valueAt(page).resetAutoFilter(autofilter);
-
                     break;
                 }
             }
@@ -64,7 +63,6 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
     public int getItemCount() {
         return NUM_BOARD_PAGES;
     }
-
 
     @Override
     public boolean containsItem(long itemId) {

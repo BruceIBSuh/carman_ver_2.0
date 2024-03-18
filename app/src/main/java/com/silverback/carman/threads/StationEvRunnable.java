@@ -140,6 +140,7 @@ public class StationEvRunnable implements Runnable {
                 public void onFailure(@NonNull Call<EvStationModel> call, @NonNull Throwable t) {
                     callback.notifyEvStationError(new Exception(t));
                     callback.handleTaskState(EV_TASK_FAIL);
+                    Thread.currentThread().interrupt();
                 }
             });
 
@@ -148,6 +149,8 @@ public class StationEvRunnable implements Runnable {
             for(StackTraceElement element : elements) {
                 Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
             }
+
+            Thread.currentThread().interrupt();
         }
     }
 

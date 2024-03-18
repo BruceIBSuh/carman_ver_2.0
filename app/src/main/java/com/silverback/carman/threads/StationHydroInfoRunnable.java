@@ -108,6 +108,9 @@ public class StationHydroInfoRunnable implements Runnable {
                 for(StackTraceElement element : elements) {
                     Log.e(element.toString(), Objects.requireNonNull(t.getMessage()));
                 }
+
+                Thread.currentThread().interrupt();
+
             }
         });
 

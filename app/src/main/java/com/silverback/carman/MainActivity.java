@@ -435,9 +435,6 @@ public class MainActivity extends BaseActivity implements
 
     @Override
     public void notifyFinishApp() {
-        firestore.collection("users").document(userId).update("last_logout", FieldValue.serverTimestamp());
-        if (CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
-
         if (getCacheDir().exists()) {
             for (File file : Objects.requireNonNull(getCacheDir().listFiles())) {
                 if (!file.isDirectory() && !file.getName().contains("_PRICE")) {
@@ -449,17 +446,16 @@ public class MainActivity extends BaseActivity implements
             }
         }
 
-        firestore.collection("users").document(userId)
-                .update("last_logout", FieldValue.serverTimestamp()).addOnSuccessListener(unused -> {
+        firestore.collection("users").document(userId).update("last_logout", FieldValue.serverTimestamp())
+                .addOnSuccessListener(unused -> {
                     if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
                     finishAffinity();
-
                 }).addOnFailureListener(e -> {
+
                     if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
                     handleTryCatchError(e);
                     finishAffinity();
                 });
-
     }
 
     private void setGasSpinnerSelection(String gasCode) {
@@ -574,6 +570,13 @@ public class MainActivity extends BaseActivity implements
 
             stnGasTask = ThreadManager.startGasStationTask(stationViewModel, location, gasStationParams);
             stationViewModel.getNearStationList().observe(this, this::updateGasStations);
+            stationViewModel.getGasExceptionMessage().observe(this, err -> {
+                progbtnList.get(prevBtnId).stopProgress();
+                String msg = getString(R.string.main_server_connection_fail);
+                Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_INDEFINITE);
+                sb.setGestureInsetBottomIgnored(true);
+                sb.setAction(getString(R.string.btn_confirm), v -> stnGasTask = null).show();
+            });
 
         } else {
             if(this.progbtnId == FuelStation.GAS.ordinal()) {
@@ -584,6 +587,7 @@ public class MainActivity extends BaseActivity implements
 
     private void updateGasStations(List<StationGasRunnable.GasStationItem> gasStationList) {
         if (gasStationList != null && !gasStationList.isEmpty()) {
+            stationViewModel.getGasExceptionMessage().removeObservers(this);
             this.gasStationList = gasStationList;
             mainStationFragment.setGasStationList(gasStationList, FuelStation.GAS.ordinal());
 
@@ -605,8 +609,6 @@ public class MainActivity extends BaseActivity implements
             stnGasTask = null;
             addEmptyStationFragment(FuelStation.GAS);
         }
-
-
     }
 
     private void locateEvStations(Location location) {
@@ -615,16 +617,13 @@ public class MainActivity extends BaseActivity implements
             locationModel.getLocation().removeObserver(locationObserver);
 
             stnEvTask = ThreadManager.startEVStationTask(this, stationViewModel, location);
-
             stationViewModel.getEvStationList().observe(this, this::updateEvStations);
             stationViewModel.getEvExceptionMessage().observe(this, err -> {
                 progbtnList.get(prevBtnId).stopProgress();
                 String msg = getString(R.string.main_server_connection_fail);
-                Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT);
-                sb.setAction(getString(R.string.btn_confirm), v -> {
-                    stnEvTask = null;
-                    progbtnList.get(prevBtnId).stopProgress();
-                }).show();
+                Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_INDEFINITE);
+                sb.setGestureInsetBottomIgnored(true);
+                sb.setAction(getString(R.string.btn_confirm), v -> stnEvTask = null).show();
             });
 
         } else {
@@ -636,6 +635,7 @@ public class MainActivity extends BaseActivity implements
 
     private void updateEvStations(List<StationEvRunnable.EvChargerItem> evStationList) {
         if (evStationList != null && !evStationList.isEmpty()) {
+            stationViewModel.getEvExceptionMessage().removeObservers(this);
             this.evStationList = evStationList;
             mainStationFragment = new MainStationFragment(this);
             mainStationFragment.setEvStationList(evStationList, progbtnId);
@@ -663,12 +663,9 @@ public class MainActivity extends BaseActivity implements
             stationViewModel.getHydroExceptionMessage().observe(this, err -> {
                 progbtnList.get(prevBtnId).stopProgress();
                 String msg = getString(R.string.main_server_connection_fail);
-                Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT);
-                sb.setAction(getString(R.string.btn_confirm), v -> {
-                    stnHydroTask = null;
-                    progbtnList.get(prevBtnId).stopProgress();
-                }).show();
-
+                Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_INDEFINITE);
+                sb.setGestureInsetBottomIgnored(true);
+                sb.setAction(getString(R.string.btn_confirm), v -> stnHydroTask = null).show();
             });
 
         } else {
@@ -680,6 +677,7 @@ public class MainActivity extends BaseActivity implements
 
     private void updateHydroStations(List<StationHydroStnRunnable.HydroStationModel> hydroStations) {
         if(hydroStations != null && !hydroStations.isEmpty()) {
+            stationViewModel.getHydroExceptionMessage().removeObservers(this);
             this.hydroStationList = hydroStations;
             mainStationFragment = new MainStationFragment(this);
             mainStationFragment.setHydroStationList(hydroStations, progbtnId, holiday);

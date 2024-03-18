@@ -261,7 +261,6 @@ public class MainStationFragment extends Fragment implements
         }
 
         setEvStationPagination(evSimpleList);
-        //evListAdapter.submitEvList(evSimpleList);
         tempList.clear();
 
         callback.onStationsSet(fuelStation.ordinal());
@@ -342,5 +341,4 @@ public class MainStationFragment extends Fragment implements
         }
 
     };
-
 }

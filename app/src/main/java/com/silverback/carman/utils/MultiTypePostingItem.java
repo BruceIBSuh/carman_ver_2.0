@@ -19,7 +19,6 @@ public class MultiTypePostingItem {
         this.viewType = viewType;
     }
 
-
     public DocumentSnapshot getDocument() {
         return snapshot;
     }

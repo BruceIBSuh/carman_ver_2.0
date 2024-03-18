@@ -71,7 +71,6 @@ public class StationHydroStnRunnable implements Runnable {
             @Override
             public void onResponse(@NonNull Call<List<HydroStationModel>> call,
                                    @NonNull Response<List<HydroStationModel>> response) {
-
                 List<HydroStationModel> itemList = response.body();
                 assert itemList != null;
 
@@ -96,6 +95,8 @@ public class StationHydroStnRunnable implements Runnable {
             public void onFailure(@NonNull Call<List<HydroStationModel>> call, @NonNull Throwable t) {
                 callback.notifyHydroException(t.getMessage());
                 callback.handleTaskState(HYDRO_TASK_FAIL);
+
+                Thread.currentThread().interrupt();
             }
         });
     }

@@ -73,10 +73,14 @@ public class StationGasInfoRunnable implements Runnable {
             @Override
             public void onFailure(@NonNull Call<StationInfoModel> call, @NonNull Throwable t) {
                callback.handleTaskState(TASK_FAILED);
+               Thread.currentThread().interrupt();
             }
          });
 
-      } catch (InterruptedException e) { e.getLocalizedMessage(); }
+      } catch (InterruptedException e) {
+         e.getLocalizedMessage();
+         Thread.currentThread().interrupt();
+      }
    }
 
    public interface RetrofitApi {

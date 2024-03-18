@@ -77,7 +77,6 @@ public class StationGasTask extends ThreadTask implements
         }
 
         viewModel.getNearStationList().postValue(stationList);
-
     }
 
     @Override

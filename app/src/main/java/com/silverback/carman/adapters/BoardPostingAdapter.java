@@ -248,7 +248,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
                 }
 
-
                 if (snapshot.get("post_images") != null) {
                     List<?> postImageList = (List<?>) snapshot.get("post_images");
                     assert postImageList != null;
