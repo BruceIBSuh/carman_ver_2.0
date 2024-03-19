@@ -70,7 +70,6 @@ public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
         BoardPostingAdapter.OnPostingAdapterCallback {
 
-    //private SnappingLinearLayoutManager snappingLinearLayoutManager;
     private LinearLayoutManager layout;
     private FirebaseFirestore firestore;
     private CollectionReference colRef;
@@ -158,8 +157,7 @@ public class BoardPagerFragment extends Fragment implements
                 ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
                 android.graphics.PorterDuff.Mode.SRC_IN);
 
-        //snappingLinearLayoutManager = new SnappingLinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
-        /*LinearLayoutManager*/ layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
+        LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         final int dividerColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);
         RecyclerItemDecoUtil itemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
 
@@ -170,7 +168,6 @@ public class BoardPagerFragment extends Fragment implements
         binding.recyclerBoardPostings.setItemViewCacheSize(15);
         binding.recyclerBoardPostings.setDrawingCacheEnabled(true);
         binding.recyclerBoardPostings.addOnScrollListener(scrollListener);
-
         binding.recyclerBoardPostings.setAdapter(postingAdapter);
 
         return binding.getRoot();
@@ -233,7 +230,7 @@ public class BoardPagerFragment extends Fragment implements
 
         fragmentModel.getNotifyPostChanged().observe(getViewLifecycleOwner(), isRemoved -> {
             if(isRemoved) {
-                //isItemChanged = true;
+                isItemChanged = true;
                 queryPagingUtil.setPostQuery(colRef, currentPage);
             }
         });
@@ -241,13 +238,11 @@ public class BoardPagerFragment extends Fragment implements
         fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray -> {
             final DocumentReference docRef = (DocumentReference)sparseArray.valueAt(0);
             docRef.get().addOnSuccessListener(doc -> {
-                //isItemChanged = true;
                 queryPagingUtil.setPostQuery(colRef, currentPage);
             });
         });
 
         fragmentModel.getCommentCount().observe(getViewLifecycleOwner(), sparseArray -> {
-            //isItemChanged = true;
             postingAdapter.notifyItemChanged(sparseArray.keyAt(0), sparseArray.valueAt(0));
             queryPagingUtil.setPostQuery(colRef, currentPage);
         });
@@ -292,17 +287,15 @@ public class BoardPagerFragment extends Fragment implements
         addViewCount(snapshot.getReference(), position);
     }
 
+
     @Override
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
         if(currentPage == autoClubPage || isItemChanged) multiTypeItemList.clear();
 
         if(querySnapshot == null || querySnapshot.isEmpty()) {
-            binding.recyclerBoardPostings.setVisibility(View.GONE);
             binding.tvEmptyView.setVisibility(View.VISIBLE);
         } else {
-            binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
             binding.tvEmptyView.setVisibility(View.GONE);
-
             isScrollable = true;
             postingNum = 0;
             addPostByCategory(querySnapshot, false);
@@ -327,6 +320,14 @@ public class BoardPagerFragment extends Fragment implements
         progbar.setVisibility(View.GONE);
         binding.recyclerBoardPostings.removeOnScrollListener(scrollListener);
         Toast.makeText(getActivity(), e.getMessage(), Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onSubmitListCallback() {
+        if(isItemChanged) {
+            binding.recyclerBoardPostings.smoothScrollToPosition(0);
+            isItemChanged = !isItemChanged;
+        }
     }
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
@@ -361,7 +362,6 @@ public class BoardPagerFragment extends Fragment implements
 
                     if ((boolean) isHeader) {
                         multiTypeItemList.add(new MultiTypePostingItem(doc, HEADER_TYPE, postingNum));
-
                     } else {
                         if (postingNum > 0 && postingNum % AD_POSITION == 0) {
                             multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
@@ -386,24 +386,14 @@ public class BoardPagerFragment extends Fragment implements
                 isScrollable = false;
                 queryPagingUtil.setNextPostQuery();
                 return;
-
-            } else if(isLast && multiTypeItemList.size() == 0) {
-                binding.recyclerBoardPostings.setVisibility(View.GONE);
+            } else if(isLast && multiTypeItemList.isEmpty()) {
                 binding.tvEmptyView.setVisibility(View.VISIBLE);
                 progbar.setVisibility(View.GONE);
-                return;
             }
         }
 
         postingAdapter.submitPostList(multiTypeItemList);
         progbar.setVisibility(View.GONE);
-
-        if(isItemChanged) {
-            int index = (multiTypeItemList.size() > 0) ? multiTypeItemList.get(0).getItemIndex() - 1 : 0;
-            binding.recyclerBoardPostings.smoothScrollToPosition(index);
-            //layout.scrollToPositionWithOffset(0, 0);
-            isItemChanged = !isItemChanged;
-        }
     }
 
     public void resetAutoFilter(ArrayList<String> autofilter) {
@@ -502,7 +492,6 @@ public class BoardPagerFragment extends Fragment implements
                 final int y = imgview.getMeasuredHeight();
                 imgutil.applyGlideToEmblem(uri, x, y, imgview);
             }
-
             pb.setVisibility(View.GONE);
         });
     }
@@ -524,41 +513,6 @@ public class BoardPagerFragment extends Fragment implements
             default -> -1;
         };
     }
-
-    /*
-    private class SnappingLinearLayoutManager extends LinearLayoutManager {
-
-        public SnappingLinearLayoutManager(Context context, int orientation, boolean reverseLayout) {
-            super(context, orientation, reverseLayout);
-        }
-
-        @Override
-        public void smoothScrollToPosition(RecyclerView recyclerView, RecyclerView.State state,
-                                           int position) {
-            RecyclerView.SmoothScroller smoothScroller = new TopSnappedSmoothScroller(recyclerView.getContext());
-            smoothScroller.setTargetPosition(position);
-            startSmoothScroll(smoothScroller);
-        }
-
-        private class TopSnappedSmoothScroller extends LinearSmoothScroller {
-            public TopSnappedSmoothScroller(Context context) {
-                super(context);
-            }
-
-            @Override
-            public PointF computeScrollVectorForPosition(int targetPosition) {
-                return SnappingLinearLayoutManager.this
-                        .computeScrollVectorForPosition(targetPosition);
-            }
-
-            @Override
-            protected int getVerticalSnapPreference() {
-                return SNAP_TO_START;
-            }
-        }
-    }
-
-     */
 }
 
 

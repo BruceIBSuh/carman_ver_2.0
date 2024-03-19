@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.HttpException;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.google.android.gms.ads.AdRequest;
 import com.google.common.collect.Lists;
@@ -41,7 +42,7 @@ import java.util.regex.Pattern;
 
 public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  {
 
-    private enum PostViewType {POST, AD, HEADER}
+    private enum PostViewType { POST, AD, HEADER }
 
     private PostViewType postViewType;
     private Context context;
@@ -53,6 +54,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     public interface OnPostingAdapterCallback {
         void onPostItemClicked(DocumentSnapshot snapshot, int position);
+        void onSubmitListCallback();
     }
 
     public BoardPostingAdapter(OnPostingAdapterCallback callback) {
@@ -64,7 +66,12 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     }
 
     public void submitPostList(List<MultiTypePostingItem> multiTypeList) {
-        mDiffer.submitList(Lists.newArrayList(multiTypeList));
+        mDiffer.submitList(Lists.newArrayList(multiTypeList), new Runnable() {
+            @Override
+            public void run() {
+                postingAdapterCallback.onSubmitListCallback();
+            }
+        });
 
     }
 
@@ -177,7 +184,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        final String regexp = "http://img\\.youtube\\.com/vi/[^#&?]*/0\\.jpg";
+        final String regexp = "https?://img\\.youtube\\.com/vi/[^#&?]*/0\\.jpg";
         int viewType = mDiffer.getCurrentList().get(position).getViewType();
         postViewType = PostViewType.values()[viewType];
         Date postingDate;
@@ -208,7 +215,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     String thumbnail = ((String) postImageList.get(0));
                     Uri uri = Uri.parse(thumbnail);
                     boolean isYT = Pattern.matches(regexp, thumbnail);
-
                     if (isYT) youtubeUtil.applyGlideToYoutube(context, uri, headerHolder.getAttachedImageView());
                     else Glide.with(context).load(uri).fitCenter().into(headerHolder.getAttachedImageView());
 
@@ -249,7 +255,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                             .fitCenter()
                             .circleCrop()
                             .into(postHolder.getUserImageView());
-
                 }
 
                 if (snapshot.get("post_images") != null) {
