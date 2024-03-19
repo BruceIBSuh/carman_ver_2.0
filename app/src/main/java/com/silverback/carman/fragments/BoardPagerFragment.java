@@ -379,6 +379,7 @@ public class BoardPagerFragment extends Fragment implements
                 isScrollable = false;
                 queryPagingUtil.setNextPostQuery();
                 return;
+
             } else if(isLast && multiTypeItemList.size() == 0) {
                 binding.recyclerBoardPostings.setVisibility(View.GONE);
                 binding.tvEmptyView.setVisibility(View.VISIBLE);
