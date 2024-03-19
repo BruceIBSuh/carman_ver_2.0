@@ -2,9 +2,12 @@ package com.silverback.carman.fragments;
 
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
+import android.content.Context;
+import android.graphics.PointF;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -29,6 +32,7 @@ import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.LinearSmoothScroller;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.gms.tasks.Task;
@@ -66,6 +70,8 @@ public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
         BoardPostingAdapter.OnPostingAdapterCallback {
 
+    //private SnappingLinearLayoutManager snappingLinearLayoutManager;
+    private LinearLayoutManager layout;
     private FirebaseFirestore firestore;
     private CollectionReference colRef;
     private QueryPostPaginationUtil queryPagingUtil;
@@ -145,13 +151,15 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+
         binding = BoardFragmentPagerBinding.inflate(inflater, container, false);
         progbar = binding.progbarBoardLoading;
         progbar.getIndeterminateDrawable().setColorFilter(
                 ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
                 android.graphics.PorterDuff.Mode.SRC_IN);
 
-        LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
+        //snappingLinearLayoutManager = new SnappingLinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
+        /*LinearLayoutManager*/ layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         final int dividerColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);
         RecyclerItemDecoUtil itemDeco = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST, 0, dividerColor);
 
@@ -207,7 +215,6 @@ public class BoardPagerFragment extends Fragment implements
                         else loadAutoMakerEmblem(pbEmblem, imgEmblem);
 
                         actionView.setOnClickListener(view -> {
-                            isItemChanged = true;
                             rotateAutoEmblem(menu.getItem(0)).start();
                         });
                     }
@@ -383,6 +390,8 @@ public class BoardPagerFragment extends Fragment implements
             } else if(isLast && multiTypeItemList.size() == 0) {
                 binding.recyclerBoardPostings.setVisibility(View.GONE);
                 binding.tvEmptyView.setVisibility(View.VISIBLE);
+                progbar.setVisibility(View.GONE);
+                return;
             }
         }
 
@@ -390,34 +399,18 @@ public class BoardPagerFragment extends Fragment implements
         progbar.setVisibility(View.GONE);
 
         if(isItemChanged) {
-            binding.recyclerBoardPostings.smoothScrollToPosition(0);
+            int index = (multiTypeItemList.size() > 0) ? multiTypeItemList.get(0).getItemIndex() - 1 : 0;
+            binding.recyclerBoardPostings.smoothScrollToPosition(index);
+            //layout.scrollToPositionWithOffset(0, 0);
             isItemChanged = !isItemChanged;
         }
-
-//        if(isLast) {
-//            Log.d("isLast", String.valueOf(multiTypeItemList.size()));
-//            if(multiTypeItemList.isEmpty()) {
-//                binding.recyclerBoardPostings.setVisibility(View.GONE);
-//                binding.tvEmptyView.setVisibility(View.VISIBLE);
-//                if(currentPage == autoClubPage) {
-//                    String msg = getString(R.string.board_emptyview_autoclub);
-//                    binding.tvEmptyView.setText(msg);
-//                }
-//            } else {
-//                binding.tvEmptyView.setVisibility(View.GONE);
-//                binding.recyclerBoardPostings.setVisibility(View.VISIBLE);
-//
-//                if(isItemChanged) {
-//                    binding.recyclerBoardPostings.smoothScrollToPosition(0);
-//                    isItemChanged = !isItemChanged;
-//                }
-//            }
-//        }
     }
 
     public void resetAutoFilter(ArrayList<String> autofilter) {
         isScrollable = false;
         isItemChanged = true;
+
+        progbar.setVisibility(View.VISIBLE);
 
         this.autofilter = autofilter;
         this.automaker = autofilter.get(0);
@@ -429,6 +422,7 @@ public class BoardPagerFragment extends Fragment implements
 
     private ObjectAnimator rotateAutoEmblem(MenuItem item) {
         isViewOrder = !isViewOrder;
+        isItemChanged = true;
         String label = (isViewOrder)?
                 getString(R.string.board_autoclub_sort_view):
                 getString(R.string.board_autoclub_sort_time);
@@ -448,10 +442,7 @@ public class BoardPagerFragment extends Fragment implements
                 queryPagingUtil.setPostQuery(colRef, currentPage);
             }
             @Override
-            public void onAnimationEnd(@NonNull Animator animator) {
-                rotation.cancel();
-            }
-
+            public void onAnimationEnd(@NonNull Animator animator) { rotation.cancel();}
             @Override
             public void onAnimationCancel(@NonNull Animator animator) {}
             @Override
@@ -533,6 +524,41 @@ public class BoardPagerFragment extends Fragment implements
             default -> -1;
         };
     }
+
+    /*
+    private class SnappingLinearLayoutManager extends LinearLayoutManager {
+
+        public SnappingLinearLayoutManager(Context context, int orientation, boolean reverseLayout) {
+            super(context, orientation, reverseLayout);
+        }
+
+        @Override
+        public void smoothScrollToPosition(RecyclerView recyclerView, RecyclerView.State state,
+                                           int position) {
+            RecyclerView.SmoothScroller smoothScroller = new TopSnappedSmoothScroller(recyclerView.getContext());
+            smoothScroller.setTargetPosition(position);
+            startSmoothScroll(smoothScroller);
+        }
+
+        private class TopSnappedSmoothScroller extends LinearSmoothScroller {
+            public TopSnappedSmoothScroller(Context context) {
+                super(context);
+            }
+
+            @Override
+            public PointF computeScrollVectorForPosition(int targetPosition) {
+                return SnappingLinearLayoutManager.this
+                        .computeScrollVectorForPosition(targetPosition);
+            }
+
+            @Override
+            protected int getVerticalSnapPreference() {
+                return SNAP_TO_START;
+            }
+        }
+    }
+
+     */
 }
 
 
