@@ -3,6 +3,7 @@ package com.silverback.carman.adapters;
 import android.content.Context;
 import android.net.Uri;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.AdapterListUpdateCallback;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
@@ -37,7 +39,7 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 
-public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  {
 
     private enum PostViewType {POST, AD, HEADER}
 
@@ -63,7 +65,9 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     public void submitPostList(List<MultiTypePostingItem> multiTypeList) {
         mDiffer.submitList(Lists.newArrayList(multiTypeList));
+
     }
+
 
     private static class PostViewHolder extends RecyclerView.ViewHolder {
         BoardItemviewPostBinding postBinding;
