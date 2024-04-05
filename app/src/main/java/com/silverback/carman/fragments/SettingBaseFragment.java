@@ -11,7 +11,6 @@ import androidx.annotation.Keep;
 import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.room.Ignore;
 
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -41,6 +40,8 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected final FirebaseFirestore firestore;
     protected final CollectionReference autoRef;
     public List<String> autoInfoList;
+    protected DocumentSnapshot makershot, modelshot;
+    protected ObjectAutoMakerData oAutoMakerData;
 
     protected abstract void setAutoMakerSnapshot(DocumentSnapshot makershot);
     protected abstract void setAutoModelSnapshot(DocumentSnapshot modelshot);
@@ -48,8 +49,9 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     public SettingBaseFragment() {
         super();
         firestore = FirebaseFirestore.getInstance();
-        autoRef = firestore.collection("autodata");
+        autoRef = firestore.collection("admin_auto");
         autoInfoList = new ArrayList<>();
+
     }
 
     @Override
@@ -58,17 +60,34 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     }
 
     protected void queryAutoMaker(String automaker) {
-        autoRef.document(automaker).get()
-                .addOnSuccessListener(snapshot -> {
-                    if(snapshot.exists()) setAutoMakerSnapshot(snapshot);
+        autoRef.whereEqualTo("maker_name", automaker).limit(1).get()
+                .addOnSuccessListener(querySnapshot -> {
+                    makershot = querySnapshot.getDocuments().get(0);
+                    if(makershot.exists()) {
+                        oAutoMakerData = makershot.toObject(ObjectAutoMakerData.class);
+                        setAutoMakerSnapshot(makershot);
+                    }
                 }).addOnFailureListener(Throwable::printStackTrace);
+
+//        autoRef.document(automaker).get()
+//                .addOnSuccessListener(snapshot -> {
+//                    if(snapshot.exists()) setAutoMakerSnapshot(snapshot);
+//                }).addOnFailureListener(Throwable::printStackTrace);
     }
 
-    protected void queryAutoModel(String automaker, String modelName) {
-        autoRef.document(automaker).collection("automodels").document(modelName).get()
-                .addOnSuccessListener(snapshot -> {
-                    if(snapshot.exists()) setAutoModelSnapshot(snapshot);
+//    protected void queryAutoModel(String automaker, String modelName) {
+    protected void queryAutoModel(String modelName) {
+        makershot.getReference().collection("automodels")
+                .whereEqualTo("model_name", modelName).limit(1).get()
+                .addOnSuccessListener(queryModelShot -> {
+                    modelshot = queryModelShot.getDocuments().get(0);
+                    if(modelshot.exists()) setAutoModelSnapshot(modelshot);
                 }).addOnFailureListener(Throwable::printStackTrace);
+
+//        autoRef.document(automaker).collection("automodels").document(modelName).get()
+//                .addOnSuccessListener(snapshot -> {
+//                    if(snapshot.exists()) setAutoModelSnapshot(snapshot);
+//                }).addOnFailureListener(Throwable::printStackTrace);
     }
 
     void setSpannedAutoSummary(Preference pref, String summary) {
@@ -99,18 +118,20 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     }
 
     @Keep
-    protected static class ObjectAutoData {
+    protected static class ObjectAutoMakerData {
+        @PropertyName("maker_name")
+        public String makerName;
+
         @PropertyName("auto_type")
         public Map<String, Integer> autoTypeMap;
 
         @PropertyName("engine_type")
         public Map<String, Integer> engineTypeMap;
 
-        @Ignore
         @PropertyName("reg_maker")
         public long regMaker;
 
-        public ObjectAutoData() {}
+        public ObjectAutoMakerData() {}
     }
 
     @Keep

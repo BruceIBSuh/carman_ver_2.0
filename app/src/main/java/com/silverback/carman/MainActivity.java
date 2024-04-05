@@ -456,6 +456,9 @@ public class MainActivity extends BaseActivity implements
                     handleTryCatchError(e);
                     finishAffinity();
                 });
+
+        if(!isNetworkConnected) finishAffinity();
+
     }
 
     private void setGasSpinnerSelection(String gasCode) {

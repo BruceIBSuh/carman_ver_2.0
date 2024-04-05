@@ -13,7 +13,6 @@ public class AutoDataPreference extends Preference {
         super(context, attrs);
     }
 
-
     public void showProgressBar(boolean isVisible) {
         this.setEnabled(!isVisible);
         setWidgetLayoutResource(isVisible? R.layout.view_setting_autodata : 0);

@@ -16,7 +16,6 @@
         app:key="enginetype"
         app:title="@string/pref_engine_type"
         app:defaultValue="@string/pref_entry_void"/>
-
     <ListPreference
         app:key="autoyear"
         app:title="@string/pref_auto_year"

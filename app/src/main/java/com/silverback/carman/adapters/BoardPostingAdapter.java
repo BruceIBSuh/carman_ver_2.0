@@ -3,7 +3,6 @@ package com.silverback.carman.adapters;
 import android.content.Context;
 import android.net.Uri;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,13 +10,11 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.AdapterListUpdateCallback;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.HttpException;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.google.android.gms.ads.AdRequest;
 import com.google.common.collect.Lists;
@@ -66,13 +63,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     }
 
     public void submitPostList(List<MultiTypePostingItem> multiTypeList) {
-        mDiffer.submitList(Lists.newArrayList(multiTypeList), new Runnable() {
-            @Override
-            public void run() {
-                postingAdapterCallback.onSubmitListCallback();
-            }
-        });
-
+        mDiffer.submitList(Lists.newArrayList(multiTypeList), postingAdapterCallback::onSubmitListCallback);
     }
 
 

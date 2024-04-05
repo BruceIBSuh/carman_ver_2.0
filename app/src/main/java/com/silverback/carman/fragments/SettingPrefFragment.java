@@ -221,7 +221,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 queryAutoMaker(autoInfoList.get(0));
                 autoInfoPref.showProgressBar(true);
             }
-
         } else autoInfoPref.setSummaryProvider(pref -> empty);
 
 
@@ -380,13 +379,14 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     @Override
     public void setAutoMakerSnapshot(DocumentSnapshot makershot) {
-        regMakerNum = String.valueOf(makershot.getLong("reg_maker"));
-
+        //regMakerNum = String.valueOf(makershot.getLong("reg_maker"));
+        regMakerNum = String.valueOf(oAutoMakerData.regMaker);
         String modelValue = autoInfoList.get(AutoInfo.Model.ordinal());
         if(!TextUtils.isEmpty(modelValue) && !modelValue.equals(empty)) {
-            queryAutoModel(makershot.getId(), modelValue);
+            //queryAutoModel(makershot.getId(), modelValue);
+            queryAutoModel(/*makershot.getString("maker_name"), */modelValue);
         } else {
-            String summary = String.format("%s [ %s ]", makershot.getId(), regMakerNum);
+            String summary = String.format("%s [ %s ]", oAutoMakerData.makerName, regMakerNum);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);
         }
@@ -396,8 +396,9 @@ public class SettingPrefFragment extends SettingBaseFragment {
     public void setAutoModelSnapshot(DocumentSnapshot modelshot) {
         if(modelshot != null && modelshot.exists()) {
             String num = String.valueOf(modelshot.getLong("reg_model"));
-            String summary = String.format("%s [ %s ] %10s [ %s ]",
-                    autoInfoList.get(AutoInfo.Maker.ordinal()), regMakerNum, modelshot.getId(), num);
+            String summary = String.format(
+                    "%s [ %s ] %10s [ %s ]", autoInfoList.get(AutoInfo.Maker.ordinal()),
+                    regMakerNum, modelshot.getString("model_name")/*modelshot.getId()*/, num);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);
         }
