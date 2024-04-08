@@ -41,7 +41,8 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected final CollectionReference autoRef;
     public List<String> autoInfoList;
     protected DocumentSnapshot makershot, modelshot;
-    protected ObjectAutoMakerData oAutoMakerData;
+    protected AutoMakerDataObject oAutoMakerData;
+    protected AutoModelDataObject oAutoModelData;
 
     protected abstract void setAutoMakerSnapshot(DocumentSnapshot makershot);
     protected abstract void setAutoModelSnapshot(DocumentSnapshot modelshot);
@@ -51,20 +52,17 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         firestore = FirebaseFirestore.getInstance();
         autoRef = firestore.collection("admin_auto");
         autoInfoList = new ArrayList<>();
-
     }
 
     @Override
-    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-
-    }
+    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {}
 
     protected void queryAutoMaker(String automaker) {
-        autoRef.whereEqualTo("maker_name", automaker).limit(1).get()
+        autoRef.whereEqualTo("auto_name", automaker).limit(1).get()
                 .addOnSuccessListener(querySnapshot -> {
-                    makershot = querySnapshot.getDocuments().get(0);
+                    DocumentSnapshot makershot = querySnapshot.getDocuments().get(0);
                     if(makershot.exists()) {
-                        oAutoMakerData = makershot.toObject(ObjectAutoMakerData.class);
+                        oAutoMakerData = makershot.toObject(AutoMakerDataObject.class);
                         setAutoMakerSnapshot(makershot);
                     }
                 }).addOnFailureListener(Throwable::printStackTrace);
@@ -75,18 +73,26 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 //                }).addOnFailureListener(Throwable::printStackTrace);
     }
 
-//    protected void queryAutoModel(String automaker, String modelName) {
-    protected void queryAutoModel(String modelName) {
+    protected void queryAutoModel(DocumentSnapshot makershot, String modelName) {
+    //protected void queryAutoModel(String modelName) {
+        Log.d("maker id", makershot.getId());
+        //autoRef.document(makershot.getId()).collection("automodels")
         makershot.getReference().collection("automodels")
-                .whereEqualTo("model_name", modelName).limit(1).get()
+                .whereEqualTo("automodel", modelName).limit(1).get()
                 .addOnSuccessListener(queryModelShot -> {
-                    modelshot = queryModelShot.getDocuments().get(0);
-                    if(modelshot.exists()) setAutoModelSnapshot(modelshot);
+                    DocumentSnapshot modelshot = queryModelShot.getDocuments().get(0);
+                    if(modelshot.exists()) {
+                        //oAutoModelData = modelshot.toObject(AutoModelDataObject.class);
+                        setAutoModelSnapshot(modelshot);
+                    }
                 }).addOnFailureListener(Throwable::printStackTrace);
 
 //        autoRef.document(automaker).collection("automodels").document(modelName).get()
 //                .addOnSuccessListener(snapshot -> {
-//                    if(snapshot.exists()) setAutoModelSnapshot(snapshot);
+//                    if(snapshot.exists()) {
+//                        oAutoModelData = modelshot.toObject(AutoModelDataObject.class);
+//                        setAutoModelSnapshot(snapshot);
+//                    }
 //                }).addOnFailureListener(Throwable::printStackTrace);
     }
 
@@ -118,20 +124,33 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     }
 
     @Keep
-    protected static class ObjectAutoMakerData {
-        @PropertyName("maker_name")
-        public String makerName;
-
+    protected static class AutoMakerDataObject {
+        @PropertyName("auto_name")
+        public String autoName;
         @PropertyName("auto_type")
         public Map<String, Integer> autoTypeMap;
-
         @PropertyName("engine_type")
         public Map<String, Integer> engineTypeMap;
-
+        @PropertyName("auto_emblem")
+        public String autoEmblem;
         @PropertyName("reg_maker")
         public long regMaker;
+        public AutoMakerDataObject() {}
+    }
 
-        public ObjectAutoMakerData() {}
+    @Keep
+    protected static class AutoModelDataObject {
+        @PropertyName("automodel")
+        public String modelName;
+        @PropertyName("model_type")
+        public String modelType;
+        @PropertyName("model_engine")
+        public String[] modelEngine;
+        @PropertyName("reg_engine")
+        public Map<String, Integer> engineRegMap;
+        @PropertyName("reg_model")
+        public long regModel;
+        public AutoModelDataObject() {}
     }
 
     @Keep
