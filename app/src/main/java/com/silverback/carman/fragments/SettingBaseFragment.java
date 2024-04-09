@@ -82,7 +82,8 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
                 .addOnSuccessListener(queryModelShot -> {
                     DocumentSnapshot modelshot = queryModelShot.getDocuments().get(0);
                     if(modelshot.exists()) {
-                        //oAutoModelData = modelshot.toObject(AutoModelDataObject.class);
+                        Log.d("SettingBase", "automodel:" + modelshot.getString("automodel"));
+                        oAutoModelData = modelshot.toObject(AutoModelDataObject.class);
                         setAutoModelSnapshot(modelshot);
                     }
                 }).addOnFailureListener(Throwable::printStackTrace);
@@ -143,14 +144,18 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         @PropertyName("automodel")
         public String modelName;
         @PropertyName("model_type")
-        public String modelType;
+        public List<String> modelType;
         @PropertyName("model_engine")
-        public String[] modelEngine;
+        public List<String> modelEngine;
+        @PropertyName("reg_type")
+        public Map<String, Integer> typeRegMap;
         @PropertyName("reg_engine")
         public Map<String, Integer> engineRegMap;
         @PropertyName("reg_model")
         public long regModel;
-        public AutoModelDataObject() {}
+
+        public AutoModelDataObject() {
+        }
     }
 
     @Keep
