@@ -98,7 +98,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private View parentView;
     private JSONArray jsonDistrict;
     private String sigunCode;
-    private String regMakerNum;
+    private int regMakerNum;
     private String userId;
     private String empty, unitKM;
     private String[] arrFuelCode, arrFuelName;
@@ -379,11 +379,9 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     @Override
     public void setAutoMakerSnapshot(DocumentSnapshot makershot) {
-        //regMakerNum = String.valueOf(makershot.getLong("reg_maker"));
-        regMakerNum = String.valueOf(oAutoMakerData.regMaker);
+        regMakerNum = (int)oAutoMakerData.regMaker;
         String modelValue = autoInfoList.get(AutoInfo.Model.ordinal());
         if(!TextUtils.isEmpty(modelValue) && !modelValue.equals(empty)) {
-            //queryAutoModel(makershot.getId(), modelValue);
             queryAutoModel(makershot, modelValue);
         } else {
             String summary = String.format("%s [ %s ]", oAutoMakerData.autoName, regMakerNum);
@@ -395,10 +393,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
     @Override
     public void setAutoModelSnapshot(DocumentSnapshot modelshot) {
         if(modelshot != null && modelshot.exists()) {
-            String num = String.valueOf(modelshot.getLong("reg_model"));
-            String summary = String.format(
-                    "%s [ %s ] %10s [ %s ]", autoInfoList.get(AutoInfo.Maker.ordinal()),
-                    regMakerNum, modelshot.getString("automodel")/*modelshot.getId()*/, num);
+            int regModel = (int)oAutoModelData.regModel;
+            String summary = String.format("%s [ %s ] %10s [ %s ]",
+                    autoInfoList.get(AutoInfo.Maker.ordinal()), regMakerNum,
+                    oAutoModelData.modelName, (int)oAutoModelData.regModel );
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);
         }
@@ -410,6 +408,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         settingEditDialog = new SettingEditDialog(title, summary, inputType);
         settingEditDialog.show(getChildFragmentManager(), settingEditDialog.getTag());
+
         getChildFragmentManager().setFragmentResultListener("preference", this, (req, res) -> {
             final String result = res.getString("summary");
             switch (preference.getKey()) {
@@ -454,7 +453,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     break;
                 }
             }
-
         } else {
             autoPref.fuelType = preference.fuelType;
             fuelPreference.setSummary(autoPref.fuelType);

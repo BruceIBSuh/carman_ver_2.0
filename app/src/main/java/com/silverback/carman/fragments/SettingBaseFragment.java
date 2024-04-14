@@ -41,6 +41,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected final CollectionReference autoRef;
     public List<String> autoInfoList;
     protected DocumentSnapshot makershot, modelshot;
+
     protected AutoMakerDataObject oAutoMakerData;
     protected AutoModelDataObject oAutoModelData;
 
@@ -58,7 +59,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {}
 
     protected void queryAutoMaker(String automaker) {
-        autoRef.whereEqualTo("auto_name", automaker).limit(1).get()
+        autoRef.whereEqualTo("auto_maker", automaker).limit(1).get()
                 .addOnSuccessListener(querySnapshot -> {
                     DocumentSnapshot makershot = querySnapshot.getDocuments().get(0);
                     if(makershot.exists()) {
@@ -75,14 +76,12 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     protected void queryAutoModel(DocumentSnapshot makershot, String modelName) {
     //protected void queryAutoModel(String modelName) {
-        Log.d("maker id", makershot.getId());
         //autoRef.document(makershot.getId()).collection("automodels")
         makershot.getReference().collection("automodels")
                 .whereEqualTo("automodel", modelName).limit(1).get()
                 .addOnSuccessListener(queryModelShot -> {
                     DocumentSnapshot modelshot = queryModelShot.getDocuments().get(0);
                     if(modelshot.exists()) {
-                        Log.d("SettingBase", "automodel:" + modelshot.getString("automodel"));
                         oAutoModelData = modelshot.toObject(AutoModelDataObject.class);
                         setAutoModelSnapshot(modelshot);
                     }
@@ -105,7 +104,6 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
             int color = ContextCompat.getColor(requireContext(), R.color.regit_auto_num);
             sb.setSpan(new ForegroundColorSpan(color), m.start(), m.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
-
         pref.setSummaryProvider(preference -> sb);
     }
 
@@ -126,7 +124,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     @Keep
     protected static class AutoMakerDataObject {
-        @PropertyName("auto_name")
+        @PropertyName("auto_maker")
         public String autoName;
         @PropertyName("auto_type")
         public Map<String, Integer> autoTypeMap;
@@ -134,7 +132,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         public Map<String, Integer> engineTypeMap;
         @PropertyName("auto_emblem")
         public String autoEmblem;
-        @PropertyName("reg_maker")
+        @PropertyName("reg_automaker")
         public long regMaker;
         public AutoMakerDataObject() {}
     }
@@ -144,18 +142,17 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         @PropertyName("automodel")
         public String modelName;
         @PropertyName("model_type")
-        public List<String> modelType;
+        public String modelType;
         @PropertyName("model_engine")
         public List<String> modelEngine;
-        @PropertyName("reg_type")
-        public Map<String, Integer> typeRegMap;
+//        @PropertyName("reg_type")
+//        public Map<String, Integer> typeRegMap;
         @PropertyName("reg_engine")
         public Map<String, Integer> engineRegMap;
         @PropertyName("reg_model")
         public long regModel;
 
-        public AutoModelDataObject() {
-        }
+        public AutoModelDataObject() {}
     }
 
     @Keep
