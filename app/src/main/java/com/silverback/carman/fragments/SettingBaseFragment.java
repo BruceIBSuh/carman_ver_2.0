@@ -78,7 +78,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     //protected void queryAutoModel(String modelName) {
         //autoRef.document(makershot.getId()).collection("automodels")
         makershot.getReference().collection("automodels")
-                .whereEqualTo("automodel", modelName).limit(1).get()
+                .whereEqualTo("auto_model", modelName).limit(1).get()
                 .addOnSuccessListener(queryModelShot -> {
                     DocumentSnapshot modelshot = queryModelShot.getDocuments().get(0);
                     if(modelshot.exists()) {
@@ -132,17 +132,19 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         public Map<String, Integer> engineTypeMap;
         @PropertyName("auto_emblem")
         public String autoEmblem;
-        @PropertyName("reg_automaker")
+        @PropertyName("reg_maker")
         public long regMaker;
         public AutoMakerDataObject() {}
     }
 
     @Keep
     protected static class AutoModelDataObject {
-        @PropertyName("automodel")
+        @PropertyName("auto_model")
         public String modelName;
         @PropertyName("model_type")
         public String modelType;
+//        @PropertyName("model_type")
+//        public List<String> modelType;
         @PropertyName("model_engine")
         public List<String> modelEngine;
 //        @PropertyName("reg_type")
