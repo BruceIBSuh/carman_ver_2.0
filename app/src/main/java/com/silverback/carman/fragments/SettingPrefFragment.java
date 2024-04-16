@@ -257,7 +257,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         });
 
-
         totalMileagePref = findPreference(Constants.TOTAL_MILEAGE);
         assert totalMileagePref != null;
         totalMileagePref.setSummary(String.format("%s%4s", df.format(autoPref.totalMileage), unitKM));
@@ -324,6 +323,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         fragmentModel.getAutoData().observe(this.getViewLifecycleOwner(), jsonArray -> {
             if(jsonArray == null || jsonArray.isNull(0)) {
+                Log.d("SettingPrefFragment", "jsonArray null");
                 autoInfoPref.setSummaryProvider(pref -> empty);
                 fuelPreference.setSummary(getString(R.string.general_spinner_gasoline));
                 autoPref.fuelType = "B027";
@@ -331,16 +331,21 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
             } else {
                 autoInfoList = new ArrayList<>();
-                for(int i = 0; i < jsonArray.length(); i++) autoInfoList.add(jsonArray.optString(i));
+                for(int i = 0; i < jsonArray.length(); i++) {
+                    autoInfoList.add(jsonArray.optString(i));
+                    Log.d("SettingPrefFragment", jsonArray.optString(i));
+                }
 
                 autoInfoPref.showProgressBar(true);
                 queryAutoMaker(jsonArray.optString(0));
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray.toString());
 
                 String engineType = autoInfoList.get(AutoInfo.Engine.ordinal());
+                Log.d("engineType:", engineType);
                 if(!TextUtils.isEmpty(engineType)) {
                     String fuelName = null;
                     String fuelCode = null;
+
                     if(engineType.equals(getString(R.string.pref_auto_gasoline))) {
                         fuelName = getString(R.string.general_spinner_gasoline);
                         fuelCode = "B027";
@@ -384,6 +389,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         if(!TextUtils.isEmpty(modelValue) && !modelValue.equals(empty)) {
             queryAutoModel(makershot, modelValue);
         } else {
+            Log.d("AutoMakerData.autoName", oAutoMakerData.autoName);
             String summary = String.format("%s [ %s ]", oAutoMakerData.autoName, regMakerNum);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);

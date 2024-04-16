@@ -67,16 +67,9 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
                         setAutoMakerSnapshot(makershot);
                     }
                 }).addOnFailureListener(Throwable::printStackTrace);
-
-//        autoRef.document(automaker).get()
-//                .addOnSuccessListener(snapshot -> {
-//                    if(snapshot.exists()) setAutoMakerSnapshot(snapshot);
-//                }).addOnFailureListener(Throwable::printStackTrace);
     }
 
     protected void queryAutoModel(DocumentSnapshot makershot, String modelName) {
-    //protected void queryAutoModel(String modelName) {
-        //autoRef.document(makershot.getId()).collection("automodels")
         makershot.getReference().collection("automodels")
                 .whereEqualTo("auto_model", modelName).limit(1).get()
                 .addOnSuccessListener(queryModelShot -> {
@@ -86,14 +79,6 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
                         setAutoModelSnapshot(modelshot);
                     }
                 }).addOnFailureListener(Throwable::printStackTrace);
-
-//        autoRef.document(automaker).collection("automodels").document(modelName).get()
-//                .addOnSuccessListener(snapshot -> {
-//                    if(snapshot.exists()) {
-//                        oAutoModelData = modelshot.toObject(AutoModelDataObject.class);
-//                        setAutoModelSnapshot(snapshot);
-//                    }
-//                }).addOnFailureListener(Throwable::printStackTrace);
     }
 
     void setSpannedAutoSummary(Preference pref, String summary) {
@@ -143,12 +128,8 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         public String modelName;
         @PropertyName("model_type")
         public String modelType;
-//        @PropertyName("model_type")
-//        public List<String> modelType;
         @PropertyName("model_engine")
         public List<String> modelEngine;
-//        @PropertyName("reg_type")
-//        public Map<String, Integer> typeRegMap;
         @PropertyName("reg_engine")
         public Map<String, Integer> engineRegMap;
         @PropertyName("reg_model")
