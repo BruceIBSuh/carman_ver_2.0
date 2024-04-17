@@ -73,6 +73,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -143,12 +144,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
         autoPref = requireArguments().getParcelable("autoData");
 
         try {jsonDistrict = new JSONArray(requireArguments().getString("district"));}
-        catch(JSONException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        catch(JSONException e) { e.getStackTrace(); }
+//            StackTraceElement[] elements = e.getStackTrace();
+//            for(StackTraceElement element : elements) {
+//                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+//            }
+//        }
 
         this.empty = getString(R.string.pref_entry_void);
         this.unitKM = getString(R.string.unit_km);
@@ -323,7 +324,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         fragmentModel.getAutoData().observe(this.getViewLifecycleOwner(), jsonArray -> {
             if(jsonArray == null || jsonArray.isNull(0)) {
-                Log.d("SettingPrefFragment", "jsonArray null");
                 autoInfoPref.setSummaryProvider(pref -> empty);
                 fuelPreference.setSummary(getString(R.string.general_spinner_gasoline));
                 autoPref.fuelType = "B027";
@@ -333,7 +333,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 autoInfoList = new ArrayList<>();
                 for(int i = 0; i < jsonArray.length(); i++) {
                     autoInfoList.add(jsonArray.optString(i));
-                    Log.d("SettingPrefFragment", jsonArray.optString(i));
                 }
 
                 autoInfoPref.showProgressBar(true);
@@ -341,7 +340,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 preferenceCallback.onAutoPreferenceChanged(autoInfoPref, jsonArray.toString());
 
                 String engineType = autoInfoList.get(AutoInfo.Engine.ordinal());
-                Log.d("engineType:", engineType);
                 if(!TextUtils.isEmpty(engineType)) {
                     String fuelName = null;
                     String fuelCode = null;
@@ -361,6 +359,9 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     } else if(engineType.equals(getString(R.string.pref_auto_hybrid))) {
                         fuelName = getString(R.string.pref_auto_hybrid);
                         fuelCode = fuelName;
+                    } else if(engineType.equals("LPG")) {
+                        fuelName = "LPG";
+                        fuelCode = "K015";
                     }
 
                     if(!TextUtils.isEmpty(fuelName) ) {
@@ -385,11 +386,11 @@ public class SettingPrefFragment extends SettingBaseFragment {
     @Override
     public void setAutoMakerSnapshot(DocumentSnapshot makershot) {
         regMakerNum = (int)oAutoMakerData.regMaker;
+
         String modelValue = autoInfoList.get(AutoInfo.Model.ordinal());
         if(!TextUtils.isEmpty(modelValue) && !modelValue.equals(empty)) {
             queryAutoModel(makershot, modelValue);
         } else {
-            Log.d("AutoMakerData.autoName", oAutoMakerData.autoName);
             String summary = String.format("%s [ %s ]", oAutoMakerData.autoName, regMakerNum);
             setSpannedAutoSummary(autoInfoPref, summary);
             autoInfoPref.showProgressBar(false);
