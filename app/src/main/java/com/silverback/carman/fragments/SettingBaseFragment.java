@@ -14,6 +14,7 @@ import androidx.preference.PreferenceFragmentCompat;
 
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.Filter;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
 import com.google.firebase.firestore.Query;
@@ -61,7 +62,9 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {}
 
     protected void queryAutoMaker(String automaker) {
-        autoRef.whereEqualTo("auto_maker", automaker).limit(1).get()
+        autoRef.whereEqualTo("auto_name", automaker).limit(1).get()
+        //autoRef.where(Filter.or (Filter.equalTo("auto_code", automaker), Filter.equalTo("auto_name", automaker)))
+                //.limit(1).get()
                 .addOnSuccessListener(makers -> {
                     if(makers.isEmpty()) setAutoMakerSnapshot(null);
                     else {

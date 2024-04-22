@@ -219,7 +219,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         if(!TextUtils.isEmpty(autoPref.autoInfo)) {
             parseAutoData(autoPref.autoInfo);
             if(!autoInfoList.isEmpty()) {
-                Log.d("autoinfo_maker", autoInfoList.get(0));
                 queryAutoMaker(autoInfoList.get(0));
                 autoInfoPref.showProgressBar(true);
             }
@@ -385,7 +384,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     @Override
     public void setAutoMakerSnapshot(DocumentSnapshot makershot) {
-        Log.d("autoinfo_maker", autoInfoList.get(0));
         if(makershot == null) {
             autoInfoPref.showProgressBar(false);
             autoInfoPref.setSummaryProvider(pref -> empty);
