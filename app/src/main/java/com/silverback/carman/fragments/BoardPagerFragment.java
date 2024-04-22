@@ -287,11 +287,9 @@ public class BoardPagerFragment extends Fragment implements
         addViewCount(snapshot.getReference(), position);
     }
 
-
     @Override
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
         if(currentPage == autoClubPage || isItemChanged) multiTypeItemList.clear();
-
         if(querySnapshot == null || querySnapshot.isEmpty()) {
             binding.tvEmptyView.setVisibility(View.VISIBLE);
         } else {
@@ -502,6 +500,7 @@ public class BoardPagerFragment extends Fragment implements
             case "기아차" -> R.drawable.emblem_kia;
             case "제네시스" -> R.drawable.emblem_genesis;
             case "쌍용차" -> R.drawable.emblem_ssangyong;
+            case "KG모빌리티(쌍용차)" -> R.drawable.emblem_ssangyong;
             case "토요타" -> R.drawable.emblem_toyota;
             case "쉐보레" -> R.drawable.emblem_chevrolet;
             case "벤츠" -> R.drawable.emblem_mercedes;

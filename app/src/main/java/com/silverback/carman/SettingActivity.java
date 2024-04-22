@@ -491,8 +491,8 @@ public class SettingActivity extends BaseActivity implements
 
         fm.registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
             @Override
-            public void onFragmentAttached(@NonNull FragmentManager fm,
-                                           @NonNull Fragment f, @NonNull Context context) {
+            public void onFragmentAttached(@NonNull FragmentManager fm, @NonNull Fragment f,
+                                           @NonNull Context context) {
                 super.onFragmentAttached(fm, f, context);
             }
 

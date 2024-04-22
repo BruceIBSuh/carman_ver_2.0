@@ -16,6 +16,8 @@ import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.silverback.carman.R;
 
 import org.json.JSONArray;
@@ -60,11 +62,14 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     protected void queryAutoMaker(String automaker) {
         autoRef.whereEqualTo("auto_maker", automaker).limit(1).get()
-                .addOnSuccessListener(querySnapshot -> {
-                    DocumentSnapshot makershot = querySnapshot.getDocuments().get(0);
-                    if(makershot.exists()) {
-                        oAutoMakerData = makershot.toObject(AutoMakerDataObject.class);
-                        setAutoMakerSnapshot(makershot);
+                .addOnSuccessListener(makers -> {
+                    if(makers.isEmpty()) setAutoMakerSnapshot(null);
+                    else {
+                        final DocumentSnapshot makershot = makers.getDocuments().get(0);
+                        if(makershot.exists()) {
+                            oAutoMakerData = makershot.toObject(AutoMakerDataObject.class);
+                            setAutoMakerSnapshot(makershot);
+                        }
                     }
                 }).addOnFailureListener(Throwable::printStackTrace);
     }
@@ -72,11 +77,14 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected void queryAutoModel(DocumentSnapshot makershot, String modelName) {
         makershot.getReference().collection("automodels")
                 .whereEqualTo("auto_model", modelName).limit(1).get()
-                .addOnSuccessListener(queryModelShot -> {
-                    DocumentSnapshot modelshot = queryModelShot.getDocuments().get(0);
-                    if(modelshot.exists()) {
-                        oAutoModelData = modelshot.toObject(AutoModelDataObject.class);
-                        setAutoModelSnapshot(modelshot);
+                .addOnSuccessListener(models -> {
+                    if(models.isEmpty()) setAutoModelSnapshot(null);
+                    else {
+                        final DocumentSnapshot modelshot = models.getDocuments().get(0);
+                        if(modelshot.exists()) {
+                            oAutoModelData = modelshot.toObject(AutoModelDataObject.class);
+                            setAutoModelSnapshot(modelshot);
+                        }
                     }
                 }).addOnFailureListener(Throwable::printStackTrace);
     }

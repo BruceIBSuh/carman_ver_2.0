@@ -144,12 +144,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
         autoPref = requireArguments().getParcelable("autoData");
 
         try {jsonDistrict = new JSONArray(requireArguments().getString("district"));}
-        catch(JSONException e) { e.getStackTrace(); }
-//            StackTraceElement[] elements = e.getStackTrace();
-//            for(StackTraceElement element : elements) {
-//                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-//            }
-//        }
+        catch(JSONException e) {
+            StackTraceElement[] elements = e.getStackTrace();
+            for(StackTraceElement element : elements) {
+                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
+            }
+        }
 
         this.empty = getString(R.string.pref_entry_void);
         this.unitKM = getString(R.string.unit_km);
@@ -219,6 +219,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         if(!TextUtils.isEmpty(autoPref.autoInfo)) {
             parseAutoData(autoPref.autoInfo);
             if(!autoInfoList.isEmpty()) {
+                Log.d("autoinfo_maker", autoInfoList.get(0));
                 queryAutoMaker(autoInfoList.get(0));
                 autoInfoPref.showProgressBar(true);
             }
@@ -343,7 +344,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 if(!TextUtils.isEmpty(engineType)) {
                     String fuelName = null;
                     String fuelCode = null;
-
                     if(engineType.equals(getString(R.string.pref_auto_gasoline))) {
                         fuelName = getString(R.string.general_spinner_gasoline);
                         fuelCode = "B027";
@@ -385,9 +385,16 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     @Override
     public void setAutoMakerSnapshot(DocumentSnapshot makershot) {
-        regMakerNum = (int)oAutoMakerData.regMaker;
+        Log.d("autoinfo_maker", autoInfoList.get(0));
+        if(makershot == null) {
+            autoInfoPref.showProgressBar(false);
+            autoInfoPref.setSummaryProvider(pref -> empty);
+            //preferenceCallback.onAutoPreferenceChanged(autoInfoPref, null);
+            return;
+        }
 
         String modelValue = autoInfoList.get(AutoInfo.Model.ordinal());
+        regMakerNum = (int)oAutoMakerData.regMaker;
         if(!TextUtils.isEmpty(modelValue) && !modelValue.equals(empty)) {
             queryAutoModel(makershot, modelValue);
         } else {
@@ -405,8 +412,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
                     autoInfoList.get(AutoInfo.Maker.ordinal()), regMakerNum,
                     oAutoModelData.modelName, (int)oAutoModelData.regModel );
             setSpannedAutoSummary(autoInfoPref, summary);
-            autoInfoPref.showProgressBar(false);
+        } else {
+            String summary = String.format("%s [ %s ]", oAutoMakerData.autoName, regMakerNum);
+            setSpannedAutoSummary(autoInfoPref, summary);
         }
+
+        autoInfoPref.showProgressBar(false);
     }
 
     private void updatePreferenceSummary(Preference preference, int inputType) {
