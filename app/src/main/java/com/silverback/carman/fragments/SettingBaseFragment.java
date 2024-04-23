@@ -62,10 +62,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {}
 
     protected void queryAutoMaker(String automaker) {
-        //autoRef.whereEqualTo("auto_name", automaker).limit(1).get()
-        autoRef.whereArrayContains("auto_maker", automaker)
-        //autoRef.where(Filter.or(Filter.equalTo("auto_code", automaker), Filter.equalTo("auto_name", automaker)))
-                .limit(1).get()
+        autoRef.whereArrayContains("auto_maker", automaker).limit(1).get()
                 .addOnSuccessListener(makers -> {
                     if(makers.isEmpty()) setAutoMakerSnapshot(null);
                     else {
@@ -80,7 +77,6 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     protected void queryAutoModel(DocumentSnapshot makershot, String modelName) {
         makershot.getReference().collection("automodels")
-                //.whereEqualTo("auto_model", modelName).limit(1).get()
                 .whereArrayContains("auto_model", modelName).limit(1).get()
                 .addOnSuccessListener(models -> {
                     if(models.isEmpty()) setAutoModelSnapshot(null);
@@ -138,7 +134,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     @Keep
     protected static class AutoModelDataObject {
         @PropertyName("auto_model")
-        public List<String> modelName;
+        public List<String> autoModel;
         @PropertyName("model_type")
         public String modelType;
         @PropertyName("model_engine")

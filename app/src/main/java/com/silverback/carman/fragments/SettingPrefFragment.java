@@ -387,12 +387,12 @@ public class SettingPrefFragment extends SettingBaseFragment {
         if(makershot == null) {
             autoInfoPref.showProgressBar(false);
             autoInfoPref.setSummaryProvider(pref -> empty);
-            //preferenceCallback.onAutoPreferenceChanged(autoInfoPref, null);
             return;
         }
 
         String modelValue = autoInfoList.get(AutoInfo.Model.ordinal());
         regMakerNum = (int)oAutoMakerData.regMaker;
+
         if(!TextUtils.isEmpty(modelValue) && !modelValue.equals(empty)) {
             queryAutoModel(makershot, modelValue);
         } else {
@@ -408,7 +408,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
             int regModel = (int)oAutoModelData.regModel;
             String summary = String.format("%s [ %s ] %10s [ %s ]",
                     autoInfoList.get(AutoInfo.Maker.ordinal()), regMakerNum,
-                    oAutoModelData.modelName.get(0), (int)oAutoModelData.regModel );
+                    oAutoModelData.autoModel.get(0), (int)oAutoModelData.regModel );
             setSpannedAutoSummary(autoInfoPref, summary);
         } else {
             String summary = String.format("%s [ %s ]", oAutoMakerData.autoMaker.get(0), regMakerNum);

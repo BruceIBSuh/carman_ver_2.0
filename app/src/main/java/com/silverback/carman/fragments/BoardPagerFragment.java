@@ -7,7 +7,6 @@ import android.graphics.PointF;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -41,6 +40,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
@@ -482,33 +482,55 @@ public class BoardPagerFragment extends Fragment implements
 
     private void loadAutoMakerEmblem(ProgressBar pb, ImageView imgview) {
         pb.setVisibility(View.VISIBLE);
-        firestore.collection("autodata").document(automaker).get().addOnSuccessListener(doc -> {
-            autoEmblem = doc.getString("auto_emblem");
-            if(!TextUtils.isEmpty(autoEmblem)) {
-                Uri uri = Uri.parse(autoEmblem);
-                final int x = imgview.getMeasuredWidth();
-                final int y = imgview.getMeasuredHeight();
-                imgutil.applyGlideToEmblem(uri, x, y, imgview);
-            }
-            pb.setVisibility(View.GONE);
-        });
+        firestore.collection("admin_auto").whereArrayContains("auto_maker", automaker).get()
+                .addOnSuccessListener(queries -> {
+                    for(QueryDocumentSnapshot doc : queries) {
+                        if(doc.exists()) {
+                            emblemRes = getAutoMakerEmblem(doc.getString("auto_code"));
+                            if(emblemRes > 0) imgview.setImageResource(emblemRes);
+                            else {
+                                autoEmblem = doc.getString("maker_emblem");
+                                if(!TextUtils.isEmpty(autoEmblem)) {
+                                    Uri uri = Uri.parse(autoEmblem);
+                                    final int x = imgview.getMeasuredWidth();
+                                    final int y = imgview.getMeasuredHeight();
+                                    imgutil.applyGlideToEmblem(uri, x, y, imgview);
+                                }
+                            }
+                            break;
+                        }
+                    }
+
+                    pb.setVisibility(View.GONE);
+                });
     }
 
     private int getAutoMakerEmblem(String automaker) {
         return switch (automaker) {
             case "현대차" -> R.drawable.emblem_hyundai;
+            case "Hyyudai" -> R.drawable.emblem_hyundai;
             case "기아차" -> R.drawable.emblem_kia;
+            case "Kia" ->  R.drawable.emblem_kia;
             case "제네시스" -> R.drawable.emblem_genesis;
+            case "Genesis" ->  R.drawable.emblem_genesis;
             case "쌍용차" -> R.drawable.emblem_ssangyong;
             case "KG모빌리티(쌍용차)" -> R.drawable.emblem_ssangyong;
+            case "Ssangyong" -> R.drawable.emblem_ssangyong;
             case "토요타" -> R.drawable.emblem_toyota;
+            case "Toyota" -> R.drawable.emblem_toyota;
             case "쉐보레" -> R.drawable.emblem_chevrolet;
+            case "Chevollet" -> R.drawable.emblem_chevrolet;
             case "벤츠" -> R.drawable.emblem_mercedes;
+            case "Benz" -> R.drawable.emblem_mercedes;
             case "BMW" -> R.drawable.emblem_bmw;
             case "렉서스" -> R.drawable.emblem_lexus;
+            case "Lexus" -> R.drawable.emblem_lexus;
             case "혼다" -> R.drawable.emblem_honda;
+            case "Honda" -> R.drawable.emblem_honda;
             case "포르쉐" -> R.drawable.emblem_porsche;
+            case "Porche" -> R.drawable.emblem_porsche;
             case "재규어" -> R.drawable.emblem_jaguar;
+            case "Jaguar" -> R.drawable.emblem_jaguar;
             default -> -1;
         };
     }
