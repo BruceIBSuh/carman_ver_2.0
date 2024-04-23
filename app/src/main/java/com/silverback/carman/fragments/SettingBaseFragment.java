@@ -63,8 +63,8 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     protected void queryAutoMaker(String automaker) {
         //autoRef.whereEqualTo("auto_name", automaker).limit(1).get()
-        Log.d("autocode", automaker);
-        autoRef.where(Filter.or(Filter.equalTo("auto_code", automaker), Filter.equalTo("auto_name", automaker)))
+        autoRef.whereArrayContains("auto_maker", automaker)
+        //autoRef.where(Filter.or(Filter.equalTo("auto_code", automaker), Filter.equalTo("auto_name", automaker)))
                 .limit(1).get()
                 .addOnSuccessListener(makers -> {
                     if(makers.isEmpty()) setAutoMakerSnapshot(null);
@@ -80,7 +80,8 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     protected void queryAutoModel(DocumentSnapshot makershot, String modelName) {
         makershot.getReference().collection("automodels")
-                .whereEqualTo("auto_model", modelName).limit(1).get()
+                //.whereEqualTo("auto_model", modelName).limit(1).get()
+                .whereArrayContains("auto_model", modelName).limit(1).get()
                 .addOnSuccessListener(models -> {
                     if(models.isEmpty()) setAutoModelSnapshot(null);
                     else {
@@ -121,10 +122,8 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
     @Keep
     protected static class AutoMakerDataObject {
-        @PropertyName("auto_code")
-        public String autoCode;
-        @PropertyName("auto_name")
-        public String autoName;
+        @PropertyName("auto_maker")
+        public List<String> autoMaker;
         @PropertyName("auto_type")
         public Map<String, Integer> autoTypeMap;
         @PropertyName("engine_type")
@@ -139,7 +138,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     @Keep
     protected static class AutoModelDataObject {
         @PropertyName("auto_model")
-        public String modelName;
+        public List<String> modelName;
         @PropertyName("model_type")
         public String modelType;
         @PropertyName("model_engine")
