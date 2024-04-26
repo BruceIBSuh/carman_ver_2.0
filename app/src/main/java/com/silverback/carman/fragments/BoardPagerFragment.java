@@ -207,6 +207,7 @@ public class BoardPagerFragment extends Fragment implements
                         menu.getItem(0).setVisible(true);
                         actionView.setVisibility(View.VISIBLE);
 
+//                        loadAutoMakerEmblem(pbEmblem, imgEmblem);
                         emblemRes = getAutoMakerEmblem(automaker);
                         if(emblemRes > 0) imgEmblem.setImageResource(emblemRes);
                         else loadAutoMakerEmblem(pbEmblem, imgEmblem);
@@ -487,7 +488,15 @@ public class BoardPagerFragment extends Fragment implements
                 .addOnSuccessListener(queries -> {
                     DocumentSnapshot doc = queries.getDocuments().get(0);
                     if(doc.exists()) {
-                        emblemRes = getAutoMakerEmblem(doc.getString("auto_code"));
+                        Object obj = doc.get("auto_maker");
+                        List<String> autoMakerList = (List<String>)obj;
+                        for(String name : autoMakerList) {
+                            if(automaker.equals(name)) {
+                                emblemRes = getAutoMakerEmblem(name);
+                                break;
+                            }
+                        }
+
                         if (emblemRes > 0) imgview.setImageResource(emblemRes);
                         else {
                             autoEmblem = doc.getString("maker_emblem");
@@ -497,34 +506,32 @@ public class BoardPagerFragment extends Fragment implements
                                 final int y = imgview.getMeasuredHeight();
                                 imgutil.applyGlideToEmblem(uri, x, y, imgview);
                             }
-//                            autoEmblem = doc.getString("maker_emblem");
-//                            if (!TextUtils.isEmpty(autoEmblem)) {
-//                                Uri uri = Uri.parse(autoEmblem);
-//                                final int x = imgview.getMeasuredWidth();
-//                                final int y = imgview.getMeasuredHeight();
-//                                imgutil.applyGlideToEmblem(uri, x, y, imgview);
-//                            }
                         }
                     }
                     pb.setVisibility(View.GONE);
                 });
     }
 
-    private int getAutoMakerEmblem(String automaker) {
+    private int getAutoMakerEmblem(String automaker) throws NullPointerException {
         return switch (automaker) {
             case "현대차", "Hyyudai" -> R.drawable.emblem_hyundai;
             case "기아차", "Kia" -> R.drawable.emblem_kia;
             case "제네시스", "Genesis" -> R.drawable.emblem_genesis;
             case "쌍용차", "KG모빌리티(쌍용차)", "Ssangyong" -> R.drawable.emblem_ssangyong;
             case "토요타", "Toyota" -> R.drawable.emblem_toyota;
-            case "쉐보레", "Chevollet" -> R.drawable.emblem_chevrolet;
+            case "쉐보레", "Chevrolet" -> R.drawable.emblem_chevrolet;
             case "벤츠", "Benz", "Mercedes" -> R.drawable.emblem_mercedes;
             case "BMW" -> R.drawable.emblem_bmw;
             case "렉서스", "Lexus" -> R.drawable.emblem_lexus;
             case "혼다", "Honda" -> R.drawable.emblem_honda;
             case "포르쉐", "Porche" -> R.drawable.emblem_porsche;
             case "재규어", "Jaguar" -> R.drawable.emblem_jaguar;
-            case "볼보", "Volvo" -> R.drawable.emblem_jaguar;
+            case "볼보", "Volvo" -> R.drawable.emblem_volvo;
+            case "아우디", "Audi" -> R.drawable.emblem_audi;
+            case "벤틀리", "Bentley" -> R.drawable.emblem_bentley;
+            case "폭스바겐", "Volkswagen" -> R.drawable.emblem_volkswagen;
+            case "포드", "Ford" -> R.drawable.emblem_ford;
+            case "닛산", "Nissan" -> R.drawable.emblem_nissan;
             default -> -1;
         };
     }
