@@ -74,6 +74,7 @@ public class IntroActivity extends BaseActivity  {
         firestore = FirebaseFirestore.getInstance();
         opinetModel = new ViewModelProvider(this).get(OpinetViewModel.class);
         defaultDistrict = getResources().getStringArray(R.array.default_district);
+
         updateRemoteConfigDefaults();
 
         if(getIntent().getBooleanExtra("isGeofencing", false)) {

@@ -207,7 +207,6 @@ public class BoardPagerFragment extends Fragment implements
                         menu.getItem(0).setVisible(true);
                         actionView.setVisibility(View.VISIBLE);
 
-//                        loadAutoMakerEmblem(pbEmblem, imgEmblem);
                         emblemRes = getAutoMakerEmblem(automaker);
                         if(emblemRes > 0) imgEmblem.setImageResource(emblemRes);
                         else loadAutoMakerEmblem(pbEmblem, imgEmblem);
