@@ -1,6 +1,7 @@
 package com.silverback.carman.fragments;
 
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -43,11 +44,23 @@ public class MainEmptyFragment extends Fragment {
         this.callback = callback;
     }
 
+    //@SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if(getArguments() != null) {
-            this.fuelStation = (MainActivity.FuelStation)getArguments().getSerializable("fuelStation");
+            this.fuelStation = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)?
+                    getArguments().getSerializable("fuelStation", MainActivity.FuelStation.class) :
+                    (MainActivity.FuelStation)getArguments().getSerializable("fuelStation");
+
+//            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+//                this.fuelStation = getArguments().getSerializable("fuelStation",
+//                        MainActivity.FuelStation.class);
+//            } else {
+//                this.fuelStation = (MainActivity.FuelStation)getArguments()
+//                        .getSerializable("fuelStation");
+//            }
+
             this.isNetworkConnected = getArguments().getBoolean("network", true);
             this.gasDefaults = getArguments().getStringArray("gasDefaults");
             this.evDefaults = getArguments().getStringArray("evDefaults");
@@ -61,9 +74,7 @@ public class MainEmptyFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-
         binding = FragmentMainEmptyBinding.inflate(inflater, container, false);
-
         switch (fuelStation) {
             case GAS -> binding.tvEmptyView.setText(getNoGasStationMessage());
             case EV -> binding.tvEmptyView.setText(getNoEvStationMessage());

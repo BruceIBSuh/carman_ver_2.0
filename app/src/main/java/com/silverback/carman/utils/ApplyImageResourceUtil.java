@@ -1,5 +1,6 @@
 package com.silverback.carman.utils;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -49,6 +50,7 @@ public class ApplyImageResourceUtil {
     }
 
     // DEPRECATED: getDefaultDisplay() and getMetrics()
+    //@SuppressWarnings("deprecation")
     private Point getDisplaySize() {
         Point size;
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -58,7 +60,6 @@ public class ApplyImageResourceUtil {
             int x = windowMetrics.getBounds().width() - insets.left - insets.right;
             int y = windowMetrics.getBounds().height() - insets.top - insets.bottom;
             size = new Point(x, y);
-
         } else {
             WindowManager wm = (WindowManager)mContext.getSystemService(Context.WINDOW_SERVICE);
             Display display = wm.getDefaultDisplay();
@@ -77,7 +78,6 @@ public class ApplyImageResourceUtil {
             orientation = exifInterface.getRotationDegrees();
         } catch(IOException e) {
             orientation = -1;
-
             StackTraceElement[] elements = e.getStackTrace();
             for(StackTraceElement element : elements) {
                 Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
@@ -87,7 +87,7 @@ public class ApplyImageResourceUtil {
         return orientation;
     }
 
-
+    @SuppressWarnings("deprecation")
     public Uri rotateBitmapUri(Uri uri, int orientation) {
         Bitmap rotatedBitmap;
         Matrix matrix = new Matrix();
@@ -122,13 +122,13 @@ public class ApplyImageResourceUtil {
 
         File fRotated = new File(imagePath, "tmpRotated.jpg");
         try (FileOutputStream fos = new FileOutputStream(fRotated) ){
-
             // DEPRECATED: getBitmap as of Android 29.
             Bitmap bitmap;
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ImageDecoder.Source src = ImageDecoder.createSource(mContext.getContentResolver(), uri);
                 bitmap = ImageDecoder.decodeBitmap(src);
             } else bitmap = MediaStore.Images.Media.getBitmap(mContext.getContentResolver(), uri);
+
 
             rotatedBitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, false);
             rotatedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, fos);

@@ -5,14 +5,18 @@ import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_HEADER
 import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_LIST;
 
 import android.app.ActionBar;
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Insets;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
@@ -25,6 +29,8 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowMetrics;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -139,13 +145,16 @@ public class BoardReadFragment extends DialogFragment implements
         return new BoardReadFragment();
     }
 
+    //@SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if(getArguments() != null) {
-            postingObject = getArguments().getParcelable("postingObj");
-            assert postingObject != null;
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                postingObject = getArguments().getParcelable("postingObj", CustomPostingObject.class);
+            } else postingObject = getArguments().getParcelable("postingObj");
 
+            assert postingObject != null;
             isLinkedMode = getArguments().getBoolean("isLinkedMode", false);
             page = getArguments().getInt("page");
             position = getArguments().getInt("position");
@@ -254,13 +263,28 @@ public class BoardReadFragment extends DialogFragment implements
         return requireDialog();
     }
 
+    //@SuppressWarnings("deprecation")
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        DisplayMetrics metrics = getContext().getResources().getDisplayMetrics();
 
-        DisplayMetrics metrics = new DisplayMetrics();
-        requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
-        youtubeWidth = (int)(metrics.widthPixels / metrics.density);
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowMetrics windowMetrics = getActivity().getWindowManager().getCurrentWindowMetrics();
+            Insets insets = windowMetrics.getWindowInsets()
+                    .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+            int x = windowMetrics.getBounds().width() - insets.left - insets.right;
+            //int y = windowMetrics.getBounds().height() - insets.top - insets.bottom;
+            youtubeWidth = (int)(x / metrics.density);
+
+        } else {
+            getActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
+            youtubeWidth = (int)(metrics.widthPixels / metrics.density);
+        }
+
+//        DisplayMetrics metrics = new DisplayMetrics();
+//        requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
+//        youtubeWidth = (int)(metrics.widthPixels / metrics.density);
         youtubeHeight = (youtubeWidth * 9) / 16;
 
         imgViewModel.getGlideDrawableTarget().observe(this, drawable -> {
@@ -364,13 +388,16 @@ public class BoardReadFragment extends DialogFragment implements
         return false;
     }
 
+    //@SuppressWarnings("deprecation")
     @Override
     public void onPostEvaluation(boolean isLike) {
         Vibrator vib = ContextCompat.getSystemService(requireContext(), Vibrator.class);
         if(vib != null) {
-            vib.vibrate(100);
-            setCompathyCount(isLike);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vib.vibrate(VibrationEffect.createOneShot(100, VibrationEffect.DEFAULT_AMPLITUDE));
+            } else vib.vibrate(100);
         }
+        setCompathyCount(isLike);
     }
 
     @Override

@@ -33,6 +33,7 @@ public class GeocoderRunnable implements Runnable {
        geocoderLocation = new Location("geocoderLocation");
     }
 
+    //@SuppressWarnings("deprecation")
     @Override
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
@@ -50,7 +51,6 @@ public class GeocoderRunnable implements Runnable {
                         addrsList = list;
                     }
                 };
-
             } else addrsList = geocoder.getFromLocationName(locationName, 2);
 
             if(addrsList == null || addrsList.isEmpty()) return;

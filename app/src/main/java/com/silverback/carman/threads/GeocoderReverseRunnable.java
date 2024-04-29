@@ -35,6 +35,7 @@ public class GeocoderReverseRunnable implements Runnable {
         this.geocoderTask = geocoderTask;
     }
 
+    //@SuppressWarnings("deprecation")
     @Override
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
@@ -52,7 +53,6 @@ public class GeocoderReverseRunnable implements Runnable {
                         geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3, this);
                     }
                 };
-
             } else addressList = geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3);
 
             if(addressList == null || addressList.isEmpty()) return;
