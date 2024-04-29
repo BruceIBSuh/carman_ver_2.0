@@ -288,6 +288,7 @@ public class IntroActivity extends BaseActivity  {
 
     private void updateRemoteConfigDefaults() {
         firebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
+
         FirebaseRemoteConfigSettings configSettings = new FirebaseRemoteConfigSettings.Builder()
                 .setMinimumFetchIntervalInSeconds(3600)
                 .build();
