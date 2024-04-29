@@ -83,6 +83,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         userId = getUserIdFromStorage(this);
         autoId = mSettings.getInt("autoId", 0);
         isNetworkConnected = checkNetworkConnected(this);
+
         checkNetworkState(this);
     }
 
@@ -115,12 +116,16 @@ public abstract class BaseActivity extends AppCompatActivity {
         return super.dispatchTouchEvent(event);
     }
 
+    @SuppressLint("deprecation")
     public void checkNetworkState(Context context) {
         NetworkBroadcastReceiver receiver = new NetworkBroadcastReceiver(networkViewModel);
+
+        /*
         IntentFilter filter = new IntentFilter();
         filter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
-        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED);
-        getApplicationContext().registerReceiver(receiver, filter);
+        //ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED);
+        //getApplicationContext().registerReceiver(receiver, filter);
+        */
 
         connManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkRequest networkRequest = new NetworkRequest.Builder()
@@ -147,6 +152,7 @@ public abstract class BaseActivity extends AppCompatActivity {
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
         Network network = connManager.getActiveNetwork();
         if (network == null) return false;
+
         NetworkCapabilities networkCapa = connManager.getNetworkCapabilities(network);
         return networkCapa != null && (
                 networkCapa.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)

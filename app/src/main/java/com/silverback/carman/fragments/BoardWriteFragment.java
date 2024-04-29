@@ -5,7 +5,9 @@ import static android.content.Context.INPUT_METHOD_SERVICE;
 import android.animation.ObjectAnimator;
 import android.app.Dialog;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
@@ -26,6 +28,8 @@ import android.widget.Toast;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.BlendModeColorFilterCompat;
+import androidx.core.graphics.BlendModeCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -119,17 +123,27 @@ public class BoardWriteFragment extends DialogFragment implements
         imgViewModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
     }
 
+
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
 
         binding = BoardFragmentWriteBinding.inflate(inflater);
         binding.toolbarBoardWrite.setTitle(getString(R.string.board_write_toolbar_title));
         binding.tvWriteGuide.setText(getString(R.string.board_posting_guide));
-        binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(
-                ContextCompat.getColor(requireContext(), android.R.color.holo_red_light),
-                android.graphics.PorterDuff.Mode.SRC_IN);
+
+        //if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ColorFilter colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
+                    ContextCompat.getColor(requireContext(), android.R.color.holo_red_light),
+                    BlendModeCompat.SRC_ATOP);
+            binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(colorFilter);
+//        } else {
+//            binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(
+//                    ContextCompat.getColor(requireContext(), android.R.color.holo_red_light),
+//                    android.graphics.PorterDuff.Mode.SRC_IN);
+//        }
+
+
 
         binding.toolbarBoardWrite.setNavigationOnClickListener(v -> dismiss());
         createPostWriteMenu();

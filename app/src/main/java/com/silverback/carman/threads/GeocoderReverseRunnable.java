@@ -6,7 +6,12 @@ import android.content.Context;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
+import android.os.Build;
 import android.os.Process;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
@@ -15,6 +20,7 @@ public class GeocoderReverseRunnable implements Runnable {
 
     private final Context context;
     private final GeocoderMethods geocoderTask;
+    private List<Address> addressList;
 
     interface GeocoderMethods {
         Location getLocation();
@@ -34,11 +40,23 @@ public class GeocoderReverseRunnable implements Runnable {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
         geocoderTask.setGeocoderThread(Thread.currentThread());
         Location location = geocoderTask.getLocation();
-        Geocoder geocoder = new Geocoder(context, Locale.KOREAN);
-        List<Address> addressList;
+        Geocoder geocoder = new Geocoder(context, Locale.getDefault());
+
         try {
-            addressList = geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3);
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                new Geocoder.GeocodeListener() {
+                    @Override
+                    public void onGeocode(@NonNull List<Address> list) {
+                        Log.d("GeocoderReverse", list.toString());
+                        addressList = list;
+                        geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3, this);
+                    }
+                };
+
+            } else addressList = geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3);
+
             if(addressList == null || addressList.isEmpty()) return;
+
             for(Address addrs : addressList) {
                 if(addrs != null) {
                     String address = addrs.getAddressLine(0).substring(5);
@@ -47,6 +65,7 @@ public class GeocoderReverseRunnable implements Runnable {
                     break;
                 }
             }
+
         } catch(IOException  | IllegalArgumentException e) {
             geocoderTask.setExceptionMsg(e.getMessage());
             geocoderTask.handleGeocoderReverseTask(GEOCODER_REVERSE_FAIL);

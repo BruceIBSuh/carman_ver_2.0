@@ -4,7 +4,11 @@ import android.content.Context;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
+import android.os.Build;
 import android.os.Process;
+
+import androidx.annotation.NonNull;
+
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
@@ -14,6 +18,7 @@ public class GeocoderRunnable implements Runnable {
     private final Context context;
     private final GeocoderMethods geocoderTask;
     private final Location geocoderLocation;
+    private List<Address> addrsList;
 
     interface GeocoderMethods {
         void setGeocoderThread(Thread thread);
@@ -28,7 +33,6 @@ public class GeocoderRunnable implements Runnable {
        geocoderLocation = new Location("geocoderLocation");
     }
 
-
     @Override
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
@@ -37,8 +41,18 @@ public class GeocoderRunnable implements Runnable {
         String locationName = geocoderTask.getGeocoderAddress();
         Geocoder geocoder = new Geocoder(context, Locale.getDefault());
 
+        // DEPRECATION: getFromLocationName() as of Android 33(Q)
         try {
-            List<Address> addrsList = geocoder.getFromLocationName(locationName, 2);
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                new Geocoder.GeocodeListener() {
+                    @Override
+                    public void onGeocode(@NonNull List<Address> list) {
+                        addrsList = list;
+                    }
+                };
+
+            } else addrsList = geocoder.getFromLocationName(locationName, 2);
+
             if(addrsList == null || addrsList.isEmpty()) return;
 
             for(Address addrs : addrsList) {
@@ -53,8 +67,5 @@ public class GeocoderRunnable implements Runnable {
         } catch(IOException e) {
             geocoderTask.setGeocoderException(e.getMessage());
         }
-
-
-
     }
 }

@@ -1,15 +1,22 @@
 package com.silverback.carman.adapters;
 
 
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Insets;
+import android.graphics.Point;
+import android.os.Build;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.view.WindowMetrics;
 import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.CompoundButton;
@@ -222,13 +229,35 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 AdView adView = new AdView(context);
                 adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
                 adBinding.getRoot().addView(adView);
-                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
-                Display display = wm.getDefaultDisplay();
-                DisplayMetrics outMetrics = new DisplayMetrics();
-                display.getMetrics(outMetrics);
-                float pxWidth = outMetrics.widthPixels;
-                float density = outMetrics.density;
-                int adWidth = (int) (pxWidth / density);
+                int adWidth;
+
+                // DEPRECATED: WindowManager.getDefaultDisplay()
+                if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    WindowMetrics windowMetrics = ((Activity)context).getWindowManager().getCurrentWindowMetrics();
+                    Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+                    int x = windowMetrics.getBounds().width() - insets.left - insets.right;
+                    //int y = windowMetrics.getBounds().height() - insets.top - insets.bottom;
+                    DisplayMetrics displayMetrics = new DisplayMetrics();
+                    adWidth = (int)(x / displayMetrics.density);
+
+                } else {
+                    WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
+                    Display display = wm.getDefaultDisplay();
+                    DisplayMetrics outMetrics = new DisplayMetrics();
+                    display.getMetrics(outMetrics);
+                    float pxWidth = outMetrics.widthPixels;
+                    float density = outMetrics.density;
+                    adWidth = (int) (pxWidth / density);
+                }
+
+//                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+//                Display display = wm.getDefaultDisplay();
+//                DisplayMetrics outMetrics = new DisplayMetrics();
+//                display.getMetrics(outMetrics);
+//                float pxWidth = outMetrics.widthPixels;
+//                float density = outMetrics.density;
+//                int adWidth = (int) (pxWidth / density);
+
                 AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, adWidth);
                 AdRequest adRequest = new AdRequest.Builder().build();
                 adView.setAdSize(adSize);
@@ -307,12 +336,25 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         int start = 0;
         int target;
         int prevImageId = 0;
+        int width;//, height;
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowMetrics windowMetrics = ((Activity)context).getWindowManager().getCurrentWindowMetrics();
+            Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+            width = windowMetrics.getBounds().width() - insets.left - insets.right;
+//            height = windowMetrics.getBounds().height() - insets.top - insets.bottom;
+        } else {
+            WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
+            Display display = wm.getDefaultDisplay();
+            DisplayMetrics outMetrics = new DisplayMetrics();
+            display.getMetrics(outMetrics);
+            width = outMetrics.widthPixels;
+        }
 
-        WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
-        DisplayMetrics metrics = new DisplayMetrics();
-        wm.getDefaultDisplay().getMetrics(metrics);
-        int width = metrics.widthPixels;
-        int youtubeHeight = (width * 9) / 16;
+//        WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+//        DisplayMetrics metrics = new DisplayMetrics();
+//        wm.getDefaultDisplay().getMetrics(metrics);
+//        int width = metrics.widthPixels;
+//        int youtubeHeight = (width * 9) / 16;
 
         ViewGroup.LayoutParams params = new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -320,7 +362,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         );
 
         ViewGroup.LayoutParams webviewParams = new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, youtubeHeight);
+                ViewGroup.LayoutParams.MATCH_PARENT, (width * 9) / 16);
 
         while (m.find()) {
             String paragraph = content.substring(start, m.start());

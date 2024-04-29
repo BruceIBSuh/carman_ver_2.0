@@ -1,22 +1,29 @@
 package com.silverback.carman.utils;
 
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.ImageDecoder;
+import android.graphics.Insets;
 import android.graphics.Matrix;
 import android.graphics.Point;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
 import android.util.Log;
 import android.view.Display;
+import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.view.WindowMetrics;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.core.content.FileProvider;
 import androidx.exifinterface.media.ExifInterface;
 
@@ -41,11 +48,24 @@ public class ApplyImageResourceUtil {
         mContext = context;
     }
 
+    // DEPRECATED: getDefaultDisplay() and getMetrics()
     private Point getDisplaySize() {
-        WindowManager wm = (WindowManager)mContext.getSystemService(Context.WINDOW_SERVICE);
-        Display display = wm.getDefaultDisplay();
-        Point size = new Point();
-        display.getSize(size);
+        Point size;
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowMetrics windowMetrics = ((Activity)mContext).getWindowManager().getCurrentWindowMetrics();
+            Insets insets = windowMetrics.getWindowInsets()
+                    .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+            int x = windowMetrics.getBounds().width() - insets.left - insets.right;
+            int y = windowMetrics.getBounds().height() - insets.top - insets.bottom;
+            size = new Point(x, y);
+
+        } else {
+            WindowManager wm = (WindowManager)mContext.getSystemService(Context.WINDOW_SERVICE);
+            Display display = wm.getDefaultDisplay();
+            size = new Point();
+            display.getSize(size);
+        }
+
         return size;
     }
 
@@ -102,9 +122,15 @@ public class ApplyImageResourceUtil {
 
         File fRotated = new File(imagePath, "tmpRotated.jpg");
         try (FileOutputStream fos = new FileOutputStream(fRotated) ){
-            Bitmap bitmap = MediaStore.Images.Media.getBitmap(mContext.getContentResolver(), uri);
-            rotatedBitmap = Bitmap.createBitmap(
-                    bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, false);
+
+            // DEPRECATED: getBitmap as of Android 29.
+            Bitmap bitmap;
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ImageDecoder.Source src = ImageDecoder.createSource(mContext.getContentResolver(), uri);
+                bitmap = ImageDecoder.decodeBitmap(src);
+            } else bitmap = MediaStore.Images.Media.getBitmap(mContext.getContentResolver(), uri);
+
+            rotatedBitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, false);
             rotatedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, fos);
 
             return FileProvider.getUriForFile(mContext, Constants.FILE_IMAGES, fRotated);

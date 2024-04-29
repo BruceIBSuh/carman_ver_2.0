@@ -3,6 +3,7 @@ package com.silverback.carman.fragments;
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
 import android.content.Context;
+import android.graphics.ColorFilter;
 import android.graphics.PointF;
 import android.net.Uri;
 import android.os.Bundle;
@@ -23,6 +24,8 @@ import android.widget.Toast;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.BlendModeColorFilterCompat;
+import androidx.core.graphics.BlendModeCompat;
 import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
@@ -153,9 +156,14 @@ public class BoardPagerFragment extends Fragment implements
 
         binding = BoardFragmentPagerBinding.inflate(inflater, container, false);
         progbar = binding.progbarBoardLoading;
-        progbar.getIndeterminateDrawable().setColorFilter(
+
+        ColorFilter colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
                 ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
-                android.graphics.PorterDuff.Mode.SRC_IN);
+                BlendModeCompat.SRC_ATOP);
+        progbar.getIndeterminateDrawable().setColorFilter(colorFilter);
+//        progbar.getIndeterminateDrawable().setColorFilter(
+//                ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
+//                android.graphics.PorterDuff.Mode.SRC_IN);
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         final int dividerColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);
@@ -166,7 +174,9 @@ public class BoardPagerFragment extends Fragment implements
         binding.recyclerBoardPostings.setHasFixedSize(false);
         binding.recyclerBoardPostings.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerBoardPostings.setItemViewCacheSize(15);
-        binding.recyclerBoardPostings.setDrawingCacheEnabled(true);
+
+        // DEPRECATED: API 28
+        //binding.recyclerBoardPostings.setDrawingCacheEnabled(true);
         binding.recyclerBoardPostings.addOnScrollListener(scrollListener);
         binding.recyclerBoardPostings.setAdapter(postingAdapter);
 
@@ -486,12 +496,14 @@ public class BoardPagerFragment extends Fragment implements
                 .limit(1).get()
                 .addOnSuccessListener(queries -> {
                     DocumentSnapshot doc = queries.getDocuments().get(0);
+
+                    // UNCHECKED WARNING REFACTORED!!!
                     if(doc.exists()) {
                         Object obj = doc.get("auto_maker");
-                        List<String> autoMakerList = (List<String>)obj;
-                        for(String name : autoMakerList) {
-                            if(automaker.equals(name)) {
-                                emblemRes = getAutoMakerEmblem(name);
+                        List<?> autoMakerList = (List<?>)obj;
+                        for(Object name : autoMakerList) {
+                            if(name instanceof String && automaker.equals(name)) {
+                                emblemRes = getAutoMakerEmblem((String)name);
                                 break;
                             }
                         }
