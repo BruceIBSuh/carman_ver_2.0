@@ -27,7 +27,6 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
         tools:ignore="GoogleAppIndexingWarning">
-
         <receiver
             android:name=".backgrounds.GeofenceRebootReceiver"
             android:enabled="true"
@@ -98,6 +97,7 @@
 
         <activity android:name=".CropImageActivity" android:exported="false" />
 
+        <!--
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.silverback.carman.fileprovider"
@@ -107,13 +107,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        -->
 
         <meta-data
             android:name="com.naver.maps.map.CLIENT_ID"
             android:value="ortunjkmiq" />
+        <!--
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />
+        -->
     </application>
 
 </manifest>
