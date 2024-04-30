@@ -12,6 +12,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.OnBackPressedDispatcher;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
@@ -47,7 +48,6 @@ public class ImageChooserFragment extends DialogFragment {
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         super.onCreateDialog(savedInstanceState);
         setCancelable(true);
-
 
         LayoutInflater inflater = getLayoutInflater();
         binding = DialogImageChooserBinding.inflate(inflater);
@@ -87,11 +87,6 @@ public class ImageChooserFragment extends DialogFragment {
             dismiss();
         });
 
-
-
-
-
-
 //        new Dialog(requireActivity(), getTheme()) {
 //            @Override
 //            public void onBackPressed() {
@@ -104,17 +99,16 @@ public class ImageChooserFragment extends DialogFragment {
     }
 
 
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            new OnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-                @Override
-                public void handleOnBackPressed() {
-                    dismiss();
-                }
-            });
-        }
+        new OnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                dismiss();
+            }
+        });
     }
 
     @Override

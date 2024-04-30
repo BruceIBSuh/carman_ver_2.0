@@ -2,17 +2,26 @@ package com.silverback.carman.dialogs;
 
 import android.annotation.SuppressLint;
 import android.app.Dialog;
+import android.content.Context;
 import android.content.pm.ActivityInfo;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowMetrics;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.OnBackPressedDispatcher;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.fragment.app.DialogFragment;
 import com.silverback.carman.R;
 
@@ -34,7 +43,7 @@ public class YoutubeDialogFragment extends DialogFragment {
         this.videoId = requireArguments().getString("videoId");
     }
 
-    @SuppressLint("setJavaScriptEnabled")
+    @SuppressWarnings({"setJavaScriptEnabled", "deprecation"})
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup parent, Bundle savedInstanceState) {
@@ -54,14 +63,25 @@ public class YoutubeDialogFragment extends DialogFragment {
             }
         });
 
-        DisplayMetrics metrics = new DisplayMetrics();
-        requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
-        int width = (int)(metrics.widthPixels / metrics.density);
-        int height = (width * 9) / 16 ;
+        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        float density;
+        int width;
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowMetrics windowMetrics = requireActivity().getWindowManager().getCurrentWindowMetrics();
+            Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+            width = windowMetrics.getBounds().width() - insets.left - insets.right;
+            density = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ?
+                    windowMetrics.getDensity() : metrics.density;
+        } else {
+            width = metrics.widthPixels;
+            density = metrics.density;
+        }
 
-        String htmlData = getHTMLData(videoId, width, height);
+        int dpWidth = (int)(width / density);
+        int dpHeight = (dpWidth * 9) / 16 ;
+
+        String htmlData = getHTMLData(videoId, dpWidth, dpHeight);
         webview.loadData(htmlData, "text/html", "utf-8");
-
         return view;
 
     }
@@ -70,6 +90,7 @@ public class YoutubeDialogFragment extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         return new Dialog(requireActivity(), android.R.style.Theme_Material_NoActionBar_Fullscreen) {
+            @SuppressWarnings("deprecation")
             @Override
             public void onBackPressed() {
                 getParentFragmentManager().setFragmentResult("youtube", new Bundle());
@@ -81,6 +102,18 @@ public class YoutubeDialogFragment extends DialogFragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        new OnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                dismiss();
+            }
+        });
     }
 
     @Override
@@ -121,9 +154,6 @@ public class YoutubeDialogFragment extends DialogFragment {
             customView = view;
             originalOrientation = requireActivity().getRequestedOrientation();
             customViewCallback = callback;
-
-            DisplayMetrics metrics = new DisplayMetrics();
-            requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
 
             webview.setVisibility(View.GONE);
             frameLayout.setVisibility(View.VISIBLE);

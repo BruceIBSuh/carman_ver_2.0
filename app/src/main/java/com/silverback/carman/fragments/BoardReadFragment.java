@@ -147,11 +147,12 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
 
-    //@SuppressLint("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if(getArguments() != null) {
+            // Deprecation!!
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 postingObject = getArguments().getParcelable("postingObj", CustomPostingObject.class);
             } else postingObject = getArguments().getParcelable("postingObj");
@@ -265,28 +266,25 @@ public class BoardReadFragment extends DialogFragment implements
         return requireDialog();
     }
 
-    //@SuppressLint("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         DisplayMetrics metrics = requireContext().getResources().getDisplayMetrics();
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            WindowMetrics windowMetrics = requireActivity().getWindowManager().getCurrentWindowMetrics();
-            Insets insets = windowMetrics.getWindowInsets()
-                    .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
-            int x = windowMetrics.getBounds().width() - insets.left - insets.right;
-            //int y = windowMetrics.getBounds().height() - insets.top - insets.bottom;
-            youtubeWidth = (int)(x / metrics.density);
+            WindowMetrics windowMetrics = getActivity().getWindowManager().getCurrentWindowMetrics();
+            Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+            int width = windowMetrics.getBounds().width() - insets.left - insets.right;
+            float density = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ?
+                    windowMetrics.getDensity() : metrics.density;
+            youtubeWidth = (int)(width / density);
 
         } else {
-            requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
+            //requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
             youtubeWidth = (int)(metrics.widthPixels / metrics.density);
         }
 
-//        DisplayMetrics metrics = new DisplayMetrics();
-//        requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
-//        youtubeWidth = (int)(metrics.widthPixels / metrics.density);
         youtubeHeight = (youtubeWidth * 9) / 16;
 
         imgViewModel.getGlideDrawableTarget().observe(this, drawable -> {
@@ -390,7 +388,7 @@ public class BoardReadFragment extends DialogFragment implements
         return false;
     }
 
-    //@SuppressLint("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onPostEvaluation(boolean isLike) {
         Vibrator vib = ContextCompat.getSystemService(requireContext(), Vibrator.class);
@@ -483,7 +481,7 @@ public class BoardReadFragment extends DialogFragment implements
         }
     }
 
-    @SuppressLint("setJavaScriptEnabled")
+    @SuppressWarnings("setJavaScriptEnabled")
     @Override
     public void onYoutubeFullscreen(WebView webview, String vid) {
         String htmlData = YoutubeDialogFragment.getHTMLData(vid, youtubeWidth, youtubeHeight);

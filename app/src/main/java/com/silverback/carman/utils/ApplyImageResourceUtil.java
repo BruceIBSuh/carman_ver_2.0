@@ -15,6 +15,7 @@ import android.os.Build;
 import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Display;
 import android.view.WindowInsets;
@@ -63,7 +64,10 @@ public class ApplyImageResourceUtil {
         } else {
             WindowManager wm = (WindowManager)mContext.getSystemService(Context.WINDOW_SERVICE);
             Display display = wm.getDefaultDisplay();
-            size = new Point();
+            DisplayMetrics metrics = mContext.getResources().getDisplayMetrics();
+            int width = metrics.widthPixels;
+            int height = metrics.heightPixels;
+            size = new Point(width, height);
             display.getSize(size);
         }
 
