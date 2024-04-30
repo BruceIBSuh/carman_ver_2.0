@@ -7,7 +7,10 @@ import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.BlendMode;
+import android.graphics.BlendModeColorFilter;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.method.ScrollingMovementMethod;
@@ -21,6 +24,8 @@ import android.webkit.WebViewClient;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.BlendModeColorFilterCompat;
+import androidx.core.graphics.BlendModeCompat;
 import androidx.fragment.app.DialogFragment;
 
 import com.silverback.carman.R;
@@ -67,10 +72,11 @@ public class FullSizeDialogUtil extends DialogFragment {
 
         if(isHTML) {
             binding.progbarFooter.setVisibility(View.VISIBLE);
-            binding.progbarFooter.getIndeterminateDrawable().setColorFilter (
+
+            ColorFilter colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
                     ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
-                    android.graphics.PorterDuff.Mode.SRC_IN
-            );
+                    BlendModeCompat.SRC_ATOP);
+            binding.progbarFooter.getIndeterminateDrawable().setColorFilter(colorFilter);
 
             binding.webviewContent.setBackgroundColor(Color.argb(1, 0, 0 ,0));
             binding.webviewContent.loadData(content, "text/html;charset=utf-8", "UTF-8");

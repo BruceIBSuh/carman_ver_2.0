@@ -103,7 +103,6 @@
 
         <activity android:name=".CropImageActivity" android:exported="false" />
 
-        <!--
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.silverback.carman.fileprovider"
@@ -113,7 +112,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-        -->
 
         <meta-data
             android:name="com.naver.maps.map.CLIENT_ID"

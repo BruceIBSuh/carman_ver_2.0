@@ -49,17 +49,9 @@ public class MainEmptyFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if(getArguments() != null) {
-            this.fuelStation = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)?
-                    getArguments().getSerializable("fuelStation", MainActivity.FuelStation.class) :
-                    (MainActivity.FuelStation)getArguments().getSerializable("fuelStation");
-
-//            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-//                this.fuelStation = getArguments().getSerializable("fuelStation",
-//                        MainActivity.FuelStation.class);
-//            } else {
-//                this.fuelStation = (MainActivity.FuelStation)getArguments()
-//                        .getSerializable("fuelStation");
-//            }
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                this.fuelStation = getArguments().getSerializable("fuelStation", MainActivity.FuelStation.class);
+            } else this.fuelStation = (MainActivity.FuelStation)getArguments().getSerializable("fuelStation");
 
             this.isNetworkConnected = getArguments().getBoolean("network", true);
             this.gasDefaults = getArguments().getStringArray("gasDefaults");

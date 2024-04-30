@@ -37,13 +37,13 @@ public class RegisterAutotDialog extends DialogFragment {
 
         if(reference > 0 && reference <= MAX_REGIT_AUTO) {
             Bundle result = new Bundle();
-            builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
+            builder.setPositiveButton(getString(R.string.btn_confirm), (dialog, which) -> {
                 if(longclick) getParentFragmentManager().setFragmentResult("delete", result);
                 else getParentFragmentManager().setFragmentResult("add", result);
             });
         }
 
-        builder.setNegativeButton(android.R.string.no, (dialog, which) -> dismiss());
+        builder.setNegativeButton(getString(R.string.btn_cancel), (dialog, which) -> dismiss());
 
         return builder.create();
     }

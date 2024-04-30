@@ -4,6 +4,7 @@ import static android.content.Context.INPUT_METHOD_SERVICE;
 import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_HEADER;
 import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_LIST;
 
+import android.annotation.SuppressLint;
 import android.app.ActionBar;
 import android.app.Activity;
 import android.app.Dialog;
@@ -145,7 +146,8 @@ public class BoardReadFragment extends DialogFragment implements
         return new BoardReadFragment();
     }
 
-    //@SuppressWarnings("deprecation")
+
+    //@SuppressLint("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -263,14 +265,14 @@ public class BoardReadFragment extends DialogFragment implements
         return requireDialog();
     }
 
-    //@SuppressWarnings("deprecation")
+    //@SuppressLint("deprecation")
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        DisplayMetrics metrics = getContext().getResources().getDisplayMetrics();
+        DisplayMetrics metrics = requireContext().getResources().getDisplayMetrics();
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            WindowMetrics windowMetrics = getActivity().getWindowManager().getCurrentWindowMetrics();
+            WindowMetrics windowMetrics = requireActivity().getWindowManager().getCurrentWindowMetrics();
             Insets insets = windowMetrics.getWindowInsets()
                     .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
             int x = windowMetrics.getBounds().width() - insets.left - insets.right;
@@ -278,7 +280,7 @@ public class BoardReadFragment extends DialogFragment implements
             youtubeWidth = (int)(x / metrics.density);
 
         } else {
-            getActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
+            requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
             youtubeWidth = (int)(metrics.widthPixels / metrics.density);
         }
 
@@ -388,7 +390,7 @@ public class BoardReadFragment extends DialogFragment implements
         return false;
     }
 
-    //@SuppressWarnings("deprecation")
+    //@SuppressLint("deprecation")
     @Override
     public void onPostEvaluation(boolean isLike) {
         Vibrator vib = ContextCompat.getSystemService(requireContext(), Vibrator.class);
@@ -481,7 +483,7 @@ public class BoardReadFragment extends DialogFragment implements
         }
     }
 
-    @SuppressWarnings("setJavaScriptEnabled")
+    @SuppressLint("setJavaScriptEnabled")
     @Override
     public void onYoutubeFullscreen(WebView webview, String vid) {
         String htmlData = YoutubeDialogFragment.getHTMLData(vid, youtubeWidth, youtubeHeight);

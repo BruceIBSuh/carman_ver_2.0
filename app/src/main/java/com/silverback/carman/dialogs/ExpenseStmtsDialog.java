@@ -4,6 +4,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -84,6 +85,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         return new ExpenseStmtsDialog();
     }
 
+    //@SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -100,7 +102,11 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         editTextIdList = new ArrayList<>();
 
         this.position = requireArguments().getInt("position");
-        this.stmts = requireArguments().getParcelable("stmts");
+
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+           this.stmts = requireArguments().getParcelable("stmts", ExpenseBaseDao.ExpenseStatement.class);
+        } else this.stmts = requireArguments().getParcelable("stmts");
+
         this.isEditMode = false;
     }
 

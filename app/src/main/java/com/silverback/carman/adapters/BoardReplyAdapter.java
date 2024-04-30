@@ -1,10 +1,13 @@
 package com.silverback.carman.adapters;
 
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Html;
+import android.text.Spanned;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,6 +17,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.text.HtmlCompat;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.AsyncListDiffer;
@@ -157,6 +161,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
 
     }
 
+    //@SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int pos, @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
@@ -168,7 +173,12 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                     if(commentId.equals(doc.getString("user_id"))) {
                         if(isBlocked) {
                             String msg = weakContextRef.get().getString(R.string.board_blocked_post);
-                            holder.replyBinding.tvReplyContent.setText(Html.fromHtml(msg));
+
+                            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                                Spanned spanned = HtmlCompat.fromHtml(msg, HtmlCompat.FROM_HTML_MODE_LEGACY);
+                                holder.replyBinding.tvReplyContent.setText(spanned);
+                            } else holder.replyBinding.tvReplyContent.setText(Html.fromHtml(msg));
+
                         } else holder.replyBinding.tvReplyContent.setText(doc.getString("reply_content"));
 
                         holder.itemView.setTag(isBlocked);
@@ -344,6 +354,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                 }
             };
 
+    //@SuppressWarnings("deprecation")
     private void checkReplyUserIdBlocked(ViewHolder holder, String replyUserId, String content) {
         viewerRef.collection("blocklist").document(replyUserId).get()
                 .addOnSuccessListener(doc -> {
@@ -351,7 +362,12 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                     holder.itemView.setTag(isBlocked);
                     if(isBlocked) {
                         String blocked = weakContextRef.get().getString(R.string.board_blocked_post);
-                        holder.getReplyContentView().setText(Html.fromHtml(blocked));
+
+                        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            Spanned spanned = HtmlCompat.fromHtml(blocked, HtmlCompat.FROM_HTML_MODE_LEGACY);
+                            holder.replyBinding.tvReplyContent.setText(spanned);
+                        } else holder.replyBinding.tvReplyContent.setText(Html.fromHtml(blocked));
+
                     } else holder.getReplyContentView().setText(content);
 
                 }).addOnFailureListener(Throwable::printStackTrace);

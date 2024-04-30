@@ -36,8 +36,10 @@ public class CropImageActivity extends AppCompatActivity implements View.OnClick
 
         if(getIntent() != null) mUri = getIntent().getData();
 
-        DisplayMetrics metrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(metrics);
+        //DisplayMetrics metrics = new DisplayMetrics();
+
+        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        //getWindowManager().getDefaultDisplay().getMetrics(metrics);
         imgResUtil = new ApplyImageResourceUtil(this);
 
         mImageView = binding.imgUserpic;

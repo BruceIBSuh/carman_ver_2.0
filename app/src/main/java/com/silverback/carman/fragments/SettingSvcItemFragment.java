@@ -2,6 +2,7 @@ package com.silverback.carman.fragments;
 
 
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -12,11 +13,13 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.TextView;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.core.view.MenuHost;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
@@ -61,7 +64,10 @@ public class SettingSvcItemFragment extends Fragment implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            requireActivity().getWindow().setDecorFitsSystemWindows(false);
+        } else requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
@@ -100,6 +106,22 @@ public class SettingSvcItemFragment extends Fragment implements
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
                 super.onScrollStateChanged(recyclerView, newState);
                 binding.imgviewGuide.setVisibility(View.GONE);
+            }
+        });
+
+
+        binding.getRoot().setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @NonNull
+            @RequiresApi(30)
+            @Override
+            public WindowInsets onApplyWindowInsets(@NonNull View view, @NonNull WindowInsets windowInsets) {
+                int topInset = windowInsets.getInsets(WindowInsets.Type.statusBars()).top;
+                int imeHeight = windowInsets.getInsets(WindowInsets.Type.ime()).bottom;
+                int naviHeight = windowInsets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+                int bottomInset = (imeHeight == 0)? naviHeight + 100 : imeHeight;
+                binding.getRoot().setPadding(0, topInset, 0, bottomInset);
+
+                return windowInsets;
             }
         });
 

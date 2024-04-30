@@ -4,7 +4,9 @@ import static android.content.Context.INPUT_METHOD_SERVICE;
 
 import android.app.Dialog;
 import android.graphics.Bitmap;
+import android.graphics.BlendModeColorFilter;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -27,6 +29,8 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.BlendModeColorFilterCompat;
+import androidx.core.graphics.BlendModeCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -157,9 +161,10 @@ public class BoardEditFragment extends DialogFragment implements
             return true;
         });
 
-        binding.progbarBoardUpdate.getIndeterminateDrawable().setColorFilter(
-                ContextCompat.getColor(requireContext(), android.R.color.holo_red_light),
-                android.graphics.PorterDuff.Mode.SRC_IN);
+        final int color = ContextCompat.getColor(requireContext(), android.R.color.holo_red_light);
+        final BlendModeCompat flag = BlendModeCompat.SRC_ATOP;
+        ColorFilter filter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(color, flag);
+        binding.progbarBoardUpdate.getIndeterminateDrawable().setColorFilter(filter);
 
         binding.etBoardEditTitle.setText(title);
         binding.btnAttachImage.setOnClickListener(button -> selectImageMedia());

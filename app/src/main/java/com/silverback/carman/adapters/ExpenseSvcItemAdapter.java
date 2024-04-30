@@ -6,6 +6,8 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.ColorFilter;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -24,6 +26,8 @@ import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.BlendModeColorFilterCompat;
+import androidx.core.graphics.BlendModeCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.silverback.carman.BaseActivity;
@@ -44,6 +48,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
     private enum ServicePeriod { MILEAGE, MONTH }
 
+    private Context context;
     private final OnParentFragmentListener callback;
     private final JSONArray jsonArray;
     private final DecimalFormat df;
@@ -57,8 +62,6 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     private final String unit;
     private final String month;
     private final int curMileage;
-    private final int safeColor;
-    private final int warningColor;
     private long currentTime;
     private long lastTime;
     private int lastMileage;
@@ -78,14 +81,13 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
                                  OnParentFragmentListener callback)
     {
         super();
+        this.context = context;
         this.callback = callback;
         this.jsonArray = jsonArray;
         this.option = option;
 
         unit = context.getResources().getString(R.string.unit_km);
         month = context.getResources().getString(R.string.unit_month);
-        safeColor = ContextCompat.getColor(context, R.color.pbSafe);
-        warningColor = ContextCompat.getColor(context, R.color.pbWarning);
         curMileage = callback.getCurrentMileage();
         sparseArray = new SparseArray<>();
         sdf = new SimpleDateFormat(context.getResources().getString(R.string.date_format_2), Locale.KOREAN);
@@ -111,6 +113,7 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        this.context = parent.getContext();
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         ItemviewExpenseSvcitemBinding binding = ItemviewExpenseSvcitemBinding.inflate(inflater, parent, false);
         ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(binding.getRoot().getLayoutParams());
@@ -300,9 +303,12 @@ public class ExpenseSvcItemAdapter extends RecyclerView.Adapter<ExpenseSvcItemAd
 
 
     private void setServiceProgressBar(final ViewHolder holder, int lapse, int maxValue) {
-        int progColor = (lapse > maxValue * 0.5)? warningColor : safeColor;
+        int progColor = (lapse > maxValue * 0.5)? R.color.pbWarning : R.color.pbSafe;
+
         Drawable progressDrawable = ((LayerDrawable)holder.binding.progbar.getProgressDrawable()).getDrawable(1);
-        progressDrawable.setColorFilter(progColor, PorterDuff.Mode.SRC_IN);
+        ColorFilter colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
+                ContextCompat.getColor(context, progColor), BlendModeCompat.SRC_ATOP);
+        progressDrawable.setColorFilter(colorFilter);
 
         ProgressBarAnimation pbAnim = new ProgressBarAnimation(holder, 0, lapse);
         pbAnim.setDuration(1000);

@@ -1,14 +1,17 @@
 package com.silverback.carman.dialogs;
 
 import android.app.Dialog;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Html;
+import android.text.Spanned;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.text.HtmlCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.silverback.carman.R;
@@ -24,6 +27,8 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
         this.rationale = rationale;
     }
 
+
+    //@SuppressWarnings("deprecation")
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -32,7 +37,14 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
 
         binding = DialogBottomNotipermBinding.inflate(inflater);
         binding.tvMsgRationale.setText(rationale);
-        binding.tvMsgSetting.setText(Html.fromHtml(getString(R.string.msg_bottomsheet_perm)));
+
+        final String msg = getString(R.string.msg_bottomsheet_perm);
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            Spanned spanned = HtmlCompat.fromHtml(msg, HtmlCompat.FROM_HTML_MODE_LEGACY);
+            binding.tvMsgSetting.setText(spanned);
+        } else binding.tvMsgSetting.setText(Html.fromHtml(msg));
+
+        //binding.tvMsgSetting.setText(Html.fromHtml(getString(R.string.msg_bottomsheet_perm)));
 
         Bundle result = new Bundle();
         binding.btnConsent.setOnClickListener(view -> {

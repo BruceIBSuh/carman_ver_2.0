@@ -202,7 +202,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
     }
 
-    @SuppressWarnings("deprecation")
+    //@SuppressLint("deprecation")
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         switch (position) {
@@ -325,7 +325,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         callback.onCommentSwitchChanged(isChecked);
     }
 
-    @SuppressWarnings("deprecation")
+    //@SuppressLint("deprecation")
     private void readPostContent(CustomPostingObject obj) {
         final String youtubeLink =
                 "https?://(?:[0-9A-Z-]+\\.)?(?:youtu\\.be/|youtube\\.com\\S*" +

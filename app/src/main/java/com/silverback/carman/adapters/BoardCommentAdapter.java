@@ -2,10 +2,13 @@ package com.silverback.carman.adapters;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Html;
+import android.text.Spanned;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,6 +23,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.text.HtmlCompat;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.AsyncListDiffer;
@@ -202,6 +206,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         );
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int pos, @NonNull List<Object> payloads){
         if(payloads.isEmpty()) {
@@ -217,7 +222,11 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
                     if(commentId.equals(doc.getString("user_id"))) {
                         if(isBlocked) {
                             String msg = context.getString(R.string.board_blocked_post);
-                            holder.getCommentContentView().setText(Html.fromHtml(msg));
+                            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                                Spanned spanned = HtmlCompat.fromHtml(msg, HtmlCompat.FROM_HTML_MODE_LEGACY);
+                                holder.getCommentContentView().setText(spanned);
+                            } else holder.getCommentContentView().setText(Html.fromHtml(msg));
+
                         } else holder.getCommentContentView().setText(doc.getString("comment"));
 
                         holder.itemView.setTag(isBlocked);
@@ -465,6 +474,7 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
 
+    @SuppressWarnings("deprecation")
     public void checkCommentUserIdBlocked(ViewHolder holder, String commentId, String content) {
         viewerRef.collection("blocklist").document(commentId).get()
                 .addOnSuccessListener(doc -> {
@@ -473,7 +483,11 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
 
                     if (isBlocked) {
                         String msgBlocked = context.getString(R.string.board_blocked_post);
-                        holder.getCommentContentView().setText(Html.fromHtml(msgBlocked));
+                        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            Spanned spanned = HtmlCompat.fromHtml(msgBlocked, HtmlCompat.FROM_HTML_MODE_LEGACY);
+                            holder.getCommentContentView().setText(spanned);
+                        } else holder.getCommentContentView().setText(Html.fromHtml(msgBlocked));
+
                     } else holder.getCommentContentView().setText(content);
 
                     holder.itemView.setTag(isBlocked);

@@ -43,6 +43,7 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.CropImageActivity;
+import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
@@ -136,12 +137,17 @@ public class SettingPrefFragment extends SettingBaseFragment {
         return super.onCreateView(inflater, parent, savedInstanceState);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.preferences, rootKey);
 
         userId = requireArguments().getString("userId");
-        autoPref = requireArguments().getParcelable("autoData");
+
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            autoPref = requireArguments().getParcelable("autoData", SettingPreferenceDao.SettingPreference.class);
+        } else autoPref = requireArguments().getParcelable("autoData");
+
 
         try {jsonDistrict = new JSONArray(requireArguments().getString("district"));}
         catch(JSONException e) {

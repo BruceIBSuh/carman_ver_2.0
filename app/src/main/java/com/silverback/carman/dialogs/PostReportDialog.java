@@ -57,12 +57,12 @@ public class PostReportDialog extends DialogFragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         setCancelable(false);
         builder.setView(rootView)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                .setPositiveButton(getString(R.string.btn_confirm), (dialog, which) -> {
                     Bundle result = new Bundle();
                     result.putString("checkedItem", checkedItem);
                     getParentFragmentManager().setFragmentResult(category, result);
 
-                }).setNegativeButton(android.R.string.no, (dialog, which) -> dismiss());
+                }).setNegativeButton(getString(R.string.btn_cancel), (dialog, which) -> dismiss());
 
         return builder.create();
 

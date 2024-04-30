@@ -1,7 +1,9 @@
 package com.silverback.carman.fragments;
 
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -22,6 +24,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.ExpenseStmtsAdapter;
 import com.silverback.carman.database.CarmanDatabase;
@@ -141,6 +144,7 @@ public class ExpenseStmtsFragment extends Fragment implements
     @Override
     public void onNothingSelected(AdapterView<?> parent) {}
 
+    @SuppressWarnings("deprecation")
     @Override
     public void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts) {
         if(expenseDialog == null) expenseDialog = ExpenseStmtsDialog.newInstance();
@@ -163,7 +167,11 @@ public class ExpenseStmtsFragment extends Fragment implements
                 }
 
                 case "update" -> {
-                    ExpenseBaseDao.ExpenseStatement result = res.getParcelable("parcelable");
+                    ExpenseBaseDao.ExpenseStatement result;
+                    if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        result = requireArguments().getParcelable("parcelable", ExpenseBaseDao.ExpenseStatement.class);
+                    } else result = requireArguments().getParcelable("parcelable");
+
                     assert result != null;
                     expenseStatementList.set(position, result);
                 }

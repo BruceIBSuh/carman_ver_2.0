@@ -104,6 +104,7 @@ public class StationMapActivity extends BaseActivity implements
         public int getViewId() { return this.hashCode(); }
     }
 
+    //@SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -145,7 +146,9 @@ public class StationMapActivity extends BaseActivity implements
             binding.recyclerComments.setHasFixedSize(false);
             binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
             binding.recyclerComments.setItemViewCacheSize(15);
-            binding.recyclerComments.setDrawingCacheEnabled(true);
+            if(Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+                binding.recyclerComments.setDrawingCacheEnabled(true);
+            }
             binding.recyclerComments.setNestedScrollingEnabled(false);
             binding.recyclerComments.addOnScrollListener(scrollListener);
 
@@ -167,12 +170,14 @@ public class StationMapActivity extends BaseActivity implements
                     stationMapAdapter = new StationMapAdapter(this);
                     binding.recyclerComments.setAdapter(stationMapAdapter);
 
-                    StationGasRunnable.GasStationItem gasItem = getIntent().getParcelableExtra("gasInfo");
-                    Bundle gasBundle = getIntent().getExtras();
+                    StationGasRunnable.GasStationItem gasItem;
+                    if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        gasItem = getIntent().getParcelableExtra("gasInfo", StationGasRunnable.GasStationItem.class);
+                    } else gasItem = getIntent().getParcelableExtra("gasInfo");
 
+                    Bundle gasBundle = getIntent().getExtras();
                     if (gasItem != null && gasBundle != null) {
                         showGasStationInfo(logo, gasItem, gasBundle);
-
                         distance = (int)gasItem.distance;
                         srchRadius = Integer.parseInt(mSettings.getString(Constants.GAS_SEARCH_RADIUS, "5,000").replace(",", ""));
                     }
@@ -185,9 +190,12 @@ public class StationMapActivity extends BaseActivity implements
                     evBinding = MapEvInfoBinding.inflate(getLayoutInflater());
                     binding.frameStnInfo.addView(evBinding.getRoot());
 
-                    StationEvRunnable.EvChargerItem evItem = getIntent().getParcelableExtra("evChargerItem");
-                    Bundle evBundle = getIntent().getExtras();
+                    StationEvRunnable.EvChargerItem evItem;
+                    if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        evItem = getIntent().getParcelableExtra("evChargerItem", StationEvRunnable.EvChargerItem.class);
+                    } else evItem = getIntent().getParcelableExtra("gasInfo");
 
+                    Bundle evBundle = getIntent().getExtras();
                     binding.recyclerComments.removeOnScrollListener(scrollListener);
                     stationMapAdapter = new StationMapAdapter(this);
                     binding.recyclerComments.setAdapter(stationMapAdapter);
@@ -206,7 +214,13 @@ public class StationMapActivity extends BaseActivity implements
                     hydroBinding = MapHydroInfoBinding.inflate(getLayoutInflater());
                     binding.frameStnInfo.addView(hydroBinding.getRoot());
 
-                    StationHydroStnRunnable.HydroStationModel hydroInfo = getIntent().getParcelableExtra("hydroModel");
+                    StationHydroStnRunnable.HydroStationModel hydroInfo;
+                    if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        hydroInfo = getIntent().getParcelableExtra(
+                                "hydroModel", StationHydroStnRunnable.HydroStationModel.class
+                        );
+                    } else hydroInfo = getIntent().getParcelableExtra("hydroModel");
+
                     Bundle hydroBundle = getIntent().getExtras();
 
                     binding.recyclerComments.removeOnScrollListener(scrollListener);

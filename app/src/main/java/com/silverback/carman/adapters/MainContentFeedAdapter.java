@@ -1,16 +1,21 @@
 package com.silverback.carman.adapters;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Insets;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.view.WindowMetrics;
 import android.view.animation.Animation;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -165,6 +170,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     }
 
 
+    //@SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         contentType = MainContentFragment.ContentType.values()[position];
@@ -222,13 +228,34 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
                 adsBinding.getRoot().addView(adView);
 
-                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
-                Display display = wm.getDefaultDisplay();
-                DisplayMetrics outMetrics = new DisplayMetrics();
-                display.getMetrics(outMetrics);
-                float pxWidth = outMetrics.widthPixels;
-                float density = outMetrics.density;
-                int adWidth = (int) (pxWidth / density);
+                int adWidth;
+                DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+
+                if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    WindowMetrics windowMetrics = ((Activity)context).getWindowManager().getCurrentWindowMetrics();
+                    Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+                    int pxWidth = windowMetrics.getBounds().width() - insets.left - insets.right;
+                    float density = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ?
+                            windowMetrics.getDensity() : metrics.density;
+                    adWidth = (int) (pxWidth / density);
+
+
+                } else {
+                    WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
+                    Display display = wm.getDefaultDisplay();
+                    display.getMetrics(metrics);
+                    float pxWidth = metrics.widthPixels;
+                    adWidth = (int) (pxWidth / metrics.density);
+
+                }
+
+//                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+//                Display display = wm.getDefaultDisplay();
+//                DisplayMetrics outMetrics = new DisplayMetrics();
+//                display.getMetrics(outMetrics);
+//                float pxWidth = outMetrics.widthPixels;
+//                float density = outMetrics.density;
+//                int adWidth = (int) (pxWidth / density);
 
                 AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, adWidth);
                 AdRequest adRequest = new AdRequest.Builder().build();
