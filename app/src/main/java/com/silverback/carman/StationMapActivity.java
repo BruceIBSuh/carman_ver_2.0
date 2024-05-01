@@ -104,7 +104,7 @@ public class StationMapActivity extends BaseActivity implements
         public int getViewId() { return this.hashCode(); }
     }
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -217,13 +217,11 @@ public class StationMapActivity extends BaseActivity implements
 
                     StationHydroStnRunnable.HydroStationModel hydroInfo;
                     if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        hydroInfo = getIntent().getParcelableExtra(
-                                "hydroModel", StationHydroStnRunnable.HydroStationModel.class
-                        );
+                        hydroInfo = getIntent().getParcelableExtra ("hydroModel",
+                                StationHydroStnRunnable.HydroStationModel.class);
                     } else hydroInfo = getIntent().getParcelableExtra("hydroModel");
 
                     Bundle hydroBundle = getIntent().getExtras();
-
                     binding.recyclerComments.removeOnScrollListener(scrollListener);
                     stationMapAdapter = new StationMapAdapter(this);
                     binding.recyclerComments.setAdapter(stationMapAdapter);
