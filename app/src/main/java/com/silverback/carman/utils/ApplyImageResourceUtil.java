@@ -49,25 +49,22 @@ public class ApplyImageResourceUtil {
         mContext = context;
     }
 
-    // DEPRECATED: getDefaultDisplay() and getMetrics()
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     private Point getDisplaySize() {
-        Point size;
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             WindowMetrics windowMetrics = ((Activity)mContext).getWindowManager().getCurrentWindowMetrics();
-            Insets insets = windowMetrics.getWindowInsets()
-                    .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+            Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+
             int x = windowMetrics.getBounds().width() - insets.left - insets.right;
             int y = windowMetrics.getBounds().height() - insets.top - insets.bottom;
-            size = new Point(x, y);
+            return new Point(x, y);
         } else {
             WindowManager wm = (WindowManager)mContext.getSystemService(Context.WINDOW_SERVICE);
             Display display = wm.getDefaultDisplay();
-            size = new Point();
+            Point size = new Point();
             display.getSize(size);
+            return size;
         }
-
-        return size;
     }
 
     public int getImageOrientation(Uri uri) {

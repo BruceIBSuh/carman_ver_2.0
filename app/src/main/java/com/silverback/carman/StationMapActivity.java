@@ -158,6 +158,7 @@ public class StationMapActivity extends BaseActivity implements
 
             int distance = 0;
             int srchRadius = 0;
+
             switch (stn) {
                 case GAS -> {
                     actionBar.setTitle(getString(R.string.map_title_gas));
@@ -193,7 +194,7 @@ public class StationMapActivity extends BaseActivity implements
                     StationEvRunnable.EvChargerItem evItem;
                     if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         evItem = getIntent().getParcelableExtra("evChargerItem", StationEvRunnable.EvChargerItem.class);
-                    } else evItem = getIntent().getParcelableExtra("gasInfo");
+                    } else evItem = getIntent().getParcelableExtra("evChargerItem");
 
                     Bundle evBundle = getIntent().getExtras();
                     binding.recyclerComments.removeOnScrollListener(scrollListener);

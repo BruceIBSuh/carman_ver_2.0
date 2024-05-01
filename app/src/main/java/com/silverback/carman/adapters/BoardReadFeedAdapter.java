@@ -202,7 +202,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
     }
 
-    //@SuppressLint("deprecation")
+    //@SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         switch (position) {
@@ -234,32 +234,22 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                 int adWidth;
                 DisplayMetrics metrics = context.getResources().getDisplayMetrics();
 
-                // DEPRECATED: WindowManager.getDefaultDisplay()
                 if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     WindowMetrics windowMetrics = ((Activity)context).getWindowManager().getCurrentWindowMetrics();
                     Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
                     int x = windowMetrics.getBounds().width() - insets.left - insets.right;
-//                    int y = windowMetrics.getBounds().height() - insets.top - insets.bottom;
-//                    DisplayMetrics displayMetrics = new DisplayMetrics();
-                    adWidth = (int)(x / metrics.density);
+
+                    float density = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ?
+                            windowMetrics.getDensity() : metrics.density;
+                    adWidth = (int)(x / density);
 
                 } else {
                     WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
                     Display display = wm.getDefaultDisplay();
-//                    DisplayMetrics outMetrics = new DisplayMetrics();
                     display.getMetrics(metrics);
                     float pxWidth = metrics.widthPixels;
-                    float density = metrics.density;
-                    adWidth = (int) (pxWidth / density);
+                    adWidth = (int) (pxWidth / metrics.density);
                 }
-
-//                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
-//                Display display = wm.getDefaultDisplay();
-//                DisplayMetrics outMetrics = new DisplayMetrics();
-//                display.getMetrics(outMetrics);
-//                float pxWidth = outMetrics.widthPixels;
-//                float density = outMetrics.density;
-//                int adWidth = (int) (pxWidth / density);
 
                 AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, adWidth);
                 AdRequest adRequest = new AdRequest.Builder().build();
@@ -346,20 +336,15 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             WindowMetrics windowMetrics = ((Activity)context).getWindowManager().getCurrentWindowMetrics();
             Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
             width = windowMetrics.getBounds().width() - insets.left - insets.right;
-//            height = windowMetrics.getBounds().height() - insets.top - insets.bottom;
+
         } else {
             WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
             Display display = wm.getDefaultDisplay();
-            DisplayMetrics outMetrics = new DisplayMetrics();
+            DisplayMetrics outMetrics = context.getResources().getDisplayMetrics();
             display.getMetrics(outMetrics);
             width = outMetrics.widthPixels;
         }
 
-//        WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
-//        DisplayMetrics metrics = new DisplayMetrics();
-//        wm.getDefaultDisplay().getMetrics(metrics);
-//        int width = metrics.widthPixels;
-//        int youtubeHeight = (width * 9) / 16;
 
         ViewGroup.LayoutParams params = new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,

@@ -44,7 +44,6 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
             binding.tvMsgSetting.setText(spanned);
         } else binding.tvMsgSetting.setText(Html.fromHtml(msg));
 
-        //binding.tvMsgSetting.setText(Html.fromHtml(getString(R.string.msg_bottomsheet_perm)));
 
         Bundle result = new Bundle();
         binding.btnConsent.setOnClickListener(view -> {

@@ -1,17 +1,27 @@
 package com.silverback.carman.dialogs;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.Dialog;
+import android.content.Context;
 import android.content.pm.ActivityInfo;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowMetrics;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.OnBackPressedDispatcher;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
 import com.silverback.carman.R;
@@ -34,7 +44,7 @@ public class YoutubeDialogFragment extends DialogFragment {
         this.videoId = requireArguments().getString("videoId");
     }
 
-    @SuppressLint("setJavaScriptEnabled")
+    //@SuppressWarnings({"setJavaScriptEnabled", "deprecation"})
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup parent, Bundle savedInstanceState) {
@@ -54,34 +64,71 @@ public class YoutubeDialogFragment extends DialogFragment {
             }
         });
 
-        DisplayMetrics metrics = new DisplayMetrics();
-        requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
-        int width = (int)(metrics.widthPixels / metrics.density);
+        DisplayMetrics metrics = requireContext().getResources().getDisplayMetrics();
+        int width;
+
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowMetrics windowMetrics = requireActivity().getWindowManager().getCurrentWindowMetrics();
+            Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+
+            int pxWidth = windowMetrics.getBounds().width() - insets.left - insets.right;
+            float density = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ?
+                    windowMetrics.getDensity() : metrics.density;
+            width = (int)(pxWidth / density);
+        } else width = (int) (metrics.widthPixels / metrics.density);
+
         int height = (width * 9) / 16 ;
 
         String htmlData = getHTMLData(videoId, width, height);
         webview.loadData(htmlData, "text/html", "utf-8");
 
         return view;
-
     }
 
+
+    @SuppressWarnings("deprecation")
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        return new Dialog(requireActivity(), android.R.style.Theme_Material_NoActionBar_Fullscreen) {
-            @Override
-            public void onBackPressed() {
-                getParentFragmentManager().setFragmentResult("youtube", new Bundle());
-                dismiss();
-            }
-        };
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requireActivity().getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    getParentFragmentManager().setFragmentResult("youtube", new Bundle());
+                    dismiss();
+                }
+            });
+
+            return new Dialog(requireActivity(), android.R.style.Theme_Material_NoActionBar_Fullscreen);
+
+        } else {
+            return new Dialog(requireActivity(), android.R.style.Theme_Material_NoActionBar_Fullscreen) {
+                @Override
+                public void onBackPressed() {
+                    getParentFragmentManager().setFragmentResult("youtube", new Bundle());
+                    dismiss();
+                }
+            };
+        }
+
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
     }
+
+//    @Override
+//    public void onAttach(@NonNull Context context) {
+//        super.onAttach(context);
+//        requireActivity().getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+//            @Override
+//            public void handleOnBackPressed() {
+//                getParentFragmentManager().setFragmentResult("youtube", new Bundle());
+//                dismiss();
+//            }
+//        });
+//    }
 
     @Override
     public void onDestroyView() {
@@ -121,9 +168,6 @@ public class YoutubeDialogFragment extends DialogFragment {
             customView = view;
             originalOrientation = requireActivity().getRequestedOrientation();
             customViewCallback = callback;
-
-            DisplayMetrics metrics = new DisplayMetrics();
-            requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
 
             webview.setVisibility(View.GONE);
             frameLayout.setVisibility(View.VISIBLE);

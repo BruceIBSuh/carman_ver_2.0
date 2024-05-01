@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -170,7 +171,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     }
 
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         contentType = MainContentFragment.ContentType.values()[position];
@@ -240,14 +241,15 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                     adWidth = (int) (pxWidth / density);
 
 
-                } else {
-                    WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
-                    Display display = wm.getDefaultDisplay();
-                    display.getMetrics(metrics);
-                    float pxWidth = metrics.widthPixels;
-                    adWidth = (int) (pxWidth / metrics.density);
-
-                }
+                } else adWidth = (int) (metrics.widthPixels / metrics.density);
+//                    WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
+//                    Display display = wm.getDefaultDisplay();
+//                    display.getMetrics(metrics);
+//                    float pxWidth = metrics.widthPixels;
+//                    Log.d("Adview_Width", String.valueOf(pxWidth));
+//                    adWidth = (int) (metrics.widthPixels / metrics.density);
+//
+//                }
 
 //                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
 //                Display display = wm.getDefaultDisplay();

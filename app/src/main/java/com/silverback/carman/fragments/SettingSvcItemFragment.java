@@ -64,9 +64,7 @@ public class SettingSvcItemFragment extends Fragment implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            requireActivity().getWindow().setDecorFitsSystemWindows(false);
-        } else requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+
 
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
@@ -92,6 +90,10 @@ public class SettingSvcItemFragment extends Fragment implements
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            requireActivity().getWindow().setDecorFitsSystemWindows(false);
+        } else requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+
         binding = SettingFragmentChklstBinding.inflate(inflater, container, false);
         binding.recyclerChklist.setHasFixedSize(true);
         binding.recyclerChklist.setLayoutManager(new LinearLayoutManager(getActivity()));
@@ -109,17 +111,20 @@ public class SettingSvcItemFragment extends Fragment implements
             }
         });
 
-
         binding.getRoot().setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @NonNull
             @RequiresApi(30)
             @Override
             public WindowInsets onApplyWindowInsets(@NonNull View view, @NonNull WindowInsets windowInsets) {
-                int topInset = windowInsets.getInsets(WindowInsets.Type.statusBars()).top;
-                int imeHeight = windowInsets.getInsets(WindowInsets.Type.ime()).bottom;
-                int naviHeight = windowInsets.getInsets(WindowInsets.Type.navigationBars()).bottom;
-                int bottomInset = (imeHeight == 0)? naviHeight + 100 : imeHeight;
-                binding.getRoot().setPadding(0, topInset, 0, bottomInset);
+                if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    int imeHeight = windowInsets.getInsets(WindowInsets.Type.ime()).bottom;
+                    binding.getRoot().setPadding(0, 0, 0, imeHeight);
+                }
+                //int topInset = windowInsets.getInsets(WindowInsets.Type.statusBars()).top;
+
+                //int naviHeight = windowInsets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+                //int bottomInset = (imeHeight == 0)? naviHeight + 100 : imeHeight;
+
 
                 return windowInsets;
             }

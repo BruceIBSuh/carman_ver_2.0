@@ -5,7 +5,7 @@ buildscript {
         agp_version1 = '8.3.0'
         agp_version2 = '8.3.1'
         agp_version3 = '8.3.2'
-        agp_version4 = '8.3.2'
+        agp_version4 = '8.4.0'
     }
     repositories {
         google()
@@ -20,7 +20,7 @@ buildscript {
 }
 
 allprojects {
-    tasks.withType(JavaCompile).configureEach {
+    tasks.withType(JavaCompile).configureEach {2
         options.compilerArgs << "-Xlint:unchecked" << "-Xlint:deprecation"
     }
 

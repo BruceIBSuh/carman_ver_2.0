@@ -147,7 +147,7 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
 
-    //@SuppressLint("deprecation")
+    //@SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -265,28 +265,25 @@ public class BoardReadFragment extends DialogFragment implements
         return requireDialog();
     }
 
-    //@SuppressLint("deprecation")
+    //@SuppressWarnings("deprecation")
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        DisplayMetrics metrics = requireContext().getResources().getDisplayMetrics();
 
+        DisplayMetrics metrics = requireContext().getResources().getDisplayMetrics();
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             WindowMetrics windowMetrics = requireActivity().getWindowManager().getCurrentWindowMetrics();
-            Insets insets = windowMetrics.getWindowInsets()
-                    .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+            Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
             int x = windowMetrics.getBounds().width() - insets.left - insets.right;
-            //int y = windowMetrics.getBounds().height() - insets.top - insets.bottom;
-            youtubeWidth = (int)(x / metrics.density);
+            float density = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ?
+                    windowMetrics.getDensity() : metrics.density;
+            youtubeWidth = (int)(x / density);
 
-        } else {
-            requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
-            youtubeWidth = (int)(metrics.widthPixels / metrics.density);
-        }
+        } else youtubeWidth = (int)(metrics.widthPixels / metrics.density);
+//            requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
+//            youtubeWidth = (int)(metrics.widthPixels / metrics.density);
+//        }
 
-//        DisplayMetrics metrics = new DisplayMetrics();
-//        requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
-//        youtubeWidth = (int)(metrics.widthPixels / metrics.density);
         youtubeHeight = (youtubeWidth * 9) / 16;
 
         imgViewModel.getGlideDrawableTarget().observe(this, drawable -> {
