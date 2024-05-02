@@ -10,8 +10,6 @@ import android.os.Build;
 import android.os.Process;
 import android.util.Log;
 
-import androidx.annotation.NonNull;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
@@ -20,7 +18,7 @@ public class GeocoderReverseRunnable implements Runnable {
 
     private final Context context;
     private final GeocoderMethods geocoderTask;
-    private List<Address> addressList;
+    private List<Address> addrsList;
 
     interface GeocoderMethods {
         Location getLocation();
@@ -41,29 +39,18 @@ public class GeocoderReverseRunnable implements Runnable {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
         geocoderTask.setGeocoderThread(Thread.currentThread());
         Location location = geocoderTask.getLocation();
-        Geocoder geocoder = new Geocoder(context, Locale.getDefault());
+        Geocoder geocoder = new Geocoder(context, Locale.KOREAN);
 
         try {
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                new Geocoder.GeocodeListener() {
-                    @Override
-                    public void onGeocode(@NonNull List<Address> list) {
-                        Log.d("GeocoderReverse", list.toString());
-                        addressList = list;
-                        geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3, this);
-                    }
-                };
-            } else addressList = geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3);
+                geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3, addrs -> {
+                    this.addrsList = addrs;
+                    setAddressByLocation(addrs);
+                });
 
-            if(addressList == null || addressList.isEmpty()) return;
-
-            for(Address addrs : addressList) {
-                if(addrs != null) {
-                    String address = addrs.getAddressLine(0).substring(5);
-                    geocoderTask.setAddress(address);
-                    geocoderTask.handleGeocoderReverseTask(GEOCODER_REVERSE_SUCCESS);
-                    break;
-                }
+            } else {
+                addrsList = geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3);
+                setAddressByLocation(addrsList);
             }
 
         } catch(IOException  | IllegalArgumentException e) {
@@ -71,5 +58,19 @@ public class GeocoderReverseRunnable implements Runnable {
             geocoderTask.handleGeocoderReverseTask(GEOCODER_REVERSE_FAIL);
         }
 
+    }
+
+    private void setAddressByLocation(List<Address> addrsList) {
+        if(addrsList == null || addrsList.isEmpty()) return;
+        for(Address addrs : addrsList) {
+            Log.d("AddressList", String.valueOf(addrs));
+            if(addrs != null) {
+                String address = addrs.getAddressLine(0).substring(5);
+                Log.d("Address", addrs.getAdminArea());
+                geocoderTask.setAddress(address);
+                geocoderTask.handleGeocoderReverseTask(GEOCODER_REVERSE_SUCCESS);
+                break;
+            }
+        }
     }
 }

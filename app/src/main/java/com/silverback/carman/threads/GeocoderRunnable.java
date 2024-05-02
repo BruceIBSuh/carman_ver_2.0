@@ -8,6 +8,7 @@ import android.os.Build;
 import android.os.Process;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import java.io.IOException;
 import java.util.List;
@@ -40,32 +41,40 @@ public class GeocoderRunnable implements Runnable {
         geocoderTask.setGeocoderThread(Thread.currentThread());
 
         String locationName = geocoderTask.getGeocoderAddress();
-        Geocoder geocoder = new Geocoder(context, Locale.getDefault());
+        Geocoder geocoder = new Geocoder(context, Locale.KOREAN);
 
-        // DEPRECATION: getFromLocationName() as of Android 33(Q)
         try {
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                new Geocoder.GeocodeListener() {
+                geocoder.getFromLocationName(locationName, 2,  new Geocoder.GeocodeListener(){
                     @Override
-                    public void onGeocode(@NonNull List<Address> list) {
-                        addrsList = list;
+                    public void onGeocode(@NonNull List<Address> addresses) {
+                        setLocationFromAddress(addresses);
                     }
-                };
-            } else addrsList = geocoder.getFromLocationName(locationName, 2);
-
-            if(addrsList == null || addrsList.isEmpty()) return;
-
-            for(Address addrs : addrsList) {
-                if(addrs.hasLatitude() && addrs.hasLongitude()) {
-                    geocoderLocation.setLatitude(addrs.getLatitude());
-                    geocoderLocation.setLongitude(addrs.getLongitude());
-                    geocoderTask.setGeocoderLocation(geocoderLocation);
-                    break;
-                }
+                    @Override
+                    public void onError(@Nullable String errorMessage) {
+                        Geocoder.GeocodeListener.super.onError(errorMessage);
+                        geocoderTask.setGeocoderException(errorMessage);
+                    }
+                });
+            } else {
+                addrsList = geocoder.getFromLocationName(locationName, 2);
+                setLocationFromAddress(addrsList);
             }
 
         } catch(IOException e) {
             geocoderTask.setGeocoderException(e.getMessage());
+        }
+    }
+
+    private void setLocationFromAddress(List<Address> addressList) {
+        if(addrsList == null || addrsList.isEmpty()) return;
+        for(Address addrs : addrsList) {
+            if(addrs.hasLatitude() && addrs.hasLongitude()) {
+                geocoderLocation.setLatitude(addrs.getLatitude());
+                geocoderLocation.setLongitude(addrs.getLongitude());
+                geocoderTask.setGeocoderLocation(geocoderLocation);
+                break;
+            }
         }
     }
 }

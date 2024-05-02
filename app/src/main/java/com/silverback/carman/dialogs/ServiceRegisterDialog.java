@@ -179,7 +179,10 @@ public class ServiceRegisterDialog extends DialogFragment implements
 
         dialog.setOnShowListener(dialogInterface -> {
             Button btn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            btn.setOnClickListener(view -> setGeocoderLocation());
+            btn.setOnClickListener(view -> {
+                binding.progbarRegister.setVisibility(View.VISIBLE);
+                fetchGeocoderLocation();
+            });
         });
 
         return dialog;
@@ -294,7 +297,6 @@ public class ServiceRegisterDialog extends DialogFragment implements
             binding.progbarLocation.setVisibility(View.GONE);
         });
 
-
         locationModel.getAddress().observe(this, address -> {
             binding.rootviewRegister.removeView(binding.progbarLocation);
             mAddress = address;
@@ -318,14 +320,16 @@ public class ServiceRegisterDialog extends DialogFragment implements
         );
     }
 
-    private void setGeocoderLocation() {
+
+    private void fetchGeocoderLocation() {
         if(isLocationFetched && mLocation != null && mAddress != null) registerService();
         else {
             mAddress = binding.spinnerSido.getSelectedItem() + " "
                     + sigunAdapter.getItem(tmpSigunPos).getAreaName() + " "
                     + binding.etAddrsDetail.getText();
 
-            geocoderTask = ThreadManager.getInstance().startGeocoderTask(getContext(), locationModel, mAddress);
+            geocoderTask = ThreadManager.getInstance().startGeocoderTask(
+                    getContext(), locationModel, mAddress);
             locationModel.getGeocoderLocation().observe(this, location -> {
                 mLocation = location;
                 registerService();
@@ -458,13 +462,11 @@ public class ServiceRegisterDialog extends DialogFragment implements
         };
 
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            permUtil.checkRuntimeMultiPerm(
-                    requireActivity(), perms, rationale, this::setReverseGeocoderAddrs
-            );
+            permUtil.checkRuntimeMultiPerm(requireActivity(),
+                    perms, rationale, this::setReverseGeocoderAddrs);
         } else {
-            permUtil.checkRuntimeSinglePerm(
-                    requireActivity(), perms[0], rationale, this::setReverseGeocoderAddrs
-            );
+            permUtil.checkRuntimeSinglePerm(requireActivity(),
+                    perms[0], rationale, this::setReverseGeocoderAddrs);
         }
     }
 
@@ -498,6 +500,4 @@ public class ServiceRegisterDialog extends DialogFragment implements
             userName = result.getData().getStringExtra("userName");
         }
     }
-
-
 }
