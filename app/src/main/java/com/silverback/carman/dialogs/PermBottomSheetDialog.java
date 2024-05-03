@@ -28,7 +28,7 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
     }
 
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,

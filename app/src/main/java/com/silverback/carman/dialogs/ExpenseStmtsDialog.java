@@ -85,7 +85,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         return new ExpenseStmtsDialog();
     }
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

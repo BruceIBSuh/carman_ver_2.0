@@ -90,8 +90,8 @@
     <string name="main_gas_no_lpg">%sm 반경내에 LPG 충전소가 없습니다\n\n 탐색 반경을 변경하세요</string>
 
     <string name="main_ev_area">설치 장소</string>
-    <string name="main_no_ev_station">%s m 반경내에서 전기충전소를 찾을 수 없습니다\n\n%s 또는 %s를 변경하세요</string>
-    <string name="main_no_hydro_station">%s km 반경내에서 수소충전소를 찾을 수 없습니다\n\n%s을 변경하세요</string>
+    <string name="main_no_ev_station">%1$s m 반경내에서 전기충전소를 찾을 수 없습니다\n\n %2$s 또는 %3$s를 변경하세요</string>
+    <string name="main_no_hydro_station">%1$s km 반경내에서 수소충전소를 찾을 수 없습니다\n\n %2$s을 변경하세요</string>
 
 
     <string name="main_subtitle_news">알립니다</string>
@@ -349,7 +349,7 @@
     <string name="board_block_title">포스트 차단하기</string>
     <string name="board_popup_block">차단</string>
     <string name="board_popup_unblock">해제</string>
-    <string name="board_block_post">%s 님의 모든 댓글과 답글을 %s합니다</string>
+    <string name="board_block_post">%1$s 님의 모든 댓글과 답글을 %2$s합니다</string>
     <string name="board_blocked_post"><![CDATA[<font color=#33B5E5>차단된 글입니다</font>]]></string>
 
     <string name="setting_toolbar_title">앱 설정 및 정보 </string>

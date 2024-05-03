@@ -33,7 +33,7 @@ public class GeocoderReverseRunnable implements Runnable {
         this.geocoderTask = geocoderTask;
     }
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);

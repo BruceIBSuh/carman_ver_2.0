@@ -44,7 +44,7 @@ public class MainEmptyFragment extends Fragment {
         this.callback = callback;
     }
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

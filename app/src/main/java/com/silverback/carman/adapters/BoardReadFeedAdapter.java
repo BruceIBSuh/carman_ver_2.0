@@ -1,15 +1,12 @@
 package com.silverback.carman.adapters;
 
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Insets;
-import android.graphics.Point;
 import android.os.Build;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.Display;
 import android.view.LayoutInflater;
@@ -202,7 +199,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
     }
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         switch (position) {
@@ -315,7 +312,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         callback.onCommentSwitchChanged(isChecked);
     }
 
-    //@SuppressLint("deprecation")
+    @SuppressWarnings("deprecation")
     private void readPostContent(CustomPostingObject obj) {
         final String youtubeLink =
                 "https?://(?:[0-9A-Z-]+\\.)?(?:youtu\\.be/|youtube\\.com\\S*" +
@@ -357,20 +354,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         while (m.find()) {
             String paragraph = content.substring(start, m.start());
             setContentViewLayout(parent, params, paragraph);
-
-//            if(obj.userName.equals("admin")) {
-//                WebView webView = new WebView(context);
-//                webView.setId(View.generateViewId());
-//                webView.loadData(paragraph, "text/html", "utf-8");
-//                parent.addView(webView, params);
-//                viewId = webView.getId();
-//            } else {
-//                TextView tv = new TextView(context);
-//                tv.setId(View.generateViewId());
-//                tv.setText(paragraph);
-//                parent.addView(tv, params);
-//                viewId = tv.getId();
-//            }
 
             target = (start == 0) ? postBinding.guideline.getId() : prevImageId;
 
@@ -423,24 +406,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
         if (start == 0) {
             setContentViewLayout(parent, params, content);
-//            if(obj.userName.equals("admin")) {
-//                WebView webView = new WebView(context);
-//                webView.setId(View.generateViewId());
-//                webView.loadData(content, "text/html", "utf-8");
-//                parent.addView(webView, params);
-//                viewId = webView.getId();
-//            } else {
-//                TextView tv = new TextView(context);
-//                tv.setId(View.generateViewId());
-//                tv.setText(content);
-//                parent.addView(tv, params);
-//                viewId = tv.getId();
-//            }
-
-//            TextView simpleText = new TextView(context);
-//            simpleText.setId(View.generateViewId());
-//            simpleText.setText(content);
-//            parent.addView(simpleText, params);
 
             ConstraintSet tvSet = new ConstraintSet();
             tvSet.clone(parent);
@@ -451,25 +416,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
         } else if (start < content.length()) {
             String lastParagraph = content.substring(start);
-//            TextView lastView = new TextView(context);
-//            lastView.setId(View.generateViewId());
-//            lastView.setText(lastParagraph);
-//            parent.addView(lastView, params);
-
-//            if(obj.userName.equals("admin")) {
-//                WebView webView = new WebView(context);
-//                webView.setId(View.generateViewId());
-//                webView.loadData(content, "text/html", "utf-8");
-//                parent.addView(webView, params);
-//                viewId = webView.getId();
-//            } else {
-//                TextView tv = new TextView(context);
-//                tv.setId(View.generateViewId());
-//                tv.setText(content);
-//                parent.addView(tv, params);
-//                viewId = tv.getId();
-//            }
-
             setContentViewLayout(parent, params, lastParagraph);
 
             ConstraintSet tvSet = new ConstraintSet();

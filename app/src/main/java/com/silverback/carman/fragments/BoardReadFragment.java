@@ -6,7 +6,6 @@ import static com.silverback.carman.adapters.BoardReadFeedAdapter.COMMENT_LIST;
 
 import android.annotation.SuppressLint;
 import android.app.ActionBar;
-import android.app.Activity;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -147,7 +146,7 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -265,7 +264,7 @@ public class BoardReadFragment extends DialogFragment implements
         return requireDialog();
     }
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -280,10 +279,6 @@ public class BoardReadFragment extends DialogFragment implements
             youtubeWidth = (int)(x / density);
 
         } else youtubeWidth = (int)(metrics.widthPixels / metrics.density);
-//            requireActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
-//            youtubeWidth = (int)(metrics.widthPixels / metrics.density);
-//        }
-
         youtubeHeight = (youtubeWidth * 9) / 16;
 
         imgViewModel.getGlideDrawableTarget().observe(this, drawable -> {
@@ -387,7 +382,7 @@ public class BoardReadFragment extends DialogFragment implements
         return false;
     }
 
-    //@SuppressLint("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onPostEvaluation(boolean isLike) {
         Vibrator vib = ContextCompat.getSystemService(requireContext(), Vibrator.class);

@@ -1,7 +1,5 @@
 package com.silverback.carman.adapters;
 
-
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.Uri;
 import android.os.Build;
@@ -161,7 +159,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
 
     }
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int pos, @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
@@ -354,7 +352,7 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                 }
             };
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     private void checkReplyUserIdBlocked(ViewHolder holder, String replyUserId, String content) {
         viewerRef.collection("blocklist").document(replyUserId).get()
                 .addOnSuccessListener(doc -> {
@@ -391,13 +389,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
         });
     }
 
-    /**
-     * This method is called when the popup window block item of the comment adapter clicks as
-     * the reply list stays open in order to sync the boolean value, then the comment adapter
-     * calls notifyItemRangeChanged() to block or unblock any reply if the reply id equals the
-     * comment id.
-     * @param isBlocked comment is blocked or unblocked by the comment popup window.
-     */
     public void setReplyUserBlocked(boolean isBlocked) {
         this.isBlocked = isBlocked;
     }

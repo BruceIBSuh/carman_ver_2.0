@@ -64,8 +64,6 @@ public class SettingSvcItemFragment extends Fragment implements
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-
-
         mRoom = CarmanDatabase.getDatabaseInstance(getContext());
         mSettings = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
@@ -86,13 +84,10 @@ public class SettingSvcItemFragment extends Fragment implements
     }
 
 
+    @SuppressWarnings("deprecation")
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            requireActivity().getWindow().setDecorFitsSystemWindows(false);
-        } else requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         binding = SettingFragmentChklstBinding.inflate(inflater, container, false);
         binding.recyclerChklist.setHasFixedSize(true);
@@ -117,14 +112,12 @@ public class SettingSvcItemFragment extends Fragment implements
             @Override
             public WindowInsets onApplyWindowInsets(@NonNull View view, @NonNull WindowInsets windowInsets) {
                 if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    requireActivity().getWindow().setDecorFitsSystemWindows(true);
                     int imeHeight = windowInsets.getInsets(WindowInsets.Type.ime()).bottom;
                     binding.getRoot().setPadding(0, 0, 0, imeHeight);
+                } else {
+                    requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
                 }
-                //int topInset = windowInsets.getInsets(WindowInsets.Type.statusBars()).top;
-
-                //int naviHeight = windowInsets.getInsets(WindowInsets.Type.navigationBars()).bottom;
-                //int bottomInset = (imeHeight == 0)? naviHeight + 100 : imeHeight;
-
 
                 return windowInsets;
             }
@@ -235,7 +228,6 @@ public class SettingSvcItemFragment extends Fragment implements
                 Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
             }
         }
-
     }
 
     private void addNewItem(Bundle result) {

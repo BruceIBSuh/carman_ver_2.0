@@ -330,6 +330,7 @@ public class ServiceRegisterDialog extends DialogFragment implements
 
             geocoderTask = ThreadManager.getInstance().startGeocoderTask(
                     getContext(), locationModel, mAddress);
+
             locationModel.getGeocoderLocation().observe(this, location -> {
                 mLocation = location;
                 registerService();
@@ -353,11 +354,13 @@ public class ServiceRegisterDialog extends DialogFragment implements
         isRegistered = false;
         binding.progbarRegister.setVisibility(View.VISIBLE);
 
-        final int color = ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark);
+        final int color = ContextCompat.getColor(requireContext(), android.R.color.holo_orange_dark);
         ColorFilter filter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(color, BlendModeCompat.SRC_ATOP);
         binding.progbarRegister.getIndeterminateDrawable().setColorFilter(filter);
 
+
         if(TextUtils.isEmpty(binding.etAddrsDetail.getText())) {
+
             final String msg = getString(R.string.svc_no_addrs_detail);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             binding.rootviewRegister.removeView(binding.progbarRegister);

@@ -6,6 +6,7 @@ import android.location.Geocoder;
 import android.location.Location;
 import android.os.Build;
 import android.os.Process;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,7 +20,6 @@ public class GeocoderRunnable implements Runnable {
     private final Context context;
     private final GeocoderMethods geocoderTask;
     private final Location geocoderLocation;
-    private List<Address> addrsList;
 
     interface GeocoderMethods {
         void setGeocoderThread(Thread thread);
@@ -34,13 +34,14 @@ public class GeocoderRunnable implements Runnable {
        geocoderLocation = new Location("geocoderLocation");
     }
 
-    //@SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
     @Override
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
         geocoderTask.setGeocoderThread(Thread.currentThread());
 
         String locationName = geocoderTask.getGeocoderAddress();
+        Log.d("GeocoderRunnable", locationName);
         Geocoder geocoder = new Geocoder(context, Locale.KOREAN);
 
         try {
@@ -50,14 +51,16 @@ public class GeocoderRunnable implements Runnable {
                     public void onGeocode(@NonNull List<Address> addresses) {
                         setLocationFromAddress(addresses);
                     }
+
                     @Override
                     public void onError(@Nullable String errorMessage) {
                         Geocoder.GeocodeListener.super.onError(errorMessage);
                         geocoderTask.setGeocoderException(errorMessage);
                     }
                 });
+
             } else {
-                addrsList = geocoder.getFromLocationName(locationName, 2);
+                List<Address> addrsList = geocoder.getFromLocationName(locationName, 2);
                 setLocationFromAddress(addrsList);
             }
 
@@ -66,7 +69,7 @@ public class GeocoderRunnable implements Runnable {
         }
     }
 
-    private void setLocationFromAddress(List<Address> addressList) {
+    private void setLocationFromAddress(List<Address> addrsList) {
         if(addrsList == null || addrsList.isEmpty()) return;
         for(Address addrs : addrsList) {
             if(addrs.hasLatitude() && addrs.hasLongitude()) {
