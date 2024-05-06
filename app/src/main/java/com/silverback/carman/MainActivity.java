@@ -199,7 +199,6 @@ public class MainActivity extends BaseActivity implements
             runOnUiThread(() -> binding.mainTopFrame.viewpagerPrice.setAdapter(mainPricePagerAdapter));
         }).start();
 
-
         progbtnList = new ArrayList<>();
         progbtnList.add(binding.progbtnGas);
         progbtnList.add(binding.progbtnSvc);

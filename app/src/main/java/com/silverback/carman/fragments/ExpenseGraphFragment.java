@@ -66,19 +66,19 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         super.onViewCreated(view, savedInstancestate);
 
         fragmentSharedModel.getExpenseCategory().observe(getViewLifecycleOwner(), category -> {
-            switch(ExpenseEnum.values()[category]) {
-                case TotalExpense:
+            switch (ExpenseEnum.values()[category]) {
+                case TotalExpense -> {
                     gasCategory = Constants.GAS;
                     svcCategory = Constants.SVC;
-                    break;
-                case GasExpense:
+                }
+                case GasExpense -> {
                     gasCategory = Constants.GAS;
                     svcCategory = -1;
-                    break;
-                case SvcExpense:
+                }
+                case SvcExpense -> {
                     gasCategory = -1;
                     svcCategory = Constants.SVC;
-                    break;
+                }
             }
 
             loadTotalExpense(targetYear, gasCategory, svcCategory);
@@ -125,19 +125,20 @@ public class ExpenseGraphFragment extends Fragment implements View.OnClickListen
         for (ExpenseBaseDao.ExpenseByMonth monthlyExpense : data) {
             int month = Integer.parseInt(sdf.format(monthlyExpense.dateTime));
             switch (month) {
-                case 1: monthlyTotal[0] += monthlyExpense.totalExpense; break;
-                case 2: monthlyTotal[1] += monthlyExpense.totalExpense; break;
-                case 3: monthlyTotal[2] += monthlyExpense.totalExpense; break;
-                case 4: monthlyTotal[3] += monthlyExpense.totalExpense; break;
-                case 5: monthlyTotal[4] += monthlyExpense.totalExpense; break;
-                case 6: monthlyTotal[5] += monthlyExpense.totalExpense; break;
-                case 7: monthlyTotal[6] += monthlyExpense.totalExpense; break;
-                case 8: monthlyTotal[7] += monthlyExpense.totalExpense; break;
-                case 9: monthlyTotal[8] += monthlyExpense.totalExpense; break;
-                case 10: monthlyTotal[9] += monthlyExpense.totalExpense; break;
-                case 11: monthlyTotal[10] += monthlyExpense.totalExpense; break;
-                case 12: monthlyTotal[11] += monthlyExpense.totalExpense; break;
-                default: break;
+                case 1 -> monthlyTotal[0] += monthlyExpense.totalExpense;
+                case 2 -> monthlyTotal[1] += monthlyExpense.totalExpense;
+                case 3 -> monthlyTotal[2] += monthlyExpense.totalExpense;
+                case 4 -> monthlyTotal[3] += monthlyExpense.totalExpense;
+                case 5 -> monthlyTotal[4] += monthlyExpense.totalExpense;
+                case 6 -> monthlyTotal[5] += monthlyExpense.totalExpense;
+                case 7 -> monthlyTotal[6] += monthlyExpense.totalExpense;
+                case 8 -> monthlyTotal[7] += monthlyExpense.totalExpense;
+                case 9 -> monthlyTotal[8] += monthlyExpense.totalExpense;
+                case 10 -> monthlyTotal[9] += monthlyExpense.totalExpense;
+                case 11 -> monthlyTotal[10] += monthlyExpense.totalExpense;
+                case 12 -> monthlyTotal[11] += monthlyExpense.totalExpense;
+                default -> {
+                }
             }
         }
         return monthlyTotal;

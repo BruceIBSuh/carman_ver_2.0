@@ -126,5 +126,4 @@
         app:layout_constraintBottom_toBottomOf="@id/img_attached"
         app:layout_constraintEnd_toEndOf="@id/img_attached" />
 
-
 </androidx.constraintlayout.widget.ConstraintLayout>

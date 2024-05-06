@@ -651,7 +651,7 @@
     <string name="svc_company_carzen">카젠</string>
     <string name="svc_company_seden">세덴</string>
     <string name="svc_company_ts">TS교통안전공단</string>
-
+    <string name="title_activity_you_tube_full_screen">YouTubeFullScreen</string>
 
 
 </resources>

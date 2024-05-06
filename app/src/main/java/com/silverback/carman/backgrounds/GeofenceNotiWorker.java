@@ -154,18 +154,16 @@ public class GeofenceNotiWorker extends Worker {
         this.geoPrice = geoPrice;
 
         switch (category) {
-            case Constants.GAS:
+            case Constants.GAS -> {
                 title = context.getString(R.string.noti_geofence_title_gas);
                 extendedText = context.getResources().getString(R.string.noti_geofence_content_gas);
-                break;
-
-            case Constants.SVC: // car center
+            }
+            case Constants.SVC -> { // car center
                 title = context.getString(R.string.noti_geofence_title_svc);
                 extendedText = context.getResources().getString(R.string.noti_geofence_content_svc);
-                break;
-
-            default:
-                break;
+            }
+            default -> {
+            }
         }
 
         PendingIntent resultIntent = createResultPendingIntent(

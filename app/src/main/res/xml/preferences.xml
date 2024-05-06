@@ -12,7 +12,6 @@
         <Preference
             app:key="userImage"
             app:title="@string/pref_app_userImage" />
-
     </PreferenceCategory>
 
     <PreferenceCategory

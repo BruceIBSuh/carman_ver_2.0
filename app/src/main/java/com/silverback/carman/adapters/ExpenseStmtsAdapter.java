@@ -114,6 +114,4 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
                     return Objects.equals(oldItem, newItem);
                 }
             };
-
-
 }

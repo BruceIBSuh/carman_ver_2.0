@@ -7,7 +7,6 @@ import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
@@ -132,18 +131,10 @@ public class BoardWriteFragment extends DialogFragment implements
         binding.toolbarBoardWrite.setTitle(getString(R.string.board_write_toolbar_title));
         binding.tvWriteGuide.setText(getString(R.string.board_posting_guide));
 
-        //if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ColorFilter colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
-                    ContextCompat.getColor(requireContext(), android.R.color.holo_red_light),
-                    BlendModeCompat.SRC_ATOP);
-            binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(colorFilter);
-//        } else {
-//            binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(
-//                    ContextCompat.getColor(requireContext(), android.R.color.holo_red_light),
-//                    android.graphics.PorterDuff.Mode.SRC_IN);
-//        }
-
-
+        ColorFilter colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
+                ContextCompat.getColor(requireContext(), android.R.color.holo_red_light),
+                BlendModeCompat.SRC_ATOP);
+        binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(colorFilter);
 
         binding.toolbarBoardWrite.setNavigationOnClickListener(v -> dismiss());
         createPostWriteMenu();
@@ -294,10 +285,10 @@ public class BoardWriteFragment extends DialogFragment implements
             cbType.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             cbType.setTextColor(Color.WHITE);
             if(jsonAutoArray.isNull(i)) {
-                switch(i) {
-                    case 1: cbType.setText(R.string.pref_auto_model);break;
-                    case 2: cbType.setText(R.string.pref_engine_type);break;
-                    case 3: cbType.setText(R.string.board_filter_year);break;
+                switch (i) {
+                    case 1 -> cbType.setText(R.string.pref_auto_model);
+                    case 2 -> cbType.setText(R.string.pref_engine_type);
+                    case 3 -> cbType.setText(R.string.board_filter_year);
                 }
                 cbType.setEnabled(false);
             } else {

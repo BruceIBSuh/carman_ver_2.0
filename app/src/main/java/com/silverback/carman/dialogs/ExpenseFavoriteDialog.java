@@ -63,13 +63,9 @@ public class ExpenseFavoriteDialog extends DialogFragment {
             binding.lvFavorite.setAdapter(mAdapter);
             binding.lvFavorite.setOnItemClickListener((adapterView, v, pos, id) -> {
                 FavProviderEntity entity = (FavProviderEntity)mAdapter.getItem(pos);
-                switch(category) {
-                    case Constants.GAS:
-                        fragmentModel.getFavoriteGasEntity().setValue(entity);
-                        break;
-                    case Constants.SVC:
-                        fragmentModel.getFavoriteSvcEntity().setValue(entity);
-                        break;
+                switch (category) {
+                    case Constants.GAS -> fragmentModel.getFavoriteGasEntity().setValue(entity);
+                    case Constants.SVC -> fragmentModel.getFavoriteSvcEntity().setValue(entity);
                 }
 
                 dismiss();

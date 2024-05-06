@@ -1,7 +1,6 @@
 package com.silverback.carman.fragments;
 
 
-import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
@@ -24,7 +23,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.ExpenseStmtsAdapter;
 import com.silverback.carman.database.CarmanDatabase;
@@ -132,10 +130,10 @@ public class ExpenseStmtsFragment extends Fragment implements
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        switch(position) {
-            case TotalExpense: queryExpenseByCategory(autoId, Constants.GAS, Constants.SVC); break;
-            case GasExpense: queryExpenseByCategory(autoId, Constants.GAS, -1); break;
-            case SvcExpense: queryExpenseByCategory(autoId, -1,  Constants.SVC); break;
+        switch (position) {
+            case TotalExpense -> queryExpenseByCategory(autoId, Constants.GAS, Constants.SVC);
+            case GasExpense -> queryExpenseByCategory(autoId, Constants.GAS, -1);
+            case SvcExpense -> queryExpenseByCategory(autoId, -1, Constants.SVC);
         }
 
         fragmentModel.getExpenseCategory().setValue(position);

@@ -85,16 +85,15 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
         binding.btnNumpadBtn4.setOnClickListener(this);
         binding.btnDirectInput.setOnClickListener(this);
 
-        switch(numberType) {
-            case "distance":
+        switch (numberType) {
+            case "distance" -> {
                 isCurrency = setInputNumberPad(arrNumber, getString(R.string.unit_km));
                 binding.btnDirectInput.setVisibility(View.GONE);
-                break;
-
-            case "payment":
+            }
+            case "payment" -> {
                 isCurrency = setInputNumberPad(arrCurrency, getString(R.string.unit_won));
                 binding.btnDirectInput.setVisibility(View.GONE);
-                break;
+            }
         }
 
         binding.tvNumpadTitle.setText(itemLabel);

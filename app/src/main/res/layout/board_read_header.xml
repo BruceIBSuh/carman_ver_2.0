@@ -12,17 +12,14 @@
         android:layout_height="wrap_content"
         android:padding="16dp"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" >
+        app:layout_constraintStart_toStartOf="parent" >
 
         <TextView
             android:id="@+id/tv_like"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
             android:layout_alignTop="@id/imgbtn_like"
-            android:layout_alignBottom="@id/imgbtn_like"
-            android:layout_alignParentBottom="true"
+            android:layout_alignParentStart="true"
             android:layout_marginTop="8dp"
             android:text="@string/board_post_like" />
 
@@ -31,23 +28,22 @@
             android:layout_width="35dp"
             android:layout_height="35dp"
             android:layout_alignParentTop="true"
-            android:layout_alignParentBottom="true"
             android:layout_marginStart="8dp"
             android:layout_toEndOf="@id/tv_like"
             android:background="@android:color/transparent"
             android:contentDescription="@null"
             android:scaleType="center"
-            android:src="@drawable/imgbtn_like" />
+            android:src="@drawable/imgbtn_like"
+            tools:ignore="TouchTargetSizeCheck,SpeakableTextPresentCheck,ImageContrastCheck" />
 
         <TextView
             android:id="@+id/tv_dislike"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_toEndOf="@id/imgbtn_like"
             android:layout_alignTop="@id/imgbtn_dislike"
-            android:layout_alignBottom="@id/imgbtn_dislike"
             android:layout_marginStart="24dp"
             android:layout_marginTop="8dp"
+            android:layout_toEndOf="@id/imgbtn_like"
             android:text="@string/board_post_dislike" />
 
         <ImageButton
@@ -55,12 +51,12 @@
             android:layout_width="35dp"
             android:layout_height="35dp"
             android:layout_alignParentTop="true"
-            android:layout_alignParentBottom="true"
             android:layout_toEndOf="@id/tv_dislike"
             android:background="@android:color/transparent"
             android:contentDescription="@null"
             android:scaleType="center"
-            android:src="@drawable/imgbtn_dislike" />
+            android:src="@drawable/imgbtn_dislike"
+            tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck,ImageContrastCheck" />
     </RelativeLayout>
 
     <RelativeLayout
@@ -77,7 +73,6 @@
             android:layout_height="wrap_content"
             android:layout_alignParentStart="true"
             android:layout_alignParentTop="true"
-            android:layout_alignParentBottom="true"
             android:gravity="center_vertical"
             android:text="@string/board_comment_header"
             android:textSize="16sp"
@@ -87,23 +82,22 @@
             android:id="@+id/switch_comment"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingVertical="8dp"
-            android:layout_alignParentEnd="true"
             android:layout_alignParentTop="true"
-            android:layout_alignParentBottom="true"
+            android:layout_alignParentEnd="true"
+            android:paddingVertical="8dp"
+            android:scaleX="0.8"
+            android:scaleY="0.8"
             android:thumb="@drawable/switch_selector_thumbs"
             android:track="@drawable/switch_selector_tracks"
-            android:scaleX="0.8"
-            android:scaleY="0.8" />
+            tools:ignore="TouchTargetSizeCheck" />
 
         <TextView
             android:id="@+id/header_comment_cnt"
             android:layout_width="100dp"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
-            android:layout_alignParentBottom="true"
-            android:layout_toEndOf="@id/tv_comment_label"
             android:layout_marginStart="8dp"
+            android:layout_toEndOf="@id/tv_comment_label"
             android:gravity="start|center_vertical"
             android:text="@null"
             android:textColor="@android:color/holo_blue_light"
@@ -157,9 +151,9 @@
             android:layout_marginTop="3dp"
             android:background="@android:color/transparent"
             android:text="@string/btn_regit_comment"
-            android:textColor="@android:color/holo_blue_light"
-            android:textSize="@dimen/small" />
-
+            android:textColor="#0277BD"
+            android:textSize="@dimen/small"
+            tools:ignore="TouchTargetSizeCheck,TextSizeCheck" />
     </RelativeLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

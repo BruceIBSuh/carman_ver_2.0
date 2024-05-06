@@ -119,13 +119,6 @@ public abstract class BaseActivity extends AppCompatActivity {
     @SuppressLint("deprecation")
     public void checkNetworkState(Context context) {
         NetworkBroadcastReceiver receiver = new NetworkBroadcastReceiver(networkViewModel);
-        /*
-        IntentFilter filter = new IntentFilter();
-        filter.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
-        //ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED);
-        //getApplicationContext().registerReceiver(receiver, filter);
-        */
-
         connManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkRequest networkRequest = new NetworkRequest.Builder()
                 .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)

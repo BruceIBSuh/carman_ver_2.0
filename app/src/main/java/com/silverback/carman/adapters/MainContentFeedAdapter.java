@@ -9,13 +9,10 @@ import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.util.Log;
-import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
-import android.view.WindowManager;
 import android.view.WindowMetrics;
 import android.view.animation.Animation;
 import android.widget.FrameLayout;
@@ -62,6 +59,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private static final int BoardRecent = 0;
     private static final int BoardNotification = 3;
+    private static final String MainContentAdUnit = "ca-app-pub-4869618282845186/6530590968";
 
     private Context context;
     private MainContentFragment.ContentType contentType;
@@ -154,7 +152,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case BANNER_AD -> {
                 adsBinding = MainContentAdsBinding.inflate(inflater, parent, false);
-                adsBinding.imgviewAd.setVisibility(View.GONE);
                 return new ViewHolder(adsBinding.getRoot());
             }
 
@@ -170,8 +167,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         }
     }
 
-
-    @SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         contentType = MainContentFragment.ContentType.values()[position];
@@ -226,42 +221,13 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
             case BANNER_AD -> {
                 AdView adView = new AdView(context);
-                adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
+                adView.setAdUnitId(MainContentAdUnit);
+                adView.setAdSize(getAdSize());
+
+                adsBinding.getRoot().removeAllViews();
                 adsBinding.getRoot().addView(adView);
 
-                int adWidth;
-                DisplayMetrics metrics = context.getResources().getDisplayMetrics();
-
-                if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    WindowMetrics windowMetrics = ((Activity)context).getWindowManager().getCurrentWindowMetrics();
-                    Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
-                    int pxWidth = windowMetrics.getBounds().width() - insets.left - insets.right;
-                    float density = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ?
-                            windowMetrics.getDensity() : metrics.density;
-                    adWidth = (int) (pxWidth / density);
-
-
-                } else adWidth = (int) (metrics.widthPixels / metrics.density);
-//                    WindowManager wm = (WindowManager)context.getSystemService(Context.WINDOW_SERVICE);
-//                    Display display = wm.getDefaultDisplay();
-//                    display.getMetrics(metrics);
-//                    float pxWidth = metrics.widthPixels;
-//                    Log.d("Adview_Width", String.valueOf(pxWidth));
-//                    adWidth = (int) (metrics.widthPixels / metrics.density);
-//
-//                }
-
-//                WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
-//                Display display = wm.getDefaultDisplay();
-//                DisplayMetrics outMetrics = new DisplayMetrics();
-//                display.getMetrics(outMetrics);
-//                float pxWidth = outMetrics.widthPixels;
-//                float density = outMetrics.density;
-//                int adWidth = (int) (pxWidth / density);
-
-                AdSize adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, adWidth);
                 AdRequest adRequest = new AdRequest.Builder().build();
-                adView.setAdSize(adSize);
                 adView.loadAd(adRequest);
             }
 
@@ -421,4 +387,22 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             } else Glide.with(context).load(imgUri).fitCenter().into(imgview);
         }
     }
+
+    @SuppressWarnings("deprecation")
+    private AdSize getAdSize() {
+        int adWidth;
+        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowMetrics windowMetrics = ((Activity)context).getWindowManager().getCurrentWindowMetrics();
+            Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+            int pxWidth = windowMetrics.getBounds().width() - insets.left - insets.right;
+            float density = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ?
+                    windowMetrics.getDensity() : metrics.density;
+            adWidth = (int) (pxWidth / density);
+        } else adWidth = (int) (metrics.widthPixels / metrics.density);
+
+        return AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, adWidth);
+    }
+
 }

@@ -118,56 +118,6 @@
                     app:layout_constraintBottom_toBottomOf="@id/tv_posting_date"
                     app:layout_constraintTop_toTopOf="@id/tv_posting_date"
                     app:layout_constraintEnd_toEndOf="parent" />
-                <!--
-
-                <ImageView
-                    android:id="@+id/img_compathy"
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:layout_marginEnd="8dp"
-                    android:contentDescription="@null"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/img_compathy"
-                    app:layout_constraintBottom_toBottomOf="@id/tv_posting_date"
-                    app:layout_constraintEnd_toStartOf="@id/tv_cnt_compathy"
-                    app:layout_constraintTop_toTopOf="@id/tv_posting_date"
-                    tools:ignore="ImageContrastCheck" />
-
-                <TextView
-                    android:id="@+id/tv_cnt_compathy"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="24dp"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/smallText"
-                    app:layout_constraintEnd_toStartOf="@+id/img_comment"
-                    app:layout_constraintTop_toTopOf="@+id/img_compathy"
-                    app:layout_constraintBottom_toBottomOf="@+id/img_compathy" />
-
-                <ImageView
-                    android:id="@+id/img_comment"
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:layout_marginEnd="8dp"
-                    android:src="@drawable/img_comment"
-                    android:scaleType="fitCenter"
-                    android:contentDescription="@null"
-                    app:layout_constraintEnd_toStartOf="@+id/tv_cnt_comment"
-                    app:layout_constraintTop_toTopOf="@+id/img_compathy"
-                    app:layout_constraintBottom_toBottomOf="@+id/img_compathy" />
-
-                <TextView
-                    android:id="@+id/tv_cnt_comment"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/smallText"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="@+id/img_compathy"
-                    app:layout_constraintBottom_toBottomOf="@+id/img_compathy" />
-                -->
-
             </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.appbar.CollapsingToolbarLayout>
     </com.google.android.material.appbar.AppBarLayout>

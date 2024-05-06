@@ -1,11 +1,17 @@
 package com.silverback.carman.adapters;
 
+import android.app.Activity;
 import android.content.Context;
+import android.graphics.Insets;
 import android.net.Uri;
+import android.os.Build;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowMetrics;
 import android.widget.ImageView;
 import android.widget.RatingBar;
 import android.widget.TextView;
@@ -17,12 +23,15 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.silverback.carman.R;
 import com.silverback.carman.StationMapActivity;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.MapGasCommentBinding;
+import com.silverback.carman.utils.Constants;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
@@ -76,11 +85,15 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(context);
+        ViewGroup.MarginLayoutParams marginParams;
 
         ItemViewType itemViewType = ItemViewType.values()[viewType];
         return switch (itemViewType) {
             case AD -> {
                 View adView = inflater.inflate(R.layout.board_itemview_ad, parent, false);
+                marginParams = new ViewGroup.MarginLayoutParams(adView.getLayoutParams());
+                marginParams.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
+                adView.setLayoutParams(marginParams);
                 yield new AdViewHolder(adView);
             }
 
@@ -100,9 +113,16 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         ItemViewType itemViewType = ItemViewType.values()[viewType];
         switch (itemViewType) {
             case AD -> {
-                AdViewHolder adViewHolder = (AdViewHolder) holder;
+                AdView adView = new AdView(context);
+                adView.setAdUnitId("ca-app-pub-4869618282845186/1093882715");
+                adView.setAdSize(AdSize.BANNER);
+
+                AdViewHolder adHolder = (AdViewHolder)holder;
+                adHolder.adBinding.getRoot().removeAllViews();
+                adHolder.adBinding.getRoot().addView(adView);
+
                 AdRequest adRequest = new AdRequest.Builder().build();
-                adViewHolder.adBinding.adView.loadAd(adRequest);
+                adView.loadAd(adRequest);
             }
 
             case COMMENT -> {
@@ -183,5 +203,4 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                     return super.getChangePayload(oldItem, newItem);
                 }
             };
-
 }

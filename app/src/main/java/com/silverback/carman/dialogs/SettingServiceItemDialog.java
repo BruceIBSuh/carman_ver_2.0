@@ -82,26 +82,6 @@ public class SettingServiceItemDialog extends DialogFragment {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setView(binding.getRoot());
-        /*
-        String confirm = getString(R.string.dialog_btn_confirm);
-        String cancel = getString(R.string.dialog_btn_cancel);
-        builder.setView(binding.getRoot()).setPositiveButton(confirm, (dialog, which) -> {
-            if(TextUtils.isEmpty(binding.etItemName.getText())) {
-                Snackbar.make(binding.getRoot(), "GasStationItem Name Required", Snackbar.LENGTH_SHORT).show();
-                binding.etItemName.requestFocus();
-            } else {
-                Bundle result = new Bundle();
-                result.putString("name", binding.etItemName.getText().toString());
-
-                if(TextUtils.isEmpty(binding.etMileage.getText())) binding.etMileage.setText("0");
-                if(TextUtils.isEmpty(binding.etMonth.getText())) binding.etMileage.setText("0");
-
-                result.putInt("mileage", Integer.parseInt(binding.etMileage.getText().toString()));
-                result.putInt("month", Integer.parseInt(binding.etMonth.getText().toString()));
-                getParentFragmentManager().setFragmentResult("serviceItem", result);
-            }
-        }).setNegativeButton(cancel, (dialog, which) -> dismiss());
-        */
         return dialog = builder.create();
     }
 

@@ -24,13 +24,8 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogSettingUsernameBinding;
 
-import org.json.JSONArray;
-import org.json.JSONStringer;
-
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.List;
 import java.util.regex.Pattern;
 
 public class SettingUserNameDialog extends DialogFragment {

@@ -1,6 +1,5 @@
 package com.silverback.carman.utils;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -24,7 +23,6 @@ import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
 import androidx.core.content.FileProvider;
 import androidx.exifinterface.media.ExifInterface;
 
@@ -72,7 +70,7 @@ public class ApplyImageResourceUtil {
         try (InputStream is = mContext.getContentResolver().openInputStream(uri)) {
             if(is == null) return -1;
             ExifInterface exifInterface = new ExifInterface(is);
-            orientation = exifInterface.getRotationDegrees();
+            orientation = exifInterface.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
         } catch(IOException e) {
             orientation = -1;
             StackTraceElement[] elements = e.getStackTrace();
@@ -80,7 +78,6 @@ public class ApplyImageResourceUtil {
                 Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
             }
         }
-
         return orientation;
     }
 
@@ -119,7 +116,6 @@ public class ApplyImageResourceUtil {
 
         File fRotated = new File(imagePath, "tmpRotated.jpg");
         try (FileOutputStream fos = new FileOutputStream(fRotated) ){
-            // DEPRECATED: getBitmap as of Android 29.
             Bitmap bitmap;
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ImageDecoder.Source src = ImageDecoder.createSource(mContext.getContentResolver(), uri);

@@ -87,14 +87,6 @@ public class ImageChooserFragment extends DialogFragment {
             dismiss();
         });
 
-//        new Dialog(requireActivity(), getTheme()) {
-//            @Override
-//            public void onBackPressed() {
-//                dismiss();
-//            }
-//        };
-
-
         return builder.create();
     }
 

@@ -4,7 +4,6 @@ import static android.content.Context.INPUT_METHOD_SERVICE;
 
 import android.app.Dialog;
 import android.graphics.Bitmap;
-import android.graphics.BlendModeColorFilter;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.drawable.Drawable;
@@ -321,10 +320,10 @@ public class BoardEditFragment extends DialogFragment implements
             cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             cb.setTextColor(Color.WHITE);
             if(jsonAutoArray.isNull(j)) {
-                switch(j) {
-                    case 1: cb.setText(R.string.pref_auto_model);break;
-                    case 2: cb.setText(R.string.pref_engine_type);break;
-                    case 3: cb.setText(R.string.board_filter_year);break;
+                switch (j) {
+                    case 1 -> cb.setText(R.string.pref_auto_model);
+                    case 2 -> cb.setText(R.string.pref_engine_type);
+                    case 3 -> cb.setText(R.string.board_filter_year);
                 }
                 cb.setEnabled(false);
             } else {

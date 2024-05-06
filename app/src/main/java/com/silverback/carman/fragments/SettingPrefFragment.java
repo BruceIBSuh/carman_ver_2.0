@@ -513,7 +513,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     private void getAttachedImageUriCallback(Uri uri) {
         if(uri == null) return;
-
         ApplyImageResourceUtil imgUtil = new ApplyImageResourceUtil(parentView.getContext());
         int orientation = imgUtil.getImageOrientation(uri);
         if(orientation != 0) uri = imgUtil.rotateBitmapUri(uri, orientation);

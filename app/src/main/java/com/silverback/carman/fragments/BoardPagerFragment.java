@@ -161,9 +161,6 @@ public class BoardPagerFragment extends Fragment implements
                 ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
                 BlendModeCompat.SRC_ATOP);
         progbar.getIndeterminateDrawable().setColorFilter(colorFilter);
-//        progbar.getIndeterminateDrawable().setColorFilter(
-//                ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
-//                android.graphics.PorterDuff.Mode.SRC_IN);
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         final int dividerColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);

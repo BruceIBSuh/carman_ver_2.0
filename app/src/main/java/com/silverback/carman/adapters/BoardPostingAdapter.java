@@ -1,11 +1,17 @@
 package com.silverback.carman.adapters;
 
+import android.app.Activity;
 import android.content.Context;
+import android.graphics.Insets;
 import android.net.Uri;
+import android.os.Build;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowMetrics;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -17,6 +23,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
 import com.google.common.collect.Lists;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
@@ -24,6 +32,7 @@ import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.BoardItemviewHeaderBinding;
 import com.silverback.carman.databinding.BoardItemviewPostBinding;
+import com.silverback.carman.databinding.MainContentAdsBinding;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.MultiTypePostingItem;
 import com.silverback.carman.utils.YoutubePostingtUtil;
@@ -39,10 +48,13 @@ import java.util.regex.Pattern;
 
 public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  {
 
+    private static final String PostingBoardAdUnit = "ca-app-pub-4869618282845186/3036701530";
     private enum PostViewType { POST, AD, HEADER }
+
 
     private PostViewType postViewType;
     private Context context;
+    private BoardItemviewAdBinding adBinding;
     private final FirebaseRemoteConfig remoteConfig;
     private final OnPostingAdapterCallback postingAdapterCallback;
     private final AsyncListDiffer<MultiTypePostingItem> mDiffer;
@@ -106,7 +118,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     private static class AdViewHolder extends RecyclerView.ViewHolder {
         BoardItemviewAdBinding adBinding;
-
         public AdViewHolder(View view) {
             super(view);
             adBinding = BoardItemviewAdBinding.bind(view);
@@ -142,29 +153,32 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         this.context = parent.getContext();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        ViewGroup.MarginLayoutParams marginParams;
+
         sdf = new SimpleDateFormat(context.getString(R.string.date_format_3), Locale.getDefault());
         postViewType = PostViewType.values()[viewType];
         RecyclerView.ViewHolder viewHolder = null;
 
         switch (postViewType) {
             case POST -> {
-                View postview = LayoutInflater.from(context).inflate(R.layout.board_itemview_post, parent, false);
-                ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(postview.getLayoutParams());
-                params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
-                postview.setLayoutParams(params);
+                View postview = inflater.inflate(R.layout.board_itemview_post, parent, false);
+                marginParams = new ViewGroup.MarginLayoutParams(postview.getLayoutParams());
+                marginParams.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
+                postview.setLayoutParams(marginParams);
                 viewHolder = new PostViewHolder(postview);
             }
 
             case HEADER -> {
-                View headerView = LayoutInflater.from(context).inflate(R.layout.board_itemview_header, parent, false);
-                ViewGroup.MarginLayoutParams params2 = new ViewGroup.MarginLayoutParams(headerView.getLayoutParams());
-                params2.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
-                headerView.setLayoutParams(params2);
+                View headerView = inflater.inflate(R.layout.board_itemview_header, parent, false);
+                marginParams = new ViewGroup.MarginLayoutParams(headerView.getLayoutParams());
+                marginParams.setMargins(0, 0, 0, Constants.DIV_HEIGHT_POST);
+                headerView.setLayoutParams(marginParams);
                 viewHolder = new HeaderViewHolder(headerView);
             }
 
             case AD -> {
-                View adView = LayoutInflater.from(context).inflate(R.layout.board_itemview_ad, parent, false);
+                View adView = inflater.inflate(R.layout.board_itemview_ad, parent, false);
                 viewHolder = new AdViewHolder(adView);
             }
         }
@@ -277,9 +291,16 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             }
 
             case AD -> {
-                AdViewHolder adViewHolder = (AdViewHolder) holder;
+                AdView adView = new AdView(context);
+                adView.setAdUnitId(PostingBoardAdUnit);
+                adView.setAdSize(AdSize.BANNER);
+
+                AdViewHolder adHolder = (AdViewHolder) holder;
+                adHolder.adBinding.getRoot().removeAllViews();
+                adHolder.adBinding.getRoot().addView(adView);
+
                 AdRequest adRequest = new AdRequest.Builder().build();
-                adViewHolder.adBinding.adView.loadAd(adRequest);
+                adView.loadAd(adRequest);
             }
         }
     }

@@ -27,7 +27,6 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
     private final OnBoardAttachImageListener mListener;
     private final Context context;
 
-
     public interface OnBoardAttachImageListener {
         void removeImage(int position);
     }

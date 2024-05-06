@@ -63,6 +63,12 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer;
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener;
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.FullscreenListener;
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.YouTubePlayerListener;
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.options.IFramePlayerOptions;
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
@@ -76,6 +82,7 @@ import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.QueryPostPaginationUtil;
+import com.silverback.carman.utils.YouTubeFullScreenHelper;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
@@ -92,6 +99,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
+import kotlin.Unit;
+import kotlin.jvm.functions.Function0;
+
 public class BoardReadFragment extends DialogFragment implements
         Toolbar.OnMenuItemClickListener,
         BoardReadFeedAdapter.ReadFeedAdapterCallback,
@@ -106,6 +116,8 @@ public class BoardReadFragment extends DialogFragment implements
     private CustomPostingObject postingObject;
     private QueryPostPaginationUtil queryPaginationUtil;
     private SharedPreferences mSettings;
+    private YouTubePlayerView ytView;
+    private YouTubePlayer youTubePlayer;
 
     private BoardReadFeedAdapter boardReadFeedAdapter;
     private BoardCommentAdapter commentAdapter;
@@ -145,11 +157,11 @@ public class BoardReadFragment extends DialogFragment implements
         return new BoardReadFragment();
     }
 
-
     @SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         if(getArguments() != null) {
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 postingObject = getArguments().getParcelable("postingObj", CustomPostingObject.class);
@@ -189,7 +201,6 @@ public class BoardReadFragment extends DialogFragment implements
 
         queryPaginationUtil = new QueryPostPaginationUtil(firestore, config, this);
         commentShotList = new ArrayList<>();
-
         commentAdapter = new BoardCommentAdapter(this, firestore, config, commentShotList, viewerId);
         boardReadFeedAdapter = new BoardReadFeedAdapter(postingObject, config, commentAdapter, this);
 
@@ -197,13 +208,13 @@ public class BoardReadFragment extends DialogFragment implements
         postRef = firestore.collection(target).document(documentId);
         queryPaginationUtil.setCommentQuery(postRef, "timestamp");
 
-        requireActivity().getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                dismiss();
-            }
-
-        });
+        requireActivity().getOnBackPressedDispatcher().addCallback(this,
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        dismiss();
+                    }
+                });
     }
 
     @Override
@@ -277,13 +288,13 @@ public class BoardReadFragment extends DialogFragment implements
             float density = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ?
                     windowMetrics.getDensity() : metrics.density;
             youtubeWidth = (int)(x / density);
-
         } else youtubeWidth = (int)(metrics.widthPixels / metrics.density);
+
         youtubeHeight = (youtubeWidth * 9) / 16;
 
         imgViewModel.getGlideDrawableTarget().observe(this, drawable -> {
             binding.toolbarBoardRead.setLogo(drawable);
-            binding.toolbarBoardRead.setLogoDescription("usreImage");
+            binding.toolbarBoardRead.setLogoDescription("userImage");
             for(int i = 0; i < binding.toolbarBoardRead.getChildCount(); i++) {
                 View childView = binding.toolbarBoardRead.getChildAt(i);
                 if(!TextUtils.isEmpty(childView.getContentDescription())) {
@@ -315,12 +326,14 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        //ytView.release();
         binding = null;
     }
 
     @Override
     public void onDismiss(@NonNull DialogInterface dialog) {
         super.onDismiss(dialog);
+        //ytView.release();
     }
 
 
@@ -475,35 +488,82 @@ public class BoardReadFragment extends DialogFragment implements
         }
     }
 
-    @SuppressLint("setJavaScriptEnabled")
+    //@SuppressLint("setJavaScriptEnabled")
     @Override
-    public void onYoutubeFullscreen(WebView webview, String vid) {
-        String htmlData = YoutubeDialogFragment.getHTMLData(vid, youtubeWidth, youtubeHeight);
-        webview.getSettings().setJavaScriptEnabled(true);
-        webview.loadData(htmlData, "text/html", "utf-8");
+    public void onYoutubeFullscreen(YouTubePlayerView ytView, String vid) {
+        int childViewCnt = binding.getRoot().getChildCount();
+        List<View> viewList = new ArrayList<>();
+        for(int i = 0; i < childViewCnt; i++) {
+            View v = binding.getRoot().getChildAt(i);
+            viewList.add(v);
+        }
 
-        webview.setWebViewClient(new WebViewClient(){
-           @Override
-           public void onPageFinished(WebView webview, String url) {
-               webview.setWebChromeClient(new WebChromeClient(){
-                   @Override
-                   public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
-                       super.onShowCustomView(view, callback);
-                       YoutubeDialogFragment youtubeDialog = YoutubeDialogFragment.getInstance(vid);
-                       youtubeDialog.show(getChildFragmentManager(), youtubeDialog.getTag());
+        YouTubeFullScreenHelper fullScreenHelper = new YouTubeFullScreenHelper(getContext(), viewList);
 
-                       getChildFragmentManager().setFragmentResultListener("youtube", getViewLifecycleOwner(),
-                               (req, res) -> webview.reload());
-                   }
+        this.ytView = ytView;
+        ytView.setEnableAutomaticInitialization(false);
 
-                   @Override
-                   public void onHideCustomView() {
-                       super.onHideCustomView();
-                   }
-               });
+        IFramePlayerOptions iFramePlayerOptions = new IFramePlayerOptions.Builder()
+                .controls(1)
+                .rel(0)
+                .ivLoadPolicy(3)
+                .ccLoadPolicy(1)
+                .fullscreen(1)
+                .build();
+        getLifecycle().addObserver(ytView);
 
-           }
+        YouTubePlayerListener ytListener = new AbstractYouTubePlayerListener() {
+            @Override
+            public void onReady(@NonNull YouTubePlayer youTubePlayer) {
+                super.onReady(youTubePlayer);
+                youTubePlayer.loadVideo(vid, 0);
+            }
+        };
+
+        ytView.addFullscreenListener(new FullscreenListener() {
+            @Override
+            public void onEnterFullscreen(@NonNull View view, @NonNull Function0<Unit> function0) {
+                //fullScreenHelper.enterFullscreen();
+                YoutubeDialogFragment youtubeDialog = YoutubeDialogFragment.getInstance(vid);
+                youtubeDialog.show(getChildFragmentManager(), youtubeDialog.getTag());
+            }
+
+            @Override
+            public void onExitFullscreen() {
+                fullScreenHelper.exitFullscreen();
+            }
         });
+
+        ytView.initialize(ytListener, true, iFramePlayerOptions);
+
+//        String htmlData = YoutubeDialogFragment.getHTMLData(vid, youtubeWidth, youtubeHeight);
+//        webview.getSettings().setJavaScriptEnabled(true);
+//        webview.loadData(htmlData, "text/html", "utf-8");
+//
+//        webview.setWebViewClient(new WebViewClient() {
+//            @Override
+//            public void onPageFinished(WebView webview, String url) {
+//               webview.setWebChromeClient(new WebChromeClient(){
+//                   @Override
+//                   public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
+//                       super.onShowCustomView(view, callback);
+//                       YoutubeDialogFragment youtubeDialog = YoutubeDialogFragment.getInstance(vid);
+//                       youtubeDialog.show(getChildFragmentManager(), youtubeDialog.getTag());
+//
+//                       getChildFragmentManager().setFragmentResultListener(
+//                               "youtube",
+//                               getViewLifecycleOwner(),
+//                               (req, res) -> webview.reload());
+//                   }
+//
+//                   @Override
+//                   public void onHideCustomView() {
+//                       super.onHideCustomView();
+//                   }
+//               });
+//
+//           }
+//        });
     }
 
     @Override

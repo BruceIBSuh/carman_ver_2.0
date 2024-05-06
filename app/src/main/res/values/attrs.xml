@@ -51,7 +51,7 @@
 
     <declare-styleable name="AutoDataPreference">
         <attr name="regitNumStyle" format="reference" />
-        <attr name="regitNumColor" format="reference|color"/>
+        <attr name="regitNumColor" format="reference|color" />
         <attr name="pbAutoData" format="reference" />
         <attr name="showIndicator" format="boolean" />
     </declare-styleable>

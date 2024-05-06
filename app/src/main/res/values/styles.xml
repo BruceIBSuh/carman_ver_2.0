@@ -11,7 +11,9 @@
         <item name="textAppearanceBodyMedium">@style/MainMediumBody</item>
         <item name="textAppearanceDisplayMedium">@style/MainDisplay</item>
         <item name="android:listPopupWindowStyle">@style/MainListPopupWindow</item>
-        <item name="bottomSheetDragHandleStyle">@style/Widget.MaterialComponents.BottomSheet.DragHandle</item>
+        <item name="bottomSheetDragHandleStyle">
+            @style/Widget.MaterialComponents.BottomSheet.DragHandle
+        </item>
     </style>
 
 
@@ -63,7 +65,9 @@
 
 
     <style name="ExpenseTheme" parent="AppTheme" />
+
     <style name="ExpenseDialog" parent="ExpenseTheme" />
+
     <style name="ExpenseDialog.Input">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -179,6 +183,10 @@
     <style name="Widget.AppTheme.ButtonBar.Fullscreen" parent="">
         <item name="android:background">@color/black_overlay</item>
         <item name="android:buttonBarStyle">?android:attr/buttonBarStyle</item>
+    </style>
+
+    <style name="Widget.AppTheme.ActionBar.Fullscreen" parent="Widget.AppCompat.ActionBar">
+        <item name="android:background">@color/black_overlay</item>
     </style>
 
 </resources>
