@@ -9,10 +9,13 @@ import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.Log;
+import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.view.WindowMetrics;
 import android.view.animation.Animation;
 import android.widget.FrameLayout;
@@ -103,6 +106,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     public static class ViewHolder extends RecyclerView.ViewHolder {
         public ViewHolder(View itemView) {
             super(itemView);
+
             ViewGroup.MarginLayoutParams params = new ViewGroup.MarginLayoutParams(itemView.getLayoutParams());
             params.setMargins(0, 0, 0, Constants.DIV_HEIGHT_MAIN);
             itemView.setLayoutParams(params);
@@ -167,6 +171,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         }
     }
 
+
+    @SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         contentType = MainContentFragment.ContentType.values()[position];
@@ -222,13 +228,17 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             case BANNER_AD -> {
                 AdView adView = new AdView(context);
                 adView.setAdUnitId(MainContentAdUnit);
-                adView.setAdSize(getAdSize());
+
+                boolean isBannerSize = config.getBoolean("ad_main_isBanner");
+                AdSize adSize = (isBannerSize)?AdSize.BANNER : getAdSize();
+                adView.setAdSize(adSize);
 
                 adsBinding.getRoot().removeAllViews();
                 adsBinding.getRoot().addView(adView);
 
                 AdRequest adRequest = new AdRequest.Builder().build();
                 adView.loadAd(adRequest);
+
             }
 
             case FOOTER -> {
@@ -301,9 +311,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             @Override
             public void onAnimationRepeat(Animation animation) {}
         });
-
-
-
     }
 
     private void bindFlipperImages(QueryDocumentSnapshot doc) {
@@ -404,5 +411,4 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
         return AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, adWidth);
     }
-
 }

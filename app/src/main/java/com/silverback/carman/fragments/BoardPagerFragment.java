@@ -172,8 +172,6 @@ public class BoardPagerFragment extends Fragment implements
         binding.recyclerBoardPostings.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerBoardPostings.setItemViewCacheSize(15);
 
-        // DEPRECATED: API 28
-        //binding.recyclerBoardPostings.setDrawingCacheEnabled(true);
         binding.recyclerBoardPostings.addOnScrollListener(scrollListener);
         binding.recyclerBoardPostings.setAdapter(postingAdapter);
 

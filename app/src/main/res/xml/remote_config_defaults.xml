@@ -41,6 +41,16 @@
   </entry>
 
   <entry>
+    <key>ad_main_isBanner</key>
+    <value>true</value>
+  </entry>
+
+  <entry>
+    <key>ad_expstmt_isBanner</key>
+    <value>true</value>
+  </entry>
+
+  <entry>
     <key>footer_privacy</key>
     <value>privacy.txt</value>
   </entry>

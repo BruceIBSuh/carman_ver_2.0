@@ -60,7 +60,8 @@ public class SettingServiceItemDialog extends DialogFragment {
 
         binding.btnAdd.setOnClickListener(v -> {
             if(TextUtils.isEmpty(binding.etItemName.getText())) {
-                Snackbar.make(binding.getRoot(), "GasStationItem name required", Snackbar.LENGTH_SHORT).show();
+                String msg = getString(R.string.setting_svcdlg_item);
+                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                 return;
             } else if(TextUtils.isEmpty(binding.etMileage.getText())) {
                 binding.etMileage.setText(getString(R.string.value_zero));
@@ -82,6 +83,7 @@ public class SettingServiceItemDialog extends DialogFragment {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
         builder.setView(binding.getRoot());
+
         return dialog = builder.create();
     }
 

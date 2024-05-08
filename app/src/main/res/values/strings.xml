@@ -479,6 +479,7 @@
     <string name="pref_hint_username">사용자/자동차 이름을 넣어주세요</string>
     <string name="setting_fav_gas">즐겨찾기로 설정한 주유소가 없습니다</string>
     <string name="setting_fav_svc">즐겨찾기로 설정한 서비스센터가 없습니다</string>
+    <string name="setting_svcdlg_item">서비스 항목을 입력해 주세요</string>
 
     <string name="pref_snooze_30">30분후</string>
     <string name="pref_snooze_60">1시간후</string>

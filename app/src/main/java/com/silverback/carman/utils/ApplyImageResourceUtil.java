@@ -47,7 +47,6 @@ public class ApplyImageResourceUtil {
         mContext = context;
     }
 
-    @SuppressWarnings("deprecation")
     private Point getDisplaySize() {
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             WindowMetrics windowMetrics = ((Activity)mContext).getWindowManager().getCurrentWindowMetrics();
@@ -71,6 +70,7 @@ public class ApplyImageResourceUtil {
             if(is == null) return -1;
             ExifInterface exifInterface = new ExifInterface(is);
             orientation = exifInterface.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+
         } catch(IOException e) {
             orientation = -1;
             StackTraceElement[] elements = e.getStackTrace();
@@ -78,10 +78,10 @@ public class ApplyImageResourceUtil {
                 Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
             }
         }
+
         return orientation;
     }
 
-    @SuppressWarnings("deprecation")
     public Uri rotateBitmapUri(Uri uri, int orientation) {
         Bitmap rotatedBitmap;
         Matrix matrix = new Matrix();
@@ -116,6 +116,7 @@ public class ApplyImageResourceUtil {
 
         File fRotated = new File(imagePath, "tmpRotated.jpg");
         try (FileOutputStream fos = new FileOutputStream(fRotated) ){
+            // DEPRECATED: getBitmap as of Android 29.
             Bitmap bitmap;
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ImageDecoder.Source src = ImageDecoder.createSource(mContext.getContentResolver(), uri);

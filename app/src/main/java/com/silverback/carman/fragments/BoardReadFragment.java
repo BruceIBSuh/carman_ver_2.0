@@ -10,7 +10,9 @@ import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.graphics.Insets;
+import android.graphics.Point;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -30,11 +32,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.view.WindowMetrics;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -46,6 +50,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.appcompat.widget.Toolbar;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -63,12 +68,6 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer;
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener;
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.FullscreenListener;
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.YouTubePlayerListener;
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.options.IFramePlayerOptions;
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
@@ -82,7 +81,6 @@ import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.CustomPostingObject;
 import com.silverback.carman.utils.QueryPostPaginationUtil;
-import com.silverback.carman.utils.YouTubeFullScreenHelper;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
@@ -99,9 +97,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-import kotlin.Unit;
-import kotlin.jvm.functions.Function0;
-
 public class BoardReadFragment extends DialogFragment implements
         Toolbar.OnMenuItemClickListener,
         BoardReadFeedAdapter.ReadFeedAdapterCallback,
@@ -116,8 +111,6 @@ public class BoardReadFragment extends DialogFragment implements
     private CustomPostingObject postingObject;
     private QueryPostPaginationUtil queryPaginationUtil;
     private SharedPreferences mSettings;
-    private YouTubePlayerView ytView;
-    private YouTubePlayer youTubePlayer;
 
     private BoardReadFeedAdapter boardReadFeedAdapter;
     private BoardCommentAdapter commentAdapter;
@@ -128,6 +121,8 @@ public class BoardReadFragment extends DialogFragment implements
 
     private ImageViewModel imgViewModel;
     private FragmentSharedModel sharedModel;
+
+    private View customView;
 
     private ArrayList<String> uriStringList, autofilter;
     private String documentId, viewerId, postOwnerId;
@@ -157,7 +152,7 @@ public class BoardReadFragment extends DialogFragment implements
         return new BoardReadFragment();
     }
 
-    @SuppressWarnings("deprecation")
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -201,6 +196,7 @@ public class BoardReadFragment extends DialogFragment implements
 
         queryPaginationUtil = new QueryPostPaginationUtil(firestore, config, this);
         commentShotList = new ArrayList<>();
+
         commentAdapter = new BoardCommentAdapter(this, firestore, config, commentShotList, viewerId);
         boardReadFeedAdapter = new BoardReadFeedAdapter(postingObject, config, commentAdapter, this);
 
@@ -208,13 +204,12 @@ public class BoardReadFragment extends DialogFragment implements
         postRef = firestore.collection(target).document(documentId);
         queryPaginationUtil.setCommentQuery(postRef, "timestamp");
 
-        requireActivity().getOnBackPressedDispatcher().addCallback(this,
-                new OnBackPressedCallback(true) {
-                    @Override
-                    public void handleOnBackPressed() {
-                        dismiss();
-                    }
-                });
+        requireActivity().getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                dismiss();
+            }
+        });
     }
 
     @Override
@@ -223,6 +218,7 @@ public class BoardReadFragment extends DialogFragment implements
         commentAdapter.setViewLifecycleOwner(getViewLifecycleOwner());
         binding = BoardFragmentReadBinding.inflate(inflater, container, false);
         pageTitle = getResources().getStringArray(R.array.board_tab_title)[page];
+
         if(page == BoardActivity.PostingBoard.AUTOCLUB.ordinal()) {
             autoTitle = ((BoardActivity)requireActivity()).getAutoClubTitle();
             showAutoClubEmblem();
@@ -275,7 +271,6 @@ public class BoardReadFragment extends DialogFragment implements
         return requireDialog();
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -294,7 +289,7 @@ public class BoardReadFragment extends DialogFragment implements
 
         imgViewModel.getGlideDrawableTarget().observe(this, drawable -> {
             binding.toolbarBoardRead.setLogo(drawable);
-            binding.toolbarBoardRead.setLogoDescription("userImage");
+            binding.toolbarBoardRead.setLogoDescription("usreImage");
             for(int i = 0; i < binding.toolbarBoardRead.getChildCount(); i++) {
                 View childView = binding.toolbarBoardRead.getChildAt(i);
                 if(!TextUtils.isEmpty(childView.getContentDescription())) {
@@ -326,14 +321,12 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        //ytView.release();
         binding = null;
     }
 
     @Override
     public void onDismiss(@NonNull DialogInterface dialog) {
         super.onDismiss(dialog);
-        //ytView.release();
     }
 
 
@@ -395,7 +388,7 @@ public class BoardReadFragment extends DialogFragment implements
         return false;
     }
 
-    @SuppressWarnings("deprecation")
+
     @Override
     public void onPostEvaluation(boolean isLike) {
         Vibrator vib = ContextCompat.getSystemService(requireContext(), Vibrator.class);
@@ -488,82 +481,43 @@ public class BoardReadFragment extends DialogFragment implements
         }
     }
 
-    //@SuppressLint("setJavaScriptEnabled")
+    @SuppressLint("setJavaScriptEnabled")
     @Override
-    public void onYoutubeFullscreen(YouTubePlayerView ytView, String vid) {
-        int childViewCnt = binding.getRoot().getChildCount();
-        List<View> viewList = new ArrayList<>();
-        for(int i = 0; i < childViewCnt; i++) {
-            View v = binding.getRoot().getChildAt(i);
-            viewList.add(v);
-        }
+    public void onYoutubeFullscreen(WebView webview, String vid) {
+        String htmlData = YoutubeDialogFragment.getHTMLData(vid, youtubeWidth, youtubeHeight);
+        webview.getSettings().setJavaScriptEnabled(true);
+        webview.loadData(htmlData, "text/html", "utf-8");
+        boolean isFullScreen = false;
 
-        YouTubeFullScreenHelper fullScreenHelper = new YouTubeFullScreenHelper(getContext(), viewList);
+        webview.setWebViewClient(new WebViewClient(){
+           @Override
+           public void onPageFinished(WebView webview, String url) {
+               webview.setWebChromeClient(new WebChromeClient(){
+                   @Override
+                   public void onShowCustomView(View view,  WebChromeClient.CustomViewCallback callback) {
+                       super.onShowCustomView(view, callback);
+                       customView = view;
+                       requireActivity().setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
-        this.ytView = ytView;
-        ytView.setEnableAutomaticInitialization(false);
+                       WindowManager.LayoutParams params = new WindowManager.LayoutParams();
+                       params.width = WindowManager.LayoutParams.MATCH_PARENT;
+                       params.height = WindowManager.LayoutParams.MATCH_PARENT;
 
-        IFramePlayerOptions iFramePlayerOptions = new IFramePlayerOptions.Builder()
-                .controls(1)
-                .rel(0)
-                .ivLoadPolicy(3)
-                .ccLoadPolicy(1)
-                .fullscreen(1)
-                .build();
-        getLifecycle().addObserver(ytView);
+                       binding.getRoot().addView(customView, params);
 
-        YouTubePlayerListener ytListener = new AbstractYouTubePlayerListener() {
-            @Override
-            public void onReady(@NonNull YouTubePlayer youTubePlayer) {
-                super.onReady(youTubePlayer);
-                youTubePlayer.loadVideo(vid, 0);
-            }
-        };
+                   }
 
-        ytView.addFullscreenListener(new FullscreenListener() {
-            @Override
-            public void onEnterFullscreen(@NonNull View view, @NonNull Function0<Unit> function0) {
-                //fullScreenHelper.enterFullscreen();
-                YoutubeDialogFragment youtubeDialog = YoutubeDialogFragment.getInstance(vid);
-                youtubeDialog.show(getChildFragmentManager(), youtubeDialog.getTag());
-            }
+                   @Override
+                   public void onHideCustomView() {
+                       super.onHideCustomView();
+                       requireActivity().setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                       binding.getRoot().removeView(customView);
+                       customView = null;
+                   }
+               });
 
-            @Override
-            public void onExitFullscreen() {
-                fullScreenHelper.exitFullscreen();
-            }
+           }
         });
-
-        ytView.initialize(ytListener, true, iFramePlayerOptions);
-
-//        String htmlData = YoutubeDialogFragment.getHTMLData(vid, youtubeWidth, youtubeHeight);
-//        webview.getSettings().setJavaScriptEnabled(true);
-//        webview.loadData(htmlData, "text/html", "utf-8");
-//
-//        webview.setWebViewClient(new WebViewClient() {
-//            @Override
-//            public void onPageFinished(WebView webview, String url) {
-//               webview.setWebChromeClient(new WebChromeClient(){
-//                   @Override
-//                   public void onShowCustomView(View view, WebChromeClient.CustomViewCallback callback) {
-//                       super.onShowCustomView(view, callback);
-//                       YoutubeDialogFragment youtubeDialog = YoutubeDialogFragment.getInstance(vid);
-//                       youtubeDialog.show(getChildFragmentManager(), youtubeDialog.getTag());
-//
-//                       getChildFragmentManager().setFragmentResultListener(
-//                               "youtube",
-//                               getViewLifecycleOwner(),
-//                               (req, res) -> webview.reload());
-//                   }
-//
-//                   @Override
-//                   public void onHideCustomView() {
-//                       super.onHideCustomView();
-//                   }
-//               });
-//
-//           }
-//        });
     }
 
     @Override
@@ -874,6 +828,4 @@ public class BoardReadFragment extends DialogFragment implements
             }
         }
     }
-
-
 }

@@ -137,7 +137,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
         return super.onCreateView(inflater, parent, savedInstanceState);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.preferences, rootKey);

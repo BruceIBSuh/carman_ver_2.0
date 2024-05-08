@@ -1,17 +1,11 @@
 package com.silverback.carman.adapters;
 
-import android.app.Activity;
 import android.content.Context;
-import android.graphics.Insets;
 import android.net.Uri;
-import android.os.Build;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
-import android.view.WindowMetrics;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -32,7 +26,6 @@ import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
 import com.silverback.carman.databinding.BoardItemviewHeaderBinding;
 import com.silverback.carman.databinding.BoardItemviewPostBinding;
-import com.silverback.carman.databinding.MainContentAdsBinding;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.MultiTypePostingItem;
 import com.silverback.carman.utils.YoutubePostingtUtil;
@@ -51,10 +44,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private static final String PostingBoardAdUnit = "ca-app-pub-4869618282845186/3036701530";
     private enum PostViewType { POST, AD, HEADER }
 
-
     private PostViewType postViewType;
     private Context context;
-    private BoardItemviewAdBinding adBinding;
     private final FirebaseRemoteConfig remoteConfig;
     private final OnPostingAdapterCallback postingAdapterCallback;
     private final AsyncListDiffer<MultiTypePostingItem> mDiffer;
@@ -81,7 +72,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     private static class PostViewHolder extends RecyclerView.ViewHolder {
         BoardItemviewPostBinding postBinding;
-
         PostViewHolder(View itemView) {
             super(itemView);
             postBinding = BoardItemviewPostBinding.bind(itemView);
@@ -126,7 +116,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     private static class HeaderViewHolder extends RecyclerView.ViewHolder {
         BoardItemviewHeaderBinding headerBinding;
-
         public HeaderViewHolder(View view) {
             super(view);
             headerBinding = BoardItemviewHeaderBinding.bind(view);
@@ -155,6 +144,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         this.context = parent.getContext();
         LayoutInflater inflater = LayoutInflater.from(context);
         ViewGroup.MarginLayoutParams marginParams;
+
 
         sdf = new SimpleDateFormat(context.getString(R.string.date_format_3), Locale.getDefault());
         postViewType = PostViewType.values()[viewType];

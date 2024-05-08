@@ -1,16 +1,21 @@
 package com.silverback.carman.dialogs;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowMetrics;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
@@ -27,6 +32,8 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.ExpenseActivity;
@@ -35,7 +42,7 @@ import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.ExpenseBaseDao;
 import com.silverback.carman.database.ServicedItemDao;
 import com.silverback.carman.database.ServicedItemEntity;
-import com.silverback.carman.databinding.DialogExpenseStmtsBinding;
+import com.silverback.carman.databinding.DialogExpenseStmtDetailBinding;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
@@ -52,6 +59,7 @@ import java.util.Objects;
 
 public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickListener  {
 
+    private static final String ExpenseStmtDlgAdUnit = "ca-app-pub-4869618282845186/3154576444";
     private enum Category { GasExpense, ServiceExpense }
 
     private Context context;
@@ -61,7 +69,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
     private SharedPreferences mSettings;
     private List<ServicedItemDao.ServicedItem> itemList;
     private List<ServicedItemEntity> addedItemList;
-    private DialogExpenseStmtsBinding binding;
+    private DialogExpenseStmtDetailBinding binding;
     private ExpenseBaseDao.ExpenseStatement stmts;
     private FragmentSharedModel fragmentViewModel;
     private FragmentManager fm;
@@ -85,7 +93,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         return new ExpenseStmtsDialog();
     }
 
-    @SuppressWarnings("deprecation")
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -115,10 +123,17 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                              Bundle savedInstanceState) {
 
         super.onCreate(savedInstanceState);
-        binding = DialogExpenseStmtsBinding.inflate(getLayoutInflater(), container, false);
+        binding = DialogExpenseStmtDetailBinding.inflate(getLayoutInflater(), container, false);
 
+        boolean isBannerSize = FirebaseRemoteConfig.getInstance().getBoolean("ad_expstmt_isBanner");
+        AdView adView = new AdView(context);
+        adView.setAdUnitId(ExpenseStmtDlgAdUnit);
+        AdSize adSize = (isBannerSize)?AdSize.BANNER : getAdmobSize();
+        adView.setAdSize(adSize);
+        binding.frameAd.removeAllViews();
+        binding.frameAd.addView(adView);
         AdRequest adRequest = new AdRequest.Builder().build();
-        binding.adView.loadAd(adRequest);
+        adView.loadAd(adRequest);
 
         for(View view : binding.getRoot().getTouchables()) {
             if(view instanceof EditText) {
@@ -158,7 +173,9 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 binding.etGasPayment.setOnClickListener(this);
                 binding.etCarwashPayment.setOnClickListener(this);
                 binding.etMiscPayment.setOnClickListener(this);
+
                 binding.tvMiscMemo.setOnClickListener(v -> {
+                    if(!isEditMode) return;
                     String title = binding.labelMemo.getText().toString();
                     int maxLength = (int) FirebaseRemoteConfig.getInstance().getLong("memo_length_misc");
                     ((ExpenseActivity) context).showMemoPad(fm, v, title, maxLength);
@@ -192,6 +209,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                 binding.spinnerSvcitem.setEnabled(false);
                 mAdapter = new ServicedItemListAdapter();
                 binding.listviewServicedItem.setAdapter(mAdapter);
+
                 try {
                     spinnerAdapter = createServiceItemSpinner();
                     mAdapter.setSpinnerAdapter(spinnerAdapter);
@@ -459,7 +477,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
             ViewHolder holder;
             if(convertView == null) {
                 convertView = LayoutInflater.from(context).inflate(
-                        R.layout.dialog_expense_stmt_items, parent, false);
+                        R.layout.dialog_expense_stmt_item, parent, false);
                 holder = new ViewHolder(convertView);
                 convertView.setTag(holder);
 
@@ -520,14 +538,29 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
 
         public void setServicedItemPayment(String itemName, int payment) {
             int total = 0;
-            for(int i = 0; i < itemList.size(); i++) {
+            for (int i = 0; i < itemList.size(); i++) {
                 if (itemList.get(i).itemName.equals(itemName)) itemList.get(i).itemPrice = payment;
                 total += itemList.get(i).itemPrice;
             }
 
             this.tvTotalPayment.setText(df.format(total));
         }
+    }
 
 
+    private AdSize getAdmobSize() {
+        int adWidth;
+        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowMetrics windowMetrics = ((Activity)context).getWindowManager().getCurrentWindowMetrics();
+            Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
+            int pxWidth = windowMetrics.getBounds().width() - insets.left - insets.right;
+            float density = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ?
+                    windowMetrics.getDensity() : metrics.density;
+            adWidth = (int) (pxWidth / density);
+        } else adWidth = (int) (metrics.widthPixels / metrics.density);
+
+        return AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, adWidth);
     }
 }

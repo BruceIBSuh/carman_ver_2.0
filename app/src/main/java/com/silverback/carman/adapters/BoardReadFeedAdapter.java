@@ -1,5 +1,6 @@
 package com.silverback.carman.adapters;
 
+
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Color;
@@ -7,12 +8,10 @@ import android.graphics.Insets;
 import android.os.Build;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
-import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
-import android.view.WindowManager;
 import android.view.WindowMetrics;
 import android.webkit.WebView;
 import android.widget.Button;
@@ -36,7 +35,6 @@ import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardReadAdBinding;
 import com.silverback.carman.databinding.BoardReadCommentBinding;
@@ -68,7 +66,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
     private final ReadFeedAdapterCallback callback;
     private final CustomPostingObject postingObj;
 
-    //private BoardReadPostBinding postBinding;
     private BoardReadCommentBinding commentBinding;
     private int contentViewId;
     private final int pagingComment;
@@ -79,14 +76,13 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         void onCommentClicked(View view);
         void onCommentUpload(String comment);
         void onLoadComment();
-        void onYoutubeFullscreen(YouTubePlayerView ytView, String vid);
+        void onYoutubeFullscreen(WebView webView, String vid);
     }
 
     public BoardReadFeedAdapter(CustomPostingObject postingObj,
                                 FirebaseRemoteConfig config,
                                 BoardCommentAdapter commentAdapter,
                                 ReadFeedAdapterCallback callback) {
-
         this.postingObj = postingObj;
         this.callback = callback;
         this.commentAdapter = commentAdapter;
@@ -107,6 +103,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             super(itemView);
             this.headerBinding = BoardReadHeaderBinding.bind(itemView);
         }
+
         TextView getCommentCountView() {
             return headerBinding.headerCommentCnt;
         }
@@ -122,6 +119,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
     }
 
+
     private static class CommentListViewHolder extends RecyclerView.ViewHolder {
         BoardReadCommentBinding commentBinding;
         public CommentListViewHolder(View itemView) {
@@ -131,12 +129,13 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             itemView.setLayoutParams(layout);
             this.commentBinding = BoardReadCommentBinding.bind(itemView);
         }
+
         Button getLoadComment() {
             return commentBinding.btnLoadComment;
         }
     }
 
-    private static class AdViewHolder extends RecyclerView.ViewHolder {
+    public static class AdViewHolder extends RecyclerView.ViewHolder {
         BoardReadAdBinding adBinding;
         public AdViewHolder(View itemView) {
             super(itemView);
@@ -158,7 +157,6 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
 
         switch (viewType) {
             case POST_CONTENT -> {
-                //postBinding = BoardReadPostBinding.inflate(inflater, parent, false);
                 BoardReadPostBinding postBinding = BoardReadPostBinding.inflate(inflater, parent, false);
                 return new PostContentViewHolder(postBinding.getRoot());
             }
@@ -176,15 +174,17 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             }
 
             case COMMENT_LIST -> {
-                commentBinding = BoardReadCommentBinding.inflate(inflater, parent, false);
+                this.commentBinding = BoardReadCommentBinding.inflate(inflater, parent, false);
                 LinearLayoutManager layout = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
                 RecyclerItemDecoUtil divider = new RecyclerItemDecoUtil(Constants.DIV_HEIGHT_POST,
                         0, ContextCompat.getColor(context, R.color.bgDivider));
+
                 commentBinding.recyclerComments.setHasFixedSize(false);
                 commentBinding.recyclerComments.setLayoutManager(layout);
                 commentBinding.recyclerComments.addItemDecoration(divider);
                 commentBinding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
                 commentBinding.recyclerComments.setAdapter(commentAdapter);
+
                 return new CommentListViewHolder(commentBinding.getRoot());
             }
 
@@ -200,17 +200,18 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
     }
 
-    @SuppressWarnings("deprecation")
+    //@SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         switch (position) {
             case POST_CONTENT -> {
-                final PostContentViewHolder postHolder = (PostContentViewHolder)holder;
+                final PostContentViewHolder postHolder = (PostContentViewHolder) holder;
                 readPostContent(postingObj, postHolder);
             }
 
             case COMMENT_HEADER -> {
                 final CommentHeaderViewHolder headerHolder = (CommentHeaderViewHolder) holder;
+
                 headerHolder.getCommentCountView().setText(String.valueOf(postingObj.cntComment));
                 headerHolder.getCommentUpload().setOnClickListener(v -> {
                     String comment = headerHolder.getCommentView().getText().toString();
@@ -298,15 +299,15 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         callback.onCommentSwitchChanged(isChecked);
     }
 
-    @SuppressWarnings("deprecation")
+    //@SuppressWarnings("deprecation")
     private void readPostContent(CustomPostingObject obj, PostContentViewHolder holder) {
-        final String youtubeLink = "https?://(?:[0-9A-Z-]+\\.)?(?:youtu\\.be/|youtube\\.com\\S*" +
+        final String youtubeLink =
+                "https?://(?:[0-9A-Z-]+\\.)?(?:youtu\\.be/|youtube\\.com\\S*" +
                 "[^\\w\\-\\s])([\\w\\-]{11})(?=[^\\w\\-]|$)(?![?=&+%\\w]*(?:['\"][^<>]*>|</a>))[?=&+%\\w]*";
         final String REGEX_MARKUP = "\\[image_\\d+]";
 
         final String content = obj.postContent;
         final Matcher m = Pattern.compile(REGEX_MARKUP).matcher(content);
-//        final ConstraintLayout parent = postBinding.constraintPosting;
         final ConstraintLayout parent = holder.postBinding.constraintPosting;
 
         int index = 0;
@@ -319,10 +320,12 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
             WindowMetrics windowMetrics = ((Activity)context).getWindowManager().getCurrentWindowMetrics();
             Insets insets = windowMetrics.getWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars());
             width = windowMetrics.getBounds().width() - insets.left - insets.right;
+
         } else {
             DisplayMetrics outMetrics = context.getResources().getDisplayMetrics();
             width = outMetrics.widthPixels;
         }
+
 
         ViewGroup.LayoutParams params = new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -330,9 +333,7 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
         );
 
         ViewGroup.LayoutParams webviewParams = new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                (width * 9) / 16
-        );
+                ViewGroup.LayoutParams.MATCH_PARENT, (width * 9) / 16);
 
         while (m.find()) {
             String paragraph = content.substring(start, m.start());
@@ -364,30 +365,23 @@ public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.View
                         .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).fitCenter().into(imgView);
 
             } else if (obj.getPostImages().get(index).contains("youtube")) {
-                YouTubePlayerView ytView = new YouTubePlayerView(context);
-                ytView.setId(View.generateViewId());
-                prevImageId = ytView.getId();
-                ytView.setVerticalScrollBarEnabled(false);
-                ytView.setHorizontalScrollBarEnabled(false);
-                parent.addView(ytView, webviewParams);
-
-//                WebView webView = new WebView(context);
-//                webView.setId(View.generateViewId());
-//                prevImageId = webView.getId();
-//                webView.setVerticalScrollBarEnabled(false);
-//                webView.setHorizontalScrollBarEnabled(false);
-//                parent.addView(webView, webviewParams);
+                WebView webView = new WebView(context);
+                webView.setId(View.generateViewId());
+                prevImageId = webView.getId();
+                webView.setVerticalScrollBarEnabled(false);
+                webView.setHorizontalScrollBarEnabled(false);
+                parent.addView(webView, webviewParams);
 
                 ConstraintSet webviewSet = new ConstraintSet();
                 webviewSet.clone(parent);
-                webviewSet.connect(ytView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
-                webviewSet.connect(ytView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
-                webviewSet.connect(ytView.getId(), ConstraintSet.TOP, contentViewId, ConstraintSet.BOTTOM, 0);
+                webviewSet.connect(webView.getId(), ConstraintSet.START, parent.getId(), ConstraintSet.START, 16);
+                webviewSet.connect(webView.getId(), ConstraintSet.END, parent.getId(), ConstraintSet.END, 16);
+                webviewSet.connect(webView.getId(), ConstraintSet.TOP, contentViewId, ConstraintSet.BOTTOM, 0);
                 webviewSet.applyTo(parent);
 
                 Pattern pattern = Pattern.compile(youtubeLink, Pattern.CASE_INSENSITIVE);
                 Matcher matcher = pattern.matcher(obj.getPostImages().get(index));
-                if (matcher.find()) callback.onYoutubeFullscreen(ytView, matcher.group(1));
+                if (matcher.find()) callback.onYoutubeFullscreen(webView, matcher.group(1));
             }
 
             start = m.end();

@@ -24,7 +24,7 @@ import java.util.Objects;
 public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapter.ViewHolder> {
 
     public interface ParentFragmentCallback {
-        void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts);
+        void onExpenseStmtClicked(int position, ExpenseBaseDao.ExpenseStatement stmts);
     }
 
     private final ParentFragmentCallback callback;
@@ -86,7 +86,7 @@ public class ExpenseStmtsAdapter extends RecyclerView.Adapter<ExpenseStmtsAdapte
         holder.getStmtsExpenseView().setText(total);
         holder.getProviderView().setText(name);
 
-        holder.itemView.setOnClickListener(v -> callback.onExpenseStmtClcked(position, stmt));
+        holder.itemView.setOnClickListener(v -> callback.onExpenseStmtClicked(position, stmt));
     }
 
     @Override

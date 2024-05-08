@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.util.SparseArray;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -485,6 +486,7 @@ public class SettingActivity extends BaseActivity implements
     }
 
     private void addPreferenceFragment(FragmentManager fm, PreferenceFragmentCompat fragment) {
+        Log.d("Markup preference", fragment.toString());
         fm.beginTransaction().replace(R.id.frame_setting, fragment, fragment.getTag())
                 .addToBackStack(null)
                 .commit();
@@ -497,9 +499,9 @@ public class SettingActivity extends BaseActivity implements
             }
 
             @Override
-            public void onFragmentViewCreated(
-                    @NonNull FragmentManager fm, @NonNull Fragment fragment, @NonNull View v,
-                    @Nullable Bundle savedInstanceState) {
+            public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment fragment, @NonNull View v,
+                                              @Nullable Bundle savedInstanceState) {
+
                 super.onFragmentViewCreated(fm, fragment, v, savedInstanceState);
                 if(fragment instanceof SettingPrefFragment){
                     if(requestCode != -1 && prefKey != null) {

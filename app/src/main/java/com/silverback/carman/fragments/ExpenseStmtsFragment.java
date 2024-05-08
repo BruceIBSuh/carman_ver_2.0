@@ -142,9 +142,8 @@ public class ExpenseStmtsFragment extends Fragment implements
     @Override
     public void onNothingSelected(AdapterView<?> parent) {}
 
-    @SuppressWarnings("deprecation")
     @Override
-    public void onExpenseStmtClcked(int position, ExpenseBaseDao.ExpenseStatement stmts) {
+    public void onExpenseStmtClicked(int position, ExpenseBaseDao.ExpenseStatement stmts) {
         if(expenseDialog == null) expenseDialog = ExpenseStmtsDialog.newInstance();
         else if(expenseDialog.isAdded()) return;
 

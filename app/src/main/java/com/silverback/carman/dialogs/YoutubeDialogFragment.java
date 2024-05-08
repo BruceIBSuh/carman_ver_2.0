@@ -52,7 +52,7 @@ public class YoutubeDialogFragment extends  DialogFragment {
         this.videoId = requireArguments().getString("videoId");
     }
 
-    //@SuppressWarnings({"setJavaScriptEnabled", "deprecation"})
+    @SuppressWarnings({"setJavaScriptEnabled", "deprecation"})
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup parent, Bundle savedInstanceState) {
