@@ -205,14 +205,7 @@ public class BoardActivity extends BaseActivity implements
     public void onClick(View view) {
         String userName = mSettings.getString(Constants.USER_NAME, null);
         if(TextUtils.isEmpty(userName)) {
-            final String msg = getString(R.string.board_msg_username);
-            Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG);
-            snackbar.setGestureInsetBottomIgnored(true);
-            snackbar.setAction(R.string.board_msg_action_setting, v -> {
-                Intent intent = new Intent(this, SettingActivity.class);
-                intent.putExtra("caller", Constants.REQ_BOARD_SETTING_USERNAME);
-                activityResultLauncher.launch(intent);
-            }).show();
+            showSettingUserName();
             return;
         }
 
@@ -283,6 +276,7 @@ public class BoardActivity extends BaseActivity implements
                 int requestCode = Constants.REQ_BOARD_SETTING_AUTOCLUB;
                 Intent intent = new Intent(BoardActivity.this, SettingActivity.class);
                 intent.putExtra("caller", requestCode);
+                intent.putExtra("preference", Constants.AUTO_DATA);
                 activityResultLauncher.launch(intent);
             }
         };
@@ -432,8 +426,11 @@ public class BoardActivity extends BaseActivity implements
         switch (result.getResultCode()) {
             case Constants.REQ_BOARD_SETTING_USERNAME -> {
                 String userName = result.getData().getStringExtra("userName");
-                String msg = String.format(getString(R.string.board_username_set), userName);
-                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                if(TextUtils.isEmpty(userName)) showSettingUserName();
+                else {
+                    String msg = String.format(getString(R.string.board_username_set), userName);
+                    Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                }
             }
 
             case Constants.REQ_BOARD_SETTING_AUTOCLUB -> {
@@ -461,7 +458,21 @@ public class BoardActivity extends BaseActivity implements
         }
     }
 
+    private void showSettingUserName() {
+        final String msg = getString(R.string.board_msg_username);
+        Snackbar snackbar = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_LONG);
+        snackbar.setGestureInsetBottomIgnored(true);
+        snackbar.setAction(R.string.board_msg_action_setting, v -> {
+            Intent intent = new Intent(this, SettingActivity.class);
+            intent.putExtra("caller", Constants.REQ_BOARD_SETTING_USERNAME);
+            intent.putExtra("preference", Constants.USER_NAME);
+            activityResultLauncher.launch(intent);
+        }).show();
+    }
+
     public SpannableStringBuilder getAutoClubTitle() {
         return clubTitle;
     }
+
+
 }

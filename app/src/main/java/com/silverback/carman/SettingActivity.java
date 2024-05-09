@@ -149,6 +149,7 @@ public class SettingActivity extends BaseActivity implements
         prefLiveData.observe(this, new Observer<>() {
             @Override
             public void onChanged(SettingPreferenceDao.SettingPreference preference) {
+                Log.d("SettingPreferenceDao", "room data");
                 createSettingFragment(preference);
                 prefLiveData.removeObserver(this);
             }
@@ -501,23 +502,21 @@ public class SettingActivity extends BaseActivity implements
             @Override
             public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment fragment, @NonNull View v,
                                               @Nullable Bundle savedInstanceState) {
-
                 super.onFragmentViewCreated(fm, fragment, v, savedInstanceState);
                 if(fragment instanceof SettingPrefFragment){
                     if(requestCode != -1 && prefKey != null) {
-                        markupPreference((PreferenceFragmentCompat)fragment);
+                        markupPreference((PreferenceFragmentCompat)fragment, prefKey);
                     }
                 }
 
             }}, false);
     }
 
-    private void markupPreference(PreferenceFragmentCompat fragment) {
+    private void markupPreference(PreferenceFragmentCompat fragment, String prefKey) {
+        Log.d("markupPrefernce", prefKey);
         final int markup = R.drawable.setting_arrow_indicator;
         Preference markupPref = fragment.findPreference(prefKey);
-        if(prefKey != null && markupPref != null) {
-            markupPref.setIcon(markup);
-        }
+        if(markupPref != null) markupPref.setIcon(markup);
     }
 
     private void setLocationPermByVersion() {

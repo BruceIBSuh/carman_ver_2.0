@@ -83,7 +83,6 @@ public class MainActivity extends BaseActivity implements
     public enum FuelStation { GAS, SERVICE, EV, HYDRO }
     public enum InfoBoard { GasInfo, EvInfo, HydroInfo }
 
-
     private AdvertiseManager adManager;
     private ActivityMainBinding binding;
     private ActionBar actionBar;

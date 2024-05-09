@@ -57,6 +57,9 @@ public class UploadBitmapRunnable implements Runnable {
             options.inJustDecodeBounds = true; // just out_fields are set w/o returning bitmap
             BitmapFactory.decodeStream(is, null, options);
             orientation = imageUtil.getImageOrientation(uri);
+
+            Log.d("orientation", String.valueOf(orientation));
+
             options.inSampleSize = imageUtil.calculateInSampleSize(options, orientation);
 
             try(InputStream in = context.getContentResolver().openInputStream(uri)) {
@@ -65,11 +68,14 @@ public class UploadBitmapRunnable implements Runnable {
 
                 Bitmap resizedBitmap = BitmapFactory.decodeStream(in, null, options);
                 if(resizedBitmap == null) throw new NullPointerException();
+
                 if(orientation > 0) {
                     Matrix matrix = new Matrix();
                     matrix.postRotate(orientation);
-                    resizedBitmap = Bitmap.createBitmap(resizedBitmap, 0, 0,
-                            resizedBitmap.getWidth(), resizedBitmap.getHeight(), matrix, true);
+                    resizedBitmap = Bitmap.createBitmap(
+                            resizedBitmap, 0, 0,
+                            resizedBitmap.getWidth(), resizedBitmap.getHeight(), matrix, true
+                    );
                 }
                 byte[] bmpByteArray = imageUtil.compressBitmap(resizedBitmap, Constants.MAX_IMAGE_SIZE);
 
@@ -93,12 +99,13 @@ public class UploadBitmapRunnable implements Runnable {
                 .addOnSuccessListener(snapshot -> {})
                 .addOnFailureListener(Throwable::printStackTrace);
 
-        uploadTask.continueWithTask(task -> uploadReference.getDownloadUrl()).addOnCompleteListener(task -> {
-            if(task.isSuccessful()) {
-                Uri downloadUri = task.getResult();
-                if(downloadUri != null) callback.setDownloadBitmapUri(position, downloadUri);
-                callback.handleUploadBitmapState(UPLOAD_BITMAP_COMPLETE);
-            } else callback.handleUploadBitmapState(UPLOAD_BITMAP_FAIL);
-        });
+        uploadTask.continueWithTask(task -> uploadReference.getDownloadUrl())
+                .addOnCompleteListener(task -> {
+                    if(task.isSuccessful()) {
+                        Uri downloadUri = task.getResult();
+                        if(downloadUri != null) callback.setDownloadBitmapUri(position, downloadUri);
+                        callback.handleUploadBitmapState(UPLOAD_BITMAP_COMPLETE);
+                    } else callback.handleUploadBitmapState(UPLOAD_BITMAP_FAIL);
+                });
     }
 }

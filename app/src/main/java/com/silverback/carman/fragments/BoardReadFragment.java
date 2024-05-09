@@ -480,10 +480,9 @@ public class BoardReadFragment extends DialogFragment implements
     @SuppressLint("setJavaScriptEnabled")
     @Override
     public void onYoutubeFullscreen(WebView webview, String vid) {
-        String htmlData = YoutubeDialogFragment.getHTMLData(vid, youtubeWidth, youtubeHeight);
+        String htmlData = getHTMLData(vid, youtubeWidth, youtubeHeight);
         webview.getSettings().setJavaScriptEnabled(true);
         webview.loadData(htmlData, "text/html", "utf-8");
-        boolean isFullScreen = false;
 
         webview.setWebViewClient(new WebViewClient(){
            @Override
@@ -506,7 +505,7 @@ public class BoardReadFragment extends DialogFragment implements
                    @Override
                    public void onHideCustomView() {
                        super.onHideCustomView();
-                       requireActivity().setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                       requireActivity().setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
                        binding.getRoot().removeView(customView);
                        customView = null;
                    }
@@ -544,8 +543,6 @@ public class BoardReadFragment extends DialogFragment implements
     public void getQueryErrorResult(Exception e) {
         Toast.makeText(getActivity(), e.getMessage(), Toast.LENGTH_SHORT).show();
     }
-
-
 
     @Override
     public void deleteComment(DocumentSnapshot doc) {
@@ -823,5 +820,49 @@ public class BoardReadFragment extends DialogFragment implements
                         .fitCenter().circleCrop().into(imgview);
             }
         }
+    }
+
+    private final String getHTMLData(String id, int width, int height) {
+        return "<!DOCTYPE html>\n" +
+                "<html>\n" +
+                "  <head><meta name=\"viewport\" content=\"target-densityDpi=device-dpi\"/></head>\n" +
+                "  <body style=\"margin:0;padding:0\">\n" +
+                "    <div id=\"player\"></div>\n" +
+                "    <script>\n" +
+                "      var tag = document.createElement('script');\n" +
+                "      tag.src = \"https://www.youtube.com/iframe_api\";\n" +
+                "      var firstScriptTag = document.getElementsByTagName('script')[0];\n" +
+                "      firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);\n" +
+                "      var player;\n" +
+                "      function onYouTubeIframeAPIReady() {\n" +
+                "        player = new YT.Player('player', {\n" +
+                "          height:'" + height + "',\n" +
+                "          width: '" + width + "',\n" +
+                "          videoId:'" + id + "',\n" +
+                "          playerVars: {\n" +
+                "            'playsinline': 1, \n" +
+                "          },\n" +
+                "          events: {\n" +
+                "            'onReady': onPlayerReady,\n" +
+                "            'onStateChange': onPlayerStateChange\n" +
+                "          }\n" +
+                "        });\n" +
+                "      }\n" +
+                "      function onPlayerReady(event) {\n" +
+                "        event.target.playVideo();\n" +
+                "      }\n" +
+                "      var done = false;\n" +
+                "      function onPlayerStateChange(event) {\n" +
+                "        if (event.data == YT.PlayerState.PLAYING && !done) {\n" +
+                "          setTimeout(stopVideo, 1200000);\n" +
+                "          done = true;\n" +
+                "        }\n" +
+                "      }\n" +
+                "      function stopVideo() {\n" +
+                "        player.stopVideo();" +
+                "      }\n" +
+                "    </script>\n" +
+                "  </body>\n" +
+                "</html>";
     }
 }
