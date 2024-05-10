@@ -45,7 +45,7 @@ import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardImageAdapter;
 import com.silverback.carman.databinding.BoardFragmentWriteBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
-import com.silverback.carman.dialogs.ImageChooserFragment;
+import com.silverback.carman.dialogs.ImageChooserDialog;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -182,7 +182,9 @@ public class BoardWriteFragment extends DialogFragment implements
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
         imgViewModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
+            Log.d("Image key", String.valueOf(sparseArray.keyAt(0)));
             sparseUriArray.put(sparseArray.keyAt(0), sparseArray.valueAt(0));
             if(uriImageList.size() == sparseUriArray.size()) uploadPostToFirestore();
         });
@@ -207,6 +209,7 @@ public class BoardWriteFragment extends DialogFragment implements
         uriImageList.add(position, imageUri);
         imageAdapter.notifyItemChanged(position);
     }
+
     @Override
     public void notifyRemovedImageSpan(int position) {
         uriImageList.remove(position);
@@ -226,6 +229,7 @@ public class BoardWriteFragment extends DialogFragment implements
 
     private void createPostWriteMenu() {
         binding.toolbarBoardWrite.inflateMenu(R.menu.options_board_write);
+
         binding.toolbarBoardWrite.setOnMenuItemClickListener(item -> {
             binding.progbarBoardUploading.setVisibility(View.VISIBLE);
             if(uriImageList.isEmpty()) uploadPostToFirestore();
@@ -319,7 +323,7 @@ public class BoardWriteFragment extends DialogFragment implements
         }
 
         if(imgChooserDialog == null || !imgChooserDialog.isAdded()) {
-            imgChooserDialog = ImageChooserFragment.getInstance();
+            imgChooserDialog = ImageChooserDialog.getInstance();
         }
 
         Bundle args = new Bundle();
@@ -369,7 +373,6 @@ public class BoardWriteFragment extends DialogFragment implements
             if(uri.toString().contains("youtube")) {
                 isYoutube = true;
                 sparseUriArray.put(i, uri);
-
             } else {
                 isYoutube = false;
                 bitmapTask = ThreadManager.uploadBitmapTask(getContext(), uri, i, imgViewModel);

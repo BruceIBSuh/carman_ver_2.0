@@ -49,7 +49,7 @@ import com.silverback.carman.adapters.BoardImageAdapter;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.databinding.BoardFragmentEditBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
-import com.silverback.carman.dialogs.ImageChooserFragment;
+import com.silverback.carman.dialogs.ImageChooserDialog;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
@@ -79,7 +79,7 @@ public class BoardEditFragment extends DialogFragment implements
     private static final String REGEX_MARKUP = "\\[image_\\d]\\n";
 
     private BoardFragmentEditBinding binding;
-    private ImageChooserFragment imgChooserDialog;
+    private ImageChooserDialog imgChooserDialog;
     private CarmanDatabase mRoom;
     private FirebaseStorage storage;
     private DocumentReference docRef;
@@ -155,8 +155,10 @@ public class BoardEditFragment extends DialogFragment implements
         binding.toolbarBoardEdit.setNavigationOnClickListener(view -> dismiss());
         binding.toolbarBoardEdit.setOnMenuItemClickListener(item -> {
             binding.progbarBoardUpdate.setVisibility(View.VISIBLE);
+
             if(!uriEditList.isEmpty()) updateImageToStorage();
             else updatePost();
+
             return true;
         });
 
@@ -229,9 +231,14 @@ public class BoardEditFragment extends DialogFragment implements
 
         imgModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
             if(sparseArray.size() == 0) return;
-            uriEditList.set(sparseArray.keyAt(0), sparseArray.valueAt(0));
-            numImgAdded--;
-            if(numImgAdded == 0) updatePost();
+            try {
+                uriEditList.set(sparseArray.keyAt(0), sparseArray.valueAt(0));
+                numImgAdded--;
+                if(numImgAdded == 0) updatePost();
+
+            } catch(IndexOutOfBoundsException e) { e.getMessage(); }
+
+
         });
     }
 
@@ -385,7 +392,7 @@ public class BoardEditFragment extends DialogFragment implements
         }
 
         if(imgChooserDialog == null || !imgChooserDialog.isAdded()) {
-            imgChooserDialog = ImageChooserFragment.getInstance();
+            imgChooserDialog = ImageChooserDialog.getInstance();
         }
 
         Bundle args = new Bundle();
@@ -432,6 +439,7 @@ public class BoardEditFragment extends DialogFragment implements
 
         List<String> tempList = new ArrayList<>();
         for(Uri uri : uriEditList) tempList.add(uri.toString());
+
         if(uriStringList != null && !uriStringList.isEmpty()) {
             uriStringList.removeAll(tempList);
             for(String url : uriStringList) storage.getReferenceFromUrl(url).delete();

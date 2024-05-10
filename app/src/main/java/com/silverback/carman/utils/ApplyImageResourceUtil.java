@@ -66,10 +66,12 @@ public class ApplyImageResourceUtil {
 
     public int getImageOrientation(Uri uri) {
         int orientation;
+
         try (InputStream is = mContext.getContentResolver().openInputStream(uri)) {
             if(is == null) return -1;
             ExifInterface exifInterface = new ExifInterface(is);
-            orientation = exifInterface.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+            //orientation = exifInterface.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+            orientation = exifInterface.getAttributeInt(ExifInterface.TAG_ORIENTATION, -1);
 
         } catch(IOException e) {
             orientation = -1;
@@ -116,7 +118,6 @@ public class ApplyImageResourceUtil {
 
         File fRotated = new File(imagePath, "tmpRotated.jpg");
         try (FileOutputStream fos = new FileOutputStream(fRotated) ){
-            // DEPRECATED: getBitmap as of Android 29.
             Bitmap bitmap;
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ImageDecoder.Source src = ImageDecoder.createSource(mContext.getContentResolver(), uri);
@@ -218,6 +219,7 @@ public class ApplyImageResourceUtil {
 
     public void applyGlideToImageSpan(Context context, Uri uri, BoardImageSpanHandler spanHandler) {
         if(uri == null) return;
+
         final int size = Constants.IMAGESPAN_THUMBNAIL_SIZE;
         final float scale = context.getResources().getDisplayMetrics().density;
         int px = (int)(size * scale + 0.5f);

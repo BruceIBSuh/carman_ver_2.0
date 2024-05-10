@@ -105,6 +105,9 @@ public class ThreadManager {
                 } else if(task instanceof LocationTask) {
                     Message locationMessage = mMainHandler.obtainMessage(state, task);
                     locationMessage.sendToTarget();
+                } else if(task instanceof UploadBitmapTask) {
+                    mMainHandler.obtainMessage(state, task).sendToTarget();
+                    ((UploadBitmapTask) task).recycle();
                 }
             }
 

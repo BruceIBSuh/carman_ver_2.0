@@ -404,6 +404,7 @@ public class BoardActivity extends BaseActivity implements
 
     public void getAttachedImageUri(Uri uri) {
         Fragment fragment = getSupportFragmentManager().findFragmentById(android.R.id.content);
+
         if(fragment instanceof BoardWriteFragment) {
             ((BoardWriteFragment)fragment).addImageThumbnail(uri);
         } else if(fragment instanceof BoardEditFragment) {

@@ -122,3 +122,8 @@
 #    public static **[] values();
 #    public static ** valueOf(java.lang.String);
 #}
+
+# Eliminate Log
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+}

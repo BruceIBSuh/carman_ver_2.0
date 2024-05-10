@@ -1,6 +1,5 @@
 package com.silverback.carman.dialogs;
 
-import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Build;
@@ -19,10 +18,8 @@ import androidx.fragment.app.DialogFragment;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogImageChooserBinding;
 
-import java.util.Objects;
 
-
-public class ImageChooserFragment extends DialogFragment {
+public class ImageChooserDialog extends DialogFragment {
 
     private final int MEDIA_GALLERY = 0;
     private final int MEDIA_CAMERA = 1;
@@ -32,10 +29,10 @@ public class ImageChooserFragment extends DialogFragment {
     private DialogImageChooserBinding binding;
 
     @Keep
-    private ImageChooserFragment() {}
+    private ImageChooserDialog() {}
 
-    public static ImageChooserFragment getInstance() {
-        return new ImageChooserFragment();
+    public static ImageChooserDialog getInstance() {
+        return new ImageChooserDialog();
     }
 
     @Override

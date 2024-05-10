@@ -35,6 +35,7 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
         private final Button btnDelImage;
         private final ImageView thumbnail;
         private final ImageView youtube;
+
         public ViewHolder(GridviewBoardImagesBinding binding){
             super(binding.getRoot());
             btnDelImage = binding.btnDelImage;
@@ -60,8 +61,8 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        GridviewBoardImagesBinding binding = GridviewBoardImagesBinding.inflate(
-                LayoutInflater.from(context), parent, false);
+        final LayoutInflater inflater = LayoutInflater.from(context);
+        GridviewBoardImagesBinding binding = GridviewBoardImagesBinding.inflate(inflater, parent, false);
         return new ViewHolder(binding);
     }
 

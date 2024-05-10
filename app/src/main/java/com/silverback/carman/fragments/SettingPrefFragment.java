@@ -43,13 +43,12 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.silverback.carman.CropImageActivity;
-import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.database.FavProviderDao;
 import com.silverback.carman.database.SettingPreferenceDao;
 import com.silverback.carman.dialogs.FullSizeDialogUtil;
-import com.silverback.carman.dialogs.ImageChooserFragment;
+import com.silverback.carman.dialogs.ImageChooserDialog;
 import com.silverback.carman.dialogs.SettingDistSpinnerDialog;
 import com.silverback.carman.dialogs.SettingEditDialog;
 import com.silverback.carman.dialogs.SettingListDialog;
@@ -74,7 +73,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -183,7 +181,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
         Preference userImgPref = findPreference("userImage");
         Objects.requireNonNull(userImgPref).setOnPreferenceClickListener(pref -> {
             if(imgChooserDialog == null || !imgChooserDialog.isAdded()) {
-                imgChooserDialog = ImageChooserFragment.getInstance();
+                imgChooserDialog = ImageChooserDialog.getInstance();
             }
 
             Bundle args = new Bundle();
@@ -512,9 +510,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
     private void getAttachedImageUriCallback(Uri uri) {
         if(uri == null) return;
+
         ApplyImageResourceUtil imgUtil = new ApplyImageResourceUtil(parentView.getContext());
         int orientation = imgUtil.getImageOrientation(uri);
-        if(orientation != 0) uri = imgUtil.rotateBitmapUri(uri, orientation);
+        if(orientation != 1) uri = imgUtil.rotateBitmapUri(uri, orientation);
 
         Intent intent = new Intent(parentView.getContext(), CropImageActivity.class);
         intent.setData(uri);

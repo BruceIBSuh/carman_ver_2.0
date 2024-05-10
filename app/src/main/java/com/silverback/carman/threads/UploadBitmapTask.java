@@ -2,13 +2,15 @@ package com.silverback.carman.threads;
 
 import android.content.Context;
 import android.net.Uri;
+import android.util.Log;
 import android.util.SparseArray;
 import com.silverback.carman.viewmodels.ImageViewModel;
 import java.lang.ref.WeakReference;
 
 public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable.BitmapResizeMethods{
 
-    private WeakReference<ImageViewModel> weakReference;
+    //private WeakReference<ImageViewModel> weakReference;
+    private ImageViewModel imageViewModel;
     private final Runnable mBitmapUploadRunnable;
     private final SparseArray<Uri> sparseImageArray;
     private Uri imageUri;
@@ -22,7 +24,8 @@ public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable
     void initBitmapTask(Uri uri, int position, ImageViewModel model) {
         imageUri = uri;
         this.position = position;
-        weakReference = new WeakReference<>(model);
+        //weakReference = new WeakReference<>(model);
+        this.imageViewModel = model;
     }
 
     Runnable getBitmapUploadRunnable() {
@@ -47,10 +50,13 @@ public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable
 
     @Override
     public void setDownloadBitmapUri(final int key, final Uri uri) {
+        Log.d("image key", String.valueOf(key));
         sparseImageArray.put(key, uri);
-        if(weakReference != null) {
-            weakReference.get().getDownloadBitmapUri().postValue(sparseImageArray);
-        }
+        imageViewModel.getDownloadBitmapUri().postValue(sparseImageArray);
+//        sparseImageArray.clear();
+//        if(weakReference != null) {
+//            weakReference.get().getDownloadBitmapUri().postValue(sparseImageArray);
+//        }
     }
 
     @Override
@@ -66,9 +72,9 @@ public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable
 
     public void recycle(){
         sparseImageArray.clear();
-        if(weakReference != null) {
-            weakReference.clear();
-            weakReference = null;
-        }
+//        if(weakReference != null) {
+//            weakReference.clear();
+//            weakReference = null;
+//        }
     }
 }
