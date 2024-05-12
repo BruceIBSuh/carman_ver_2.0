@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
+import com.silverback.carman.R;
 import com.silverback.carman.databinding.GridviewBoardImagesBinding;
 
 import java.util.List;
@@ -32,23 +33,18 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        private final Button btnDelImage;
-        private final ImageView thumbnail;
-        private final ImageView youtube;
-
-        public ViewHolder(GridviewBoardImagesBinding binding){
-            super(binding.getRoot());
-            btnDelImage = binding.btnDelImage;
-            thumbnail = binding.imgThumbnail;
-            youtube = binding.imgviewYoutube;
+        GridviewBoardImagesBinding binding;
+        public ViewHolder(View gridView){
+            super(gridView);
+            binding = GridviewBoardImagesBinding.bind(gridView);
         }
 
         public ImageView getThumbnail() {
-            return thumbnail;
+            return binding.imgThumbnail;
         }
-        public ImageView getYoutubeLogo() { return youtube; }
+        public ImageView getYoutubeLogo() { return binding.imgviewYoutube; }
         public Button getDelButton() {
-            return btnDelImage;
+            return binding.btnDelImage;
         }
     }
 
@@ -62,8 +58,8 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         final LayoutInflater inflater = LayoutInflater.from(context);
-        GridviewBoardImagesBinding binding = GridviewBoardImagesBinding.inflate(inflater, parent, false);
-        return new ViewHolder(binding);
+        View view = inflater.inflate(R.layout.gridview_board_images, parent, false);
+        return new ViewHolder(view);
     }
 
     @Override
@@ -81,18 +77,14 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
     private void bindImageToHolder(ViewHolder holder, Uri uri) {
         if(uri.toString().contains("youtube")) holder.getYoutubeLogo().setVisibility(View.VISIBLE);
         else holder.getYoutubeLogo().setVisibility(View.GONE);
-
         Glide.with(context).asBitmap().load(uri).override(100).into(new CustomTarget<Bitmap>(){
             @Override
             public void onResourceReady(@NonNull Bitmap resource,
                                         @Nullable Transition<? super Bitmap> transition) {
                 holder.getThumbnail().setImageBitmap(resource);
             }
-
             @Override
             public void onLoadCleared(@Nullable Drawable placeholder) {}
         });
     }
-
-
 }

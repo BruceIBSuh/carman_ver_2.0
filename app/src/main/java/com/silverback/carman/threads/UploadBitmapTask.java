@@ -8,8 +8,6 @@ import com.silverback.carman.viewmodels.ImageViewModel;
 import java.lang.ref.WeakReference;
 
 public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable.BitmapResizeMethods{
-
-    //private WeakReference<ImageViewModel> weakReference;
     private ImageViewModel imageViewModel;
     private final Runnable mBitmapUploadRunnable;
     private final SparseArray<Uri> sparseImageArray;
@@ -22,9 +20,8 @@ public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable
     }
 
     void initBitmapTask(Uri uri, int position, ImageViewModel model) {
-        imageUri = uri;
+        this.imageUri = uri;
         this.position = position;
-        //weakReference = new WeakReference<>(model);
         this.imageViewModel = model;
     }
 
@@ -47,16 +44,10 @@ public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable
         setCurrentThread(thread);
     }
 
-
     @Override
     public void setDownloadBitmapUri(final int key, final Uri uri) {
-        Log.d("image key", String.valueOf(key));
         sparseImageArray.put(key, uri);
         imageViewModel.getDownloadBitmapUri().postValue(sparseImageArray);
-//        sparseImageArray.clear();
-//        if(weakReference != null) {
-//            weakReference.get().getDownloadBitmapUri().postValue(sparseImageArray);
-//        }
     }
 
     @Override
@@ -70,11 +61,5 @@ public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable
         handleTaskState(this, outState);
     }
 
-    public void recycle(){
-        sparseImageArray.clear();
-//        if(weakReference != null) {
-//            weakReference.clear();
-//            weakReference = null;
-//        }
-    }
+    public void recycle() {}
 }

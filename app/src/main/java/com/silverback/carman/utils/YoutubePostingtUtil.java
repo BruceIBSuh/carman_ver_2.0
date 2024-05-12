@@ -21,7 +21,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class YoutubePostingtUtil {
-    final String regex =  "^https?://.*(?:youtu.be/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
+    final String regex =  "^https?://.*(?:youtu.be/|live/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
     private final Pattern pattern;
 
     public YoutubePostingtUtil(){

@@ -228,8 +228,9 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
                 postHolder.getPostNumView().setText(String.valueOf(multiTypeItem.getItemIndex()));
                 int num = (int) remoteConfig.getLong("post_number_visible");
-                if (multiTypeItem.getItemIndex() > num)
+                if (multiTypeItem.getItemIndex() > num) {
                     postHolder.getPostNumView().setVisibility(View.INVISIBLE);
+                }
 
                 postingDate = snapshot.getDate("timestamp");
                 String sdfPattern = isPostingYearThisYear(postingDate) ? "MM.dd.HH:ss" : "yy.MM.dd";

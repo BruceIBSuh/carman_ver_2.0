@@ -40,9 +40,11 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.databinding.ActivityBoardBinding;
+import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.fragments.BoardEditFragment;
 import com.silverback.carman.fragments.BoardWriteFragment;
 import com.silverback.carman.utils.Constants;
+import com.silverback.carman.utils.YoutubePostingtUtil;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -397,6 +399,18 @@ public class BoardActivity extends BaseActivity implements
                     mTakePicture.launch(photoUri);
                 });
             }
+
+            case YOUTUBE -> {
+                String title = "YouTube";
+                GeneralAlertDialog generalDialog = GeneralAlertDialog.newInstance(title, null, Constants.YOUTUBE);
+                generalDialog.show(getSupportFragmentManager(), generalDialog.getTag());
+
+                getSupportFragmentManager().setFragmentResultListener("youtube", generalDialog, (req2, res2) -> {
+                    YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
+                    Uri uri = youtubeUtil.downloadYoutubeThumbnail(res2.getString("youtubeLink"));
+                    getAttachedImageUri(uri);
+                });
+            }
         }
     }
 
@@ -404,7 +418,6 @@ public class BoardActivity extends BaseActivity implements
 
     public void getAttachedImageUri(Uri uri) {
         Fragment fragment = getSupportFragmentManager().findFragmentById(android.R.id.content);
-
         if(fragment instanceof BoardWriteFragment) {
             ((BoardWriteFragment)fragment).addImageThumbnail(uri);
         } else if(fragment instanceof BoardEditFragment) {
@@ -412,13 +425,15 @@ public class BoardActivity extends BaseActivity implements
         }
     }
 
+
+
     private void getCameraImage(boolean isTaken) {
         if(!isTaken) return;
         Fragment fragment = getSupportFragmentManager().findFragmentById(android.R.id.content);
         if(fragment instanceof BoardWriteFragment) {
             writePostFragment.addImageThumbnail(photoUri);
         } else if(fragment instanceof BoardEditFragment) {
-            ((BoardEditFragment) fragment).addImageThumbnail(photoUri);
+            ((BoardEditFragment)fragment).addImageThumbnail(photoUri);
         }
     }
 

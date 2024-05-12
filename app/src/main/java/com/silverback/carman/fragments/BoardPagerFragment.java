@@ -8,6 +8,7 @@ import android.graphics.PointF;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -23,6 +24,7 @@ import android.widget.Toast;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.BlendModeColorFilterCompat;
 import androidx.core.graphics.BlendModeCompat;
@@ -41,11 +43,14 @@ import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.EventListener;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.Source;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
@@ -82,7 +87,6 @@ public class BoardPagerFragment extends Fragment implements
     private FragmentSharedModel fragmentModel;
     private MenuHost menuHost;
     private BoardFragmentPagerBinding binding;
-    private ProgressBar progbar;
     private ObjectAnimator rotation;
     private List<MultiTypePostingItem> multiTypeItemList;
     private ArrayList<String> autofilter;
@@ -148,6 +152,8 @@ public class BoardPagerFragment extends Fragment implements
         queryPagingUtil.setPostQuery(colRef, currentPage);
         isScrollable = false;
         isItemChanged = false;
+
+
     }
 
     @Override
@@ -155,12 +161,11 @@ public class BoardPagerFragment extends Fragment implements
                              Bundle savedInstanceState) {
 
         binding = BoardFragmentPagerBinding.inflate(inflater, container, false);
-        progbar = binding.progbarBoardLoading;
 
         ColorFilter colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
                 ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark),
                 BlendModeCompat.SRC_ATOP);
-        progbar.getIndeterminateDrawable().setColorFilter(colorFilter);
+        binding.progbarBoardLoading.getIndeterminateDrawable().setColorFilter(colorFilter);
 
         LinearLayoutManager layout = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         final int dividerColor = ContextCompat.getColor(requireContext(), R.color.bgDivider);
@@ -224,14 +229,14 @@ public class BoardPagerFragment extends Fragment implements
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
-        fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef ->
-                postRef.get().addOnSuccessListener(doc -> {
-                    if(doc.exists()) {
-                        isItemChanged = true;
-                        queryPagingUtil.setPostQuery(colRef, currentPage);
-                    }
-                })
-        );
+        fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef -> {
+            postRef.get().addOnSuccessListener(doc -> {
+                if (doc.exists()) {
+                    isItemChanged = true;
+                    queryPagingUtil.setPostQuery(colRef, currentPage);
+                }
+            });
+        });
 
         fragmentModel.getNotifyPostChanged().observe(getViewLifecycleOwner(), isRemoved -> {
             if(isRemoved) {
@@ -240,11 +245,16 @@ public class BoardPagerFragment extends Fragment implements
             }
         });
 
-        fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray -> {
-            final DocumentReference docRef = (DocumentReference)sparseArray.valueAt(0);
-            docRef.get().addOnSuccessListener(doc -> {
-                queryPagingUtil.setPostQuery(colRef, currentPage);
-            });
+        fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), position -> {
+            postingAdapter.notifyItemChanged(position);
+//            final DocumentReference docRef = documentRef;
+//            docRef.get().addOnSuccessListener(doc -> {
+//                Log.d("updated content", doc.getString("post_content"));
+//                if(doc.exists()) {
+//                    isItemChanged = true;
+//                    queryPagingUtil.setPostQuery(colRef, currentPage);
+//                }
+//            });
         });
 
         fragmentModel.getCommentCount().observe(getViewLifecycleOwner(), sparseArray -> {
@@ -295,6 +305,7 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void getFirstQueryResult(QuerySnapshot querySnapshot) {
         if(currentPage == autoClubPage || isItemChanged) multiTypeItemList.clear();
+
         if(querySnapshot == null || querySnapshot.isEmpty()) {
             binding.tvEmptyView.setVisibility(View.VISIBLE);
         } else {
@@ -320,7 +331,7 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void getQueryErrorResult(Exception e) {
         isScrollable = false;
-        progbar.setVisibility(View.GONE);
+        binding.progbarBoardLoading.setVisibility(View.GONE);
         binding.recyclerBoardPostings.removeOnScrollListener(scrollListener);
         Toast.makeText(getActivity(), e.getMessage(), Toast.LENGTH_SHORT).show();
     }
@@ -391,19 +402,19 @@ public class BoardPagerFragment extends Fragment implements
                 return;
             } else if(isLast && multiTypeItemList.isEmpty()) {
                 binding.tvEmptyView.setVisibility(View.VISIBLE);
-                progbar.setVisibility(View.GONE);
+                binding.progbarBoardLoading.setVisibility(View.GONE);
             }
         }
 
         postingAdapter.submitPostList(multiTypeItemList);
-        progbar.setVisibility(View.GONE);
+        binding.progbarBoardLoading.setVisibility(View.GONE);
     }
 
     public void resetAutoFilter(ArrayList<String> autofilter) {
         isScrollable = false;
         isItemChanged = true;
 
-        progbar.setVisibility(View.VISIBLE);
+        binding.progbarBoardLoading.setVisibility(View.VISIBLE);
 
         this.autofilter = autofilter;
         this.automaker = autofilter.get(0);
@@ -430,7 +441,7 @@ public class BoardPagerFragment extends Fragment implements
         rotation.addListener(new Animator.AnimatorListener() {
             @Override
             public void onAnimationStart(@NonNull Animator animator) {
-                progbar.setVisibility(View.VISIBLE);
+                binding.progbarBoardLoading.setVisibility(View.VISIBLE);
                 queryPagingUtil.setAutoClubOrder(isViewOrder);
                 queryPagingUtil.setPostQuery(colRef, currentPage);
             }
@@ -458,7 +469,7 @@ public class BoardPagerFragment extends Fragment implements
                 if (isScrollable && (firstVisibleProductPosition + visiblePostCount >= (totalPostCount))) {
                     isScrollable = false;
                     if(currentPage != autoClubPage && totalPostCount >= PAGINATION) {
-                        progbar.setVisibility(View.VISIBLE);
+                        binding.progbarBoardLoading.setVisibility(View.VISIBLE);
                         queryPagingUtil.setNextPostQuery();
                     }
                 }

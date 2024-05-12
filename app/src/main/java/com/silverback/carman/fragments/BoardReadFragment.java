@@ -65,6 +65,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.google.firebase.storage.FirebaseStorage;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.SettingActivity;
@@ -362,25 +363,33 @@ public class BoardReadFragment extends DialogFragment implements
 
             getChildFragmentManager().setFragmentResultListener("alert", fragment, (req, res) -> {
                 if(res.getBoolean("confirmed")) {
+                    if(postingObject.postImages.size() > 0) {
+                        FirebaseStorage storage = FirebaseStorage.getInstance();
+                        for(String url : postingObject.postImages) {
+                            boolean isYouTube = url.contains("youtube") || url.contains("youtu.be");
+                            if(!isYouTube) {
+                                storage.getReferenceFromUrl(url).delete().addOnSuccessListener(aVoid -> {
+                                    Log.d("attached image deleted", url);
+                                });
+                            }
+                        }
+                    }
+
                     postRef.delete().addOnSuccessListener(Void -> {
                         sharedModel.getNotifyPostChanged().setValue(true);
                         dismiss();
                     }).addOnFailureListener(e -> {
                         sharedModel.getNotifyPostChanged().setValue(false);
-
                         StackTraceElement[] elements = e.getStackTrace();
                         for(StackTraceElement element : elements) {
                             Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
                         }
-
                         dismiss();
                     });
                 }
             });
             return true;
-
         }
-
         return false;
     }
 

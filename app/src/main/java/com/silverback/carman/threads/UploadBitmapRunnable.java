@@ -5,7 +5,6 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Process;
-import android.util.Log;
 
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
@@ -15,7 +14,6 @@ import com.silverback.carman.utils.Constants;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Objects;
 
 public class UploadBitmapRunnable implements Runnable {
 
@@ -49,33 +47,29 @@ public class UploadBitmapRunnable implements Runnable {
         callback.setBitmapTaskThread(Thread.currentThread());
 
         Uri uri = callback.getAttachedImageUri();
-        final int position = callback.getImagePosition();
+        int position = callback.getImagePosition();
         int orientation;
+
+        if(uri.toString().contains("youtube") || uri.toString().contains("youtu.be")) {
+            callback.setDownloadBitmapUri(position, uri);
+            return;
+        }
 
         try(InputStream is = context.getContentResolver().openInputStream(uri)) {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inJustDecodeBounds = true;
-
             BitmapFactory.decodeStream(is, null, options);
 
             orientation = imageUtil.getImageOrientation(uri);
             if(orientation != 1) uri = imageUtil.rotateBitmapUri(uri, orientation);
-
             options.inSampleSize = imageUtil.calculateInSampleSize(options, orientation);
 
             try(InputStream in = context.getContentResolver().openInputStream(uri)) {
                 options.inJustDecodeBounds = false;
-                //options.inPreferredConfig = Bitmap.Config.ARGB_8888;
-
-                Bitmap resizedBitmap = BitmapFactory.decodeStream(in, null, options);
+                final Bitmap resizedBitmap = BitmapFactory.decodeStream(in, null, options);
                 if(resizedBitmap == null) throw new NullPointerException();
 
-                resizedBitmap = Bitmap.createBitmap(
-                        resizedBitmap, 0, 0, resizedBitmap.getWidth(), resizedBitmap.getHeight()
-                );
-
                 byte[] bmpByteArray = imageUtil.compressBitmap(resizedBitmap, Constants.MAX_IMAGE_SIZE);
-
                 uploadBitmapToStorage(bmpByteArray, position);
             }
 

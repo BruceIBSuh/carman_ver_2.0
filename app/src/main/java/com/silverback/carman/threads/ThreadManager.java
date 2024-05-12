@@ -236,10 +236,11 @@ public class ThreadManager {
     }
 
     public static UploadBitmapTask uploadBitmapTask(Context context, final Uri uriImage,
-                                                    final int position, ImageViewModel model)
-    {
+                                                    final int position, ImageViewModel model) {
+
         UploadBitmapTask uploadBitmapTask = (UploadBitmapTask) InnerClazz.sInstance.mThreadTaskQueue.poll();
         if (uploadBitmapTask == null) uploadBitmapTask = new UploadBitmapTask(context);
+
         uploadBitmapTask.initBitmapTask(uriImage, position, model);
         InnerClazz.sInstance.threadPoolExecutor.execute(uploadBitmapTask.getBitmapUploadRunnable());
 

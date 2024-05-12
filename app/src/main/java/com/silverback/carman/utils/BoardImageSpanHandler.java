@@ -136,6 +136,7 @@ public class BoardImageSpanHandler implements SpanWatcher {
 
     public void removeImageSpan(int position) {
         if(spanList.isEmpty()) return;
+
         int start = editable.getSpanStart(spanList.get(position));
         int end = editable.getSpanEnd(spanList.get(position));
 

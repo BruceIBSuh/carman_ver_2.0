@@ -234,7 +234,6 @@ public class ApplyImageResourceUtil {
                                                 @Nullable Transition<? super Bitmap> transition) {
 
                         Bitmap bitmap = resource;
-
                         if(uri.toString().contains("youtube")) {
                             YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
                             bitmap = youtubeUtil.addYoutubeLogoToThumbnail(context, resource, 0.7f);
