@@ -105,7 +105,7 @@ public class BoardReadFragment extends DialogFragment implements
     private static final int STATE_IDLE = 2;
 
     private FirebaseFirestore firestore;
-    private CustomPostingObject postingObject;
+    private CustomPostingObject oPosting;
     private QueryPostPaginationUtil queryPaginationUtil;
     private SharedPreferences mSettings;
 
@@ -144,22 +144,22 @@ public class BoardReadFragment extends DialogFragment implements
     final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResultCallback);
 
-    private BoardReadFragment() {}
-    public static BoardReadFragment getInstance() {
-        return new BoardReadFragment();
-    }
 
+    public BoardReadFragment() {}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Log.d("arguments", getArguments().toString());
 
         if(getArguments() != null) {
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                postingObject = getArguments().getParcelable("postingObj", CustomPostingObject.class);
-            } else postingObject = getArguments().getParcelable("postingObj");
+                oPosting = getArguments().getParcelable("postingObj", CustomPostingObject.class);
+            } else oPosting = getArguments().getParcelable("postingObj");
 
-            assert postingObject != null;
+            assert oPosting != null;
+
+
             isLinkedMode = getArguments().getBoolean("isLinkedMode", false);
             page = getArguments().getInt("page");
             position = getArguments().getInt("position");
@@ -168,16 +168,16 @@ public class BoardReadFragment extends DialogFragment implements
             documentId = getArguments().getString("documentId");
             autoEmblem = getArguments().getString("autoEmblem");
             emblemRes = getArguments().getInt("emblemRes");
-            postOwnerId = postingObject.userId;
-            cntComment = postingObject.cntComment;
-            cntCompathy = postingObject.cntCompathy;
+            postOwnerId = oPosting.userId;
+            cntComment = oPosting.cntComment;
+            cntCompathy = oPosting.cntCompathy;
 
-            if(postingObject.getPostImages() != null) {
-                uriStringList = new ArrayList<>(postingObject.getPostImages());
+            if(oPosting.getPostImages() != null) {
+                uriStringList = new ArrayList<>(oPosting.getPostImages());
             }
 
-            if(postingObject.autofilter != null && !postingObject.autofilter.isEmpty()) {
-                autofilter = new ArrayList<>(postingObject.autofilter);
+            if(oPosting.autofilter != null && !oPosting.autofilter.isEmpty()) {
+                autofilter = new ArrayList<>(oPosting.autofilter);
             }
         }
 
@@ -195,7 +195,7 @@ public class BoardReadFragment extends DialogFragment implements
         commentShotList = new ArrayList<>();
 
         commentAdapter = new BoardCommentAdapter(this, firestore, config, commentShotList, viewerId);
-        boardReadFeedAdapter = new BoardReadFeedAdapter(postingObject, config, commentAdapter, this);
+        boardReadFeedAdapter = new BoardReadFeedAdapter(oPosting, config, commentAdapter, this);
 
         String target = (page == BoardActivity.PostingBoard.NOTI.ordinal()) ? "admin_post" : "user_post";
         postRef = firestore.collection(target).document(documentId);
@@ -221,23 +221,26 @@ public class BoardReadFragment extends DialogFragment implements
             showAutoClubEmblem();
         }
 
-        binding.toolbarBoardRead.setNavigationOnClickListener(v -> dismiss());
-        if(postingObject.userId != null && postingObject.userId.equals(viewerId)) {
+        binding.toolbarBoardRead.setNavigationOnClickListener(v -> {
+            dismiss();
+        });
+
+        if(oPosting.userId != null && oPosting.userId.equals(viewerId)) {
             isPostEditable = true;
             binding.toolbarBoardRead.inflateMenu(R.menu.board_options_read);
             binding.toolbarBoardRead.setOnMenuItemClickListener(this);
         } else isPostEditable = false;
 
-        setUserProfile(postingObject, binding.tvUsername, binding.imgUserpic);
-        binding.tvPostTitle.setText(postingObject.postTitle);
+        setUserProfile(oPosting, binding.tvUsername, binding.imgUserpic);
+        binding.tvPostTitle.setText(oPosting.postTitle);
 
-        Date date = postingObject.timestamp;
+        Date date = oPosting.timestamp;
         Calendar cal = Calendar.getInstance();
         cal.setTime(date);
 
         String dateFormat = getString(R.string.date_format_9);
         SimpleDateFormat sdf = new SimpleDateFormat(dateFormat, Locale.KOREAN);
-        String postDate = sdf.format(postingObject.timestamp);
+        String postDate = sdf.format(oPosting.timestamp);
         binding.tvPostingDate.setText(postDate);
 
         binding.includePostReadNum.tvCntComment.setText(String.valueOf(cntComment));
@@ -310,9 +313,9 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onPause() {
         super.onPause();
-        if(isLinkedMode) {
-            new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 100);
-        }
+//        if(isLinkedMode) {
+//            new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 100);
+//        }
     }
 
     @Override
@@ -333,8 +336,8 @@ public class BoardReadFragment extends DialogFragment implements
             BoardEditFragment editFragment = new BoardEditFragment();
             Bundle editBundle = new Bundle();
             editBundle.putString("documentId", documentId);
-            editBundle.putString("postTitle", postingObject.postTitle);
-            editBundle.putString("postContent", postingObject.postContent);
+            editBundle.putString("postTitle", oPosting.postTitle);
+            editBundle.putString("postContent", oPosting.postContent);
             editBundle.putInt("autoId", autoId);
             editBundle.putInt("page", page);
             editBundle.putInt("position", position);
@@ -348,10 +351,11 @@ public class BoardReadFragment extends DialogFragment implements
             }
 
             editFragment.setArguments(editBundle);
-            requireActivity().getSupportFragmentManager().beginTransaction()
+            ((BoardActivity)getContext()).getSupportFragmentManager().beginTransaction()
                     .addToBackStack("editFragment")
                     .replace(android.R.id.content, editFragment)
                     .commit();
+
             return true;
 
         } else if(menuItem.getItemId() == R.id.action_board_delete) {
@@ -363,9 +367,9 @@ public class BoardReadFragment extends DialogFragment implements
 
             getChildFragmentManager().setFragmentResultListener("alert", fragment, (req, res) -> {
                 if(res.getBoolean("confirmed")) {
-                    if(postingObject.postImages.size() > 0) {
+                    if(oPosting.postImages != null && oPosting.postImages.size() > 0) {
                         FirebaseStorage storage = FirebaseStorage.getInstance();
-                        for(String url : postingObject.postImages) {
+                        for(String url : oPosting.postImages) {
                             boolean isYouTube = url.contains("youtube") || url.contains("youtu.be");
                             if(!isYouTube) {
                                 storage.getReferenceFromUrl(url).delete().addOnSuccessListener(aVoid -> {
@@ -376,10 +380,12 @@ public class BoardReadFragment extends DialogFragment implements
                     }
 
                     postRef.delete().addOnSuccessListener(Void -> {
-                        sharedModel.getNotifyPostChanged().setValue(true);
+                        Log.d("deleted postRef", postRef.toString());
+                        sharedModel.getDeletedPosting().setValue(true);
                         dismiss();
+
                     }).addOnFailureListener(e -> {
-                        sharedModel.getNotifyPostChanged().setValue(false);
+                        sharedModel.getDeletedPosting().setValue(false);
                         StackTraceElement[] elements = e.getStackTrace();
                         for(StackTraceElement element : elements) {
                             Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
@@ -388,6 +394,7 @@ public class BoardReadFragment extends DialogFragment implements
                     });
                 }
             });
+
             return true;
         }
         return false;
@@ -414,7 +421,7 @@ public class BoardReadFragment extends DialogFragment implements
             binding.recyclerReadFeed.smoothScrollToPosition(0);
 
         } else {
-            if (commentAdapter.getItemCount() == postingObject.cntComment) {
+            if (commentAdapter.getItemCount() == oPosting.cntComment) {
                 boardReadFeedAdapter.notifyItemChanged(COMMENT_LIST, false);
             } else {
                 binding.appbarBoardRead.setExpanded(false, true);
@@ -477,7 +484,7 @@ public class BoardReadFragment extends DialogFragment implements
 
     @Override
     public void onLoadComment() {
-        if(commentShotList.size() < postingObject.cntComment) {
+        if(commentShotList.size() < oPosting.cntComment) {
             queryPaginationUtil.setNextCommentQuery();
         } else {
             String msg = getString(R.string.board_msg_no_comments);
@@ -665,7 +672,7 @@ public class BoardReadFragment extends DialogFragment implements
     }
 
     private void animToolbarTitleIcon(int state) {
-        SpannableString spannable = new SpannableString(postingObject.postTitle);
+        SpannableString spannable = new SpannableString(oPosting.postTitle);
         LinearLayoutCompat layout = binding.layoutEmblem;
         ViewGroup.LayoutParams params = layout.getLayoutParams();
 
@@ -674,9 +681,9 @@ public class BoardReadFragment extends DialogFragment implements
 
         switch(state) {
             case STATE_COLLAPSED -> {
-                String userPic = TextUtils.isEmpty(postingObject.userPic)
+                String userPic = TextUtils.isEmpty(oPosting.userPic)
                         ? Constants.imgPath + "ic_user_blank"
-                        : postingObject.userPic;
+                        : oPosting.userPic;
                 imgUtil.applyGlideToDrawable(userPic, Constants.ICON_SIZE_TOOLBAR_USERPIC, imgViewModel);
 
                 binding.toolbarEmblem.getLayoutParams().height = (int) (params.height * 0.7);
@@ -687,7 +694,7 @@ public class BoardReadFragment extends DialogFragment implements
                 binding.includeToolbarPostEvalNum.tvCntCompathy.setText(String.valueOf(cntCompathy));
 
                 binding.toolbarBoardRead.setTitle(spannable);
-                binding.toolbarBoardRead.setSubtitle(postingObject.userName);
+                binding.toolbarBoardRead.setSubtitle(oPosting.userName);
                 binding.toolbarBoardRead.setTitleMarginEnd(0);
                 binding.toolbarBoardRead.setNavigationIcon(null);
 

@@ -106,8 +106,6 @@ public class BoardPagerFragment extends Fragment implements
     private boolean isItemChanged;
     private SparseIntArray compathy;
 
-    @Keep
-    private BoardReadFragment readPostFragment;
 
     public static BoardPagerFragment newInstance(int page, String userId, int autoId,
                                                  ArrayList<String> values)
@@ -229,6 +227,7 @@ public class BoardPagerFragment extends Fragment implements
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
+
         fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef -> {
             postRef.get().addOnSuccessListener(doc -> {
                 if (doc.exists()) {
@@ -238,23 +237,18 @@ public class BoardPagerFragment extends Fragment implements
             });
         });
 
-        fragmentModel.getNotifyPostChanged().observe(getViewLifecycleOwner(), isRemoved -> {
-            if(isRemoved) {
-                isItemChanged = true;
-                queryPagingUtil.setPostQuery(colRef, currentPage);
-            }
+        fragmentModel.getDeletedPosting().observe(getViewLifecycleOwner(), docRef -> {
+            isItemChanged = true;
+            queryPagingUtil.setPostQuery(colRef, currentPage);
         });
 
-        fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), position -> {
-            postingAdapter.notifyItemChanged(position);
-//            final DocumentReference docRef = documentRef;
-//            docRef.get().addOnSuccessListener(doc -> {
-//                Log.d("updated content", doc.getString("post_content"));
-//                if(doc.exists()) {
-//                    isItemChanged = true;
-//                    queryPagingUtil.setPostQuery(colRef, currentPage);
-//                }
-//            });
+        fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), docRef -> {
+            docRef.get().addOnSuccessListener(doc -> {
+                if(doc.exists()) {
+                    isItemChanged = false;
+                    queryPagingUtil.setPostQuery(colRef, currentPage);
+                }
+            });
         });
 
         fragmentModel.getCommentCount().observe(getViewLifecycleOwner(), sparseArray -> {
@@ -277,11 +271,11 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
         FragmentTransaction ft = requireActivity().getSupportFragmentManager().beginTransaction();
-        if(readPostFragment == null) readPostFragment = BoardReadFragment.getInstance();
-        else ft.remove(readPostFragment);
+        BoardReadFragment readPostFragment = new BoardReadFragment();
 
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
         Bundle bundle = new Bundle();
+
         if(compathy != null && compathy.keyAt(0) == position) {
             assert toObject != null;
             toObject.cntCompathy = compathy.valueAt(0);

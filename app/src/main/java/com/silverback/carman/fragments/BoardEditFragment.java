@@ -37,8 +37,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
@@ -95,7 +93,6 @@ public class BoardEditFragment extends DialogFragment implements
 
     private Uri mImageUri;
     private SparseArray<ImageSpan> sparseSpanArray;
-    private SparseArray<Uri> sparseUriArray;
     private ArrayList<String> editedFilterList;
     private ArrayList<String> uriStrList, autofilter;
     private ArrayList<Uri> uriEditList;
@@ -136,7 +133,6 @@ public class BoardEditFragment extends DialogFragment implements
         imgModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
 
         sparseSpanArray = new SparseArray<>();
-        sparseUriArray = new SparseArray<>();
         uriEditList = new ArrayList<>();
 
         if(autofilter != null) editedFilterList = new ArrayList<>(autofilter);
@@ -144,7 +140,11 @@ public class BoardEditFragment extends DialogFragment implements
             for(String uriString : uriStrList) {
                 uriEditList.add(Uri.parse(uriString));
             }
+            imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
         }
+
+
+
     }
 
     @Override
@@ -177,7 +177,7 @@ public class BoardEditFragment extends DialogFragment implements
             LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
             linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
 
-            imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
+            //imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
             binding.editRecyclerImages.setLayoutManager(linearLayout);
             binding.editRecyclerImages.setAdapter(imgAdapter);
         }
@@ -414,10 +414,10 @@ public class BoardEditFragment extends DialogFragment implements
         if(!doEmptyCheck()) return;
 
         List<String> tempList = new ArrayList<>();
-        for(Uri uri : uriEditList) tempList.add(uri.toString());
+        //for(Uri uri : uriEditList) tempList.add(uri.toString());
         uriStrList.removeAll(tempList);
+        Log.d("uriStrList", String.valueOf(uriStrList.size()));
 
-        for(String uri : uriStrList) Log.d("Images to Remove", uri.toString());
 
         if(!uriStrList.isEmpty()) {
             for(String uri : uriStrList) {
@@ -425,7 +425,7 @@ public class BoardEditFragment extends DialogFragment implements
                 if(!isYouTube) {
                     storage.getReferenceFromUrl(uri).delete()
                             .addOnSuccessListener(aVoid -> {})
-                            .addOnFailureListener(e -> e.getMessage());
+                            .addOnFailureListener(e -> {});
                 }
             }
         }
@@ -444,6 +444,7 @@ public class BoardEditFragment extends DialogFragment implements
 
     private void updatePost() {
         if (documentId == null || TextUtils.isEmpty(documentId)) return;
+
         Map<String, Object> editedPost = new HashMap<>();
         editedPost.put("post_title", binding.etBoardEditTitle.getText().toString());
         editedPost.put("post_content", binding.etEditContent.getText().toString());
@@ -464,7 +465,7 @@ public class BoardEditFragment extends DialogFragment implements
 
         docRef.set(editedPost, SetOptions.merge()).addOnSuccessListener(aVoid -> {
             binding.progbarBoardUpdate.setVisibility(View.GONE);
-            sharedModel.getEditedPosting().setValue(position);
+            sharedModel.getEditedPosting().setValue(docRef);
             dismiss();
 
         }).addOnFailureListener(e -> {

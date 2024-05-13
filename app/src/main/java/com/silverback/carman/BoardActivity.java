@@ -42,6 +42,7 @@ import com.silverback.carman.adapters.BoardPagerAdapter;
 import com.silverback.carman.databinding.ActivityBoardBinding;
 import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.fragments.BoardEditFragment;
+import com.silverback.carman.fragments.BoardReadFragment;
 import com.silverback.carman.fragments.BoardWriteFragment;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.YoutubePostingtUtil;
@@ -63,6 +64,8 @@ public class BoardActivity extends BaseActivity implements
         CheckBox.OnCheckedChangeListener,
         AppBarLayout.OnOffsetChangedListener {
 
+
+
     public enum PostingBoard { RECENT, POPULAR, AUTOCLUB, NOTI }
     public enum Media { GALLEARY, CAMERA, NO_IMAGE, YOUTUBE }
     public enum AutoFilter { AUTOMAKER, MODELNAME, ENGINETYPE, AUTOYEAR }
@@ -71,6 +74,7 @@ public class BoardActivity extends BaseActivity implements
     private ActivityBoardBinding binding;
     private BoardPagerAdapter pagerAdapter;
 
+    private BoardWriteFragment writePostFragment;
     private ActionBar actionBar;
     private TextView tvAutoFilterMessage;
     private JSONArray jsonAutoArray;
@@ -81,9 +85,6 @@ public class BoardActivity extends BaseActivity implements
     private boolean isLocked;
     private int postingPage;
     private Uri photoUri;
-
-    @Keep
-    private BoardWriteFragment writePostFragment;
 
     private final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), this::getSettingResultBack);
@@ -110,7 +111,7 @@ public class BoardActivity extends BaseActivity implements
         cbAutoFilter = new ArrayList<>();
 
         pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), autoId, userId, cbAutoFilter);
-        binding.boardPager.setOffscreenPageLimit(1);
+        binding.boardPager.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
         binding.boardPager.setAdapter(pagerAdapter);
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
         postingPage = getIntent().getIntExtra("category", PostingBoard.RECENT.ordinal());
@@ -445,7 +446,9 @@ public class BoardActivity extends BaseActivity implements
                 if(TextUtils.isEmpty(userName)) showSettingUserName();
                 else {
                     String msg = String.format(getString(R.string.board_username_set), userName);
-                    Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
+                    Snackbar sb = Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT);
+                    sb.setGestureInsetBottomIgnored(true);
+                    sb.show();
                 }
             }
 
