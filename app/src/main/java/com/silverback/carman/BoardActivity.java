@@ -426,8 +426,6 @@ public class BoardActivity extends BaseActivity implements
         }
     }
 
-
-
     private void getCameraImage(boolean isTaken) {
         if(!isTaken) return;
         Fragment fragment = getSupportFragmentManager().findFragmentById(android.R.id.content);

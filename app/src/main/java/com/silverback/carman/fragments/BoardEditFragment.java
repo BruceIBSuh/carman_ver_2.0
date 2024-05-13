@@ -78,7 +78,7 @@ public class BoardEditFragment extends DialogFragment implements
     private static final String REGEX_MARKUP = "\\[image_\\d]\\n";
 
     private BoardFragmentEditBinding binding;
-    private ImageChooserDialog imgChooserDialog;
+
     private CarmanDatabase mRoom;
     private FirebaseStorage storage;
     private DocumentReference docRef;
@@ -134,17 +134,14 @@ public class BoardEditFragment extends DialogFragment implements
 
         sparseSpanArray = new SparseArray<>();
         uriEditList = new ArrayList<>();
+        imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
 
         if(autofilter != null) editedFilterList = new ArrayList<>(autofilter);
         if(uriStrList != null && !uriStrList.isEmpty()) {
             for(String uriString : uriStrList) {
                 uriEditList.add(Uri.parse(uriString));
             }
-            imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
         }
-
-
-
     }
 
     @Override
@@ -376,14 +373,12 @@ public class BoardEditFragment extends DialogFragment implements
         ((InputMethodManager)(requireActivity().getSystemService(INPUT_METHOD_SERVICE)))
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
 
+        ImageChooserDialog imgChooserDialog = ImageChooserDialog.getInstance();
+
         if(uriEditList.size() >= Constants.MAX_IMAGE_NUMS) {
             String msg = String.format(getString(R.string.board_msg_image), Constants.MAX_IMAGE_NUMS);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             return;
-        }
-
-        if(imgChooserDialog == null || !imgChooserDialog.isAdded()) {
-            imgChooserDialog = ImageChooserDialog.getInstance();
         }
 
         Bundle args = new Bundle();
@@ -404,6 +399,7 @@ public class BoardEditFragment extends DialogFragment implements
     }
 
     public void addImageThumbnail(Uri uri) {
+        Log.d("addImageThumbnail", uri.toString());
         mImageUri = uri;
         imageUtil.applyGlideToImageSpan(getContext(), uri, spanHandler);
     }
@@ -414,12 +410,10 @@ public class BoardEditFragment extends DialogFragment implements
         if(!doEmptyCheck()) return;
 
         List<String> tempList = new ArrayList<>();
-        //for(Uri uri : uriEditList) tempList.add(uri.toString());
-        uriStrList.removeAll(tempList);
-        Log.d("uriStrList", String.valueOf(uriStrList.size()));
+        for(Uri uri : uriEditList) tempList.add(uri.toString());
+        if(uriStrList != null && tempList.size() > 0) uriStrList.removeAll(tempList);
 
-
-        if(!uriStrList.isEmpty()) {
+        if(uriStrList != null && !uriStrList.isEmpty()) {
             for(String uri : uriStrList) {
                 boolean isYouTube = uri.contains("youtube") || uri.contains("youtu.be");
                 if(!isYouTube) {
@@ -465,7 +459,9 @@ public class BoardEditFragment extends DialogFragment implements
 
         docRef.set(editedPost, SetOptions.merge()).addOnSuccessListener(aVoid -> {
             binding.progbarBoardUpdate.setVisibility(View.GONE);
-            sharedModel.getEditedPosting().setValue(docRef);
+            SparseArray<DocumentReference> editedItem = new SparseArray<>();
+            editedItem.put(position, docRef);
+            sharedModel.getEditedPosting().setValue(editedItem);
             dismiss();
 
         }).addOnFailureListener(e -> {

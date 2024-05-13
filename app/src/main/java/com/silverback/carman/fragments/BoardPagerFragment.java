@@ -78,6 +78,7 @@ public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
         BoardPostingAdapter.OnPostingAdapterCallback {
 
+    private BoardReadFragment readPostFragment;
     private LinearLayoutManager layout;
     private FirebaseFirestore firestore;
     private CollectionReference colRef;
@@ -242,9 +243,11 @@ public class BoardPagerFragment extends Fragment implements
             queryPagingUtil.setPostQuery(colRef, currentPage);
         });
 
-        fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), docRef -> {
-            docRef.get().addOnSuccessListener(doc -> {
+        fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray -> {
+            final int position = sparseArray.keyAt(0);
+            sparseArray.valueAt(0).get().addOnSuccessListener(doc -> {
                 if(doc.exists()) {
+                    multiTypeItemList.set(position, new MultiTypePostingItem(doc, 0, position + 1));
                     isItemChanged = false;
                     queryPagingUtil.setPostQuery(colRef, currentPage);
                 }
@@ -271,7 +274,8 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
         FragmentTransaction ft = requireActivity().getSupportFragmentManager().beginTransaction();
-        BoardReadFragment readPostFragment = new BoardReadFragment();
+        if(readPostFragment == null) readPostFragment = BoardReadFragment.getInstance();
+        else ft.remove(readPostFragment);
 
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
         Bundle bundle = new Bundle();

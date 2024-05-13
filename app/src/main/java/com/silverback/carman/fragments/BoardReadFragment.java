@@ -145,7 +145,10 @@ public class BoardReadFragment extends DialogFragment implements
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResultCallback);
 
 
-    public BoardReadFragment() {}
+    private BoardReadFragment() {}
+    public static BoardReadFragment getInstance() {
+        return new BoardReadFragment();
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -158,7 +161,6 @@ public class BoardReadFragment extends DialogFragment implements
             } else oPosting = getArguments().getParcelable("postingObj");
 
             assert oPosting != null;
-
 
             isLinkedMode = getArguments().getBoolean("isLinkedMode", false);
             page = getArguments().getInt("page");
@@ -313,9 +315,9 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onPause() {
         super.onPause();
-//        if(isLinkedMode) {
-//            new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 100);
-//        }
+        if(isLinkedMode) {
+            new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 100);
+        }
     }
 
     @Override
@@ -351,11 +353,10 @@ public class BoardReadFragment extends DialogFragment implements
             }
 
             editFragment.setArguments(editBundle);
-            ((BoardActivity)getContext()).getSupportFragmentManager().beginTransaction()
-                    .addToBackStack("editFragment")
+            requireActivity().getSupportFragmentManager().beginTransaction()
+                    //.addToBackStack("editFragment")
                     .replace(android.R.id.content, editFragment)
                     .commit();
-
             return true;
 
         } else if(menuItem.getItemId() == R.id.action_board_delete) {

@@ -328,7 +328,7 @@ public class BoardWriteFragment extends DialogFragment implements
                 (req, res) -> {
                     if (req.matches("requestMedia")) {
                         final int type = res.getInt("mediaType");
-                        ((BoardActivity) requireActivity()).chooseImageMedia(type);
+                        ((BoardActivity)requireActivity()).chooseImageMedia(type);
                     }
                 });
 
