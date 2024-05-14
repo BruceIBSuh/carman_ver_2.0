@@ -3,6 +3,7 @@ package com.silverback.carman.adapters;
 import android.content.Context;
 import android.net.Uri;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -44,8 +45,9 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private static final String PostingBoardAdUnit = "ca-app-pub-4869618282845186/3036701530";
     private enum PostViewType { POST, AD, HEADER }
 
-    private PostViewType postViewType;
     private Context context;
+    private PostViewType postViewType;
+    private MultiTypePostingItem multiTypeItem;
     private final FirebaseRemoteConfig remoteConfig;
     private final OnPostingAdapterCallback postingAdapterCallback;
     private final AsyncListDiffer<MultiTypePostingItem> mDiffer;
@@ -187,7 +189,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         switch (postViewType) {
             case HEADER -> {
                 HeaderViewHolder headerHolder = (HeaderViewHolder) holder;
-                MultiTypePostingItem multiTypeItem = mDiffer.getCurrentList().get(position);
+                multiTypeItem = mDiffer.getCurrentList().get(position);
                 DocumentSnapshot headerShot = multiTypeItem.getDocument();
 
                 headerHolder.getHeaderTitleView().setText(headerShot.getString("post_title"));
@@ -221,13 +223,13 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
             case POST -> {
                 final PostViewHolder postHolder = (PostViewHolder) holder;
-                MultiTypePostingItem multiTypeItem = mDiffer.getCurrentList().get(position);
+                multiTypeItem = mDiffer.getCurrentList().get(position);
                 DocumentSnapshot snapshot = multiTypeItem.getDocument();
 
                 postHolder.getPostTitleView().setText(snapshot.getString("post_title"));
 
                 postHolder.getPostNumView().setText(String.valueOf(multiTypeItem.getItemIndex()));
-                int num = (int) remoteConfig.getLong("post_number_visible");
+                int num = (int)remoteConfig.getLong("post_number_visible");
                 if (multiTypeItem.getItemIndex() > num) {
                     postHolder.getPostNumView().setVisibility(View.INVISIBLE);
                 }
@@ -316,6 +318,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 }
 
                 case POST -> {
+                    Log.d("partial binding", String.valueOf(position));
                     PostViewHolder post = ((PostViewHolder) holder);
                     for (Object obj : payloads) {
                         if (obj instanceof Long) {

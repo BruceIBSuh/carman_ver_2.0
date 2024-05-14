@@ -8,10 +8,6 @@ public class MultiTypePostingItem {
     private int itemIndex;
     private int itemId;
 
-    public MultiTypePostingItem(DocumentSnapshot snapshot) {
-        this.snapshot = snapshot;
-    }
-
     public MultiTypePostingItem(DocumentSnapshot snapshot, int viewType, int index) {
         this.snapshot = snapshot;
         this.viewType = viewType;

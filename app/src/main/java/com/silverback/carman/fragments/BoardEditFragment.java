@@ -411,7 +411,7 @@ public class BoardEditFragment extends DialogFragment implements
 
         List<String> tempList = new ArrayList<>();
         for(Uri uri : uriEditList) tempList.add(uri.toString());
-        if(uriStrList != null && tempList.size() > 0) uriStrList.removeAll(tempList);
+        if(uriStrList != null && !tempList.isEmpty()) uriStrList.removeAll(tempList);
 
         if(uriStrList != null && !uriStrList.isEmpty()) {
             for(String uri : uriStrList) {

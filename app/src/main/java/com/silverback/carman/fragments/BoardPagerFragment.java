@@ -1,5 +1,8 @@
 package com.silverback.carman.fragments;
 
+import static com.silverback.carman.BoardActivity.PostingBoard.NOTI;
+import static com.silverback.carman.BoardActivity.PostingBoard.RECENT;
+
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
 import android.content.Context;
@@ -78,6 +81,10 @@ public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
         BoardPostingAdapter.OnPostingAdapterCallback {
 
+    private final int POST_TYPE = 0;
+    private final int AD_TYPE = 1;
+    private final int HEADER_TYPE = 2;
+
     private BoardReadFragment readPostFragment;
     private LinearLayoutManager layout;
     private FirebaseFirestore firestore;
@@ -124,6 +131,7 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         if(getArguments() != null) {
             userId = getArguments().getString("userId");
             autoId = getArguments().getInt("autoId", -1);
@@ -233,25 +241,29 @@ public class BoardPagerFragment extends Fragment implements
             postRef.get().addOnSuccessListener(doc -> {
                 if (doc.exists()) {
                     isItemChanged = true;
+                    multiTypeItemList.add(0, new MultiTypePostingItem(doc, POST_TYPE, 1));
                     queryPagingUtil.setPostQuery(colRef, currentPage);
                 }
             });
         });
 
-        fragmentModel.getDeletedPosting().observe(getViewLifecycleOwner(), docRef -> {
+        fragmentModel.getDeletedPosting().observe(getViewLifecycleOwner(), isDeleted -> {
             isItemChanged = true;
-            queryPagingUtil.setPostQuery(colRef, currentPage);
+            if(isDeleted) queryPagingUtil.setPostQuery(colRef, currentPage);
         });
 
         fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray -> {
-            final int position = sparseArray.keyAt(0);
+            if(currentPage == NOTI.ordinal()) return;
+            final int pos = sparseArray.keyAt(0);
             sparseArray.valueAt(0).get().addOnSuccessListener(doc -> {
                 if(doc.exists()) {
-                    multiTypeItemList.set(position, new MultiTypePostingItem(doc, 0, position + 1));
-                    isItemChanged = false;
+                    isItemChanged = true;
+                    multiTypeItemList.set(pos, new MultiTypePostingItem(doc, POST_TYPE, pos + 1));
+                    //postingAdapter.submitPostList(multiTypeItemList);
                     queryPagingUtil.setPostQuery(colRef, currentPage);
                 }
             });
+
         });
 
         fragmentModel.getCommentCount().observe(getViewLifecycleOwner(), sparseArray -> {
@@ -259,9 +271,9 @@ public class BoardPagerFragment extends Fragment implements
             queryPagingUtil.setPostQuery(colRef, currentPage);
         });
 
-        fragmentModel.getCompathyCount().observe(getViewLifecycleOwner(),
-                sparseCompathyArray -> compathy = sparseCompathyArray
-        );
+        fragmentModel.getCompathyCount().observe(getViewLifecycleOwner(), sparseArray -> {
+            compathy = sparseArray;
+        });
     }
 
     @Override
@@ -337,16 +349,13 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onSubmitListCallback() {
         if(isItemChanged) {
-            binding.recyclerBoardPostings.smoothScrollToPosition(0);
+            binding.recyclerBoardPostings.scrollToPosition(0);
             isItemChanged = !isItemChanged;
         }
     }
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
         BoardActivity.PostingBoard board = BoardActivity.PostingBoard.values()[currentPage];
-        final int POST_TYPE = 0;
-        final int AD_TYPE = 1;
-        final int HEADER_TYPE = 2;
 
         for(DocumentSnapshot doc : querySnapshot) {
             boolean isAdFirst = postingNum == 0 && IS_AD_FIRST;
@@ -363,6 +372,7 @@ public class BoardPagerFragment extends Fragment implements
                         if (isAdFirst || (postingNum > 0 && postingNum % AD_POSITION == 0)) {
                             multiTypeItemList.add(new MultiTypePostingItem(AD_TYPE));
                         }
+
                         postingNum++;
                         multiTypeItemList.add(new MultiTypePostingItem(doc, POST_TYPE, postingNum));
                     }
