@@ -59,7 +59,8 @@ import java.util.Objects;
 
 public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickListener  {
 
-    private static final String ExpenseStmtDlgAdUnit = "ca-app-pub-4869618282845186/3154576444";
+    //private static final String ExpenseStmtDlgAdUnit = "ca-app-pub-4869618282845186/3154576444";
+    private static final String ExpenseStmtDlgAdUnit = "ca-app-pub-3940256099942544/6300978111";
     private enum Category { GasExpense, ServiceExpense }
 
     private Context context;

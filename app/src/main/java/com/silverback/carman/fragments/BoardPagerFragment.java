@@ -253,13 +253,13 @@ public class BoardPagerFragment extends Fragment implements
         });
 
         fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray -> {
-            if(currentPage == NOTI.ordinal()) return;
             final int pos = sparseArray.keyAt(0);
             sparseArray.valueAt(0).get().addOnSuccessListener(doc -> {
                 if(doc.exists()) {
+                    Log.d("EditPosting", doc.toString());
                     isItemChanged = true;
                     multiTypeItemList.set(pos, new MultiTypePostingItem(doc, POST_TYPE, pos + 1));
-                    //postingAdapter.submitPostList(multiTypeItemList);
+                    postingAdapter.submitPostList(multiTypeItemList);
                     queryPagingUtil.setPostQuery(colRef, currentPage);
                 }
             });
@@ -286,7 +286,7 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
         FragmentTransaction ft = requireActivity().getSupportFragmentManager().beginTransaction();
-        if(readPostFragment == null) readPostFragment = BoardReadFragment.getInstance();
+        if(readPostFragment == null) readPostFragment = new BoardReadFragment();//readPostFragment = BoardReadFragment.getInstance();
         else ft.remove(readPostFragment);
 
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);

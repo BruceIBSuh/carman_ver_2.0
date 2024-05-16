@@ -145,15 +145,15 @@ public class BoardReadFragment extends DialogFragment implements
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResultCallback);
 
 
-    private BoardReadFragment() {}
-    public static BoardReadFragment getInstance() {
-        return new BoardReadFragment();
-    }
+//    private BoardReadFragment() {}
+//    public static BoardReadFragment getInstance() {
+//        return new BoardReadFragment();
+//    }
+    public BoardReadFragment(){}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Log.d("arguments", getArguments().toString());
 
         if(getArguments() != null) {
             if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -174,12 +174,15 @@ public class BoardReadFragment extends DialogFragment implements
             cntComment = oPosting.cntComment;
             cntCompathy = oPosting.cntCompathy;
 
-            if(oPosting.getPostImages() != null) {
-                uriStringList = new ArrayList<>(oPosting.getPostImages());
+            uriStringList = new ArrayList<>();
+            autofilter = new ArrayList<>();
+
+            if(oPosting.getPostImages() != null && !oPosting.getPostImages().isEmpty()) {
+                uriStringList.addAll(oPosting.getPostImages());
             }
 
             if(oPosting.autofilter != null && !oPosting.autofilter.isEmpty()) {
-                autofilter = new ArrayList<>(oPosting.autofilter);
+                autofilter.addAll(oPosting.autofilter);
             }
         }
 
@@ -343,18 +346,12 @@ public class BoardReadFragment extends DialogFragment implements
             editBundle.putInt("autoId", autoId);
             editBundle.putInt("page", page);
             editBundle.putInt("position", position);
-
-            if (uriStringList != null && !uriStringList.isEmpty()) {
-                editBundle.putStringArrayList("uriImgList", uriStringList);
-            }
-
-            if(autofilter != null && !autofilter.isEmpty()){
-                editBundle.putStringArrayList("autofilter", autofilter);
-            }
+            editBundle.putStringArrayList("uriImgList", uriStringList);
+            editBundle.putStringArrayList("autofilter", autofilter);
 
             editFragment.setArguments(editBundle);
             requireActivity().getSupportFragmentManager().beginTransaction()
-                    //.addToBackStack("editFragment")
+                    .addToBackStack("editFragment")
                     .replace(android.R.id.content, editFragment)
                     .commit();
             return true;

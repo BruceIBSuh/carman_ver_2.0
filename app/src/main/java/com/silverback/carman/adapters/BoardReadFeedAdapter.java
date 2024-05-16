@@ -51,7 +51,8 @@ import java.util.regex.Pattern;
 public class BoardReadFeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  implements
         CompoundButton.OnCheckedChangeListener {
 
-    private static final String BoardReadFeedAd = "ca-app-pub-4869618282845186/8132598623";
+    //private static final String BoardReadFeedAd = "ca-app-pub-4869618282845186/8132598623";
+    private static final String BoardReadFeedAd = "ca-app-pub-3940256099942544/9214589741";
     private static final int NUM_FEED = 4;
 
     public static final int POST_CONTENT = 0;

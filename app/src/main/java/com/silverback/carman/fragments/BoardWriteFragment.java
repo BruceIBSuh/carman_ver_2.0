@@ -139,11 +139,13 @@ public class BoardWriteFragment extends DialogFragment implements
         binding.progbarBoardUploading.getIndeterminateDrawable().setColorFilter(colorFilter);
 
         binding.toolbarBoardWrite.setNavigationOnClickListener(v -> dismiss());
+
         binding.toolbarBoardWrite.inflateMenu(R.menu.options_board_write);
         binding.toolbarBoardWrite.setOnMenuItemClickListener(item -> {
             binding.progbarBoardUploading.setVisibility(View.VISIBLE);
             if(uriImageList.isEmpty()) uploadPostToFirestore();
             else uploadImageToStorage();
+
             return true;
         });
 

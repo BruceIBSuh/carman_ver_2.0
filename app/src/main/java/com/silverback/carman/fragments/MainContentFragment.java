@@ -144,7 +144,7 @@ public class MainContentFragment extends Fragment implements
     public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position)
             throws NullPointerException
     {
-        if(readPostFragment == null) readPostFragment = BoardReadFragment.getInstance();
+        if(readPostFragment == null) readPostFragment = new BoardReadFragment();//BoardReadFragment.getInstance();
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
 
         Bundle bundle = new Bundle();

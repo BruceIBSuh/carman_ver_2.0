@@ -62,7 +62,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private static final int BoardRecent = 0;
     private static final int BoardNotification = 3;
-    private static final String MainContentAdUnit = "ca-app-pub-4869618282845186/6530590968";
+    //private static final String MainContentAdUnit = "ca-app-pub-4869618282845186/6530590968";
+    private static final String MainContentAdUnit = "ca-app-pub-3940256099942544/6300978111";
 
     private Context context;
     private MainContentFragment.ContentType contentType;

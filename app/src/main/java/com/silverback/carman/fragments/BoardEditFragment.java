@@ -69,6 +69,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 public class BoardEditFragment extends DialogFragment implements
         BoardImageSpanHandler.OnImageSpanListener,
@@ -134,14 +135,16 @@ public class BoardEditFragment extends DialogFragment implements
 
         sparseSpanArray = new SparseArray<>();
         uriEditList = new ArrayList<>();
-        imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
 
-        if(autofilter != null) editedFilterList = new ArrayList<>(autofilter);
-        if(uriStrList != null && !uriStrList.isEmpty()) {
-            for(String uriString : uriStrList) {
-                uriEditList.add(Uri.parse(uriString));
-            }
+        editedFilterList = new ArrayList<>(autofilter);
+        if(!uriStrList.isEmpty()) {
+            for(String uri :uriStrList) uriEditList.add(Uri.parse(uri));
         }
+
+        //if(autofilter != null) editedFilterList = new ArrayList<>(autofilter);
+//        if(uriStrList != null && !uriStrList.isEmpty()) {
+//            for(String uriString : uriStrList) uriEditList.add(Uri.parse(uriString));
+//        }
     }
 
     @Override
@@ -162,27 +165,28 @@ public class BoardEditFragment extends DialogFragment implements
 
         binding.toolbarBoardEdit.setOnMenuItemClickListener(item -> {
             binding.progbarBoardUpdate.setVisibility(View.VISIBLE);
-            if(!uriEditList.isEmpty()) updateImageToStorage();
-            else updatePost();
+            //if(!uriEditList.isEmpty()) updateImageToStorage();
+            //else updatePost();
+
+            if(uriStrList.isEmpty() && uriEditList.isEmpty()) updatePost();
+            else updateImageToStorage();
+
             return true;
         });
 
         binding.etBoardEditTitle.setText(title);
         binding.btnAttachImage.setOnClickListener(button -> selectImageMedia());
 
-        if(uriEditList != null && !uriEditList.isEmpty()) {
-            LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
-            linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
-
-            //imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
-            binding.editRecyclerImages.setLayoutManager(linearLayout);
-            binding.editRecyclerImages.setAdapter(imgAdapter);
-        }
+        LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
+        linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
+        imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
+        binding.editRecyclerImages.setLayoutManager(linearLayout);
+        binding.editRecyclerImages.setAdapter(imgAdapter);
 
         SpannableStringBuilder ssb = new SpannableStringBuilder(content);
         binding.etEditContent.setText(ssb);
         spanHandler = new BoardImageSpanHandler(binding.etEditContent, this);
-        if(uriEditList != null && !uriEditList.isEmpty()) setThumbnailImages();
+        if(!uriEditList.isEmpty()) setThumbnailImages();
 
         docRef.get().addOnSuccessListener(doc -> {
             if(doc != null && doc.exists()) {
@@ -223,8 +227,7 @@ public class BoardEditFragment extends DialogFragment implements
         super.onViewCreated(view, savedInstanceState);
         imgModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
             uriIndex--;
-            uriEditList.remove(sparseArray.keyAt(0));
-            uriEditList.add(sparseArray.keyAt(0), sparseArray.valueAt(0));
+            uriEditList.set(sparseArray.keyAt(0), sparseArray.valueAt(0));
             if(uriIndex == 0) updatePost();
         });
     }
@@ -256,7 +259,7 @@ public class BoardEditFragment extends DialogFragment implements
 
     @Override
     public void notifyRemovedImageSpan(int pos) {
-        if(uriEditList.get(pos) != null) uriEditList.remove(pos);
+        uriEditList.remove(pos);
         imgAdapter.notifyItemRemoved(pos);
     }
 
@@ -336,8 +339,8 @@ public class BoardEditFragment extends DialogFragment implements
 
         int index = 0;
         while(m.find()) {
-            final int pos = index;
-            final Uri uri = uriEditList.get(pos);
+            int pos = index;
+            Uri uri = uriEditList.get(pos);
             Glide.with(this).asBitmap().placeholder(R.drawable.ic_image_holder)
                     .override(size)
                     .fitCenter()
@@ -399,7 +402,6 @@ public class BoardEditFragment extends DialogFragment implements
     }
 
     public void addImageThumbnail(Uri uri) {
-        Log.d("addImageThumbnail", uri.toString());
         mImageUri = uri;
         imageUtil.applyGlideToImageSpan(getContext(), uri, spanHandler);
     }
@@ -411,9 +413,9 @@ public class BoardEditFragment extends DialogFragment implements
 
         List<String> tempList = new ArrayList<>();
         for(Uri uri : uriEditList) tempList.add(uri.toString());
-        if(uriStrList != null && !tempList.isEmpty()) uriStrList.removeAll(tempList);
 
-        if(uriStrList != null && !uriStrList.isEmpty()) {
+        if(!uriStrList.isEmpty() && !tempList.isEmpty()) uriStrList.removeAll(tempList);
+        if(!uriStrList.isEmpty()) {
             for(String uri : uriStrList) {
                 boolean isYouTube = uri.contains("youtube") || uri.contains("youtu.be");
                 if(!isYouTube) {
@@ -452,9 +454,11 @@ public class BoardEditFragment extends DialogFragment implements
         if (!uriEditList.isEmpty()) {
             List<String> postImages = new ArrayList<>();
             docRef.update("post_images", FieldValue.delete());
-
             for (Uri uri : uriEditList) postImages.add(uri.toString());
             editedPost.put("post_images", postImages);
+        } else {
+            docRef.update("post_images", FieldValue.delete());
+
         }
 
         docRef.set(editedPost, SetOptions.merge()).addOnSuccessListener(aVoid -> {
@@ -474,14 +478,14 @@ public class BoardEditFragment extends DialogFragment implements
             Toast.makeText(getContext(), e.toString(), Toast.LENGTH_SHORT).show();
         });
     }
-
-
     private boolean doEmptyCheck() {
         if(TextUtils.isEmpty(binding.etBoardEditTitle.getText())) {
-            Snackbar.make(binding.getRoot(), getString(R.string.board_msg_no_title), Snackbar.LENGTH_SHORT).show();
+            final String msg = getString(R.string.board_msg_no_title);
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             return false;
         } else if(TextUtils.isEmpty(binding.etEditContent.getText())){
-            Snackbar.make(binding.getRoot(), getString(R.string.board_msg_no_content), Snackbar.LENGTH_SHORT).show();
+            final String msg = getString(R.string.board_msg_no_content);
+            Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             return false;
         } else return true;
     }

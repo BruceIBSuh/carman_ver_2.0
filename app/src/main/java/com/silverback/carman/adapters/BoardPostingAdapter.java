@@ -42,7 +42,9 @@ import java.util.regex.Pattern;
 
 public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  {
 
-    private static final String PostingBoardAdUnit = "ca-app-pub-4869618282845186/3036701530";
+    //private static final String PostingBoardAdUnit = "ca-app-pub-4869618282845186/3036701530";
+    private static final String PostingBoardAdUnit = "ca-app-pub-3940256099942544/6300978111";
+
     private enum PostViewType { POST, AD, HEADER }
 
     private Context context;
