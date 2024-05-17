@@ -49,7 +49,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     private Context context;
     private PostViewType postViewType;
-    private MultiTypePostingItem multiTypeItem;
     private final FirebaseRemoteConfig remoteConfig;
     private final OnPostingAdapterCallback postingAdapterCallback;
     private final AsyncListDiffer<MultiTypePostingItem> mDiffer;
@@ -188,10 +187,11 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         postViewType = PostViewType.values()[viewType];
         Date postingDate;
 
+        final MultiTypePostingItem multiTypeItem = mDiffer.getCurrentList().get(position);
+
         switch (postViewType) {
             case HEADER -> {
                 HeaderViewHolder headerHolder = (HeaderViewHolder) holder;
-                multiTypeItem = mDiffer.getCurrentList().get(position);
                 DocumentSnapshot headerShot = multiTypeItem.getDocument();
 
                 headerHolder.getHeaderTitleView().setText(headerShot.getString("post_title"));
@@ -225,7 +225,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
             case POST -> {
                 final PostViewHolder postHolder = (PostViewHolder) holder;
-                multiTypeItem = mDiffer.getCurrentList().get(position);
                 DocumentSnapshot snapshot = multiTypeItem.getDocument();
 
                 postHolder.getPostTitleView().setText(snapshot.getString("post_title"));

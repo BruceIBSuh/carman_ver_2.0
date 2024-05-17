@@ -144,7 +144,8 @@ public class MainContentFragment extends Fragment implements
     public void onClickPostingTitle(DocumentSnapshot snapshot, int category, int position)
             throws NullPointerException
     {
-        if(readPostFragment == null) readPostFragment = new BoardReadFragment();//BoardReadFragment.getInstance();
+
+        readPostFragment = new BoardReadFragment();
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
 
         Bundle bundle = new Bundle();
@@ -219,7 +220,7 @@ public class MainContentFragment extends Fragment implements
 
         if(!hasFileSaved) {
             for(File f : Objects.requireNonNull(extFileDir.listFiles())) {
-                String[] name = f.getName().split("[(_\\d).]+");
+                String[] name = f.getName().split("[(_\\d+).]");
                 if(fileName.contains(name[0])) {
                     if(f.delete()) break;
                 }

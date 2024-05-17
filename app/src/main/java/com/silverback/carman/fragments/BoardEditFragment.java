@@ -69,7 +69,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 public class BoardEditFragment extends DialogFragment implements
         BoardImageSpanHandler.OnImageSpanListener,
@@ -137,14 +136,8 @@ public class BoardEditFragment extends DialogFragment implements
         uriEditList = new ArrayList<>();
 
         editedFilterList = new ArrayList<>(autofilter);
-        if(!uriStrList.isEmpty()) {
-            for(String uri :uriStrList) uriEditList.add(Uri.parse(uri));
-        }
-
-        //if(autofilter != null) editedFilterList = new ArrayList<>(autofilter);
-//        if(uriStrList != null && !uriStrList.isEmpty()) {
-//            for(String uriString : uriStrList) uriEditList.add(Uri.parse(uriString));
-//        }
+        if(!uriStrList.isEmpty()) for(String uri :uriStrList) uriEditList.add(Uri.parse(uri));
+        imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
     }
 
     @Override
@@ -165,10 +158,8 @@ public class BoardEditFragment extends DialogFragment implements
 
         binding.toolbarBoardEdit.setOnMenuItemClickListener(item -> {
             binding.progbarBoardUpdate.setVisibility(View.VISIBLE);
-            //if(!uriEditList.isEmpty()) updateImageToStorage();
-            //else updatePost();
 
-            if(uriStrList.isEmpty() && uriEditList.isEmpty()) updatePost();
+            if(uriEditList.isEmpty()) updatePost();
             else updateImageToStorage();
 
             return true;
@@ -179,7 +170,7 @@ public class BoardEditFragment extends DialogFragment implements
 
         LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
         linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
-        imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
+
         binding.editRecyclerImages.setLayoutManager(linearLayout);
         binding.editRecyclerImages.setAdapter(imgAdapter);
 
@@ -227,7 +218,7 @@ public class BoardEditFragment extends DialogFragment implements
         super.onViewCreated(view, savedInstanceState);
         imgModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
             uriIndex--;
-            uriEditList.set(sparseArray.keyAt(0), sparseArray.valueAt(0));
+            uriEditList.add(sparseArray.keyAt(0), sparseArray.valueAt(0));
             if(uriIndex == 0) updatePost();
         });
     }
@@ -414,8 +405,9 @@ public class BoardEditFragment extends DialogFragment implements
         List<String> tempList = new ArrayList<>();
         for(Uri uri : uriEditList) tempList.add(uri.toString());
 
-        if(!uriStrList.isEmpty() && !tempList.isEmpty()) uriStrList.removeAll(tempList);
-        if(!uriStrList.isEmpty()) {
+        if(!uriStrList.isEmpty() && !tempList.isEmpty()) {
+            uriStrList.removeAll(tempList);
+
             for(String uri : uriStrList) {
                 boolean isYouTube = uri.contains("youtube") || uri.contains("youtu.be");
                 if(!isYouTube) {
@@ -426,16 +418,21 @@ public class BoardEditFragment extends DialogFragment implements
             }
         }
 
-        uriIndex = 0;
-        for(int i = 0; i < uriEditList.size(); i++) {
-            if(Objects.equals(uriEditList.get(i).getScheme(), "content")) {
-                uriIndex++;
-                Uri imgUri = uriEditList.get(i);
-                bitmapTask = ThreadManager.uploadBitmapTask(getContext(), imgUri, i, imgModel);
-            }
-        }
+        if(!uriEditList.isEmpty()) {
+            uriIndex = 0;
+            for(int i = 0; i < uriEditList.size(); i++) {
+                if(Objects.equals(uriEditList.get(i).getScheme(), "content")) {
+                    uriIndex++;
+                    Uri imgUri = uriEditList.get(i);
+                    bitmapTask = ThreadManager.uploadBitmapTask(getContext(), imgUri, i, imgModel);
 
-        if(uriIndex == 0) updatePost();
+                    uriEditList.remove(imgUri);
+                }
+            }
+
+            if(uriIndex == 0) updatePost();
+
+        }
     }
 
     private void updatePost() {

@@ -372,6 +372,8 @@ public class BoardReadFragment extends DialogFragment implements
                             if(!isYouTube) {
                                 storage.getReferenceFromUrl(url).delete().addOnSuccessListener(aVoid -> {
                                     Log.d("attached image deleted", url);
+                                }).addOnFailureListener(error -> {
+                                    Log.d("Storage deletion failed", url);
                                 });
                             }
                         }

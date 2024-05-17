@@ -241,7 +241,6 @@ public class BoardPagerFragment extends Fragment implements
             postRef.get().addOnSuccessListener(doc -> {
                 if (doc.exists()) {
                     isItemChanged = true;
-                    multiTypeItemList.add(0, new MultiTypePostingItem(doc, POST_TYPE, 1));
                     queryPagingUtil.setPostQuery(colRef, currentPage);
                 }
             });
@@ -256,11 +255,9 @@ public class BoardPagerFragment extends Fragment implements
             final int pos = sparseArray.keyAt(0);
             sparseArray.valueAt(0).get().addOnSuccessListener(doc -> {
                 if(doc.exists()) {
-                    Log.d("EditPosting", doc.toString());
                     isItemChanged = true;
                     multiTypeItemList.set(pos, new MultiTypePostingItem(doc, POST_TYPE, pos + 1));
                     postingAdapter.submitPostList(multiTypeItemList);
-                    queryPagingUtil.setPostQuery(colRef, currentPage);
                 }
             });
 
@@ -286,8 +283,8 @@ public class BoardPagerFragment extends Fragment implements
     @Override
     public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
         FragmentTransaction ft = requireActivity().getSupportFragmentManager().beginTransaction();
-        if(readPostFragment == null) readPostFragment = new BoardReadFragment();//readPostFragment = BoardReadFragment.getInstance();
-        else ft.remove(readPostFragment);
+        if(readPostFragment != null) ft.remove(readPostFragment);
+        readPostFragment = new BoardReadFragment();
 
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
         Bundle bundle = new Bundle();
@@ -533,6 +530,7 @@ public class BoardPagerFragment extends Fragment implements
                             }
                         }
                     }
+
                     pb.setVisibility(View.GONE);
                 });
     }
@@ -557,6 +555,18 @@ public class BoardPagerFragment extends Fragment implements
             case "폭스바겐", "Volkswagen" -> R.drawable.emblem_volkswagen;
             case "포드", "Ford" -> R.drawable.emblem_ford;
             case "닛산", "Nissan" -> R.drawable.emblem_nissan;
+            case "인피니티", "infinity" -> R.drawable.emblem_infinity;
+            case "미니", "Mini" -> R.drawable.emblem_mini;
+            case "르노", "Reno" -> R.drawable.emblem_reno;
+            case "람보르기니", "Lamborghini" -> R.drawable.emblem_lamborghini;
+            case "랜드로버", "Landrover" -> R.drawable.emblem_landrover;
+            case "마세라티", "Maserati"-> R.drawable.emblem_maserati;
+            case "캐딜락", "Cadillac" -> R.drawable.emblem_cadlillac;
+            case "스바루", "Subaru" -> R.drawable.emblem_subaru;
+            case "피아트", "Fiat" -> R.drawable.emblem_fiat;
+            case "마쯔다", "Mazda" -> R.drawable.emblem_mazda;
+            case "시트로엥", "citroen" -> R.drawable.emblem_citroen;
+
             default -> -1;
         };
     }
