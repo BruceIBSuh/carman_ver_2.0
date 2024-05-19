@@ -7,6 +7,7 @@ import android.text.Spannable;
 import android.text.Spanned;
 import android.text.TextWatcher;
 import android.text.style.ImageSpan;
+import android.util.Log;
 import android.widget.EditText;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,10 +36,13 @@ public class BoardImageSpanHandler implements SpanWatcher {
         editText.addTextChangedListener(new TextWatcher() {
             boolean isSurroundedText = false;
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after){}
+            public void beforeTextChanged(CharSequence s, int start, int count, int after){
+                Log.d("beforeTextChanged", "start:" + start + "," + "count:" + count + "," + "after:" + after);
+            }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                Log.d("onTextChanged", "start:" + start + "," + "before:" + before + "," + "count:" + count);
                 if(count == 0 && before == 1) {
                     for(ImageSpan span : spanList) {
                         if(start == editable.getSpanEnd(span)) {
@@ -47,11 +51,13 @@ public class BoardImageSpanHandler implements SpanWatcher {
                             break;
                         }
                     }
+
                 } else if(count == 0 && before > 1) isSurroundedText = true;
             }
 
             @Override
             public void afterTextChanged(Editable s){
+                Log.d("afterTextChanged", s + "," + "isSurrounded:" + isSurroundedText);
                 if(!isSurroundedText) return;
                 int size = spanList.size();
 
@@ -80,6 +86,7 @@ public class BoardImageSpanHandler implements SpanWatcher {
             }
 
             resetImageSpanTag(text);
+            editText.requestFocus();
         }
     }
 
@@ -105,7 +112,6 @@ public class BoardImageSpanHandler implements SpanWatcher {
                     editText.post(() -> Selection.setSelection(text, text.getSpanStart(span) - 1));
                     break;
                 }
-
             }
         }
     }
@@ -136,7 +142,6 @@ public class BoardImageSpanHandler implements SpanWatcher {
 
     public void removeImageSpan(int position) {
         if(spanList.isEmpty()) return;
-
         int start = editable.getSpanStart(spanList.get(position));
         int end = editable.getSpanEnd(spanList.get(position));
 

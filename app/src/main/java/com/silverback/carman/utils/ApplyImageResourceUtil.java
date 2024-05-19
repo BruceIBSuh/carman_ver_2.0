@@ -234,7 +234,8 @@ public class ApplyImageResourceUtil {
                                                 @Nullable Transition<? super Bitmap> transition) {
 
                         Bitmap bitmap = resource;
-                        if(uri.toString().contains("youtube")) {
+                        String uriString = uri.toString();
+                        if(uriString.contains("youtube") || uriString.contains("youtu.be")) {
                             YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
                             bitmap = youtubeUtil.addYoutubeLogoToThumbnail(context, resource, 0.7f);
                         }
@@ -242,7 +243,6 @@ public class ApplyImageResourceUtil {
                         ImageSpan imgSpan = new ImageSpan(context, bitmap);
                         spanHandler.setImageSpan(imgSpan);
                     }
-
                     @Override
                     public void onLoadCleared(@Nullable Drawable placeholder) {}
                 });

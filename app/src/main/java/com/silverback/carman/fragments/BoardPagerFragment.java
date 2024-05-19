@@ -252,12 +252,13 @@ public class BoardPagerFragment extends Fragment implements
         });
 
         fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray -> {
-            final int pos = sparseArray.keyAt(0);
+            int pos = sparseArray.keyAt(0);
             sparseArray.valueAt(0).get().addOnSuccessListener(doc -> {
                 if(doc.exists()) {
                     isItemChanged = true;
-                    multiTypeItemList.set(pos, new MultiTypePostingItem(doc, POST_TYPE, pos + 1));
-                    postingAdapter.submitPostList(multiTypeItemList);
+                    //multiTypeItemList.set(pos, new MultiTypePostingItem(doc, POST_TYPE, pos + 1));
+                    //postingAdapter.submitPostList(multiTypeItemList);
+                    queryPagingUtil.setPostQuery(colRef, currentPage);
                 }
             });
 

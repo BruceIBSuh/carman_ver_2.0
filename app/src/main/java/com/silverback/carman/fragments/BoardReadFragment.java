@@ -181,6 +181,8 @@ public class BoardReadFragment extends DialogFragment implements
                 uriStringList.addAll(oPosting.getPostImages());
             }
 
+            Log.d("uriStringList in Read", String.valueOf(uriStringList.size()));
+
             if(oPosting.autofilter != null && !oPosting.autofilter.isEmpty()) {
                 autofilter.addAll(oPosting.autofilter);
             }
@@ -318,9 +320,7 @@ public class BoardReadFragment extends DialogFragment implements
     @Override
     public void onPause() {
         super.onPause();
-        if(isLinkedMode) {
-            new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 100);
-        }
+        if(isLinkedMode) new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 100);
     }
 
     @Override
@@ -351,7 +351,7 @@ public class BoardReadFragment extends DialogFragment implements
 
             editFragment.setArguments(editBundle);
             requireActivity().getSupportFragmentManager().beginTransaction()
-                    .addToBackStack("editFragment")
+                    //.addToBackStack("editFragment")
                     .replace(android.R.id.content, editFragment)
                     .commit();
             return true;

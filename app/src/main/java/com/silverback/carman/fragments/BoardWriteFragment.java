@@ -115,7 +115,7 @@ public class BoardWriteFragment extends DialogFragment implements
         uriImageList = new ArrayList<>();
         sparseUriArray = new SparseArray<>();
         cbAutoFilter = new ArrayList<>();
-        imageAdapter = new BoardImageAdapter(getContext(), uriImageList, this);
+        imageAdapter = new BoardImageAdapter(uriImageList, this);
         autoPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
         imageUtil = new ApplyImageResourceUtil(requireContext());
 
@@ -193,6 +193,7 @@ public class BoardWriteFragment extends DialogFragment implements
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         imgViewModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
+            if(sparseArray == null) return;
             sparseUriArray.put(sparseArray.keyAt(0), sparseArray.valueAt(0));
             if(uriImageList.size() == sparseUriArray.size()) uploadPostToFirestore();
         });

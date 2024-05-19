@@ -131,13 +131,13 @@ public class BoardEditFragment extends DialogFragment implements
 
         sharedModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
         imgModel = new ViewModelProvider(requireActivity()).get(ImageViewModel.class);
+        imgModel.getDownloadBitmapUri().setValue(null);
 
         sparseSpanArray = new SparseArray<>();
         uriEditList = new ArrayList<>();
 
         editedFilterList = new ArrayList<>(autofilter);
         if(!uriStrList.isEmpty()) for(String uri :uriStrList) uriEditList.add(Uri.parse(uri));
-        imgAdapter = new BoardImageAdapter(getContext(), uriEditList, this);
     }
 
     @Override
@@ -155,29 +155,27 @@ public class BoardEditFragment extends DialogFragment implements
 
         binding.toolbarBoardEdit.inflateMenu(R.menu.options_board_write);
         binding.toolbarBoardEdit.setNavigationOnClickListener(view -> dismiss());
-
         binding.toolbarBoardEdit.setOnMenuItemClickListener(item -> {
             binding.progbarBoardUpdate.setVisibility(View.VISIBLE);
-
             if(uriEditList.isEmpty()) updatePost();
             else updateImageToStorage();
-
             return true;
         });
 
         binding.etBoardEditTitle.setText(title);
         binding.btnAttachImage.setOnClickListener(button -> selectImageMedia());
 
-        LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
-        linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
-
-        binding.editRecyclerImages.setLayoutManager(linearLayout);
-        binding.editRecyclerImages.setAdapter(imgAdapter);
-
         SpannableStringBuilder ssb = new SpannableStringBuilder(content);
         binding.etEditContent.setText(ssb);
         spanHandler = new BoardImageSpanHandler(binding.etEditContent, this);
         if(!uriEditList.isEmpty()) setThumbnailImages();
+
+        LinearLayoutManager linearLayout = new LinearLayoutManager(getContext());
+        linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
+        binding.editRecyclerImages.setLayoutManager(linearLayout);
+
+        imgAdapter = new BoardImageAdapter(uriEditList, this);
+        binding.editRecyclerImages.setAdapter(imgAdapter);
 
         docRef.get().addOnSuccessListener(doc -> {
             if(doc != null && doc.exists()) {
@@ -217,6 +215,7 @@ public class BoardEditFragment extends DialogFragment implements
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         imgModel.getDownloadBitmapUri().observe(getViewLifecycleOwner(), sparseArray -> {
+            if(sparseArray == null) return;
             uriIndex--;
             uriEditList.add(sparseArray.keyAt(0), sparseArray.valueAt(0));
             if(uriIndex == 0) updatePost();
@@ -352,6 +351,7 @@ public class BoardEditFragment extends DialogFragment implements
                                 for(int i = 0; i < sparseSpanArray.size(); i++) {
                                     spanList.add(i, sparseSpanArray.get(i));
                                 }
+
                                 spanHandler.setImageSpanList(spanList);
                             }
                         }
@@ -425,13 +425,11 @@ public class BoardEditFragment extends DialogFragment implements
                     uriIndex++;
                     Uri imgUri = uriEditList.get(i);
                     bitmapTask = ThreadManager.uploadBitmapTask(getContext(), imgUri, i, imgModel);
-
                     uriEditList.remove(imgUri);
                 }
             }
 
             if(uriIndex == 0) updatePost();
-
         }
     }
 
