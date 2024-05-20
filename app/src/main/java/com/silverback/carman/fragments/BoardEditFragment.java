@@ -453,7 +453,6 @@ public class BoardEditFragment extends DialogFragment implements
             editedPost.put("post_images", postImages);
         } else {
             docRef.update("post_images", FieldValue.delete());
-
         }
 
         docRef.set(editedPost, SetOptions.merge()).addOnSuccessListener(aVoid -> {
@@ -469,10 +468,11 @@ public class BoardEditFragment extends DialogFragment implements
             for(StackTraceElement element : elements) {
                 Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
             }
-
             Toast.makeText(getContext(), e.toString(), Toast.LENGTH_SHORT).show();
+            dismiss();
         });
     }
+
     private boolean doEmptyCheck() {
         if(TextUtils.isEmpty(binding.etBoardEditTitle.getText())) {
             final String msg = getString(R.string.board_msg_no_title);

@@ -21,7 +21,9 @@ import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.common.collect.Lists;
+import com.google.firebase.Firebase;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.BoardItemviewAdBinding;
@@ -49,11 +51,14 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     private Context context;
     private PostViewType postViewType;
+    private final FirebaseFirestore firestore;
     private final FirebaseRemoteConfig remoteConfig;
     private final OnPostingAdapterCallback postingAdapterCallback;
     private final AsyncListDiffer<MultiTypePostingItem> mDiffer;
     private final YoutubePostingtUtil youtubeUtil;
     private SimpleDateFormat sdf;
+
+    private String userId;
 
     public interface OnPostingAdapterCallback {
         void onPostItemClicked(DocumentSnapshot snapshot, int position);
@@ -63,6 +68,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     public BoardPostingAdapter(OnPostingAdapterCallback callback) {
         super();
         this.postingAdapterCallback = callback;
+        firestore = FirebaseFirestore.getInstance();
         remoteConfig = FirebaseRemoteConfig.getInstance();
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
         youtubeUtil = new YoutubePostingtUtil();
@@ -193,6 +199,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             case HEADER -> {
                 HeaderViewHolder headerHolder = (HeaderViewHolder) holder;
                 DocumentSnapshot headerShot = multiTypeItem.getDocument();
+                if(!headerShot.exists()) return;
 
                 headerHolder.getHeaderTitleView().setText(headerShot.getString("post_title"));
 
@@ -226,12 +233,13 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             case POST -> {
                 final PostViewHolder postHolder = (PostViewHolder) holder;
                 DocumentSnapshot snapshot = multiTypeItem.getDocument();
+                if(!snapshot.exists()) return;
 
                 postHolder.getPostTitleView().setText(snapshot.getString("post_title"));
 
                 postHolder.getPostNumView().setText(String.valueOf(multiTypeItem.getItemIndex()));
-                int num = (int)remoteConfig.getLong("post_number_visible");
-                if (multiTypeItem.getItemIndex() > num) {
+                int maxNum = (int)remoteConfig.getLong("post_number_visible");
+                if (multiTypeItem.getItemIndex() > maxNum) {
                     postHolder.getPostNumView().setVisibility(View.INVISIBLE);
                 }
 
@@ -242,19 +250,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
                 postHolder.getViewerCountView().setText(String.valueOf(snapshot.getLong("cnt_view")));
                 postHolder.getCommentCountView().setText(String.valueOf(snapshot.getLong("cnt_comment")));
-                postHolder.getPostOwner().setText(snapshot.getString("user_name"));
 
-                if (TextUtils.isEmpty(snapshot.getString("user_pic"))) {
-                    Glide.with(context).load(R.drawable.ic_user_blank).into(postHolder.getUserImageView());
-                } else {
-                    String userPic = snapshot.getString("user_pic");
-                    Glide.with(context).load(Uri.parse(userPic))
-                            .skipMemoryCache(false)
-                            .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                            .fitCenter()
-                            .circleCrop()
-                            .into(postHolder.getUserImageView());
-                }
+                postHolder.getPostOwner().setText(snapshot.getString("user_name"));
 
                 if (snapshot.get("post_images") != null) {
                     List<?> postImageList = (List<?>) snapshot.get("post_images");
@@ -282,6 +279,27 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked(
                         snapshot, holder.getBindingAdapterPosition())
                 );
+
+                userId = snapshot.getString("user_id");
+                if(userId == null) {
+                    Glide.with(context).load(R.drawable.ic_user_blank).into(postHolder.getUserImageView());
+                    return;
+                }
+
+                firestore.collection("users").document(userId).get().addOnSuccessListener(doc -> {
+                    String userPic = doc.getString("user_pic");
+                    if(userPic == null || TextUtils.isEmpty(userPic)) {
+                        Glide.with(context).load(R.drawable.ic_user_blank).into(postHolder.getUserImageView());
+                    } else {
+                        Glide.with(context).load(Uri.parse(userPic))
+                                .skipMemoryCache(false)
+                                .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                                .fitCenter()
+                                .circleCrop()
+                                .into(postHolder.getUserImageView());
+                    }
+                });
+
             }
 
             case AD -> {

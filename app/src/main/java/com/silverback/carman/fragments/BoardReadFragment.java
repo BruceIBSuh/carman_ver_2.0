@@ -56,6 +56,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.CollectionReference;
@@ -125,6 +126,7 @@ public class BoardReadFragment extends DialogFragment implements
     private String documentId, viewerId, postOwnerId;
     private InputMethodManager imm;
 
+    private DialogFragment generalDialogFragment;
     private BoardFragmentReadBinding binding;
     private SpannableStringBuilder autoTitle;
     private String pageTitle;
@@ -144,11 +146,6 @@ public class BoardReadFragment extends DialogFragment implements
     final ActivityResultLauncher<Intent> activityResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), this::getActivityResultCallback);
 
-
-//    private BoardReadFragment() {}
-//    public static BoardReadFragment getInstance() {
-//        return new BoardReadFragment();
-//    }
     public BoardReadFragment(){}
 
     @Override
@@ -357,13 +354,16 @@ public class BoardReadFragment extends DialogFragment implements
             return true;
 
         } else if(menuItem.getItemId() == R.id.action_board_delete) {
+
             String title = getString(R.string.board_alert_delete);
             String msg = getString(R.string.board_alert_msg);
 
-            DialogFragment fragment = GeneralAlertDialog.newInstance(title, msg, Constants.BOARD);
-            fragment.show(getChildFragmentManager(), fragment.getTag());
+            if(generalDialogFragment == null || !generalDialogFragment.isAdded()) {
+                generalDialogFragment = GeneralAlertDialog.newInstance(title, msg, Constants.BOARD);
+                generalDialogFragment.show(getChildFragmentManager(), generalDialogFragment.getTag());
+            } else return false;
 
-            getChildFragmentManager().setFragmentResultListener("alert", fragment, (req, res) -> {
+            getChildFragmentManager().setFragmentResultListener("alert", generalDialogFragment, (req, res) -> {
                 if(res.getBoolean("confirmed")) {
                     if(oPosting.postImages != null && oPosting.postImages.size() > 0) {
                         FirebaseStorage storage = FirebaseStorage.getInstance();
@@ -802,20 +802,36 @@ public class BoardReadFragment extends DialogFragment implements
         } else hasUserName = true;
     }
 
-    public void setUserProfile(CustomPostingObject obj, TextView textView, ImageView imgView) {
+    public void setUserProfile(CustomPostingObject obj, TextView userName, ImageView postOwnerPic) {
         if(TextUtils.isEmpty(obj.userId)) {
-            textView.setText(getString(R.string.board_posting_admin));
-            Glide.with(this).load((Uri) null).placeholder(R.drawable.ic_user_blank)
-                    .fitCenter().circleCrop().into(imgView);
+            userName.setText(getString(R.string.board_posting_admin));
+            Glide.with(this).load((Uri)null).placeholder(R.drawable.ic_user_blank)
+                    .fitCenter().circleCrop().into(postOwnerPic);
         } else {
-            textView.setText(obj.userName);
-            if(!TextUtils.isEmpty(obj.userPic)) {
-                Uri imguri = Uri.parse(obj.userPic);
-                Glide.with(this).load(imguri).fitCenter().circleCrop().into(imgView);
-            } else {
-                Glide.with(this).load((Uri)null).placeholder(R.drawable.ic_user_blank)
-                        .fitCenter().circleCrop().into(imgView);
-            }
+            userName.setText(obj.userName);
+            firestore.collection("users").document(obj.userId).get().addOnSuccessListener(doc -> {
+                String userPic = doc.getString("user_pic");
+                if(userPic == null || TextUtils.isEmpty(userPic)) {
+                    Glide.with(this).load((Uri)null)
+                            .placeholder(R.drawable.ic_user_blank)
+                            .fitCenter().circleCrop()
+                            .into(postOwnerPic);
+                } else {
+                    Glide.with(this).load(Uri.parse(userPic))
+                            .skipMemoryCache(false)
+                            .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                            .fitCenter().circleCrop()
+                            .into(postOwnerPic);
+                }
+            });
+
+//            if(!TextUtils.isEmpty(postOwnerImage)) {
+//                Uri imguri = Uri.parse(postOwnerImage);
+//                Glide.with(this).load(imguri).fitCenter().circleCrop().into(postOwnerPic);
+//            } else {
+//                Glide.with(this).load((Uri)null).placeholder(R.drawable.ic_user_blank)
+//                        .fitCenter().circleCrop().into(postOwnerPic);
+//            }
         }
     }
 

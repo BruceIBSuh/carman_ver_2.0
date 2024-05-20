@@ -573,8 +573,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                                 mSettings.edit().putString(Constants.USER_IMAGE, uri.toString()).apply();
                             });
                         }
-                     }))
-                    .addOnFailureListener(Throwable::printStackTrace);
+                     })).addOnFailureListener(Throwable::printStackTrace);
         }
     }
 

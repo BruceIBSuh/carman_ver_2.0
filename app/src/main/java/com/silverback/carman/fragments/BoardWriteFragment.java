@@ -35,24 +35,18 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Transaction;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardImageAdapter;
 import com.silverback.carman.databinding.BoardFragmentWriteBinding;
-import com.silverback.carman.dialogs.GeneralAlertDialog;
 import com.silverback.carman.dialogs.ImageChooserDialog;
 import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.BoardImageSpanHandler;
 import com.silverback.carman.utils.Constants;
-import com.silverback.carman.utils.YoutubePostingtUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
@@ -380,35 +374,13 @@ public class BoardWriteFragment extends DialogFragment implements
             post.put("auto_filter", cbAutoFilter);
             post.put("isGeneral", isGeneral);
         } else post.put("isGeneral", true);
-        
-        DocumentReference docRef = firestore.collection("users").document(userId);
-        firestore.runTransaction((Transaction.Function<Void>) transaction -> {
-            DocumentSnapshot doc = transaction.get(docRef);
-            if (doc.exists()) {
-                post.put("user_pic", doc.getString("user_pic"));
-                firestore.collection("user_post").add(post).addOnSuccessListener(postRef -> {
-                    fragmentModel.getNewPosting().postValue(postRef);
-                    binding.progbarBoardUploading.setVisibility(View.GONE);
-                    dismiss();
 
-                }).addOnFailureListener(e -> {
-                    StackTraceElement[] elements = e.getStackTrace();
-                    for (StackTraceElement element : elements) {
-                        Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-                    }
-                    Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
-                });
-            }
-
-            return null;
-
-        }).addOnSuccessListener(Void -> {
+        firestore.collection("user_post").add(post).addOnSuccessListener(postRef -> {
+            fragmentModel.getNewPosting().postValue(postRef);
+            binding.progbarBoardUploading.setVisibility(View.GONE);
+            dismiss();
 
         }).addOnFailureListener(e -> {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
             Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
             dismiss();
         });
