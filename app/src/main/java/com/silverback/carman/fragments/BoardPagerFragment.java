@@ -182,7 +182,7 @@ public class BoardPagerFragment extends Fragment implements
         binding.recyclerBoardPostings.addItemDecoration(itemDeco);
         binding.recyclerBoardPostings.setHasFixedSize(false);
         binding.recyclerBoardPostings.setItemAnimator(new DefaultItemAnimator());
-        binding.recyclerBoardPostings.setItemViewCacheSize(15);
+        binding.recyclerBoardPostings.setItemViewCacheSize(25);
 
         binding.recyclerBoardPostings.addOnScrollListener(scrollListener);
         binding.recyclerBoardPostings.setAdapter(postingAdapter);

@@ -58,7 +58,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private final YoutubePostingtUtil youtubeUtil;
     private SimpleDateFormat sdf;
 
-    private String userId;
+    private String postOwnerId;
+    private String postOwnerPic;
 
     public interface OnPostingAdapterCallback {
         void onPostItemClicked(DocumentSnapshot snapshot, int position);
@@ -233,7 +234,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             case POST -> {
                 final PostViewHolder postHolder = (PostViewHolder) holder;
                 DocumentSnapshot snapshot = multiTypeItem.getDocument();
-                if(!snapshot.exists()) return;
 
                 postHolder.getPostTitleView().setText(snapshot.getString("post_title"));
 
@@ -276,17 +276,12 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     postHolder.getAttachedImageView().setImageResource(0);
                 }
 
-                holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked(
-                        snapshot, holder.getBindingAdapterPosition())
-                );
-
-                userId = snapshot.getString("user_id");
-                if(userId == null) {
+                postOwnerId = snapshot.getString("user_id");
+                if(postOwnerId == null) {
                     Glide.with(context).load(R.drawable.ic_user_blank).into(postHolder.getUserImageView());
                     return;
                 }
-
-                firestore.collection("users").document(userId).get().addOnSuccessListener(doc -> {
+                firestore.collection("users").document(postOwnerId).get().addOnSuccessListener(doc -> {
                     String userPic = doc.getString("user_pic");
                     if(userPic == null || TextUtils.isEmpty(userPic)) {
                         Glide.with(context).load(R.drawable.ic_user_blank).into(postHolder.getUserImageView());
@@ -300,6 +295,10 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     }
                 });
 
+                holder.itemView.setOnClickListener(view -> {
+                    Log.d("postOwnerId", snapshot.getString("user_id"));
+                    postingAdapterCallback.onPostItemClicked(snapshot, holder.getBindingAdapterPosition());
+                });
             }
 
             case AD -> {

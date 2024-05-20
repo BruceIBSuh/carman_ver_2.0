@@ -348,7 +348,7 @@ public class BoardReadFragment extends DialogFragment implements
 
             editFragment.setArguments(editBundle);
             requireActivity().getSupportFragmentManager().beginTransaction()
-                    //.addToBackStack("editFragment")
+                    .addToBackStack("editFragment")
                     .replace(android.R.id.content, editFragment)
                     .commit();
             return true;
