@@ -155,10 +155,13 @@ public class BoardEditFragment extends DialogFragment implements
 
         binding.toolbarBoardEdit.inflateMenu(R.menu.options_board_write);
         binding.toolbarBoardEdit.setNavigationOnClickListener(view -> dismiss());
+
         binding.toolbarBoardEdit.setOnMenuItemClickListener(item -> {
             binding.progbarBoardUpdate.setVisibility(View.VISIBLE);
-            if(uriEditList.isEmpty()) updatePost();
+
+            if(uriStrList.isEmpty() && uriEditList.isEmpty()) updatePost();
             else updateImageToStorage();
+
             return true;
         });
 
@@ -405,7 +408,7 @@ public class BoardEditFragment extends DialogFragment implements
         List<String> tempList = new ArrayList<>();
         for(Uri uri : uriEditList) tempList.add(uri.toString());
 
-        if(!uriStrList.isEmpty() && !tempList.isEmpty()) {
+        if(!uriStrList.isEmpty()) {
             uriStrList.removeAll(tempList);
 
             for(String uri : uriStrList) {
@@ -430,7 +433,8 @@ public class BoardEditFragment extends DialogFragment implements
             }
 
             if(uriIndex == 0) updatePost();
-        }
+
+        } else updatePost();
     }
 
     private void updatePost() {
@@ -451,6 +455,7 @@ public class BoardEditFragment extends DialogFragment implements
             docRef.update("post_images", FieldValue.delete());
             for (Uri uri : uriEditList) postImages.add(uri.toString());
             editedPost.put("post_images", postImages);
+
         } else {
             docRef.update("post_images", FieldValue.delete());
         }

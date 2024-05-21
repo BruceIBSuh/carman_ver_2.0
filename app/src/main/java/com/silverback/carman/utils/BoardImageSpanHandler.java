@@ -37,12 +37,12 @@ public class BoardImageSpanHandler implements SpanWatcher {
             boolean isSurroundedText = false;
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after){
-                Log.d("beforeTextChanged", "start:" + start + "," + "count:" + count + "," + "after:" + after);
+                //Log.d("beforeTextChanged", "start:" + start + "," + "count:" + count + "," + "after:" + after);
             }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                Log.d("onTextChanged", "start:" + start + "," + "before:" + before + "," + "count:" + count);
+                //Log.d("onTextChanged", "start:" + start + "," + "before:" + before + "," + "count:" + count);
                 if(count == 0 && before == 1) {
                     for(ImageSpan span : spanList) {
                         if(start == editable.getSpanEnd(span)) {
@@ -57,7 +57,7 @@ public class BoardImageSpanHandler implements SpanWatcher {
 
             @Override
             public void afterTextChanged(Editable s){
-                Log.d("afterTextChanged", s + "," + "isSurrounded:" + isSurroundedText);
+                //Log.d("afterTextChanged", s + "," + "isSurrounded:" + isSurroundedText);
                 if(!isSurroundedText) return;
                 int size = spanList.size();
 

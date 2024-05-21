@@ -11,6 +11,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.AsyncListDiffer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
@@ -21,7 +22,6 @@ import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.common.collect.Lists;
-import com.google.firebase.Firebase;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
@@ -41,6 +41,8 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
+import retrofit2.http.Url;
+
 
 public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  {
 
@@ -58,11 +60,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private final YoutubePostingtUtil youtubeUtil;
     private SimpleDateFormat sdf;
 
-    private String postOwnerId;
-    private String postOwnerPic;
-
     public interface OnPostingAdapterCallback {
-        void onPostItemClicked(DocumentSnapshot snapshot, int position);
+        void onPostItemClicked(DocumentSnapshot snapshot, int position, String postOwnerPic);
         void onSubmitListCallback();
     }
 
@@ -108,7 +107,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         ImageView getAttachedImageView() {
             return postBinding.imgAttached;
         }
-        ImageView getUserImageView() {
+        ImageView getPostOwnerImgView() {
             return postBinding.imgUser;
         }
         TextView getImageNumView() {
@@ -212,7 +211,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 headerHolder.getHeaderViewCountView().setText(String.valueOf(headerShot.getLong("cnt_view")));
                 headerHolder.getHeaderCommentCountView().setText(String.valueOf(headerShot.getLong("cnt_comment")));
                 holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked(
-                        headerShot, holder.getBindingAdapterPosition())
+                        headerShot, holder.getBindingAdapterPosition(), null)
                 );
 
                 if (headerShot.get("post_images") != null) {
@@ -264,7 +263,9 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                         youtubeUtil.applyGlideToYoutube(context, uri, postHolder.getAttachedImageView());
                     } else {
                         Glide.with(context).load(uri)
+                                .skipMemoryCache(false)
                                 .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                                .fallback(android.R.drawable.stat_notify_error)
                                 .fitCenter()
                                 .into(postHolder.getAttachedImageView());
                     }
@@ -276,29 +277,10 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     postHolder.getAttachedImageView().setImageResource(0);
                 }
 
-                postOwnerId = snapshot.getString("user_id");
-                if(postOwnerId == null) {
-                    Glide.with(context).load(R.drawable.ic_user_blank).into(postHolder.getUserImageView());
-                    return;
-                }
-                firestore.collection("users").document(postOwnerId).get().addOnSuccessListener(doc -> {
-                    String userPic = doc.getString("user_pic");
-                    if(userPic == null || TextUtils.isEmpty(userPic)) {
-                        Glide.with(context).load(R.drawable.ic_user_blank).into(postHolder.getUserImageView());
-                    } else {
-                        Glide.with(context).load(Uri.parse(userPic))
-                                .skipMemoryCache(false)
-                                .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                                .fitCenter()
-                                .circleCrop()
-                                .into(postHolder.getUserImageView());
-                    }
-                });
+                if(snapshot.getString("user_id") == null) {
+                    Glide.with(context).load(R.drawable.ic_user_blank).into(postHolder.getPostOwnerImgView());
+                } else setPostOwnerPic(snapshot, postHolder);
 
-                holder.itemView.setOnClickListener(view -> {
-                    Log.d("postOwnerId", snapshot.getString("user_id"));
-                    postingAdapterCallback.onPostItemClicked(snapshot, holder.getBindingAdapterPosition());
-                });
             }
 
             case AD -> {
@@ -336,11 +318,11 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 }
 
                 case POST -> {
-                    Log.d("partial binding", String.valueOf(position));
                     PostViewHolder post = ((PostViewHolder) holder);
                     for (Object obj : payloads) {
                         if (obj instanceof Long) {
                             post.getViewerCountView().setText(String.valueOf(payloads.get(0)));
+
                         } else if (obj instanceof Integer) {
                             post.getCommentCountView().setText(String.valueOf(payloads.get(0)));
                         }
@@ -397,6 +379,31 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     return super.getChangePayload(oldItem, newItem);
                 }
             };
+
+
+    private void setPostOwnerPic(DocumentSnapshot snapshot, PostViewHolder holder) {
+        String id = snapshot.getString("user_id");
+        assert id != null;
+
+        firestore.collection("users").document(id).get().addOnSuccessListener(doc -> {
+            String postOwnerPic = doc.getString("user_pic");
+
+            if(postOwnerPic == null || TextUtils.isEmpty(postOwnerPic)) {
+                Glide.with(context).load(R.drawable.ic_user_blank).into(holder.getPostOwnerImgView());
+            } else {
+                Glide.with(context).load(Uri.parse(postOwnerPic))
+                        .skipMemoryCache(false)
+                        .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                        .fitCenter()
+                        .circleCrop()
+                        .into(holder.getPostOwnerImgView());
+            }
+
+            holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked (
+                    snapshot, holder.getBindingAdapterPosition(), postOwnerPic)
+            );
+        });
+    }
 
     private boolean isPostingYearThisYear(Date date) {
         int currentYear = Calendar.getInstance().get(Calendar.YEAR);

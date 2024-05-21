@@ -131,6 +131,7 @@ public class BoardReadFragment extends DialogFragment implements
     private SpannableStringBuilder autoTitle;
     private String pageTitle;
     private String autoEmblem;
+    private String postOwnerImgUrl;
     private int emblemRes;
     private int autoId;
     private int page, position;
@@ -167,6 +168,7 @@ public class BoardReadFragment extends DialogFragment implements
             documentId = getArguments().getString("documentId");
             autoEmblem = getArguments().getString("autoEmblem");
             emblemRes = getArguments().getInt("emblemRes");
+            postOwnerImgUrl = getArguments().getString("postOwnerPic");
             postOwnerId = oPosting.userId;
             cntComment = oPosting.cntComment;
             cntCompathy = oPosting.cntCompathy;
@@ -178,7 +180,6 @@ public class BoardReadFragment extends DialogFragment implements
                 uriStringList.addAll(oPosting.getPostImages());
             }
 
-            Log.d("uriStringList in Read", String.valueOf(uriStringList.size()));
 
             if(oPosting.autofilter != null && !oPosting.autofilter.isEmpty()) {
                 autofilter.addAll(oPosting.autofilter);
@@ -235,7 +236,7 @@ public class BoardReadFragment extends DialogFragment implements
             binding.toolbarBoardRead.setOnMenuItemClickListener(this);
         } else isPostEditable = false;
 
-        setUserProfile(oPosting, binding.tvUsername, binding.imgUserpic);
+        setPostOwnerProfile();
         binding.tvPostTitle.setText(oPosting.postTitle);
 
         Date date = oPosting.timestamp;
@@ -370,17 +371,14 @@ public class BoardReadFragment extends DialogFragment implements
                         for(String url : oPosting.postImages) {
                             boolean isYouTube = url.contains("youtube") || url.contains("youtu.be");
                             if(!isYouTube) {
-                                storage.getReferenceFromUrl(url).delete().addOnSuccessListener(aVoid -> {
-                                    Log.d("attached image deleted", url);
-                                }).addOnFailureListener(error -> {
-                                    Log.d("Storage deletion failed", url);
-                                });
+                                storage.getReferenceFromUrl(url).delete()
+                                        .addOnSuccessListener(aVoid -> {})
+                                        .addOnFailureListener(error -> {});
                             }
                         }
                     }
 
                     postRef.delete().addOnSuccessListener(Void -> {
-                        Log.d("deleted postRef", postRef.toString());
                         sharedModel.getDeletedPosting().setValue(true);
                         dismiss();
 
@@ -802,36 +800,26 @@ public class BoardReadFragment extends DialogFragment implements
         } else hasUserName = true;
     }
 
-    public void setUserProfile(CustomPostingObject obj, TextView userName, ImageView postOwnerPic) {
-        if(TextUtils.isEmpty(obj.userId)) {
-            userName.setText(getString(R.string.board_posting_admin));
+    public void setPostOwnerProfile() {
+        if(TextUtils.isEmpty(oPosting.userId)) {
+            binding.tvUsername.setText(getString(R.string.board_posting_admin));
             Glide.with(this).load((Uri)null).placeholder(R.drawable.ic_user_blank)
-                    .fitCenter().circleCrop().into(postOwnerPic);
-        } else {
-            userName.setText(obj.userName);
-            firestore.collection("users").document(obj.userId).get().addOnSuccessListener(doc -> {
-                String userPic = doc.getString("user_pic");
-                if(userPic == null || TextUtils.isEmpty(userPic)) {
-                    Glide.with(this).load((Uri)null)
-                            .placeholder(R.drawable.ic_user_blank)
-                            .fitCenter().circleCrop()
-                            .into(postOwnerPic);
-                } else {
-                    Glide.with(this).load(Uri.parse(userPic))
-                            .skipMemoryCache(false)
-                            .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                            .fitCenter().circleCrop()
-                            .into(postOwnerPic);
-                }
-            });
+                    .fitCenter().circleCrop().into(binding.imgUserpic);
 
-//            if(!TextUtils.isEmpty(postOwnerImage)) {
-//                Uri imguri = Uri.parse(postOwnerImage);
-//                Glide.with(this).load(imguri).fitCenter().circleCrop().into(postOwnerPic);
-//            } else {
-//                Glide.with(this).load((Uri)null).placeholder(R.drawable.ic_user_blank)
-//                        .fitCenter().circleCrop().into(postOwnerPic);
-//            }
+        } else {
+            binding.tvUsername.setText(oPosting.userName);
+            if(postOwnerImgUrl == null || TextUtils.isEmpty(postOwnerImgUrl)) {
+                Glide.with(this).load((Uri)null)
+                        .placeholder(R.drawable.ic_user_blank)
+                        .fitCenter().circleCrop()
+                        .into(binding.imgUserpic);
+            } else {
+                Glide.with(this).load(Uri.parse(postOwnerImgUrl))
+                        .skipMemoryCache(false)
+                        .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                        .fitCenter().circleCrop()
+                        .into(binding.imgUserpic);
+            }
         }
     }
 

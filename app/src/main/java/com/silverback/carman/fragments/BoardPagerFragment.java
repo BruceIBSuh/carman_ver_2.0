@@ -255,9 +255,9 @@ public class BoardPagerFragment extends Fragment implements
             int pos = sparseArray.keyAt(0);
             sparseArray.valueAt(0).get().addOnSuccessListener(doc -> {
                 if(doc.exists()) {
+//                    multiTypeItemList.set(pos, new MultiTypePostingItem(doc, POST_TYPE, pos + 1));
+//                    postingAdapter.submitPostList(multiTypeItemList);
                     isItemChanged = true;
-                    //multiTypeItemList.set(pos, new MultiTypePostingItem(doc, POST_TYPE, pos + 1));
-                    //postingAdapter.submitPostList(multiTypeItemList);
                     queryPagingUtil.setPostQuery(colRef, currentPage);
                 }
             });
@@ -282,7 +282,8 @@ public class BoardPagerFragment extends Fragment implements
     }
 
     @Override
-    public void onPostItemClicked(DocumentSnapshot snapshot, int position) {
+    public void onPostItemClicked(DocumentSnapshot snapshot, int position, String postOwnerPic) {
+
         FragmentTransaction ft = requireActivity().getSupportFragmentManager().beginTransaction();
         if(readPostFragment != null) ft.remove(readPostFragment);
         readPostFragment = new BoardReadFragment();
@@ -295,6 +296,10 @@ public class BoardPagerFragment extends Fragment implements
             toObject.cntCompathy = compathy.valueAt(0);
         }
 
+        if(postOwnerPic != null && !TextUtils.isEmpty(postOwnerPic)){
+            bundle.putString("postOwnerPic", postOwnerPic);
+        }
+
         bundle.putParcelable("postingObj", toObject);
         bundle.putInt("page", currentPage);
         bundle.putInt("position", position);
@@ -303,6 +308,7 @@ public class BoardPagerFragment extends Fragment implements
         bundle.putString("autoEmblem", autoEmblem);
         bundle.putInt("emblemRes", emblemRes);
         bundle.putString("documentId", snapshot.getId());
+
 
         readPostFragment.setArguments(bundle);
         ft.add(android.R.id.content, readPostFragment).commit();
