@@ -237,7 +237,7 @@ public class StationAddrsRunnable implements Runnable {
 
     private void convDistrictCode(String sido, String sigun) {
         switch(sido) {
-            case "강원특별자치도" -> {
+            case "강원도", "강원특별자치도" -> {
                 switch(sigun) {
                     case "강릉시" -> { max = 1000; sigunCode = "42150"; }
                     case "고성군" -> { max = 1000; sigunCode = "42820"; }
@@ -485,7 +485,7 @@ public class StationAddrsRunnable implements Runnable {
                 }
             }
 
-            case "전라북도" -> {
+            case "전라북도", "전북특별자치도" -> {
                 switch(sigun) {
                     case "고창군" -> { max = 1000; sigunCode = "45790"; }
                     case "군산시" -> { max = 1000; sigunCode = "45130"; }

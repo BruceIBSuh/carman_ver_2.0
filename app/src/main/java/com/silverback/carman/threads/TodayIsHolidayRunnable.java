@@ -10,12 +10,14 @@ import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import com.google.gson.annotations.SerializedName;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
+import okhttp3.Headers;
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -23,6 +25,7 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.Query;
 
 public class TodayIsHolidayRunnable implements Runnable {
@@ -41,13 +44,13 @@ public class TodayIsHolidayRunnable implements Runnable {
     }
 
     private interface RetrofitApi {
-        @GET("getRestDeInfo")
+        @GET("getHoliDeInfo")
         Call<HolidayModel> getHolidayData(
                 @Query("solYear") String year,
                 @Query("solMonth") String month,
                 @Query(value="ServiceKey", encoded=true) String apiKey,
                 @Query("_type") String type,
-                @Query("pageNo") int pageNo,
+                //@Query("pageNo") int pageNo,
                 @Query("numOfRows") int numOfRows
         );
 
@@ -68,17 +71,25 @@ public class TodayIsHolidayRunnable implements Runnable {
 
         Call<HolidayModel> call = RetrofitClient.getIntance()
                 .getRetrofitApi()
-                .getHolidayData(year, month, apiKey, "json", 1, 20);
+                //.getHolidayData(year, month, apiKey, "json", 1, 20);
+                .getHolidayData(year, month, apiKey, "json", 20);
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<HolidayModel> call,
                                    @NonNull Response<HolidayModel> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    try {
-                        HolidayModel model = response.body();
-                        if(model.body.items.itemList == null) return;
+                if (response.isSuccessful()) {
+                    final HolidayModel model = response.body();
+                    if(model == null) {
+                        Thread.currentThread().interrupt();
+                        callback.handleTaskState(HOLIDAY_TASK_FAIL);
+                        return;
+                    }
 
-                        List<Item> itemList = model.body.items.itemList;
+                    Log.d("total count:", model.totalCount + "," + model.numOfRows);
+
+                    try {
+                        return;
+                        /*
                         for (Item item : itemList) {
                             if (today.equals(item.locDate.trim().substring(6, 8))) {
                                 if (item.isHoliday.equals("Y")) {
@@ -89,7 +100,10 @@ public class TodayIsHolidayRunnable implements Runnable {
                             }
                         }
 
+                         */
+
                     } catch(NullPointerException e) {
+                        Log.d("NullPointerException:", Objects.requireNonNull(e.getMessage()));
                         StackTraceElement[] elements = e.getStackTrace();
                         for(StackTraceElement element : elements) {
                             Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
@@ -97,7 +111,6 @@ public class TodayIsHolidayRunnable implements Runnable {
 
                         callback.handleTaskState(HOLIDAY_TASK_FAIL);
                     }
-
                 }
             }
 
@@ -132,20 +145,20 @@ public class TodayIsHolidayRunnable implements Runnable {
     }
 
     static class HolidayModel {
-        @SerializedName("body")
-        public Body body;
-    }
-
-    static class Body {
         @SerializedName("items")
-        public Items items;
+        Items items;
+        @SerializedName("numOfRows")
+        int numOfRows;
+        @SerializedName("pageNo")
+        int pageNo;
+        @SerializedName("totalCount")
+        int totalCount;
     }
 
     static class Items {
         @SerializedName("item")
         public List<Item> itemList;
     }
-
 
     static class Item {
         @SerializedName("dateName")

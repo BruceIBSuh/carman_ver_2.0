@@ -52,8 +52,6 @@ public class StationEvRunnable implements Runnable {
         void setEvStationTaskThread(Thread thread);
         void setEvStationList(List<EvChargerItem> evList);
         Location getEvStationLocation();
-
-        //StationAddrsRunnable.EvStationRequest getEvStationRequest();
         StationAddrsRunnable.EvStationParams getEvStationParams();
 
         void handleTaskState(int state);
@@ -107,6 +105,7 @@ public class StationEvRunnable implements Runnable {
                 @Override
                 public void onResponse(@NonNull Call<EvStationModel> call,
                                        @NonNull Response<EvStationModel> response) {
+
                     final EvStationModel model = response.body();
 
                     if (model == null) {

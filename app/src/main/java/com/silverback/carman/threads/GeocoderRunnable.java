@@ -6,7 +6,6 @@ import android.location.Geocoder;
 import android.location.Location;
 import android.os.Build;
 import android.os.Process;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -41,7 +40,6 @@ public class GeocoderRunnable implements Runnable {
         geocoderTask.setGeocoderThread(Thread.currentThread());
 
         String locationName = geocoderTask.getGeocoderAddress();
-        Log.d("GeocoderRunnable", locationName);
         Geocoder geocoder = new Geocoder(context, Locale.KOREAN);
 
         try {
