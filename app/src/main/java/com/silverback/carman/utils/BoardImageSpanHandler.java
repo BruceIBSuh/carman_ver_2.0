@@ -1,14 +1,19 @@
 package com.silverback.carman.utils;
 
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.Selection;
 import android.text.SpanWatcher;
 import android.text.Spannable;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.style.ImageSpan;
 import android.util.Log;
+import android.view.View;
 import android.widget.EditText;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -22,6 +27,8 @@ public class BoardImageSpanHandler implements SpanWatcher {
     private final Editable editable;
     private List<ImageSpan> spanList;
 
+    private final String prefix;
+
     public interface OnImageSpanListener {
         void notifyAddImageSpan(ImageSpan imgSpan, int position);
         void notifyRemovedImageSpan(int position);
@@ -32,18 +39,18 @@ public class BoardImageSpanHandler implements SpanWatcher {
         this.editText = editText;
         mListener = listener;
         spanList = new ArrayList<>();
+        prefix = "[image_0]";
 
         editText.addTextChangedListener(new TextWatcher() {
             boolean isSurroundedText = false;
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after){
-                //Log.d("beforeTextChanged", "start:" + start + "," + "count:" + count + "," + "after:" + after);
-            }
+            public void beforeTextChanged(CharSequence s, int start, int count, int after){}
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                //Log.d("onTextChanged", "start:" + start + "," + "before:" + before + "," + "count:" + count);
+                Log.d("TextWacher_on", "start:" + start + "," + "before:" + before + "," + "count:" + count);
                 if(count == 0 && before == 1) {
+                    isSurroundedText = false;
                     for(ImageSpan span : spanList) {
                         if(start == editable.getSpanEnd(span)) {
                             Selection.setSelection(editable, editable.getSpanEnd(span));
@@ -57,10 +64,9 @@ public class BoardImageSpanHandler implements SpanWatcher {
 
             @Override
             public void afterTextChanged(Editable s){
-                //Log.d("afterTextChanged", s + "," + "isSurrounded:" + isSurroundedText);
                 if(!isSurroundedText) return;
-                int size = spanList.size();
 
+                int size = spanList.size();
                 for(int i = 0; i < size; i++) {
                     if(s.getSpanStart(spanList.get(i)) == -1) {
                         mListener.notifyRemovedImageSpan(i);
@@ -71,6 +77,19 @@ public class BoardImageSpanHandler implements SpanWatcher {
                 }
             }
 
+        });
+
+        editText.setOnClickListener(v -> {
+            int start = Selection.getSelectionStart(editable);
+            int end = Selection.getSelectionEnd(editable);
+            for(ImageSpan span : spanList) {
+                if(start == editable.getSpanStart(span) || end == editable.getSpanEnd(span)) {
+                    Log.d("Click the Span", start + "," + end);
+                    editable.insert(editable.getSpanEnd(span), "\n");
+                    editText.requestFocus();
+                    break;
+                }
+            }
         });
     }
 
@@ -105,8 +124,23 @@ public class BoardImageSpanHandler implements SpanWatcher {
     }
 
     @Override
-    public void onSpanChanged(Spannable text, Object what, int ostart, int oend, int nstart, int nend) {
-        if(what == Selection.SELECTION_END) {
+    public void onSpanChanged(final Spannable text, final Object what,
+                              final int ostart, final int oend,
+                              final int nstart, final int nend) {
+
+        if(what == Selection.SELECTION_START) {
+//            if(nstart < prefix.length()) {
+//                final int end = Math.max(prefix.length(), Selection.getSelectionEnd(text));
+//                Selection.setSelection(text, prefix.length(), end);
+//            }
+
+        } else if(what == Selection.SELECTION_END) {
+//            final int start = Math.max(prefix.length(), Selection.getSelectionEnd(text));
+//            final int end = Math.max(start, nstart);
+//            if (end != nstart) {
+//                Selection.setSelection(text, start, end);
+//            }
+
             for(ImageSpan span : spanList) {
                 if(text.getSpanStart(span) == nstart) {
                     editText.post(() -> Selection.setSelection(text, text.getSpanStart(span) - 1));
@@ -131,6 +165,7 @@ public class BoardImageSpanHandler implements SpanWatcher {
         int curpos = editText.getSelectionStart();
         int imgTag = (spanList.isEmpty())? 0 : getSpanTag(curpos);
         String markup = "[image_" + imgTag + "]\n";
+
         editable.insert(curpos, markup);
         editable.setSpan(this, curpos, curpos + markup.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         editable.setSpan(span, curpos, curpos + markup.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -138,6 +173,26 @@ public class BoardImageSpanHandler implements SpanWatcher {
         if(curpos + markup.length() < editable.length()) {
             editable.replace(curpos + markup.length(), curpos + markup.length() + 1, "");
         }
+
+//        editText.setFilters(new InputFilter[] { (src, start, end, spanned, dstart, dend) -> {
+//            Log.d("InputFilter", src + "start:" + "," + "end: " + end + "," + spanned);
+//            final int newStart = Math.max(src.length(), dstart);
+//            final int newEnd = Math.max(src.length(), dend);
+//            if(newStart != dstart || newEnd != dend) {
+//                final SpannableStringBuilder ssb = new SpannableStringBuilder(spanned);
+//                ssb.replace(newStart, newEnd, src);
+//
+//                if(src instanceof Spanned) {
+//                    TextUtils.copySpansFrom((Spanned)src, 0, src.length(), null, ssb, newStart);
+//                }
+//
+//                Selection.setSelection(ssb, newStart + src.length());
+//                return ssb;
+//
+//            } else  return null;
+//        }});
+
+
     }
 
     public void removeImageSpan(int position) {

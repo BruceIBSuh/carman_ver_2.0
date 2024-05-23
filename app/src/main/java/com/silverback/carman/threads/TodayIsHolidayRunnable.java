@@ -74,9 +74,8 @@ public class TodayIsHolidayRunnable implements Runnable {
             public void onResponse(@NonNull Call<HolidayModel> call,
                                    @NonNull Response<HolidayModel> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    HolidayModel model = response.body();
-
                     try {
+                        HolidayModel model = response.body();
                         if(model.body.items.itemList == null) return;
 
                         List<Item> itemList = model.body.items.itemList;
@@ -89,6 +88,7 @@ public class TodayIsHolidayRunnable implements Runnable {
                                 }
                             }
                         }
+
                     } catch(NullPointerException e) {
                         StackTraceElement[] elements = e.getStackTrace();
                         for(StackTraceElement element : elements) {

@@ -124,7 +124,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         public Map<String, Integer> autoTypeMap;
         @PropertyName("engine_type")
         public Map<String, Integer> engineTypeMap;
-        @PropertyName("auto_emblem")
+        @PropertyName("maker_emblem")
         public String autoEmblem;
         @PropertyName("reg_maker")
         public long regMaker;

@@ -356,6 +356,10 @@ public class BoardPagerFragment extends Fragment implements
             binding.recyclerBoardPostings.scrollToPosition(0);
             isItemChanged = !isItemChanged;
         }
+
+        if(binding.progbarBoardLoading.getVisibility() == View.VISIBLE) {
+            binding.progbarBoardLoading.setVisibility(View.GONE);
+        }
     }
 
     private void addPostByCategory(QuerySnapshot querySnapshot, boolean isLast) {
@@ -419,7 +423,7 @@ public class BoardPagerFragment extends Fragment implements
         }
 
         postingAdapter.submitPostList(multiTypeItemList);
-        binding.progbarBoardLoading.setVisibility(View.GONE);
+        //binding.progbarBoardLoading.setVisibility(View.GONE);
     }
 
     public void resetAutoFilter(ArrayList<String> autofilter) {
