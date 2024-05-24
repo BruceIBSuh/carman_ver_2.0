@@ -228,14 +228,14 @@ public class MainActivity extends BaseActivity implements
             startActivity(boardIntent);
         });
 
-        holidayTask = ThreadManager.getHolidayTask(stationViewModel);
-
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
                 adManager.showFinishingAd(getSupportFragmentManager());
             }
         });
+
+        holidayTask = ThreadManager.getHolidayTask(stationViewModel);
     }
 
     @Override
