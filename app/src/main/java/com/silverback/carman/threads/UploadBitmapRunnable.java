@@ -4,8 +4,13 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
+import android.net.http.NetworkException;
 import android.os.Process;
+import android.util.Log;
 
+import androidx.annotation.NonNull;
+
+import com.google.android.gms.tasks.OnFailureListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
@@ -14,6 +19,7 @@ import com.silverback.carman.utils.Constants;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.UnknownHostException;
 
 public class UploadBitmapRunnable implements Runnable {
 
@@ -43,6 +49,7 @@ public class UploadBitmapRunnable implements Runnable {
 
     @Override
     public void run() {
+        Log.d("run uploadbitmap", Thread.currentThread().toString());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
         callback.setBitmapTaskThread(Thread.currentThread());
 
@@ -71,12 +78,18 @@ public class UploadBitmapRunnable implements Runnable {
 
                 byte[] bmpByteArray = imageUtil.compressBitmap(resizedBitmap, Constants.MAX_IMAGE_SIZE);
                 uploadBitmapToStorage(bmpByteArray, position);
+//                try {
+//
+//                } catch(UnknownHostException e) {
+//                    Log.e("Network Exception: ", e.getMessage());
+//                    Thread.currentThread().interrupt();
+//                }
             }
-
-        } catch(IOException | NullPointerException e) { e.getStackTrace(); }
+        } catch(IOException | NullPointerException e) {e.getStackTrace();}
     }
 
-    private void uploadBitmapToStorage(byte[] bitmapByteArray, final int position) {
+    private void uploadBitmapToStorage(byte[] bitmapByteArray, final int position) { //throws UnknownHostException {
+        Log.d("uploadBitmap", "image position" + position);
         final String filename = System.currentTimeMillis() + ".png";
         final StorageReference uploadReference = imgReference.child(filename);
 
@@ -91,7 +104,6 @@ public class UploadBitmapRunnable implements Runnable {
                         Uri downloadUri = task.getResult();
                         if(downloadUri != null) callback.setDownloadBitmapUri(position, downloadUri);
                         callback.handleUploadBitmapState(UPLOAD_BITMAP_COMPLETE);
-
                     } else callback.handleUploadBitmapState(UPLOAD_BITMAP_FAIL);
                 });
     }

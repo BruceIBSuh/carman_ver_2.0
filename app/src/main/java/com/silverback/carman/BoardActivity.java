@@ -23,6 +23,7 @@ import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -63,8 +64,6 @@ public class BoardActivity extends BaseActivity implements
         View.OnClickListener,
         CheckBox.OnCheckedChangeListener,
         AppBarLayout.OnOffsetChangedListener {
-
-
 
     public enum PostingBoard { RECENT, POPULAR, AUTOCLUB, NOTI }
     public enum Media { GALLEARY, CAMERA, NO_IMAGE, YOUTUBE }
@@ -130,6 +129,11 @@ public class BoardActivity extends BaseActivity implements
 
         binding.fabBoardWrite.setSize(FloatingActionButton.SIZE_AUTO);
         binding.fabBoardWrite.setOnClickListener(this);
+
+        if(!isNetworkConnected) {
+            final String warning = getString(R.string.err_network_unstable);
+            Toast.makeText(this,warning, Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override

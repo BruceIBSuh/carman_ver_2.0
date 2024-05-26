@@ -117,8 +117,6 @@ public class StationHydroAdapter extends RecyclerView.Adapter<StationHydroAdapte
                     case 3 -> msg = "T/T교체중";
                     case 9 -> msg = "기타 고장";
                 }
-
-                //binding.imgHydroState.setImageResource(drawableRes[3]);
                 state = drawableRes[3];
                 binding.tvPosState.setVisibility(View.VISIBLE);
                 binding.tvPosState.setText(msg);

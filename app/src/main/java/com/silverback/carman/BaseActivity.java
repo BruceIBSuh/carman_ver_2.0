@@ -2,10 +2,7 @@ package com.silverback.carman;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.PendingIntent;
 import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.graphics.Rect;
@@ -22,12 +19,10 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
-import com.silverback.carman.backgrounds.NetworkBroadcastReceiver;
 import com.silverback.carman.database.CarmanDatabase;
 import com.silverback.carman.utils.Constants;
 import com.silverback.carman.utils.PermissionCheckUtil;
@@ -56,11 +51,12 @@ public abstract class BaseActivity extends AppCompatActivity {
     };
 
     protected ConnectivityManager connManager;
-    protected PendingIntent pendingIntent;
+    //protected PendingIntent pendingIntent;
     protected PermissionCheckUtil permCheckUtil;
     protected SharedPreferences mSettings;
     protected CarmanDatabase mRoom;
-    protected NetworkBroadcastReceiver.NetworkViewModel networkViewModel;
+    //protected NetworkBroadcastReceiver.NetworkViewModel networkViewModel;
+    protected ConnectivityManager.NetworkCallback networkCallback;
     protected static DecimalFormat df;
 
     protected String userId;
@@ -76,15 +72,14 @@ public abstract class BaseActivity extends AppCompatActivity {
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
-        networkViewModel = new ViewModelProvider(this).get(NetworkBroadcastReceiver.NetworkViewModel.class);
+        //networkViewModel = new ViewModelProvider(this).get(NetworkBroadcastReceiver.NetworkViewModel.class);
         mRoom = CarmanDatabase.getDatabaseInstance(this);
         permCheckUtil = PermissionCheckUtil.getInstance();
 
         userId = getUserIdFromStorage(this);
         autoId = mSettings.getInt("autoId", 0);
-        isNetworkConnected = checkNetworkConnected(this);
 
-        checkNetworkState(this);
+        checkNetworkState();
     }
 
     @Override
@@ -95,7 +90,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        connManager.unregisterNetworkCallback(pendingIntent);
+        connManager.unregisterNetworkCallback(networkCallback);
     }
 
     @Override
@@ -116,28 +111,36 @@ public abstract class BaseActivity extends AppCompatActivity {
         return super.dispatchTouchEvent(event);
     }
 
-    @SuppressLint("deprecation")
-    public void checkNetworkState(Context context) {
-        NetworkBroadcastReceiver receiver = new NetworkBroadcastReceiver(networkViewModel);
+    public void checkNetworkState() {
         connManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkRequest networkRequest = new NetworkRequest.Builder()
                 .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
                 .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
                 .build();
 
-        pendingIntent = PendingIntent.getBroadcast(
-                getApplicationContext(),
-                receiver.hashCode(),
-                new Intent(this, NetworkBroadcastReceiver.class),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
-        );
+//        Intent networkIntent = new Intent(this, NetworkBroadcastReceiver.class);
+//        pendingIntent = PendingIntent.getBroadcast(
+//                context, 0, networkIntent,
+//                PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
-        connManager.registerNetworkCallback(networkRequest, pendingIntent);
 
-        networkViewModel.getNetworkLiveData().observe(this, isDisconnected ->
-                isNetworkConnected = !isDisconnected
-        );
+        networkCallback = new ConnectivityManager.NetworkCallback(){
+            @Override
+            public void onAvailable(@NonNull Network network) {
+                super.onAvailable(network);
+                isNetworkConnected = true;
+            }
+
+            @Override
+            public void onLost(@NonNull Network network) {
+                super.onLost(network);
+                isNetworkConnected = false;
+            }
+        };
+
+        connManager.registerNetworkCallback(networkRequest, networkCallback);
     }
+
 
     public boolean checkNetworkConnected(Context context) {
         ConnectivityManager connManager = (ConnectivityManager)context
@@ -152,7 +155,6 @@ public abstract class BaseActivity extends AppCompatActivity {
                 || networkCapa.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
                 || networkCapa.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH)
         );
-
     }
 
     public JSONArray getDefaultDistrict() {

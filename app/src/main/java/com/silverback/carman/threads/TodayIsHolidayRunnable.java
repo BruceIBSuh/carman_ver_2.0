@@ -5,21 +5,17 @@ import static com.silverback.carman.threads.TodayIsHolidayTask.HOLIDAY_TASK_SUCC
 
 import android.os.Process;
 import android.util.Log;
-
-import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
-
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
-import okhttp3.Headers;
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -27,7 +23,6 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.http.GET;
-import retrofit2.http.Header;
 import retrofit2.http.Query;
 
 public class TodayIsHolidayRunnable implements Runnable {
@@ -92,7 +87,8 @@ public class TodayIsHolidayRunnable implements Runnable {
                     try {
                         List<Item> itemList = model.data.body.items.itemList;
                         for (Item item : itemList) {
-                            if (today.equals(item.locdate.toString().trim().substring(6, 8))) {
+                            String holiday = item.locdate.toString().trim().substring(6, 8);
+                            if (today.equals(holiday.replaceFirst("^0(?!$)", holiday))) {
                                 if (item.isHoliday.equals("Y")) {
                                     callback.notifyTodayIsHoliday(item.dateName);
                                     callback.handleTaskState(HOLIDAY_TASK_SUCCESS);
@@ -100,7 +96,6 @@ public class TodayIsHolidayRunnable implements Runnable {
                                 }
                             }
                         }
-
                     } catch(NullPointerException e) {
                         StackTraceElement[] elements = e.getStackTrace();
                         for(StackTraceElement element : elements) {
@@ -146,63 +141,86 @@ public class TodayIsHolidayRunnable implements Runnable {
     static class HolidayModel {
         @SerializedName("response")
         @Expose
-        private Data data;
+        private final Data data;
+
+        HolidayModel(Data data) {
+            this.data = data;
+        }
     }
 
     static class Data {
-        @SerializedName("header")
-        @Expose
-        private Header header;
+//        @SerializedName("header")
+//        @Expose
+//        private Header header;
         @SerializedName("body")
         @Expose
-        private Body body;
+        private final Body body;
+
+        private Data(Body body) {
+            this.body = body;
+        }
+
     }
 
-    static class Header {
-        @SerializedName("resultCode")
-        @Expose
-        private String resultCode;
-        @SerializedName("resultMsg")
-        @Expose
-        private String resultMsg;
-    }
+//    static class Header {
+//        @SerializedName("resultCode")
+//        @Expose
+//        private String resultCode;
+//        @SerializedName("resultMsg")
+//        @Expose
+//        private String resultMsg;
+//    }
 
     static class Body {
         @SerializedName("items")
         @Expose
-        private Items items;
-        @SerializedName("numOfRows")
-        @Expose
-        private Integer numOfRows;
-        @SerializedName("pageNo")
-        @Expose
-        private Integer pageNo;
-        @SerializedName("totalCount")
-        @Expose
-        private Integer totalCount;
+        private final Items items;
+
+        Body(Items items) {
+            this.items = items;
+        }
+//        @SerializedName("numOfRows")
+//        @Expose
+//        private Integer numOfRows;
+//        @SerializedName("pageNo")
+//        @Expose
+//        private Integer pageNo;
+//        @SerializedName("totalCount")
+//        @Expose
+//        private Integer totalCount;
     }
 
     static class Items {
         @SerializedName("item")
         @Expose
-        private List<Item> itemList;
+        private final List<Item> itemList;
+
+        Items(List<Item> itemList) {
+            this.itemList = itemList;
+        }
     }
 
     static class Item {
-        @SerializedName("dateKind")
-        @Expose
-        private String dateKind;
+//        @SerializedName("dateKind")
+//        @Expose
+//        private String dateKind;
         @SerializedName("dateName")
         @Expose
         private String dateName;
         @SerializedName("isHoliday")
         @Expose
-        private String isHoliday;
+        private final String isHoliday;
         @SerializedName("locdate")
         @Expose
-        private Integer locdate;
-        @SerializedName("seq")
-        @Expose
-        private Integer seq;
+        private final Integer locdate;
+
+        Item(String dateName, String isHoliday, Integer locdate) {
+            this.dateName = dateName;
+            this.isHoliday = isHoliday;
+            this.locdate = locdate;
+        }
+//        @SerializedName("seq")
+//        @Expose
+//        private Integer seq;
     }
 }

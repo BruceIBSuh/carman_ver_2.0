@@ -261,7 +261,6 @@ public class MainActivity extends BaseActivity implements
 
         imgModel.getGlideDrawableTarget().observe(this, userImage -> actionBar.setIcon(userImage));
         stationViewModel.notifyHoliday().observe(this, holiday -> this.holiday = holiday);
-
     }
 
     @Override
@@ -346,6 +345,8 @@ public class MainActivity extends BaseActivity implements
         binding.mainFab.setVisibility(View.GONE);
         binding.mainTopFrame.layoutOpendata.setVisibility(View.VISIBLE);
         binding.viewflipper.setVisibility(View.VISIBLE);
+
+        if(!TextUtils.isEmpty(holiday)) binding.mainTopFrame.tvTodayisHolidy.setText(holiday);
 
         switch (station) {
             case GAS -> {
@@ -680,6 +681,7 @@ public class MainActivity extends BaseActivity implements
         if(hydroStations != null && !hydroStations.isEmpty()) {
             stationViewModel.getHydroExceptionMessage().removeObservers(this);
             this.hydroStationList = hydroStations;
+
             mainStationFragment = new MainStationFragment(this);
             mainStationFragment.setHydroStationList(hydroStations, progbtnId, holiday);
             stationViewModel.getHydroInfo().observe(this, hydroInfoArray ->

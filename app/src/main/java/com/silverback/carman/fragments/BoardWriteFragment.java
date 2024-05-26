@@ -382,7 +382,7 @@ public class BoardWriteFragment extends DialogFragment implements
 
         }).addOnFailureListener(e -> {
             Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
-            dismiss();
+            //dismiss();
         });
     }
 
