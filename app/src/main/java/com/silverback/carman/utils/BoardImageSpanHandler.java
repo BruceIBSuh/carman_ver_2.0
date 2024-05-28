@@ -132,6 +132,8 @@ public class BoardImageSpanHandler implements SpanWatcher {
                               final int ostart, final int oend,
                               final int nstart, final int nend) {
 
+        Log.d("onSpanChanged", text + "," + what + "," + ostart + "," + oend + "," + nstart + "," + nend);
+
         if(what == Selection.SELECTION_START) {
 //            if(nstart < prefix.length()) {
 //                final int end = Math.max(prefix.length(), Selection.getSelectionEnd(text));
