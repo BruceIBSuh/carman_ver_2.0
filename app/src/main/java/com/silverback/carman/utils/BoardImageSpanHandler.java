@@ -26,6 +26,8 @@ public class BoardImageSpanHandler implements SpanWatcher {
     private final OnImageSpanListener mListener;
     private final Editable editable;
     private List<ImageSpan> spanList;
+    private boolean isSurroundedText;
+    private final int flag;
 
     private final String prefix;
 
@@ -37,12 +39,15 @@ public class BoardImageSpanHandler implements SpanWatcher {
     public BoardImageSpanHandler(EditText editText, OnImageSpanListener listener) {
         this.editable = editText.getText();
         this.editText = editText;
-        mListener = listener;
+        this.mListener = listener;
+
         spanList = new ArrayList<>();
         prefix = "[image_0]";
+        flag = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
+        isSurroundedText = false;
 
         editText.addTextChangedListener(new TextWatcher() {
-            boolean isSurroundedText = false;
+
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after){}
 
@@ -65,7 +70,6 @@ public class BoardImageSpanHandler implements SpanWatcher {
             @Override
             public void afterTextChanged(Editable s){
                 if(!isSurroundedText) return;
-
                 int size = spanList.size();
                 for(int i = 0; i < size; i++) {
                     if(s.getSpanStart(spanList.get(i)) == -1) {
@@ -154,9 +158,10 @@ public class BoardImageSpanHandler implements SpanWatcher {
         spanList = spans;
         m = Pattern.compile("\\[image_\\d+]\\n").matcher(editable);
         int index = 0;
+
         while(m.find()) {
-            editable.setSpan(spanList.get(index), m.start(), m.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            editable.setSpan(this, m.start(), m.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            editable.setSpan(spanList.get(index), m.start(), m.end(), flag);
+            editable.setSpan(this, m.start(), m.end(), flag);
             index++;
         }
     }
@@ -167,8 +172,8 @@ public class BoardImageSpanHandler implements SpanWatcher {
         String markup = "[image_" + imgTag + "]\n";
 
         editable.insert(curpos, markup);
-        editable.setSpan(this, curpos, curpos + markup.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        editable.setSpan(span, curpos, curpos + markup.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        editable.setSpan(this, curpos, curpos + markup.length(), flag);
+        editable.setSpan(span, curpos, curpos + markup.length(), flag);
 
         if(curpos + markup.length() < editable.length()) {
             editable.replace(curpos + markup.length(), curpos + markup.length() + 1, "");
