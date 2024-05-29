@@ -42,6 +42,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
@@ -371,9 +372,9 @@ public class BoardEditFragment extends DialogFragment implements
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
 
         ImageChooserDialog imgChooserDialog = ImageChooserDialog.getInstance();
-
-        if(uriEditList.size() >= Constants.MAX_IMAGE_NUMS) {
-            String msg = String.format(getString(R.string.board_msg_image), Constants.MAX_IMAGE_NUMS);
+        int maxImageNum = (int)FirebaseRemoteConfig.getInstance().getLong("post_max_image");
+        if(uriEditList.size() >= maxImageNum) {
+            String msg = String.format(getString(R.string.board_msg_image), maxImageNum);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             return;
         }

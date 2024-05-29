@@ -1,6 +1,8 @@
 package com.silverback.carman.utils;
 
 
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+
 public class Constants {
 
     public static final int REQ_MAIN_SETTING_GENERAL = 1000;
@@ -38,7 +40,7 @@ public class Constants {
     public static final int MAIN_NOTI_POST_NUM = 3;
     public static final int MAIN_RECENT_POST_NUM = 3;
 
-    public static final int MAX_IMAGE_NUMS = 5;
+    //public static final int MAX_IMAGE_NUMS = 5;
     public static final int SETTING_SINCE_YEAR = 20;
 
     public static final String OPINET_UPDATE_TIME = "com.silverback.carman.OPINET_UPDATE";

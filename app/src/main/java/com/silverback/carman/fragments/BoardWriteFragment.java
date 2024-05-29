@@ -37,6 +37,7 @@ import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.BoardImageAdapter;
@@ -306,8 +307,9 @@ public class BoardWriteFragment extends DialogFragment implements
         ((InputMethodManager)(requireActivity().getSystemService(INPUT_METHOD_SERVICE)))
                 .hideSoftInputFromWindow(binding.getRoot().getWindowToken(), 0);
 
-        if(uriImageList.size() >= Constants.MAX_IMAGE_NUMS) {
-            String msg = String.format(getString(R.string.board_msg_image), Constants.MAX_IMAGE_NUMS);
+        int maxImageNum = (int)FirebaseRemoteConfig.getInstance().getLong("post_max_image");
+        if(uriImageList.size() >= maxImageNum) {
+            String msg = String.format(getString(R.string.board_msg_image), maxImageNum);
             Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
             return;
         }

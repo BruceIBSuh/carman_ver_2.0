@@ -81,6 +81,11 @@
   </entry>
 
   <entry>
+    <key>post_max_image</key>
+    <value>5</value>
+  </entry>
+
+  <entry>
     <key>post_number_visible</key>
     <value>300</value>
   </entry>
