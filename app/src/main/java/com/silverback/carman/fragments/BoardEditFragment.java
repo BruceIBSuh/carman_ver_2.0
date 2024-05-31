@@ -76,10 +76,9 @@ public class BoardEditFragment extends DialogFragment implements
         CompoundButton.OnCheckedChangeListener,
         BoardImageAdapter.OnBoardAttachImageListener {
 
-    private static final String REGEX_MARKUP = "\\[image_\\d]\\n";
+    private String REGEX_MARKUP;// = "\\[image_\\d]\\n";
 
     private BoardFragmentEditBinding binding;
-
     private CarmanDatabase mRoom;
     private FirebaseStorage storage;
     private DocumentReference docRef;
@@ -113,6 +112,7 @@ public class BoardEditFragment extends DialogFragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        REGEX_MARKUP = "\\[image_\\d+]\\n";
 
         if(getArguments() != null) {
             documentId = getArguments().getString("documentId");
@@ -121,8 +121,10 @@ public class BoardEditFragment extends DialogFragment implements
             autoId = getArguments().getInt("autoId");
             title = getArguments().getString("postTitle");
             content = getArguments().getString("postContent");
+            Log.d("content in edit:", content);
             uriStrList = getArguments().getStringArrayList("uriImgList");
             autofilter = getArguments().getStringArrayList("autofilter");
+            Log.d("Image Uri:", uriStrList.toString());
         }
 
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity());
@@ -138,7 +140,9 @@ public class BoardEditFragment extends DialogFragment implements
         uriEditList = new ArrayList<>();
 
         editedFilterList = new ArrayList<>(autofilter);
-        if(!uriStrList.isEmpty()) for(String uri :uriStrList) uriEditList.add(Uri.parse(uri));
+        if(!uriStrList.isEmpty()) {
+            for(String uri : uriStrList) uriEditList.add(Uri.parse(uri));
+        }
     }
 
     @Override

@@ -91,13 +91,15 @@ public class BoardImageSpanHandler implements SpanWatcher {
         editText.setOnClickListener(v -> {
             int start = Selection.getSelectionStart(editable);
             int end = Selection.getSelectionEnd(editable);
-
             for(ImageSpan span : spanList) {
-                if(start == editable.getSpanStart(span) || end == editable.getSpanEnd(span)) {
+                if(start == editable.getSpanStart(span)) {
+                    Selection.setSelection(editable, start - 1);
+                    break;
+                } else if(end == editable.getSpanEnd(span)) {
                     Selection.setSelection(editable, start + 1);
-                    editText.requestFocus();
                     break;
                 }
+                editText.requestFocus();
             }
         });
     }
@@ -161,14 +163,14 @@ public class BoardImageSpanHandler implements SpanWatcher {
 
     public void setImageSpan(ImageSpan span) {
         int curpos = editText.getSelectionStart();
-        int tagPos = (spanList.isEmpty())? 0 : getSpanTag(curpos);
-        String tagMarkup = "[image_" + tagPos + "]\n";
+        int imgTag = (spanList.isEmpty())? 0 : getSpanTag(curpos);
+        String markup = "[image_" + imgTag + "]\n";
 
-        editable.insert(curpos, tagMarkup);
-        editable.setSpan(this, curpos, curpos + tagMarkup.length(), flag);
-        editable.setSpan(span, curpos, curpos + tagMarkup.length(), flag);
+        editable.insert(curpos, markup);
+        editable.setSpan(this, curpos, curpos + markup.length(), flag);
+        editable.setSpan(span, curpos, curpos + markup.length(), flag);
 
-        editable.insert(editable.getSpanEnd(span), "\n");
+        //editable.insert(editable.getSpanEnd(span), "\n");
         editText.requestFocus();
     }
 
@@ -199,7 +201,7 @@ public class BoardImageSpanHandler implements SpanWatcher {
         m = Pattern.compile(markup).matcher(text);
         int tag = 0;
         while(m.find()) {
-            editable.replace(m.start(), m.end(), "[image_" + tag + "]\\n");
+            editable.replace(m.start(), m.end(), "[image_" + tag + "]\n");
             tag++;
         }
     }
