@@ -7,7 +7,6 @@ import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -639,12 +638,7 @@ public class ExpenseGasFragment extends Fragment implements View.OnClickListener
                 int paid = Objects.requireNonNull(df.parse(payment)).intValue();
                 String gasAmount = String.valueOf(paid / price);
                 binding.tvGasAmount.setText(gasAmount);
-            } catch(ParseException | NullPointerException e) {
-                StackTraceElement[] elements = e.getStackTrace();
-                for(StackTraceElement element : elements) {
-                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-                }
-            }
+            } catch(ParseException | NullPointerException e) { e.getMessage(); }
         }
     }
 }

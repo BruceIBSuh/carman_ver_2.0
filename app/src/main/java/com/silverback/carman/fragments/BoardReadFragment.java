@@ -23,7 +23,6 @@ import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -154,9 +153,9 @@ public class BoardReadFragment extends DialogFragment implements
         super.onCreate(savedInstanceState);
 
         if(getArguments() != null) {
-            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            //if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 oPosting = getArguments().getParcelable("postingObj", CustomPostingObject.class);
-            } else oPosting = getArguments().getParcelable("postingObj");
+            //} else oPosting = getArguments().getParcelable("postingObj");
 
             assert oPosting != null;
 
@@ -384,10 +383,6 @@ public class BoardReadFragment extends DialogFragment implements
 
                     }).addOnFailureListener(e -> {
                         sharedModel.getDeletedPosting().setValue(false);
-                        StackTraceElement[] elements = e.getStackTrace();
-                        for(StackTraceElement element : elements) {
-                            Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-                        }
                         dismiss();
                     });
                 }
@@ -618,13 +613,7 @@ public class BoardReadFragment extends DialogFragment implements
                 }
             });
 
-        } catch(JSONException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
-
+        } catch(JSONException e) { e.getMessage(); }
     }
 
     @Override

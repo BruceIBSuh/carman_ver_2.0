@@ -86,6 +86,11 @@
   </entry>
 
   <entry>
+    <key>post_image_maxSize</key>
+    <key>50</key>
+  </entry>
+
+  <entry>
     <key>post_number_visible</key>
     <value>300</value>
   </entry>

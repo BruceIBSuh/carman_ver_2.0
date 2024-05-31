@@ -315,9 +315,7 @@ public class SettingActivity extends BaseActivity implements
                     JSONArray jsonDistArray = new JSONArray(jsonDist);
                     String distCode = jsonDistArray.optString(2);
                     resultIntent.putExtra("distCode", distCode);
-                } catch (JSONException e) {
-                    handleTryCatchError(e);
-                }
+                } catch (JSONException e) { e.getMessage(); }
             }
 
             case Constants.GAS_SEARCH_RADIUS -> {
@@ -466,7 +464,7 @@ public class SettingActivity extends BaseActivity implements
             Method method = Spinner.class.getDeclaredMethod("onDetachedFromWindow");
             method.setAccessible(true);
             method.invoke(binding.spinner);
-        } catch (Exception e) { handleTryCatchError(e); }
+        } catch (Exception e) { e.getMessage(); }
     }
 
     private void registerNewAuto(int autoId) {

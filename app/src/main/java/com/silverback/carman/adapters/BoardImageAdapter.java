@@ -4,12 +4,9 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,7 +18,6 @@ import com.bumptech.glide.request.transition.Transition;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.GridviewBoardImagesBinding;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.ViewHolder> {
@@ -29,7 +25,6 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
     private final List<Uri> uriImageList;
     private final OnBoardAttachImageListener mListener;
     private Context context;
-    private int count;
 
     public interface OnBoardAttachImageListener {
         void removeImage(int position);
@@ -44,7 +39,6 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
     }
 
     public BoardImageAdapter(final List<Uri> uriList, OnBoardAttachImageListener listener){
-        count = uriList.size();
         uriImageList = uriList;
         mListener = listener;
     }

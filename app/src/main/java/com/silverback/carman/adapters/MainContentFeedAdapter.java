@@ -9,7 +9,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -396,7 +395,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         }
     }
 
-    @SuppressWarnings("deprecation")
     private AdSize getAdSize() {
         int adWidth;
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();

@@ -5,10 +5,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
-import android.util.Log;
-
 import androidx.annotation.Nullable;
-
 import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofencingClient;
 import com.google.android.gms.location.GeofencingRequest;
@@ -76,12 +73,8 @@ public class FavoriteGeofenceHelper {
             mGeofencingClient.addGeofences(getGeofencingRequest(), getGeofencePendingIntent())
                     .addOnSuccessListener((Activity)context, Void -> {})
                     .addOnFailureListener((Activity) context, e -> {});
-        } catch(SecurityException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(SecurityException e) { e.getMessage(); }
+
     }
 
     public void removeFavoriteGeofence(@Nullable String stnId) {

@@ -9,7 +9,6 @@ import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,8 +20,6 @@ import com.silverback.carman.MainActivity;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.FragmentMainEmptyBinding;
 import com.silverback.carman.utils.Constants;
-
-import java.util.Objects;
 
 public class MainEmptyFragment extends Fragment {
 
@@ -44,7 +41,6 @@ public class MainEmptyFragment extends Fragment {
         this.callback = callback;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -143,12 +139,7 @@ public class MainEmptyFragment extends Fragment {
                     callback.onEmptySpanClick(Constants.REQ_MAIN_SETTING_EV, Constants.EV_STN_AREA);
                 }
             }, areaStart, areaEnd, Spanned.SPAN_INCLUSIVE_INCLUSIVE);
-        } catch(IndexOutOfBoundsException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(IndexOutOfBoundsException e) { e.getMessage(); }
 
         return ss;
     }

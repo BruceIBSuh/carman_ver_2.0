@@ -52,7 +52,7 @@ public class StationEvAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     }
 
     public void submitEvList(List<MainStationFragment.MultiTypeEvItem> evList) {
-        mDiffer.submitList(Lists.newArrayList(evList)/*, postingAdapterCallback::onSubmitPostingListDone*/);
+        mDiffer.submitList(Lists.newArrayList(evList));
     }
 
     private static class CollapsedViewHolder extends RecyclerView.ViewHolder {

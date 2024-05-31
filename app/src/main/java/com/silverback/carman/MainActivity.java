@@ -452,7 +452,7 @@ public class MainActivity extends BaseActivity implements
                 }).addOnFailureListener(e -> {
 
                     if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
-                    handleTryCatchError(e);
+                    e.getMessage();
                     finishAffinity();
                 });
 
@@ -757,7 +757,7 @@ public class MainActivity extends BaseActivity implements
                     }
                 }
 
-            } catch (IOException | ClassNotFoundException e) { handleTryCatchError(e);}
+            } catch (IOException | ClassNotFoundException e) { e.getMessage(); }
         }
     }
 
@@ -863,7 +863,7 @@ public class MainActivity extends BaseActivity implements
                         dialog.setArguments(bundle);
                         dialog.show(getSupportFragmentManager(), dialog.getTag());
 
-                    } catch (IOException e) { handleTryCatchError(e); }
+                    } catch (IOException e) { e.getMessage(); }
 
             }).start()
         );

@@ -32,22 +32,10 @@
         android:usesCleartextTraffic="true"
         tools:ignore="GoogleAppIndexingWarning">
 
-        <!--
-        <activity
-            android:name=".YouTubeFullScreen"
-            android:configChanges="orientation|keyboardHidden|screenSize"
-            android:exported="false"
-            android:label="@string/title_activity_you_tube_full_screen"
-            android:theme="@style/AppTheme" />
-       !-->
         <property
             android:name="android.adservices.AD_SERVICES_CONFIG"
             android:resource="@xml/gma_ad_services_config"
             tools:replace="android:resource" />
-
-<!--        <receiver-->
-<!--            android:name=".backgrounds.NetworkBroadcastReceiver"-->
-<!--            android:enabled="true" />-->
 
         <receiver
             android:name=".backgrounds.GeofenceRebootReceiver"

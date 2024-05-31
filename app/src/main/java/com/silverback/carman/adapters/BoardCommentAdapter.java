@@ -205,7 +205,6 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
         );
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int pos, @NonNull List<Object> payloads){
         if(payloads.isEmpty()) {
@@ -473,7 +472,6 @@ public class BoardCommentAdapter extends RecyclerView.Adapter<BoardCommentAdapte
     }
 
 
-    @SuppressWarnings("deprecation")
     public void checkCommentUserIdBlocked(ViewHolder holder, String commentId, String content) {
         viewerRef.collection("blocklist").document(commentId).get()
                 .addOnSuccessListener(doc -> {

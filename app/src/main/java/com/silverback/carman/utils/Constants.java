@@ -1,8 +1,5 @@
 package com.silverback.carman.utils;
 
-
-import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
-
 public class Constants {
 
     public static final int REQ_MAIN_SETTING_GENERAL = 1000;
@@ -30,7 +27,6 @@ public class Constants {
     public static final int ICON_SIZE_PREFERENCE = 50;
     public static final int IMAGESPAN_THUMBNAIL_SIZE = 36;
     public static final int MAX_ICON_SIZE = 1024 * 5;
-    public static final int MAX_IMAGE_SIZE = 1024 * 100;
 
     public static final int DIV_HEIGHT_MAIN = 8;
     public static final int DIV_HEIGHT_EXPENSE = 3;
@@ -39,8 +35,6 @@ public class Constants {
     public static final int DIV_MAIN_STN_HEIGT = 8;
     public static final int MAIN_NOTI_POST_NUM = 3;
     public static final int MAIN_RECENT_POST_NUM = 3;
-
-    //public static final int MAX_IMAGE_NUMS = 5;
     public static final int SETTING_SINCE_YEAR = 20;
 
     public static final String OPINET_UPDATE_TIME = "com.silverback.carman.OPINET_UPDATE";

@@ -11,6 +11,7 @@ import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -104,7 +105,6 @@ public class StationMapActivity extends BaseActivity implements
         public int getViewId() { return this.hashCode(); }
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -156,8 +156,8 @@ public class StationMapActivity extends BaseActivity implements
             binding.frameStnInfo.removeAllViews();
             binding.imgviewDrag.setVisibility(View.GONE);
 
-            int distance = 0;
-            int srchRadius = 0;
+            int distance;
+            int srchRadius;
 
             switch (stn) {
                 case GAS -> {
@@ -181,6 +181,7 @@ public class StationMapActivity extends BaseActivity implements
                         showGasStationInfo(logo, gasItem, gasBundle);
                         distance = (int)gasItem.distance;
                         srchRadius = Integer.parseInt(mSettings.getString(Constants.GAS_SEARCH_RADIUS, "5,000").replace(",", ""));
+                        calcMapScale(srchRadius, distance);
                     }
                 }
 
@@ -205,6 +206,7 @@ public class StationMapActivity extends BaseActivity implements
                         showEvStationInfo(evItem, evBundle);
                         distance = evItem.getDistance();
                         srchRadius = Integer.parseInt(mSettings.getString(Constants.EV_SEARCH_RADIUS, "1,000").replace(",", ""));
+                        calcMapScale(srchRadius, distance);
                     }
                 }
 
@@ -230,13 +232,12 @@ public class StationMapActivity extends BaseActivity implements
                         showHydroStationInfo(hydroInfo, hydroBundle);
                         distance = hydroInfo.getDistance();
                         srchRadius = Integer.parseInt(mSettings.getString(Constants.HYDRO_SEARCH_RADIUS, "20,000").replace(",", ""));
+                        calcMapScale(srchRadius, distance);
                     }
                 }
 
                 case SVC -> {}
             }
-
-            calcMapScale(srchRadius, distance);
         }
     }
 
@@ -245,8 +246,9 @@ public class StationMapActivity extends BaseActivity implements
     public void onStart() {
         super.onStart();
         if (locationManager != null) {
-            try { locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, this);}
-            catch(SecurityException e) { handleTryCatchError(e);}
+            try {
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, this);
+            } catch(SecurityException e) { e.getMessage(); }
         }
     }
 
@@ -563,15 +565,33 @@ public class StationMapActivity extends BaseActivity implements
                 }).addOnFailureListener(Throwable::printStackTrace);
     }
 
-    private void calcMapScale(int max, int distance) {
+    private void calcMapScale(int radius, int distance) {
+        if(distance <= 20) mapScale = 17;
+        else if(distance <= 50) mapScale = 16;
+        else if(distance <= 100) mapScale = 15;
+        else if(distance <= 200) mapScale = 14;
+        else if(distance <= 500) mapScale = 13;
+        else if(distance <= 1000) mapScale = 12;
+        else if(distance <= 2000) mapScale = 11;
+        else if(distance <= 5000) mapScale = 10;
+        else if(distance <= 10000) mapScale = 9;
+        else if(distance <= 20000) mapScale = 8;
+        else if(distance <= 50000) mapScale = 7;
+        else mapScale = 6;
+
+        Log.d("Map Scale: ", radius + "," + distance + "," + mapScale);
+        /*
         int seq = 0;
         int num = 1;
 
-        while(num <= max) {
+        Log.d("CalcMapScale:", radius + "," + distance);
+
+        while(num <= radius) {
             if(seq % 2 == 0) num = num * 2;
             else num = (num * 2) + ((int)Math.pow(10, String.valueOf(num).length() - 1));
 
             if(distance >= num) {
+                Log.d("Multiply: ", String.valueOf(num));
                 switch(num) {
                     case 20 -> mapScale = 17; case 50 -> mapScale = 16; case 100 -> mapScale = 15;
                     case 200 -> mapScale = 14; case 500 -> mapScale = 13; case 1000 -> mapScale = 12;
@@ -583,6 +603,10 @@ public class StationMapActivity extends BaseActivity implements
 
             } else break;
         }
+
+        Log.d("Map Scale: ", String.valueOf(mapScale));
+
+         */
     }
 
 }

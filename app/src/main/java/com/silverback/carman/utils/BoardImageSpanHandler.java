@@ -1,18 +1,12 @@
 package com.silverback.carman.utils;
 
 import android.text.Editable;
-import android.text.InputFilter;
 import android.text.Selection;
 import android.text.SpanWatcher;
 import android.text.Spannable;
-import android.text.SpannableStringBuilder;
 import android.text.Spanned;
-import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.style.ImageSpan;
-import android.util.Log;
-import android.view.KeyEvent;
-import android.view.View;
 import android.widget.EditText;
 
 import java.util.ArrayList;
@@ -28,7 +22,7 @@ public class BoardImageSpanHandler implements SpanWatcher {
     private final Editable editable;
     private List<ImageSpan> spanList;
 
-    private final String markup;
+    private final String RegExp_Markup;
     private boolean isSurroundedText;
     private final int flag;
 
@@ -43,7 +37,7 @@ public class BoardImageSpanHandler implements SpanWatcher {
         this.editText = editText;
         this.mListener = listener;
 
-        markup = "\\[image_\\d+]\\n";
+        RegExp_Markup = "\\[image_\\d+]";
         spanList = new ArrayList<>();
         flag = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
         isSurroundedText = false;
@@ -89,18 +83,21 @@ public class BoardImageSpanHandler implements SpanWatcher {
         });
 
         editText.setOnClickListener(v -> {
+            if(isSurroundedText) return;
             int start = Selection.getSelectionStart(editable);
             int end = Selection.getSelectionEnd(editable);
+
             for(ImageSpan span : spanList) {
                 if(start == editable.getSpanStart(span)) {
                     Selection.setSelection(editable, start - 1);
                     break;
                 } else if(end == editable.getSpanEnd(span)) {
-                    Selection.setSelection(editable, start + 1);
+                    Selection.setSelection(editable, end + 1);
                     break;
                 }
-                editText.requestFocus();
             }
+
+            editText.requestFocus();
         });
     }
 
@@ -151,7 +148,7 @@ public class BoardImageSpanHandler implements SpanWatcher {
 
     public void setImageSpanList(List<ImageSpan> spans) {
         spanList = spans;
-        m = Pattern.compile(markup).matcher(editable);
+        m = Pattern.compile(RegExp_Markup).matcher(editable);
         int index = 0;
 
         while(m.find()) {
@@ -164,13 +161,13 @@ public class BoardImageSpanHandler implements SpanWatcher {
     public void setImageSpan(ImageSpan span) {
         int curpos = editText.getSelectionStart();
         int imgTag = (spanList.isEmpty())? 0 : getSpanTag(curpos);
-        String markup = "[image_" + imgTag + "]\n";
+        String markup = "[image_" + imgTag + "]";
 
         editable.insert(curpos, markup);
         editable.setSpan(this, curpos, curpos + markup.length(), flag);
         editable.setSpan(span, curpos, curpos + markup.length(), flag);
 
-        //editable.insert(editable.getSpanEnd(span), "\n");
+        editable.insert(editable.getSpanEnd(span), "\n");
         editText.requestFocus();
     }
 
@@ -198,10 +195,10 @@ public class BoardImageSpanHandler implements SpanWatcher {
     }
 
     private void resetImageSpanTag(Spannable text) {
-        m = Pattern.compile(markup).matcher(text);
+        m = Pattern.compile(RegExp_Markup).matcher(text);
         int tag = 0;
         while(m.find()) {
-            editable.replace(m.start(), m.end(), "[image_" + tag + "]\n");
+            editable.replace(m.start(), m.end(), "[image_" + tag + "]");
             tag++;
         }
     }

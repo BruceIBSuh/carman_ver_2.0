@@ -12,7 +12,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -147,12 +146,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
 
         try {jsonDistrict = new JSONArray(requireArguments().getString("district"));}
-        catch(JSONException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        catch(JSONException e) { e.getMessage(); }
 
         this.empty = getString(R.string.pref_entry_void);
         this.unitKM = getString(R.string.unit_km);
@@ -591,13 +585,10 @@ public class SettingPrefFragment extends SettingBaseFragment {
             return packageInfo.versionName;
 
         } catch(PackageManager.NameNotFoundException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-
+            e.getMessage();
             return null;
         }
+
     }
 
     private void showLicenseContent() {
@@ -650,12 +641,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
             FullSizeDialogUtil dialog = FullSizeDialogUtil.getInstance(title, sb.toString(), false);
             dialog.show(requireActivity().getSupportFragmentManager(), dialog.getTag());
 
-        } catch (IOException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch (IOException e) { e.getMessage(); }
     }
 
 }

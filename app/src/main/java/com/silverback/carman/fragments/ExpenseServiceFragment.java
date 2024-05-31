@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -151,12 +150,7 @@ public class ExpenseServiceFragment extends Fragment implements
 
         String jsonServiceItems = mSettings.getString(Constants.SERVICE_ITEMS, null);
         try {jsonServiceArray = new JSONArray(jsonServiceItems);}
-        catch (JSONException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        catch (JSONException e) { e.getMessage(); }
 
         binding.recyclerServiceItems.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.recyclerServiceItems.setHasFixedSize(true);
@@ -248,11 +242,7 @@ public class ExpenseServiceFragment extends Fragment implements
         try {
             Number num = df.parse(binding.tvSvcMileage.getText().toString());
             if(num != null) return num.intValue();
-        } catch(ParseException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }}
+        } catch(ParseException e) { e.getMessage();}
 
         return 0;
     }
@@ -299,12 +289,7 @@ public class ExpenseServiceFragment extends Fragment implements
             final int position = i;
 
             try { name = jsonServiceArray.optJSONObject(i).getString("name");}
-            catch(JSONException e) {
-                StackTraceElement[] elements = e.getStackTrace();
-                for(StackTraceElement element : elements) {
-                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-                }
-            }
+            catch(JSONException e) { e.getMessage(); }
 
             mRoom.serviceManagerModel().loadServiceData(autoId, name).observe(getViewLifecycleOwner(), data -> {
                 if(data != null) mAdapter.setLatestService(position, data);
@@ -359,12 +344,7 @@ public class ExpenseServiceFragment extends Fragment implements
                 String distCode = (String)jsonArray.get(2);
                 serviceRegisterDialog = ServiceRegisterDialog.newInstance(svcName, distCode);
                 serviceRegisterDialog.show(getChildFragmentManager(), null);
-            } catch(JSONException e) {
-                StackTraceElement[] elements = e.getStackTrace();
-                for(StackTraceElement element : elements) {
-                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-                }
-            }
+            } catch(JSONException e) { e.getMessage(); }
         }
     }
 

@@ -95,7 +95,6 @@ public class StationGasAdapter extends RecyclerView.Adapter<StationGasAdapter.Vi
         holder.getSvcView().setVisibility(svcVisible);
 
         holder.itemView.setOnClickListener(view -> {
-            //if(mListener != null) mListener.onGasItemClicked(resLogo, stationList.get(position));
             if(mListener != null) mListener.onGasItemClicked(resLogo, data);
         });
     }

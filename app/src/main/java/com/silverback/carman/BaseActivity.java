@@ -12,7 +12,6 @@ import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
@@ -51,11 +50,9 @@ public abstract class BaseActivity extends AppCompatActivity {
     };
 
     protected ConnectivityManager connManager;
-    //protected PendingIntent pendingIntent;
     protected PermissionCheckUtil permCheckUtil;
     protected SharedPreferences mSettings;
     protected CarmanDatabase mRoom;
-    //protected NetworkBroadcastReceiver.NetworkViewModel networkViewModel;
     protected ConnectivityManager.NetworkCallback networkCallback;
     protected static DecimalFormat df;
 
@@ -72,7 +69,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         else super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
         mSettings = PreferenceManager.getDefaultSharedPreferences(this);
-        //networkViewModel = new ViewModelProvider(this).get(NetworkBroadcastReceiver.NetworkViewModel.class);
         mRoom = CarmanDatabase.getDatabaseInstance(this);
         permCheckUtil = PermissionCheckUtil.getInstance();
 
@@ -118,12 +114,6 @@ public abstract class BaseActivity extends AppCompatActivity {
                 .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
                 .build();
 
-//        Intent networkIntent = new Intent(this, NetworkBroadcastReceiver.class);
-//        pendingIntent = PendingIntent.getBroadcast(
-//                context, 0, networkIntent,
-//                PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-
-
         networkCallback = new ConnectivityManager.NetworkCallback(){
             @Override
             public void onAvailable(@NonNull Network network) {
@@ -141,21 +131,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         connManager.registerNetworkCallback(networkRequest, networkCallback);
     }
 
-
-    public boolean checkNetworkConnected(Context context) {
-        ConnectivityManager connManager = (ConnectivityManager)context
-                .getSystemService(Context.CONNECTIVITY_SERVICE);
-        Network network = connManager.getActiveNetwork();
-        if (network == null) return false;
-
-        NetworkCapabilities networkCapa = connManager.getNetworkCapabilities(network);
-        return networkCapa != null && (
-                networkCapa.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
-                || networkCapa.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
-                || networkCapa.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
-                || networkCapa.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH)
-        );
-    }
 
     public JSONArray getDefaultDistrict() {
         try {
@@ -214,10 +189,10 @@ public abstract class BaseActivity extends AppCompatActivity {
         return userId;
     }
 
-    public void handleTryCatchError(Exception e) {
-        StackTraceElement[] elements = e.getStackTrace();
-        for(StackTraceElement element : elements) {
-            Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-        }
-    }
+//    public void handleTryCatchError(Exception e) {
+//        StackTraceElement[] elements = e.getStackTrace();
+//        for(StackTraceElement element : elements) {
+//            element.
+//        }
+//    }
 }

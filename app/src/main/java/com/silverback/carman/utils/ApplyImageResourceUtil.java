@@ -70,7 +70,6 @@ public class ApplyImageResourceUtil {
         try (InputStream is = mContext.getContentResolver().openInputStream(uri)) {
             if(is == null) return -1;
             ExifInterface exifInterface = new ExifInterface(is);
-            //orientation = exifInterface.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
             orientation = exifInterface.getAttributeInt(ExifInterface.TAG_ORIENTATION, -1);
 
         } catch(IOException e) {

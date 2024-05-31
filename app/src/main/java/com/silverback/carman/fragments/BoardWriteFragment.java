@@ -10,7 +10,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
-import android.util.Log;
 import android.util.SparseArray;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -47,7 +46,6 @@ import com.silverback.carman.threads.ThreadManager;
 import com.silverback.carman.threads.UploadBitmapTask;
 import com.silverback.carman.utils.ApplyImageResourceUtil;
 import com.silverback.carman.utils.BoardImageSpanHandler;
-import com.silverback.carman.utils.Constants;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 import com.silverback.carman.viewmodels.ImageViewModel;
 
@@ -58,7 +56,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 @Keep
 public class BoardWriteFragment extends DialogFragment implements
@@ -255,12 +252,7 @@ public class BoardWriteFragment extends DialogFragment implements
         binding.layoutAutofilter.removeAllViews();
 
         try { jsonAutoArray = new JSONArray(json);}
-        catch(JSONException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        catch(JSONException e) { e.getMessage(); }
 
         if(TextUtils.isEmpty(json) || jsonAutoArray.isNull(0)) return;
 
@@ -379,23 +371,18 @@ public class BoardWriteFragment extends DialogFragment implements
 
         firestore.collection("user_post").add(post).addOnSuccessListener(postRef -> {
             fragmentModel.getNewPosting().postValue(postRef);
-            binding.progbarBoardUploading.setVisibility(View.GONE);
+            try {binding.progbarBoardUploading.setVisibility(View.GONE);}
+            catch(NullPointerException e) {e.getMessage();}
             dismiss();
 
-        }).addOnFailureListener(e -> {
-            Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
-            //dismiss();
-        });
+        }).addOnFailureListener(e -> Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show());
     }
 
     private boolean doEmptyCheck() {
         try {
             if(TextUtils.isEmpty(userId)||TextUtils.isEmpty(userName)) throw new NullPointerException();
         } catch(NullPointerException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
+            e.getMessage();
             return false;
         }
 

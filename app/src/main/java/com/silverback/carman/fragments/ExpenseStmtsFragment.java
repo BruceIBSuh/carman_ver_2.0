@@ -63,7 +63,6 @@ public class ExpenseStmtsFragment extends Fragment implements
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity().getApplicationContext());
         expenseStatementList = new ArrayList<>();
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
-        //if(expenseDialog == null) expenseDialog = new ExpenseStmtsDialog();
         this.autoId = requireArguments().getInt("autoId", 0);
     }
 

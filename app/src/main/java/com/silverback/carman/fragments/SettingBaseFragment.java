@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
-import android.util.Log;
 
 import androidx.annotation.Keep;
 import androidx.core.content.ContextCompat;
@@ -108,12 +107,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
                 String value = jsonArray.isNull(i)? getString(R.string.pref_entry_void):jsonArray.optString(i);
                 autoInfoList.add(i, value);
             }
-        } catch(JSONException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(JSONException e) {e.getMessage();}
     }
 
     @Keep

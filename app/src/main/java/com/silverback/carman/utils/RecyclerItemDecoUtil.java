@@ -31,16 +31,6 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
         paint.setColor(color);
     }
 
-    @Keep
-    public RecyclerItemDecoUtil(int height, int padding, int color,
-                                @NonNull RecyclerStickyHeaderListener listener) {
-        this.mListener = listener;
-        this.dividerHeight = height;
-        this.padding= padding;
-        paint = new Paint();
-        paint.setColor(color);
-    }
-
     @Override
     public void getItemOffsets(@NonNull Rect outrect, @NonNull View view,
                                @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {

@@ -6,9 +6,7 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
-
 import androidx.core.content.ContextCompat;
-
 import java.lang.ref.WeakReference;
 
 public class PopupDropdownUtil extends PopupWindow {

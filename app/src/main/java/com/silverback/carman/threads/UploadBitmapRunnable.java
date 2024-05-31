@@ -4,13 +4,10 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
-import android.net.http.NetworkException;
 import android.os.Process;
 import android.util.Log;
 
-import androidx.annotation.NonNull;
-
-import com.google.android.gms.tasks.OnFailureListener;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
@@ -19,7 +16,6 @@ import com.silverback.carman.utils.Constants;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.UnknownHostException;
 
 public class UploadBitmapRunnable implements Runnable {
 
@@ -30,6 +26,7 @@ public class UploadBitmapRunnable implements Runnable {
     private final ApplyImageResourceUtil imageUtil;
     private final BitmapResizeMethods callback;
     private final StorageReference imgReference;
+    private final FirebaseRemoteConfig remoteConfig;
 
     public interface BitmapResizeMethods {
         Uri getAttachedImageUri();
@@ -44,12 +41,12 @@ public class UploadBitmapRunnable implements Runnable {
         this.callback = task;
         imageUtil = new ApplyImageResourceUtil(context);
         imgReference = FirebaseStorage.getInstance().getReference().child("post_images");
+        remoteConfig = FirebaseRemoteConfig.getInstance();
     }
 
 
     @Override
     public void run() {
-        Log.d("run uploadbitmap", Thread.currentThread().toString());
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
         callback.setBitmapTaskThread(Thread.currentThread());
 
@@ -76,20 +73,14 @@ public class UploadBitmapRunnable implements Runnable {
                 final Bitmap resizedBitmap = BitmapFactory.decodeStream(in, null, options);
                 if(resizedBitmap == null) throw new NullPointerException();
 
-                byte[] bmpByteArray = imageUtil.compressBitmap(resizedBitmap, Constants.MAX_IMAGE_SIZE);
+                int maxImageSize = (int)remoteConfig.getLong("post_image_maxSize");
+                byte[] bmpByteArray = imageUtil.compressBitmap(resizedBitmap, maxImageSize * 1024);
                 uploadBitmapToStorage(bmpByteArray, position);
-//                try {
-//
-//                } catch(UnknownHostException e) {
-//                    Log.e("Network Exception: ", e.getMessage());
-//                    Thread.currentThread().interrupt();
-//                }
             }
-        } catch(IOException | NullPointerException e) {e.getStackTrace();}
+        } catch(IOException | NullPointerException e) {e.getMessage();}
     }
 
-    private void uploadBitmapToStorage(byte[] bitmapByteArray, final int position) { //throws UnknownHostException {
-        Log.d("uploadBitmap", "image position" + position);
+    private void uploadBitmapToStorage(byte[] bitmapByteArray, final int position) {
         final String filename = System.currentTimeMillis() + ".png";
         final StorageReference uploadReference = imgReference.child(filename);
 

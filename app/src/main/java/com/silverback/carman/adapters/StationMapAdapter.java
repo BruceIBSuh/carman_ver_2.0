@@ -1,17 +1,11 @@
 package com.silverback.carman.adapters;
 
-import android.app.Activity;
 import android.content.Context;
-import android.graphics.Insets;
 import android.net.Uri;
-import android.os.Build;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
-import android.view.WindowMetrics;
 import android.widget.ImageView;
 import android.widget.RatingBar;
 import android.widget.TextView;
@@ -40,7 +34,6 @@ import java.util.Objects;
 
 public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
-    private static final String StationMapAdUnit = "";
     public enum ItemViewType { COMMENT, AD }
 
     private final Context context;

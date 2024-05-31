@@ -6,7 +6,6 @@ import static com.silverback.carman.adapters.StationEvAdapter.VIEW_EXPANDED;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -166,12 +165,7 @@ public class MainStationFragment extends Fragment implements
             try {
                 evSimpleList.subList(prevEvPos + 1, prevEvPos + 1 + prevEvCount).clear();
                 evListAdapter.submitEvList(evSimpleList);
-            } catch(IndexOutOfBoundsException e) {
-                StackTraceElement[] elements = e.getStackTrace();
-                for(StackTraceElement element : elements) {
-                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-                }
-            }
+            } catch(IndexOutOfBoundsException e) { e.getMessage(); }
 
             if(prevEvPos == position) {
                 prevEvPos = -1;
@@ -212,12 +206,7 @@ public class MainStationFragment extends Fragment implements
             binding.recyclerStation.setAdapter(gasListAdapter);
             gasListAdapter.submitGasStationList(gasStationList);
             callback.onStationsSet(fuelStation.ordinal());
-        } catch(NullPointerException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(NullPointerException e) { e.getMessage(); }
     }
 
     public void setGasStationFacility(SparseArray<StationGasInfoRunnable.Info> sparseInfoArray) {
@@ -288,12 +277,7 @@ public class MainStationFragment extends Fragment implements
             hydroAdapter.setHydroStationList(hydroList);
             binding.recyclerStation.setAdapter(hydroAdapter);
             callback.onStationsSet(fuelStation.ordinal());
-        } catch(NullPointerException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(NullPointerException e) { e.getMessage(); }
     }
 
     public void setHydroInfoArray(SparseArray<StationHydroInfoRunnable.HydroInfoModel> sparseArray) {
@@ -301,12 +285,8 @@ public class MainStationFragment extends Fragment implements
             for(int i = 0; i < sparseArray.size(); i++) {
                 hydroAdapter.notifyItemChanged(sparseArray.keyAt(i), sparseArray.valueAt(i));
             }
-        } catch(NullPointerException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(NullPointerException e) { e.getMessage(); }
+
     }
 
     public void onStationFabClick(boolean bStnOrder) {

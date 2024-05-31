@@ -4,7 +4,6 @@ package com.silverback.carman.fragments;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -246,10 +245,7 @@ public class MainContentFragment extends Fragment implements
             return sb.toString();
 
         } catch (IOException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
+            e.getMessage();
             return getString(R.string.err_download);
         }
     }

@@ -12,7 +12,7 @@ import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
-import android.util.Log;
+
 import android.util.SparseArray;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -76,7 +76,7 @@ public class BoardEditFragment extends DialogFragment implements
         CompoundButton.OnCheckedChangeListener,
         BoardImageAdapter.OnBoardAttachImageListener {
 
-    private String REGEX_MARKUP;// = "\\[image_\\d]\\n";
+    private String REGEX_MARKUP;
 
     private BoardFragmentEditBinding binding;
     private CarmanDatabase mRoom;
@@ -112,7 +112,7 @@ public class BoardEditFragment extends DialogFragment implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        REGEX_MARKUP = "\\[image_\\d+]\\n";
+        REGEX_MARKUP = "\\[image_\\d+]";
 
         if(getArguments() != null) {
             documentId = getArguments().getString("documentId");
@@ -121,10 +121,8 @@ public class BoardEditFragment extends DialogFragment implements
             autoId = getArguments().getInt("autoId");
             title = getArguments().getString("postTitle");
             content = getArguments().getString("postContent");
-            Log.d("content in edit:", content);
             uriStrList = getArguments().getStringArrayList("uriImgList");
             autofilter = getArguments().getStringArrayList("autofilter");
-            Log.d("Image Uri:", uriStrList.toString());
         }
 
         mRoom = CarmanDatabase.getDatabaseInstance(requireActivity());
@@ -278,12 +276,7 @@ public class BoardEditFragment extends DialogFragment implements
         params.setMarginEnd(10);
 
         try {jsonAutoArray = new JSONArray(json);}
-        catch (JSONException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        catch (JSONException e) { e.getMessage(); }
 
         if(TextUtils.isEmpty(json) || jsonAutoArray.isNull(0)) return;
 
@@ -474,12 +467,7 @@ public class BoardEditFragment extends DialogFragment implements
 
         }).addOnFailureListener(e -> {
             binding.progbarBoardUpdate.setVisibility(View.GONE);
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
             Toast.makeText(getContext(), e.toString(), Toast.LENGTH_SHORT).show();
-            dismiss();
         });
     }
 

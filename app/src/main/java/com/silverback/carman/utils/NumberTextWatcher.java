@@ -3,7 +3,6 @@ package com.silverback.carman.utils;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.widget.EditText;
 
 import java.text.DecimalFormat;
@@ -48,13 +47,7 @@ public class NumberTextWatcher implements TextWatcher {
             } else {
                 editText.setSelection(editText.getText().length());
             }
-
-        } catch (NumberFormatException | ParseException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch (NumberFormatException | ParseException e) { e.getMessage(); }
 
         editText.addTextChangedListener(this);
     }

@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -73,18 +72,11 @@ public class SettingSvcItemFragment extends Fragment implements
         try {
             jsonSvcItemArray = new JSONArray(json);
             mAdapter = new SettingSvcItemAdapter(jsonSvcItemArray, average, this);
-        } catch(JSONException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(JSONException e) { e.getMessage(); }
 
         fragmentModel = new ViewModelProvider(requireActivity()).get(FragmentSharedModel.class);
     }
 
-
-    @SuppressWarnings("deprecation")
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -179,12 +171,7 @@ public class SettingSvcItemFragment extends Fragment implements
             mAdapter.notifyItemMoved(from, to);
             mAdapter.notifyItemRangeChanged(Math.min(from, to), Math.abs(from - to) + 1, true);
 
-        } catch(JSONException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(JSONException e) { e.getMessage(); }
     }
 
     @Override
@@ -222,12 +209,7 @@ public class SettingSvcItemFragment extends Fragment implements
         try {
             jsonSvcItemArray.getJSONObject(position).put("mileage", mileage);
             jsonSvcItemArray.getJSONObject(position).put("month", month);
-        } catch(JSONException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(JSONException e) { e.getMessage(); }
     }
 
     private void addNewItem(Bundle result) {
@@ -261,11 +243,7 @@ public class SettingSvcItemFragment extends Fragment implements
                 tvMessage.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
                 snackbar.show();
             }
-        } catch (JSONException | NullPointerException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch (JSONException | NullPointerException e) { e.getMessage(); }
+
     }
 }

@@ -159,7 +159,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
 
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int pos, @NonNull List<Object> payloads) {
         if(payloads.isEmpty()) super.onBindViewHolder(holder, pos, payloads);
@@ -352,7 +351,6 @@ public class BoardReplyAdapter extends RecyclerView.Adapter<BoardReplyAdapter.Vi
                 }
             };
 
-    @SuppressWarnings("deprecation")
     private void checkReplyUserIdBlocked(ViewHolder holder, String replyUserId, String content) {
         viewerRef.collection("blocklist").document(replyUserId).get()
                 .addOnSuccessListener(doc -> {

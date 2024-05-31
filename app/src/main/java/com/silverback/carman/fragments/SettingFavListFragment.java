@@ -171,6 +171,4 @@ public class SettingFavListFragment extends Fragment implements
         favList.remove(position);
         mAdapter.notifyItemRemoved(position);
     }
-
-
 }

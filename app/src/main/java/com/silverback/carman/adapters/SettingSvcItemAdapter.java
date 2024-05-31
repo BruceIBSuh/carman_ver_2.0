@@ -3,7 +3,6 @@ package com.silverback.carman.adapters;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,7 +21,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.util.List;
-import java.util.Objects;
 
 public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAdapter.ViewHolder>
         implements ItemTouchHelperCallback.RecyclerItemMoveListener {
@@ -94,12 +92,7 @@ public class SettingSvcItemAdapter extends RecyclerView.Adapter<SettingSvcItemAd
                 }
             });
 
-        } catch (JSONException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for (StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch (JSONException e) { e.getMessage(); }
     }
 
     @Override
