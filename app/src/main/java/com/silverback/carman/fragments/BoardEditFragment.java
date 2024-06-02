@@ -243,6 +243,7 @@ public class BoardEditFragment extends DialogFragment implements
     @Override
     public void removeImage(int pos) {
         spanHandler.removeImageSpan(pos);
+        imgAdapter.notifyItemRemoved(pos);
     }
 
     @Override
@@ -352,7 +353,6 @@ public class BoardEditFragment extends DialogFragment implements
                                 for(int i = 0; i < sparseSpanArray.size(); i++) {
                                     spanList.add(i, sparseSpanArray.get(i));
                                 }
-
                                 spanHandler.setImageSpanList(spanList);
                             }
                         }

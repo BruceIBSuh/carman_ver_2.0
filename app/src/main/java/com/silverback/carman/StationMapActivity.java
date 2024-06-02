@@ -11,10 +11,10 @@ import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewTreeObserver;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
@@ -154,6 +154,7 @@ public class StationMapActivity extends BaseActivity implements
 
             clipboardManager = (ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
             binding.frameStnInfo.removeAllViews();
+
             binding.imgviewDrag.setVisibility(View.GONE);
 
             int distance;
@@ -248,7 +249,9 @@ public class StationMapActivity extends BaseActivity implements
         if (locationManager != null) {
             try {
                 locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, this);
-            } catch(SecurityException e) { e.getMessage(); }
+            } catch(SecurityException e) {
+                Toast.makeText(this, "SecurityException" + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
         }
     }
 
@@ -566,47 +569,25 @@ public class StationMapActivity extends BaseActivity implements
     }
 
     private void calcMapScale(int radius, int distance) {
-        if(distance <= 20) mapScale = 17;
-        else if(distance <= 50) mapScale = 16;
-        else if(distance <= 100) mapScale = 15;
-        else if(distance <= 200) mapScale = 14;
-        else if(distance <= 500) mapScale = 13;
-        else if(distance <= 1000) mapScale = 12;
-        else if(distance <= 2000) mapScale = 11;
-        else if(distance <= 5000) mapScale = 10;
-        else if(distance <= 10000) mapScale = 9;
-        else if(distance <= 20000) mapScale = 8;
-        else if(distance <= 50000) mapScale = 7;
-        else mapScale = 6;
-
-        Log.d("Map Scale: ", radius + "," + distance + "," + mapScale);
-        /*
         int seq = 0;
         int num = 1;
-
-        Log.d("CalcMapScale:", radius + "," + distance);
 
         while(num <= radius) {
             if(seq % 2 == 0) num = num * 2;
             else num = (num * 2) + ((int)Math.pow(10, String.valueOf(num).length() - 1));
 
-            if(distance >= num) {
-                Log.d("Multiply: ", String.valueOf(num));
+            if(num <= distance) {
                 switch(num) {
-                    case 20 -> mapScale = 17; case 50 -> mapScale = 16; case 100 -> mapScale = 15;
-                    case 200 -> mapScale = 14; case 500 -> mapScale = 13; case 1000 -> mapScale = 12;
-                    case 2000 -> mapScale = 11; case 5000 -> mapScale = 10; case 10000 -> mapScale = 9;
-                    case 20000 -> mapScale = 8; case 50000 -> mapScale = 7; default -> mapScale = 6;
+                    case 2, 5, 10, 20 -> mapScale = 17; case 50 -> mapScale = 16;
+                    case 100 -> mapScale = 15; case 200 -> mapScale = 14; case 500 -> mapScale = 13;
+                    case 1000 -> mapScale = 12;case 2000 -> mapScale = 11; case 5000 -> mapScale = 10;
+                    case 10000 -> mapScale = 9; case 20000 -> mapScale = 8; case 50000 -> mapScale = 7;
+                    default -> mapScale = 6;
                 }
 
                 if(num != (int)Math.pow(10, String.valueOf(num).length() - 1)) seq++;
 
             } else break;
         }
-
-        Log.d("Map Scale: ", String.valueOf(mapScale));
-
-         */
     }
-
 }

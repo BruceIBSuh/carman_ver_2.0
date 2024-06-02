@@ -27,8 +27,6 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
         this.rationale = rationale;
     }
 
-
-    @SuppressWarnings("deprecation")
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -72,6 +70,4 @@ public class PermBottomSheetDialog extends BottomSheetDialogFragment {
         super.onDestroyView();
         binding = null;
     }
-
-
 }

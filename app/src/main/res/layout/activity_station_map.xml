@@ -29,6 +29,7 @@
         android:layout_height="match_parent" />
 
     <androidx.appcompat.widget.LinearLayoutCompat
+        style="@style/Theme.Material3.DayNight.NoActionBar"
         android:id="@+id/bottom_sheet"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -37,12 +38,6 @@
         android:backgroundTint="@android:color/white"
         app:behavior_hideable="false"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
-        <!--
-        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
-            android:id="@+id/view_drag_handle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-        -->
         <ImageView
             android:id="@+id/imgview_drag"
             android:layout_width="wrap_content"

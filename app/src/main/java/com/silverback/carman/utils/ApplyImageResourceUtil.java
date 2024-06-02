@@ -55,6 +55,7 @@ public class ApplyImageResourceUtil {
             int x = windowMetrics.getBounds().width() - insets.left - insets.right;
             int y = windowMetrics.getBounds().height() - insets.top - insets.bottom;
             return new Point(x, y);
+
         } else {
             WindowManager wm = (WindowManager)mContext.getSystemService(Context.WINDOW_SERVICE);
             Display display = wm.getDefaultDisplay();

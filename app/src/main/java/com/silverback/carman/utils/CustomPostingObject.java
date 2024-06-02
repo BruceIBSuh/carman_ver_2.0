@@ -2,12 +2,18 @@ package com.silverback.carman.utils;
 
 import android.os.Parcel;
 import android.os.Parcelable;
+
+import androidx.annotation.Keep;
+
 import com.google.firebase.firestore.PropertyName;
 
 import java.util.Date;
 import java.util.List;
 
 public class CustomPostingObject implements Parcelable {
+    @Keep
+    public CustomPostingObject() {}
+
     @PropertyName("auto_filter")
     public List<String> autofilter;
 
@@ -53,7 +59,7 @@ public class CustomPostingObject implements Parcelable {
     @PropertyName("auto_filter")
     public List<String> getAutofilter() { return autofilter; }
 
-    protected CustomPostingObject(Parcel in) {
+    public CustomPostingObject(Parcel in) {
         autofilter = in.createStringArrayList();
         cntComment = in.readInt();
         cntCompathy = in.readInt();
