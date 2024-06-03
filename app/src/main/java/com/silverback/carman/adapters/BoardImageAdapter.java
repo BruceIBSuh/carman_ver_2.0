@@ -4,7 +4,6 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,8 +42,7 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
         }
     }
 
-    public BoardImageAdapter(/*final List<Uri> uriList,*/ OnBoardAttachImageListener listener){
-        //uriImageList = uriList;
+    public BoardImageAdapter(OnBoardAttachImageListener listener){
         mListener = listener;
         mDiffer = new AsyncListDiffer<>(this, DIFF_CALLBACK_POST);
     }
@@ -53,7 +51,6 @@ public class BoardImageAdapter extends RecyclerView.Adapter<BoardImageAdapter.Vi
         this.uriImageList = uriImageList;
         mDiffer.submitList(Lists.newArrayList(uriImageList));
     }
-
 
     @NonNull
     @Override
