@@ -161,7 +161,6 @@ public class BoardEditFragment extends DialogFragment implements
 
         binding.toolbarBoardEdit.setOnMenuItemClickListener(item -> {
             binding.progbarBoardUpdate.setVisibility(View.VISIBLE);
-
             if(uriStrList.isEmpty() && uriEditList.isEmpty()) updatePost();
             else updateImageToStorage();
 
@@ -180,8 +179,10 @@ public class BoardEditFragment extends DialogFragment implements
         linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
         binding.editRecyclerImages.setLayoutManager(linearLayout);
 
-        imgAdapter = new BoardImageAdapter(uriEditList, this);
+        //imgAdapter = new BoardImageAdapter(uriEditList, this);
+        imgAdapter = new BoardImageAdapter(this);
         binding.editRecyclerImages.setAdapter(imgAdapter);
+        if(!uriEditList.isEmpty()) imgAdapter.submitImageList(uriEditList);
 
         docRef.get().addOnSuccessListener(doc -> {
             if(doc != null && doc.exists()) {
@@ -243,21 +244,18 @@ public class BoardEditFragment extends DialogFragment implements
     @Override
     public void removeImage(int pos) {
         spanHandler.removeImageSpan(pos);
-        imgAdapter.notifyItemRemoved(pos);
     }
 
     @Override
     public void notifyAddImageSpan(ImageSpan imgSpan, int pos) {
-        if(mImageUri != null) {
-            uriEditList.add(pos, mImageUri);
-            imgAdapter.notifyItemInserted(pos);
-        }
+        uriEditList.add(pos, mImageUri);
+        imgAdapter.submitImageList(uriEditList);
     }
 
     @Override
     public void notifyRemovedImageSpan(int pos) {
         uriEditList.remove(pos);
-        imgAdapter.notifyItemRemoved(pos);
+        imgAdapter.submitImageList(uriEditList);
     }
 
     @Override
@@ -353,6 +351,7 @@ public class BoardEditFragment extends DialogFragment implements
                                 for(int i = 0; i < sparseSpanArray.size(); i++) {
                                     spanList.add(i, sparseSpanArray.get(i));
                                 }
+
                                 spanHandler.setImageSpanList(spanList);
                             }
                         }

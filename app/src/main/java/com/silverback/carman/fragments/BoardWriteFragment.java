@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
+import android.util.Log;
 import android.util.SparseArray;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -107,7 +108,8 @@ public class BoardWriteFragment extends DialogFragment implements
         uriImageList = new ArrayList<>();
         sparseUriArray = new SparseArray<>();
         cbAutoFilter = new ArrayList<>();
-        imageAdapter = new BoardImageAdapter(uriImageList, this);
+        //imageAdapter = new BoardImageAdapter(uriImageList, this);
+        imageAdapter = new BoardImageAdapter(this);
         autoPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
         imageUtil = new ApplyImageResourceUtil(requireContext());
 
@@ -206,21 +208,26 @@ public class BoardWriteFragment extends DialogFragment implements
     }
 
     @Override
+    public void removeImage(int position) {
+        spanHandler.removeImageSpan(position);
+    }
+
+    @Override
     public void notifyAddImageSpan(ImageSpan imgSpan, int position) {
+        Log.d("BoardWriteFragment", "nofityAddImageSpan:" + position);
         uriImageList.add(position, imageUri);
-        imageAdapter.notifyItemChanged(position);
+        imageAdapter.submitImageList(uriImageList);
     }
 
     @Override
     public void notifyRemovedImageSpan(int position) {
-        uriImageList.remove(position);
-        imageAdapter.notifyItemRemoved(position);
+        Log.d("BoardWriteFragment", "nofityRemoveImageSpan:" + position);
+
+        uriImageList.remove(uriImageList.get(position));
+        imageAdapter.submitImageList(uriImageList);
     }
 
-    @Override
-    public void removeImage(int position) {
-        spanHandler.removeImageSpan(position);
-    }
+
 
     @Override
     public void onCheckedChanged(CompoundButton chkbox, boolean isChecked) {
@@ -374,7 +381,6 @@ public class BoardWriteFragment extends DialogFragment implements
             try {binding.progbarBoardUploading.setVisibility(View.GONE);}
             catch(NullPointerException e) {e.getMessage();}
             dismiss();
-
         }).addOnFailureListener(e -> Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show());
     }
 
