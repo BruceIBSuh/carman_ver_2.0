@@ -24,6 +24,9 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.silverback.carman.adapters.ExpensePagerAdapter;
@@ -44,6 +47,11 @@ import java.text.NumberFormat;
 import java.util.Objects;
 
 public class ExpenseActivity extends BaseActivity {
+
+    private static final String ExpenseAdUnit_gas = "ca-app-pub-3940256099942544/6300978111";
+    private static final String ExpenseAdUnit_svc = "";
+    private static final String ExpenseAdUnit_stmt = "";
+
 
     public enum Category {
         GAS(130), SVC(110), STAT(190);
@@ -215,6 +223,8 @@ public class ExpenseActivity extends BaseActivity {
                         binding.topframeExpense.addView(recentExpensePager);
                         animSlideTopFrame(prevHeight, category.getHeight());
                         prevHeight = category.getHeight();
+
+                        setViewPagerAd(ExpenseAdUnit_gas);
                     }
 
                     case SVC -> {
@@ -223,6 +233,8 @@ public class ExpenseActivity extends BaseActivity {
                         binding.topframeExpense.addView(recentExpensePager);
                         animSlideTopFrame(prevHeight, category.getHeight());
                         prevHeight = category.getHeight();
+
+                        setViewPagerAd(ExpenseAdUnit_gas);
                     }
 
                     case STAT -> {
@@ -236,10 +248,22 @@ public class ExpenseActivity extends BaseActivity {
                                 .commit();
                         animSlideTopFrame(prevHeight, category.getHeight());
                         prevHeight = category.getHeight();
+
+                        setViewPagerAd(ExpenseAdUnit_gas);
                     }
                 }
             }
         };
+    }
+
+    private void setViewPagerAd(String adUnit) {
+        AdView adView = new AdView(this);
+        adView.setAdUnitId(adUnit);
+        adView.setAdSize(AdSize.BANNER);
+        binding.frameAdExpense.removeAllViews();
+        binding.frameAdExpense.addView(adView);
+        AdRequest adRequest = new AdRequest.Builder().build();
+        adView.loadAd(adRequest);
     }
 
     private void createTabLayout() {

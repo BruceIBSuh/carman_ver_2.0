@@ -73,7 +73,16 @@
         android:id="@+id/pager_tab_fragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_insetEdge="top"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
+        android:layout_marginBottom="50dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        app:layout_insetEdge="top" />
+
+    <FrameLayout
+        android:id="@+id/frame_ad_expense"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="50dp"
+        android:layout_gravity="bottom"
+        app:layout_insetEdge="bottom"/>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

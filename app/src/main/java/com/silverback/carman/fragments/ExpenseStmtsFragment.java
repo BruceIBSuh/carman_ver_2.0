@@ -1,6 +1,5 @@
 package com.silverback.carman.fragments;
 
-
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
@@ -22,10 +21,6 @@ import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdSize;
-import com.google.android.gms.ads.AdView;
 import com.silverback.carman.R;
 import com.silverback.carman.adapters.ExpenseStmtsAdapter;
 import com.silverback.carman.database.CarmanDatabase;
@@ -43,8 +38,6 @@ public class ExpenseStmtsFragment extends Fragment implements
         AdapterView.OnItemSelectedListener,
         ExpenseStmtsAdapter.ParentFragmentCallback {
 
-    private static final String ExpenseStmtAdUnit = "ca-app-pub-3940256099942544/6300978111";
-
     private static final int TotalExpense = 0;
     private static final int GasExpense = 1;
     private static final int SvcExpense = 2;
@@ -55,8 +48,6 @@ public class ExpenseStmtsFragment extends Fragment implements
     private ExpenseStmtsAdapter mAdapter;
     private FragmentSharedModel fragmentModel;
     private ExpenseStmtsDialog expenseDialog;
-    private AdView adView;
-
     private String editMode;
     private int autoId;
 
@@ -95,14 +86,6 @@ public class ExpenseStmtsFragment extends Fragment implements
 
         queryExpenseByCategory(autoId, Constants.GAS, Constants.SVC);
         fragmentModel.getExpenseCategory().setValue(TotalExpense);
-
-        adView = new AdView(requireContext());
-        adView.setAdUnitId(ExpenseStmtAdUnit);
-        adView.setAdSize(AdSize.BANNER);
-        binding.layoutAdStmts.removeAllViews();
-        binding.layoutAdStmts.addView(adView);
-        AdRequest adRequest = new AdRequest.Builder().build();
-        adView.loadAd(adRequest);
 
         return binding.getRoot();
     }
