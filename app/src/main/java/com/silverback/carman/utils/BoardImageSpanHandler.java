@@ -23,6 +23,7 @@ public class BoardImageSpanHandler {
 
     private final String Markup;
     private final int flag;
+    private boolean isButtonClicked;
 
     public interface OnImageSpanListener {
         void notifyAddImageSpan(ImageSpan imgSpan, int position);
@@ -39,6 +40,7 @@ public class BoardImageSpanHandler {
         flag = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
 
         editText.addTextChangedListener(new TextWatcher() {
+
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after){}
 
@@ -47,17 +49,15 @@ public class BoardImageSpanHandler {
                 if(count == 0 && before == 1) {
                     for(ImageSpan span : spanList) {
                         if(start == editable.getSpanEnd(span)) {
-                            Selection.setSelection(editable, editable.getSpanEnd(span));
-                            editText.post(() -> {
-                                Selection.setSelection(editable, editable.getSpanStart(span) - 1);
-                                editable.insert(start, "\n");
-                            });
+                            Selection.setSelection(editable, editable.getSpanStart(span) - 1);
+                            editable.insert(start, "\n");
                             break;
                         }
                     }
 
-                } else if(count == 0 && before >= Markup.length()) {
+                } else if(!isButtonClicked && count == 0 && before > 1) {
                     int size = spanList.size();
+
                     for(int i = 0; i < size; i++) {
                         if(editable.getSpanStart(spanList.get(i)) == -1) {
                             mListener.notifyRemovedImageSpan(i);
@@ -66,6 +66,7 @@ public class BoardImageSpanHandler {
                             i--;
                         }
                     }
+
                     resetImageSpanTag(editable);
                 }
             }
@@ -79,11 +80,11 @@ public class BoardImageSpanHandler {
             int end = Selection.getSelectionEnd(editable);
 
             for(ImageSpan span : spanList) {
-                if(start == editable.getSpanStart(span)) {
-                    Selection.setSelection(editable, start - 1);
-                    break;
-                } else if(end == editable.getSpanEnd(span)) {
+                if(end == editable.getSpanEnd(span)) {
                     Selection.setSelection(editable, end + 1);
+                    break;
+                } else if(start == editable.getSpanStart(span)) {
+                    Selection.setSelection(editable, start - 1);
                     break;
                 }
             }
@@ -97,7 +98,6 @@ public class BoardImageSpanHandler {
         int index = 0;
         while(m.find()) {
             editable.setSpan(spanList.get(index), m.start(), m.end(), flag);
-            editable.setSpan(this, m.start(), m.end(), flag);
             index++;
         }
     }
@@ -108,7 +108,6 @@ public class BoardImageSpanHandler {
 
         String markup = "[image_" + imgTag + "]";
         editable.insert(curpos, markup);
-        editable.setSpan(this, curpos, curpos + markup.length(), flag);
         editable.setSpan(span, curpos, curpos + markup.length(), flag);
         spanList.add(imgTag, span);
 
@@ -122,6 +121,7 @@ public class BoardImageSpanHandler {
     public void removeImageSpan(int position) {
         if(spanList.isEmpty()) return;
 
+        isButtonClicked = true;
         int start = editable.getSpanStart(spanList.get(position));
         int end = editable.getSpanEnd(spanList.get(position));
         editable.replace(start, end, "");
@@ -132,6 +132,8 @@ public class BoardImageSpanHandler {
 
         Selection.setSelection(editable, start);
         editText.requestFocus();
+
+        isButtonClicked = false;
         resetImageSpanTag(editable);
     }
 

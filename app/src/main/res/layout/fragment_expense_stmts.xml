@@ -29,7 +29,8 @@
         android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="@+id/tv_subtitle_stats"
         app:layout_constraintEnd_toEndOf="@+id/tv_subtitle_stats"
-        app:layout_constraintTop_toTopOf="@+id/tv_subtitle_stats" />
+        app:layout_constraintTop_toTopOf="@+id/tv_subtitle_stats"
+        tools:ignore="TouchTargetSizeCheck" />
 
     <View
         android:id="@+id/view_labels"
@@ -85,8 +86,19 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
+        android:layout_marginBottom="100dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/view_labels" />
+
+    <FrameLayout
+        android:id="@+id/layout_ad_stmts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="50dp"
+        android:background="#FFFFFF"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

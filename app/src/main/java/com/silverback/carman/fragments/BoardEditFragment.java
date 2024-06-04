@@ -172,6 +172,8 @@ public class BoardEditFragment extends DialogFragment implements
 
         SpannableStringBuilder ssb = new SpannableStringBuilder(content);
         binding.etEditContent.setText(ssb);
+        binding.etEditContent.requestFocus();
+
         spanHandler = new BoardImageSpanHandler(binding.etEditContent, this);
         if(!uriEditList.isEmpty()) setThumbnailImages();
 
@@ -179,7 +181,6 @@ public class BoardEditFragment extends DialogFragment implements
         linearLayout.setOrientation(LinearLayoutManager.HORIZONTAL);
         binding.editRecyclerImages.setLayoutManager(linearLayout);
 
-        //imgAdapter = new BoardImageAdapter(uriEditList, this);
         imgAdapter = new BoardImageAdapter(this);
         binding.editRecyclerImages.setAdapter(imgAdapter);
         if(!uriEditList.isEmpty()) imgAdapter.submitImageList(uriEditList);
