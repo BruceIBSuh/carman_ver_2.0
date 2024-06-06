@@ -15,10 +15,12 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -95,8 +97,15 @@ public class ExpenseActivity extends BaseActivity {
         autoName = mRoom.settingPreferenceModel().getAutoName(autoId);
         totalMileage = mRoom.settingPreferenceModel().getTotalMileage(autoId);
 
+        String action = getIntent().getAction();
+        if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
+            isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
+            geofenceCategory = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
+        }
+
         createTabLayout();
         createExpenseViewPager();
+        //setViewPagerMargin(binding.pagerTabFragment);
 
         binding.appbar.addOnOffsetChangedListener(new AppBarStateChangeListener() {
             @Override
@@ -105,11 +114,17 @@ public class ExpenseActivity extends BaseActivity {
             }
         });
 
-        String action = getIntent().getAction();
-        if(action != null && action.equals(Constants.GEOFENCE_NOTI)) {
-            isGeofencing = getIntent().getBooleanExtra(Constants.GEOFENCE_NOTI, false);
-            geofenceCategory = getIntent().getIntExtra(Constants.GEO_CATEGORY, -1);
-        }
+        binding.getRoot().getViewTreeObserver().addOnGlobalLayoutListener(
+                new ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        int adHeight = binding.frameAdExpense.getHeight();
+                        if(adHeight > 0) {
+                            setViewPagerMargin(binding.pagerTabFragment, adHeight);
+                            binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        }
+                    }
+                });
     }
 
     @Override
@@ -264,6 +279,12 @@ public class ExpenseActivity extends BaseActivity {
         binding.frameAdExpense.addView(adView);
         AdRequest adRequest = new AdRequest.Builder().build();
         adView.loadAd(adRequest);
+    }
+
+    private void setViewPagerMargin(ViewPager2 vp, int margin) {
+        CoordinatorLayout.LayoutParams params = (CoordinatorLayout.LayoutParams)vp.getLayoutParams();
+        params.bottomMargin = margin;//AdSize.BANNER.getHeightInPixels(this);
+        vp.setLayoutParams(params);
     }
 
     private void createTabLayout() {

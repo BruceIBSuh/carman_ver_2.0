@@ -378,10 +378,13 @@ public class BoardWriteFragment extends DialogFragment implements
 
         firestore.collection("user_post").add(post).addOnSuccessListener(postRef -> {
             fragmentModel.getNewPosting().postValue(postRef);
-            try {binding.progbarBoardUploading.setVisibility(View.GONE);}
-            catch(NullPointerException e) {e.getMessage();}
+            binding.progbarBoardUploading.setVisibility(View.GONE);
             dismiss();
-        }).addOnFailureListener(e -> Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show());
+
+        }).addOnFailureListener(e -> {
+            Toast.makeText(requireContext(), e.toString(), Toast.LENGTH_SHORT).show();
+            binding.progbarBoardUploading.setVisibility(View.GONE);
+        });
     }
 
     private boolean doEmptyCheck() {

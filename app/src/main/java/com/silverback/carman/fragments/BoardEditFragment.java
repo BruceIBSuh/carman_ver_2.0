@@ -454,9 +454,7 @@ public class BoardEditFragment extends DialogFragment implements
             for (Uri uri : uriEditList) postImages.add(uri.toString());
             editedPost.put("post_images", postImages);
 
-        } else {
-            docRef.update("post_images", FieldValue.delete());
-        }
+        } else docRef.update("post_images", FieldValue.delete());
 
         docRef.set(editedPost, SetOptions.merge()).addOnSuccessListener(aVoid -> {
             binding.progbarBoardUpdate.setVisibility(View.GONE);

@@ -9,12 +9,10 @@ import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
-import android.view.WindowManager;
 import android.view.WindowMetrics;
 import android.view.animation.Animation;
 import android.widget.FrameLayout;
@@ -167,12 +165,9 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             default -> {
                 return new ViewHolder(notiBinding.getRoot());
             }
-
         }
     }
 
-
-    @SuppressWarnings("deprecation")
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         contentType = MainContentFragment.ContentType.values()[position];

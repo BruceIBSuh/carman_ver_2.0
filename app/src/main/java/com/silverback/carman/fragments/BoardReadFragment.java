@@ -153,9 +153,9 @@ public class BoardReadFragment extends DialogFragment implements
         super.onCreate(savedInstanceState);
 
         if(getArguments() != null) {
-            //if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 oPosting = getArguments().getParcelable("postingObj", CustomPostingObject.class);
-            //} else oPosting = getArguments().getParcelable("postingObj");
+            } else oPosting = getArguments().getParcelable("postingObj");
 
             assert oPosting != null;
 

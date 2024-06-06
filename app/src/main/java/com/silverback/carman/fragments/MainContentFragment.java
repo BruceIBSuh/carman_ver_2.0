@@ -4,6 +4,7 @@ package com.silverback.carman.fragments;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -251,11 +252,8 @@ public class MainContentFragment extends Fragment implements
     }
 
     private void showFooterItemContent(String title, String content, boolean isHTML) {
-        if(fullSizeDialog == null) {
-            fullSizeDialog = FullSizeDialogUtil.getInstance(title, content, isHTML);
-        } else fullSizeDialog.dismiss();
-
         FragmentManager fragmentManager = ((MainActivity)context).getSupportFragmentManager();
+        fullSizeDialog = FullSizeDialogUtil.getInstance(title, content, isHTML);
         fullSizeDialog.show(fragmentManager, fullSizeDialog.getTag());
 
         fragmentManager.setFragmentResultListener("fullSizeDialog", this, (req, res) -> {

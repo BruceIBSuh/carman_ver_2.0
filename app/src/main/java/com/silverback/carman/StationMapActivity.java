@@ -119,13 +119,14 @@ public class StationMapActivity extends BaseActivity implements
         bottomSheetBehavior.setFitToContents(false);
         bottomSheetBehavior.setSkipCollapsed(true);
 
-        binding.getRoot().getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override
-            public void onGlobalLayout() {
-                setBottomSheetLayoutHeight();
-                binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
-            }
-        });
+        binding.getRoot().getViewTreeObserver().addOnGlobalLayoutListener(
+                new ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        setBottomSheetLayoutHeight();
+                        binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                    }
+                });
 
         firestore = FirebaseFirestore.getInstance();
         locationManager = (LocationManager)getSystemService(LOCATION_SERVICE);

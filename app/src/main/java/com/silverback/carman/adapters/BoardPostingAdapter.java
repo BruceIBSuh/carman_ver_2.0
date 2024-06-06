@@ -3,6 +3,7 @@ package com.silverback.carman.adapters;
 import android.content.Context;
 import android.net.Uri;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -55,6 +56,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private final AsyncListDiffer<MultiTypePostingItem> mDiffer;
     private final YoutubePostingtUtil youtubeUtil;
     private SimpleDateFormat sdf;
+    private String postOwnerPic;
 
     public interface OnPostingAdapterCallback {
         void onPostItemClicked(DocumentSnapshot snapshot, int position, String postOwnerPic);
@@ -231,8 +233,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 DocumentSnapshot snapshot = multiTypeItem.getDocument();
 
                 postHolder.getPostTitleView().setText(snapshot.getString("post_title"));
-
                 postHolder.getPostNumView().setText(String.valueOf(multiTypeItem.getItemIndex()));
+
                 int maxNum = (int)remoteConfig.getLong("post_number_visible");
                 if (multiTypeItem.getItemIndex() > maxNum) {
                     postHolder.getPostNumView().setVisibility(View.INVISIBLE);
@@ -245,7 +247,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
                 postHolder.getViewerCountView().setText(String.valueOf(snapshot.getLong("cnt_view")));
                 postHolder.getCommentCountView().setText(String.valueOf(snapshot.getLong("cnt_comment")));
-
                 postHolder.getPostOwner().setText(snapshot.getString("user_name"));
 
                 if (snapshot.get("post_images") != null) {
@@ -274,8 +275,13 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 }
 
                 if(snapshot.getString("user_id") == null) {
-                    Glide.with(context).load(R.drawable.ic_user_blank).into(postHolder.getPostOwnerImgView());
+                    Glide.with(context).load(R.drawable.ic_user_blank)
+                            .into(postHolder.getPostOwnerImgView());
                 } else setPostOwnerPic(snapshot, postHolder);
+
+                holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked(
+                        snapshot, holder.getBindingAdapterPosition(), postOwnerPic)
+                );
 
             }
 
@@ -382,8 +388,7 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         assert id != null;
 
         firestore.collection("users").document(id).get().addOnSuccessListener(doc -> {
-            String postOwnerPic = doc.getString("user_pic");
-
+            postOwnerPic = doc.getString("user_pic");
             if(postOwnerPic == null || TextUtils.isEmpty(postOwnerPic)) {
                 Glide.with(context).load(R.drawable.ic_user_blank).into(holder.getPostOwnerImgView());
             } else {
@@ -395,9 +400,9 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                         .into(holder.getPostOwnerImgView());
             }
 
-            holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked (
-                    snapshot, holder.getBindingAdapterPosition(), postOwnerPic)
-            );
+//            holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked (
+//                    snapshot, holder.getBindingAdapterPosition(), postOwnerPic)
+//            );
         });
     }
 
