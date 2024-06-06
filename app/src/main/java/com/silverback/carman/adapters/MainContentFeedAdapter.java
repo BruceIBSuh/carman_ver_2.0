@@ -315,7 +315,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         if(Objects.requireNonNull(doc.getString("ad_format")).matches("gif")) {
             Glide.with(context).asGif().load(doc.getString("ad_image"))
                     .error(R.drawable.emblem_hyundai)
-                    .skipMemoryCache(true)
+                    //.skipMemoryCache(true)
                     .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
                     .listener(new RequestListener<>() {
                         @Override

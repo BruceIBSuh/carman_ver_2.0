@@ -108,7 +108,6 @@ public class BoardWriteFragment extends DialogFragment implements
         uriImageList = new ArrayList<>();
         sparseUriArray = new SparseArray<>();
         cbAutoFilter = new ArrayList<>();
-        //imageAdapter = new BoardImageAdapter(uriImageList, this);
         imageAdapter = new BoardImageAdapter(this);
         autoPage = BoardActivity.PostingBoard.AUTOCLUB.ordinal();
         imageUtil = new ApplyImageResourceUtil(requireContext());

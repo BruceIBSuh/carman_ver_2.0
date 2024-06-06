@@ -85,9 +85,6 @@ public class UploadBitmapRunnable implements Runnable {
         final StorageReference uploadReference = imgReference.child(filename);
 
         UploadTask uploadTask = uploadReference.putBytes(bitmapByteArray);
-//        uploadTask.addOnProgressListener(listener -> {})
-//                .addOnSuccessListener(snapshot -> {})
-//                .addOnFailureListener(Throwable::printStackTrace);
         uploadTask.continueWithTask(task -> uploadReference.getDownloadUrl())
                 .addOnCompleteListener(task -> {
                     if(task.isSuccessful()) {

@@ -110,7 +110,6 @@ public class BoardActivity extends BaseActivity implements
         cbAutoFilter = new ArrayList<>();
 
         pagerAdapter = new BoardPagerAdapter(getSupportFragmentManager(), getLifecycle(), autoId, userId, cbAutoFilter);
-        //binding.boardPager.setOffscreenPageLimit(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT);
         binding.boardPager.setOffscreenPageLimit(1);
         binding.boardPager.setAdapter(pagerAdapter);
         binding.boardPager.registerOnPageChangeCallback(pagerCallback);
