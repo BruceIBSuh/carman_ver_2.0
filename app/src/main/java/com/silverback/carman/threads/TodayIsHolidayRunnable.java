@@ -149,9 +149,6 @@ public class TodayIsHolidayRunnable implements Runnable {
     }
 
     static class Data {
-//        @SerializedName("header")
-//        @Expose
-//        private Header header;
         @SerializedName("body")
         @Expose
         private final Body body;
@@ -162,15 +159,6 @@ public class TodayIsHolidayRunnable implements Runnable {
 
     }
 
-//    static class Header {
-//        @SerializedName("resultCode")
-//        @Expose
-//        private String resultCode;
-//        @SerializedName("resultMsg")
-//        @Expose
-//        private String resultMsg;
-//    }
-
     static class Body {
         @SerializedName("items")
         @Expose
@@ -179,15 +167,6 @@ public class TodayIsHolidayRunnable implements Runnable {
         Body(Items items) {
             this.items = items;
         }
-//        @SerializedName("numOfRows")
-//        @Expose
-//        private Integer numOfRows;
-//        @SerializedName("pageNo")
-//        @Expose
-//        private Integer pageNo;
-//        @SerializedName("totalCount")
-//        @Expose
-//        private Integer totalCount;
     }
 
     static class Items {
@@ -201,9 +180,6 @@ public class TodayIsHolidayRunnable implements Runnable {
     }
 
     static class Item {
-//        @SerializedName("dateKind")
-//        @Expose
-//        private String dateKind;
         @SerializedName("dateName")
         @Expose
         private String dateName;
@@ -219,8 +195,5 @@ public class TodayIsHolidayRunnable implements Runnable {
             this.isHoliday = isHoliday;
             this.locdate = locdate;
         }
-//        @SerializedName("seq")
-//        @Expose
-//        private Integer seq;
     }
 }

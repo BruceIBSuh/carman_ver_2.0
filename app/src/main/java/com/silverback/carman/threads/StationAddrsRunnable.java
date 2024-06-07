@@ -5,7 +5,6 @@ import static com.silverback.carman.threads.StationEvTask.EV_ADDRS_TASK_SUCCESS;
 import android.location.Location;
 import android.os.Process;
 import android.text.TextUtils;
-import android.util.Log;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -20,7 +19,6 @@ import com.google.gson.annotations.SerializedName;
 
 import java.net.SocketTimeoutException;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -117,10 +115,6 @@ public class StationAddrsRunnable implements Runnable {
             @Override
             public void onFailure(@NonNull Call<NaverGeoModel> call, @NonNull Throwable t) {
                 callback.notifyAddrsException(new SocketTimeoutException(t.toString()));
-                StackTraceElement[] elements = t.getStackTrace();
-                for(StackTraceElement element : elements) {
-                    Log.e(element.toString(), Objects.requireNonNull(t.getMessage()));
-                }
             }
         });
     }

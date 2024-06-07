@@ -272,7 +272,8 @@ public class IntroActivity extends BaseActivity  {
     public boolean checkPriceUpdate() {
         long currentTime = System.currentTimeMillis();
         long lastUpdate = mSettings.getLong(Constants.OPINET_UPDATE_TIME, 0L);
-        return (currentTime - lastUpdate) > firebaseRemoteConfig.getLong("opinet_update_interval");
+        long updateInterval = firebaseRemoteConfig.getLong("opinet_update_interval") * 60 * 1000;
+        return (currentTime - lastUpdate) > updateInterval;
     }
 
     private String getPackageVersionName() {

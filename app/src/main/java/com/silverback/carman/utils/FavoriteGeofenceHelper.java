@@ -5,7 +5,9 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+
 import androidx.annotation.Nullable;
+
 import com.google.android.gms.location.Geofence;
 import com.google.android.gms.location.GeofencingClient;
 import com.google.android.gms.location.GeofencingRequest;
@@ -17,7 +19,6 @@ import com.silverback.carman.database.FavProviderEntity;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class FavoriteGeofenceHelper {
 

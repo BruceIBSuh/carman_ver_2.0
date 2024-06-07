@@ -10,7 +10,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
-import android.util.Log;
 import android.util.SparseArray;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -213,15 +212,12 @@ public class BoardWriteFragment extends DialogFragment implements
 
     @Override
     public void notifyAddImageSpan(ImageSpan imgSpan, int position) {
-        Log.d("BoardWriteFragment", "nofityAddImageSpan:" + position);
         uriImageList.add(position, imageUri);
         imageAdapter.submitImageList(uriImageList);
     }
 
     @Override
     public void notifyRemovedImageSpan(int position) {
-        Log.d("BoardWriteFragment", "nofityRemoveImageSpan:" + position);
-
         uriImageList.remove(uriImageList.get(position));
         imageAdapter.submitImageList(uriImageList);
     }

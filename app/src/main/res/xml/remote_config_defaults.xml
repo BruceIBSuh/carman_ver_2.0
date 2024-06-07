@@ -41,12 +41,12 @@
   </entry>
 
   <entry>
-    <key>ad_main_isBanner</key>
+    <key>ad_isAdaptive_main</key>
     <value>true</value>
   </entry>
 
   <entry>
-    <key>ad_expstmt_isBanner</key>
+    <key>ad_isAdaptive_stmts</key>
     <value>true</value>
   </entry>
 
@@ -112,7 +112,7 @@
 
   <entry>
     <key>geofence_radius</key>
-    <value>150</value>
+    <value>100</value>
   </entry>
 
   <entry>
@@ -126,18 +126,13 @@
   </entry>
 
   <entry>
-    <key>geofence_snooze</key>
-    <value>10</value>
-  </entry>
-
-  <entry>
     <key>max_regit_auto</key>
     <value>3</value>
   </entry>
 
   <entry>
     <key>opinet_update_interval</key>
-    <value>3600000</value>
+    <value>60</value>
   </entry>
 
   <entry>

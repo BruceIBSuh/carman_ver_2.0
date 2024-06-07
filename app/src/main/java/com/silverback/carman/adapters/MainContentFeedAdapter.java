@@ -59,8 +59,9 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private static final int BoardRecent = 0;
     private static final int BoardNotification = 3;
-    //private static final String MainContentAdUnit = "ca-app-pub-4869618282845186/6530590968";
-    private static final String MainContentAdUnit = "ca-app-pub-3940256099942544/6300978111";
+
+    private static final String MainContentAdUnit = "ca-app-pub-4869618282845186/6530590968";
+
 
     private Context context;
     private MainContentFragment.ContentType contentType;
@@ -224,8 +225,8 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 AdView adView = new AdView(context);
                 adView.setAdUnitId(MainContentAdUnit);
 
-                boolean isBannerSize = config.getBoolean("ad_main_isBanner");
-                AdSize adSize = (isBannerSize)?AdSize.BANNER : getAdSize();
+                boolean isAdaptiveBanner = config.getBoolean("ad_isAdaptive_main");
+                AdSize adSize = (isAdaptiveBanner)? getAdSize() : new AdSize(AdSize.FULL_WIDTH, 50);
                 adView.setAdSize(adSize);
 
                 adsBinding.getRoot().removeAllViews();
@@ -315,7 +316,6 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         if(Objects.requireNonNull(doc.getString("ad_format")).matches("gif")) {
             Glide.with(context).asGif().load(doc.getString("ad_image"))
                     .error(R.drawable.emblem_hyundai)
-                    //.skipMemoryCache(true)
                     .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
                     .listener(new RequestListener<>() {
                         @Override

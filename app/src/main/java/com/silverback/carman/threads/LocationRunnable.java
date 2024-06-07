@@ -9,7 +9,6 @@ import android.content.IntentSender;
 import android.location.Location;
 import android.os.Looper;
 import android.os.Process;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 
@@ -28,8 +27,6 @@ import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.silverback.carman.R;
 import com.silverback.carman.utils.CarmanLocationHelper;
-
-import java.util.Objects;
 
 public class LocationRunnable implements Runnable,
         OnFailureListener, OnSuccessListener<LocationSettingsResponse> {
@@ -69,12 +66,7 @@ public class LocationRunnable implements Runnable,
                     .addOnSuccessListener(this)
                     .addOnFailureListener(this);
 
-        } catch(InterruptedException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(InterruptedException ignored) {}
 
     }
 
@@ -131,12 +123,7 @@ public class LocationRunnable implements Runnable,
             try {
                 ResolvableApiException resolvable = (ResolvableApiException) e;
                 resolvable.startResolutionForResult((Activity) context, REQUEST_CHECK_LOCATION_SETTINGS);
-            } catch (IntentSender.SendIntentException sendEx) {
-                StackTraceElement[] elements = e.getStackTrace();
-                for(StackTraceElement element : elements) {
-                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-                }
-            }
+            } catch (IntentSender.SendIntentException ignored) {}
         }
     }
 }

@@ -50,9 +50,9 @@ import java.util.Objects;
 
 public class ExpenseActivity extends BaseActivity {
 
-    private static final String ExpenseAdUnit_gas = "ca-app-pub-3940256099942544/6300978111";
-    private static final String ExpenseAdUnit_svc = "";
-    private static final String ExpenseAdUnit_stmt = "";
+    private static final String ExpenseAdUnit_gas = "ca-app-pub-4869618282845186/7389440126";
+    private static final String ExpenseAdUnit_svc = "ca-app-pub-4869618282845186/4069798751";
+    private static final String ExpenseAdUnit_stmt = "ca-app-pub-4869618282845186/9462173346";
 
 
     public enum Category {
@@ -105,7 +105,6 @@ public class ExpenseActivity extends BaseActivity {
 
         createTabLayout();
         createExpenseViewPager();
-        //setViewPagerMargin(binding.pagerTabFragment);
 
         binding.appbar.addOnOffsetChangedListener(new AppBarStateChangeListener() {
             @Override
@@ -249,7 +248,7 @@ public class ExpenseActivity extends BaseActivity {
                         animSlideTopFrame(prevHeight, category.getHeight());
                         prevHeight = category.getHeight();
 
-                        setViewPagerAd(ExpenseAdUnit_gas);
+                        setViewPagerAd(ExpenseAdUnit_svc);
                     }
 
                     case STAT -> {
@@ -264,7 +263,7 @@ public class ExpenseActivity extends BaseActivity {
                         animSlideTopFrame(prevHeight, category.getHeight());
                         prevHeight = category.getHeight();
 
-                        setViewPagerAd(ExpenseAdUnit_gas);
+                        setViewPagerAd(ExpenseAdUnit_stmt);
                     }
                 }
             }
@@ -274,7 +273,8 @@ public class ExpenseActivity extends BaseActivity {
     private void setViewPagerAd(String adUnit) {
         AdView adView = new AdView(this);
         adView.setAdUnitId(adUnit);
-        adView.setAdSize(AdSize.BANNER);
+        AdSize adSize = new AdSize(AdSize.FULL_WIDTH, 50);
+        adView.setAdSize(adSize);
         binding.frameAdExpense.removeAllViews();
         binding.frameAdExpense.addView(adView);
         AdRequest adRequest = new AdRequest.Builder().build();
@@ -283,7 +283,7 @@ public class ExpenseActivity extends BaseActivity {
 
     private void setViewPagerMargin(ViewPager2 vp, int margin) {
         CoordinatorLayout.LayoutParams params = (CoordinatorLayout.LayoutParams)vp.getLayoutParams();
-        params.bottomMargin = margin;//AdSize.BANNER.getHeightInPixels(this);
+        params.bottomMargin = margin;
         vp.setLayoutParams(params);
     }
 

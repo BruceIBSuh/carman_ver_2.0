@@ -4,7 +4,6 @@ import android.app.Dialog;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -13,7 +12,6 @@ import com.silverback.carman.R;
 import com.silverback.carman.databinding.DialogNumberPadBinding;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
-import java.util.Objects;
 
 public class NumberPadDialog extends DialogFragment implements View.OnClickListener{
 
@@ -66,12 +64,7 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
                    String formatted = df.format(value);
                    binding.tvNumpadDefault.setText(formatted);
                    binding.tvNumpadDefault.setSelection(formatted.length());
-               } catch(NumberFormatException e) {
-                   StackTraceElement[] elements = e.getStackTrace();
-                   for(StackTraceElement element : elements) {
-                       Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-                   }
-               }
+               } catch(NumberFormatException ignored) {}
 
                binding.tvNumpadDefault.addTextChangedListener(this);
 
@@ -122,12 +115,7 @@ public class NumberPadDialog extends DialogFragment implements View.OnClickListe
         int number = 0;
         try {
             value = Integer.parseInt(binding.tvNumpadDefault.getText().toString().replace(",", ""));
-        } catch (NumberFormatException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch (NumberFormatException ignored) {}
 
         if(v.getId() == R.id.imgbtn_sign) {
             isPlus = !isPlus;

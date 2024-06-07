@@ -1,5 +1,6 @@
 package com.silverback.carman.threads;
 
+import android.os.Build;
 import android.os.Process;
 import android.util.Log;
 import android.util.SparseArray;
@@ -75,11 +76,18 @@ public class StationHydroInfoRunnable implements Runnable {
                 }
 
                 List<HydroInfoModel> filteredList;
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
-                    filteredList = itemList.stream()
-                            .filter(stnList -> hydroStnList.stream().anyMatch(infoList ->
-                                    infoList.hydroId.equals(stnList.hydroId)))
-                            .collect(Collectors.toList());
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        filteredList = itemList.stream()
+                                .filter(stnList -> hydroStnList.stream().anyMatch(infoList ->
+                                        infoList.hydroId.equals(stnList.hydroId)))
+                                .toList();
+                    } else {
+                        filteredList = itemList.stream()
+                                .filter(stnList -> hydroStnList.stream().anyMatch(infoList ->
+                                        infoList.hydroId.equals(stnList.hydroId)))
+                                .collect(Collectors.toList());
+                    }
 
                     for(int i = 0; i < filteredList.size(); i++) {
                         addHydroInfoData(i, hydroStnList.get(i), filteredList.get(i));

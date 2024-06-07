@@ -9,7 +9,6 @@ import android.location.Location;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.os.Process;
-import android.util.Log;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -23,7 +22,6 @@ import com.silverback.carman.utils.Constants;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -144,11 +142,6 @@ public class StationEvRunnable implements Runnable {
             });
 
         } catch (InterruptedException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-
             Thread.currentThread().interrupt();
         }
     }

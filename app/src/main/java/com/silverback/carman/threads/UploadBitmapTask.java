@@ -2,10 +2,9 @@ package com.silverback.carman.threads;
 
 import android.content.Context;
 import android.net.Uri;
-import android.util.Log;
 import android.util.SparseArray;
+
 import com.silverback.carman.viewmodels.ImageViewModel;
-import java.lang.ref.WeakReference;
 
 public class UploadBitmapTask extends ThreadTask implements UploadBitmapRunnable.BitmapResizeMethods{
     private ImageViewModel imageViewModel;

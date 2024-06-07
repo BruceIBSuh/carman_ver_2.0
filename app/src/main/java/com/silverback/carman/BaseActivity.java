@@ -40,7 +40,6 @@ import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Locale;
-import java.util.Objects;
 
 public abstract class BaseActivity extends AppCompatActivity {
 
@@ -188,11 +187,4 @@ public abstract class BaseActivity extends AppCompatActivity {
 
         return userId;
     }
-
-//    public void handleTryCatchError(Exception e) {
-//        StackTraceElement[] elements = e.getStackTrace();
-//        for(StackTraceElement element : elements) {
-//            element.
-//        }
-//    }
 }

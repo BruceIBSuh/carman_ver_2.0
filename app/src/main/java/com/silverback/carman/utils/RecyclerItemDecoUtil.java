@@ -6,13 +6,12 @@ import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
 
-    private RecyclerStickyHeaderListener mListener;
+    private final RecyclerStickyHeaderListener mListener;
     private final int dividerHeight;
     private final int padding;
     private final Paint paint;
@@ -25,6 +24,7 @@ public class RecyclerItemDecoUtil extends RecyclerView.ItemDecoration {
     }
 
     public RecyclerItemDecoUtil(int height, int padding, int color) {
+        this.mListener = null;
         this.dividerHeight = height;
         this.padding= padding;
         paint = new Paint();

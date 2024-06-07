@@ -3,7 +3,6 @@ package com.silverback.carman.adapters;
 import android.content.Context;
 import android.net.Uri;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,8 +42,7 @@ import java.util.regex.Pattern;
 
 public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>  {
 
-    //private static final String PostingBoardAdUnit = "ca-app-pub-4869618282845186/3036701530";
-    private static final String PostingBoardAdUnit = "ca-app-pub-3940256099942544/6300978111";
+    private static final String PostingBoardAdUnit = "ca-app-pub-4869618282845186/3036701530";
 
     private enum PostViewType { POST, AD, HEADER }
 
@@ -84,33 +82,15 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             postBinding = BoardItemviewPostBinding.bind(itemView);
         }
 
-        TextView getPostTitleView() {
-            return postBinding.tvPostTitle;
-        }
-        TextView getPostNumView() {
-            return postBinding.tvNumber;
-        }
-        TextView getPostDateView() {
-            return postBinding.tvPostingDate;
-        }
-        TextView getCommentCountView() {
-            return postBinding.tvCountComment;
-        }
-        TextView getViewerCountView() {
-            return postBinding.tvCountViews;
-        }
-        TextView getPostOwner() {
-            return postBinding.tvPostOwner;
-        }
-        ImageView getAttachedImageView() {
-            return postBinding.imgAttached;
-        }
-        ImageView getPostOwnerImgView() {
-            return postBinding.imgUser;
-        }
-        TextView getImageNumView() {
-            return postBinding.tvPostImgnum;
-        }
+        TextView getPostTitleView() {return postBinding.tvPostTitle;}
+        TextView getPostNumView() {return postBinding.tvNumber;}
+        TextView getPostDateView() {return postBinding.tvPostingDate;}
+        TextView getCommentCountView() {return postBinding.tvCountComment;}
+        TextView getViewerCountView() {return postBinding.tvCountViews;}
+        TextView getPostOwner() {return postBinding.tvPostOwner;}
+        ImageView getAttachedImageView() {return postBinding.imgAttached;}
+        ImageView getPostOwnerImgView() {return postBinding.imgUser;}
+        TextView getImageNumView() {return postBinding.tvPostImgnum;}
     }
 
     private static class AdViewHolder extends RecyclerView.ViewHolder {
@@ -128,21 +108,11 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             headerBinding = BoardItemviewHeaderBinding.bind(view);
         }
 
-        TextView getHeaderTitleView() {
-            return headerBinding.tvHeaderTitle;
-        }
-        TextView getHeaderDateView() {
-            return headerBinding.tvHeaderDate;
-        }
-        TextView getHeaderViewCountView() {
-            return headerBinding.tvHeaderViewcount;
-        }
-        TextView getHeaderCommentCountView() {
-            return headerBinding.tvHeaderCommentCount;
-        }
-        ImageView getAttachedImageView() {
-            return headerBinding.imgHeaderAttached;
-        }
+        TextView getHeaderTitleView() {return headerBinding.tvHeaderTitle;}
+        TextView getHeaderDateView() {return headerBinding.tvHeaderDate;}
+        TextView getHeaderViewCountView() {return headerBinding.tvHeaderViewcount;}
+        TextView getHeaderCommentCountView() {return headerBinding.tvHeaderCommentCount;}
+        ImageView getAttachedImageView() {return headerBinding.imgHeaderAttached;}
     }
 
     @NonNull
@@ -288,7 +258,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             case AD -> {
                 AdView adView = new AdView(context);
                 adView.setAdUnitId(PostingBoardAdUnit);
-                adView.setAdSize(AdSize.BANNER);
+                AdSize adSize = new AdSize(AdSize.FULL_WIDTH, 50);
+                adView.setAdSize(adSize);
 
                 AdViewHolder adHolder = (AdViewHolder) holder;
                 adHolder.adBinding.getRoot().removeAllViews();
@@ -399,10 +370,6 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                         .circleCrop()
                         .into(holder.getPostOwnerImgView());
             }
-
-//            holder.itemView.setOnClickListener(view -> postingAdapterCallback.onPostItemClicked (
-//                    snapshot, holder.getBindingAdapterPosition(), postOwnerPic)
-//            );
         });
     }
 

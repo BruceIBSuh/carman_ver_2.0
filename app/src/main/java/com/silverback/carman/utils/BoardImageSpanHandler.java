@@ -6,7 +6,6 @@ import android.text.Spannable;
 import android.text.Spanned;
 import android.text.TextWatcher;
 import android.text.style.ImageSpan;
-import android.util.Log;
 import android.widget.EditText;
 
 import java.util.ArrayList;
@@ -76,19 +75,21 @@ public class BoardImageSpanHandler {
         });
 
         editText.setOnClickListener(v -> {
-            int start = Selection.getSelectionStart(editable);
-            int end = Selection.getSelectionEnd(editable);
+            editText.post(() -> {
+                int start = Selection.getSelectionStart(editable);
+                int end = Selection.getSelectionEnd(editable);
 
-            for(ImageSpan span : spanList) {
-                if(end == editable.getSpanEnd(span)) {
-                    Selection.setSelection(editable, end + 1);
-                    break;
-                } else if(start == editable.getSpanStart(span)) {
-                    Selection.setSelection(editable, start - 1);
-                    break;
+                for(ImageSpan span : spanList) {
+                    if(end == editable.getSpanEnd(span)) {
+                        Selection.setSelection(editable, end + 1);
+                        break;
+                    } else if(start == editable.getSpanStart(span)) {
+                        Selection.setSelection(editable, start - 1);
+                        break;
+                    }
                 }
-            }
-            editText.requestFocus();
+                editText.requestFocus();
+            });
         });
     }
 

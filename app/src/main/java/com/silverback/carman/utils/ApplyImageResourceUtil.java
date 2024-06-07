@@ -14,7 +14,6 @@ import android.os.Build;
 import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.text.style.ImageSpan;
-import android.util.Log;
 import android.view.Display;
 import android.view.WindowInsets;
 import android.view.WindowManager;
@@ -73,13 +72,7 @@ public class ApplyImageResourceUtil {
             ExifInterface exifInterface = new ExifInterface(is);
             orientation = exifInterface.getAttributeInt(ExifInterface.TAG_ORIENTATION, -1);
 
-        } catch(IOException e) {
-            orientation = -1;
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(IOException e) { orientation = -1; }
 
         return orientation;
     }
@@ -92,12 +85,7 @@ public class ApplyImageResourceUtil {
 
         try {
             BitmapFactory.decodeStream(mContext.getContentResolver().openInputStream(uri), null, options);
-        } catch(IOException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(IOException ignored) {}
 
         switch (orientation) {
             case 90 -> matrix.postRotate(90);
@@ -108,12 +96,7 @@ public class ApplyImageResourceUtil {
         File imagePath = new File(mContext.getCacheDir(), "images/");
         if(!imagePath.exists()) {
             try { if(!imagePath.mkdir()) throw new NullPointerException();}
-            catch(NullPointerException e) {
-                StackTraceElement[] elements = e.getStackTrace();
-                for(StackTraceElement element : elements) {
-                    Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-                }
-            }
+            catch(NullPointerException ignored) {}
         }
 
         File fRotated = new File(imagePath, "tmpRotated.jpg");
@@ -130,12 +113,7 @@ public class ApplyImageResourceUtil {
 
             return FileProvider.getUriForFile(mContext, Constants.FILE_IMAGES, fRotated);
 
-        } catch(IOException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(IOException ignored) {}
 
         return null;
     }

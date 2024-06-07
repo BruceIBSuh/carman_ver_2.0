@@ -8,7 +8,6 @@ import android.location.Geocoder;
 import android.location.Location;
 import android.os.Build;
 import android.os.Process;
-import android.util.Log;
 
 import java.io.IOException;
 import java.util.List;
@@ -33,7 +32,6 @@ public class GeocoderReverseRunnable implements Runnable {
         this.geocoderTask = geocoderTask;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public void run() {
         android.os.Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
@@ -63,10 +61,8 @@ public class GeocoderReverseRunnable implements Runnable {
     private void setAddressByLocation(List<Address> addrsList) {
         if(addrsList == null || addrsList.isEmpty()) return;
         for(Address addrs : addrsList) {
-            Log.d("AddressList", String.valueOf(addrs));
             if(addrs != null) {
                 String address = addrs.getAddressLine(0).substring(5);
-                Log.d("Address", addrs.getAdminArea());
                 geocoderTask.setAddress(address);
                 geocoderTask.handleGeocoderReverseTask(GEOCODER_REVERSE_SUCCESS);
                 break;

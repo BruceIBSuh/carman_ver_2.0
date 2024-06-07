@@ -10,7 +10,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,6 +21,7 @@ import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -55,12 +55,10 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickListener  {
 
-    //private static final String ExpenseStmtDlgAdUnit = "ca-app-pub-4869618282845186/3154576444";
-    private static final String ExpenseStmtDlgAdUnit = "ca-app-pub-3940256099942544/6300978111";
+    private static final String ExpenseStmtDlgAdUnit = "ca-app-pub-4869618282845186/3154576444";
     private enum Category { GasExpense, ServiceExpense }
 
     private Context context;
@@ -126,10 +124,10 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
         super.onCreate(savedInstanceState);
         binding = DialogExpenseStmtDetailBinding.inflate(getLayoutInflater(), container, false);
 
-        boolean isBannerSize = FirebaseRemoteConfig.getInstance().getBoolean("ad_expstmt_isBanner");
+        boolean isAdaptiveBanner = FirebaseRemoteConfig.getInstance().getBoolean("ad_expstmt_isBanner");
         AdView adView = new AdView(context);
         adView.setAdUnitId(ExpenseStmtDlgAdUnit);
-        AdSize adSize = (isBannerSize)?AdSize.BANNER : getAdmobSize();
+        AdSize adSize = (isAdaptiveBanner)? getAdmobSize() : new AdSize(AdSize.FULL_WIDTH, 50);
         adView.setAdSize(adSize);
         binding.frameAd.removeAllViews();
         binding.frameAd.addView(adView);
@@ -215,10 +213,7 @@ public class ExpenseStmtsDialog extends DialogFragment implements View.OnClickLi
                     spinnerAdapter = createServiceItemSpinner();
                     mAdapter.setSpinnerAdapter(spinnerAdapter);
                 } catch (JSONException e) {
-                    StackTraceElement[] elements = e.getStackTrace();
-                    for(StackTraceElement element : elements) {
-                        Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-                    }
+                    Toast.makeText(getContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             }
         }

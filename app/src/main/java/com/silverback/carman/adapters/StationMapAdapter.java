@@ -34,6 +34,8 @@ import java.util.Objects;
 
 public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
+    private static final String StationMapCommentAdUnit = "ca-app-pub-4869618282845186/1093882715";
+
     public enum ItemViewType { COMMENT, AD }
 
     private final Context context;
@@ -108,9 +110,9 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         switch (itemViewType) {
             case AD -> {
                 AdView adView = new AdView(context);
-                //adView.setAdUnitId("ca-app-pub-4869618282845186/1093882715");
-                adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
-                adView.setAdSize(AdSize.BANNER);
+                adView.setAdUnitId(StationMapCommentAdUnit);
+                AdSize adSize = new AdSize(AdSize.FULL_WIDTH, 50);
+                adView.setAdSize(adSize);
 
                 AdViewHolder adHolder = (AdViewHolder)holder;
                 adHolder.adBinding.getRoot().removeAllViews();

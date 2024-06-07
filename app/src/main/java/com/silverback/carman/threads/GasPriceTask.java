@@ -1,7 +1,6 @@
 package com.silverback.carman.threads;
 
 import android.content.Context;
-
 import com.silverback.carman.viewmodels.OpinetViewModel;
 
 public class GasPriceTask extends ThreadTask implements GasPriceRunnable.OpinetPriceListMethods {

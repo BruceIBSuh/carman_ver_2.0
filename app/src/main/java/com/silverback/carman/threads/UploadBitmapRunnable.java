@@ -5,7 +5,6 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Process;
-import android.util.Log;
 
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.storage.FirebaseStorage;
@@ -77,7 +76,7 @@ public class UploadBitmapRunnable implements Runnable {
                 byte[] bmpByteArray = imageUtil.compressBitmap(resizedBitmap, maxImageSize * 1024);
                 uploadBitmapToStorage(bmpByteArray, position);
             }
-        } catch(IOException | NullPointerException e) {e.getMessage();}
+        } catch(IOException | NullPointerException ignored) {}
     }
 
     private void uploadBitmapToStorage(byte[] bitmapByteArray, final int position) {
