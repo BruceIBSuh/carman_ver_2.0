@@ -1,13 +1,8 @@
 package com.silverback.carman.fragments;
 
-import static com.silverback.carman.BoardActivity.PostingBoard.NOTI;
-import static com.silverback.carman.BoardActivity.PostingBoard.RECENT;
-
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
-import android.content.Context;
 import android.graphics.ColorFilter;
-import android.graphics.PointF;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -24,9 +19,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.BlendModeColorFilterCompat;
 import androidx.core.graphics.BlendModeCompat;
@@ -38,21 +31,15 @@ import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.LinearSmoothScroller;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.EventListener;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.FirebaseFirestoreException;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
-import com.google.firebase.firestore.Source;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.silverback.carman.BoardActivity;
 import com.silverback.carman.R;
@@ -66,10 +53,6 @@ import com.silverback.carman.utils.QueryPostPaginationUtil;
 import com.silverback.carman.utils.RecyclerItemDecoUtil;
 import com.silverback.carman.viewmodels.FragmentSharedModel;
 
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -80,12 +63,7 @@ public class BoardPagerFragment extends Fragment implements
         QueryPostPaginationUtil.OnQueryPaginationCallback,
         BoardPostingAdapter.OnPostingAdapterCallback {
 
-    private final int POST_TYPE = 0;
-    private final int AD_TYPE = 1;
-    private final int HEADER_TYPE = 2;
-
     private BoardReadFragment readPostFragment;
-    private LinearLayoutManager layout;
     private FirebaseFirestore firestore;
     private CollectionReference colRef;
     private QueryPostPaginationUtil queryPagingUtil;
@@ -227,50 +205,45 @@ public class BoardPagerFragment extends Fragment implements
                         if(emblemRes > 0) imgEmblem.setImageResource(emblemRes);
                         else loadAutoMakerEmblem(pbEmblem, imgEmblem);
 
-                        actionView.setOnClickListener(view -> {
-                            rotateAutoEmblem(menu.getItem(0)).start();
-                        });
+                        actionView.setOnClickListener(view ->
+                                rotateAutoEmblem(menu.getItem(0)).start()
+                        );
                     }
                 } else if(menu.getItem(0).isVisible()) menu.getItem(1).setVisible(false);
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
 
-        fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef -> {
-            postRef.get().addOnSuccessListener(doc -> {
-                if (doc.exists()) {
-                    isItemChanged = true;
-                    queryPagingUtil.setPostQuery(colRef, currentPage);
-                }
-            });
-        });
+        fragmentModel.getNewPosting().observe(getViewLifecycleOwner(), postRef ->
+                postRef.get().addOnSuccessListener(doc -> {
+                    if (doc.exists()) {
+                        isItemChanged = true;
+                        queryPagingUtil.setPostQuery(colRef, currentPage);
+                    }
+                })
+        );
 
         fragmentModel.getDeletedPosting().observe(getViewLifecycleOwner(), isDeleted -> {
             isItemChanged = true;
             if(isDeleted) queryPagingUtil.setPostQuery(colRef, currentPage);
         });
 
-        fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray -> {
-            int pos = sparseArray.keyAt(0);
-            sparseArray.valueAt(0).get().addOnSuccessListener(doc -> {
-                if(doc.exists()) {
-//                    multiTypeItemList.set(pos, new MultiTypePostingItem(doc, POST_TYPE, pos + 1));
-//                    postingAdapter.submitPostList(multiTypeItemList);
-                    isItemChanged = true;
-                    queryPagingUtil.setPostQuery(colRef, currentPage);
-                }
-            });
-
-        });
+        fragmentModel.getEditedPosting().observe(getViewLifecycleOwner(), sparseArray ->
+                sparseArray.valueAt(0).get().addOnSuccessListener(doc -> {
+                    if(doc.exists()) {
+                        isItemChanged = true;
+                        queryPagingUtil.setPostQuery(colRef, currentPage);
+                    }}
+                ));
 
         fragmentModel.getCommentCount().observe(getViewLifecycleOwner(), sparseArray -> {
             postingAdapter.notifyItemChanged(sparseArray.keyAt(0), sparseArray.valueAt(0));
             queryPagingUtil.setPostQuery(colRef, currentPage);
         });
 
-        fragmentModel.getCompathyCount().observe(getViewLifecycleOwner(), sparseArray -> {
-            compathy = sparseArray;
-        });
+        fragmentModel.getCompathyCount().observe(getViewLifecycleOwner(), sparseArray ->
+                compathy = sparseArray
+        );
     }
 
     @Override
@@ -366,6 +339,8 @@ public class BoardPagerFragment extends Fragment implements
 
         for(DocumentSnapshot doc : querySnapshot) {
             boolean isAdFirst = postingNum == 0 && IS_AD_FIRST;
+            int POST_TYPE = 0;
+            int AD_TYPE = 1;
             switch (board) {
                 case AUTOCLUB -> {
                     if (autofilter == null || autofilter.isEmpty()) break;
@@ -390,6 +365,7 @@ public class BoardPagerFragment extends Fragment implements
                     assert isHeader != null;
 
                     if ((boolean) isHeader) {
+                        int HEADER_TYPE = 2;
                         multiTypeItemList.add(new MultiTypePostingItem(doc, HEADER_TYPE, postingNum));
                     } else {
                         if (postingNum > 0 && postingNum % AD_POSITION == 0) {
@@ -422,7 +398,7 @@ public class BoardPagerFragment extends Fragment implements
         }
 
         postingAdapter.submitPostList(multiTypeItemList);
-        //binding.progbarBoardLoading.setVisibility(View.GONE);
+
     }
 
     public void resetAutoFilter(ArrayList<String> autofilter) {
@@ -490,7 +466,6 @@ public class BoardPagerFragment extends Fragment implements
                 }
             }
         }
-
     };
 
     public void addViewCount(DocumentReference docref, int pos) {
@@ -517,11 +492,11 @@ public class BoardPagerFragment extends Fragment implements
                 .limit(1).get()
                 .addOnSuccessListener(queries -> {
                     DocumentSnapshot doc = queries.getDocuments().get(0);
-
-                    // UNCHECKED WARNING REFACTORED!!!
                     if(doc.exists()) {
                         Object obj = doc.get("auto_maker");
                         List<?> autoMakerList = (List<?>)obj;
+                        assert autoMakerList != null;
+                        if(autoMakerList.isEmpty()) return;
                         for(Object name : autoMakerList) {
                             if(name instanceof String && automaker.equals(name)) {
                                 emblemRes = getAutoMakerEmblem((String)name);

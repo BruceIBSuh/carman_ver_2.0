@@ -1,6 +1,5 @@
 package com.silverback.carman;
 
-
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -11,6 +10,8 @@ import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -25,6 +26,9 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.DocumentReference;
@@ -69,6 +73,7 @@ public class StationMapActivity extends BaseActivity implements
         OnMapReadyCallback,
         LocationSource, LocationListener {
 
+    private static final String StationMapAdUnit = "ca-app-pub-4869618282845186/1093882715";
     public enum Station { GAS, SVC, EV, HYDRO }
     public enum ItemType { COMMENT, AD }
 
@@ -115,6 +120,8 @@ public class StationMapActivity extends BaseActivity implements
         ActionBar actionBar = getSupportActionBar();
         Objects.requireNonNull(actionBar).setDisplayHomeAsUpEnabled(true);
 
+        setStationMapAd(StationMapAdUnit);
+
         bottomSheetBehavior = BottomSheetBehavior.from(binding.bottomSheet);
         bottomSheetBehavior.setFitToContents(false);
         bottomSheetBehavior.setSkipCollapsed(true);
@@ -147,9 +154,6 @@ public class StationMapActivity extends BaseActivity implements
             binding.recyclerComments.setHasFixedSize(false);
             binding.recyclerComments.setItemAnimator(new DefaultItemAnimator());
             binding.recyclerComments.setItemViewCacheSize(15);
-            if(Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-                binding.recyclerComments.setDrawingCacheEnabled(true);
-            }
             binding.recyclerComments.setNestedScrollingEnabled(false);
             binding.recyclerComments.addOnScrollListener(scrollListener);
 
@@ -165,7 +169,6 @@ public class StationMapActivity extends BaseActivity implements
                 case GAS -> {
                     actionBar.setTitle(getString(R.string.map_title_gas));
                     int logo = getIntent().getIntExtra("logo", -1);
-
                     gasBinding = MapGasInfoBinding.inflate(getLayoutInflater());
                     binding.frameStnInfo.addView(gasBinding.getRoot());
                     binding.imgviewDrag.setVisibility(View.VISIBLE);
@@ -338,6 +341,9 @@ public class StationMapActivity extends BaseActivity implements
     }
 
     private void setBottomSheetLayoutHeight() {
+        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        int adHeight = (int)(50 * ((float)metrics.densityDpi / DisplayMetrics.DENSITY_DEFAULT));
+
         Rect rectangle = new Rect();
         getWindow().getDecorView().getWindowVisibleDisplayFrame(rectangle);
         final int statusBarHeight = rectangle.top;
@@ -345,7 +351,7 @@ public class StationMapActivity extends BaseActivity implements
         final int stnInfoHeight = binding.frameStnInfo.getHeight();
         final int dragHeight = binding.imgviewDrag.getHeight();
 
-        final int mapBottomMargin = stnInfoHeight + dragHeight;
+        final int mapBottomMargin = stnInfoHeight + dragHeight + adHeight;
         CoordinatorLayout.LayoutParams params = new CoordinatorLayout.LayoutParams(
                 CoordinatorLayout.LayoutParams.MATCH_PARENT,
                 CoordinatorLayout.LayoutParams.WRAP_CONTENT
@@ -354,7 +360,7 @@ public class StationMapActivity extends BaseActivity implements
         params.setMargins(0, 0, 0, mapBottomMargin);
         binding.frameMap.setLayoutParams(params);
 
-        bottomSheetBehavior.setPeekHeight(stnInfoHeight + binding.imgviewDrag.getHeight(), true);
+        bottomSheetBehavior.setPeekHeight(stnInfoHeight + dragHeight + adHeight, true);
         bottomSheetBehavior.setExpandedOffset(appbarHeight + statusBarHeight - dragHeight);
     }
 
@@ -419,7 +425,6 @@ public class StationMapActivity extends BaseActivity implements
                     float rating = (eval.evalNum > 0) ? (float)(eval.evalSum / eval.evalNum) : 0f;
                     gasBinding.rbGasEval.setStepSize(0.5f);
                     gasBinding.rbGasEval.setRating(rating);
-
                 }
             }
         });
@@ -590,5 +595,16 @@ public class StationMapActivity extends BaseActivity implements
 
             } else break;
         }
+    }
+
+    private void setStationMapAd(String adUnit) {
+        AdView adView = new AdView(this);
+        adView.setAdUnitId(adUnit);
+        AdSize adSize = new AdSize(AdSize.FULL_WIDTH, 50);
+        adView.setAdSize(adSize);
+        binding.frameAdMap.removeAllViews();
+        binding.frameAdMap.addView(adView);
+        AdRequest adRequest = new AdRequest.Builder().build();
+        adView.loadAd(adRequest);
     }
 }

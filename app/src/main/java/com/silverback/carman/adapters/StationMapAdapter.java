@@ -97,7 +97,6 @@ public class StationMapAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                 View commentView = inflater.inflate(R.layout.map_gas_comment, parent, false);
                 yield new CommentViewHolder(commentView);
             }
-
         };
     }
 

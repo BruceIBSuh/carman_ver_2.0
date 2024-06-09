@@ -8,8 +8,8 @@
 
     <ImageView
         android:id="@+id/img_compathy"
-        android:layout_width="15dp"
-        android:layout_height="15dp"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
         android:layout_marginTop="3dp"
         android:layout_marginEnd="8dp"
         android:layout_toStartOf="@id/tv_cnt_compathy"
@@ -31,8 +31,8 @@
 
     <ImageView
         android:id="@+id/img_comment"
-        android:layout_width="15dp"
-        android:layout_height="15dp"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
         android:layout_marginTop="3dp"
         android:layout_marginEnd="8dp"
         android:layout_toStartOf="@id/tv_cnt_comment"
