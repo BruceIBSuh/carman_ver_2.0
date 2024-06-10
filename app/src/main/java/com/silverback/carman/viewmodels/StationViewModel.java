@@ -1,10 +1,8 @@
 package com.silverback.carman.viewmodels;
 
 import android.util.SparseArray;
-
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-
 import com.silverback.carman.threads.StationEvRunnable;
 import com.silverback.carman.threads.StationFavRunnable;
 import com.silverback.carman.threads.StationGasRunnable;

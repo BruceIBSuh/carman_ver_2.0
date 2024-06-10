@@ -14,12 +14,10 @@ import android.text.TextUtils;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentManager;
-
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.resource.gif.GifDrawable;
@@ -37,7 +35,6 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ActivityMainBinding;
 import com.silverback.carman.dialogs.FinishingAdDialog;
-
 import java.util.Calendar;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;

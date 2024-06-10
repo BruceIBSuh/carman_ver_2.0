@@ -271,16 +271,6 @@ public class DrawEditorView extends View {
         return super.performClick();
     }
 
-
-
-    /**
-     * setScaleMatrix is to scale up or down the original image source to fit it to the view.
-     * @param uri to locate the image source
-     * @param imageView to display the image
-     *
-     *
-     */
-
     public void setScaleMatrix(DisplayMetrics metrics, Uri uri, ImageView imageView){
         imgViewWidth = imageView.getWidth();
         imgViewHeight = imageView.getHeight();

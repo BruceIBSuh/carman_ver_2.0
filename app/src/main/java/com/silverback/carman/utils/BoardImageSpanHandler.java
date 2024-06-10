@@ -7,7 +7,6 @@ import android.text.Spanned;
 import android.text.TextWatcher;
 import android.text.style.ImageSpan;
 import android.widget.EditText;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;

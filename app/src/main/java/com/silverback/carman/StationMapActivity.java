@@ -10,8 +10,6 @@ import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -120,8 +118,6 @@ public class StationMapActivity extends BaseActivity implements
         ActionBar actionBar = getSupportActionBar();
         Objects.requireNonNull(actionBar).setDisplayHomeAsUpEnabled(true);
 
-        setStationMapAd(StationMapAdUnit);
-
         bottomSheetBehavior = BottomSheetBehavior.from(binding.bottomSheet);
         bottomSheetBehavior.setFitToContents(false);
         bottomSheetBehavior.setSkipCollapsed(true);
@@ -132,6 +128,8 @@ public class StationMapActivity extends BaseActivity implements
                     public void onGlobalLayout() {
                         setBottomSheetLayoutHeight();
                         binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        bottomSheetBehavior.onDetachedFromLayoutParams();
+                        setStationMapAd();
                     }
                 });
 
@@ -341,9 +339,6 @@ public class StationMapActivity extends BaseActivity implements
     }
 
     private void setBottomSheetLayoutHeight() {
-        DisplayMetrics metrics = getResources().getDisplayMetrics();
-        int adHeight = (int)(50 * ((float)metrics.densityDpi / DisplayMetrics.DENSITY_DEFAULT));
-
         Rect rectangle = new Rect();
         getWindow().getDecorView().getWindowVisibleDisplayFrame(rectangle);
         final int statusBarHeight = rectangle.top;
@@ -351,7 +346,8 @@ public class StationMapActivity extends BaseActivity implements
         final int stnInfoHeight = binding.frameStnInfo.getHeight();
         final int dragHeight = binding.imgviewDrag.getHeight();
 
-        final int mapBottomMargin = stnInfoHeight + dragHeight + adHeight;
+        int adFrameHeight = binding.frameAdMap.getHeight();
+        final int mapBottomMargin = stnInfoHeight + dragHeight + adFrameHeight;
         CoordinatorLayout.LayoutParams params = new CoordinatorLayout.LayoutParams(
                 CoordinatorLayout.LayoutParams.MATCH_PARENT,
                 CoordinatorLayout.LayoutParams.WRAP_CONTENT
@@ -360,7 +356,7 @@ public class StationMapActivity extends BaseActivity implements
         params.setMargins(0, 0, 0, mapBottomMargin);
         binding.frameMap.setLayoutParams(params);
 
-        bottomSheetBehavior.setPeekHeight(stnInfoHeight + dragHeight + adHeight, true);
+        bottomSheetBehavior.setPeekHeight(stnInfoHeight + dragHeight + adFrameHeight, true);
         bottomSheetBehavior.setExpandedOffset(appbarHeight + statusBarHeight - dragHeight);
     }
 
@@ -597,9 +593,9 @@ public class StationMapActivity extends BaseActivity implements
         }
     }
 
-    private void setStationMapAd(String adUnit) {
+    private void setStationMapAd() {
         AdView adView = new AdView(this);
-        adView.setAdUnitId(adUnit);
+        adView.setAdUnitId(StationMapAdUnit);
         AdSize adSize = new AdSize(AdSize.FULL_WIDTH, 50);
         adView.setAdSize(adSize);
         binding.frameAdMap.removeAllViews();

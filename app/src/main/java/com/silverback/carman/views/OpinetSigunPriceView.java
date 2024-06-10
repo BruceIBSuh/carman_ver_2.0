@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.net.Uri;
 import android.util.AttributeSet;
-import android.util.Log;
 import android.view.LayoutInflater;
 import com.silverback.carman.R;
 import com.silverback.carman.databinding.ViewSigunPriceBinding;
@@ -14,7 +13,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectInputStream;
-import java.util.Objects;
 
 public class OpinetSigunPriceView extends OpinetPriceView {
 
@@ -60,11 +58,6 @@ public class OpinetSigunPriceView extends OpinetPriceView {
                     setColoredTextView(sigunBinding.tvSigunPrice, price, diff);
                 }
             }
-        } catch(IOException | ClassNotFoundException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(IOException | ClassNotFoundException ignored) {}
     }
 }

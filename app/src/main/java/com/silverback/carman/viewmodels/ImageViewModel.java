@@ -3,7 +3,6 @@ package com.silverback.carman.viewmodels;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.util.SparseArray;
-
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 

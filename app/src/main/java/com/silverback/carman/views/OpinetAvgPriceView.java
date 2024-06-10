@@ -5,7 +5,6 @@ import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.net.Uri;
 import android.util.AttributeSet;
-import android.util.Log;
 import android.view.LayoutInflater;
 
 import androidx.annotation.NonNull;
@@ -19,7 +18,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.util.List;
-import java.util.Objects;
 
 public class OpinetAvgPriceView extends OpinetPriceView {
 
@@ -62,12 +60,7 @@ public class OpinetAvgPriceView extends OpinetPriceView {
                     break;
                 }
             }
-        } catch(IOException | ClassNotFoundException e) {
-            StackTraceElement[] elements = e.getStackTrace();
-            for(StackTraceElement element : elements) {
-                Log.e(element.toString(), Objects.requireNonNull(e.getMessage()));
-            }
-        }
+        } catch(IOException | ClassNotFoundException ignored) {}
     }
 
     @Override
