@@ -377,15 +377,12 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     }
 
     private void attachThumbnailIcon(DocumentSnapshot snapshot, ImageView imgview) {
-        if(snapshot.get("post_images") != null) {
-            YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
-            List<?> imageList = (List<?>)snapshot.get("post_images");
-            assert imageList != null;
-
+        List<?> imageList = (List<?>)snapshot.get("post_images");
+        if(!imageList.isEmpty()) {
             Uri imgUri = Uri.parse((String)imageList.get(0));
             if(((String)imageList.get(0)).contains("img.youtube.com")) {
+                YoutubePostingtUtil youtubeUtil = new YoutubePostingtUtil();
                 youtubeUtil.applyGlideToYoutube(context, imgUri, imgview);
-
             } else Glide.with(context).load(imgUri).fitCenter().into(imgview);
         }
     }

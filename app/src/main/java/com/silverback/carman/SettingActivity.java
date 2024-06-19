@@ -406,8 +406,8 @@ public class SettingActivity extends BaseActivity implements
 
             getSupportFragmentManager().setFragmentResultListener("add", this, (req, res) -> {
                 int lastRowId = mRoom.settingPreferenceModel().getLastRowId();
-                autoNameArray.append(lastRowId + 1, getString(R.string.pref_entry_void));
-                spinnerAdapter.addItem(position, getString(R.string.pref_entry_void));
+                autoNameArray.append(lastRowId + 1, "Carman" + (lastRowId + 2));
+                spinnerAdapter.addItem(position, "Carman" + (lastRowId + 2));
                 spinnerAdapter.notifyDataSetChanged();
                 mSpinnerPos = position;
                 registerNewAuto(lastRowId + 1);
@@ -468,7 +468,7 @@ public class SettingActivity extends BaseActivity implements
     private void registerNewAuto(int autoId) {
         entity = new SettingPreferenceEntity();
         entity.autoId = autoId;
-        entity.autoName = getString(R.string.pref_entry_void);
+        entity.autoName = "Carman" + (autoId + 1);
         entity.autoInfo = null;
         entity.fuelType = getResources().getStringArray(R.array.spinner_fuel_code)[0];
         entity.totalMileage = 5000;

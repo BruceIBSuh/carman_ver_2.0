@@ -108,11 +108,13 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             headerBinding = BoardItemviewHeaderBinding.bind(view);
         }
 
+        ImageView getHeaderAdminView() {return headerBinding.imgHeaderAdmin;}
         TextView getHeaderTitleView() {return headerBinding.tvHeaderTitle;}
         TextView getHeaderDateView() {return headerBinding.tvHeaderDate;}
         TextView getHeaderViewCountView() {return headerBinding.tvHeaderViewcount;}
         TextView getHeaderCommentCountView() {return headerBinding.tvHeaderCommentCount;}
         ImageView getAttachedImageView() {return headerBinding.imgHeaderAttached;}
+
     }
 
     @NonNull
@@ -170,6 +172,8 @@ public class BoardPostingAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 if(!headerShot.exists()) return;
 
                 headerHolder.getHeaderTitleView().setText(headerShot.getString("post_title"));
+                Glide.with(context).load(R.drawable.ic_user_blank)
+                        .into(headerHolder.getHeaderAdminView());
 
                 postingDate = headerShot.getDate("timestamp");
                 String sdfPattern = isPostingYearThisYear(postingDate) ? "MM.dd.HH:ss" : "yy.MM.dd";
