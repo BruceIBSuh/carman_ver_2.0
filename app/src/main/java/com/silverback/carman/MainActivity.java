@@ -858,10 +858,13 @@ public class MainActivity extends BaseActivity implements
                     try {
                         URL url = new URL(uri.toString());
                         OpeningAlertDialog dialog = getOpeningAlertDialog(url, title);
-                        Bundle bundle = new Bundle();
-                        bundle.putBoolean("isChkboxVisible", false);
-                        dialog.setArguments(bundle);
-                        dialog.show(getSupportFragmentManager(), dialog.getTag());
+
+                        runOnUiThread(() -> {
+                            Bundle bundle = new Bundle();
+                            bundle.putBoolean("isChkboxVisible", false);
+                            dialog.setArguments(bundle);
+                            dialog.show(getSupportFragmentManager(), dialog.getTag());
+                        });
 
                     } catch (IOException e) { e.getMessage(); }
 

@@ -21,6 +21,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class YoutubePostingtUtil {
+
     final String regex =  "^https?://.*(?:youtu.be/|live/|v/|u/\\w/|embed/|watch?v=)([^#&?]*).*$";
     private final Pattern pattern;
 
@@ -38,7 +39,7 @@ public class YoutubePostingtUtil {
 
     public void applyGlideToYoutube(Context context, Uri uri, final ImageView imageView) {
         if(uri == null ) return;
-        Glide.with(context).asBitmap()
+        Glide.with(context.getApplicationContext()).asBitmap()
                 .fitCenter()
                 .load(uri)
                 .into(new CustomTarget<Bitmap>() {

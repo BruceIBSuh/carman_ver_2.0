@@ -37,7 +37,7 @@ public class ExpensePagerFragment extends Fragment {
     private String lastInfo;
 
     @Keep
-    private ExpensePagerFragment(){}
+    public ExpensePagerFragment(){}
 
     public static ExpensePagerFragment getInstance(int pageNumber, int autoId) {
         ExpensePagerFragment instance = new ExpensePagerFragment();
