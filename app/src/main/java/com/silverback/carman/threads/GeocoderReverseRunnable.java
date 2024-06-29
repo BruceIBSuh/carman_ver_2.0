@@ -45,7 +45,6 @@ public class GeocoderReverseRunnable implements Runnable {
                     this.addrsList = addrs;
                     setAddressByLocation(addrs);
                 });
-
             } else {
                 addrsList = geocoder.getFromLocation(location.getLatitude(), location.getLongitude(), 3);
                 setAddressByLocation(addrsList);

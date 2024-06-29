@@ -445,16 +445,25 @@ public class MainActivity extends BaseActivity implements
             }
         }
 
-        firestore.collection("users").document(userId).update("last_logout", FieldValue.serverTimestamp())
-                .addOnSuccessListener(unused -> {
-                    if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
-                    finishAffinity();
-                }).addOnFailureListener(e -> {
-
-                    if(CarmanDatabase.getDatabaseInstance(this) != null) CarmanDatabase.destroyInstance();
-                    e.getMessage();
+        firestore.collection("users").document(userId)
+                .update("last_logout", FieldValue.serverTimestamp())
+                .addOnCompleteListener(task -> {
+                    if(CarmanDatabase.getDatabaseInstance(this) != null) {
+                        CarmanDatabase.destroyInstance();
+                    }
                     finishAffinity();
                 });
+//                .addOnSuccessListener(unused -> {
+//                    if(CarmanDatabase.getDatabaseInstance(this) != null) {
+//                        CarmanDatabase.destroyInstance();
+//                    }
+//                    finishAffinity();
+//                }).addOnFailureListener(e -> {
+//                    if(CarmanDatabase.getDatabaseInstance(this) != null) {
+//                        CarmanDatabase.destroyInstance();
+//                    }
+//                    finishAffinity();
+//                });
 
         if(!isNetworkConnected) finishAffinity();
 
@@ -757,7 +766,7 @@ public class MainActivity extends BaseActivity implements
                     }
                 }
 
-            } catch (IOException | ClassNotFoundException e) { e.getMessage(); }
+            } catch (IOException | ClassNotFoundException ignored) {}
         }
     }
 
@@ -863,7 +872,7 @@ public class MainActivity extends BaseActivity implements
                         dialog.setArguments(bundle);
                         dialog.show(getSupportFragmentManager(), dialog.getTag());
 
-                    } catch (IOException e) { e.getMessage(); }
+                    } catch (IOException ignored) {}
 
             }).start()
         );

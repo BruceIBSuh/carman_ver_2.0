@@ -41,7 +41,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Locale;
 
-public abstract class BaseActivity extends AppCompatActivity {
+public class BaseActivity extends AppCompatActivity {
 
     protected String[] perms = new String[]{
             android.Manifest.permission.ACCESS_FINE_LOCATION,
