@@ -129,8 +129,13 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected static class AutoModelDataObject {
         @PropertyName("auto_model")
         public List<String> autoModel;
+//        @PropertyName("model_type")
+//        public String modelType;
+
+        //TEST CODE
         @PropertyName("model_type")
-        public String modelType;
+        public List<String> modelType;
+
         @PropertyName("model_engine")
         public List<String> modelEngine;
         @PropertyName("reg_engine")
@@ -141,10 +146,10 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
         public AutoModelDataObject() {}
     }
 
-    @Keep
-    protected static class ArrayEngineTypes {
-        @PropertyName("model_engine")
-        public List<String> enginetypeList;
-        public ArrayEngineTypes(){}
-    }
+//    @Keep
+//    protected static class ArrayEngineTypes {
+//        @PropertyName("model_engine")
+//        public List<String> enginetypeList;
+//        public ArrayEngineTypes(){}
+//    }
 }
