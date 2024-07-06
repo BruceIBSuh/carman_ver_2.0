@@ -13,8 +13,11 @@ import androidx.preference.PreferenceFragmentCompat;
 
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.Filter;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.PropertyName;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.silverback.carman.R;
 
 import org.json.JSONArray;
@@ -23,6 +26,7 @@ import org.json.JSONException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -125,40 +129,27 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected static class AutoModelDataObject {
         @PropertyName("auto_model")
         public List<String> autoModel;
-        @PropertyName("model_type")
-        public String modelType;
+//        @PropertyName("model_type")
+//        public String modelType;
 
         //TEST CODE
-        @PropertyName("model_types")
-        public List<String> modelTypes;
+        @PropertyName("model_type")
+        public List<String> modelType;
 
         @PropertyName("model_engine")
         public List<String> modelEngine;
-
-        // TEST CODE
-        @PropertyName("reg_type")
-        public Map<String, Integer> typeRegMap;
-
         @PropertyName("reg_engine")
         public Map<String, Integer> engineRegMap;
-
         @PropertyName("reg_model")
         public long regModel;
 
         public AutoModelDataObject() {}
     }
 
-    @Keep
-    protected static class ArrayModelTypes {
-        @PropertyName("model_types")
-        public List<String> modelTypeList;
-        public ArrayModelTypes(){}
-    }
-
-    @Keep
-    protected static class ArrayEngineTypes {
-        @PropertyName("model_engine")
-        public List<String> enginetypeList;
-        public ArrayEngineTypes(){}
-    }
+//    @Keep
+//    protected static class ArrayEngineTypes {
+//        @PropertyName("model_engine")
+//        public List<String> enginetypeList;
+//        public ArrayEngineTypes(){}
+//    }
 }

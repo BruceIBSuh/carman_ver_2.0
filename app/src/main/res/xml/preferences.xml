@@ -25,7 +25,7 @@
             app:defaultValue="Carman" />
 
         <com.silverback.carman.views.AutoDataPreference
-            app:fragment="com.silverback.carman.fragments.SettingAutoFragment"
+            app:fragment="com.silverback.carman.fragments.SettingAutoFragment2"
             app:key="carman_pref_autodata"
             app:title="@string/pref_title_autodata"
             app:regitNumColor="@android:color/holo_orange_dark"/>
