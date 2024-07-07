@@ -134,7 +134,7 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
 
         //TEST CODE
         @PropertyName("model_type")
-        public List<String> modelType;
+        public List<String> modelTypeList;
 
         @PropertyName("model_engine")
         public List<String> modelEngine;

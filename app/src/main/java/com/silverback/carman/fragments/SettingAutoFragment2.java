@@ -4,6 +4,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -262,61 +263,37 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
 
     public void setAutoModelSnapshot(@NonNull DocumentSnapshot modelshot) {
         this.modelshot = modelshot;
-
-//        final String modelType = oAutoModelData.modelType;
-//        if(!TextUtils.isEmpty(modelType)) {
-//            autoType.setValue(modelType);
-//            setAutoPreferenceSummary(autoType, 0);
-//            autoType.setEnabled(false);
-//        } else setAutoPreferenceSummary(autoType, 0);
-
         if(isModelChanged) {
             autoModel.setValue(oAutoModelData.autoModel.get(0));
             autoYear.setValueIndex(0);
 
-            List<String> typeList = oAutoModelData.modelType;
-            if(typeList.size() > 1) {
-                Toast.makeText(context, "Type Collection", Toast.LENGTH_SHORT).show();
-                String[] arrType = typeList.toArray(new String[0]);
-                modelDialog = new AutoModelDialogFragment(arrType);
-                modelDialog.show(getChildFragmentManager(), getTag());
-
-            } else {
-                autoType.setValue(typeList.get(0));
-                setAutoPreferenceSummary(autoType, 0);
-                autoType.setEnabled(false);
-
-                updateRegField(autoModel, true, () -> {
-                    autoModel.setEnabled(true);
-                    final int index = autoModel.findIndexOfValue(autoModel.getValue());
-                    if(index > 0) updateSettingAutoPreference();
-                });
-            }
-
-
+            final String type = getString(R.string.setting_dialog_autotype);
+            final String engine = getString(R.string.setting_dialog_enginetype);
+            List<String> typeList = oAutoModelData.modelTypeList;
             List<String> engineList = oAutoModelData.modelEngine;
-            if(engineList.size() > 1) {
-                String[] arrEngine = engineList.toArray(new String[0]);
-                modelDialog = new AutoModelDialogFragment(arrEngine);
+
+            if(typeList.size() > 1 && engineList.size() > 1) {
+                String[] arrType = typeList.toArray(new String[0]);
+                modelDialog = new AutoModelDialogFragment(type, arrType);
                 modelDialog.show(getChildFragmentManager(), getTag());
 
-                getChildFragmentManager().setFragmentResultListener("requestKey", this, (req, res) -> {
-                    String result = res.getString("engineType");
-                    engineType.setValue(result);
-                    setAutoPreferenceSummary(engineType, 0);
-                    engineType.setEnabled(false);
-
-                    updateRegField(autoModel, true, () -> {
-                        autoModel.setEnabled(true);
-                        final int index = autoModel.findIndexOfValue(autoModel.getValue());
-                        if(index > 0) updateSettingAutoPreference();
-                    });
+                getChildFragmentManager().setFragmentResultListener("automodel", this, (req, res) -> {
+                    String result = res.getString("autospec");
+                    setModelSpec(autoType, result);
+                    showTypeSelectDialog(engineType, engineList, engine);
                 });
 
+            } else if(typeList.size() > 1 && engineList.size() == 1) {
+                setModelSpec(engineType, engineList.get(0));
+                showTypeSelectDialog(autoType, typeList, type);
+
+            } else if(typeList.size() == 1 && engineList.size() > 1) {
+                setModelSpec(autoType, typeList.get(0));
+                showTypeSelectDialog(engineType, engineList, engine);
+
             } else {
-                engineType.setValue(engineList.get(0));
-                setAutoPreferenceSummary(engineType, 0);
-                engineType.setEnabled(false);
+                setModelSpec(autoType, typeList.get(0));
+                setModelSpec(engineType, engineList.get(0));
 
                 updateRegField(autoModel, true, () -> {
                     autoModel.setEnabled(true);
@@ -337,6 +314,29 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
                 }
             }
         }
+    }
+
+    private void showTypeSelectDialog(ListPreference pref, List<String> typeList, String title) {
+        String[] arrType = typeList.toArray(new String[0]);
+        modelDialog = new AutoModelDialogFragment(title, arrType);
+        modelDialog.show(getChildFragmentManager(), getTag());
+
+        getChildFragmentManager().setFragmentResultListener("automodel", this, (req, res) -> {
+            String result = res.getString("autospec");
+            setModelSpec(pref, result);
+
+            updateRegField(autoModel, true, () -> {
+                autoModel.setEnabled(true);
+                final int index = autoModel.findIndexOfValue(autoModel.getValue());
+                if(index > 0) updateSettingAutoPreference();
+            });
+        });
+    }
+
+    private void setModelSpec(ListPreference pref, String type) {
+        pref.setValue(type);
+        setAutoPreferenceSummary(pref, 0);
+        pref.setEnabled(false);
     }
 
     private void setAutoMakerEntries() {
@@ -369,22 +369,19 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
     private void setAutoModelEntries(String modeltype, String enginetype) {
         List<String> autoModelList = new ArrayList<>();
         autoModelList.add(0, getString(R.string.pref_entry_void));
-
         Query query = makershot.getReference().collection("automodels");
+
+        Log.i("default automodel:", autoModel.getValue());
+        /*
         if(autoType.findIndexOfValue(modeltype) > 0) {
-            query = query.whereEqualTo("model_type", modeltype);
-            //TEST CODE
-            //query = query.whereEqualTo("automodles.model_types", modeltype);
+            query = query.whereArrayContains("model_type", modeltype);
             autoType.setValue(modeltype);
-        }
 
-        if(engineType.findIndexOfValue(enginetype) > 0) {
+        } else if(engineType.findIndexOfValue(enginetype) > 0) {
             query = query.whereArrayContains("model_engine", enginetype);
-
-            // TEST CODE
-            //query = query.whereEqualTo("automodels.modl_engines", enginetype);
             engineType.setValue(enginetype);
         }
+         */
 
         setAutoPreferenceSummary(autoType, 0);
         setAutoPreferenceSummary(engineType, 0);
@@ -421,7 +418,6 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
     private void updateRegField(ListPreference pref, boolean isIncrement,
                                 SettingBaseFragment.UpdateFieldListener callback) {
         int inc = (isIncrement) ? 1 : -1;
-
         if(pref.equals(autoMaker)) {
             firestore.runTransaction(transaction -> {
                 DocumentSnapshot snapshot = transaction.get(makershot.getReference());
@@ -431,9 +427,9 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
                 } else transaction.update(makershot.getReference(), "reg_maker", FieldValue.increment(inc));
 
                 final String model = autoModel.getValue();
+                Log.i("automodel value:", autoModel.getValue());
                 if (autoModel.findIndexOfValue(model) > 0) {
                     transaction.update(modelshot.getReference(), "reg_model", FieldValue.increment(inc));
-
                     if(engineType.findIndexOfValue(engineType.getValue()) > 0) {
                         FieldPath regEnginePath = FieldPath.of("reg_engine", engineType.getValue());
                         transaction.update(modelshot.getReference(), regEnginePath, FieldValue.increment(inc));
@@ -442,7 +438,11 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
                         transaction.update(makershot.getReference(), engineTypePath, FieldValue.increment(inc));
                     }
 
+                    Log.i("autotype value:", autoType.getValue());
                     if(autoType.findIndexOfValue(autoType.getValue()) > 0) {
+                        FieldPath regTypePath = FieldPath.of("reg_type", autoType.getValue());
+                        transaction.update(modelshot.getReference(), regTypePath, FieldValue.increment(inc));
+
                         FieldPath autoTypePath = FieldPath.of("auto_type", autoType.getValue());
                         transaction.update(makershot.getReference(), autoTypePath, FieldValue.increment(inc));
                     }
@@ -468,6 +468,7 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
             }).addOnFailureListener(Throwable::printStackTrace);
 
         } else if(pref.equals(autoModel)) {
+            Log.i("AutoModel updateRegField", isIncrement + "," + inc);
             firestore.runTransaction(transaction -> {
                 if(transaction.get(modelshot.getReference()).getLong("reg_model") < 0) {
                     if(isIncrement) transaction.update(modelshot.getReference(), "reg_model", 1);
@@ -507,7 +508,7 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
             if (arrPrefs[i].findIndexOfValue(value) == 0) value = null;
 
             try {jsonAutoArray.put(i, value); }
-            catch(JSONException e) { e.getMessage(); }
+            catch(JSONException e) {e.getMessage();}
         }
 
         String autoData = (jsonAutoArray.isNull(0))? null : jsonAutoArray.toString();
@@ -523,9 +524,12 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
 
     }
 
-    static class AutoModelDialogFragment extends DialogFragment {
+    public static class AutoModelDialogFragment extends DialogFragment {
         private final String[] types;
-        public AutoModelDialogFragment(String[] types) {
+        private final String category;
+
+        public AutoModelDialogFragment(String category, String[] types) {
+            this.category = category;
             this.types = types;
         }
 
@@ -533,13 +537,15 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
         @Override
         public Dialog onCreateDialog(Bundle savedInstanceState) {
             AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
-            builder.setTitle("Engine Type Selection")
+            builder.setTitle(category)
                     .setItems(types, (dialogInterface, i) -> {
                         Bundle result = new Bundle();
-                        result.putString("engineType", types[i]);
-                        getParentFragmentManager().setFragmentResult("requestKey", result);
+                        result.putString("autospec", types[i]);
+                        getParentFragmentManager().setFragmentResult("automodel", result);
                     });
             return builder.create();
         }
+
+
     }
 }
