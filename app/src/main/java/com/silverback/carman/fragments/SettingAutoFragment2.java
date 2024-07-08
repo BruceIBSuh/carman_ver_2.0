@@ -4,6 +4,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
+//import android.util.Log;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -57,6 +58,7 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
     private boolean isMakerChanged, isModelChanged, isYearChanged;
     private int autoId;
     private int numMaker, numModel;
+    private boolean isFilterOn;
 
     @Keep
     public SettingAutoFragment2() {}
@@ -78,8 +80,10 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
         autoYear = findPreference("autoyear");
         arrPrefs = new ListPreference[] { autoMaker, autoModel, autoType, engineType, autoYear };
 
+        mRoom = CarmanDatabase.getDatabaseInstance(context);
         String autoInfo = requireArguments().getString("autoInfo");
         autoId = requireArguments().getInt("autoId");
+        jsonAutoArray = new JSONArray();
 
         if(!TextUtils.isEmpty(autoInfo)){
             parseAutoData(autoInfo);
@@ -115,10 +119,12 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
 
             @Override
             public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                Log.i("isPrefChanged:", isMakerChanged + "," + isModelChanged);
                 if(menuItem.getItemId() == android.R.id.home) {
                     if(!isMakerChanged && !isModelChanged && !isYearChanged) return false;
                     else {
                         final int index = autoMaker.findIndexOfValue(autoMaker.getValue());
+                        Log.i("automaker index:", index + "," + jsonAutoArray);
                         if(index > 0) fragmentModel.getAutoData().setValue(jsonAutoArray);
                         else fragmentModel.getAutoData().setValue(null);
                     }
@@ -131,8 +137,8 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
 
     @Override
     public boolean onPreferenceChange(@NonNull Preference preference, Object value) {
-        jsonAutoArray = new JSONArray();
-        mRoom = CarmanDatabase.getDatabaseInstance(context);
+
+
 
         final String newValue = (String) value;
         final String oldValue = ((ListPreference)preference).getValue();
@@ -162,11 +168,15 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
             }
 
             case "autotype" -> {
+                isFilterOn = true;
+                engineType.setValueIndex(0);
                 setAutoModelEntries(newValue, engineType.getValue());
                 return true;
             }
 
             case "enginetype" -> {
+                isFilterOn = true;
+                autoType.setValueIndex(0);
                 setAutoModelEntries(autoType.getValue(), newValue);
                 return true;
             }
@@ -242,6 +252,7 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
         setAutoPreferenceSummary(autoYear, 0);
 
         if(!autoModel.isEnabled()) autoModel.setEnabled(true);
+        isFilterOn = false;
         setAutoModelEntries(autoType.getValue(), engineType.getValue());
 
         if(isMakerChanged) {
@@ -258,6 +269,9 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
             autoMaker.setValue(oAutoMakerData.autoMaker.get(0));
             int regnum = (int) oAutoMakerData.regMaker;
             setAutoPreferenceSummary(autoMaker, regnum);
+
+            // TEST CODE
+            updateSettingAutoPreference();
         }
     }
 
@@ -303,6 +317,7 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
             }
 
         } else {
+            Log.i("model unchanged", autoMaker.getValue());
             autoModel.setValue(oAutoModelData.autoModel.get(0));
             int regModel = (int)oAutoModelData.regModel;
             setAutoPreferenceSummary(autoModel, regModel);
@@ -371,17 +386,14 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
         autoModelList.add(0, getString(R.string.pref_entry_void));
         Query query = makershot.getReference().collection("automodels");
 
-        Log.i("default automodel:", autoModel.getValue());
-        /*
-        if(autoType.findIndexOfValue(modeltype) > 0) {
+        if(isFilterOn && autoType.findIndexOfValue(modeltype) > 0) {
             query = query.whereArrayContains("model_type", modeltype);
             autoType.setValue(modeltype);
-
-        } else if(engineType.findIndexOfValue(enginetype) > 0) {
+        } else if(isFilterOn && engineType.findIndexOfValue(enginetype) > 0) {
             query = query.whereArrayContains("model_engine", enginetype);
             engineType.setValue(enginetype);
         }
-         */
+
 
         setAutoPreferenceSummary(autoType, 0);
         setAutoPreferenceSummary(engineType, 0);
@@ -394,8 +406,9 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
 
             autoModel.setEntries(autoModelList.toArray(new String[0]));
             autoModel.setEntryValues(autoModelList.toArray(new String[0]));
+            isFilterOn = false;
 
-            if(autoModel.findIndexOfValue(autoModel.getValue()) != 0) {
+            if(autoModel.findIndexOfValue(autoModel.getValue()) > 0) {
                 queryAutoModel(makershot, autoModel.getValue());
             } else setAutoPreferenceSummary(autoModel, 0);
 
@@ -427,7 +440,6 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
                 } else transaction.update(makershot.getReference(), "reg_maker", FieldValue.increment(inc));
 
                 final String model = autoModel.getValue();
-                Log.i("automodel value:", autoModel.getValue());
                 if (autoModel.findIndexOfValue(model) > 0) {
                     transaction.update(modelshot.getReference(), "reg_model", FieldValue.increment(inc));
                     if(engineType.findIndexOfValue(engineType.getValue()) > 0) {
@@ -438,7 +450,6 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
                         transaction.update(makershot.getReference(), engineTypePath, FieldValue.increment(inc));
                     }
 
-                    Log.i("autotype value:", autoType.getValue());
                     if(autoType.findIndexOfValue(autoType.getValue()) > 0) {
                         FieldPath regTypePath = FieldPath.of("reg_type", autoType.getValue());
                         transaction.update(modelshot.getReference(), regTypePath, FieldValue.increment(inc));
@@ -468,7 +479,6 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
             }).addOnFailureListener(Throwable::printStackTrace);
 
         } else if(pref.equals(autoModel)) {
-            Log.i("AutoModel updateRegField", isIncrement + "," + inc);
             firestore.runTransaction(transaction -> {
                 if(transaction.get(modelshot.getReference()).getLong("reg_model") < 0) {
                     if(isIncrement) transaction.update(modelshot.getReference(), "reg_model", 1);
@@ -483,8 +493,10 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
                 }
 
                 if(autoType.findIndexOfValue(autoType.getValue()) > 0) {
-                    FieldPath autotypePath = FieldPath.of("auto_type", autoType.getValue());
-                    transaction.update(makershot.getReference(), autotypePath, FieldValue.increment(inc));
+                    FieldPath autoTypePath = FieldPath.of("auto_type", autoType.getValue());
+                    FieldPath regModelType = FieldPath.of("reg_type", autoType.getValue());
+                    transaction.update(makershot.getReference(), autoTypePath, FieldValue.increment(inc));
+                    transaction.update(modelshot.getReference(), regModelType, FieldValue.increment(inc));
                 }
 
                 return null;
@@ -505,10 +517,11 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
     private void updateSettingAutoPreference()  {
         for (int i = 0; i < arrPrefs.length; i++) {
             String value = arrPrefs[i].getValue();
+            Log.i("automaker", arrPrefs[i] + "," + value);
             if (arrPrefs[i].findIndexOfValue(value) == 0) value = null;
 
             try {jsonAutoArray.put(i, value); }
-            catch(JSONException e) {e.getMessage();}
+            catch(JSONException ignore) {}
         }
 
         String autoData = (jsonAutoArray.isNull(0))? null : jsonAutoArray.toString();

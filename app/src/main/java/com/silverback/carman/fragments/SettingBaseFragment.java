@@ -42,7 +42,6 @@ public abstract class SettingBaseFragment extends PreferenceFragmentCompat {
     protected final FirebaseFirestore firestore;
     protected final CollectionReference autoRef;
     public List<String> autoInfoList;
-    protected DocumentSnapshot makershot, modelshot;
 
     protected AutoMakerDataObject oAutoMakerData;
     protected AutoModelDataObject oAutoModelData;

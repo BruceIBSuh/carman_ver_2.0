@@ -363,8 +363,8 @@
     <string name="setting_delete_auto">등록차량을 삭제하면 주유 및 정비 등 <b>관련 데이터는 모두 삭제</b>되고 복구될 수 없습니다.\n삭제하시겠습니까?</string>
     <string name="setting_msg_no_auto_added">관리차량을 더 이상 추가할 수 없습니다. 관리차량은 <b>최대 %d 대</b> 까지 추가할 수 있습니다.</string>
     <string name="setting_msg_change_fuel">친환경 엔진타입(연료)은 차량정보에서 변경 가능합니다</string>
-    <string name="setting_dialog_autotype">모델외형</string>
-    <string name="setting_dialog_enginetype">엔진타입</string>
+    <string name="setting_dialog_autotype">모델 외형(타입)</string>
+    <string name="setting_dialog_enginetype">엔진 타입</string>
 
     <string name="pref_category_userinfo">사용자정보</string>
     <string name="pref_category_auto_info">차량정보</string>
