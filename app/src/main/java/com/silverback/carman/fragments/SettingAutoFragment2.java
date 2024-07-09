@@ -4,8 +4,6 @@ import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
-//import android.util.Log;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -119,12 +117,10 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
 
             @Override
             public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
-                Log.i("isPrefChanged:", isMakerChanged + "," + isModelChanged);
                 if(menuItem.getItemId() == android.R.id.home) {
                     if(!isMakerChanged && !isModelChanged && !isYearChanged) return false;
                     else {
                         final int index = autoMaker.findIndexOfValue(autoMaker.getValue());
-                        Log.i("automaker index:", index + "," + jsonAutoArray);
                         if(index > 0) fragmentModel.getAutoData().setValue(jsonAutoArray);
                         else fragmentModel.getAutoData().setValue(null);
                     }
@@ -137,9 +133,6 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
 
     @Override
     public boolean onPreferenceChange(@NonNull Preference preference, Object value) {
-
-
-
         final String newValue = (String) value;
         final String oldValue = ((ListPreference)preference).getValue();
         if(Objects.equals(newValue, oldValue)) return false;
@@ -270,7 +263,6 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
             int regnum = (int) oAutoMakerData.regMaker;
             setAutoPreferenceSummary(autoMaker, regnum);
 
-            // TEST CODE
             updateSettingAutoPreference();
         }
     }
@@ -317,7 +309,6 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
             }
 
         } else {
-            Log.i("model unchanged", autoMaker.getValue());
             autoModel.setValue(oAutoModelData.autoModel.get(0));
             int regModel = (int)oAutoModelData.regModel;
             setAutoPreferenceSummary(autoModel, regModel);
@@ -517,7 +508,6 @@ public class SettingAutoFragment2 extends SettingBaseFragment implements
     private void updateSettingAutoPreference()  {
         for (int i = 0; i < arrPrefs.length; i++) {
             String value = arrPrefs[i].getValue();
-            Log.i("automaker", arrPrefs[i] + "," + value);
             if (arrPrefs[i].findIndexOfValue(value) == 0) value = null;
 
             try {jsonAutoArray.put(i, value); }
