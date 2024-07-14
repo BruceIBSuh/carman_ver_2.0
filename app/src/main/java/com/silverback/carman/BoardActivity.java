@@ -311,7 +311,7 @@ public class BoardActivity extends BaseActivity implements
         }
 
         try { jsonAutoArray = new JSONArray(json);}
-        catch (JSONException | NullPointerException e) { e.getMessage(); }
+        catch (JSONException | NullPointerException ignore) {}
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -375,7 +375,6 @@ public class BoardActivity extends BaseActivity implements
                     chkboxList.get(i).setEnabled(false);
                     String key = Constants.AUTOFILTER + i;
                     mSettings.edit().putBoolean(key, chkboxList.get(i).isChecked()).apply();
-
                 } else chkboxList.get(i).setEnabled(!jsonAutoArray.isNull(i));
             }
         });
@@ -470,8 +469,7 @@ public class BoardActivity extends BaseActivity implements
 
                         postingPage = PostingBoard.AUTOCLUB.ordinal();
                         pagerAdapter.notifyItemChanged(PostingBoard.AUTOCLUB.ordinal(), cbAutoFilter);
-
-                    } catch (JSONException e) { e.getMessage(); }
+                    } catch (JSONException ignore) {}
                 }
             }
         }
@@ -492,6 +490,4 @@ public class BoardActivity extends BaseActivity implements
     public SpannableStringBuilder getAutoClubTitle() {
         return clubTitle;
     }
-
-
 }

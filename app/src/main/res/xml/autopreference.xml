@@ -3,7 +3,8 @@
     <com.silverback.carman.views.AutoMakerPreference
         app:key="automaker"
         app:title="@string/pref_auto_maker"
-        app:defaultValue="@string/pref_entry_void" />
+        app:defaultValue="@string/pref_entry_void"
+        app:enabled="false"/>
     <ListPreference
         app:key="automodel"
         app:title="@string/pref_auto_model"
