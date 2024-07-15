@@ -528,7 +528,7 @@ public class BoardPagerFragment extends Fragment implements
             case "쌍용차", "KG모빌리티(쌍용차)", "Ssangyong" -> R.drawable.emblem_ssangyong;
             case "토요타", "Toyota" -> R.drawable.emblem_toyota;
             case "쉐보레", "Chevrolet" -> R.drawable.emblem_chevrolet;
-            case "벤츠", "Benz", "Mercedes" -> R.drawable.emblem_mercedes;
+            case "벤츠", "Benz", "Mercedes-Benz" -> R.drawable.emblem_mercedes;
             case "BMW" -> R.drawable.emblem_bmw;
             case "렉서스", "Lexus" -> R.drawable.emblem_lexus;
             case "혼다", "Honda" -> R.drawable.emblem_honda;
