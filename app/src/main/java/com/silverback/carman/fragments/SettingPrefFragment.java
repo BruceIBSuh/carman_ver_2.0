@@ -402,7 +402,6 @@ public class SettingPrefFragment extends SettingBaseFragment {
     @Override
     public void setAutoModelSnapshot(DocumentSnapshot modelshot) {
         if(modelshot != null && modelshot.exists()) {
-            int regModel = (int)oAutoModelData.regModel;
             String summary = String.format("%s [ %s ] %10s [ %s ]",
                     autoInfoList.get(AutoInfo.Maker.ordinal()), regMakerNum,
                     oAutoModelData.autoModel.get(0), (int)oAutoModelData.regModel );

@@ -423,7 +423,8 @@ public class SettingAutoFragment extends SettingBaseFragment implements
         if(pref.equals(autoMaker)) {
             firestore.runTransaction(transaction -> {
                 DocumentSnapshot snapshot = transaction.get(makershot.getReference());
-                if(snapshot.getLong("reg_maker") < 0) {
+                Object obj = snapshot.get("reg_maker");
+                if(obj != null && ((Long)obj) < 0) {
                     if(isIncrement) transaction.update(makershot.getReference(), "reg_maker", 1);
                     else transaction.update(makershot.getReference(), "reg_maker", 0);
                 } else transaction.update(makershot.getReference(), "reg_maker", FieldValue.increment(inc));
