@@ -10,7 +10,7 @@ android {
         applicationId "com.silverback.carman"
         minSdkVersion 23
         targetSdkVersion 34
-        versionCode 8
+        versionCode 9
         versionName "carman_ver_1.0"
         multiDexEnabled true
         vectorDrawables.useSupportLibrary = true
