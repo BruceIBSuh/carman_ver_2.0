@@ -10,6 +10,7 @@ import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -56,9 +57,8 @@ public class ExpenseActivity extends BaseActivity {
 
 
     public enum Category {
-        GAS(130), SVC(110), STAT(190);
+        GAS(140), SVC(110), STAT(200);
         final int height;
-
         Category(int height) {this.height = height;}
         int getHeight() { return height; }
     }
@@ -321,10 +321,10 @@ public class ExpenseActivity extends BaseActivity {
     }
 
     private void animSlideTabLayout() {
-        float tbHeight = getActionbarHeight();
+        float tabHeight = getActionbarHeight();
         AnimatorSet animSet = new AnimatorSet();
-        ObjectAnimator animTab = ObjectAnimator.ofFloat(binding.tabExpense, "translationY", tbHeight);
-        ObjectAnimator animFrame = ObjectAnimator.ofFloat(binding.topFrame, "translationY", tbHeight);
+        ObjectAnimator animTab = ObjectAnimator.ofFloat(binding.tabExpense, "translationY", tabHeight);
+        ObjectAnimator animFrame = ObjectAnimator.ofFloat(binding.topFrame, "translationY", tabHeight);
         animTab.setDuration(1000);
         animFrame.setDuration(1000);
         animSet.play(animTab).before(animFrame);
@@ -343,13 +343,15 @@ public class ExpenseActivity extends BaseActivity {
 
 
     private void animSlideTopFrame(int oldY, int newY) {
+        float fontScale = getResources().getConfiguration().fontScale;
+
         ViewGroup.LayoutParams params = binding.topframeExpense.getLayoutParams();
         int prevHeight = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
                 oldY, getResources().getDisplayMetrics());
         int newHeight = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
                 newY, getResources().getDisplayMetrics());
 
-        ValueAnimator anim = ValueAnimator.ofInt(prevHeight, newHeight);
+        ValueAnimator anim = ValueAnimator.ofInt(prevHeight, (int)(newHeight * fontScale));
         anim.setDuration(1000);
         anim.start();
 

@@ -180,6 +180,14 @@
             app:summaryOn="@string/pref_btn_on"
             app:summaryOff="@string/pref_btn_off"
             app:layout="@layout/view_switch_pref" />
+
+        <ListPreference
+            app:title="@string/pref_fontScale"
+            app:key="carman_pref_fontScale"
+            app:entries="@array/pref_fontScale_label"
+            app:entryValues="@array/pref_fontScale_value"
+            app:defaultValue="@string/pref_fontScale_regular"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
     <PreferenceCategory

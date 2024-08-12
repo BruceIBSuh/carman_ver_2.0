@@ -4,13 +4,16 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
 import android.util.SparseArray;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Spinner;
 
 import androidx.activity.OnBackPressedCallback;
@@ -50,6 +53,7 @@ import com.silverback.carman.views.CarmanSwitchPreference;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -343,6 +347,23 @@ public class SettingActivity extends BaseActivity implements
                     resultIntent.putExtra("evStationConfig", true);
 
             case Constants.HYDRO_SEARCH_RADIUS -> resultIntent.putExtra("hydroRadius", true);
+
+            case Constants.FONTSCALE -> {
+                resultIntent.putExtra("fontScale", true);
+
+//                Configuration config = new Configuration();
+//                config.setToDefaults();
+//                config.fontScale = Float.parseFloat(sharedPreferences.getString(Constants.FONTSCALE, "1.0f"));
+//                DisplayMetrics metrics = getResources().getDisplayMetrics();
+//                WindowManager wm = (WindowManager)getSystemService(WINDOW_SERVICE);
+//                wm.getDefaultDisplay().getMetrics(metrics);
+//                metrics.scaledDensity = config.fontScale * metrics.density;
+//                getBaseContext().getResources().updateConfiguration(config, metrics);
+
+//                finish();
+//                startActivity(getIntent());
+            }
+
         }
     }
 
@@ -462,7 +483,9 @@ public class SettingActivity extends BaseActivity implements
             Method method = Spinner.class.getDeclaredMethod("onDetachedFromWindow");
             method.setAccessible(true);
             method.invoke(binding.spinner);
-        } catch (Exception e) { e.getMessage(); }
+        } catch (InvocationTargetException | IllegalAccessException | NoSuchMethodException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private void registerNewAuto(int autoId) {

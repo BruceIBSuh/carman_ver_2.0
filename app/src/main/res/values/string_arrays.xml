@@ -161,6 +161,18 @@
         <item>TOMORROW</item>
     </string-array>
 
+    <string-array name="pref_fontScale_label">
+        <item>@string/pref_fontScale_regular</item>
+        <item>@string/pref_fontScale_enlarge</item>
+        <item>@string/pref_fontScale_downsize</item>
+    </string-array>
+
+    <string-array name="pref_fontScale_value">
+        <item>1f</item>
+        <item>1.2f</item>
+        <item>0.8f</item>
+    </string-array>
+
     <string-array name="sido_name">
         <item>@string/pref_spinner_sido_seoul</item>
         <item>@string/pref_spinner_sido_gyunggi</item>

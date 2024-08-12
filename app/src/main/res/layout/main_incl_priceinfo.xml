@@ -9,7 +9,7 @@
 
     <com.silverback.carman.views.OpinetAvgPriceView
         android:id="@+id/avgPriceView"
-        android:layout_width="120dp"
+        android:layout_width="136dp"
         android:layout_height="0dp"
         android:background="#A5D6A7"
         app:avgPriceDown="@color/priceDown"
@@ -21,7 +21,7 @@
     <View
         android:id="@+id/view_subtitle_spinner"
         android:layout_width="0dp"
-        android:layout_height="30dp"
+        android:layout_height="25dp"
         android:layout_marginStart="3dp"
         android:background="#C0CA33"
         app:layout_constraintEnd_toEndOf="parent"
@@ -41,7 +41,7 @@
         app:layout_constraintHorizontal_chainStyle="spread_inside"
         app:layout_constraintStart_toStartOf="@+id/view_subtitle_spinner"
         app:layout_constraintTop_toTopOf="@+id/view_subtitle_spinner"
-        tools:ignore="TextContrastCheck" />
+        tools:ignore="TextContrastCheck,TextSizeCheck" />
 
     <Spinner
         android:id="@+id/spinner_gas"
@@ -64,6 +64,7 @@
         android:layout_marginTop="3dp"
         android:background="#B6DC8A"
         android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/view_subtitle_spinner"
         app:layout_constraintTop_toBottomOf="@+id/view_subtitle_spinner" />

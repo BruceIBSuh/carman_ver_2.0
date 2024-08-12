@@ -8,7 +8,9 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.RadioGroup;
+import android.widget.RelativeLayout;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -133,6 +135,7 @@ public class ExpenseServiceFragment extends Fragment implements
             binding.pbSearchStation.setVisibility(View.VISIBLE);
         }
 
+
         long visitTime = (isGeofenceIntent)? geoTime : System.currentTimeMillis();
         binding.tvServiceDate.setText(sdf.format(visitTime));
 
@@ -167,6 +170,18 @@ public class ExpenseServiceFragment extends Fragment implements
         binding.tvSvcMileage.setOnClickListener(v -> ((ExpenseActivity)requireActivity())
                 .showNumberPad(this, fm, binding.tvSvcMileage, getString(R.string.stat_dlg_mileage), "distance")
         );
+
+        final ViewTreeObserver vto = binding.getRoot().getViewTreeObserver();
+        vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                float fontScale = getResources().getConfiguration().fontScale;
+                int frameHeight = binding.viewBoxing.getMeasuredHeight();
+                int frameWidth = binding.viewBoxing.getWidth();
+                binding.viewBoxing.setLayoutParams(new RelativeLayout.LayoutParams(frameWidth, (int)(frameHeight * fontScale)));
+                binding.getRoot().getViewTreeObserver().removeOnGlobalLayoutListener(this);
+            }
+        });
 
         return binding.getRoot();
     }

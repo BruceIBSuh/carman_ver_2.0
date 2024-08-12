@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -121,6 +123,8 @@ public class IntroActivity extends BaseActivity  {
         if(gasPriceTask != null) gasPriceTask = null;
         if(alertDialog != null) alertDialog.dismiss();
     }
+
+
 
     private void firstInitProcess() {
         mAuth.signInAnonymously().addOnCompleteListener(task -> {

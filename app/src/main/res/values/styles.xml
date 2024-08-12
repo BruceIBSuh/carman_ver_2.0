@@ -26,6 +26,16 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="MainSubTitle" parent="MainTheme">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="MainDisplay" parent="MainTheme">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
     <style name="ToolbarSubtitleAppearance">
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@android:color/darker_gray</item>
@@ -34,16 +44,6 @@
 
     <style name="MainListPopupWindow">
         <item name="background">@android:color/holo_blue_dark</item>
-    </style>
-
-    <style name="MainSubTitle" parent="MainTheme">
-        <item name="android:textSize">16sp</item>
-        <item name="android:textStyle">normal</item>
-    </style>
-
-    <style name="MainDisplay" parent="MainTheme">
-        <item name="android:textSize">16sp</item>
-        <item name="android:textStyle">normal</item>
     </style>
 
     <style name="MainLabel" parent="MainTheme">
@@ -84,7 +84,7 @@
     <style name="ExpenseLabel" parent="ExpenseTheme">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:textStyle">normal</item>
     </style>
 

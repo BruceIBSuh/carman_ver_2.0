@@ -34,6 +34,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:textSize="@dimen/normal"
+        android:maxLines="1"
+        android:ellipsize="end"
         app:layout_constraintBottom_toBottomOf="@+id/img_header_bullet"
         app:layout_constraintEnd_toStartOf="@+id/guideline13"
         app:layout_constraintStart_toStartOf="@+id/guideline_header"

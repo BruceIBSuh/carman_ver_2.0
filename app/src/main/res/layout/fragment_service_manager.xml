@@ -7,26 +7,26 @@
     android:layout_height="match_parent"
     android:background="@android:color/white"
     android:padding="3dp">
+
     <View
         android:id="@+id/view_boxing"
         android:layout_width="match_parent"
-        android:layout_height="165dp"
+        android:layout_height="160dp"
         android:layout_alignParentStart="true"
         android:layout_alignParentTop="true"
         android:layout_alignParentEnd="true"
-        android:layout_marginTop="0dp"
         android:background="@drawable/bg_service_boxing" />
 
     <TextView
         android:id="@+id/tv_label_date"
-        style="@style/MainLabel"
+        style="@style/ExpenseLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentStart="true"
         android:layout_alignParentTop="true"
         android:layout_marginStart="5dp"
         android:layout_marginTop="8dp"
-        android:minWidth="80dp"
+        android:minWidth="100dp"
         android:text="@string/svc_label_date"
         tools:ignore="RelativeOverlap" />
 
@@ -34,8 +34,8 @@
         android:id="@+id/tv_service_date"
         style="@style/ExpenseInput"
         android:layout_alignBaseline="@id/tv_label_date"
+        android:layout_alignStart="@id/et_service_provider"
         android:layout_toEndOf="@id/tv_label_date"
-        android:layout_marginStart="8dp"
         tools:ignore="RelativeOverlap" />
 
     <Button
@@ -43,12 +43,14 @@
         android:layout_width="35dp"
         android:layout_height="20dp"
         android:layout_alignTop="@id/tv_label_date"
+        android:layout_alignBottom="@id/tv_label_date"
         android:layout_toEndOf="@id/tv_service_date"
         android:background="@color/bgToolbar"
         android:onClick="setCustomTime"
         android:text="@string/svc_btn_modify"
         android:textColor="@android:color/white"
-        android:textSize="12sp" />
+        android:textSize="12sp"
+        tools:ignore="TextContrastCheck,TouchTargetSizeCheck" />
 
     <TextView
         android:id="@+id/tv_label_provider"
@@ -63,42 +65,43 @@
 
     <ImageButton
         android:id="@+id/btn_svc_favorite"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:layout_below="@id/tv_label_date"
-        android:layout_alignParentStart="true"
-        android:layout_marginStart="56dp"
-        android:layout_marginTop="6dp"
+        android:layout_toEndOf="@id/tv_label_provider"
+        android:layout_toStartOf="@id/et_service_provider"
+        android:layout_marginTop="12dp"
+        android:padding="3dp"
         android:background="@android:color/transparent"
         android:contentDescription="@null"
-        android:padding="8dp"
-        android:scaleType="center"
-        app:srcCompat="@drawable/ic_favorite_off" />
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/ic_favorite_off"
+        tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck" />
 
     <EditText
         android:id="@+id/et_service_provider"
         style="@style/ExpenseInput"
         android:layout_alignBaseline="@id/tv_label_provider"
-        android:layout_alignStart="@id/tv_service_date"
-        android:layout_alignParentEnd="true"
-        android:layout_marginEnd="8dp"
-        android:layout_toEndOf="@id/btn_svc_favorite"
+        android:layout_toStartOf="@id/btn_register_service"
+        android:layout_toEndOf="@id/tv_label_date"
+        android:layout_marginEnd="3dp"
         android:background="@drawable/state_view_focus"
         android:inputType="textMultiLine"
-        tools:ignore="Autofill" />
+        tools:ignore="Autofill,TouchTargetSizeCheck" />
 
     <Button
         android:id="@+id/btn_register_service"
         android:layout_width="35dp"
         android:layout_height="20dp"
         android:layout_alignTop="@id/et_service_provider"
-        android:layout_alignEnd="@id/et_service_provider"
+        android:layout_alignParentEnd="true"
         android:layout_alignBottom="@id/et_service_provider"
+        android:layout_marginEnd="5dp"
         android:background="@color/bgToolbar"
-        android:padding="0dp"
         android:text="@string/svc_btn_eval"
         android:textColor="@android:color/white"
-        android:textSize="@dimen/btnText" />
+        android:textSize="@dimen/btnText"
+        tools:ignore="TextContrastCheck,TouchTargetSizeCheck" />
 
     <ProgressBar
         android:id="@+id/pb_search_station"
@@ -113,7 +116,7 @@
 
     <TextView
         android:id="@+id/tv_label_mileage"
-        style="@style/MainLabel"
+        style="@style/ExpenseLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@id/tv_label_provider"
@@ -128,7 +131,7 @@
         style="@style/ExpenseInput"
         android:layout_width="100dp"
         android:layout_alignBaseline="@id/tv_label_mileage"
-        android:layout_alignStart="@id/tv_service_date"
+        android:layout_alignStart="@id/et_service_provider"
         android:layout_toEndOf="@id/tv_label_mileage"
         android:background="@drawable/state_view_focus"
         android:textAlignment="viewEnd"
@@ -146,7 +149,7 @@
 
     <TextView
         android:id="@+id/tv_label_payment"
-        style="@style/MainLabel"
+        style="@style/ExpenseLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@id/tv_label_mileage"
@@ -161,7 +164,7 @@
         style="@style/ExpenseInput"
         android:layout_width="100dp"
         android:layout_alignBaseline="@id/tv_label_payment"
-        android:layout_alignStart="@id/tv_service_date"
+        android:layout_alignStart="@id/et_service_provider"
         android:layout_toEndOf="@id/tv_label_payment"
         android:background="@drawable/state_view_focus"
         android:textAlignment="viewEnd"
@@ -169,49 +172,53 @@
 
     <TextView
         android:id="@+id/tv_unit_won"
+        style="@style/ExpenseLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignBaseline="@id/tv_svc_payment"
         android:layout_marginStart="8dp"
         android:layout_toEndOf="@id/tv_svc_payment"
-        android:text="@string/unit_won"
-        android:textSize="@dimen/contentNormal" />
+        android:text="@string/unit_won" />
 
     <TextView
         android:id="@+id/tv_subtitle_stmts"
         style="@style/MainSubTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@id/view_boxing"
+        android:layout_below="@id/tv_label_payment"
         android:layout_alignParentStart="true"
         android:layout_marginStart="5dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="40dp"
         android:text="@string/svc_subtitle_stmts" />
 
     <RadioGroup
         android:id="@+id/radioGroup_period"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/view_boxing"
+        android:layout_below="@+id/tv_label_payment"
         android:layout_alignParentEnd="true"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="35dp"
         android:layout_marginEnd="5dp"
         android:orientation="horizontal"
         tools:ignore="RelativeOverlap">
+
         <RadioButton
             android:id="@+id/radio_mileage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
             android:text="@string/svc_radiobtn_mileage"
-            android:textSize="@dimen/contentSmall" />
+            android:textSize="@dimen/contentSmall"
+            tools:ignore="TouchTargetSizeCheck" />
+
         <RadioButton
             android:id="@+id/radio_month"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="@string/svc_radiobtn_period"
-            android:textSize="@dimen/contentSmall" />
+            android:textSize="@dimen/contentSmall"
+            tools:ignore="TouchTargetSizeCheck" />
     </RadioGroup>
 
     <View

@@ -68,6 +68,7 @@ public class Constants {
     public static final String SERVICE_PERIOD = "carman_pref_svc_period";
     public static final String SERVICE_CHKLIST = "carman_pref_svc_chklist";
     public static final String GEOFENCE_SWITCH = "carman_pref_geofence_notification";
+    public static final String FONTSCALE = "carman_pref_fontScale";
 
     public static final String CHANNEL_ID = "com.silverback.carman";
     public static final String NOTI_ID = "com.silverback.carman.notiId";

@@ -26,6 +26,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceManager;
@@ -224,7 +225,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
 
         fuelPreference = findPreference(Constants.FUEL_TYPE);
         assert fuelPreference != null;
-        if( Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
+        if(Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {
             for(int i = 0; i < arrFuelCode.length; i++) {
                 if(arrFuelCode[i].equals(autoPref.fuelType)) {
                     fuelPreference.setSummary(arrFuelName[i]);

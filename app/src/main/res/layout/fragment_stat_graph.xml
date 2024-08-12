@@ -4,12 +4,13 @@
     android:id="@+id/fragment_stat"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="5dp">
+    android:padding="8dp">
 
     <com.silverback.carman.graph.StatGraphView
         android:id="@+id/graphView"
         android:layout_width="match_parent"
         android:layout_height="150dp"
+
         app:graphAxisColor="@color/graphAxisColor"
         app:graphLabelColor="@color/graphLabelColor"
         app:layout_constraintEnd_toEndOf="parent"
@@ -29,17 +30,18 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintHorizontal_chainStyle="packed" />
 
-    <TextView style="@style/ExpenseLabel"
+    <TextView
         android:id="@+id/tv_year"
+        style="@style/ExpenseLabel"
         android:layout_width="wrap_content"
-        android:layout_height="20dp"
+        android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
-        app:layout_constraintStart_toEndOf="@+id/btn_arrow_left"
-        app:layout_constraintEnd_toStartOf="@+id/btn_arrow_right"
-        app:layout_constraintTop_toTopOf="@+id/btn_arrow_left"
         app:layout_constraintBottom_toBottomOf="@+id/btn_arrow_left"
-        app:layout_constraintHorizontal_bias="0.5" />
+        app:layout_constraintEnd_toStartOf="@+id/btn_arrow_right"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/btn_arrow_left"
+        app:layout_constraintTop_toTopOf="@+id/btn_arrow_left" />
 
     <Button
         android:id="@+id/btn_arrow_right"

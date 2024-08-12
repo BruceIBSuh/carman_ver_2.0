@@ -20,9 +20,9 @@
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/guideline5"
             android:layout_width="wrap_content"
-            android:layout_height="200dp"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
-            app:layout_constraintGuide_percent="0.2" />
+            app:layout_constraintGuide_percent="0.24" />
 
         <TextView style="@style/MainSubTitle"
             android:id="@+id/tv_subtitle_gas"
@@ -69,13 +69,14 @@
             android:layout_width="35dp"
             android:layout_height="20dp"
             android:background="@color/bgToolbar"
-            android:text="@string/svc_btn_modify"
-            android:textSize="12sp"
-            android:textColor="@android:color/white"
             android:onClick="setCustomTime"
+            android:text="@string/svc_btn_modify"
+            android:textColor="@android:color/white"
+            android:textSize="12sp"
             app:layout_constraintBottom_toBottomOf="@+id/tv_gas_datetime"
             app:layout_constraintStart_toEndOf="@+id/tv_gas_datetime"
-            app:layout_constraintTop_toTopOf="@+id/tv_gas_datetime" />
+            app:layout_constraintTop_toTopOf="@+id/tv_gas_datetime"
+            tools:ignore="TextContrastCheck" />
 
         <TextView style="@style/ExpenseLabel"
             android:id="@+id/tv_label_name"
@@ -89,27 +90,28 @@
 
         <ImageButton
             android:id="@+id/btn_gas_favorite"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="40dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="@android:color/transparent"
             android:contentDescription="@null"
-            android:padding="8dp"
-            android:scaleType="center"
-            app:srcCompat="@drawable/ic_favorite_off"
-            app:layout_constraintStart_toStartOf="parent"
+            android:scaleType="fitXY"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_name"
-            app:layout_constraintTop_toTopOf="@id/tv_label_name" />
+            app:layout_constraintEnd_toStartOf="@+id/guideline5"
+            app:layout_constraintStart_toEndOf="@+id/tv_label_name"
+            app:layout_constraintTop_toTopOf="@id/tv_label_name"
+            app:srcCompat="@drawable/ic_favorite_off" />
 
-        <EditText style="@style/MainMediumBody"
+        <EditText
             android:id="@+id/et_station_name"
+            style="@style/MainMediumBody"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:padding="5dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="3dp"
             android:background="@drawable/state_view_focus"
-            android:labelFor="@id/tv_label_name"
             android:inputType="text"
+            android:ellipsize="end"
+            android:labelFor="@id/tv_label_name"
+            android:padding="5dp"
             app:layout_constraintBottom_toBottomOf="@id/tv_label_name"
             app:layout_constraintEnd_toStartOf="@id/et_liter_price"
             app:layout_constraintStart_toStartOf="@id/tv_gas_datetime"
@@ -140,9 +142,10 @@
             app:layout_constraintTop_toTopOf="@+id/et_station_name"
             app:srcCompat="@android:drawable/ic_menu_search" />
 
-        <EditText style="@style/MainMediumBody"
+        <EditText
             android:id="@+id/et_liter_price"
-            android:layout_width="60dp"
+            style="@style/MainMediumBody"
+            android:layout_width="56dp"
             android:layout_height="wrap_content"
             android:background="@drawable/state_view_focus"
             android:hint="@string/liter_price"
@@ -171,7 +174,6 @@
             android:background="@drawable/state_view_focus"
             android:gravity="end|center_vertical"
             android:padding="5dp"
-
             app:layout_constraintBottom_toBottomOf="@id/tv_label_mileage"
             app:layout_constraintStart_toStartOf="@id/et_station_name"
             app:layout_constraintTop_toTopOf="@id/tv_label_mileage"
@@ -432,7 +434,8 @@
             android:translationX="-100dp"
             app:layout_constraintBottom_toBottomOf="@id/rb_gas_station"
             app:layout_constraintStart_toEndOf="@id/rb_gas_station"
-            app:layout_constraintTop_toTopOf="@id/rb_gas_station" />
+            app:layout_constraintTop_toTopOf="@id/rb_gas_station"
+            tools:ignore="TextContrastCheck" />
 
         <TextView style="@style/ExpenseLabel"
             android:id="@+id/tv_label_gas_comment"

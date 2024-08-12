@@ -812,6 +812,8 @@ public class MainActivity extends BaseActivity implements
     }
 
     public void updateSettingResult(Intent resultIntent) {
+
+
         int autoId = resultIntent.getIntExtra("autoId", -1);
         if(autoId >= 0 && this.autoId != autoId) {
             mSettings.edit().putInt("autoId", autoId).apply();
@@ -857,6 +859,11 @@ public class MainActivity extends BaseActivity implements
 
         boolean isHydroRadiusUpdated = resultIntent.getBooleanExtra("hydroRadius", false);
         if(isHydroRadiusUpdated) stnHydroTask = null;
+
+        if(resultIntent.getBooleanExtra("fontScale", false)) {
+            finish();
+            startActivity(getIntent());
+        }
     }
 
     private void showPermissionGuide() {
