@@ -2,6 +2,7 @@ package com.silverback.carman;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -15,6 +16,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.material.snackbar.Snackbar;
@@ -62,6 +64,7 @@ public class IntroActivity extends BaseActivity  {
     private String[] defaultDistrict;
     private boolean isFirstInit;
 
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -79,7 +82,7 @@ public class IntroActivity extends BaseActivity  {
 
         updateRemoteConfigDefaults();
 
-        if(getIntent().getBooleanExtra("isGeofencing", false)) {
+        if(getIntent().getBooleanExtra("restart", false)) {
             binding.pbIntro.setVisibility(View.VISIBLE);
             regularInitProcess();
         }

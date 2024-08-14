@@ -64,8 +64,8 @@ public class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(@NonNull Context newBase) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(newBase);
-        String scale = preferences.getString(Constants.FONTSCALE, "1f");
+        mSettings = PreferenceManager.getDefaultSharedPreferences(newBase);
+        String scale = mSettings.getString(Constants.FONTSCALE, "1f");
         Configuration config = new Configuration();
         config.setToDefaults();
         config.fontScale = Float.parseFloat(scale);

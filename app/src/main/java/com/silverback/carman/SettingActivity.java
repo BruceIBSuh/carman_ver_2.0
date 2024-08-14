@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.util.SparseArray;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -214,7 +215,21 @@ public class SettingActivity extends BaseActivity implements
         if (item.getItemId() == android.R.id.home) {
             Fragment childFragment = getSupportFragmentManager().findFragmentById(R.id.frame_setting);
             if(childFragment instanceof SettingPrefFragment) {
-                setResult(requestCode, resultIntent);
+
+
+                boolean isFontScaleChanged = getIntent().getBooleanExtra("fontScale", false);
+                if(isFontScaleChanged) {
+//                    Intent introIntent = new Intent(this, IntroActivity.class);
+//                    introIntent.putExtra("restart", true);
+//                    startActivity(introIntent);
+
+                    requestCode = getIntent().getIntExtra("requestCode", -1);
+                    Log.d("requestCode", requestCode + "," + resultIntent);
+                    Bundle bundle = getIntent().getExtras();
+                    assert bundle != null;
+                    resultIntent.putExtras(bundle);
+                    setResult(requestCode, resultIntent);
+                } else setResult(requestCode, resultIntent);
                 finish();
                 return true;
 
@@ -350,18 +365,23 @@ public class SettingActivity extends BaseActivity implements
 
             case Constants.FONTSCALE -> {
                 resultIntent.putExtra("fontScale", true);
+                String fontScale = sharedPreferences.getString(Constants.FONTSCALE, "1.0f");
 
-//                Configuration config = new Configuration();
-//                config.setToDefaults();
-//                config.fontScale = Float.parseFloat(sharedPreferences.getString(Constants.FONTSCALE, "1.0f"));
-//                DisplayMetrics metrics = getResources().getDisplayMetrics();
-//                WindowManager wm = (WindowManager)getSystemService(WINDOW_SERVICE);
-//                wm.getDefaultDisplay().getMetrics(metrics);
-//                metrics.scaledDensity = config.fontScale * metrics.density;
-//                getBaseContext().getResources().updateConfiguration(config, metrics);
+                Configuration config = new Configuration();
+                config.setToDefaults();
+                config.fontScale = Float.parseFloat(fontScale);
 
-//                finish();
-//                startActivity(getIntent());
+                DisplayMetrics metrics = getResources().getDisplayMetrics();
+                WindowManager wm = (WindowManager)getSystemService(WINDOW_SERVICE);
+                wm.getDefaultDisplay().getMetrics(metrics);
+                metrics.scaledDensity = config.fontScale * metrics.density;
+                //getBaseContext().getResources().updateConfiguration(config, metrics);
+                this.getResources().updateConfiguration(config, metrics);
+
+                finish();
+                getIntent().putExtra("requestCode", requestCode);
+                getIntent().putExtras(resultIntent);
+                startActivity(getIntent());
             }
 
         }

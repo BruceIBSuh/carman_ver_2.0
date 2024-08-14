@@ -165,7 +165,7 @@ public class ExpenseActivity extends BaseActivity {
         if(item.getItemId() == android.R.id.home) {
             if(isGeofencing) {
                 Intent introIntent = new Intent(this, IntroActivity.class);
-                introIntent.putExtra("isGeofencing", true);
+                introIntent.putExtra("restart", true);
                 startActivity(introIntent);
                 return true;
             } else {

@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -453,18 +454,6 @@ public class MainActivity extends BaseActivity implements
                     }
                     finishAffinity();
                 });
-//                .addOnSuccessListener(unused -> {
-//                    if(CarmanDatabase.getDatabaseInstance(this) != null) {
-//                        CarmanDatabase.destroyInstance();
-//                    }
-//                    finishAffinity();
-//                }).addOnFailureListener(e -> {
-//                    if(CarmanDatabase.getDatabaseInstance(this) != null) {
-//                        CarmanDatabase.destroyInstance();
-//                    }
-//                    finishAffinity();
-//                });
-
         if(!isNetworkConnected) finishAffinity();
 
     }
@@ -771,6 +760,7 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void getMainActivityResult(ActivityResult result) {
+        Log.i("getMainActivityResult", result.toString());
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
 
@@ -812,8 +802,6 @@ public class MainActivity extends BaseActivity implements
     }
 
     public void updateSettingResult(Intent resultIntent) {
-
-
         int autoId = resultIntent.getIntExtra("autoId", -1);
         if(autoId >= 0 && this.autoId != autoId) {
             mSettings.edit().putInt("autoId", autoId).apply();
@@ -860,10 +848,6 @@ public class MainActivity extends BaseActivity implements
         boolean isHydroRadiusUpdated = resultIntent.getBooleanExtra("hydroRadius", false);
         if(isHydroRadiusUpdated) stnHydroTask = null;
 
-        if(resultIntent.getBooleanExtra("fontScale", false)) {
-            finish();
-            startActivity(getIntent());
-        }
     }
 
     private void showPermissionGuide() {
