@@ -4,7 +4,6 @@ import static com.silverback.carman.BoardActivity.NUM_BOARD_PAGES;
 
 import android.util.SparseArray;
 
-import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -19,7 +18,6 @@ import java.util.List;
 
 public class BoardPagerAdapter extends FragmentStateAdapter {
 
-    private BoardPagerFragment boardPagerFragment;
     private final String userId;
     private final int autoId;
     private final ArrayList<String> autofilter;
@@ -37,7 +35,7 @@ public class BoardPagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        boardPagerFragment = BoardPagerFragment.newInstance(position, userId, autoId, autofilter);
+        BoardPagerFragment boardPagerFragment = BoardPagerFragment.newInstance(position, userId, autoId, autofilter);
         sparseArray.put(position, boardPagerFragment);
         return sparseArray.get(position);
     }

@@ -9,7 +9,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.util.SparseArray;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -85,13 +84,12 @@ public class SettingActivity extends BaseActivity implements
     private CarmanSwitchPreference switchPref;
     private LiveData<SettingPreferenceDao.SettingPreference> prefLiveData;
 
+    private int MAX_REGIT_AUTO;
     private int requestCode;
     private int mSpinnerPos;
     private String rationale;
     private String autoInfo;
     private String prefKey;
-
-    private int MAX_REGIT_AUTO;
 
     private final ActivityResultLauncher<String> locationLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), this::reqPermCallback);
@@ -215,21 +213,13 @@ public class SettingActivity extends BaseActivity implements
         if (item.getItemId() == android.R.id.home) {
             Fragment childFragment = getSupportFragmentManager().findFragmentById(R.id.frame_setting);
             if(childFragment instanceof SettingPrefFragment) {
-
-
-                boolean isFontScaleChanged = getIntent().getBooleanExtra("fontScale", false);
-                if(isFontScaleChanged) {
-//                    Intent introIntent = new Intent(this, IntroActivity.class);
-//                    introIntent.putExtra("restart", true);
-//                    startActivity(introIntent);
-
-                    requestCode = getIntent().getIntExtra("requestCode", -1);
-                    Log.d("requestCode", requestCode + "," + resultIntent);
-                    Bundle bundle = getIntent().getExtras();
-                    assert bundle != null;
-                    resultIntent.putExtras(bundle);
-                    setResult(requestCode, resultIntent);
+                if(getIntent().getBooleanExtra("fontScale", false)) {
+                    Intent introIntent = new Intent(this, IntroActivity.class);
+                    introIntent.putExtra("restart", true);
+                    introIntent.putExtra("distCode", getIntent().getStringExtra("distCode"));
+                    startActivity(introIntent);
                 } else setResult(requestCode, resultIntent);
+
                 finish();
                 return true;
 
@@ -364,9 +354,7 @@ public class SettingActivity extends BaseActivity implements
             case Constants.HYDRO_SEARCH_RADIUS -> resultIntent.putExtra("hydroRadius", true);
 
             case Constants.FONTSCALE -> {
-                resultIntent.putExtra("fontScale", true);
                 String fontScale = sharedPreferences.getString(Constants.FONTSCALE, "1.0f");
-
                 Configuration config = new Configuration();
                 config.setToDefaults();
                 config.fontScale = Float.parseFloat(fontScale);
@@ -375,13 +363,14 @@ public class SettingActivity extends BaseActivity implements
                 WindowManager wm = (WindowManager)getSystemService(WINDOW_SERVICE);
                 wm.getDefaultDisplay().getMetrics(metrics);
                 metrics.scaledDensity = config.fontScale * metrics.density;
-                //getBaseContext().getResources().updateConfiguration(config, metrics);
-                this.getResources().updateConfiguration(config, metrics);
+                getResources().updateConfiguration(config, metrics);
 
-                finish();
-                getIntent().putExtra("requestCode", requestCode);
-                getIntent().putExtras(resultIntent);
+                getIntent().putExtra("distCode", resultIntent.getStringExtra("distCode"));
+                getIntent().putExtra("fontScale", true);
                 startActivity(getIntent());
+                finish();
+
+
             }
 
         }

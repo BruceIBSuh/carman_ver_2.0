@@ -9,7 +9,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -760,12 +759,10 @@ public class MainActivity extends BaseActivity implements
     }
 
     private void getMainActivityResult(ActivityResult result) {
-        Log.i("getMainActivityResult", result.toString());
         Intent resultIntent = result.getData();
         if(resultIntent == null) return;
 
         resetMainContentActivity();
-
         switch (result.getResultCode()) {
             case Constants.REQ_MAIN_EXPENSE_TOTAL -> {
                 int total = resultIntent.getIntExtra("expense", 0);
@@ -808,7 +805,6 @@ public class MainActivity extends BaseActivity implements
             this.autoId = autoId;
             if(mainContentFragment != null) {
                 mainContentFragment.updateExpensePagerFeed(autoId, true);
-                //mainContentFragment.getContentAdapter().notifyItemChanged(expenseFeed, autoId);
             }
 
             mRoom.settingPreferenceModel().loadAutoPreference(autoId).observe(this, pref -> {

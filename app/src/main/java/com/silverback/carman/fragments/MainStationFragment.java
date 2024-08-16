@@ -35,7 +35,6 @@ import com.silverback.carman.utils.RecyclerItemDecoUtil;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class MainStationFragment extends Fragment implements
         StationEvAdapter.OnEvItemClickListener,
