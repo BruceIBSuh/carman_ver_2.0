@@ -354,7 +354,7 @@ public class SettingActivity extends BaseActivity implements
             case Constants.HYDRO_SEARCH_RADIUS -> resultIntent.putExtra("hydroRadius", true);
 
             case Constants.FONTSCALE -> {
-                String fontScale = sharedPreferences.getString(Constants.FONTSCALE, "1.0f");
+                String fontScale = sharedPreferences.getString(Constants.FONTSCALE, "1.0");
                 Configuration config = new Configuration();
                 config.setToDefaults();
                 config.fontScale = Float.parseFloat(fontScale);

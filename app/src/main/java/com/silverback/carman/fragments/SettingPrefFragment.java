@@ -86,7 +86,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
     private DialogFragment imgChooserDialog;
     private PreferenceCategory userInfo;
     private Preference userNamePref, autoNamePref;
-    private Preference fuelPreference, totalMileagePref, avgMileagePref;
+    private Preference fuelPreference, totalMileagePref, avgMileagePref, fontScalePref;
     private AutoDataPreference autoInfoPref;
     private SettingEditDialog settingEditDialog;
     private SettingListDialog settingListDialog;
@@ -232,6 +232,7 @@ public class SettingPrefFragment extends SettingBaseFragment {
                 }
             }
         } else fuelPreference.setSummary(autoPref.fuelType);
+
 
         fuelPreference.setOnPreferenceClickListener(preference -> {
             if(Arrays.asList(arrFuelCode).contains(autoPref.fuelType)) {

@@ -56,7 +56,7 @@ public class ExpenseActivity extends BaseActivity {
 
 
     public enum Category {
-        GAS(140), SVC(110), STAT(200);
+        GAS(140), SVC(120), STAT(200);
         final int height;
         Category(int height) {this.height = height;}
         int getHeight() { return height; }
@@ -349,8 +349,9 @@ public class ExpenseActivity extends BaseActivity {
                 oldY, getResources().getDisplayMetrics());
         int newHeight = (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
                 newY, getResources().getDisplayMetrics());
+        int offset = (currentPage != Category.STAT.ordinal())?(int)(newHeight * fontScale):newHeight;
 
-        ValueAnimator anim = ValueAnimator.ofInt(prevHeight, (int)(newHeight * fontScale));
+        ValueAnimator anim = ValueAnimator.ofInt(prevHeight, offset);
         anim.setDuration(1000);
         anim.start();
 

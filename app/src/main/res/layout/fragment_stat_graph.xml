@@ -3,14 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/fragment_stat"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="8dp">
+    android:layout_height="wrap_content"
+    android:padding="5dp">
 
     <com.silverback.carman.graph.StatGraphView
         android:id="@+id/graphView"
         android:layout_width="match_parent"
         android:layout_height="150dp"
-
         app:graphAxisColor="@color/graphAxisColor"
         app:graphLabelColor="@color/graphLabelColor"
         app:layout_constraintEnd_toEndOf="parent"

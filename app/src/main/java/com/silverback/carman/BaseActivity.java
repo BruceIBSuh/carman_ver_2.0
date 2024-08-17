@@ -55,7 +55,6 @@ public class BaseActivity extends AppCompatActivity {
     protected CarmanDatabase mRoom;
     protected ConnectivityManager.NetworkCallback networkCallback;
     protected static DecimalFormat df;
-
     protected String userId;
     protected int autoId;
     protected boolean isNetworkConnected;
@@ -63,7 +62,7 @@ public class BaseActivity extends AppCompatActivity {
     @Override
     protected void attachBaseContext(@NonNull Context newBase) {
         mSettings = PreferenceManager.getDefaultSharedPreferences(newBase);
-        String scale = mSettings.getString(Constants.FONTSCALE, "1f");
+        String scale = mSettings.getString(Constants.FONTSCALE, "1.0");
         Configuration config = new Configuration();
         config.setToDefaults();
         config.fontScale = Float.parseFloat(scale);
