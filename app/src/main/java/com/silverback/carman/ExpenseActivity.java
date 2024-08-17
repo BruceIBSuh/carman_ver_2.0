@@ -10,7 +10,6 @@ import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -165,7 +164,7 @@ public class ExpenseActivity extends BaseActivity {
         if(item.getItemId() == android.R.id.home) {
             if(isGeofencing) {
                 Intent introIntent = new Intent(this, IntroActivity.class);
-                introIntent.putExtra("isGeofencing", true);
+                introIntent.putExtra("restart", true);
                 startActivity(introIntent);
                 return true;
             } else {

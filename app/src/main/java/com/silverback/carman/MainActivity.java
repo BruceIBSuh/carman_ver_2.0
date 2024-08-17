@@ -453,18 +453,6 @@ public class MainActivity extends BaseActivity implements
                     }
                     finishAffinity();
                 });
-//                .addOnSuccessListener(unused -> {
-//                    if(CarmanDatabase.getDatabaseInstance(this) != null) {
-//                        CarmanDatabase.destroyInstance();
-//                    }
-//                    finishAffinity();
-//                }).addOnFailureListener(e -> {
-//                    if(CarmanDatabase.getDatabaseInstance(this) != null) {
-//                        CarmanDatabase.destroyInstance();
-//                    }
-//                    finishAffinity();
-//                });
-
         if(!isNetworkConnected) finishAffinity();
 
     }
@@ -775,7 +763,6 @@ public class MainActivity extends BaseActivity implements
         if(resultIntent == null) return;
 
         resetMainContentActivity();
-
         switch (result.getResultCode()) {
             case Constants.REQ_MAIN_EXPENSE_TOTAL -> {
                 int total = resultIntent.getIntExtra("expense", 0);
@@ -812,15 +799,12 @@ public class MainActivity extends BaseActivity implements
     }
 
     public void updateSettingResult(Intent resultIntent) {
-
-
         int autoId = resultIntent.getIntExtra("autoId", -1);
         if(autoId >= 0 && this.autoId != autoId) {
             mSettings.edit().putInt("autoId", autoId).apply();
             this.autoId = autoId;
             if(mainContentFragment != null) {
                 mainContentFragment.updateExpensePagerFeed(autoId, true);
-                //mainContentFragment.getContentAdapter().notifyItemChanged(expenseFeed, autoId);
             }
 
             mRoom.settingPreferenceModel().loadAutoPreference(autoId).observe(this, pref -> {
@@ -860,10 +844,6 @@ public class MainActivity extends BaseActivity implements
         boolean isHydroRadiusUpdated = resultIntent.getBooleanExtra("hydroRadius", false);
         if(isHydroRadiusUpdated) stnHydroTask = null;
 
-        if(resultIntent.getBooleanExtra("fontScale", false)) {
-            finish();
-            startActivity(getIntent());
-        }
     }
 
     private void showPermissionGuide() {

@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
-import android.content.res.Resources;
 import android.graphics.Rect;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -14,7 +13,6 @@ import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
@@ -64,8 +62,8 @@ public class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(@NonNull Context newBase) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(newBase);
-        String scale = preferences.getString(Constants.FONTSCALE, "1f");
+        mSettings = PreferenceManager.getDefaultSharedPreferences(newBase);
+        String scale = mSettings.getString(Constants.FONTSCALE, "1f");
         Configuration config = new Configuration();
         config.setToDefaults();
         config.fontScale = Float.parseFloat(scale);

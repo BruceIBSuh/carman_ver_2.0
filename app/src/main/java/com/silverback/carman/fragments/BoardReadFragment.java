@@ -92,7 +92,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 
 public class BoardReadFragment extends DialogFragment implements
         Toolbar.OnMenuItemClickListener,
@@ -225,9 +224,7 @@ public class BoardReadFragment extends DialogFragment implements
             showAutoClubEmblem();
         }
 
-        binding.toolbarBoardRead.setNavigationOnClickListener(v -> {
-            dismiss();
-        });
+        binding.toolbarBoardRead.setNavigationOnClickListener(v -> dismiss());
 
         if(oPosting.userId != null && oPosting.userId.equals(viewerId)) {
             isPostEditable = true;
@@ -365,7 +362,7 @@ public class BoardReadFragment extends DialogFragment implements
 
             getChildFragmentManager().setFragmentResultListener("alert", generalDialogFragment, (req, res) -> {
                 if(res.getBoolean("confirmed")) {
-                    if(oPosting.postImages != null && oPosting.postImages.size() > 0) {
+                    if(oPosting.postImages != null && !oPosting.postImages.isEmpty()) {
                         FirebaseStorage storage = FirebaseStorage.getInstance();
                         for(String url : oPosting.postImages) {
                             boolean isYouTube = url.contains("youtube") || url.contains("youtu.be");
@@ -514,7 +511,7 @@ public class BoardReadFragment extends DialogFragment implements
                    @Override
                    public void onHideCustomView() {
                        super.onHideCustomView();
-                       requireActivity().setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                       requireActivity().setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                        binding.getRoot().removeView(customView);
                        customView = null;
                    }
@@ -831,7 +828,7 @@ public class BoardReadFragment extends DialogFragment implements
         }
     }
 
-    private final String getHTMLData(String id, int width, int height) {
+    private String getHTMLData(String id, int width, int height) {
         return "<!DOCTYPE html>\n" +
                 "<html>\n" +
                 "  <head><meta name=\"viewport\" content=\"target-densityDpi=device-dpi\"/></head>\n" +

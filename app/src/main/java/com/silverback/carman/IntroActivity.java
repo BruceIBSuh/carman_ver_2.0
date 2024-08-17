@@ -4,8 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.content.res.Configuration;
-import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -61,6 +59,8 @@ public class IntroActivity extends BaseActivity  {
     private AlertDialog alertDialog;
     private String[] defaultDistrict;
     private boolean isFirstInit;
+    private String distCode;
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -79,8 +79,9 @@ public class IntroActivity extends BaseActivity  {
 
         updateRemoteConfigDefaults();
 
-        if(getIntent().getBooleanExtra("isGeofencing", false)) {
+        if(getIntent().getBooleanExtra("restart", false)) {
             binding.pbIntro.setVisibility(View.VISIBLE);
+            distCode = getIntent().getStringExtra("distCode");
             regularInitProcess();
         }
 
@@ -219,7 +220,7 @@ public class IntroActivity extends BaseActivity  {
             });
         }
 
-        if(checkPriceUpdate()) {
+        if(!TextUtils.isEmpty(distCode) || checkPriceUpdate()) {
             JSONArray json = getDefaultDistrict();
             String sigunCode = (json == null) ? defaultDistrict[2] : json.optString(2);
             gasPriceTask = ThreadManager.startGasPriceTask(this, opinetModel, sigunCode);

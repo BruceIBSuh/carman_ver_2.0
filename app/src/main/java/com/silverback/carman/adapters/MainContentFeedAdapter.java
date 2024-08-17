@@ -378,6 +378,7 @@ public class MainContentFeedAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
     private void attachThumbnailIcon(DocumentSnapshot snapshot, ImageView imgview) {
         List<?> imageList = (List<?>)snapshot.get("post_images");
+        assert imageList != null;
         if(!imageList.isEmpty()) {
             Uri imgUri = Uri.parse((String)imageList.get(0));
             if(((String)imageList.get(0)).contains("img.youtube.com")) {

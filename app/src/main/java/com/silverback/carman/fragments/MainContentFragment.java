@@ -4,12 +4,10 @@ package com.silverback.carman.fragments;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -64,7 +62,6 @@ public class MainContentFragment extends Fragment implements
 
     private FirebaseFirestore firestore;
     private StorageReference storageRef;
-    private BoardReadFragment readPostFragment;
     private FragmentTransaction ft;
     private FragmentMainContentBinding binding;
     private MainContentFeedAdapter mAdapter;
@@ -145,7 +142,7 @@ public class MainContentFragment extends Fragment implements
             throws NullPointerException
     {
 
-        readPostFragment = new BoardReadFragment();
+        BoardReadFragment readPostFragment = new BoardReadFragment();
         CustomPostingObject toObject = snapshot.toObject(CustomPostingObject.class);
 
         Bundle bundle = new Bundle();
